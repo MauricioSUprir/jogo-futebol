@@ -111,7 +111,10 @@ const LISTA = [
   ['cenas das paradas: canhão de 144 cartões (árbitro, cartão no alto, IFAB, as 3 + 3 variações, o expulso no túnel, corpo, câmera), 56 intervalos e 56 pós-jogos (planos, cumprimentos, troca de camisa, melhor em campo, treinadores), variedade, pureza, relógio do estádio e custo', 'teste-cenas.mjs'],
   ['guardador de lances do intervalo e do fim: memória fixa, quantização, tocar no mini-anel, prioridade, custo e as janelas dos gols e das paradas em 24 partidas', 'teste-lances-guarda.mjs'],
   // Área técnica e treinadores (dono, 12/10: "quero a área técnica e o treinador")
-  ['área técnica (Regra 1) e os 2 treinadores: dentro da área, pé plantado, gestos, olham a bola, reagem ao gol, nunca tapam a TV, hash igual', 'teste-tecnicos.mjs'],
+  // (4 vagas = SOZINHO, com as partidas em 4 processos: o T14 mede o TEMPO do passo dos treinadores, e com os 2 processos dele
+  // disputando a parte do CI com outros 3 testes passou do teto — 51,4 µs na publicação do #656, que no CI do PR, com o
+  // mesmo código, tinha passado; aqui, sozinho com 4, 13,9 µs; a meta não muda)
+  ['área técnica (Regra 1) e os 2 treinadores: dentro da área, pé plantado, gestos, olham a bola, reagem ao gol, nunca tapam a TV, hash igual', 'teste-tecnicos.mjs', [], 'padrao', 4],
   // (15/10, frente "replay robusto") os casos sem partida no --estresse: a reação ao gol de qualquer gesto e quem corre
   // perto da área técnica de 16 direções (segundos de CPU; as 72 partidas do --estresse ficam fora do CI)
   ['treinadores sem partida (--estresse): a reação ao gol de qualquer gesto e quem corre perto da área técnica', 'teste-tecnicos.mjs', ['--so-sinteticos', '--estresse']],

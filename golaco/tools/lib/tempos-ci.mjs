@@ -62,7 +62,7 @@ export const TEMPOS_NODE = {
   'teste-cenas.mjs': 150,
   // (22/10, estimado: 24 partidas em 4 processos, ~70 s numa máquina de 4 vCPU sozinha; no CI dividido, ~2–3×)
   'teste-lances-guarda.mjs': 200,
-  'teste-tecnicos.mjs': 482,
+  'teste-tecnicos.mjs': 482, // (com 2 processos e carga; sozinho com 4 desde a publicação do #656: acertar pelo log do CI)
   'teste-tecnicos.mjs --so-sinteticos --estresse': 103,
   'teste-impedimento.mjs': 156,
   'teste-faltas.mjs': 400, // (31/10: a parte D com 48 partidas, eram 36)
