@@ -132,9 +132,20 @@ def rasterizar_uv(valores, n):
         img[m > 0] += valores[t].mean(); cnt[m > 0] += 1
     return np.where(cnt > 0, img / np.maximum(cnt, 1), 0), cnt > 0
 ROSTO, COBRE = rasterizar_uv(_rosto_v, 512)
-COBRE = cv2.dilate(COBRE.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0   # a costura da UV (u 0 / 1) sem a coluna vazia
+COBRE = cv2.dilate(COBRE.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0   # (1 texel: a rasterização da cobertura a 512)
 ROSTO = cv2.resize(cv2.GaussianBlur(ROSTO, (0, 0), 1.5), (N, N), interpolation=cv2.INTER_LINEAR)
 COBRE = cv2.resize(COBRE.astype(np.float32), (N, N), interpolation=cv2.INTER_LINEAR) > 0.5
+
+def estender(img, cobre):
+    """Os texels fora de `cobre` levam a média ponderada dos de dentro mais perto (push-pull em escalas crescentes)."""
+    out = img.astype(np.float32).copy(); w = cobre.astype(np.float32)
+    num, falta = out * w, ~cobre
+    for s in (1, 2, 4, 8, 16, 32, 64):
+        if not falta.any(): break
+        n2 = cv2.GaussianBlur(num, (0, 0), s); d2 = cv2.GaussianBlur(w, (0, 0), s)
+        ok = falta & (d2 > 1e-3)
+        out[ok] = n2[ok] / d2[ok]; falta &= ~ok
+    return out
 
 def srgb_lin(x): return np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
 _mascaras = {}
@@ -151,7 +162,9 @@ def mascara(avatar):
     s = 0.6 * np.linalg.norm(lab - pele, axis=2) + 0.6 * (pele[0] - lab[..., 0])
     H = 1 / (1 + np.exp(-(s - 14) / 4))
     H = cv2.GaussianBlur(H.astype(np.float32), (0, 0), 2.4) * (1 - ROSTO)
-    H[~COBRE] = 0
+    # fora das ilhas da UV (o "V" entre os lóbulos no alto da cabeça, a costura u 0/1): o valor da borda estendido — com 0 ali,
+    # o filtro do lado de dentro puxava o zero e a costura virava uma linha clara no cabelo
+    H = estender(H, COBRE)
     rgb = srgb_lin(im.astype(np.float32) / 255)
     lum = 0.2126 * rgb[..., 0] + 0.7152 * rgb[..., 1] + 0.0722 * rgb[..., 2]
     _mascaras[avatar] = (H.astype(np.float32), lum.astype(np.float32))
@@ -186,17 +199,21 @@ def ajustar(pos, escala, fator=None):
     alt2 = np.where(alt > 0, alt * escala, alt)
     if fator is not None: alt2 = np.where(alt2 > FOLGA, FOLGA + (alt2 - FOLGA) * fator, alt2)
     r2 = np.where(ok, rt + np.maximum(alt2, FOLGA), r)
-    novo = C + dirs * r2[:, None]
-    # a folga pela distância de verdade (a superfície inclinada fica mais perto que o raio): empurra pelo raio, no máximo
-    # 4 mm por passo (o ponto já está fora pelo raio: r2 ≥ rt + FOLGA; o sinal pela normal do triângulo mais perto engana
-    # na borda aberta do pescoço)
+    return afastar(C + dirs * r2[:, None], ok), np.where(ok, alt2, np.nan)
+
+def afastar(novo, ok=None):
+    """A folga pela distância de verdade (a superfície inclinada fica mais perto que o raio): empurra pelo raio, no máximo
+    4 mm por passo (o ponto já está fora pelo raio; o sinal pela normal do triângulo mais perto engana na borda aberta do
+    pescoço). Também nas LODs: o agrupamento põe o vértice na média do grupo, que numa superfície curva cai para dentro."""
+    v = novo - C; r2 = np.linalg.norm(v, axis=1); dirs = v / r2[:, None]
+    if ok is None: ok = ~np.isnan(raio_pele(dirs))
     for _ in range(24):
         _, dist, _ = trimesh.proximity.closest_point(alvo, novo)
         ruim = ok & (dist < FOLGA - 1e-5)
         if not ruim.any(): break
         r2[ruim] += np.minimum(FOLGA - dist[ruim] + 2e-4, 0.004)
         novo = C + dirs * r2[:, None]
-    return novo, np.where(ok, alt2, np.nan)
+    return novo
 
 def normal_radial(pos, nor, k):
     """A normal de iluminação: o raio do crânio misturado à da superfície (o volume liso dos cards; Rocketbox e jogos de
@@ -295,7 +312,7 @@ def agrupar(parte, celula):
     _, ui = np.unique(np.sort(t2, 1), axis=0, return_index=True)                       # nem os repetidos
     t2 = t2[np.sort(ui)]
     usados = np.unique(t2); mapa = -np.ones(ng, int); mapa[usados] = np.arange(len(usados))
-    return dict(tipo=parte['tipo'], pos=p2[usados], uv=uv2[usados], nor=n2[usados], tri=mapa[t2])
+    return dict(tipo=parte['tipo'], pos=afastar(p2[usados]), uv=uv2[usados], nor=n2[usados], tri=mapa[t2])
 
 def podar_cards(parte, teto):
     """Os cards maiores (pela área) até o teto de triângulos."""
@@ -396,7 +413,8 @@ for e in ESTILOS:
 # pintar o cabelo do penteado (o careca e o raspado sem o cabelo da foto). Só essa região (a união de todos os penteados descia
 # pela nuca e deixava uma faixa de pele lisa abaixo da linha do cabelo dos curtos), com a borda larga (~1,5% da UV)
 D = np.clip(mascara('Sports_Male_02')[0] * 1.3, 0, 1)
-D = cv2.GaussianBlur(cv2.dilate(D, np.ones((25, 25), np.uint8)), (0, 0), 14) * (1 - ROSTO)
+D = cv2.GaussianBlur(cv2.dilate(D, np.ones((41, 41), np.uint8)), (0, 0), 14) * (1 - ROSTO)
+D = estender(D, COBRE)
 h0 = int(round((1 - VCOURO) * N))
 Dt = cv2.resize(D[:h0], (N // 8, int(round(h0 / 8))), interpolation=cv2.INTER_AREA)
 blocos.append(('D', (np.dstack([Dt, Dt, Dt, np.ones_like(Dt)]) * 255 + 0.5).astype(np.uint8), 'repete'))

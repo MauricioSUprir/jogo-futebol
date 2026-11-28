@@ -426,6 +426,11 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
   const _c = new THREE.Color();
   let perfilDe = null; // id → {chave (do rosto real), num, cabelo, look, tmId} (definirPerfis; o Total Match)
   let cabeloForcado = null; // testes e folhas de conferência: id → {estilo, cor} (forcarCabelos)
+  let ocultaForcada = null; // testes do corpo humano: id → bits de OCULTA (forcarOculta; o replay põe os dele na lista)
+  // o pedido da escolha do cabelo (render/cabelos-dados.js cabeloDoJogador): o pele e a cor do manequim pelos mesmos sorteios
+  const pedidoCabelo = (jg, nomeKit, perfil) => ({ id: jg.id, tecnico: !!jg.tecnico, arbitro: nomeKit === 'arbitro',
+    foto: cabeloForcado?.get(jg.id) ?? perfil?.cabelo ?? null, look: perfil?.look ?? null, tmId: perfil?.tmId ?? null,
+    peleIdx: Math.floor(sorteio(jg.id, 1) * PELES.length), corId: CABELOS[Math.floor(sorteio(jg.id, 2) * CABELOS.length)] });
   function linhaKit(jg) {
     const nome = NOMES_KIT[kitIdx(jg)];
     const kb = kitsBrutos[nome] ?? KITS.linha0;
@@ -459,9 +464,7 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
     // o cabelo (render/cabelos-dados.js, a escolha): a foto da edição pro, o look do TM ou o sorteio do id (a cor do manequim)
     // — kit(29) = a cor linear e o penteado + 1 (o corpo humano põe o couro dele em kit(30))
     if (humano) {
-      const cab = humano.cabeloDe({ id: jg.id, tecnico: !!jg.tecnico, arbitro: nome === 'arbitro', foto: cabeloForcado?.get(jg.id) ?? perfil?.cabelo ?? null,
-        look: perfil?.look ?? null, tmId: perfil?.tmId ?? null, peleIdx: Math.floor(sorteio(jg.id, 1) * PELES.length),
-        corId: CABELOS[Math.floor(sorteio(jg.id, 2) * CABELOS.length)] });
+      const cab = humano.cabeloDe(pedidoCabelo(jg, nome, perfil));
       if (cab) { L[116] = cab.r; L[117] = cab.g; L[118] = cab.b; L[119] = cab.idx + 1; }
     }
     linhasKit.set(ch, L);
@@ -682,14 +685,14 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
     definirGL(o) { glPedido = { ...glPedido, ...o }; humano?.definirGL(o); },
     /** Testes e folhas de conferência: o penteado e a cor de cada id ({id: {estilo, cor '#rrggbb'}}; null volta à escolha). */
     forcarCabelos(mapa) { cabeloForcado = mapa ? new Map(Object.entries(mapa).map(([k, v]) => [+k, v])) : null; linhasKit.clear(); },
+    /** Testes do corpo humano: {id: bits de OCULTA} somados aos da lista (a 1ª pessoa do replay sem rodar o replay); null tira. */
+    forcarOculta(mapa) { ocultaForcada = mapa ? new Map(Object.entries(mapa).map(([k, v]) => [+k, v | 0])) : null; },
     /** O penteado escolhido para cada id desenhado no último quadro (testes): [{id, estilo, origem}] (só o corpo humano). */
     cabelosDaLista() {
       if (!humano || !ultimaLista) return null;
       return ultimaLista.map(jg => {
         const perfil = perfilDe ? perfilDe(jg.id) : null;
-        const c = humano.cabeloDe({ id: jg.id, tecnico: !!jg.tecnico, arbitro: NOMES_KIT[kitIdx(jg)] === 'arbitro', foto: cabeloForcado?.get(jg.id) ?? perfil?.cabelo ?? null,
-          look: perfil?.look ?? null, tmId: perfil?.tmId ?? null, peleIdx: Math.floor(sorteio(jg.id, 1) * PELES.length),
-          corId: CABELOS[Math.floor(sorteio(jg.id, 2) * CABELOS.length)] });
+        const c = humano.cabeloDe(pedidoCabelo(jg, NOMES_KIT[kitIdx(jg)], perfil));
         return { id: jg.id, estilo: c?.estilo ?? null, origem: c?.origem ?? null, chave: perfil?.chave ?? perfil?.chaveFoto ?? null };
       });
     },
@@ -786,7 +789,7 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
         for (let p = 0; p < nj; p++) {
           const jg = lista[p];
           const it = itensH[p] ?? (itensH[p] = { pose: null, kit: null, ocultar: 0, chave: 0, v: 1.5, postura: 1 });
-          it.pose = jg.pose; it.kit = linhaKit(jg); it.ocultar = jg.ocultar | 0; it.chave = jg.id;
+          it.pose = jg.pose; it.kit = linhaKit(jg); it.ocultar = (jg.ocultar | 0) | (ocultaForcada?.get(jg.id) ?? 0); it.chave = jg.id;
           // a postura do desenho (esqueleto.js): pela velocidade do boneco (sem ela, andando); o goleiro com a base de espera
           it.v = Number.isFinite(jg.v) ? jg.v : 1.5; it.postura = jg.goleiro ? 0.4 : 1;
         }

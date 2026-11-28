@@ -103,6 +103,7 @@ export const TEMPOS_NODE = {
   'teste-ossos.mjs': 25,
   'teste-lod-humano.mjs': 1,
   'teste-rostos-reais.mjs': 1,
+  'teste-cabelos.mjs': 18, // A6: ~6600 poses de 4 partidas IA × IA (16 s aqui)
   'teste-patrocinios.mjs': 1,
   'teste-ponte-tm.mjs': 21,
   'teste-relogio-placar.mjs': 5, // item 32 (medido: ~5 s aqui)
@@ -178,7 +179,10 @@ export const TEMPOS_NAVEGADOR = {
   // com as outras frentes rodando; o teste inteiro 776 s com a carga ~14 — o P5 estourou os 240 s nele e na base — e a parte
   // principal 305 s com a carga ~5; estimado ~+130 s; acertar pelo log do CI)
   'teste-online-tela.mjs': 460,
-  'teste-corpo-tela.mjs': 240, // +C9 (os closes da nuca) e C10 (as 161 máscaras lidas): ~+40 s (itens 62/63; 258 s aqui com carga 9–11); +C9b e C11 (16 quadros a mais, 4 variantes do shader): 221 s aqui com carga ~3
+  // +C9 (os closes da nuca) e C10 (as 161 máscaras lidas): ~+40 s (itens 62/63; 258 s aqui com carga 9–11); +C9b e C11 (16
+  // quadros a mais, 4 variantes do shader): 221 s aqui com carga ~3; +C12–C16 (o cabelo 3D, 28/11: o close, o cabeceio e o
+  // mergulho achados andando a partida e os pares de quadros do celular): estimado ~+160 s; acertar pelo log do CI
+  'teste-corpo-tela.mjs': 400,
   // (31/10, C6: medido aqui com a máquina dividida, carga ~10 em 4 núcleos: 52 s; acertar pelo log do CI)
   'teste-mira-tela.mjs': 60,
   // (item 66: medido aqui com a máquina sozinha, J 75 s + A/E/F/N 130 s; acertar pelo log do CI)

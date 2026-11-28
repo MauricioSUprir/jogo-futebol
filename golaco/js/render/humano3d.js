@@ -568,7 +568,7 @@ export function criarHumano3D(cena, dados, opc = {}) {
      */
     cabeloDe(j) {
       const c = cabeloDoJogador(j);
-      const idx = IDX_ESTILO[c.estilo];
+      const idx = c ? IDX_ESTILO[c.estilo] : null;
       if (idx == null) return null;
       _cor.set(c.cor);
       return { idx, r: _cor.r, g: _cor.g, b: _cor.b, estilo: c.estilo, origem: c.origem };

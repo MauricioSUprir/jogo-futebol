@@ -5160,6 +5160,63 @@ por PR (a 1ª: o Brasileirão, `br`).
     sem o mapa de normais: |ΔL*| p99 ≤ 2 no disco da cabeça) e C9b (a 0,8 m atrás do pescoço, só nos pixels da parte da
     cabeça, até a gola; a emenda cabeça–corpo e a costura do meio informativas). Os dois reprovam na base 7cb052ad.
 
+## Cabelos 3D — Etapa 5 (28/11; contrato)
+
+O cabelo do corpo humano (`?corpo=humano` e a edição pro do TM): uma biblioteca de 14 penteados tirada dos avatares masculinos
+do Rocketbox (MIT) e o penteado e a cor de cada jogador. SÓ DESENHO: o fecho do hash não muda (`fecho-hash --diff` 0;
+`hash-igual` e `hash-partida` IGUAIS), nenhuma constante nova no `config.js`. O manequim não muda (C3 do `teste-corpo-tela`:
+sem o corpo humano nada do cabelo é pedido). Pesquisa e decisões: `PESQUISA-ETAPA5.md`, "Cabelo 3D dos jogadores".
+
+- **Assets** (`assets/jogador/`, gerados por `tools/humano/cabelos_extrair.py` e `cabelos.py`; o README da pasta):
+  - `cabelos.json` (o índice: a caixa da quantização, o centro do crânio, a folga, o retângulo D, o `vcouro`, o atlas e, por
+    penteado na ordem de `ESTILOS_CABELO`, o retângulo do `couro` no atlas e as 4 LODs `{nv, ntri, ncasco, pos, uv, idx,
+    esfera}` — a LOD igual à de cima aponta para os mesmos bytes; o sha256 do `.bin`) + `cabelos.bin` (posição int16 na caixa,
+    UV uint16, índices uint16; os vértices do casco primeiro, `ncasco`; as normais são calculadas na carga);
+  - `cabelos-2048.webp` (Alta) e `cabelos-1024.webp` (Baixa e Média): RGB = a luminância dos fios normalizada (0,5 = a cor do
+    jogador), A = a cobertura; blocos com 8 px de borda (4 na de 1024); o couro e o D com a borda repetida e estendida para
+    fora das ilhas da UV.
+  - Os penteados: `careca` (sem malha nem couro: o D pinta a pele), `raspado` (só o couro), `degrade`, `moicano`,
+    `curto_liso`, `curto_espetado`, `topete`, `curto_cacheado`, `cacheado`, `black_power`, `medio`, `longo`, `longo_preso`,
+    `dreads`. Triângulos por LOD: até 1.255 / 650 / 160 / 60; a LOD3 só nos volumosos (os curtos de longe ficam no couro).
+  - Geometria no espaço de REPOUSO da cabeça (o mesmo do `corpo.bin`): todo vértice de toda LOD a ≥ 3 mm da pele da cabeça
+    (LOD0) e a ≥ 12 mm do corpo no repouso; a borda do casco desce até a folga (sem degrau). Nada abaixo de ~1,50 m, a base do pescoço
+    (o cabelo é rígido: os longos encolhem na vertical abaixo de 1,575 m; o rabo de cavalo sai).
+- **`js/render/cabelos-dados.js`** (PURO, sob demanda; o `teste-cabelos` o usa em Node): `ESTILOS_CABELO`, `IDX_ESTILO`,
+  `LOOK_TM`, `lerCabelos(indice, bin)`, `normaisCabelo` (o raio do crânio + k × a normal da superfície: k 0,6 no casco, 0,35
+  nos cards) e `cabeloDoJogador(j)` → `{estilo, cor '#rrggbb', origem}` ou null, nesta ordem: (1) a FOTO (`j.foto`, a
+  entrada do `<liga>-cabelo.json`); (2) o `look` do pedido do TM (`hair` short/buzz/curly/afro/bald/bun/long → os penteados
+  daqui; entre vários, pelo hash do tmId; a cor `hairColor`); (3) o sorteio fixo do id (os fictícios, os árbitros, os
+  treinadores): a mistura pelo tom de pele do manequim (`sorteio(id, 1)`; o black power e os dreads só nos escuros), a cor do
+  manequim (`sorteio(id, 2)`). `foto.estilo === 'nenhum'` → null (só testes e folhas).
+- **`assets/rostos-reais/<liga>-cabelo.json`** (de `tools/humano/cabelos_fotos.py`): `{versao, conferido, descricao, fotos,
+  contagem, jogadores: {chave: {estilo, cor, origem 'curadoria' | 'regra conferida', motivo, regra?, cor_origem?, medidas}}}`
+  — a chave é a da foto do TM (a mesma do `<liga>.json`), uma entrada por foto (`br`: 278). A curadoria mora em
+  `tools/humano/cabelos-curadoria-br.json`.
+- **`js/render/cabelos3d.js`** (sob demanda, pelo `humano3d.js`): `carregarCabelos(qualidade)` (o atlas sem pré-multiplicar,
+  `NoColorSpace`) e `criarCabelos3D(cena, carga)` → uma `BatchedMesh` ("cabelos": cada LOD de cada penteado é uma geometria;
+  uma instância por boneco com a matriz de PELE do osso da cabeça e a cor do cabelo em `setColorAt`, feito na criação); o
+  `MeshStandardMaterial` (rugosidade 0,62, dois lados SEM a virada da normal da face de trás) com o recorte: o alfa × (1 +
+  0,25 × o nível do mip) e, com MSAA (`definirGL({amostras})`, o `alfaDoCanvas`), o alfa para cobertura centrado no limiar;
+  sem, o descarte em 0,5; sombra pelo `customDepthMaterial` com o mesmo recorte; `comSombraEstadio`. Com `WEBGL_multi_draw`:
+  1 chamada + 1 no mapa de sombra (o `renderer.info` zera DEPOIS do mapa de sombra: a conta do jogo vê só a da cena). Sem ela (o r170 desenharia uma por instância): só os 4 maiores na tela (LOD0–1) e sem sombra.
+  `instancia(p, i, l, S, off, r, g, b, oculta)`: com `OCULTA.cabeca` a instância some.
+- **`js/render/humano3d.js`**: carrega a biblioteca junto com o corpo (sem ela, nada muda); kit(29) = a cor linear e o penteado
+  + 1 (escrito pela `jogador3d.js linhaKit`), kit(30) = o retângulo do couro. No shader da cabeça (`couroCabelo`): o D (onde a
+  cabeça base tem cabelo pintado) vira a PELE de referência — lida da textura do próprio rosto na testa e nas maçãs (mip 4) —
+  e por cima a cobertura × a luminância × a cor do jogador (`textureLod` limitado ao nível 3 na Alta e 2 nas outras). A LOD de
+  cada boneco conta os triângulos do maior cabelo da LOD (`TRI_CAB_MAX`) no teto; `triangulos` inclui os do cabelo.
+- **`js/render/jogador3d.js`**: `linhaKit` pede o cabelo ao humano (`pedidoCabelo`); `cabelosDaLista()`, `forcarCabelos(mapa)`
+  e `forcarOculta(mapa)` (testes); `definirGL({amostras, multiDraw})` (a página chama no início e no `cena3d.aoRecriar`).
+- **`main.js`**: `ligarRostosReais` baixa também `<liga>-cabelo.json` e o perfil de cada jogador leva `chaveFoto`, `cabelo`,
+  `look` e `tmId`; `__golaco.estadio.cabelos = {lista(), forcar(mapa), pose(id), ocultar(mapa), OCULTA}`.
+- **Testes**: `teste-cabelos` (Node, padrão: A1 assets e sha256, A2 LODs, A3 a folga da pele e do corpo e a borda do casco
+  rente, A4 a escolha, A5 a cobertura do Brasileirão, A6 as poses do jogo — rígido no osso da cabeça e sem atravessar o
+  tronco, o pescoço e os ombros; o braço que encosta na cabeça no mergulho, informativo, junto com quanto ele entra na pele da
+  cabeça); `teste-corpo-tela` C1 (o humano sem o cabelo contra o manequim), C3, C12a (os penteados da foto na tela), C12b (o
+  close: aparece e fica em volta da cabeça), C13 (o cabeceio e o mergulho: o cabelo em volta da cabeça desenhada), C14
+  (OCULTA), C16 (+1 a +2 chamadas no mesmo quadro); `teste-carga` (`SO_CORPO_HUMANO`: nada disso no download inicial).
+  Folhas: `tools/prints-cabelos.mjs`; identidade: `tools/humano/sface_cabelos.py`.
+
 ## Patrocínios nas camisas reais — SÓ a versão de teste (22/10; contrato)
 
 Dono, 22/10: "pode botar os patrocinadores sim, lembra que é só aquele teste? vamos tirar dps". Só na edição **pro**,

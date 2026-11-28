@@ -66,6 +66,12 @@ const SO_COM_TELA = ['js/prepartida.js', 'js/prepartida-tela.js', 'css/prepartid
 // import() quando o painel aparece — nunca no download inicial e sem pré-carga (esta página abre sem o painel: nunca pedido). A
 // lista mora aqui, não no SOB_DEMANDA do config.js (que é do fecho do hash)
 const SO_COM_PAINEL = ['js/render/medidor-quadros.js'];
+// só com o corpo humano (?corpo=humano ou a edição pro do TM; render/jogador3d.js por import()): o corpo, o esqueleto e os
+// cabelos 3D (Etapa 5: a biblioteca de penteados e o atlas) — nunca no download inicial e sem pré-carga (esta página abre com
+// o manequim: nunca pedidos)
+const SO_CORPO_HUMANO = ['js/render/humano3d.js', 'js/render/esqueleto.js', 'js/render/corpo-dados.js', 'js/render/lod-humano.js', 'js/render/cabelos3d.js',
+  'js/render/cabelos-dados.js', 'assets/jogador/corpo.json', 'assets/jogador/corpo.bin', 'assets/jogador/cabelos.json',
+  'assets/jogador/cabelos.bin', 'assets/jogador/cabelos-1024.webp', 'assets/jogador/cabelos-2048.webp'];
 const N_PASSOS = 600;
 const args = process.argv.slice(2);
 const urlExterna = args.includes('--url') ? args[args.indexOf('--url') + 1] : null;
@@ -244,9 +250,9 @@ try {
   const total = bytesSrv + bytesCdn;
   meta('Download inicial', `${(total / 1048576).toFixed(2)} MB (nosso ${(bytesSrv / 1024).toFixed(0)} KB + CDN ${(bytesCdn / 1024).toFixed(0)} KB)`, '≤ 4 MB', total <= LIMITE_BYTES && (srv ? bytesSrv > 0 : true));
   meta('Folga no download inicial (até os 4 MB)', `${((LIMITE_BYTES - total) / 1024).toFixed(1)} KB (medido ${tMedida.toFixed(1)} s depois do 1º quadro)`, `≥ ${FOLGA_MIN / 1024} KB`, LIMITE_BYTES - total >= FOLGA_MIN);
-  const naoInicial = [...SOB_DEMANDA_ARQ, ...SO_TM_PRO_ARQ, ...SO_TM_ARQ, ...SOB_DEMANDA_DEPOIS, ...SO_BOLA_PARADA_ARQ, ...FONTES_PAUSA, ...FONTES_DISP, ...FONTES_DISP_EXT, ...SO_COM_TELA, ...SO_COM_PAINEL];
+  const naoInicial = [...SOB_DEMANDA_ARQ, ...SO_TM_PRO_ARQ, ...SO_TM_ARQ, ...SOB_DEMANDA_DEPOIS, ...SO_BOLA_PARADA_ARQ, ...FONTES_PAUSA, ...FONTES_DISP, ...FONTES_DISP_EXT, ...SO_COM_TELA, ...SO_COM_PAINEL, ...SO_CORPO_HUMANO];
   const noInicial = naoInicial.filter(a => pedidosIniciais.includes(a));
-  meta('Sob demanda fora do download inicial (replay, Editar time, cenas das paradas, cadeiras e torcedor 3D, o estádio real do TM, as fotos do TM, a bola parada, a pausa e as fontes dela sem ?tm — a Inter TM e a TM Cond —, a tela antes do jogo, o medidor do painel)', noInicial.length ? `baixados: ${noInicial.join(', ')}` : `nenhum dos ${naoInicial.length}`, 'nenhum', noInicial.length === 0);
+  meta('Sob demanda fora do download inicial (replay, Editar time, cenas das paradas, cadeiras e torcedor 3D, o estádio real do TM, as fotos do TM, a bola parada, a pausa e as fontes dela sem ?tm — a Inter TM e a TM Cond —, a tela antes do jogo, o medidor do painel, o corpo humano e os cabelos 3D)', noInicial.length ? `baixados: ${noInicial.join(', ')}` : `nenhum dos ${naoInicial.length}`, 'nenhum', noInicial.length === 0);
 
   // 4) passo fixo a 60/120/144 Hz com relógio manual
   const laco = await pagina.evaluate(() => {

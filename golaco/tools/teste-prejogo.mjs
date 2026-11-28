@@ -59,7 +59,7 @@
 //      chamadas e ≤ 130 mil triângulos, a marquise escondida só no pré-jogo da 'nenhuma' (de volta no jogo) e 0 erros.
 // Na versão publicada não há pré-jogo (reprova no item 1).
 //   node tools/teste-prejogo.mjs [--raiz <pasta do jogo>] [--so-tm (só o item 14)] [--so-esc (só os itens 4, 4b e 15, com
-//   ?prejogo=escalacao)]
+//   ?prejogo=escalacao)] [--corpo humano (o pré-jogo com o corpo humano e o cabelo 3D, a Etapa 5)] [--so-cel (só o celular)]
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -69,6 +69,8 @@ const args = process.argv.slice(2);
 const raiz = path.resolve(args.includes('--raiz') ? args[args.indexOf('--raiz') + 1] : RAIZ);
 const soTm = args.includes('--so-tm');
 const soEsc = args.includes('--so-esc');
+const corpoQ = args.includes('--corpo') ? `&corpo=${args[args.indexOf('--corpo') + 1]}` : '';
+const soCel = args.includes('--so-cel');
 const imp = f => import(pathToFileURL(path.join(raiz, 'js', f)).href);
 const { criarPartida, passoPartida } = await imp('partida.js');
 const { FORMACOES } = await imp('formacoes.js');
@@ -355,10 +357,12 @@ try {
     await navegador.close();
   }
 
-  for (const P of soTm || soEsc ? [] : PERFIS) {
+  for (const P of soTm || soEsc ? [] : PERFIS.filter(P => !soCel || !P.pc)) {
     const { navegador, contexto, pagina: pg, erros } = await abrir({ largura: P.largura, altura: P.altura, dpr: P.dpr, toque: P.toque });
-    await pg.goto(`${srv.url}?prejogo=1&semente=${SEMENTE}&q=${P.q}&hora=dia${P.toque ? '&toque=1' : ''}`, { waitUntil: 'load' });
+    await pg.goto(`${srv.url}?prejogo=1&semente=${SEMENTE}&q=${P.q}&hora=dia${P.toque ? '&toque=1' : ''}${corpoQ}`, { waitUntil: 'load' });
     await pg.waitForFunction(() => window.__golaco && window.__golaco.pronto && (window.__golaco.sobDemanda?.ja() ?? true), null, { timeout: 180000 });
+    // (com o corpo humano: espera ele e o cabelo chegarem — o manequim desenha até lá)
+    if (corpoQ) await pg.waitForFunction(() => { const c = window.__golaco.estadio.corpo; return !c?.pedido || c.erro || (c.pronto && (c.cabelos?.pronto || c.cabelos?.erro || c.cabelos === undefined)); }, null, { timeout: 120000 }).catch(() => {});
     await pg.evaluate(() => { const g = window.__golaco; g.relogio.usarManual(true); g.relogio.avancar(16); g.relogio.avancar(16); });
     // ---------------------------------------------------------------- 1) abertura, tick 0
     const e1 = await pg.evaluate(() => {

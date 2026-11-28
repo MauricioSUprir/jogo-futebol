@@ -63,11 +63,13 @@ function porPeso(mistura, r) {
 }
 
 /**
- * O penteado e a cor de um jogador: {estilo (nome), cor '#rrggbb' (sRGB), origem 'foto' | 'look' | 'id'}.
+ * O penteado e a cor de um jogador: {estilo (nome), cor '#rrggbb' (sRGB), origem 'foto' | 'look' | 'id'} (null: o `foto.estilo`
+ * 'nenhum' dos testes).
  * j = {id, tecnico?, arbitro?, foto?: {estilo, cor} (o do <liga>-cabelo.json), look?: {hair, hairColor}, tmId?, peleIdx (0–7, o
  * do manequim), corId '#rrggbb' (a do manequim)}.
  */
 export function cabeloDoJogador(j) {
+  if (j.foto?.estilo === 'nenhum') return null;   // (testes e medidas: o jogador sem o cabelo 3D, como antes)
   if (j.foto && IDX_ESTILO[j.foto.estilo] != null && /^#[0-9a-f]{6}$/i.test(j.foto.cor ?? '')) return { estilo: j.foto.estilo, cor: j.foto.cor, origem: 'foto' };
   const lk = j.look;
   if (lk && LOOK_TM[lk.hair]) {

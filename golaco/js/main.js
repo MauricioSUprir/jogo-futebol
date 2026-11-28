@@ -5941,8 +5941,10 @@ const api = {
     /** Triângulos de um boneco do manequim (cápsulas, cabeça, cabelo e mancha): o teto do custo dos treinadores. */
     get triangulosBoneco() { return jog3d ? jog3d.triangulosPorBoneco : null; },
     get corpo() { return jog3d ? jog3d.humano : null; },
-    /** O cabelo do corpo humano: lista() = o penteado de cada desenhado; forcar({id: {estilo, cor}}) (testes e folhas). */
-    cabelos: { lista: () => jog3d?.cabelosDaLista?.() ?? null, forcar: m => jog3d?.forcarCabelos?.(m) },
+    /** O cabelo do corpo humano: lista() = o penteado de cada desenhado; forcar({id: {estilo, cor}}) (testes e folhas);
+     *  pose(id) = a pose DESENHADA (com a postura do corpo humano: a cabeça onde ela aparece); ocultar({id: bits de OCULTA}). */
+    cabelos: { lista: () => jog3d?.cabelosDaLista?.() ?? null, forcar: m => jog3d?.forcarCabelos?.(m),
+      pose: id => jog3d?.poseDesenhada?.(id, new Float32Array(NJ * 3)) ?? null, ocultar: m => jog3d?.forcarOculta?.(m), OCULTA },
     /** As cores do manequim de um jogador desenhado no último quadro (render/jogador3d.js coresDe; o kit misto da troca). */
     coresJogador(id) { return jog3d?.coresDe ? jog3d.coresDe(id) : null; },
     get bolaDesenhada() { return { ..._bpDes }; },
