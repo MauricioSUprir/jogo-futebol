@@ -107,8 +107,9 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   **Categoria I (visual, corpo e estádios; aprovada pelo dono)**: I-1 (itens 62 nuca, 63 bordas dos decalques e 77 mão
   de apoio do carrinho) ENTREGUE no PR #631 (06/11); I-2 (item 61, a passada natural fora da partida) ENTREGUE no PR
   #632 (06/11); item 45 (os gráficos do celular, Baixa e Média) ENTREGUE no PR #639 (20/11); I-3 (itens 46, a sombra do
-  estádio de dia, e 47, a torcida que reage em onda no gol e na chance) ENTREGUE no PR #654 (26/11); as escolhas em
-  `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31 e 32.
+  estádio de dia, e 47, a torcida que reage em onda no gol e na chance) ENTREGUE no PR #654 (26/11); F1 (a forma da cabeça e o
+  rosto v3 dos rostos reais) e o item 131 (o cabelo 3D) ENTREGUES no PR #656 (28/11); as escolhas em `golaco/FILA.md`
+  "Depende do dono" 27, 28, 30, 31, 32, 33 e 34.
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -1105,8 +1106,8 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   ficam) — mão presa no lugar com o ombro subindo fazia o braço pular (O2 66 → 166): o braço vai junto, rígido. Rostos reais (versão de teste com senha, edição pro): fotos
   mais recentes do Commons pelas PÁGINAS (a API dá 429 para o IP desta máquina; miniaturas por thumb.wikimedia.org) e
   as camisas 2026 dos 20 clubes do Brasileirão pesquisadas (cores estimadas por foto; goleiros são o mais incerto).
-  **Rostos reais 5.2** (`tools/rostos-reais/README.md`, contrato "Rostos reais — Etapa 5.2"): 112 do Brasileirão (de 273;
-  quem não tem foto livre, neutra e conferida fica com a cabeça genérica). Lições:
+  **Rostos reais 5.2** (`tools/rostos-reais/README.md`, contrato "Rostos reais — Etapa 5.2"): 127 do Brasileirão desde o
+  F1 (#656; eram 112; de 273; quem não tem foto livre, neutra e conferida fica com a cabeça genérica). Lições:
   - **A foto manda mais que o processo:** sorriso, boné, língua e cabeça inclinada ficam gravados na pele. Por isso o
     filtro de expressão pelos blendshapes e mais candidatas pela busca de imagens do Commons (a página
     Special:MediaSearch).
@@ -1144,6 +1145,63 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   - **Teste que passa com a guarda desligada não protege nada**: provar por mutação (o O8 passava sem exposição).
   Pendente ("Depende do dono" 27): a costura do meio da cabeça (~2–3 L* no close, já existia; junto com o F1), o print
   do túnel no aparelho do dono e o custo do `textureGrad` numa GPU de celular.
+- **A forma da cabeça de cada jogador** (F1, PR #656; dono: "faz os rostos certos de cada jogador, mas faz ficar boa, o formato da
+  cabeça, cabelo etc."; contrato "A forma da cabeça de cada jogador — Etapa 5.2c", `PESQUISA-ETAPA5.md` "Etapa 5.2c"): só
+  desenho, só no corpo novo da edição pro. `tools/rostos-reais/molde.py` (uma vez: a cabeça do jogo lida do `corpo.bin`, os
+  478 marcos simétricos com o ponto 3D e a UV, o crânio-base) e `forma.py` (por jogador: Procrustes + RBF φ(r) = r, os olhos
+  e a boca em bloco) → `assets/rostos-reais/forma-molde.json` + `<liga>/<chave>.forma.bin` (~10 KB, int8);
+  `render/humano3d.js` lê no vertex shader (`aForma` + `tFormas` RGBA8 na camada do rosto, antes da pele: cenas, replay e
+  sombra iguais). **O crânio-base é o contrato com o cabelo 3D**: a forma é ZERO no cabelo pintado + 1 cm, das orelhas para
+  trás (x < 0,035 m) e na costura do pescoço (a lista `cranio` do json); rampa de 4 a 30 mm. O processo v3 das texturas (o
+  `b3d07083` se perdeu e foi refeito): a UV dos marcos do mesmo molde, a luz dura de lado pelo lado espelhado, o tom pela
+  média com a foto do TM, a íris no tom da foto, a foto do TM quando não há a do Commons, documento nunca; sem o Blender.
+  112 → 127 rostos; SFace (render × foto do TM) mediana 0,386 → 0,411, confusão 33% → 22%. Testes `teste-rostos-reais`
+  F1–F7 e `teste-corpo-tela` C4/C17–C19; a medida: `tools/rostos-reais/avaliar_sface.py`. Lições:
+  - ponto repetido no sistema da RBF (a costura da UV duplica o vértice) deixa a matriz singular: tirar os pontos a < 1 mm;
+  - restrição dura perto de marco macio estica a faixa entre os dois: tirar do campo os marcos a < 6 mm dos blocos;
+  - a normal da malha deformada se solda como a da exportação (posição E ângulo < 60°): só pela posição, a fenda da boca
+    juntava os dois lábios;
+  - "não rasga" se mede pela relação (a pálpebra contra a semelhança do globo), não pela distância.
+- **Cabelos 3D** (Etapa 5, 28/11; dono: "faz os rostos certos de cada jogador, mas faz ficar boa, o formato da cabeça,
+  cabelo etc."; PR #656; contrato "Cabelos 3D — Etapa 5", `PESQUISA-ETAPA5.md` "Cabelo 3D dos jogadores"; item 131 da FILA,
+  as escolhas no "Depende do dono" 34): só com o corpo humano (`?corpo=humano` e a edição pro). Só desenho (fecho 0, hashes
+  IGUAIS, nada no `config.js`); o manequim não muda.
+  - **A biblioteca**: 14 penteados tirados dos avatares masculinos do Rocketbox (MIT; os mesmos do corpo): careca, raspado,
+    degradê, moicano, curto liso, curto espetado, topete, curto cacheado, cacheado, black power, médio, longo, longo preso e
+    dreads. Cada um tem até três peças, como no Rocketbox: os CARDS (tiras com transparência), o CASCO (a cabeça de origem
+    inflada na forma do penteado) e o COURO (o cabelo pintado na pele, no shader da cabeça, por cima do rosto). Tranças nagô
+    o Rocketbox não tem (os dreads são o mais perto).
+  - **O encaixe** (`tools/humano/cabelos.py`, offline): todo vértice de toda LOD a ≥ 3 mm da pele da cabeça e a ≥ 12 mm do
+    corpo; a borda do casco desce até a pele; o cabelo é rígido no osso da cabeça e nada desce abaixo da base do pescoço (os
+    longos encolhem na vertical; o rabo de cavalo sai). LODs de até 1.255 / 650 / 160 / 60 triângulos; na LOD3 só os
+    volumosos (os curtos de longe ficam no couro). O atlas guarda só a LUMINÂNCIA dos fios e a cobertura: a cor é de cada
+    jogador.
+  - **No jogo** (`render/cabelos3d.js`, sob demanda): uma `BatchedMesh` para todos — +1 chamada na cena e +1 no mapa de
+    sombra com `WEBGL_multi_draw`; sem ela, só os 4 maiores na tela e sem sombra. A matriz de cada um é a de PELE do osso da
+    cabeça (segue a cabeça em toda pose e cena por construção). Alfa para cobertura com MSAA (Média e Alta: `cena3d.amostras`
+    pelo `alfaDoCanvas`), recorte sem ele (Baixa), o alfa escalado pelo mip (Golus 2017). Some com `OCULTA.cabeca`.
+  - **O penteado e a cor de cada jogador**: com foto (os 278 do Brasileirão no TM), `assets/rostos-reais/br-cabelo.json`
+    (`tools/humano/cabelos_fotos.py`: a cor pela mediana da classe "cabelo" do segmentador do MediaPipe, o penteado por
+    medidas da máscara contra o rosto e TODAS as fotos conferidas olhando — 163 mudaram na curadoria,
+    `tools/humano/cabelos-curadoria-br.json`); sem foto, o `look` do pedido do TM; sem nenhum dos dois (os fictícios, os
+    árbitros, os treinadores), o sorteio fixo do id com a mistura pelo tom de pele do manequim e a cor de cabelo dele. A
+    barba continua na textura do rosto.
+  - **A cabeça** (o contrato com a frente do rosto): a deformação da cabeça é ZERO acima da linha do cabelo, no alto e na
+    nuca; se um dia precisar mexer ali, refazer o `cabelos.py` (a folga de 3 mm é medida contra a cabeça do `corpo.bin`).
+  - Testes: `teste-cabelos` (Node, padrão: assets, LODs, folga, escolha, cobertura, as poses do jogo) e `teste-corpo-tela`
+    C12a–C14 e C16 (`--so-cabelo`); `teste-carga` (`SO_CORPO_HUMANO`); `teste-prejogo --corpo humano --so-cel` (o pré-jogo
+    com o corpo humano). Folhas: `tools/prints-cabelos.mjs`; identidade: `tools/humano/sface_cabelos.py`.
+  - Lições:
+    - **Decimar por agrupamento põe o vértice na média do grupo, que numa superfície curva cai para dentro**: a folga se
+      refaz DEPOIS da LOD (havia vértices a 0,02 mm da pele na LOD2–3).
+    - **O sinal da distância a uma malha é pela pseudo-normal da feição mais perta** (vértice, aresta ou face; Bærentzen e
+      Aanæs 2005), com a malha SOLDADA pela posição (a costura da UV abre arestas) e a borda contada como fora: pela normal da
+      face mais perto, 100% das poses "atravessavam" o corpo.
+    - **Teste de "segue a cabeça" mede a MALHA sozinha** (o quadro com ela × com ela escondida): o couro, pintado na pele,
+      segue a cabeça por construção e enchia a conta. Provado por mutação: a matriz da vaga vizinha reprova; a do osso do
+      pescoço ou do peito no lugar da cabeça passa — nas poses do jogo a cabeça anda quase rígida com o tronco e a diferença na
+      tela fica abaixo da franja do cabelo (o teste protege o que se vê, não o número do osso).
+    - **O `renderer.info` zera depois do mapa de sombra**: as chamadas da sombra não entram na conta do jogo.
 - **Gráficos do celular** (item 45, categoria I, PR #639; dono, fila antiga: "melhora extrema dos gráficos no celular
   (qualidade baixa/média)"; contrato "Gráficos do celular (item 45)", `PESQUISA-ESTADIO.md` §19 e §19.1, plano e medidas em
   `PLANO-GRAFICOS.md`; as escolhas no "Depende do dono" 30): só desenho (fecho 0, hashes
