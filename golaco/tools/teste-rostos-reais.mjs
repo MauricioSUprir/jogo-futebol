@@ -10,12 +10,33 @@
 //   R5 a pele de cada um é um tom de pele (L* 20–80, matiz 30–75°) — a foto escura, de flash ou de luz verde não passa;
 //   R6 o tamanho da pasta da liga ≤ 8 MB (baixado só na edição pro, só os rostos de quem está em campo);
 //   R7 a foto é de frente e neutra (|yaw| ≤ 22°, pitch −13…16°, sorriso ≤ 0,65, boca ≤ 0,15, bico ≤ 0,45, olhos abertos).
-// Na versão sem os rostos reais reprova (R1: o índice não existe).
+// A FORMA da cabeça (Etapa 5.2c, processo v3: tools/rostos-reais/molde.py + forma.py; humano3d.js "A forma"):
+//   F1 o molde (assets/rostos-reais/forma-molde.json) bate com o corpo (assets/jogador: o nº de vértices da cabeça nas LOD0–1),
+//      os índices são válidos, sem repetir, e o crânio-base não fica de fora: todo vértice da pele com y ≥ 1,72 m (acima da
+//      linha do cabelo da cabeça base, 1,725–1,738 na testa), x < 0,035 m (da frente da orelha para trás: orelhas, nuca,
+//      topo) ou a ≤ 1,2 cm da costura do pescoço está na lista `cranio` — a conta feita AQUI, pela malha;
+//   F2 cada rosto tem a sua forma (<liga>/<chave>.forma.bin: 'FRM1', n0 e n1 do molde, 6 bytes por vértice) e nenhuma sobra;
+//   F3 ZERO no crânio-base (o contrato com o cabelo 3D): em toda forma, o deslocamento de todo vértice do `cranio` que a
+//      forma mexe é exatamente 0;
+//   F4 os limites: o maior deslocamento de cada um entre 1 e 15,9 mm (a forma existe e não estoura o int8), a mediana entre
+//      2 e 10 mm; a normal muda ≤ 0,6; nenhum triângulo da pele vira (normal com o sinal trocado) nem estica além de 2,5× ou
+//      encolhe abaixo de 0,25× da área (LOD0 e LOD1; os de menos de 1 mm² — as lascas da fenda da boca, menores que a
+//      quantização de 0,125 mm — só não podem virar);
+//   F5 os olhos não rasgam: a pálpebra (a pele a ≤ 6 mm do globo) e o globo andam juntos — a translação e a escala do globo
+//      (o centro e a distância média ao centro) levam a pálpebra ao lugar dela a ≤ 0,35 mm (a quantização é 0,125 mm por eixo);
+//      a boca fica fechada: os vértices da pele a ≤ 1,5 mm um do outro no repouso, na boca (a fenda entre os lábios), se
+//      afastam ≤ 0,5 mm;
+//   F6 determinismo do caminho da GPU: o byte do arquivo levado à textura RGBA8 (+128) e lido como o shader lê
+//      (floor(t·255 + 0,5) − 128) dá o MESMO int8 em todos os vértices de todas as formas; a mesma forma lida duas vezes,
+//      os mesmos vértices;
+//   F7 cobertura: ≥ 120 rostos (a v2 tinha 112) e pasta ≤ 8 MB com as formas.
+// Na versão sem os rostos reais reprova (R1: o índice não existe); sem a forma (a v2), reprova no F1.
 //   node tools/teste-rostos-reais.mjs [--liga br]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tabelaTexto } from './lib/medidas.mjs';
+import { lerCorpo } from '../js/render/corpo-dados.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -98,6 +119,161 @@ reg('R7 foto de frente e com o rosto neutro (sem sorriso aberto, boca aberta, bi
 
 // R6
 reg('R6 tamanho da pasta da liga', `${(total / 1048576).toFixed(2).replace('.', ',')} MB em ${arquivos.length} texturas`, '≤ 8 MB', total <= 8 * 1048576);
+
+// ---------------------------------------------------------------------------------------------------- a FORMA (F1–F7)
+const arqMolde = path.join(PASTA, 'forma-molde.json');
+const corpoInd = JSON.parse(fs.readFileSync(path.join(RAIZ, 'assets/jogador/corpo.json'), 'utf8'));
+const corpoBin = fs.readFileSync(path.join(RAIZ, 'assets/jogador/corpo.bin'));
+const corpo = lerCorpo(corpoInd, corpoBin.buffer.slice(corpoBin.byteOffset, corpoBin.byteOffset + corpoBin.byteLength));
+const molde = fs.existsSync(arqMolde) ? JSON.parse(fs.readFileSync(arqMolde, 'utf8')) : null;
+/** A pele e os dois globos dos olhos de uma cabeça (componentes soldando pela posição). */
+function partesCabeca(h) {
+  const n = h.nv, pai = Int32Array.from({ length: n }, (_, i) => i);
+  const raiz = i => { while (pai[i] !== i) { pai[i] = pai[pai[i]]; i = pai[i]; } return i; };
+  const une = (a, b) => { a = raiz(a); b = raiz(b); if (a !== b) pai[a] = b; };
+  for (let t = 0; t < h.idx.length; t += 3) { une(h.idx[t], h.idx[t + 1]); une(h.idx[t + 1], h.idx[t + 2]); }
+  const visto = new Map();
+  for (let i = 0; i < n; i++) {
+    const k = [0, 1, 2].map(c => Math.round(h.pos[i * 3 + c] / 1e-5)).join(',');
+    if (visto.has(k)) une(i, visto.get(k)); else visto.set(k, i);
+  }
+  const comp = Array.from({ length: n }, (_, i) => raiz(i)), cont = new Map();
+  for (const c of comp) cont.set(c, (cont.get(c) ?? 0) + 1);
+  const pele = [...cont].sort((a, b) => b[1] - a[1])[0][0];
+  const globos = [...cont.keys()].filter(c => c !== pele).map(c => comp.flatMap((x, i) => (x === c ? [i] : [])));
+  return { pele: comp.map(c => c === pele), globos };
+}
+const P = (h, i) => [h.pos[i * 3], h.pos[i * 3 + 1], h.pos[i * 3 + 2]];
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+if (!molde) reg('F1 o molde da forma (assets/rostos-reais/forma-molde.json)', 'não existe', 'existe', false);
+else {
+  // F1
+  const cab = [0, 1].map(nv => corpo.lods[nv].partes.cabeca);
+  const prob = [];
+  const partes = cab.map(partesCabeca);
+  [0, 1].forEach(nv => {
+    const l = molde.lods?.find(x => x.nivel === nv), h = cab[nv];
+    if (!l || l.nv !== h.nv) { prob.push(`LOD${nv}: nv ${l?.nv} × corpo ${h.nv}`); return; }
+    for (const nome of ['mexem', 'cranio']) {
+      const v = l[nome] ?? [];
+      if (new Set(v).size !== v.length || v.some(i => !Number.isInteger(i) || i < 0 || i >= h.nv)) prob.push(`LOD${nv}: ${nome} com índice ruim`);
+    }
+    // a costura do pescoço: as arestas da pele (soldada) com um triângulo só, abaixo de 1,56 m
+    const chave = i => [0, 1, 2].map(c => Math.round(h.pos[i * 3 + c] / 1e-5)).join(',');
+    const ar = new Map();
+    for (let t = 0; t < h.idx.length; t += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) {
+      const i = h.idx[t + a], j = h.idx[t + b];
+      if (!partes[nv].pele[i]) continue;
+      const k = [chave(i), chave(j)].sort().join('|');
+      ar.set(k, { n: (ar.get(k)?.n ?? 0) + 1, i, j });
+    }
+    const borda = [];
+    for (const { n, i, j } of ar.values()) if (n === 1 && h.pos[i * 3 + 1] < 1.56) for (let s = 0; s <= 10; s++) { const a = P(h, i), b = P(h, j); borda.push(a.map((x, c) => x + (b[c] - x) * s / 10)); }
+    const cranio = new Set(l.cranio ?? []);
+    let fora = 0, ex = '';
+    for (let i = 0; i < h.nv; i++) {
+      if (!partes[nv].pele[i]) continue;
+      const p = P(h, i);
+      const deve = p[1] >= 1.72 || p[0] < 0.035 || borda.some(b => dist(b, p) <= 0.012);
+      if (deve && !cranio.has(i)) { fora++; ex ||= `LOD${nv} v${i} (${p.map(x => x.toFixed(3)).join(', ')})`; }
+    }
+    if (fora) prob.push(`${fora} do crânio-base fora da lista (ex.: ${ex})`);
+  });
+  reg('F1 o molde bate com o corpo (LOD0–1) e o crânio-base (y ≥ 1,72 m, x < 0,035 m, a ≤ 1,2 cm da costura do pescoço) está todo na lista',
+    prob.length ? prob.slice(0, 2).join('; ') : `mexem ${molde.lods.map(l => l.mexem.length).join(' + ')}; crânio ${molde.lods.map(l => l.cranio?.length).join(' + ')}`, 'sem problema', prob.length === 0);
+  // F2–F6
+  const n0 = molde.lods[0].mexem.length, n1 = molde.lods[1].mexem.length;
+  const lerForma = k => {
+    const f = path.join(pastaLiga, k + '.forma.bin');
+    if (!fs.existsSync(f)) return null;
+    const b = fs.readFileSync(f);
+    if (b.toString('ascii', 0, 4) !== 'FRM1' || b.readUInt16LE(4) !== n0 || b.readUInt16LE(6) !== n1 || b.length !== 8 + 6 * (n0 + n1)) return 'ruim';
+    return new Int8Array(b.buffer, b.byteOffset + 8, 6 * (n0 + n1));
+  };
+  const sobraF = fs.existsSync(pastaLiga) ? fs.readdirSync(pastaLiga).filter(f => f.endsWith('.forma.bin') && !indice[f.slice(0, -10)]) : [];
+  const formas = Object.fromEntries(chaves.map(k => [k, lerForma(k)]));
+  const semForma = chaves.filter(k => !(formas[k] instanceof Int8Array));
+  reg('F2 cada rosto tem a sua forma (FRM1, n0/n1 do molde, 6 bytes por vértice); nenhuma sobrando',
+    `${chaves.length - semForma.length}/${chaves.length}; ${semForma.length} sem ou ruins${semForma.length ? ' (ex.: ' + semForma[0] + ')' : ''}; ${sobraF.length} sobrando`, 'todos; 0', semForma.length === 0 && sobraF.length === 0);
+  // os deslocamentos por LOD (vértice da cabeça → [dx, dy, dz] em m; normal → [nx, ny, nz])
+  const PASSO = 0.000125;
+  const desloc = q => [0, 1].map(nv => {
+    const l = molde.lods[nv], base = nv ? n0 : 0, dp = new Float64Array(cab[nv].nv * 3), dn = new Float64Array(cab[nv].nv * 3);
+    l.mexem.forEach((v, j) => { for (let c = 0; c < 3; c++) { dp[v * 3 + c] = q[(base + j) * 6 + c] * PASSO; dn[v * 3 + c] = q[(base + j) * 6 + 3 + c] / 127; } });
+    return { dp, dn };
+  });
+  const cranioSet = [0, 1].map(nv => new Set(molde.lods[nv].cranio ?? []));
+  let naoZero = 0, exZ = '', dmax = [], dnMax = 0, viram = 0, esticam = 0, exT = '', olhoMax = 0, exO = '', bocaMax = 0, exB = '', gpuDif = 0, duasVezes = 0;
+  // os vizinhos dos globos (a pálpebra) e os pares da boca (a pele a ≤ 3 mm no repouso, na região da boca), por LOD
+  const geo = [0, 1].map(nv => {
+    const h = cab[nv], pt = partes[nv];
+    const anel = pt.globos.map(g => { const s = []; for (let i = 0; i < h.nv; i++) if (pt.pele[i] && g.some(j => dist(P(h, i), P(h, j)) < 0.006)) s.push(i); return s; });
+    const boca = [];
+    for (let i = 0; i < h.nv; i++) {
+      const p = P(h, i);
+      if (!pt.pele[i] || p[0] < 0.1 || Math.abs(p[2]) > 0.03 || p[1] < 1.57 || p[1] > 1.6) continue;
+      for (let j = i + 1; j < h.nv; j++) { const q = P(h, j); if (pt.pele[j] && q[0] > 0.1 && dist(p, q) > 1e-5 && dist(p, q) <= 0.0015) boca.push([i, j, dist(p, q)]); }
+    }
+    return { anel, boca };
+  });
+  for (const k of chaves) {
+    const q = formas[k];
+    if (!(q instanceof Int8Array)) continue;
+    // F6: o caminho da GPU (o byte +128 na textura RGBA8, lido como o shader lê) dá o mesmo int8
+    for (let i = 0; i < q.length; i++) { const u = ((q[i] & 255) + 128) & 255; const t = u / 255; if (Math.floor(t * 255 + 0.5) - 128 !== q[i]) gpuDif++; }
+    const D = desloc(q), D2 = desloc(lerForma(k));
+    for (let nv = 0; nv < 2; nv++) for (let i = 0; i < D[nv].dp.length; i++) if (D[nv].dp[i] !== D2[nv].dp[i] || D[nv].dn[i] !== D2[nv].dn[i]) duasVezes++;
+    let m = 0;
+    for (let nv = 0; nv < 2; nv++) {
+      const h = cab[nv], { dp, dn } = D[nv];
+      for (const v of molde.lods[nv].mexem) {
+        const d = Math.hypot(dp[v * 3], dp[v * 3 + 1], dp[v * 3 + 2]);
+        if (cranioSet[nv].has(v) && d !== 0) { naoZero++; exZ ||= `${k} LOD${nv} v${v} ${(d * 1000).toFixed(2)} mm`; }
+        if (nv === 0) m = Math.max(m, d);
+        dnMax = Math.max(dnMax, Math.hypot(dn[v * 3], dn[v * 3 + 1], dn[v * 3 + 2]));
+      }
+      // os triângulos da pele: a normal não troca de sinal e a área fica em [0,45; 2,2]×
+      const Q = i => [h.pos[i * 3] + dp[i * 3], h.pos[i * 3 + 1] + dp[i * 3 + 1], h.pos[i * 3 + 2] + dp[i * 3 + 2]];
+      const nor = (A, B, C) => { const u = B.map((x, c) => x - A[c]), w = C.map((x, c) => x - A[c]); return [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; };
+      for (let t = 0; t < h.idx.length; t += 3) {
+        const [a, b, c] = [h.idx[t], h.idx[t + 1], h.idx[t + 2]];
+        if (!partes[nv].pele[a]) continue;
+        const n0_ = nor(P(h, a), P(h, b), P(h, c)), n1_ = nor(Q(a), Q(b), Q(c));
+        const a0 = Math.hypot(...n0_), a1 = Math.hypot(...n1_);
+        if (a0 < 1e-12) continue;
+        const lasca = a0 / 2 < 1e-6; // < 1 mm²
+        if (n0_[0] * n1_[0] + n0_[1] * n1_[1] + n0_[2] * n1_[2] <= 0) { viram++; exT ||= `${k} LOD${nv} t${t / 3}`; }
+        else if (!lasca && (a1 / a0 > 2.5 || a1 / a0 < 0.25)) { esticam++; exT ||= `${k} LOD${nv} t${t / 3} ×${(a1 / a0).toFixed(2)}`; }
+      }
+      // F5: a pálpebra e o globo juntos — a translação e a escala do globo levam a pálpebra ao lugar dela
+      partes[nv].globos.forEach((g, gi) => {
+        const c0 = [0, 1, 2].map(c => g.reduce((a, j) => a + P(h, j)[c], 0) / g.length), c1 = [0, 1, 2].map(c => g.reduce((a, j) => a + Q(j)[c], 0) / g.length);
+        const e = g.reduce((a, j) => a + dist(Q(j), c1), 0) / Math.max(1e-12, g.reduce((a, j) => a + dist(P(h, j), c0), 0));
+        for (const i of geo[nv].anel[gi]) {
+          const pr = [0, 1, 2].map(c => c1[c] + e * (P(h, i)[c] - c0[c])), r = dist(pr, Q(i));
+          if (r > olhoMax) { olhoMax = r; exO = `${k} LOD${nv}`; }
+        }
+      });
+      for (const [i, j, d0] of geo[nv].boca) { const e = dist(Q(i), Q(j)) - d0; if (e > bocaMax) { bocaMax = e; exB = `${k} LOD${nv}`; } }
+    }
+    dmax.push(m);
+  }
+  reg('F3 ZERO no crânio-base (o cabelo, as orelhas, a nuca, o topo e a costura do pescoço) em toda forma', `${naoZero} deslocamentos ≠ 0${exZ ? ' (ex.: ' + exZ + ')' : ''}`, '0', naoZero === 0 && dmax.length > 0);
+  const ds = [...dmax].sort((a, b) => a - b), med = ds[ds.length >> 1] ?? 0;
+  reg('F4 os limites: o maior deslocamento de cada um 1–15,9 mm (mediana 2–10), a normal ≤ 0,6, nenhum triângulo virado nem esticado (0,25–2,5× a área)',
+    `maior ${((ds[0] ?? 0) * 1000).toFixed(1)}–${((ds[ds.length - 1] ?? 0) * 1000).toFixed(1)} mm (mediana ${(med * 1000).toFixed(1)}); normal ${dnMax.toFixed(2)}; ${viram} virados, ${esticam} esticados${exT ? ' (ex.: ' + exT + ')' : ''}`,
+    'sim; ≤ 0,6; 0; 0', ds.length > 0 && ds[0] >= 0.001 && ds[ds.length - 1] <= 0.0159 && med >= 0.002 && med <= 0.010 && dnMax <= 0.6 && viram === 0 && esticam === 0);
+  reg('F5 os olhos e a boca não rasgam: a pálpebra vai com o globo (≤ 0,35 mm), a fenda da boca fechada (abre ≤ 0,5 mm)',
+    `olho ${(olhoMax * 1000).toFixed(2)} mm${exO ? ' (' + exO + ')' : ''}; boca ${(bocaMax * 1000).toFixed(2)} mm${exB ? ' (' + exB + ')' : ''} em ${geo[0].boca.length + geo[1].boca.length} pares`,
+    '≤ 0,35; ≤ 0,5', dmax.length > 0 && olhoMax <= 0.00035 && bocaMax <= 0.0005 && geo[0].boca.length > 0);
+  reg('F6 determinismo: o byte da forma pelo caminho da GPU (RGBA8 +128, lido como o shader) = o int8 do arquivo; a mesma forma lida duas vezes = os mesmos vértices',
+    `${gpuDif} bytes diferentes; ${duasVezes} diferenças entre as duas leituras`, '0; 0', gpuDif === 0 && duasVezes === 0 && dmax.length > 0);
+  let totalF = 0;
+  for (const k of chaves) { const f = path.join(pastaLiga, k + '.forma.bin'); if (fs.existsSync(f)) totalF += fs.statSync(f).size; }
+  reg('F7 cobertura: ≥ 120 rostos com textura e forma (a v2: 112); a pasta com as formas ≤ 8 MB',
+    `${chaves.length - semForma.length} rostos; ${((total + totalF) / 1048576).toFixed(2).replace('.', ',')} MB (formas ${(totalF / 1048576).toFixed(2).replace('.', ',')} MB)`, '≥ 120; ≤ 8 MB',
+    chaves.length - semForma.length >= 120 && total + totalF <= 8 * 1048576);
+}
 
 // informativo: a idade das fotos
 const anos = chaves.map(k => indice[k].foto.data?.[0]).filter(Boolean);

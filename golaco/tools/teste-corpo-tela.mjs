@@ -30,9 +30,20 @@
 //      (textureGrad → 1 / 0): C11a longe da borda das caixas o de sempre = o implícito (o gradiente de cada projeção e o
 //      nível da cabeça certos); C11b nos pontos da faixa de ±2 px da borda de cada logo onde o implícito escurece (o
 //      tracejado no canto da caixa e na manga; ≥ 5), o de sempre = a camisa. Ver bordasDecalques.
-// Na versão sem o corpo humano reprova (C0); na base dos itens 62 e 63 (7cb052ad) reprovam o C9, o C9b, o C10 e o C11b.
-//   node tools/teste-corpo-tela.mjs [--so-pro] [--prints <pasta>]   (--so-pro: só o pedido pro — C4, C6, C8, C9 e C10; --prints:
-//   grava os closes do C9)
+//   A FORMA da cabeça (Etapa 5.2c; humano3d.js "A forma"), no mesmo pedido pro:
+//   C4 também: cada rosto carregado chega com a sua forma (formas = carregados) e o molde (vértices > 0);
+//   C12 a forma aplicada: o close de FRENTE do rosto de um jogador com rosto real, o mesmo quadro com e sem a forma (uma
+//      variante do vertex shader com o deslocamento zero): ≥ 3% dos pixels da cabeça mudam mais de 3 L*; de COSTAS (o
+//      crânio-base: o cabelo, a nuca, as orelhas) nada muda (|ΔL*| p99 ≤ 1 nos pixels da cabeça);
+//   C13 os olhos e a boca sem rasgo: no close de frente e a 3/4, a máscara da parte (a cabeça em vermelho) sem buraco dentro
+//      da silhueta da cabeça (o fundo aparecendo pela fresta entre a pálpebra e o olho ou pela boca): buracos com a forma ≤
+//      os sem a forma + 3 px;
+//   C14 as chamadas do corpo novo (as malhas humano-lod, com a sombra) iguais com e sem a forma no mesmo quadro e a textura da
+//      forma ≤ 1 MB (a VRAM a mais na partida).
+// Na versão sem o corpo humano reprova (C0); na base dos itens 62 e 63 (7cb052ad) reprovam o C9, o C9b, o C10 e o C11b; na
+// base da forma (71c3035c) reprovam o C4 (sem formas) e o C12.
+//   node tools/teste-corpo-tela.mjs [--so-pro] [--prints <pasta>]   (--so-pro: só o pedido pro — C4, C6, C8–C14; --prints:
+//   grava os closes do C9 e da forma)
 import fs from 'node:fs';
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
@@ -91,7 +102,7 @@ if (!SO_PRO) try {
   const B = await abrirPagina(CEL, URL0 + '&q=media&toque=1');
   await B.pagina.waitForTimeout(1500);
   maneqCel = await medir(B, 300);
-  const baixou = B.pedidos.filter(u => /assets\/jogador\/|assets\/rostos-reais\/|humano3d\.js|esqueleto\.js|corpo-dados\.js/.test(u));
+  const baixou = B.pedidos.filter(u => /assets\/jogador\/|assets\/rostos-reais\/|forma-molde\.json|\.forma\.bin|humano3d\.js|esqueleto\.js|corpo-dados\.js/.test(u));
   meta('C3 sem ?corpo=humano o corpo não é baixado', baixou.length ? baixou.map(u => u.split('/').pop()).join(', ') : 'nenhum pedido', 'nenhum pedido', baixou.length === 0);
   erros.push(...B.erros.map(e => 'celular manequim: ' + e));
   await B.navegador.close();
@@ -391,6 +402,115 @@ async function bordasDecalques(pg) {
   }
   return { id: alvo.id, vistas: res };
 }
+/**
+ * C12–C14: a FORMA da cabeça. O close de frente (a 1,1 m, 15° de campo) e a 3/4 e de costas do rosto de um jogador da casa
+ * com rosto real, a página parada, o MESMO quadro com a forma e sem ela (a variante do vertex shader que zera o
+ * deslocamento: `formaLe` → zero) e a máscara da parte (a cabeça em vermelho). Mede: os pixels da cabeça que mudam (frente),
+ * o |ΔL*| de costas, os buracos dentro da silhueta da cabeça e as chamadas.
+ */
+async function formaNoRosto(pg) {
+  await pg.evaluate(() => {
+    const g = window.__golaco;
+    g.relogio.usarManual(true);
+    g.pausar(true);
+    document.documentElement.classList.add('sem-hud');
+  });
+  const alvo = await pg.evaluate(async () => {
+    const g = window.__golaco, A = await import(new URL('js/anim.js', location.href).href);
+    const js = g.mundo.jogadores.filter(j => j.time === 0 && !j.goleiro);
+    const j = js[Math.min(2, js.length - 1)];
+    if (!j) return null;
+    const po = A.pose(j, g.mundo, new Float32Array(A.NJ * 3)), c = A.J.cabeca * 3;
+    return { id: j.id, x: po[c], y: po[c + 1], z: po[c + 2], rumo: j.rumo };
+  });
+  if (!alvo) return { erro: 'sem jogador' };
+  const variante = async nome => pg.evaluate(nome => {
+    const g = window.__golaco;
+    let o = g.estadio.torcidaObj?.mesh ?? null; while (o && o.parent) o = o.parent;
+    const mats = []; o?.traverse(x => { if (/^humano-lod/.test(x.name) && x.material && !mats.includes(x.material)) mats.push(x.material); });
+    for (const mat of mats) {
+      mat.__origF ??= { obc: mat.onBeforeCompile, chave: mat.customProgramCacheKey };
+      const { obc, chave } = mat.__origF;
+      if (!nome) { mat.onBeforeCompile = obc; mat.customProgramCacheKey = chave; }
+      else {
+        mat.onBeforeCompile = (sh, r) => {
+          obc(sh, r);
+          if (nome.includes('sem')) sh.vertexShader = sh.vertexShader.replace('formaLe(_dp, _dn);', '_dp = vec3(0.0); _dn = vec3(0.0);');
+          if (nome.includes('parte')) sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n\tgl_FragColor = vec4(vParte, 1.0 - vParte, 0.0, 1.0);');
+        };
+        mat.customProgramCacheKey = () => 'teste-forma-' + nome;
+      }
+      mat.needsUpdate = true;
+    }
+    // as chamadas das malhas do corpo novo num quadro (o onAfterRender de cada humano-lod, também o da sombra): o total do
+    // quadro varia com o que chega sozinho (a torcida, um logo, a sombra refeita depois da troca do programa) e não serve
+    // para comparar a forma; o que a forma não pode fazer é desenhar o corpo mais vezes
+    g.relogio.avancar(0.01); g.desenhar();
+    let n = 0;
+    const malhas = []; o?.traverse(x => { if (/^humano-lod/.test(x.name)) malhas.push(x); });
+    for (const m of malhas) { m.__oar ??= m.onAfterRender; m.onAfterRender = (...a) => { n++; m.__oar?.(...a); }; }
+    g.desenhar();
+    for (const m of malhas) m.onAfterRender = m.__oar;
+    return { n: mats.length, chamadas: n };
+  }, nome);
+  const vistas = [['frente', 0, 1.1], ['3/4', 0.65, 1.1], ['costas', Math.PI, 1.2]];
+  const img = {}, cham = {};
+  for (const [nome, ang, D] of vistas) {
+    const a = alvo.rumo + ang;
+    await pg.evaluate(([de, para]) => { const g = window.__golaco; g.cameraLivre({ de, para, fov: 15 }); g.relogio.avancar(0.01); g.desenhar(); },
+      [[alvo.x + Math.cos(a) * D, alvo.y + 0.06, alvo.z + Math.sin(a) * D], [alvo.x, alvo.y + 0.03, alvo.z]]);
+    img[nome] = {};
+    for (const v of ['com', 'sem', 'parte-com', 'parte-sem']) {
+      const r = await variante(v === 'com' ? null : v);
+      cham[nome + v] = r.chamadas;
+      img[nome][v] = (await pg.screenshot({ type: 'png', timeout: 180000 })).toString('base64');
+    }
+    // o de sempre de novo DEPOIS das variantes: o que chega sozinho entre um quadro e outro (a torcida, um logo) não conta
+    // como diferença da forma — as chamadas comparadas são as do de sempre logo depois e as sem a forma
+    cham[nome + 'com'] = (await variante(null)).chamadas;
+  }
+  if (PRINTS) { fs.mkdirSync(PRINTS, { recursive: true }); for (const [n, o] of Object.entries(img)) for (const [m, b] of Object.entries(o)) fs.writeFileSync(path.join(PRINTS, `forma-${n.replace(/\W+/g, '-')}-${m}.png`), Buffer.from(b, 'base64')); }
+  const res = {};
+  for (const [nome] of vistas) {
+    res[nome] = await pg.evaluate(async ([a, b, ma, mb]) => {
+      const ler = async s => {
+        const im = new Image(); im.src = 'data:image/png;base64,' + s; await im.decode();
+        const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+        const g2 = cv.getContext('2d'); g2.drawImage(im, 0, 0);
+        return { d: g2.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, h: cv.height };
+      };
+      const A = await ler(a), B = await ler(b), MA = await ler(ma), MB = await ler(mb), W = A.w, H = A.h;
+      const lin = x => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+      const L = (d, i) => { const Y = 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]); return Y > 0.008856 ? 116 * Math.cbrt(Y) - 16 : 903.3 * Y; };
+      const cab = M => { const m = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) { const r = M.d[i * 4], g = M.d[i * 4 + 1], bb = M.d[i * 4 + 2]; m[i] = r > 200 && g < 60 && bb < 60 ? 1 : 0; } return m; };
+      const ca = cab(MA), cb = cab(MB);
+      // os buracos: pixels fora da cabeça que a borda da imagem não alcança andando por fora da cabeça (e do corpo)
+      const buracos = (m, M) => {
+        const corpo = i => M.d[i * 4 + 1] > 200 && M.d[i * 4] < 60;
+        const vis = new Uint8Array(W * H), fila = [];
+        for (let x = 0; x < W; x++) for (const y of [0, H - 1]) { const i = y * W + x; if (!m[i]) { vis[i] = 1; fila.push(i); } }
+        for (let y = 0; y < H; y++) for (const x of [0, W - 1]) { const i = y * W + x; if (!m[i] && !vis[i]) { vis[i] = 1; fila.push(i); } }
+        while (fila.length) {
+          const i = fila.pop(), x = i % W, y = (i / W) | 0;
+          for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1]) if (j >= 0 && !vis[j] && !m[j]) { vis[j] = 1; fila.push(j); }
+        }
+        let n = 0; for (let i = 0; i < W * H; i++) if (!m[i] && !vis[i] && !corpo(i)) n++;
+        return n;
+      };
+      let nCab = 0, mudam = 0; const dl = [];
+      for (let i = 0; i < W * H; i++) {
+        if (!(ca[i] && cb[i])) continue;
+        nCab++;
+        const d = Math.abs(L(A.d, i * 4) - L(B.d, i * 4));
+        dl.push(d); if (d > 3) mudam++;
+      }
+      let silh = 0; for (let i = 0; i < W * H; i++) if (ca[i] !== cb[i]) silh++;
+      dl.sort((p, q) => p - q);
+      return { nCab, mudam, p99: dl.length ? dl[Math.floor(0.99 * (dl.length - 1))] : NaN, silh, burCom: buracos(ca, MA), burSem: buracos(cb, MB) };
+    }, [img[nome].com, img[nome].sem, img[nome]['parte-com'], img[nome]['parte-sem']]);
+  }
+  return { id: alvo.id, res, cham };
+}
 async function rostosNoPedido(edicao) {
   const ped = pedidoRostos(edicao);
   const nav = await abrir({ largura: 1280, altura: 720 });
@@ -407,20 +527,37 @@ async function rostosNoPedido(edicao) {
   const lg = await nav.pagina.evaluate(() => window.__golaco.estadio.corpo?.logos ?? null);
   let nuca = null;
   let decais = null;
+  let forma = null;
   if (edicao === 'pro') {
+    try { forma = await formaNoRosto(nav.pagina); } catch (e) { forma = { erro: e.message }; }
     try { nuca = await nucaDeCostas(nav.pagina); } catch (e) { nuca = { erro: e.message }; }
     try { decais = await bordasDecalques(nav.pagina); } catch (e) { decais = { erro: e.message }; }
   }
   const err = nav.erros.slice();
   await nav.navegador.close();
-  return { r, lg, nuca, decais, err, baixou: pedidos.filter(u => /assets\/rostos-reais\//.test(u)), baixouPat: pedidos.filter(u => /assets\/tm\/patrocinios/.test(u)) };
+  return { r, lg, nuca, decais, forma, err, baixou: pedidos.filter(u => /assets\/rostos-reais\//.test(u)), baixouPat: pedidos.filter(u => /assets\/tm\/patrocinios/.test(u)) };
 }
 let rPro = null, rPub = null;
 try { rPro = await rostosNoPedido('pro'); erros.push(...rPro.err.map(e => 'rostos pro: ' + e)); } catch (e) { erros.push('rostos pro: ' + e.message); }
 if (!SO_PRO) try { rPub = await rostosNoPedido('publica'); erros.push(...rPub.err.map(e => 'rostos pública: ' + e)); } catch (e) { erros.push('rostos pública: ' + e.message); }
-meta('C4 rostos reais na edição pro: cada jogador com rosto pede a textura e todas carregam',
-  rPro?.r ? `${clube}: índice ${rPro.r.indice ? 'sim' : 'não'}; ${rPro.r.carregados}/${rPro.r.pedidos} carregados (${nomes.length} no índice)` : 'sem índice ou não abriu',
-  'carregados = pedidos ≥ 3', rPro?.r && rPro.r.indice && rPro.r.pedidos >= 3 && rPro.r.carregados === rPro.r.pedidos);
+meta('C4 rostos reais na edição pro: cada jogador com rosto pede a textura e todas carregam, cada uma com a sua forma',
+  rPro?.r ? `${clube}: índice ${rPro.r.indice ? 'sim' : 'não'}; ${rPro.r.carregados}/${rPro.r.pedidos} carregados (${nomes.length} no índice); ${rPro.r.formas ?? 0} formas, ${rPro.r.vertices ?? 0} vértices no molde` : 'sem índice ou não abriu',
+  'carregados = pedidos ≥ 3; formas = carregados', rPro?.r && rPro.r.indice && rPro.r.pedidos >= 3 && rPro.r.carregados === rPro.r.pedidos && rPro.r.formas === rPro.r.carregados && rPro.r.vertices > 0);
+{
+  const f = rPro?.forma, r = f?.res;
+  const fr = r?.frente, co = r?.costas, tq = r?.['3/4'];
+  meta('C12 a forma aplicada: de frente ≥ 3% dos pixels da cabeça mudam > 3 L* com e sem a forma; de costas (o crânio-base) nada muda (p99 ≤ 1)',
+    fr && co ? `jogador ${f.id}: frente ${fr.mudam} de ${fr.nCab} px (${(100 * fr.mudam / Math.max(1, fr.nCab)).toFixed(1)}%, a silhueta muda ${fr.silh} px); costas p99 ${co.p99.toFixed(2)} (${co.nCab} px)` : (f?.erro ?? 'não mediu'),
+    '≥ 3%; ≤ 1', fr && co && fr.nCab > 2000 && fr.mudam >= 0.03 * fr.nCab && co.nCab > 2000 && co.p99 <= 1);
+  meta('C13 os olhos e a boca sem rasgo: buracos dentro da silhueta da cabeça com a forma ≤ sem ela + 3 px (frente e 3/4)',
+    fr && tq ? `frente ${fr.burCom} (sem a forma ${fr.burSem}); 3/4 ${tq.burCom} (sem ${tq.burSem})` : (f?.erro ?? 'não mediu'),
+    '≤ sem + 3', fr && tq && fr.burCom <= fr.burSem + 3 && tq.burCom <= tq.burSem + 3);
+  const ch = f?.cham ?? {};
+  const iguais = ['frente', '3/4', 'costas'].every(n => ch[n + 'com'] != null && ch[n + 'com'] === ch[n + 'sem']);
+  meta('C14 as chamadas do corpo novo iguais com e sem a forma (o mesmo quadro) e a textura da forma ≤ 1 MB',
+    f?.cham ? `chamadas ${['frente', '3/4', 'costas'].map(n => `${ch[n + 'com']}/${ch[n + 'sem']}`).join(', ')}; textura da forma ${((rPro?.r?.bytesFormas ?? 0) / 1048576).toFixed(2)} MB` : 'não mediu',
+    'iguais; ≤ 1 MB', iguais && (rPro?.r?.bytesFormas ?? 0) > 0 && rPro.r.bytesFormas <= 1048576);
+}
 meta('C5 na edição pública nada de rosto real é pedido',
   rPub ? `${rPub.baixou.length} pedidos a assets/rostos-reais; rostos ${JSON.stringify(rPub.r)}` : 'não abriu', '0', rPub && rPub.baixou.length === 0 && !(rPub.r?.pedidos > 0));
 meta('C6 patrocínios na edição pro (versão de teste): os logos das camisas reais são pedidos e carregam',
@@ -483,7 +620,7 @@ meta('C2 triângulos dos jogadores ≤ o teto (Média 60 mil no celular, Alta 12
   `celular ${h?.maxTri ?? '-'}; PC ${pc?.maxTri ?? '-'}`, '≤ 60000; ≤ 120000', h && pc && h.maxTri <= 6e4 && pc.maxTri <= 1.2e5 && pc.corpo?.pronto);
 meta('C8 sem erro no console', erros.length ? erros.slice(0, 3).join(' | ').slice(0, 300) : '0', '0', erros.length === 0);
 
-if (SO_PRO) for (let i = res.length - 1; i >= 0; i--) if (!/^C([4689]|9b|10|11[ab]) /.test(res[i].nome)) res.splice(i, 1);
+if (SO_PRO) for (let i = res.length - 1; i >= 0; i--) if (!/^C([4689]|9b|10|11[ab]|1[234]) /.test(res[i].nome)) res.splice(i, 1);
 const L = Math.max(...res.map(r => r.nome.length));
 for (const r of res) console.log(`${r.ok ? 'PASSOU  ' : 'REPROVOU'}  ${r.nome.padEnd(L)}  ${r.medido}   (alvo: ${r.alvo})`);
 const falhou = res.some(r => !r.ok);
