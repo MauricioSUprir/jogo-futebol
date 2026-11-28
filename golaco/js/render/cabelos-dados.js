@@ -5,7 +5,7 @@
 //
 // A escolha, em ordem:
 //  1. a FOTO (edição pro do Total Match, os jogadores com foto: assets/rostos-reais/<liga>-cabelo.json — o penteado e a cor
-//     tirados da foto pela segmentação, conferidos olhando; tools/rostos-reais/cabelos_fotos.py);
+//     tirados da foto pela segmentação, conferidos olhando; tools/humano/cabelos_fotos.py);
 //  2. o `look` do pedido do TM (`hair` short/buzz/curly/afro/bald/bun/long e `hairColor`: sorteado lá, fixo por jogador);
 //  3. sem nenhum dos dois (os fictícios do jogo, os árbitros, os treinadores): pelo id, como o manequim — a cor é a que o
 //     manequim já sorteia (render/jogador3d.js CABELOS, sorteio(id, 2)) e o penteado sai de outro sorteio do id, com a

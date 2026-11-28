@@ -427,7 +427,7 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
   let perfilDe = null; // id → {chave (do rosto real), num, cabelo, look, tmId} (definirPerfis; o Total Match)
   let cabeloForcado = null; // testes e folhas de conferência: id → {estilo, cor} (forcarCabelos)
   let ocultaForcada = null; // testes do corpo humano: id → bits de OCULTA (forcarOculta; o replay põe os dele na lista)
-  // o pedido da escolha do cabelo (render/cabelos-dados.js cabeloDoJogador): o pele e a cor do manequim pelos mesmos sorteios
+  // o pedido da escolha do cabelo (render/cabelos-dados.js cabeloDoJogador): a pele e a cor do manequim pelos mesmos sorteios
   const pedidoCabelo = (jg, nomeKit, perfil) => ({ id: jg.id, tecnico: !!jg.tecnico, arbitro: nomeKit === 'arbitro',
     foto: cabeloForcado?.get(jg.id) ?? perfil?.cabelo ?? null, look: perfil?.look ?? null, tmId: perfil?.tmId ?? null,
     peleIdx: Math.floor(sorteio(jg.id, 1) * PELES.length), corId: CABELOS[Math.floor(sorteio(jg.id, 2) * CABELOS.length)] });

@@ -5213,7 +5213,8 @@ sem o corpo humano nada do cabelo é pedido). Pesquisa e decisões: `PESQUISA-ET
   rente, A4 a escolha, A5 a cobertura do Brasileirão, A6 as poses do jogo — rígido no osso da cabeça e sem atravessar o
   tronco, o pescoço e os ombros; o braço que encosta na cabeça no mergulho, informativo, junto com quanto ele entra na pele da
   cabeça); `teste-corpo-tela` C1 (o humano sem o cabelo contra o manequim), C3, C12a (os penteados da foto na tela), C12b (o
-  close: aparece e fica em volta da cabeça), C13 (o cabeceio e o mergulho: o cabelo em volta da cabeça desenhada), C14
+  close: aparece e fica em volta da cabeça), C13 (o cabeceio e o mergulho: a MALHA do curto liso a ≤ 2,5 cm da cabeça
+  desenhada), C14
   (OCULTA), C16 (+1 a +2 chamadas no mesmo quadro); `teste-carga` (`SO_CORPO_HUMANO`: nada disso no download inicial).
   Folhas: `tools/prints-cabelos.mjs`; identidade: `tools/humano/sface_cabelos.py`.
 

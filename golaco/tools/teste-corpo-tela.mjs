@@ -468,8 +468,11 @@ async function compararCabelo(pg, A, B, M, r) {
       D[i] = v;
     }
     let dentro = 0;
-    for (let i = 0; i < W * H; i++) if (dif[i] && D[i] / 3 <= r) dentro++;
-    return { n, dentro, cabeca: nc };
+    const ds = [];
+    for (let i = 0; i < W * H; i++) if (dif[i]) { ds.push(D[i] / 3); if (D[i] / 3 <= r) dentro++; }
+    ds.sort((p, q) => p - q);
+    // a distância (px) dos pixels que mudam até a cabeça: o p99 e o máximo
+    return { n, dentro, cabeca: nc, p99: ds.length ? ds[Math.min(ds.length - 1, Math.floor(0.99 * ds.length))] : NaN, max: ds.length ? ds[ds.length - 1] : NaN };
   }, [A, B, M, r]);
 }
 /**
@@ -586,7 +589,8 @@ async function cabelosNaTela(pg) {
       await mirar(achou.id, v.ang, 1.2, 30);
       await forcar({ [achou.id]: CL }); const A = await foto();
       await malhaVisivel(false); const B = await foto(); await malhaVisivel(true);
-      r.push({ ang: +v.ang.toFixed(2), ...(await compararCabelo(pg, A, B, v.M, 0.025 * pxm(1.2, 30))) });
+      const c = await compararCabelo(pg, A, B, v.M, 0.025 * pxm(1.2, 30));
+      r.push({ ang: +v.ang.toFixed(2), ...c, p99cm: c.p99 / pxm(1.2, 30) * 100, maxcm: c.max / pxm(1.2, 30) * 100 });
       if (PRINTS) { fs.mkdirSync(PRINTS, { recursive: true }); fs.writeFileSync(path.join(PRINTS, `cabelo-${tipo}-${r.length}.png`), Buffer.from(A, 'base64')); }
     }
     await forcar(null);
@@ -707,8 +711,11 @@ meta('C1 chamadas de desenho na TV do celular: humano (sem o cabelo 3D) ≤ mane
   const segue = ['cabeceio', 'mergulho'].map(t => {
     const x = cb[t], vs = x?.vistas ?? [];
     return { t, x, ok: vs.length === 2 && vs.every(v => v.n >= 1500 && v.dentro >= 0.97 * v.n),
-      txt: vs.length ? `${t} (id ${x.id}, tick ${x.tick}): ${vs.map(v => `${v.n} px, ${(100 * v.dentro / Math.max(1, v.n)).toFixed(1)}% em volta (câmera a ${v.ang} rad)`).join(' / ')}` : `${t}: ${x?.erro ?? 'não mediu'}` };
+      txt: vs.length ? `${t} (id ${x.id}, tick ${x.tick}): ${vs.map(v => `${v.n} px, ${(100 * v.dentro / Math.max(1, v.n)).toFixed(1)}% em volta, p99 ${v.p99cm.toFixed(2)} cm, máx ${v.maxcm.toFixed(2)} cm (câmera a ${v.ang} rad)`).join(' / ')}` : `${t}: ${x?.erro ?? 'não mediu'}` };
   });
+  // (o p99 e o máximo da distância, informativos: a franja e as pontas do curto liso passam ~2 cm do contorno da cabeça. A
+  // mutação "a matriz da vaga vizinha" reprova — 0 px no mergulho; as do osso do pescoço e do peito no lugar da cabeça passam:
+  // nas poses do jogo a cabeça anda quase rígida com o tronco, a diferença na tela fica abaixo da franja)
   meta('C13 a malha do cabelo segue a cabeça no cabeceio (no contato) e no mergulho (no pico): o curto liso em 2 vistas, ≥ 1500 px da malha e ≥ 97% a ≤ 2,5 cm da cabeça desenhada',
     segue.map(x => x.txt).join('; '), '≥ 1500; ≥ 97% a ≤ 2,5 cm', segue.every(x => x.ok));
   const oc = cb.oculta;
