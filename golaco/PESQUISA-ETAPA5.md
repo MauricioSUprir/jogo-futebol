@@ -2107,3 +2107,116 @@ Fica a medir a qualidade.
 - gltfpack 1.3.0 (`-ar`, `-at`, `-af`, `-ac`): https://github.com/zeux/meshoptimizer/tree/master/gltf
 - Scripts desta pesquisa: `$E/scripts/cmu_medir.py`, `bvh_medir.py`, `zip_faixas.py`, `medir_rb_anim.py`,
   `medir-pose-jogo.mjs`, `mocap_compacto.py`, `bench-mocap.mjs`, `glb-anims.mjs`
+
+---
+
+## Etapa 5.2c: a forma da cabeça de cada jogador e o processo v3 dos rostos reais (28/11)
+
+Dono: "faz os rostos certos de cada jogador, mas faz ficar boa, o formato da cabeça, cabelo etc." Esta parte é o ROSTO e
+a FORMA da cabeça (o cabelo 3D é outra frente, com o contrato do crânio-base abaixo). Contrato: "A forma da cabeça de cada
+jogador — Etapa 5.2c" no `CONTRATOS.md`; o processo: `tools/rostos-reais/README.md`.
+
+### 1. O problema medido
+
+A forma da cabeça era UMA SÓ: a foto de cada um ia para a UV pelos marcos, mas os olhos, o nariz, a boca e o queixo de
+todos ficavam no lugar dos do Rocketbox — o rosto de cada jogador "achatado" nas proporções do molde. A medida objetiva (o
+SFace do OpenCV Zoo entre o render de frente da cabeça com o rosto e a foto do jogador no TM, a mesma referência de
+identidade do portão do `fotos_html.py`; a galeria são as 278 fotos do TM do Brasileirão): mediana 0,386, p10 0,224, 43% ≥
+0,40 e, em 33% dos jogadores, o render ficava mais parecido com OUTRO jogador do que com ele mesmo.
+
+### 2. Pesquisa (o que foi aproveitado de cada fonte)
+
+- **MediaPipe Face Landmarker** (Google; os 478 marcos, os 52 blendshapes e a `facial_transformation_matrixes`): o x e o y
+  são da imagem e o z é a profundidade relativa a um plano pelo centro de massa da malha, na escala do x (issue 4193 do
+  `google-ai-edge/mediapipe`: "the z-coordinates are interpreted as the depth relative to a reference plane passing through
+  the mesh's center of mass"). Aproveitado: os 478 marcos em 3D de UMA foto, levados ao referencial do jogo (a imagem x → −z,
+  a imagem y → −y, o z → −x; uma rotação própria) e alinhados por Procrustes. O z de uma foto só é uma estimativa (o modelo
+  puxa para o rosto médio): a profundidade entra a 50%, e o contorno do rosto (que é tangente ao raio) só no plano da foto.
+- **Medidas de proporção pelos marcos** (Hugging Face, "Face Shape Calculator: Measuring MediaPipe Landmark Jitter"): o
+  tremor dos marcos de uma foto para outra é de ~1–2% das proporções. Aproveitado: o campo regularizado nos marcos (λ) e 70%
+  de simetria (o erro de uma foto de lado é assimétrico).
+- **Deformação por RBF** (Botsch e Kobbelt, "Real-Time Shape Editing using Radial Basis Functions", Eurographics 2005): a
+  função de base poliarmônica com a parte afim dá a deformação "justa" (a de menor energia) que passa pelas restrições; eles
+  usam φ(r) = r³ (tri-harmônica, C² na superfície). Aproveitado: o campo φ(r) = r (bi-harmônica em 3D, a de menor "dobrar",
+  mais suave longe dos pontos e sem o crescimento cúbico fora deles) com a parte afim; as restrições DURAS (λ = 0) na
+  fronteira do crânio-base (zero), na pálpebra e na boca (os blocos), e as macias (λ > 0) nos marcos. Lição medida: os 40
+  marcos dos lábios, cada um com o seu alvo e quase colados, davam um gradiente enorme entre a linha de cima e a de baixo — a
+  fenda da boca abria 19 mm e os triângulos dos lábios esticavam 3×; com a boca em bloco (uma afim), nenhum.
+- **Modelos 3D de rosto (3DMM)**: o FLAME, o Basel Face Model e o SMPL ficam de fora (licença só para pesquisa, sem uso
+  comercial). O **ICT-FaceKit** (USC ICT, licença MIT; 26.719 vértices, 100 modos PCA de identidade) é a alternativa com
+  licença livre: ajustar os modos aos marcos e passar a forma ao Rocketbox exigiria registrar as duas topologias (dias de
+  trabalho) e daria um rosto "da média de ~200 pessoas"; o campo direto nos marcos fica com o que a foto tem. Fica como
+  alternativa no "Depende do dono".
+- **Como os jogos fazem** (fórum da EA sobre o FC 25: ~3.000 rostos escaneados em ~19.000 jogadores; o resto são cabeças
+  GENÉRICAS de um criador de cabeças com formas-alvo; o eFootball escaneia os jogadores das parcerias e monta os outros no
+  editor de rosto): a cabeça genérica é a base + formas-alvo dirigidas por parâmetros + a textura. É o que fazemos aqui, com
+  a forma-alvo de CADA jogador tirada da foto dele em vez de sliders.
+
+### 3. Decisões (tomadas pela recomendada; alternativas no "Depende do dono")
+
+- **Delta por vértice, não 10–20 coeficientes de formas-base.** O custo decidiu: o delta é 2 `texelFetch` por vértice da
+  cabeça (RGBA8, a mesma camada da textura do rosto) e é exato; 16 coeficientes de uma PCA seriam 32 `texelFetch` por
+  vértice (posição e normal de cada base) e perderiam o que é só de cada um. O download: ~10 KB por jogador (sob demanda, com
+  a textura) contra ~0; a VRAM: 0,53 MB contra ~0,6 MB da base. Os dois cabem; o vertex shader do celular decidiu.
+- **O índice do texel num atributo (`aForma`), não `gl_VertexID`.** Os 4 LODs usam o MESMO material: o deslocamento de cada
+  LOD na textura teria de ir num uniform por malha, que o three.js não reenvia entre malhas com o mesmo material. O atributo
+  Int16 custa 20 KB e o corpo e o crânio-base ficam com −1 (nenhuma leitura).
+- **A forma só nas LOD0–1.** Na LOD2 o boneco tem < 120 px e o rosto ~15 px: 3 mm de forma é ~0,3 px.
+- **O crânio-base com rampa de 4 a 30 mm.** O cabelo 3D encaixa no crânio do molde; a testa, as têmporas e a nuca ficam no
+  lugar e a linha do cabelo não mexe.
+- **Os olhos e a boca em bloco.** A pálpebra e o globo por uma semelhança (sem fresta, sem a pele entrando no olho); a boca por
+  uma afim (a fenda nunca abre). A escala do olho fica em ±8% e a da boca em ±15%.
+- **A medida no render de frente com a luz de frente** (não a luz do jogo): é a que o SFace e o MediaPipe veem bem; os
+  closes com a luz do jogo são conferidos à parte (o `teste-corpo-tela` e as folhas de contato).
+
+### 4. O processo v3 das texturas
+
+A versão "v3" do processo das texturas (commit `b3d07083`) se perdeu; o processo foi refeito pelo que os closes mostravam:
+- os marcos e a UV do MOLDE (a cabeça do jogo lida do `corpo.bin`, sem o Blender nem o FBX): a textura e a forma usam a
+  MESMA UV de cada marco — a textura cai certa na forma nova;
+- a LUZ DURA DE LADO (as bochechas da foto a mais de 8 L* uma da outra: 11 das 112 fotos passavam de 20 L*) sai pelo lado de
+  luz espelhado; era a mancha preta em volta do olho de quem tinha metade do rosto na sombra;
+- o TOM pela média com a foto do TM (outra foto, outra luz);
+- a ÍRIS no tom da foto, pela metade escura do disco (a do Rocketbox era cinza-esverdeada clara: todo jogador tinha olho claro;
+  a mediana da íris da foto pegava o brilho e a esclera);
+- quanto da luz da foto sai ficou o de antes (85% do brilho, 90% da cor): tirar 100% deu o SFace igual (0,369 × 0,375 em 43
+  jogadores) e o rosto mais chapado;
+- mais jogadores: a foto do TM (220², já livre e a própria referência de identidade) entra quando não há a do Commons e ela é
+  de frente e neutra (16 jogadores); a busca nova no Commons (o `fotos_html.py`, com 429 a cada poucos pedidos) não achou
+  foto nova nos ~160 primeiros; documento (o "Foto passaporte" do Stiven Mendoza, com o holograma no rosto) sai sempre;
+- a cor do CABELO pintado no matiz dos cabelos de verdade (a* 0–18, b* 0–32; o escuro com pouco croma): a luz azul do estádio
+  que vazava no recorte deixava o cabelo azulado (visto nos closes do Álvaro Barreal e do Gabriel Brazão).
+
+### 5. Medidas (antes → depois)
+
+SFace (render de frente × a foto do TM; galeria de 278):
+
+| | n | mediana | p10 | ≥ 0,40 | confusão (outro mais parecido) |
+|---|---|---|---|---|---|
+| antes (a main: a cabeça única, a textura de antes) | 112 | 0,386 | 0,224 | 42,9% | 37 (33%) |
+| a textura v3, a cabeça única | 127 | 0,379 | 0,233 | 40,2% | 42 (33%) |
+| **depois (a textura v3 + a forma)** | **127** | **0,404** | **0,260** | **51,2%** | **29 (23%)** |
+| os mesmos 111: antes → depois | 111 | 0,387 → 0,408 | 0,223 → 0,250 | 43% → 51% | 37 → 26 |
+
+- A forma é o que move a medida (+0,03 na mediana, −12 confusões); a textura v3 empata com a de antes no SFace (os ganhos dela
+  são de aparência: a sombra dura, a íris, o tom).
+- Os 16 com a foto do TM: mediana 0,389 (a medida contra a mesma foto: circular, só informativa).
+- O 1º no ranking da galeria (o render mais parecido com a foto dele que com as outras 277): 75 de 112 → 98 de 127.
+- A forma: o maior deslocamento de cada jogador 4,6–13,0 mm (mediana 6,1 mm); a normal muda ≤ 0,50; nenhum triângulo virado;
+  a pálpebra com o globo a ≤ 0,12 mm (a quantização); a fenda da boca abre ≤ 0,33 mm.
+- Os parâmetros da forma pelo SFace (127 jogadores): ganho 0,7 → 0,401, 0,9 → 0,400, 1,0 com a profundidade 0,6 → 0,405 —
+  dentro do ruído; ficou o 0,9/0,5 (menos deformação pelo mesmo resultado).
+- Custo: as mesmas chamadas; VRAM +0,53 MB; download sob demanda +10 KB por jogador; o download inicial não muda.
+
+### 6. Lições
+
+- **O ponto do marco na malha pelo raio de frente engana em dois lugares**: no canto da boca o raio passa pela fenda dos
+  lábios e cai 5 cm atrás (o da frente na janela de 7 × 7 px resolve) e no contorno do rosto, tangente ao raio, 1 px muda a
+  profundidade em cm (os pares simétricos com a mesma profundidade).
+- **Pontos repetidos no sistema da RBF** (a costura da UV duplica o vértice) deixam a matriz singular e a "forma" vira lixo
+  (708 triângulos virados): tirar os pontos a < 1 mm um do outro.
+- **Restrição dura perto de marco macio estica a faixa entre os dois**: tirar do campo os marcos a < 6 mm dos blocos.
+- **A normal da malha deformada tem de ser soldada como a da exportação** (pela posição E pelo ângulo): soldando só pela
+  posição, a fenda da boca juntava as normais dos dois lábios e a diferença chegava a 1,33.
+- **O teste de "não rasga" mede a relação, não a distância**: a pálpebra e o globo escalados juntos mudam a distância entre si
+  pela escala, sem fresta — o teste confere a pálpebra contra a semelhança do globo.
