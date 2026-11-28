@@ -18,7 +18,7 @@ from mediapipe.tasks.python import vision
 cred, liga, modelo, saida = sys.argv[1:5]
 MAX = int(sys.argv[5]) if len(sys.argv) > 5 else 10 ** 9
 os.makedirs(os.path.join(saida, 'fotos'), exist_ok=True)
-UA = 'GolacoTM/1.0 (https://github.com/MauricioSUprir/jogo-futebol)'
+UA = os.environ.get('FOTO_UA', 'GolacoRostos/1.0 (busca de fotos livres; python-urllib)')
 CW = 'https://commons.wikimedia.org/wiki/'
 LIVRES = re.compile(r'^(cc0|cc[ -]by(-sa)?( \d\.\d)?( [a-z]{2,3})?|public domain|pd.*|attribution.*|gfdl.*|fal)$', re.I)
 det = vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(

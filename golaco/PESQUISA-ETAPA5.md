@@ -2107,3 +2107,254 @@ Fica a medir a qualidade.
 - gltfpack 1.3.0 (`-ar`, `-at`, `-af`, `-ac`): https://github.com/zeux/meshoptimizer/tree/master/gltf
 - Scripts desta pesquisa: `$E/scripts/cmu_medir.py`, `bvh_medir.py`, `zip_faixas.py`, `medir_rb_anim.py`,
   `medir-pose-jogo.mjs`, `mocap_compacto.py`, `bench-mocap.mjs`, `glb-anims.mjs`
+
+---
+
+## Etapa 5.2c: a forma da cabeça de cada jogador e o processo v3 dos rostos reais (28/11)
+
+Dono: "faz os rostos certos de cada jogador, mas faz ficar boa, o formato da cabeça, cabelo etc." Esta parte é o ROSTO e
+a FORMA da cabeça (o cabelo 3D é outra frente, com o contrato do crânio-base abaixo). Contrato: "A forma da cabeça de cada
+jogador — Etapa 5.2c" no `CONTRATOS.md`; o processo: `tools/rostos-reais/README.md`.
+
+### 1. O problema medido
+
+A forma da cabeça era UMA SÓ: a foto de cada um ia para a UV pelos marcos, mas os olhos, o nariz, a boca e o queixo de
+todos ficavam no lugar dos do Rocketbox — o rosto de cada jogador "achatado" nas proporções do molde. A medida objetiva (o
+SFace do OpenCV Zoo entre o render de frente da cabeça com o rosto e a foto do jogador no TM, a mesma referência de
+identidade do portão do `fotos_html.py`; a galeria são as 278 fotos do TM do Brasileirão): mediana 0,386, p10 0,224, 43% ≥
+0,40 e, em 33% dos jogadores, o render ficava mais parecido com OUTRO jogador do que com ele mesmo.
+
+### 2. Pesquisa (o que foi aproveitado de cada fonte)
+
+- **MediaPipe Face Landmarker** (Google; os 478 marcos, os 52 blendshapes e a `facial_transformation_matrixes`): o x e o y
+  são da imagem e o z é a profundidade relativa a um plano pelo centro de massa da malha, na escala do x (issue 4193 do
+  `google-ai-edge/mediapipe`: "the z-coordinates are interpreted as the depth relative to a reference plane passing through
+  the mesh's center of mass"). Aproveitado: os 478 marcos em 3D de UMA foto, levados ao referencial do jogo (a imagem x → −z,
+  a imagem y → −y, o z → −x; uma rotação própria) e alinhados por Procrustes. O z de uma foto só é uma estimativa (o modelo
+  puxa para o rosto médio): a profundidade entra a 50%, e o contorno do rosto (que é tangente ao raio) só no plano da foto.
+- **Medidas de proporção pelos marcos** (Hugging Face, "Face Shape Calculator: Measuring MediaPipe Landmark Jitter"): o
+  tremor dos marcos de uma foto para outra é de ~1–2% das proporções. Aproveitado: o campo regularizado nos marcos (λ) e 70%
+  de simetria (o erro de uma foto de lado é assimétrico).
+- **Deformação por RBF** (Botsch e Kobbelt, "Real-Time Shape Editing using Radial Basis Functions", Eurographics 2005): a
+  função de base poliarmônica com a parte afim dá a deformação "justa" (a de menor energia) que passa pelas restrições; eles
+  usam φ(r) = r³ (tri-harmônica, C² na superfície). Aproveitado: o campo φ(r) = r (bi-harmônica em 3D, a de menor "dobrar",
+  mais suave longe dos pontos e sem o crescimento cúbico fora deles) com a parte afim; as restrições DURAS (λ = 0) na
+  fronteira do crânio-base (zero), na pálpebra e na boca (os blocos), e as macias (λ > 0) nos marcos. Lição medida: os 40
+  marcos dos lábios, cada um com o seu alvo e quase colados, davam um gradiente enorme entre a linha de cima e a de baixo — a
+  fenda da boca abria 19 mm e os triângulos dos lábios esticavam 3×; com a boca em bloco (uma afim), nenhum.
+- **Modelos 3D de rosto (3DMM)**: o FLAME, o Basel Face Model e o SMPL ficam de fora (licença só para pesquisa, sem uso
+  comercial). O **ICT-FaceKit** (USC ICT, licença MIT; 26.719 vértices, 100 modos PCA de identidade) é a alternativa com
+  licença livre: ajustar os modos aos marcos e passar a forma ao Rocketbox exigiria registrar as duas topologias (dias de
+  trabalho) e daria um rosto "da média de ~200 pessoas"; o campo direto nos marcos fica com o que a foto tem. Fica como
+  alternativa no "Depende do dono".
+- **Como os jogos fazem** (fórum da EA sobre o FC 25: ~3.000 rostos escaneados em ~19.000 jogadores; o resto são cabeças
+  GENÉRICAS de um criador de cabeças com formas-alvo; o eFootball escaneia os jogadores das parcerias e monta os outros no
+  editor de rosto): a cabeça genérica é a base + formas-alvo dirigidas por parâmetros + a textura. É o que fazemos aqui, com
+  a forma-alvo de CADA jogador tirada da foto dele em vez de sliders.
+
+### 3. Decisões (tomadas pela recomendada; alternativas no "Depende do dono")
+
+- **Delta por vértice, não 10–20 coeficientes de formas-base.** O custo decidiu: o delta é 2 `texelFetch` por vértice da
+  cabeça (RGBA8, a mesma camada da textura do rosto) e é exato; 16 coeficientes de uma PCA seriam 32 `texelFetch` por
+  vértice (posição e normal de cada base) e perderiam o que é só de cada um. O download: ~10 KB por jogador (sob demanda, com
+  a textura) contra ~0; a VRAM: 0,53 MB contra ~0,6 MB da base. Os dois cabem; o vertex shader do celular decidiu.
+- **O índice do texel num atributo (`aForma`), não `gl_VertexID`.** Os 4 LODs usam o MESMO material: o deslocamento de cada
+  LOD na textura teria de ir num uniform por malha, que o three.js não reenvia entre malhas com o mesmo material. O atributo
+  Int16 custa 20 KB e o corpo e o crânio-base ficam com −1 (nenhuma leitura).
+- **A forma só nas LOD0–1.** Na LOD2 o boneco tem < 120 px e o rosto ~15 px: 3 mm de forma é ~0,3 px.
+- **O crânio-base com rampa de 4 a 30 mm.** O cabelo 3D encaixa no crânio do molde; a testa, as têmporas e a nuca ficam no
+  lugar e a linha do cabelo não mexe.
+- **Os olhos e a boca em bloco.** A pálpebra e o globo por uma semelhança (sem fresta, sem a pele entrando no olho); a boca por
+  uma afim (a fenda nunca abre). A escala do olho fica em ±8% e a da boca em ±15%.
+- **A medida no render de frente com a luz de frente** (não a luz do jogo): é a que o SFace e o MediaPipe veem bem; os
+  closes com a luz do jogo são conferidos à parte (o `teste-corpo-tela` e as folhas de contato).
+
+### 4. O processo v3 das texturas
+
+A versão "v3" do processo das texturas (commit `b3d07083`) se perdeu; o processo foi refeito pelo que os closes mostravam:
+- os marcos e a UV do MOLDE (a cabeça do jogo lida do `corpo.bin`, sem o Blender nem o FBX): a textura e a forma usam a
+  MESMA UV de cada marco — a textura cai certa na forma nova;
+- a LUZ DURA DE LADO (as bochechas da foto a mais de 8 L* uma da outra: 11 das 112 fotos passavam de 20 L*) sai pelo lado de
+  luz espelhado; era a mancha preta em volta do olho de quem tinha metade do rosto na sombra;
+- o TOM pela média com a foto do TM (outra foto, outra luz);
+- a ÍRIS no tom da foto, pela metade escura do disco (a do Rocketbox era cinza-esverdeada clara: todo jogador tinha olho claro;
+  a mediana da íris da foto pegava o brilho e a esclera);
+- quanto da luz da foto sai ficou o de antes (85% do brilho, 90% da cor): tirar 100% deu o SFace igual (0,369 × 0,375 em 43
+  jogadores) e o rosto mais chapado;
+- mais jogadores: a foto do TM (220², já livre e a própria referência de identidade) entra quando não há a do Commons e ela é
+  de frente e neutra (16 jogadores); a busca nova no Commons (o `fotos_html.py`, com 429 a cada poucos pedidos) não achou
+  foto nova nos ~160 primeiros; documento (o "Foto passaporte" do Stiven Mendoza, com o holograma no rosto) sai sempre;
+- a EXPOSIÇÃO pela esclera só quando ela é de fato mais clara que a pele (≥ 12 L*) e no máximo 1,4×: no olho apertado ou na
+  sombra da sobrancelha os "40% mais claros" do contorno do olho eram pálpebra, o ganho ia ao teto (1,7) e a pele ESCURA saía
+  clara (o Gerson, de pele escura, com L* 83 antes do teto da pele e rosado no jogo);
+- a cor do CABELO pintado no matiz dos cabelos de verdade (a* 0–18, b* 0–32; o escuro com pouco croma): a luz azul do estádio
+  que vazava no recorte deixava o cabelo azulado (visto nos closes do Álvaro Barreal e do Gabriel Brazão).
+
+### 5. Medidas (antes → depois)
+
+SFace (render de frente × a foto do TM; galeria de 278):
+
+| | n | mediana | p10 | ≥ 0,40 | confusão (outro mais parecido) |
+|---|---|---|---|---|---|
+| antes (a main: a cabeça única, a textura de antes) | 112 | 0,386 | 0,224 | 42,9% | 37 (33%) |
+| a textura v3, a cabeça única | 127 | 0,379 | 0,218 | 45,7% | 42 (33%) |
+| **depois (a textura v3 + a forma)** | **127** | **0,411** | **0,251** | **55,1%** | **28 (22%)** |
+| os mesmos 111: antes → depois | 111 | 0,387 → 0,412 | 0,223 → 0,250 | 43% → 55% | 37 → 26 |
+
+- A forma é o que move a medida (+0,03 na mediana, −14 confusões); a textura v3 empata com a de antes no SFace (os ganhos dela
+  são de aparência: a sombra dura, a íris, o tom, a pele escura que saía clara).
+- Os 16 com a foto do TM: mediana 0,408 (a medida contra a mesma foto: circular, só informativa).
+- O 1º no ranking da galeria (o render mais parecido com a foto dele que com as outras 277): 75 de 112 → 99 de 127.
+- A forma: o maior deslocamento de cada jogador 4,6–13,0 mm (mediana 6,1 mm); a normal muda ≤ 0,50; nenhum triângulo virado;
+  a pálpebra com o globo a ≤ 0,12 mm (a quantização); a fenda da boca abre ≤ 0,33 mm.
+- Os parâmetros da forma pelo SFace (127 jogadores): ganho 0,7 → 0,401, 0,9 → 0,400, 1,0 com a profundidade 0,6 → 0,405 —
+  dentro do ruído (medido antes da correção da exposição); ficou o 0,9/0,5 (menos deformação pelo mesmo resultado).
+- Custo: as mesmas chamadas; VRAM +0,53 MB; download sob demanda +10 KB por jogador; o download inicial não muda.
+
+### 6. Lições
+
+- **O ponto do marco na malha pelo raio de frente engana em dois lugares**: no canto da boca o raio passa pela fenda dos
+  lábios e cai 5 cm atrás (o da frente na janela de 7 × 7 px resolve) e no contorno do rosto, tangente ao raio, 1 px muda a
+  profundidade em cm (os pares simétricos com a mesma profundidade).
+- **Pontos repetidos no sistema da RBF** (a costura da UV duplica o vértice) deixam a matriz singular e a "forma" vira lixo
+  (708 triângulos virados): tirar os pontos a < 1 mm um do outro.
+- **Restrição dura perto de marco macio estica a faixa entre os dois**: tirar do campo os marcos a < 6 mm dos blocos.
+- **A normal da malha deformada tem de ser soldada como a da exportação** (pela posição E pelo ângulo): soldando só pela
+  posição, a fenda da boca juntava as normais dos dois lábios e a diferença chegava a 1,33.
+- **O teste de "não rasga" mede a relação, não a distância**: a pálpebra e o globo escalados juntos mudam a distância entre si
+  pela escala, sem fresta — o teste confere a pálpebra contra a semelhança do globo.
+
+## Cabelo 3D dos jogadores (Etapa 5, 28/11): pesquisa, decisões e medidas
+
+Pedido do dono: "faz os rostos certos de cada jogador, mas faz ficar boa, o formato da cabeça, cabelo etc.". Esta parte é
+o CABELO (a cabeça e o rosto são outra frente). Contrato: "Cabelos 3D — Etapa 5" no `CONTRATOS.md`.
+
+### 1. Como os jogos fazem
+- **EA Sports FC (Frostbite)**: o estado da arte é o cabelo por FIOS (strand-based: curvas desenhadas como linhas, com
+  simulação), apresentado no curso Advances in Real-Time Rendering do SIGGRAPH 2019 (S. Tafuri, "Strand-based hair
+  rendering in Frostbite", advances.realtimerendering.com/s2019) e no blog do Frostbite ("Frostbite Hair Rendering and
+  Simulation", parte 2). No FC 24 ele chegou a algumas "starheads" nos consoles novos (as atualizações de "strand hair"
+  de jogadores, como a do Pickford); o resto do elenco e as gerações velhas seguem com CARDS (tiras com transparência).
+  Fios custam computação e milhares de linhas por cabeça: fora do alcance do WebGL 2 num celular com 22 jogadores.
+- **eFootball (Unreal Engine)**: cards com LODs — o caminho que a Epic documenta ("Creating Hair Cards and LODs using
+  Hair Card Generator": os cards substituem os fios de longe, com menos cards a cada LOD).
+- **Rocketbox** (a nossa base, MIT): cada avatar tem o cabelo em três peças — os CARDS (o material de opacidade), a
+  cabeça INFLADA na forma do penteado nos volumosos (aqui "casco") e o cabelo PINTADO no couro da textura da cabeça. As
+  três foram reaproveitadas: todos os avatares têm o mesmo esqueleto Bip01 e o mesmo desenho de UV da cabeça, então o
+  cabelo de qualquer um cai na nossa cabeça com a translação da cabeça (conferido: a cabeça do jogo é a do Sports_Male_02
+  transladada, |Δ| < 0,1 mm nos vértices presos no osso).
+
+### 2. Transparência: sem mistura, alfa para cobertura
+- Cards com mistura (alpha blend) pedem ordenação por triângulo a cada quadro (ou OIT): caro e com erros de ordem. Os
+  jogos usam o recorte (alpha test, "masked") e, com MSAA, o ALFA PARA COBERTURA. Ben Golus ("Anti-aliased Alpha Test:
+  The Esoteric Alpha To Coverage", 2017) mostra os dois truques usados aqui: o limiar CENTRADO (o alfa vira cobertura em
+  volta de 0,5, a borda fica nítida e sem serrilhado) e o alfa ESCALADO pelo nível do mip (sem isso os fios somem de longe:
+  a média do mip derruba o alfa abaixo do limiar). Aqui: `alphaToCoverage` quando o canvas tem MSAA
+  (`cena3d.amostras ≥ 2`, a Média e a Alta: o `render/util.js alfaDoCanvas`, a régua do item 45) e o recorte em 0,5 sem
+  ele (a Baixa); o alfa × (1 + 0,25 × nível do mip). Sem mistura: escreve a profundidade, a ordem não importa, uma
+  chamada.
+- Atlas com 8 px de borda em cada bloco (a 2048: limpo até o mip 3; o couro, lido por `textureLod` no shader da cabeça, fica
+  no nível 3 na Alta e no 2 na de 1024), a cor dos cards estendida para fora do alfa (o mip não puxa preto para a borda).
+
+### 3. Sombreamento: o PBR do corpo, com a normal "esférica"
+- Kajiya–Kay (1989) e a versão de jogo do Scheuermann (ATI, GDC 2004 / SIGGRAPH 2004 "Practical Real-Time Hair Rendering
+  and Shading": dois brilhos especulares deslocados ao longo do fio) e o modelo físico de Marschner et al. (2003: os
+  lóbulos R, TT e TRT) dependem da TANGENTE do fio em cada pixel. Os cards do Rocketbox não trazem a direção do fio de
+  forma confiável (a UV dos cards gira de tira em tira; não há mapa de fluxo), e o cabelo do jogo na TV do celular ocupa
+  poucos pixels (o close é a exceção). Escolha: o mesmo `MeshStandardMaterial` do corpo (rugosidade 0,62) com a normal de
+  iluminação "esférica" — o raio a partir do centro do crânio + k × a normal da superfície (k 0,6 no casco, 0,35 nos
+  cards) — o volume do penteado acende como uma massa, sem o recorte de luz de cada tira (o que os jogos de cards fazem
+  com normais "esféricas" ou transferidas da cabeça). Um brilho anisotrópico fica para quando houver um mapa de fluxo
+  (pendência, não pedida).
+
+### 4. Uma chamada para todos: `BatchedMesh`
+- O `BatchedMesh` do three.js (r170) junta geometrias diferentes num só desenho com a extensão `WEBGL_multi_draw` (uma
+  chamada para os 14 penteados × 4 LODs de todos os jogadores, e uma na sombra). Sem a extensão o three.js desenha uma
+  instância por chamada: o `cabelos3d.js` mostra então só os 4 maiores na tela (LOD0–1) e sem sombra — a TV de longe fica
+  com o couro pintado.
+- A matriz de cada instância é a matriz de PELE do osso da cabeça (`esqueleto.js pele`, a mesma do shader do corpo): o
+  cabelo fica no espaço de repouso e segue a cabeça por construção; a cor vai na cor da instância. `setColorAt` na
+  criação de cada instância (o r170 troca de programa quando a textura de cores nasce no meio do jogo).
+- Medida: o `renderer.info` do three.js zera DEPOIS de desenhar os mapas de sombra (o `info.reset()` do `render()` vem depois
+  do `shadowMap.render`): a conta de chamadas do jogo (`desenhoChamadas`, o `teste-corpo-tela` C1/C16, o `teste-prejogo` 7)
+  não vê a sombra de ninguém. Conferido: desligar a sombra do sol não muda a conta. O cabelo soma +1 na cena e +1 no mapa.
+
+### 5. O couro: o cabelo pintado por cima do rosto
+- O rosto real (Etapa 5.2) é a textura inteira da cabeça, com o cabelo da foto pintado nela. O shader da cabeça põe por
+  cima (kit 29 = a cor e o penteado; kit 30 = o retângulo do couro no atlas): (1) a máscara D (onde o Sports_Male_02 tem
+  cabelo pintado, dilatada) vira PELE — a pele de referência lida da própria textura do rosto na testa e nas maçãs
+  (mip 4), não a do kit (era mais clara: a careca saía esbranquiçada); (2) a cobertura H do penteado × a luminância dos
+  fios × a cor do jogador. O careca é só o (1).
+- A luminância é normalizada localmente (a média da vizinhança, recortada em [0,2; 0,8]): a borda clara da linha do
+  cabelo vinha do brilho da textura de origem. Fora das ilhas da UV a máscara é ESTENDIDA (empurra-puxa, `estender`): com
+  0 lá, a costura do alto da cabeça e o entalhe da UV ficavam como linhas claras.
+
+### 6. O penteado e a cor pela foto
+- A cor: a mediana dos pixels da classe "cabelo" do segmentador selfie_multiclass do MediaPipe (confiança ≥ 0,7), sem os
+  15% mais claros (o brilho do sol e do flash).
+- O penteado: medidas da máscara do cabelo contra o rosto (Face Landmarker: a testa, o queixo, os lados, os olhos): a
+  altura acima da testa, a largura dos lados, o cabelo abaixo das orelhas, a cobertura do alto (o careca) e a textura (o
+  cacheado). Uma regra dá o palpite; TODAS as 278 fotos foram olhadas em folhas de contato e 163 mudaram na curadoria
+  (`tools/humano/cabelos-curadoria-br.json`, o motivo de cada uma no `br-cabelo.json`): a regra confunde o degradê com o
+  topete e com o raspado (a altura conta da testa, que fica abaixo da linha do cabelo) e o boné e a mão na cabeça
+  enganam a cor (6 corrigidas à mão).
+- Sem foto: o `look` do pedido do TM (`hair` × 7 valores → os penteados daqui, a escolha entre vários pelo tmId) e, sem
+  ele (os fictícios, os árbitros, os treinadores), o sorteio fixo pelo id com a mistura pelo tom de pele do manequim (o
+  black power e os dreads só nos tons escuros) e a cor de cabelo que o manequim já sorteava.
+- Tranças nagô: o Rocketbox não tem (os dreads do Sports_Male_03 são o mais perto); o coque é o "longo preso".
+
+### 7. LODs e folga
+- Os tetos 650 / 160 / 60 triângulos por penteado (LOD1–3); o casco por agrupamento de vértices numa grade e os cards
+  maiores (pela área) no resto; na LOD3 (a TV do celular) só os volumosos (p75 da altura ≥ 12 mm), os curtos ficam no
+  couro.
+- Achado no teste: o agrupamento põe cada vértice na MÉDIA do grupo, que numa superfície curva cai para dentro — na LOD2
+  e na LOD3 havia vértices a 0,02 mm da pele (o casco atravessava a cabeça de longe). Depois do agrupamento a folga é
+  refeita (`cabelos.py afastar`): todo vértice de toda LOD a ≥ 3 mm da pele.
+- O cabelo é rígido na cabeça: nada abaixo da base do pescoço (os longos encolhidos na vertical a partir de 1,575 m; o rabo
+  de cavalo tirado) — comprido até o ombro atravessaria as costas no cabeceio.
+
+### 8. Medidas (antes → depois)
+"Antes" = o mesmo quadro com o penteado 'nenhum' em todos (sem a malha nem o couro: a cabeça como na main).
+
+| medida | antes | depois |
+|---|---|---|
+| Identidade (SFace, o close de frente a 0,9 m contra a foto do TM; 30 jogadores com rosto real de Santos, Palmeiras e Atlético-MG; `tools/humano/sface_cabelos.py`) | mediana 0,380, p10 0,222, média 0,371 | mediana 0,379, p10 0,235, média 0,375; a diferença pareada: mediana +0,008, p10 −0,037; sobe em 21 de 30 |
+| Chamadas de desenho na cena (`renderer.info`; a do mapa de sombra fica fora da conta) | TV do celular 844×390 Média 25, Alta 25; close do PC 1280×720 Média 20, Alta 20 | 26, 26; 21, 21 (+1 em todas) e +1 no mapa de sombra |
+| Triângulos do corpo no quadro (antes do recorte da câmera; o teto da LOD conta o maior cabelo de cada LOD) | TV do celular Média 24.273; close do PC Média 51.575, Alta 94.989 | 25.042 (+769); 54.387 (+2.812), 102.990 (+8.001; teto 120 mil) |
+| Triângulos na tela (depois do recorte) | TV do celular Média 59.133; close Alta 127.099 | 59.524 (+391); 127.876 (+777) |
+| Tempo do quadro, pareado no mesmo quadro (C16: 24 pares, mediana; SwiftShader, inclui o desenho por software) | — | +0,00 a +0,10 ms |
+| Pré-jogo com o corpo humano, celular Média (`teste-prejogo --corpo humano --so-cel`, o pior plano; a base com o mesmo teste por `--raiz`) | 38 chamadas, 116,0 mil triângulos (o túnel) | 38 chamadas, 111,6 mil (+1 chamada no túnel, na entrada e nas filas; menos triângulos: o teto da LOD conta o cabelo e os corpos descem de nível antes) |
+| CPU do quadro pareada com a base (`teste-graficos-pagina` P, a página sem o corpo humano) | — | +0,00 ms |
+| Download inicial (`teste-carga`, a base com `--raiz`) | 3043 KB (folga 377,6 KB) | 3047 KB (folga 373,8 KB): +3,8 KB (o código da página que pede o cabelo; o cabelo vem com o corpo humano, sob demanda) |
+| Download com o corpo humano | — | +6,7 KB (`cabelos.json`) + 222 KB (`cabelos.bin`) + 289 KB (o atlas da Baixa e da Média) ou 692 KB (o da Alta); na pro, +61 KB do `br-cabelo.json` |
+
+Os casos de tela: o cabelo no close em volta da cabeça (100% dos pixels que mudam a ≤ 8 cm dela), a MALHA do curto liso a
+≤ 2,5 cm da cabeça desenhada no cabeceio (no contato) e no mergulho (no pico) em 2 vistas cada (100%), OCULTA (a instância
+some; na 1ª pessoa do replay 0 px diferentes). As mutações: a matriz do osso do pescoço e a do peito no lugar da da cabeça
+PASSAM (nas poses do jogo a cabeça anda quase rígida com o tronco: a diferença fica abaixo de 2,5 cm — a medida protege o
+que se vê, não o número do osso: a franja e as pontas do curto liso já passam ~2 cm do contorno da cabeça, p99 0,4–2,1 cm);
+a matriz da vaga vizinha (o cabelo de outro jogador) reprova o C12b (58,9% em volta da cabeça) e o C13 (0 px da malha no
+mergulho).
+
+### 9. Fontes
+- S. Tafuri, "Strand-based hair rendering in Frostbite", Advances in Real-Time Rendering in Games, SIGGRAPH 2019:
+  https://advances.realtimerendering.com/s2019/hair_presentation_final.pdf
+- EA Frostbite, "Frostbite Hair Rendering and Simulation — Part 2": https://www.ea.com/frostbite/amp/news/frostbite-hair-rendering-and-simulation-2
+- As "starheads" com strand hair no FC 24 (atualizações de cabeça por jogador, p. ex. a do Pickford em 06/2024):
+  https://x.com/PSwbf/status/1798670045893320768 ; o trabalho de cabeças e cabelos do FC 24:
+  https://www.artstation.com/artwork/kQ1vJ0
+- Epic Games, "Creating Hair Cards and LODs using Hair Card Generator" (Unreal Engine):
+  https://dev.epicgames.com/documentation/unreal-engine/creating-hair-cards-and-lods-using-hair-card-generator
+- B. Golus, "Anti-aliased Alpha Test: The Esoteric Alpha To Coverage" (2017):
+  https://bgolus.medium.com/anti-aliased-alpha-test-the-esoteric-alpha-to-coverage-8b177335ae4f
+- T. Scheuermann, "Practical Real-Time Hair Rendering and Shading", SIGGRAPH 2004 Sketches / GDC 2004 (ATI):
+  https://history.siggraph.org/wp-content/uploads/2022/12/2004-Talks-Scheuermann_Practical-Real-Time-Hair-Rendering-and-Shading.pdf
+- J. Kajiya e T. Kay, "Rendering fur with three dimensional textures", SIGGRAPH 1989; S. Marschner et al., "Light
+  scattering from human hair fibers", SIGGRAPH 2003.
+- J. A. Bærentzen e H. Aanæs, "Signed distance computation using the angle weighted pseudonormal", IEEE TVCG 2005 (o sinal
+  da distância no `teste-cabelos` A6); C. Ericson, "Real-Time Collision Detection" §5.1.5 (o ponto mais perto do triângulo).
+- three.js r170, `BatchedMesh`: https://threejs.org/docs/pages/BatchedMesh.html
+- Microsoft Rocketbox Avatar Library (MIT), commit `0943055db6ec570bcef9f2c8b41c9e5467c808f9`:
+  https://github.com/microsoft/Microsoft-Rocketbox
+- MediaPipe (Apache 2.0): o ImageSegmenter com o `selfie_multiclass_256x256` e o Face Landmarker; OpenCV Zoo (SFace,
+  Apache 2.0; YuNet, MIT) na medida de identidade.

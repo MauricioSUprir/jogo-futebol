@@ -1,12 +1,13 @@
 # Rostos reais — br (versão de teste: edição pro do Total Match)
 
-Cada textura em `br/` é obra DERIVADA da foto abaixo (o rosto levado à pele da cabeça 3D por
-`golaco/tools/rostos-reais/rosto_na_cabeca.py`); vale a licença da foto (CC BY-SA: a derivada sai na mesma licença).
+Cada textura em `br/` (e a forma da cabeça, `.forma.bin`) é obra DERIVADA da foto abaixo (o rosto levado à
+pele e à forma da cabeça 3D por `golaco/tools/rostos-reais/`, processo v3); vale a licença da foto (CC BY-SA: a
+derivada sai na mesma licença). "Foto do TM" = a mesma foto que o Total Match mostra (legacy-total-match/assets/
+CREDITOS-imagens.md).
 
 - `br-athletico-paranaense__gilberto-moraes` (Gilberto Moraes) — Sport Lisboa e Benfica — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AGilbertoBenfica2020.jpg — 2020
 - `br-athletico-paranaense__jadson` (Jadson) — SOCCER DIGITAL — Public domain — https://commons.wikimedia.org/wiki/File%3AJadson-Juventude-Corinthians-jun-2022.jpg — 2022
 - `br-athletico-paranaense__kerwin-vargas` (Kerwin Vargas) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AKerwin_Vargas_NYCFC_v_Charlotte_20_Sep_2025-055_%28cropped%29.jpg — 2025
-- `br-athletico-paranaense__stiven-mendoza` (Stiven Mendoza) — Josetramontin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AFoto_passaporte.jpg — 2025
 - `br-atletico-mineiro__alan-minda` (Alan Minda) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AAlan_Minda_Cote_D%27Ivoire_v_Ecuador_14_June_2026-187.jpg — 2026
 - `br-atletico-mineiro__bernard` (Bernard) — Богдан Заяц — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3ABernard_An%C3%ADcio_Caldeira_Duarte_2015d.jpg — 2015
 - `br-atletico-mineiro__fred` (Fred) — Кирилл Венедиктов — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AFred_Brazil_%28cropped_2%29.jpg — 2018
@@ -19,7 +20,10 @@ Cada textura em `br/` é obra DERIVADA da foto abaixo (o rosto levado à pele da
 - `br-atletico-mineiro__vitor-hugo` (Vitor Hugo) — beIN SPORTS Türkiye — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AVitor_Hugo_Franchescoli_de_Souza_%282020-21_S%C3%BCper_Lig%29_-_Resim1.png — 2021
 - `br-bahia__caio-alexandre` (Caio Alexandre) — Lega Pallavolo Serie A — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ACaio_Alexandre_De_Oliveira_%28Legavolley_2019%29.jpg — 2019
 - `br-bahia__jean-lucas` (Jean Lucas) — Steffen Prößdorf — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3A20191002_Fu%C3%9Fball%2C_M%C3%A4nner%2C_UEFA_Champions_League%2C_RB_Leipzig_-_Olympique_Lyonnais_by_Stepro_StP_0019-2.jpg — 2019
+- `br-bahia__luiz-gustavo` (Luiz Gustavo) — TV Central do Timão — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3ALuiz-gustavo-bahia-entrevista-2023.png — 2023 — foto do TM
 - `br-botafogo__cristian-medina` (Cristian Medina) — Argentina.gob.ar — CC BY 4.0 — https://commons.wikimedia.org/wiki/File%3ACristian_Medina%2C_2024_Summer_Olympics.jpg — 2024
+- `br-botafogo__danilo-pereira` (Danilo Pereira) — Werner100359 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AFC_RB_Salzburg_gegen_Feyenoord_Rotterdam_%28Testspiel_2022-07-09%29_28_%28cropped%29.jpg — 2022 — foto do TM
+- `br-botafogo__warleson` (Warleson) — Cercletitoke — CC0 — https://commons.wikimedia.org/wiki/File%3AWarlesonjuni2024.jpg — sem data — foto do TM
 - `br-chapecoense__giovanni-augusto` (Giovanni Augusto) — Record TV Goiás — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AGiovanni_Augusto_2019.png — 2019
 - `br-chapecoense__vinicius-balieiro` (Vinicius Balieiro) — SOCCER DIGITAL — Public domain — https://commons.wikimedia.org/wiki/File%3AVinicius_Balieiro_-_Campeonato_Paulista_Sub20-_S%C3%A3o_Caetano_2_x_1_Santos_FC_-_48105549001_%28cropped%29.jpg — 2019
 - `br-corinthians__andre-carrillo` (André Carrillo) — Дмитрий Голубович — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3ACSKA_Sporting_%283%29_%28cropped%29.jpg — 2015
@@ -43,17 +47,22 @@ Cada textura em `br/` é obra DERIVADA da foto abaixo (o rosto levado à pele da
 - `br-flamengo__ayrton-lucas` (Ayrton Lucas) — Анна Нэсси — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3ASPA_SOCHI2019_%283%29.jpg — 2019
 - `br-flamengo__bruno-henrique` (Bruno Henrique) — Douglas Teixeira from Santos, Brasil — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3ABruno_Henrique_%2835129405450%29_%28cropped%29.jpg — 2017
 - `br-flamengo__danilo` (Danilo) — Original: YantsImages / Derivative work: Danyele — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ADanilo_at_2026_FIFA_World_Cup_by_YantsImages_%28cropped%29.jpg — 2026
+- `br-flamengo__giorgian-de-arrascaeta` (Giorgian de Arrascaeta) — Ailura — CC BY-SA 3.0 at — https://commons.wikimedia.org/wiki/File:Giorgian_De_Arrascaeta_20171114_AUT_URU_4546_%28cropped%29.jpg — 2017 — foto do TM
 - `br-flamengo__gonzalo-plata` (Gonzalo Plata) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AGonzalo_Plata_Cote_D%27Ivoire_v_Ecuador_14_June_2026-12.jpg — 2026
 - `br-flamengo__leo-ortiz` (Léo Ortiz) — Cleisson Lima — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ALEO_ORTIZ_X_FLU_-_ONE9_CONTENT_-_GABRIEL_NUFFER_2024-7.jpg — 2024
 - `br-flamengo__leo-pereira` (Léo Pereira) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ALeo_Pereira_Brazil_V_Morocco_13_June_2026-136_%28cropped%29.jpg — 2026
+- `br-flamengo__nicolas-de-la-cruz` (Nicolás de la Cruz) — Agencia de Noticias ANDES — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Nicol%C3%A1s_de_la_Cruz.jpg — sem data — foto do TM
 - `br-fluminense__agustin-canobbio` (Agustín Canobbio) — Jimmy Baikovicius from Montevideo, Uruguay — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File%3AAgust%C3%ADn_Canobbio_2018.jpg — 2018
+- `br-fluminense__fabio` (Fábio) — JXGR — Public domain — https://commons.wikimedia.org/wiki/File%3AF%C3%A1bio.jpg — sem data — foto do TM
 - `br-fluminense__ganso` (Ganso) — Sergio Savarese from Sao Paulo City / Ipiranga, Brasil — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File%3AGanso_jogador.jpg — 2009
 - `br-fluminense__german-cano` (Germán Cano) — Scoelho86 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AGermancanoenmedallo_%28cropped%29.jpg — 2015
 - `br-fluminense__guilherme-arana` (Guilherme Arana) — Agencia de Noticias ANDES — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File%3AGuilherme_Arana_2017.jpg — 2017
 - `br-fluminense__hulk` (Hulk) — Вячеслав Евдокимов — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3ASpar-Zen2015_%283%29.jpg — 2015
 - `br-fluminense__jefferson-savarino` (Jefferson Savarino) — Hayden Schiff from Cincinnati, USA — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3AUSAvVEN_2019-06-09_-_Jefferson_Savarino_%2851169633652%29_%28cropped%29.jpg — 2019
+- `br-fluminense__juan-pablo-freytes` (Juan Pablo Freytes) — Carlos yo — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Juan_Pablo_Freytes_Everton_v_Uni%C3%B3n_La_Calera_20230716_01.jpg — 2023 — foto do TM
 - `br-fluminense__lucho-acosta` (Lucho Acosta) — Hayden Schiff — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3ALuciano_Acosta_em_2023_pelo_Cincinnati_na_MLS_%28cropped%29.jpg — 2023
 - `br-fluminense__samuel-xavier` (Samuel Xavier) — Copa do Nordeste — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3ASamuel_Xavier.jpg — 2020
+- `br-fluminense__thiago-silva` (Thiago Silva) — Granada — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3A20180610_FIFA_Friendly_Match_Austria_vs._Brazil_Thiago_Silva_850_1582.jpg — 2018 — foto do TM
 - `br-fluminense__yeferson-soteldo` (Yeferson Soteldo) — Agencia de Noticias ANDES — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File%3AYeferson_Julio_Soteldo_Mart%C3%ADnez.jpg — 2017
 - `br-gremio__caio-paulista` (Caio Paulista) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ACaio-PaulistaPalmeiras-Sao-Paulo-ago24.jpg — 2024
 - `br-gremio__fabian-balbuena` (Fabián Balbuena) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AFabian_Balbuena_France_v_Paraguay_4_July_2026-052.jpg — 2026
@@ -64,22 +73,28 @@ Cada textura em `br/` é obra DERIVADA da foto abaixo (o rosto levado à pele da
 - `br-internacional__bruno-henrique` (Bruno Henrique) — Douglas Teixeira from Santos, Brasil — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3ABruno_Henrique_%2835129405450%29_%28cropped%29.jpg — 2017
 - `br-internacional__felix-torres` (Félix Torres) — Club Santos Laguna — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3APedro_Aquino%2C_F%C3%A9lix_Torres.png — 2023
 - `br-internacional__gabriel-mercado` (Gabriel Mercado) — Agencia de Noticias ANDES — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File%3AGabriel_Mercado.jpg — 2016
+- `br-internacional__thiago-maia` (Thiago Maia) — Agência Brasil Fotografias — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3ABrasil_estreia_contra_a_%C3%81frica_do_Sul_no_Man%C3%A9_Garrincha_%E2%80%94_%D0%BA%D0%BE%D0%BF%D0%B8%D1%8F_%283%29.jpg — sem data — foto do TM
 - `br-internacional__vitinho` (Vitinho) — .mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;c — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AVitinho_in_Dynamo_Kyiv_2021.jpg — 2021
 - `br-mirassol__chico-kim` (Chico Kim) — SOCCER DIGITAL — Public domain — https://commons.wikimedia.org/wiki/File%3ABrasileir%C3%A3o_A-_Corinthians_2_x_0_Juventude_-_52139779294.jpg — 2022
+- `br-mirassol__neto-moura` (Neto Moura) — Raul Ramos — Public domain — https://commons.wikimedia.org/wiki/File%3A08-05-2023_-_Botafogo_SP_v_Mirassol_-_Neto_Moura_%28cropped%29.jpg — 2023 — foto do TM
 - `br-mirassol__reinaldo` (Reinaldo) — SOCCER DIGITAL — Public domain — https://commons.wikimedia.org/wiki/File%3AReinaldo-Sao-Paulo-Juventude-jun-2022.jpg — 2022
 - `br-mirassol__thomazella` (Thomazella) — SOCCER DIGITAL — Public domain — https://commons.wikimedia.org/wiki/File%3ADRAFT_FUTEBOL_2019-_Express%C3%A3o_Paulista_0_%282%29_x_%283%29_0_%C3%81gua_Santa_-_49191182773_-_Thomazella.jpg — 2019
 - `br-palmeiras__agustin-giay` (Agustín Giay) — Equipos de fútbol — CC0 — https://commons.wikimedia.org/wiki/File%3AAgustin_Giay_Palmeiras_2025_07_05_Chelsea.jpg — 2025
 - `br-palmeiras__arthur-gabriel` (Arthur Gabriel) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AArthur-Palmeiras-Jacuipense-abr26.jpg — 2026
 - `br-palmeiras__bruno-fuchs` (Bruno Fuchs) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ABruno-fuchs-palmeiras-juventude-out2025-4.jpg — 2025
+- `br-palmeiras__carlos-miguel` (Carlos Miguel) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Carlos-miguel-palmeiras-sport-ago-25-5.jpg — sem data — foto do TM
 - `br-palmeiras__emiliano-martinez` (Emiliano Martínez) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AEmiliano-Martinez-palmeiras-internacional-sep2025.jpg — 2025
 - `br-palmeiras__gustavo-gomez` (Gustavo Gómez) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AGustavo-Gomez-Palmeiras-Santos-mai26-2.jpg — 2026
 - `br-palmeiras__jefte` (Jefté) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AJefte-palmeiras-internacional-sep2025.jpg — 2025
+- `br-palmeiras__jhon-arias` (Jhon Arias) — Pichotito1821 — CC BY 4.0 — https://commons.wikimedia.org/wiki/File%3AJhon_Arias_en_Palmeiras_-_Copa_Libertadores_2026.jpg — 2026 — foto do TM
 - `br-palmeiras__jose-manuel-lopez` (José Manuel López) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AJose_Manuel_Lopez_Argentina_v_Spain_19_July_2026-272.jpg — 2026
+- `br-palmeiras__lucas-evangelista` (Lucas Evangelista) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ALucas-evangelista-palmeiras-internacional-sep2025-2.jpg — sem data — foto do TM
 - `br-palmeiras__marcelo-lomba` (Marcelo Lomba) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AMarcelo-Lomba-Palmeiras-Sao-Paulo-ago24-2.jpg — 2024
 - `br-palmeiras__mauricio` (Maurício) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AMauricio-palmeiras-juventude-out2025-2.jpg — 2025
 - `br-palmeiras__murilo` (Murilo) — Equipos de fútbol — CC BY 4.0 — https://commons.wikimedia.org/wiki/File%3AMurilo_Palmeiras_2025_06_23_Inter_Miami.jpg — 2025
 - `br-palmeiras__ramon-sosa` (Ramón Sosa) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ARamon-Sosa-Palmeiras-Jacuipense-abr26.jpg — 2026
 - `br-palmeiras__vitor-roque` (Vitor Roque) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AVitor-Roque-Palmeiras-Jacuipense-abr26-2.jpg — 2026
+- `br-red-bull-bragantino__eduardo-sasha` (Eduardo Sasha) — César Muñoz/ANDES — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:Internacional-2015_%283%29.jpg — 2015 — foto do TM
 - `br-remo__ivan` (Ivan) — Кирилл Венедиктов — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AIvan_Quaresma_Zenit.jpg — 2022
 - `br-remo__patrick` (Patrick) — BrazilianDude70 — CC BY 4.0 — https://commons.wikimedia.org/wiki/File%3APatrick_Santos_24-04-2024.png — 2024
 - `br-remo__vitor-bueno` (Vitor Bueno) — .mw-parser-output .commons-creator-table{background-color:#f0f0ff;box-sizing:border-box;font-size:95%;text-align:start;c — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3A%D0%92%D0%B8%D1%82%D0%BE%D1%80_%D0%91%D1%83%D1%8D%D0%BD%D0%BE._27_%D0%B0%D0%B2%D0%B3%D1%83%D1%81%D1%82%D0%B0_2018_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_900177_%28cropped%29.jpg — 2018
@@ -103,9 +118,11 @@ Cada textura em `br/` é obra DERIVADA da foto abaixo (o rosto levado à pele da
 - `br-santos__willian-arao` (Willian Arão) — Вячеслав Евдокимов — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AWillian_Ar%C3%A3o_2023_%28cropped%29.jpg — 2023
 - `br-sao-paulo__carlos-coronel` (Carlos Coronel) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ACarlos_Coronel_Red_Bull_Atlanta_5.31.25-05_%28cropped%29.jpg — 2025
 - `br-sao-paulo__jonathan-calleri` (Jonathan Calleri) — SOCCER DIGITAL — Public domain — https://commons.wikimedia.org/wiki/File%3AJonathan-Calleri-Sao-Paulo-Juventude-jun-2022_%28cropped%29.jpg — 2022
+- `br-sao-paulo__lucas-ramon` (Lucas Ramon) — Raul Ramos — Public domain — https://commons.wikimedia.org/wiki/File%3A08-05-2024_-_Mirassol_vs_Botafogo-SP_-_Lucas_Ramon_%28cropped%29.jpg — 2024 — foto do TM
 - `br-sao-paulo__pablo-maia` (Pablo Maia) — https://www.flickr.com/people/132986455@N04 — Public domain — https://commons.wikimedia.org/wiki/File%3APABLO_MAIA_-_S%C3%A9rie_A_-_S%C3%83O_PAULO_0_X_0_JUVENTUDE_%28cropped%29.jpg — 2022
 - `br-sao-paulo__robert-arboleda` (Robert Arboleda) — Douglas Teixeira from Santos, Brasil — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3ARobert_Arboleda_-_16_de_setembro_de_2018.jpg — 2018
 - `br-sao-paulo__wendell` (Wendell) — Fuguito — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AWendell.jpg — 2014
+- `br-vasco-da-gama__adson` (Adson) — SOCCER DIGITAL — Public domain — https://commons.wikimedia.org/wiki/File%3AAdson-Corinthians-Juventude-jul-2022.jpg — 2022 — foto do TM
 - `br-vasco-da-gama__alan-saldivia` (Alan Saldivia) — Carlos Figueroa Rojas — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AAlan_Saldivia_Copiap%C3%B3_v_Colo-Colo_20241110_16.jpg — 2024
 - `br-vasco-da-gama__carlos-cuesta` (Carlos Cuesta) — PP Comunidad de Madrid — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3A%28Carlos_Cuesta%29_FORO_MADRID_ESPA%C3%91A_SIN_FILTROS._Pablo_Casado%2C_Carlos_Cuesta%2C_Daniel_Lacalle_y_Jose_Luis_Martinez_Almeida._%2845581836112%29_%28cropped%29.jpg — 2018
 - `br-vasco-da-gama__lucas-piton` (Lucas Piton) — SOCCER DIGITAL — CC0 — https://commons.wikimedia.org/wiki/File%3ALucas-Piton-Corinthians-jul-2022.jpg — 2022

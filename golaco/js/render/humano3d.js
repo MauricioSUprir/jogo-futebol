@@ -7,13 +7,19 @@
 // as cores do time (os KITS do jogo e os da identidade do Total Match) e os padrões (listras, aros, faixa, metades) pela
 // posição de REPOUSO do vértice (frente e costas coerentes, sem costura da UV), o número das costas de um atlas de dígitos
 // e as dobras do pano pelo mapa de normais do Rocketbox (sem o logotipo nem o número do original).
-// A cabeça ainda é a do Rocketbox, no tom de pele de cada um (o rosto de cada jogador é a etapa seguinte).
+// A cabeça é a do Rocketbox, no tom de pele de cada um; na edição pro, com o rosto real (a foto na UV da cabeça) e a FORMA
+// da cabeça de cada jogador (Etapa 5.2c: o deslocamento dos vértices do rosto, lido no vertex shader — ver "A forma"; zero
+// no crânio-base, onde o cabelo assenta).
+// O CABELO (render/cabelos3d.js): os penteados 3D numa BatchedMesh rígida no osso da cabeça e a pintura do cabelo na própria
+// cabeça (o "couro", no shader daqui: kit(29) = a cor e o penteado, kit(30) = o retângulo do couro no atlas).
 // Carregado sob demanda pela fachada render/jogador3d.js (com ?corpo=humano).
 import * as THREE from 'three';
 import { criarEsqueleto, NOSSOS } from './esqueleto.js';
 import { lerCorpo } from './corpo-dados.js';
 import { escolherLods, criarEstadoLod } from './lod-humano.js';
 import { comSombraEstadio } from './sombra-estadio-gpu.js';
+import { carregarCabelos, criarCabelos3D } from './cabelos3d.js';
+import { cabeloDoJogador, IDX_ESTILO } from './cabelos-dados.js';
 
 const BASE = new URL('../../assets/jogador/', import.meta.url);
 const TEXELS_KIT = 32;
@@ -42,6 +48,8 @@ function geometriaDoLod(lod) {
   ossos.set(c.ossos); ossos.set(h.ossos, c.nv * 4);
   pesos.set(c.pesos); pesos.set(h.pesos, c.nv * 4);
   parte.fill(1, c.nv);
+  // a forma do rosto (Etapa 5.2c): o texel de cada vértice da cabeça que a forma mexe (−1 = não mexe; formaMolde)
+  const forma = new Int16Array(nv).fill(-1);
   const idx = new Uint16Array((c.ntri + h.ntri) * 3);
   idx.set(c.idx);
   for (let i = 0; i < h.ntri * 3; i++) idx[c.ntri * 3 + i] = h.idx[i] + c.nv;
@@ -52,6 +60,7 @@ function geometriaDoLod(lod) {
   g.setAttribute('aOssos', new THREE.BufferAttribute(ossos, 4));
   g.setAttribute('aPesos', new THREE.BufferAttribute(pesos, 4, true));
   g.setAttribute('aParte', new THREE.BufferAttribute(parte, 1));
+  g.setAttribute('aForma', new THREE.BufferAttribute(forma, 1));
   g.setIndex(new THREE.BufferAttribute(idx, 1));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
   return g;
@@ -62,9 +71,11 @@ const DECL_V = `
 attribute vec4 aOssos;
 attribute vec4 aPesos;
 attribute float aParte;
+attribute float aForma;
 attribute float iSlot;
 uniform highp sampler2D tOssos;
 uniform highp sampler2D tKits;
+uniform highp sampler2DArray tFormas;
 varying vec3 vRest;
 varying float vParte;
 varying float vSlot;
@@ -74,6 +85,21 @@ mat4 ossoPele(float b) {
   vec4 r0 = texelFetch(tOssos, ivec2(x, y), 0), r1 = texelFetch(tOssos, ivec2(x + 1, y), 0), r2 = texelFetch(tOssos, ivec2(x + 2, y), 0);
   return mat4(vec4(r0.x, r1.x, r2.x, 0.0), vec4(r0.y, r1.y, r2.y, 0.0), vec4(r0.z, r1.z, r2.z, 0.0), vec4(r0.w, r1.w, r2.w, 1.0));
 }
+// A FORMA do rosto (Etapa 5.2c): na camada do rosto real do jogador (a linha 13.w do uniforme, a mesma da textura), dois
+// texels RGBA8 por vértice que mexe — o deslocamento no repouso (passo de 0,125 mm) e a diferença da normal (÷ 127), cada
+// canal guardado como o int8 + 128. aForma = o par de texels do vértice (−1: não mexe; o crânio-base, o corpo, a LOD2–3).
+// O deslocamento vai ANTES da pele: as cenas, o replay e a sombra usam a mesma pose e a mesma forma.
+void formaLe(out vec3 dp, out vec3 dn) {
+  dp = vec3(0.0); dn = vec3(0.0);
+  if (aForma < -0.5) return;
+  float camada = texelFetch(tKits, ivec2(13, int(iSlot + 0.5)), 0).w;
+  if (camada < 0.5) return;
+  int k = int(aForma + 0.5) * 2, w = textureSize(tFormas, 0).x;
+  vec4 a = texelFetch(tFormas, ivec3(k % w, k / w, int(camada + 0.5)), 0);
+  vec4 b = texelFetch(tFormas, ivec3((k + 1) % w, (k + 1) / w, int(camada + 0.5)), 0);
+  dp = (floor(a.xyz * 255.0 + 0.5) - 128.0) * 0.000125;
+  dn = (floor(b.xyz * 255.0 + 0.5) - 128.0) / 127.0;
+}
 float pesoEm(float a, float b) {
   float s = 0.0;
   for (int k = 0; k < 4; k++) { float o = aOssos[k]; if (abs(o - a) < 0.5 || abs(o - b) < 0.5) s += aPesos[k]; }
@@ -81,17 +107,18 @@ float pesoEm(float a, float b) {
 }
 `;
 const PELE_V = `
+vec3 _dp, _dn; formaLe(_dp, _dn);
 mat4 _S = aPesos.x * ossoPele(aOssos.x) + aPesos.y * ossoPele(aOssos.y) + aPesos.z * ossoPele(aOssos.z) + aPesos.w * ossoPele(aOssos.w);
 `;
 const NORMAL_V = `
 ${PELE_V}
-vec3 objectNormal = normalize(mat3(_S) * normal);
+vec3 objectNormal = normalize(mat3(_S) * (normal + _dn));
 #ifdef USE_TANGENT
   vec3 objectTangent = vec3(tangent.xyz);
 #endif
 `;
 const POS_V = `
-vec3 transformed = (_S * vec4(position, 1.0)).xyz;
+vec3 transformed = (_S * vec4(position + _dp, 1.0)).xyz;
 vRest = position; vParte = aParte; vSlot = iSlot;
 // x: o braço abaixo da clavícula (braço, antebraço e o ajudante do cotovelo) — a manga comprida do goleiro e do técnico cobre o
 // braço inteiro, como no manequim (R2 da revisão do item 77: só com o antebraço sobrava uma faixa de pele entre o punho da
@@ -106,6 +133,11 @@ uniform highp sampler2DArray tRostos;
 uniform highp sampler2DArray tLogos;
 uniform sampler2D tDigitos;
 uniform vec4 uNumero; // caixa do número das costas na UV (u0, v0, u1, v1)
+uniform sampler2D tCabelo; // o atlas dos cabelos (render/cabelos3d.js): RGB = a luminância dos fios (0,5 = a cor), A = a cobertura
+uniform vec2 uCabTam;      // o tamanho do atlas em texels
+uniform vec4 uCabD;        // o retângulo de D no atlas: a região da cabeça que o cabelo pode ocupar
+uniform float uVCouro;     // o couro cobre a UV da cabeça de v = uVCouro a 1
+uniform float uCabLodMax;  // o mip mais grosso sem misturar os blocos vizinhos do atlas
 varying vec3 vRest;
 varying float vParte;
 varying float vSlot;
@@ -130,6 +162,25 @@ float fwR(vec3 k) { return abs(dot(k, gRx)) + abs(dot(k, gRy)); } // fwidth(dot(
 // anisotropia 4) ficam no textureGrad (R1-1 da revisão)
 float lodUv(vec2 tam) { vec2 a = gUx * tam, b = gUy * tam; return 0.5 * log2(max(max(dot(a, a), dot(b, b)), 1e-12)); }
 float aa(float x, float w) { return smoothstep(-w, w, x); }
+// O COURO (o cabelo pintado na cabeça, por cima da textura do rosto): em D a pele do jogador (o careca e o raspado sem o cabelo
+// que a foto deixou no crânio) e, por cima, o cabelo do penteado (a cobertura do bloco dele; a luminância × 2 × a cor). As duas
+// leituras por textureLod com o nível da derivada do topo (lodUv: o mesmo cuidado do rosto, item 63), no máximo uCabLodMax.
+// a pele de D é a do PRÓPRIO rosto (a textura dele na testa e nas maçãs, num mip grosso: a média de ~3 cm), não o tom do kit:
+// a textura do rosto (a foto ou a cabeça base tingida) não é o tom chapado, e o crânio no tom chapado ficava ~2× mais claro
+const vec2 REF_TESTA = vec2(0.497, 0.80), REF_MACA_E = vec2(0.585, 0.697), REF_MACA_D = vec2(0.415, 0.697);
+vec3 couroCabelo(vec3 cor, vec4 kc, vec2 uv, vec3 pele) {   // (uv = o vUv: aqui, antes do uv_pars_fragment, ele ainda não existe)
+  float vv = (uv.y - uVCouro) / (1.0 - uVCouro);
+  if (vv <= 0.0) return cor;
+  vec2 q = vec2(clamp(uv.x, 0.0, 1.0), min(vv, 1.0)), dq = vec2(1.0, 1.0 / (1.0 - uVCouro));
+  float D = textureLod(tCabelo, uCabD.xy + q * uCabD.zw, min(lodUv(uCabTam * uCabD.zw * dq), uCabLodMax)).r;
+  cor = mix(cor, pele, D);
+  vec4 r = kit(30);
+  if (r.z > 0.0) {
+    vec4 t = textureLod(tCabelo, r.xy + q * r.zw, min(lodUv(uCabTam * r.zw * dq), uCabLodMax));
+    cor = mix(cor, kc.rgb * 2.0 * t.r, t.a);
+  }
+  return cor;
+}
 // padrões da camisa pela posição de repouso (x = frente, y = cima, z = direita; a camisa vai da barra em y 1,03 à gola em
 // 1,50, com ~0,2 m de meia largura)
 float padrao(float tipo, float n, float larg) {
@@ -223,8 +274,11 @@ const COR_F = `
   vec3 cor;
   if (vParte > 0.5) {
     float camada = kit(13).w;
+    vec3 peleRef = kit(11).rgb;
     if (camada > 0.5) {
       cor = textureLod(tRostos, vec3(vUv, camada), lodUv(vec2(textureSize(tRostos, 0).xy))).rgb; // o rosto do próprio jogador (a foto levada à pele da cabeça)
+      if (kit(29).w > 0.5) peleRef = (textureLod(tRostos, vec3(REF_TESTA, camada), 4.0).rgb + textureLod(tRostos, vec3(REF_MACA_E, camada), 4.0).rgb
+        + textureLod(tRostos, vec3(REF_MACA_D, camada), 4.0).rgb) / 3.0;
     } else {
       vec4 tc = textureLod(tCabeca, vUv, lodUv(vec2(textureSize(tCabeca, 0))));
       vec3 pele = kit(11).rgb, tomRB = vec3(0.78, 0.55, 0.43);
@@ -232,7 +286,11 @@ const COR_F = `
       float lum = dot(tc.rgb, vec3(0.299, 0.587, 0.114));
       float ehPele = smoothstep(0.18, 0.32, lum);
       cor = mix(tc.rgb, tc.rgb * pele / tomRB, ehPele);
+      if (kit(29).w > 0.5) peleRef = (textureLod(tCabeca, REF_TESTA, 4.0).rgb + textureLod(tCabeca, REF_MACA_E, 4.0).rgb
+        + textureLod(tCabeca, REF_MACA_D, 4.0).rgb) / 3.0 * pele / tomRB;
     }
+    vec4 kc = kit(29);
+    if (kc.w > 0.5) cor = couroCabelo(cor, kc, vUv, peleRef);
   } else {
     int r = int(texture(tReg, vUv).r * 255.0 + 0.5);
     vec4 k0 = kit(0), k1 = kit(1), pad = kit(12), est = kit(13);
@@ -323,7 +381,10 @@ export function criarHumano3D(cena, dados, opc = {}) {
   const uniforms = {
     tOssos: { value: null }, tKits: { value: null }, tReg: { value: texReg },
     tCabeca: { value: opc.cabeca ?? null }, tDigitos: { value: atlasDigitos() }, tRostos: { value: null }, tLogos: { value: null },
+    tFormas: { value: null },
     uNumero: { value: new THREE.Vector4() },
+    tCabelo: { value: null }, uCabTam: { value: new THREE.Vector2(1, 1) }, uCabD: { value: new THREE.Vector4() }, uVCouro: { value: 0.5 },
+    uCabLodMax: { value: 0 },
   };
   // a caixa do número na UV (regioes.json: na imagem, y para baixo; a UV sobe com o flipY)
   const nb = regioes.numero;
@@ -348,12 +409,12 @@ export function criarHumano3D(cena, dados, opc = {}) {
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0, normalMap: texNormal, normalScale: new THREE.Vector2(0.8, 0.8) });
   mat.defines = { USE_UV: '' }; // o vUv (máscara de regiões, cabeça, número) sem um mapa de cor
   mat.onBeforeCompile = sh => remendo(sh, uniforms, true);
-  mat.customProgramCacheKey = () => 'humano-v3';
+  mat.customProgramCacheKey = () => 'humano-v4';
   // a sombra do estádio (item 46: render/sombra-estadio-gpu.js), como no manequim
   comSombraEstadio(mat);
   const matSombra = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   matSombra.onBeforeCompile = sh => remendo(sh, uniforms, false);
-  matSombra.customProgramCacheKey = () => 'humano-sombra-v1';
+  matSombra.customProgramCacheKey = () => 'humano-sombra-v2';
   const niveis = corpo.lods.map((l, i) => {
     const geo = geometriaDoLod(l);
     const mesh = new THREE.Mesh(geo, mat);
@@ -365,10 +426,55 @@ export function criarHumano3D(cena, dados, opc = {}) {
     return { geo, mesh, tri: l.triangulos, slot: null };
   });
   capacidade(32);
+  // o cabelo: a biblioteca chega depois do corpo (sem segurar o 1º desenho dele); até lá, nenhum penteado (a cabeça como antes)
+  let cab = null, cabErro = null, versaoCab = 0, sombrasCab = true, glCab = null;
+  const TRI_CAB_MAX = [0, 0, 0, 0];
+  carregarCabelos(opc.qualidade).then(c => {
+    cab = criarCabelos3D(cena, c);
+    // (os uniforms do programa já compilado são os mesmos objetos: troca o valor, nunca o objeto)
+    const uc = cab.uniformsCabeca;
+    uniforms.tCabelo.value = uc.tCabelo.value; uniforms.uCabTam.value.copy(uc.uCabTam.value); uniforms.uCabD.value.copy(uc.uCabD.value);
+    uniforms.uVCouro.value = uc.uVCouro.value; uniforms.uCabLodMax.value = uc.uCabLodMax.value;
+    cab.definirSombras(sombrasCab);
+    if (glCab) cab.definirGL(glCab);
+    for (const t of cab.triangulos) for (let l = 0; l < 4; l++) TRI_CAB_MAX[l] = Math.max(TRI_CAB_MAX[l], t[l]);
+    versaoCab++;
+  }).catch(e => { cabErro = String(e?.message ?? e); console.error('cabelos:', e); });
   // rostos reais (edição pro): uma DataArrayTexture com uma camada por jogador da partida (a 0 fica vazia: a cabeça do
   // Rocketbox); a camada entra quando a imagem chega (versaoRostos muda e a fachada reescreve as linhas do uniforme)
   const LADO_R = opc.qualidade === 'alta' ? 512 : 256, CAMADAS = 40;
-  const rost = { indice: null, camadas: new Map(), pendentes: new Set(), prox: 1, versao: 0, dados: null, tex: null };
+  const rost = { indice: null, camadas: new Map(), pendentes: new Set(), prox: 1, versao: 0, dados: null, tex: null, molde: null };
+  // a FORMA da cabeça de cada um (Etapa 5.2c; ver "A forma" no DECL_V): o molde (assets/rostos-reais/forma-molde.json, os
+  // vértices que mexem nas LOD0–1) e uma DataArrayTexture RGBA8 com as mesmas camadas dos rostos (2 texels por vértice)
+  const LARG_F = 128;
+  const formas = { n: 0, dados: null, tex: null };
+  function texFormas() {
+    if (formas.tex) return formas.tex;
+    const alt = Math.ceil((2 * formas.n) / LARG_F);
+    formas.dados = new Uint8Array(LARG_F * alt * 4 * CAMADAS).fill(128); // 128 = deslocamento zero
+    formas.tex = new THREE.DataArrayTexture(formas.dados, LARG_F, alt, CAMADAS);
+    formas.tex.magFilter = formas.tex.minFilter = THREE.NearestFilter;
+    formas.tex.generateMipmaps = false;
+    formas.tex.colorSpace = THREE.NoColorSpace;
+    formas.tex.needsUpdate = true;
+    uniforms.tFormas.value = formas.tex;
+    return formas.tex;
+  }
+  /** O molde da forma: a lista dos vértices que mexem por LOD vira o atributo aForma (o par de texels de cada um). */
+  function aplicarMolde(m) {
+    const ls = [0, 1].map(nv => m?.lods?.find(l => l.nivel === nv));
+    const ok = ls.every((l, i) => l && niveis[i] && l.nv === corpo.lods[i].partes.cabeca.nv && Array.isArray(l.mexem));
+    if (!ok) { console.warn('rostos: forma-molde.json não bate com o corpo (a forma fica de fora)'); return null; }
+    let base = 0;
+    ls.forEach((l, i) => {
+      const at = niveis[i].geo.getAttribute('aForma'), c0 = corpo.lods[i].partes.corpo.nv;
+      l.mexem.forEach((v, j) => { at.array[c0 + v] = base + j; });
+      at.needsUpdate = true;
+      base += l.mexem.length;
+    });
+    formas.n = base;
+    return { n0: ls[0].mexem.length, n1: ls[1].mexem.length };
+  }
   function texRostos() {
     if (rost.tex) return rost.tex;
     rost.dados = new Uint8Array(LADO_R * LADO_R * 4 * CAMADAS);
@@ -416,8 +522,29 @@ export function criarHumano3D(cena, dados, opc = {}) {
     logos.versao++;
   }
   async function carregarRosto(chave, url, camada) {
-    const img = await new Promise((ok, falha) => { const i = new Image(); i.onload = () => ok(i); i.onerror = falha; i.src = url; });
+    // a textura e a forma juntas (a forma que falta ou não bate com o molde fica em zero: a cabeça base com o rosto)
+    const [img, forma] = await Promise.all([
+      new Promise((ok, falha) => { const i = new Image(); i.onload = () => ok(i); i.onerror = falha; i.src = url; }),
+      Promise.all([rost.molde, fetch(url.replace(/\.webp$/, '.forma.bin')).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null)]),
+    ]);
     if (!cv) return;
+    const [molde, buf] = forma;
+    if (molde && buf) {
+      const b = new Uint8Array(buf), n0 = b[4] | (b[5] << 8), n1 = b[6] | (b[7] << 8);
+      if (String.fromCharCode(b[0], b[1], b[2], b[3]) === 'FRM1' && n0 === molde.n0 && n1 === molde.n1 && b.length === 8 + 6 * (n0 + n1)) {
+        texFormas();
+        const o = camada * formas.tex.image.width * formas.tex.image.height * 4;
+        for (let j = 0; j < n0 + n1; j++) {
+          const s0 = 8 + j * 6, d0 = o + j * 8;
+          // int8 → +128 (o deslocamento: x, y, z; a normal: x, y, z)
+          formas.dados[d0] = (b[s0] + 128) & 255; formas.dados[d0 + 1] = (b[s0 + 1] + 128) & 255; formas.dados[d0 + 2] = (b[s0 + 2] + 128) & 255;
+          formas.dados[d0 + 4] = (b[s0 + 3] + 128) & 255; formas.dados[d0 + 5] = (b[s0 + 4] + 128) & 255; formas.dados[d0 + 6] = (b[s0 + 5] + 128) & 255;
+        }
+        if (formas.tex.addLayerUpdate) formas.tex.addLayerUpdate(camada);
+        formas.tex.needsUpdate = true;
+        rost.formas = (rost.formas ?? 0) + 1;
+      } else console.warn('rosto: a forma de', chave, 'não bate com o molde');
+    }
     cv.width = cv.height = LADO_R;
     const g = cv.getContext('2d', { willReadFrequently: true });
     // a DataArrayTexture não vira a imagem (sem flipY em 3D): a linha 0 dos dados é o v = 0 (embaixo)
@@ -433,7 +560,7 @@ export function criarHumano3D(cena, dados, opc = {}) {
     rost.versao++;
   }
   const estLod = criarEstadoLod();
-  const centro = new THREE.Vector3();
+  const centro = new THREE.Vector3(), _cor = new THREE.Color();
   const OCULTA_OSSOS_TRONCO = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 21, 22];
   let tri = 0;
 
@@ -471,11 +598,19 @@ export function criarHumano3D(cena, dados, opc = {}) {
           if (ocu & 2) zerar(4);
           if (ocu & 4) for (const b of OCULTA_OSSOS_TRONCO) zerar(b);
         }
-        kitsF.set(it.kit, p * TEXELS_KIT * 4);
+        const ok = p * TEXELS_KIT * 4;
+        kitsF.set(it.kit, ok);
+        // o cabelo (kit(29) = a cor e o penteado + 1, escrito pela fachada): o retângulo do couro em kit(30); sem a biblioteca
+        // ainda, nenhum (a cabeça como antes, sem o careca de passagem)
+        if (cab && kitsF[ok + 119] > 0.5) {
+          const r = cab.couro(kitsF[ok + 119] - 1);
+          kitsF[ok + 120] = r ? r[0] : 0; kitsF[ok + 121] = r ? r[1] : 0; kitsF[ok + 122] = r ? r[2] : 0; kitsF[ok + 123] = r ? r[3] : 0;
+        } else kitsF[ok + 119] = 0;
       }
       texOssos.needsUpdate = true;
       texKits.needsUpdate = true;
-      const esc = escolherLods(estLod, n, itens, niveis.map(nv => nv.tri), teto);
+      // (o teto de triângulos conta o cabelo mais pesado de cada LOD)
+      const esc = escolherLods(estLod, n, itens, niveis.map((nv, l) => nv.tri + TRI_CAB_MAX[l]), teto);
       const cont = [0, 0, 0, 0];
       for (let p = 0; p < n; p++) {
         const l = esc[p];
@@ -488,12 +623,44 @@ export function criarHumano3D(cena, dados, opc = {}) {
         niveis[l].slot.needsUpdate = true;
         tri += cont[l] * niveis[l].tri;
       }
+      // o cabelo de cada boneco: o penteado na LOD do corpo, rígido na matriz de pele do osso da cabeça (4)
+      if (cab) {
+        cab.comecar(n);
+        for (let p = 0; p < n; p++) {
+          const ok = p * TEXELS_KIT * 4;
+          cab.instancia(p, kitsF[ok + 119] > 0.5 ? kitsF[ok + 119] - 1 : -1, esc[p], ossosF, p * NOSSOS * 12 + 4 * 12,
+            kitsF[ok + 116], kitsF[ok + 117], kitsF[ok + 118], (itens[p].ocultar | 0) & 2);
+        }
+        cab.terminar(n);
+        tri += cab.triQuadro;
+      }
     },
-    definirSombras(ligadas) { for (const nv of niveis) nv.mesh.castShadow = ligadas; },
+    definirSombras(ligadas) { for (const nv of niveis) nv.mesh.castShadow = ligadas; sombrasCab = ligadas; cab?.definirSombras(ligadas); },
+    /** As amostras do contexto (o MSAA) e se ele tem WEBGL_multi_draw (o cabelo numa chamada só). */
+    definirGL(o) { glCab = { ...glCab, ...o }; cab?.definirGL(o); },
+    /**
+     * O penteado e a cor de um jogador (render/cabelos-dados.js cabeloDoJogador) → {idx, r, g, b} (a cor linear) ou null.
+     * j = {id, tecnico, arbitro, foto, look, tmId, peleIdx, corId}.
+     */
+    cabeloDe(j) {
+      const c = cabeloDoJogador(j);
+      const idx = c ? IDX_ESTILO[c.estilo] : null;
+      if (idx == null) return null;
+      _cor.set(c.cor);
+      return { idx, r: _cor.r, g: _cor.g, b: _cor.b, estilo: c.estilo, origem: c.origem };
+    },
+    get versaoCabelos() { return versaoCab; },
+    /** O cabelo: {pronto, erro, visiveis, triangulos, multiDraw, a2c, sombra}. */
+    get cabelos() { return cab ? { pronto: true, erro: null, ...cab.estado } : { pronto: false, erro: cabErro }; },
+    /** A malha dos cabelos (testes). */
+    get malhaCabelos() { return cab?.malha ?? null; },
     /** As juntas DESENHADAS da pose po (a postura do desenho por cima: esqueleto.js postura), em out (NJ·3). */
     postura(po, v, peso, out) { return E.postura(po, v, peso, out); },
     /** O índice dos rostos reais ({chave: {nome, pele, foto}}) e a pasta das texturas (edição pro). */
-    definirRostos(indice, base) { rost.indice = indice; rost.base = base; },
+    definirRostos(indice, base) {
+      rost.indice = indice; rost.base = base;
+      rost.molde ??= fetch(new URL('../forma-molde.json', base)).then(r => (r.ok ? r.json() : null)).then(aplicarMolde).catch(() => null);
+    },
     /** A pele (o tom da foto) do rosto real desta chave, ou null. */
     peleDe(chave) { return (chave && rost.indice?.[chave]?.pele) || null; },
     /** A camada do rosto real desta chave (0 = ainda não chegou ou não há; pede a carga na 1ª vez). */
@@ -522,11 +689,14 @@ export function criarHumano3D(cena, dados, opc = {}) {
     },
     get versaoLogos() { return logos.versao; },
     get logos() { return { carregados: logos.camadas.size, pedidos: logos.pendentes.size }; },
-    get rostos() { return { indice: !!rost.indice, carregados: rost.camadas.size, pedidos: rost.pendentes.size }; },
+    get rostos() {
+      return { indice: !!rost.indice, carregados: rost.camadas.size, pedidos: rost.pendentes.size, formas: rost.formas ?? 0, vertices: formas.n,
+        bytesFormas: formas.dados ? formas.dados.byteLength : 0 };
+    },
     definirCabeca(tex) { uniforms.tCabeca.value = tex; },
     dispose() {
       for (const nv of niveis) { cena.remove(nv.mesh); nv.geo.dispose(); }
-      mat.dispose(); matSombra.dispose(); texOssos?.dispose(); texKits?.dispose();
+      mat.dispose(); matSombra.dispose(); texOssos?.dispose(); texKits?.dispose(); cab?.dispose();
     },
   };
 }

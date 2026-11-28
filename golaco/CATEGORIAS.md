@@ -171,7 +171,7 @@
 
 ---
 
-## 🎨 I. Visual, corpo e estádios — ~47 h a fazer + lotes
+## 🎨 I. Visual, corpo e estádios — ~41 h a fazer + lotes
 
 | nº | o que é | horas |
 |---|---|---|
@@ -183,7 +183,8 @@
 | 45 | ✅ **Gráficos melhores no celular (Baixa e Média)**: o antisserrilhado 4× na Média, o gramado com as 18 faixas da UEFA no verde realista, a profundidade ao longe, as linhas mais brancas, os ferros finos do gol sem tracejado (as bandeiras de mastro continuam inteiras de longe também com o antisserrilhado), o painel `?perf=1`, a troca de qualidade com a tela "Ajustando os gráficos…", a queda para a Baixa lembrada na próxima vez e o teto de 60 quadros no celular de 120 Hz (#639) | 12 |
 | 46 | ✅ **Sombra do estádio no gramado de dia**: a cobertura, as arquibancadas, as torres e os telões fazem sombra no gramado, nas linhas, nos jogadores e na bola pela forma de cada estádio, com a borda dura do sol, só de dia; a sombra do jogador dentro dela não escurece de novo (#654) | 6 |
 | 47 | ✅ **Torcida reagindo em onda no gol e na chance**: a reação nasce no lance e anda pelo estádio — quem está perto do gol levanta antes, a arquibancada de lá inteira em ~1 s na TV, ninguém no mesmo instante que o vizinho e ninguém parado lá longe (a reação chega inteira); vale no quadro, no torcedor 3D e no impostor; quem sofreu o gol não comemora e debaixo do bandeirão ninguém fura o pano (#654) | 4 |
-| F1 | Rostos do Brasileirão com o processo novo (a versão de teste) | 6 |
+| F1 | ✅ **Rostos certos de cada jogador do Brasileirão** (a versão de teste): o formato da cabeça e do rosto de cada um tirado da foto (o queixo, o nariz, a largura do rosto), o rosto refeito sem a sombra dura e com a cor dos olhos, e 127 jogadores com rosto (eram 112); a semelhança com a foto subiu e a confusão com outro jogador caiu de 33% para 22% (#656) | — |
+| 131 | ✅ **Cabelo 3D de cada jogador**: 14 penteados (do raspado ao black power e aos dreads) com o formato de verdade em volta da cabeça, a cor e o penteado de cada jogador real tirados da foto e conferidos um a um, e os outros pelo visual do Total Match (#656) | — |
 | 48 | Fotógrafos atrás do gol | 10 |
 | 49 | Acabamento do corpo nos closes | 6 |
 | 50–53 | Mocap: movimento capturado na corrida, nas cenas e nos detalhes | 25 |
@@ -241,11 +242,28 @@
     - Vale também na Baixa. Dá para só na Média e na Alta, se pesar no seu celular.
     Para conferir no seu celular: um jogo de dia num estádio com cobertura, com `?perf=1` e com `?perf=1&sombra=0`. Detalhes na
     FILA ("Depende do dono" 31).
+32. 🙂 F1 (a forma da cabeça e o rosto de cada jogador, #656): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - A forma é um deslocamento por vértice tirado dos pontos da foto (exato, ~10 KB por jogador). Dá para 10–20 formas-base
+      (quase nada de download, mas perde o que é só de cada um).
+    - 90% da forma da foto na frente e 50% na profundidade. Dá para 100% (rostos um pouco mais marcados).
+    - A forma não mexe no alto da cabeça, nas orelhas nem na nuca (onde o cabelo assenta). Dá para deixar a testa e as têmporas
+      mexerem (o cabelo 3D teria de acompanhar).
+    - A foto do TM entra quando não há outra livre (+16 jogadores, um pouco mais mole na Alta). Dá para só as do Commons (111).
+    Para conferir no seu celular: a escalação e a comemoração com os jogadores reais. Detalhes na FILA ("Depende do dono" 33).
+33. 💇 Item 131 (o cabelo 3D, #656): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - Os 14 penteados vêm do mesmo pacote livre do corpo. Dá para comprar ou fazer penteados próprios (~6 h cada), como as
+      tranças nagô e o coque alto, que hoje saem como dreads e "longo preso".
+    - Uma cor por jogador. Dá para duas (a raiz e as pontas, o platinado), ~3 h.
+    - O cabelo não balança. Dá para balançar com a corrida e o pulo (~12 h, mais CPU).
+    - Eu conferi os 278 jogadores com foto um a um (163 penteados mudaram). Dá para você revisar a lista.
+    Para conferir no seu celular: o close da comemoração e a TV de dia e de noite. Detalhes na FILA ("Depende do dono" 34).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🙂 Os rostos certos de cada jogador do Brasileirão (a versão de teste): o formato da cabeça e do rosto de cada um tirado da foto, o rosto refeito (sem a sombra dura, com a cor dos olhos e o tom de pele certos) e 127 jogadores com rosto (eram 112); a confusão com outro jogador caiu de 33% para 22% (#656)
+- 💇 O cabelo 3D de cada jogador: 14 penteados (do raspado ao black power e aos dreads) com o volume de verdade em volta da cabeça; o penteado e a cor dos 278 jogadores do Brasileirão tirados da foto e conferidos um a um, e os outros pelo visual do Total Match (#656)
 - 🌤️ A sombra do estádio de dia: a cobertura, as arquibancadas, as torres e os telões fazem sombra no gramado, nas linhas, nos jogadores e na bola, pela forma de cada estádio e com a borda dura do sol; a sombra do jogador dentro dela não escurece de novo e de noite nada muda; só desenho, o jogo continua igual (item 46, #654)
 - 🏟️ A torcida reage em onda no gol e na chance: a reação nasce no lance e anda pelo estádio — atrás do gol levantam primeiro, a arquibancada de lá inteira em ~1 s na TV, cada um com o seu tempo de reação (ninguém no mesmo instante que o vizinho) e ninguém parado lá longe; no quadro, no torcedor 3D de perto e no impostor; só desenho, o jogo continua igual (item 47, #654)
 - 🖥️ Os gráficos do celular: o antisserrilhado 4× na Média, o gramado com as 18 faixas da UEFA no verde realista, mais claro ao longe e com as linhas mais brancas, os ferros finos do gol sem tracejado (as bandeiras de mastro continuam inteiras de longe também com o antisserrilhado), o painel `?perf=1` com os números de desempenho, a tela "Ajustando os gráficos…" na troca de qualidade, a queda para a Baixa lembrada na próxima vez e o teto de 60 quadros no celular de 120 Hz; só desenho, o jogo continua igual (item 45, #639)

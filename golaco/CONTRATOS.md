@@ -5125,8 +5125,11 @@ por PR (a 1ª: o Brasileirão, `br`).
 - **Assets** (`assets/rostos-reais/`, gerados por `tools/rostos-reais/`, ver o README):
   - `<liga>.json`: o índice `{chave: {nome, pele '#rrggbb', foto: {titulo, data, autor, licenca, pagina, av, id}}}`.
     A chave é `<liga>-<clube>__<jogador>`, o nome da foto do jogador no TM (`legacy-total-match/assets/jogadores/`).
-    O `av` guarda a pose e a expressão da foto (MediaPipe) e o `id` o cosseno do SFace contra a foto do TM.
+    O `av` guarda a pose e a expressão da foto (MediaPipe) e o `id` o cosseno do SFace contra a foto do TM. Desde o processo
+    v3 (28/11): `foto.fonte` ('commons' ou 'tm': a própria foto do TM, quando não há a do Commons e ela é de frente e neutra)
+    e `forma` ({res, olhos}: o erro do Procrustes e a escala de cada olho).
   - `<liga>/<chave>.webp`: a textura da cabeça do Rocketbox (UV dela, 512², a linha 0 em cima).
+  - `<liga>/<chave>.forma.bin` e `forma-molde.json`: a forma da cabeça (contrato "A forma da cabeça de cada jogador").
   - `CREDITOS-<liga>.md`: autor, licença e página de cada foto. A textura é obra derivada, na licença da foto.
 - **`main.js ligarRostosReais()`** (só com o TM, `corpo=humano` e a edição pro):
   - baixa os índices de `LIGAS_ROSTOS`;
@@ -5159,6 +5162,121 @@ por PR (a 1ª: o Brasileirão, `br`).
   - `teste-corpo-tela` C9 (a câmera a 1 m atrás e a 3/4 atrás da cabeça de um jogador com rosto real, o mesmo quadro com e
     sem o mapa de normais: |ΔL*| p99 ≤ 2 no disco da cabeça) e C9b (a 0,8 m atrás do pescoço, só nos pixels da parte da
     cabeça, até a gola; a emenda cabeça–corpo e a costura do meio informativas). Os dois reprovam na base 7cb052ad.
+
+## A forma da cabeça de cada jogador — Etapa 5.2c (28/11; contrato)
+
+Dono: "faz os rostos certos de cada jogador, mas faz ficar boa, o formato da cabeça, cabelo etc." Esta parte é o ROSTO e o
+FORMATO DA CABEÇA (o cabelo 3D é outra frente). SÓ DESENHO e só no corpo humano da edição pro (o manequim e a edição pública
+não mudam): `fecho-hash --diff` 0, `hash-igual` e `hash-partida` IGUAIS, nada no `config.js`. Pesquisa e medidas em
+`PESQUISA-ETAPA5.md` ("Etapa 5.2c"); o processo em `tools/rostos-reais/README.md` (processo v3).
+
+- **Molde** (`tools/rostos-reais/molde.py`, uma vez; `assets/rostos-reais/forma-molde.json`): a cabeça do JOGO
+  (`cabeca_jogo.py` lê o `corpo.bin` como o `corpo-dados.js`: o espaço de repouso), os 478 marcos do MediaPipe no render de
+  frente, simétricos, com o ponto 3D e a UV de cada um (a MESMA UV que a textura do rosto usa: o vértice leva a UV junto e a
+  textura cai certa na forma nova). O json: `{versao, lods: [{nivel, nv, mexem, cranio}] (LOD0 e LOD1), cranio: {regras}}` —
+  `mexem` = os vértices que a forma desloca (peso > 0, os vizinhos deles e os dois globos dos olhos: o jogo lê só esses),
+  `cranio` = os do crânio-base.
+- **O crânio-base — o contrato com o cabelo 3D**: a forma é EXATAMENTE ZERO (o deslocamento; a normal só muda nos vizinhos de
+  quem mexe) em todo vértice da lista `cranio`, que contém: o cabelo pintado na `cabeca-rb.webp` (L* < 38 acima das
+  sobrancelhas e atrás das têmporas) alargado 1 cm; tudo com x < 0,035 m (da frente da orelha para trás: as orelhas, a nuca,
+  o topo de trás); a ≤ 1,2 cm da costura do pescoço (a borda de baixo da malha da cabeça). Em particular tudo com y ≥ 1,72 m
+  (a linha do cabelo da cabeça base fica em 1,725–1,738 m na testa e 1,65 m na têmpora). Do crânio-base para o rosto, o peso
+  sobe numa rampa suave: smoothstep de 4 a 30 mm de distância (a testa perto da linha do cabelo quase não mexe). O cabelo 3D
+  encaixa nesses vértices como estão no repouso; a lista mora no json para quem quiser conferir.
+- **Forma** (`tools/rostos-reais/forma.py`, por jogador; `<liga>/<chave>.forma.bin`): os marcos 3D da foto (x e y da imagem,
+  z do MediaPipe) no referencial do jogo, alinhados aos do molde por Procrustes (rotação, escala única, translação: o tamanho
+  da cabeça fica o do jogo), viram o deslocamento de cada marco a 90% (a profundidade a 50%, 70% simétrico, ≤ 14 mm); um
+  campo suave em 3D (RBF poliarmônica φ(r) = r com a parte afim, regularizada nos marcos; zeros na fronteira do crânio-base)
+  leva o deslocamento aos vértices das LOD0–1, vezes o peso. O contorno do rosto (o oval) entra só no plano da foto. Os
+  OLHOS (a pálpebra = a pele a ≤ 6 mm do globo, e o globo) vão por uma semelhança (translação + escala ±8%) e a BOCA (os
+  lábios e a pele a ≤ 7 mm deles) por uma afim (translação, largura ±15%, altura ±15%); os marcos a < 6 mm desses blocos
+  saem do campo (o alvo deles brigava com o bloco). As normais: a diferença das normais da malha deformada e da de repouso,
+  soldadas pela posição E pelo ângulo (< 60°, a regra do `exportar_bin.py`: na fenda da boca os lábios ficam com a sua).
+  Arquivo: `'FRM1'`, n0 e n1 (uint16: os `mexem` da LOD0 e da LOD1) e, por vértice que mexe, o deslocamento em int8 (passo
+  de 0,125 mm: ±15,9 mm) e a diferença da normal em int8 (÷ 127). ~10 KB por jogador.
+- **No jogo** (`render/humano3d.js`, "A forma" no `DECL_V`): o atributo `aForma` (Int16 por vértice de cada LOD: o índice
+  do par de texels do vértice no molde, −1 para o corpo, o crânio-base que não mexe e as LOD2–3) e a `DataArrayTexture`
+  `tFormas` RGBA8 de 128 × 27 texels × 40 camadas (0,53 MB), a MESMA camada do rosto (`kit(13).w`): dois texels por vértice,
+  cada canal = o int8 + 128 (o 128 = zero; a camada que não chegou fica zero). O vertex shader soma o deslocamento à posição
+  de repouso ANTES da pele e a diferença à normal (`formaLe` no `PELE_V`, também no material da sombra): as cenas, o replay e
+  a sombra desenham a mesma forma; quem tem `aForma` −1 ou a camada 0 fica bit a bit igual (+ vec3(0)). A forma e a textura
+  chegam juntas (`carregarRosto` espera as duas; a forma que falta, ou cujo n0/n1 não bate com o molde, fica em zero com um
+  aviso no console); o molde vem uma vez no `definirRostos` (`../forma-molde.json` da pasta da liga) e confere o nº de
+  vértices da cabeça de cada LOD (senão a forma fica de fora). `__golaco.estadio.corpo.rostos` ganhou `formas`, `vertices` e
+  `bytesFormas`. Na LOD2–3 (o boneco com menos de 120 px de altura: o rosto com ~15 px) a forma não vale.
+- **Custo**: as mesmas chamadas; VRAM +0,53 MB (a textura) + 20 KB (o atributo nos 4 LODs); download só na edição pro, sob
+  demanda: o molde (~10 KB) uma vez e ~10 KB por jogador com rosto (≤ 370 KB numa partida de 36); vertex shader: um desvio
+  por vértice e, na cabeça com forma, 3 `texelFetch`; CPU: ~1.700 vértices copiados por jogador que chega.
+- **Testes**: `teste-rostos-reais` F1–F7 (Node: o molde bate com o corpo e o crânio-base pela conta da malha; uma forma por
+  rosto; ZERO no crânio-base; os limites, nenhum triângulo virado nem fora de 0,25–2,5× da área; a pálpebra com o globo e a
+  fenda da boca fechada; o caminho da GPU = o int8; cobertura ≥ 120) e `teste-corpo-tela` C4 (cada rosto com a sua forma),
+  C17 (de frente a cabeça muda, de costas nada), C18 (sem buraco na silhueta da cabeça), C19 (as mesmas chamadas, a textura
+  ≤ 1 MB). A medida do dono (o SFace do render × a foto do TM) é o `tools/rostos-reais/avaliar_sface.py`.
+- **Processo v3 das texturas** (`rosto_na_cabeca.py`; o contrato "Rostos reais — Etapa 5.2" vale): os marcos e a UV do molde
+  (a cabeça do jogo, sem o Blender); a exposição pela esclera só quando ela é mais clara que a pele (≤ 1,4×: a pele escura
+  saía clara); o tom pela média com a foto do TM; a luz dura de lado sai pelo lado de luz espelhado; a
+  íris no tom da foto (a do Rocketbox era cinza-esverdeada clara); o cabelo pintado no matiz dos cabelos de verdade (sem
+  o azul da luz do estádio); a foto do TM entra quando não há foto do Commons e ela é de
+  frente e neutra (`escolher_fotos.py`; o `foto.fonte` 'tm' no índice e "foto do TM" nos créditos); documento (passaporte)
+  nunca.
+
+## Cabelos 3D — Etapa 5 (28/11; contrato)
+
+O cabelo do corpo humano (`?corpo=humano` e a edição pro do TM): uma biblioteca de 14 penteados tirada dos avatares masculinos
+do Rocketbox (MIT) e o penteado e a cor de cada jogador. SÓ DESENHO: o fecho do hash não muda (`fecho-hash --diff` 0;
+`hash-igual` e `hash-partida` IGUAIS), nenhuma constante nova no `config.js`. O manequim não muda (C3 do `teste-corpo-tela`:
+sem o corpo humano nada do cabelo é pedido). Pesquisa e decisões: `PESQUISA-ETAPA5.md`, "Cabelo 3D dos jogadores".
+
+- **Assets** (`assets/jogador/`, gerados por `tools/humano/cabelos_extrair.py` e `cabelos.py`; o README da pasta):
+  - `cabelos.json` (o índice: a caixa da quantização, o centro do crânio, a folga, o retângulo D, o `vcouro`, o atlas e, por
+    penteado na ordem de `ESTILOS_CABELO`, o retângulo do `couro` no atlas e as 4 LODs `{nv, ntri, ncasco, pos, uv, idx,
+    esfera}` — a LOD igual à de cima aponta para os mesmos bytes; o sha256 do `.bin`) + `cabelos.bin` (posição int16 na caixa,
+    UV uint16, índices uint16; os vértices do casco primeiro, `ncasco`; as normais são calculadas na carga);
+  - `cabelos-2048.webp` (Alta) e `cabelos-1024.webp` (Baixa e Média): RGB = a luminância dos fios normalizada (0,5 = a cor do
+    jogador), A = a cobertura; blocos com 8 px de borda (4 na de 1024); o couro e o D com a borda repetida e estendida para
+    fora das ilhas da UV.
+  - Os penteados: `careca` (sem malha nem couro: o D pinta a pele), `raspado` (só o couro), `degrade`, `moicano`,
+    `curto_liso`, `curto_espetado`, `topete`, `curto_cacheado`, `cacheado`, `black_power`, `medio`, `longo`, `longo_preso`,
+    `dreads`. Triângulos por LOD: até 1.255 / 650 / 160 / 60; a LOD3 só nos volumosos (os curtos de longe ficam no couro).
+  - Geometria no espaço de REPOUSO da cabeça (o mesmo do `corpo.bin`): todo vértice de toda LOD a ≥ 3 mm da pele da cabeça
+    (LOD0) e a ≥ 12 mm do corpo no repouso; a borda do casco desce até a folga (sem degrau). Nada abaixo de ~1,50 m, a base do pescoço
+    (o cabelo é rígido: os longos encolhem na vertical abaixo de 1,575 m; o rabo de cavalo sai).
+- **`js/render/cabelos-dados.js`** (PURO, sob demanda; o `teste-cabelos` o usa em Node): `ESTILOS_CABELO`, `IDX_ESTILO`,
+  `LOOK_TM`, `lerCabelos(indice, bin)`, `normaisCabelo` (o raio do crânio + k × a normal da superfície: k 0,6 no casco, 0,35
+  nos cards) e `cabeloDoJogador(j)` → `{estilo, cor '#rrggbb', origem}` ou null, nesta ordem: (1) a FOTO (`j.foto`, a
+  entrada do `<liga>-cabelo.json`); (2) o `look` do pedido do TM (`hair` short/buzz/curly/afro/bald/bun/long → os penteados
+  daqui; entre vários, pelo hash do tmId; a cor `hairColor`); (3) o sorteio fixo do id (os fictícios, os árbitros, os
+  treinadores): a mistura pelo tom de pele do manequim (`sorteio(id, 1)`; o black power e os dreads só nos escuros), a cor do
+  manequim (`sorteio(id, 2)`). `foto.estilo === 'nenhum'` → null (só testes e folhas).
+- **`assets/rostos-reais/<liga>-cabelo.json`** (de `tools/humano/cabelos_fotos.py`): `{versao, conferido, descricao, fotos,
+  contagem, jogadores: {chave: {estilo, cor, origem 'curadoria' | 'regra conferida', motivo, regra?, cor_origem?, medidas}}}`
+  — a chave é a da foto do TM (a mesma do `<liga>.json`), uma entrada por foto (`br`: 278). A curadoria mora em
+  `tools/humano/cabelos-curadoria-br.json`.
+- **`js/render/cabelos3d.js`** (sob demanda, pelo `humano3d.js`): `carregarCabelos(qualidade)` (o atlas sem pré-multiplicar,
+  `NoColorSpace`) e `criarCabelos3D(cena, carga)` → uma `BatchedMesh` ("cabelos": cada LOD de cada penteado é uma geometria;
+  uma instância por boneco com a matriz de PELE do osso da cabeça e a cor do cabelo em `setColorAt`, feito na criação); o
+  `MeshStandardMaterial` (rugosidade 0,62, dois lados SEM a virada da normal da face de trás) com o recorte: o alfa × (1 +
+  0,25 × o nível do mip) e, com MSAA (`definirGL({amostras})`, o `alfaDoCanvas`), o alfa para cobertura centrado no limiar;
+  sem, o descarte em 0,5; sombra pelo `customDepthMaterial` com o mesmo recorte; `comSombraEstadio`. Com `WEBGL_multi_draw`:
+  1 chamada + 1 no mapa de sombra (o `renderer.info` zera DEPOIS do mapa de sombra: a conta do jogo vê só a da cena). Sem ela (o r170 desenharia uma por instância): só os 4 maiores na tela (LOD0–1) e sem sombra.
+  `instancia(p, i, l, S, off, r, g, b, oculta)`: com `OCULTA.cabeca` a instância some.
+- **`js/render/humano3d.js`**: carrega a biblioteca junto com o corpo (sem ela, nada muda); kit(29) = a cor linear e o penteado
+  + 1 (escrito pela `jogador3d.js linhaKit`), kit(30) = o retângulo do couro. No shader da cabeça (`couroCabelo`): o D (onde a
+  cabeça base tem cabelo pintado) vira a PELE de referência — lida da textura do próprio rosto na testa e nas maçãs (mip 4) —
+  e por cima a cobertura × a luminância × a cor do jogador (`textureLod` limitado ao nível 3 na Alta e 2 nas outras). A LOD de
+  cada boneco conta os triângulos do maior cabelo da LOD (`TRI_CAB_MAX`) no teto; `triangulos` inclui os do cabelo.
+- **`js/render/jogador3d.js`**: `linhaKit` pede o cabelo ao humano (`pedidoCabelo`); `cabelosDaLista()`, `forcarCabelos(mapa)`
+  e `forcarOculta(mapa)` (testes); `definirGL({amostras, multiDraw})` (a página chama no início e no `cena3d.aoRecriar`).
+- **`main.js`**: `ligarRostosReais` baixa também `<liga>-cabelo.json` e o perfil de cada jogador leva `chaveFoto`, `cabelo`,
+  `look` e `tmId`; `__golaco.estadio.cabelos = {lista(), forcar(mapa), pose(id), ocultar(mapa), OCULTA}`.
+- **Testes**: `teste-cabelos` (Node, padrão: A1 assets e sha256, A2 LODs, A3 a folga da pele e do corpo e a borda do casco
+  rente, A4 a escolha, A5 a cobertura do Brasileirão, A6 as poses do jogo — rígido no osso da cabeça e sem atravessar o
+  tronco, o pescoço e os ombros; o braço que encosta na cabeça no mergulho, informativo, junto com quanto ele entra na pele da
+  cabeça); `teste-corpo-tela` C1 (o humano sem o cabelo contra o manequim), C3, C12a (os penteados da foto na tela), C12b (o
+  close: aparece e fica em volta da cabeça), C13 (o cabeceio e o mergulho: a MALHA do curto liso a ≤ 2,5 cm da cabeça
+  desenhada), C14
+  (OCULTA), C16 (+1 a +2 chamadas no mesmo quadro); `teste-carga` (`SO_CORPO_HUMANO`: nada disso no download inicial).
+  Folhas: `tools/prints-cabelos.mjs`; identidade: `tools/humano/sface_cabelos.py`.
 
 ## Patrocínios nas camisas reais — SÓ a versão de teste (22/10; contrato)
 
