@@ -4529,10 +4529,12 @@ const LIGAS_ROSTOS = ['br'];
 const slugTM = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function ligarRostosReais() {
   const base = new URL('../assets/rostos-reais/', import.meta.url);
-  Promise.all(LIGAS_ROSTOS.map(l => fetch(new URL(l + '.json', base)).then(r => (r.ok ? r.json() : {})).catch(() => ({})).then(t => [l, t])))
+  // (o penteado e a cor do cabelo tirados da foto: <liga>-cabelo.json, por chave da foto do TM; render/cabelos-dados.js)
+  const json = arq => fetch(new URL(arq, base)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+  Promise.all(LIGAS_ROSTOS.map(l => Promise.all([json(l + '.json'), json(l + '-cabelo.json')]).then(t => [l, ...t])))
     .then(listas => {
-      const indice = {}, ligaDe = {};
-      for (const [l, t] of listas) for (const [k, v] of Object.entries(t)) { indice[k] = v; ligaDe[k] = l; }
+      const indice = {}, ligaDe = {}, cabelos = {};
+      for (const [l, t, c] of listas) { for (const [k, v] of Object.entries(t)) { indice[k] = v; ligaDe[k] = l; } Object.assign(cabelos, c.jogadores ?? {}); }
       if (!Object.keys(indice).length) return;
       const cache = new Map();
       const perfil = id => {
@@ -4545,7 +4547,8 @@ function ligarRostosReais() {
           if (p) {
             const fim = `${slugTM(t.name)}__${slugTM(p.nomeCompleto || p.name)}`;
             const chave = LIGAS_ROSTOS.map(l => `${l}-${fim}`).find(k => indice[k]) ?? null;
-            r = { chave, num: p.num ?? null };
+            const chaveFoto = LIGAS_ROSTOS.map(l => `${l}-${fim}`).find(k => cabelos[k]) ?? null;
+            r = { chave, num: p.num ?? null, chaveFoto, cabelo: chaveFoto ? cabelos[chaveFoto] : null, look: p.look ?? null, tmId: p.tmId ?? null };
           }
         }
         cache.set(id, r);
@@ -4725,6 +4728,9 @@ async function iniciar() {
   // a cena de substituição com o máximo de trocas numa parada (5 + 5) desenha 22 + 10 reservas + o quarto árbitro (+ os
   // 2 treinadores); mais 3 vagas para os árbitros das cenas das paradas (200–202: o árbitro e os assistentes)
   jog3d.reservar(22 + 2 * CFG.PARTIDA.subsMax + 1 + (TECNICOS_ON ? IDS_TECNICOS.length : 0) + 3);
+  // o contexto para o corpo humano (o recorte do cabelo pelo MSAA; o cabelo de todos numa chamada com o WEBGL_multi_draw)
+  const glJog = () => jog3d.definirGL({ amostras: cena3d.amostras, multiDraw: !!cena3d.renderer.extensions.has('WEBGL_multi_draw') });
+  glJog(); cena3d.aoRecriar(glJog);
   // rostos reais (edição pro do Total Match, a versão de teste com os jogadores reais): cada jogador acha a textura do
   // rosto dele pela foto do TM ("<liga>-<clube>__<nome>"), carregada só para quem está na partida
   if (TM && corpoPedido === 'humano' && PEDIDO_TM?.edicao === 'pro') ligarRostosReais();
@@ -5935,6 +5941,10 @@ const api = {
     /** Triângulos de um boneco do manequim (cápsulas, cabeça, cabelo e mancha): o teto do custo dos treinadores. */
     get triangulosBoneco() { return jog3d ? jog3d.triangulosPorBoneco : null; },
     get corpo() { return jog3d ? jog3d.humano : null; },
+    /** O cabelo do corpo humano: lista() = o penteado de cada desenhado; forcar({id: {estilo, cor}}) (testes e folhas);
+     *  pose(id) = a pose DESENHADA (com a postura do corpo humano: a cabeça onde ela aparece); ocultar({id: bits de OCULTA}). */
+    cabelos: { lista: () => jog3d?.cabelosDaLista?.() ?? null, forcar: m => jog3d?.forcarCabelos?.(m),
+      pose: id => jog3d?.poseDesenhada?.(id, new Float32Array(NJ * 3)) ?? null, ocultar: m => jog3d?.forcarOculta?.(m), OCULTA },
     /** As cores do manequim de um jogador desenhado no último quadro (render/jogador3d.js coresDe; o kit misto da troca). */
     coresJogador(id) { return jog3d?.coresDe ? jog3d.coresDe(id) : null; },
     get bolaDesenhada() { return { ..._bpDes }; },

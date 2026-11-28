@@ -104,4 +104,4 @@ $P -I $H/avaliar_sface.py golaco golaco/assets/rostos-reais $M $E/sface.json
 node golaco/tools/teste-rostos-reais.mjs --liga br
 ```
 
-Para conferir: `teste-rostos-reais` (Node: R1–R7 e a forma F1–F7) e `teste-corpo-tela` C4/C5 e C12–C14 (navegador).
+Para conferir: `teste-rostos-reais` (Node: R1–R7 e a forma F1–F7) e `teste-corpo-tela` C4/C5 e C17–C19 (navegador).

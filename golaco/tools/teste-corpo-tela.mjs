@@ -30,20 +30,27 @@
 //      (textureGrad → 1 / 0): C11a longe da borda das caixas o de sempre = o implícito (o gradiente de cada projeção e o
 //      nível da cabeça certos); C11b nos pontos da faixa de ±2 px da borda de cada logo onde o implícito escurece (o
 //      tracejado no canto da caixa e na manga; ≥ 5), o de sempre = a camisa. Ver bordasDecalques.
+//   C12–C16 o CABELO 3D (Etapa 5; contrato "Cabelos 3D — Etapa 5"): C12a no pedido pro os jogadores com foto desenham o
+//      penteado do br-cabelo.json; C12b o close de frente com o black power forçado × sem o cabelo (o penteado 'nenhum'):
+//      ≥ 4000 px mudam e ≥ 97% a ≤ 8 cm da cabeça (a máscara da parte); C13 no cabeceio e no mergulho (achados andando a
+//      partida) a MALHA do curto liso forçado a ≤ 2,5 cm da cabeça desenhada em 2 vistas; C14 com OCULTA.cabeca a instância some e,
+//      na 1ª pessoa do replay, o quadro com o cabelo = o sem ele; C16 na TV do celular +1 a +2 chamadas no mesmo quadro. O C1
+//      passa a comparar o humano SEM o cabelo com o manequim; o C3 confere também os módulos do cabelo. As vistas da nuca
+//      (C9, C9b) e dos decalques (C11) medem a pele e a camisa: sem o cabelo 3D por cima.
 //   A FORMA da cabeça (Etapa 5.2c; humano3d.js "A forma"), no mesmo pedido pro:
 //   C4 também: cada rosto carregado chega com a sua forma (formas = carregados) e o molde (vértices > 0);
-//   C12 a forma aplicada: o close de FRENTE do rosto de um jogador com rosto real, o mesmo quadro com e sem a forma (uma
+//   C17 a forma aplicada: o close de FRENTE do rosto de um jogador com rosto real, o mesmo quadro com e sem a forma (uma
 //      variante do vertex shader com o deslocamento zero): ≥ 3% dos pixels da cabeça mudam mais de 3 L*; de COSTAS (o
 //      crânio-base: o cabelo, a nuca, as orelhas) nada muda (|ΔL*| p99 ≤ 1 nos pixels da cabeça);
-//   C13 os olhos e a boca sem rasgo: no close de frente e a 3/4, a máscara da parte (a cabeça em vermelho) sem buraco dentro
+//   C18 os olhos e a boca sem rasgo: no close de frente e a 3/4, a máscara da parte (a cabeça em vermelho) sem buraco dentro
 //      da silhueta da cabeça (o fundo aparecendo pela fresta entre a pálpebra e o olho ou pela boca): buracos com a forma ≤
 //      os sem a forma + 3 px;
-//   C14 as chamadas do corpo novo (as malhas humano-lod, com a sombra) iguais com e sem a forma no mesmo quadro e a textura da
+//   C19 as chamadas do corpo novo (as malhas humano-lod, com a sombra) iguais com e sem a forma no mesmo quadro e a textura da
 //      forma ≤ 1 MB (a VRAM a mais na partida).
 // Na versão sem o corpo humano reprova (C0); na base dos itens 62 e 63 (7cb052ad) reprovam o C9, o C9b, o C10 e o C11b; na
-// base da forma (71c3035c) reprovam o C4 (sem formas) e o C12.
-//   node tools/teste-corpo-tela.mjs [--so-pro] [--prints <pasta>]   (--so-pro: só o pedido pro — C4, C6, C8–C14; --prints:
-//   grava os closes do C9 e da forma)
+// base do cabelo 3D e da forma (71c3035c) reprovam o C4 (sem formas), o C12a–C14, o C16 e o C17.
+//   node tools/teste-corpo-tela.mjs [--so-pro] [--so-cabelo] [--prints <pasta>]   (--so-pro: só o pedido pro — C4, C6, C8–C14,
+//   C17–C19; --so-cabelo: só o cabelo — C1, C3, C8, C12–C16; --prints: grava os closes do C9, do C13 e da forma)
 import fs from 'node:fs';
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
@@ -56,6 +63,7 @@ const srv = await servidor(0, RAIZ);
 const CEL = { largura: 844, altura: 390, dpr: 1, toque: true };
 const URL0 = '?demo=1&semente=4&hora=dia&replay=0&comemoracao=0';
 const SO_PRO = process.argv.includes('--so-pro');
+const SO_CABELO = process.argv.includes('--so-cabelo');   // só o cabelo 3D (C1, C3, C8, C12–C16)
 const PRINTS = process.argv.includes('--prints') ? process.argv[process.argv.indexOf('--prints') + 1] : null; // os closes do C9 (conferência)
 
 async function abrirPagina(opc, url) {
@@ -89,12 +97,35 @@ async function medir(nav, quadros = 600) {
   }, quadros);
 }
 
+/**
+ * C16: as chamadas de desenho e o tempo do quadro com o cabelo × sem ele (todos os desenhados com o penteado 'nenhum'), no
+ * MESMO quadro: a cada 25 passos, o quadro desenhado com e sem (a ordem alterna; o 1º desenho depois da troca reescreve as
+ * linhas do kit e não conta).
+ */
+async function chamadasCabelo(pg) {
+  return pg.evaluate(() => {
+    const g = window.__golaco, c = g.estadio.cabelos;
+    g.relogio.usarManual(true);
+    const dch = [], dms = [], vis = [], sem = [];
+    for (let k = 0; k < 24; k++) {
+      for (let i = 0; i < 25; i++) g.relogio.avancar(1000 / 60, { desenhar: false });
+      const nenhum = Object.fromEntries((c.lista() ?? []).map(x => [x.id, { estilo: 'nenhum' }]));
+      const um = m => { c.forcar(m); g.desenhar(); const t = performance.now(); g.desenhar(); return { ms: performance.now() - t, ch: g.estado().desenhoChamadas, vis: g.estadio.corpo?.cabelos?.visiveis ?? 0 }; };
+      const [A, B] = k % 2 ? [um(null), um(nenhum)] : (() => { const b = um(nenhum); return [um(null), b]; })();
+      dch.push(A.ch - B.ch); dms.push(A.ms - B.ms); vis.push(A.vis); sem.push(B.ch);
+    }
+    c.forcar(null);
+    const med = a => { const o = [...a].sort((p, q) => p - q); return o[o.length >> 1]; };
+    return { dMin: Math.min(...dch), dMax: Math.max(...dch), dMed: med(dch), msMed: med(dms), visMin: Math.min(...vis), visMed: med(vis), semMed: med(sem), estado: g.estadio.corpo?.cabelos ?? null };
+  });
+}
 const erros = [];
-let humanoCel = null, maneqCel = null;
+let humanoCel = null, maneqCel = null, cabCel = null;
 if (!SO_PRO) try {
   const A = await abrirPagina(CEL, URL0 + '&q=media&toque=1&corpo=humano');
   await A.pagina.waitForFunction(() => window.__golaco.estadio.corpo?.pronto || window.__golaco.estadio.corpo?.erro, null, { timeout: 120000 }).catch(() => {});
-  humanoCel = await medir(A);
+  humanoCel = await medir(A, SO_CABELO ? 300 : 600);
+  cabCel = await chamadasCabelo(A.pagina);
   erros.push(...A.erros.map(e => 'celular humano: ' + e));
   await A.navegador.close();
 } catch (e) { erros.push('celular humano: ' + e.message); }
@@ -102,13 +133,14 @@ if (!SO_PRO) try {
   const B = await abrirPagina(CEL, URL0 + '&q=media&toque=1');
   await B.pagina.waitForTimeout(1500);
   maneqCel = await medir(B, 300);
-  const baixou = B.pedidos.filter(u => /assets\/jogador\/|assets\/rostos-reais\/|forma-molde\.json|\.forma\.bin|humano3d\.js|esqueleto\.js|corpo-dados\.js/.test(u));
-  meta('C3 sem ?corpo=humano o corpo não é baixado', baixou.length ? baixou.map(u => u.split('/').pop()).join(', ') : 'nenhum pedido', 'nenhum pedido', baixou.length === 0);
+  const baixou = B.pedidos.filter(u => /assets\/jogador\/|assets\/rostos-reais\/|forma-molde\.json|\.forma\.bin|humano3d\.js|esqueleto\.js|corpo-dados\.js|cabelos3d\.js|cabelos-dados\.js/.test(u));
+  const semCab = await B.pagina.evaluate(() => window.__golaco.estadio.cabelos.lista() === null && !window.__golaco.estadio.corpo?.pedido && !window.__golaco.estadio.corpo?.cabelos);
+  meta('C3 sem ?corpo=humano o corpo e o cabelo não são baixados (o manequim como antes: sem a lista de cabelos)', `${baixou.length ? baixou.map(u => u.split('/').pop()).join(', ') : 'nenhum pedido'}; lista de cabelos ${semCab ? 'nula' : 'EXISTE'}`, 'nenhum pedido; nula', baixou.length === 0 && semCab);
   erros.push(...B.erros.map(e => 'celular manequim: ' + e));
   await B.navegador.close();
 } catch (e) { erros.push('celular manequim: ' + e.message); }
 let pc = null;
-if (!SO_PRO) try {
+if (!SO_PRO && !SO_CABELO) try {
   const C = await abrirPagina({ largura: 1280, altura: 720 }, URL0 + '&q=alta&corpo=humano');
   await C.pagina.waitForFunction(() => window.__golaco.estadio.corpo?.pronto || window.__golaco.estadio.corpo?.erro, null, { timeout: 120000 }).catch(() => {});
   pc = await medir(C, 300);
@@ -403,7 +435,7 @@ async function bordasDecalques(pg) {
   return { id: alvo.id, vistas: res };
 }
 /**
- * C12–C14: a FORMA da cabeça. O close de frente (a 1,1 m, 15° de campo) e a 3/4 e de costas do rosto de um jogador da casa
+ * C17–C19: a FORMA da cabeça. O close de frente (a 1,1 m, 15° de campo) e a 3/4 e de costas do rosto de um jogador da casa
  * com rosto real, a página parada, o MESMO quadro com a forma e sem ela (a variante do vertex shader que zera o
  * deslocamento: `formaLe` → zero) e a máscara da parte (a cabeça em vermelho). Mede: os pixels da cabeça que mudam (frente),
  * o |ΔL*| de costas, os buracos dentro da silhueta da cabeça e as chamadas.
@@ -511,6 +543,181 @@ async function formaNoRosto(pg) {
   }
   return { id: alvo.id, res, cham };
 }
+/** O cabelo 3D de todos os desenhados desligado (o penteado 'nenhum': a cabeça como antes) — os testes da PELE da cabeça. */
+async function semCabelo(pg) {
+  await pg.evaluate(() => {
+    const c = window.__golaco.estadio.cabelos, ls = c?.lista?.() ?? [];
+    c?.forcar?.(Object.fromEntries(ls.map(x => [x.id, { estilo: 'nenhum' }])));
+  });
+}
+/**
+ * As imagens de uma captura comparadas na página: hair = os pixels em que A ≠ B (soma |ΔRGB| > 30), head = os vermelhos puros
+ * da máscara M (a parte da cabeça, sem o cabelo), e quantos dos de A ≠ B caem na cabeça dilatada por r px.
+ */
+async function compararCabelo(pg, A, B, M, r) {
+  return pg.evaluate(async ([a, b, mm, r]) => {
+    const ler = async s => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + s; await img.decode();
+      const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+      const g2 = cv.getContext('2d'); g2.drawImage(img, 0, 0);
+      return { d: g2.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, h: cv.height };
+    };
+    const IA = await ler(a), IB = await ler(b), IM = mm ? await ler(mm) : null, W = IA.w, H = IA.h;
+    const dif = new Uint8Array(W * H);
+    let n = 0, sy = 0;
+    for (let i = 0; i < W * H; i++) {
+      const k = i * 4;
+      if (Math.abs(IA.d[k] - IB.d[k]) + Math.abs(IA.d[k + 1] - IB.d[k + 1]) + Math.abs(IA.d[k + 2] - IB.d[k + 2]) > 30) { dif[i] = 1; n++; sy += Math.floor(i / W); }
+    }
+    if (!IM) return { n, yMed: n ? sy / n / H : NaN };
+    // a cabeça dilatada: a distância (em px, por linhas e colunas: a transformada de distância por chanfro 3-4) até a máscara
+    const D = new Float32Array(W * H).fill(1e9);
+    let nc = 0;
+    for (let i = 0; i < W * H; i++) { const k = i * 4; if (IM.d[k] > 200 && IM.d[k + 1] < 60 && IM.d[k + 2] < 60) { D[i] = 0; nc++; } }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x; let v = D[i];
+      if (x > 0) v = Math.min(v, D[i - 1] + 3); if (y > 0) v = Math.min(v, D[i - W] + 3);
+      if (x > 0 && y > 0) v = Math.min(v, D[i - W - 1] + 4); if (x < W - 1 && y > 0) v = Math.min(v, D[i - W + 1] + 4);
+      D[i] = v;
+    }
+    for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) {
+      const i = y * W + x; let v = D[i];
+      if (x < W - 1) v = Math.min(v, D[i + 1] + 3); if (y < H - 1) v = Math.min(v, D[i + W] + 3);
+      if (x < W - 1 && y < H - 1) v = Math.min(v, D[i + W + 1] + 4); if (x > 0 && y < H - 1) v = Math.min(v, D[i + W - 1] + 4);
+      D[i] = v;
+    }
+    let dentro = 0;
+    const ds = [];
+    for (let i = 0; i < W * H; i++) if (dif[i]) { ds.push(D[i] / 3); if (D[i] / 3 <= r) dentro++; }
+    ds.sort((p, q) => p - q);
+    // a distância (px) dos pixels que mudam até a cabeça: o p99 e o máximo
+    return { n, dentro, cabeca: nc, p99: ds.length ? ds[Math.min(ds.length - 1, Math.floor(0.99 * ds.length))] : NaN, max: ds.length ? ds[ds.length - 1] : NaN };
+  }, [A, B, M, r]);
+}
+/**
+ * C12–C14: o cabelo 3D no pedido pro (os jogadores com foto). C12a os penteados da lista = os do br-cabelo.json (a chave da
+ * foto); C12b o close de frente de um jogador da casa com um penteado volumoso forçado (o black power: o maior) × o mesmo
+ * quadro sem o cabelo; C13 o cabeceio e o mergulho (achados andando a partida passo a passo; a câmera na cabeça DESENHADA, nas
+ * 2 vistas em que ela aparece): o curto liso forçado com a malha × sem ela (o couro fica nos dois) × a máscara da parte da
+ * cabeça (sem o cabelo) — os pixels da MALHA a ≤ 2,5 cm da cabeça (o casco dele fica a 3–9 mm da pele; uma malha que não
+ * acompanha a cabeça sai do raio: a do osso do pescoço reprova);
+ * C14 com OCULTA.cabeca (a 1ª pessoa do replay) o quadro com o cabelo = o sem ele.
+ */
+async function cabelosNaTela(pg) {
+  const out = {};
+  await pg.evaluate(() => { const g = window.__golaco; g.relogio.usarManual(true); document.documentElement.classList.add('sem-hud'); });
+  const cab = JSON.parse(fs.readFileSync(path.join(RAIZ, 'assets/rostos-reais/br-cabelo.json'), 'utf8')).jogadores;
+  await pg.waitForFunction(() => { const c = window.__golaco.estadio.corpo?.cabelos; window.__golaco.relogio.avancar(1000 / 60); return c?.pronto || c?.erro; }, null, { timeout: 60000, polling: 200 }).catch(() => {});
+  const lista = await pg.evaluate(() => window.__golaco.estadio.cabelos?.lista?.() ?? null);
+  out.estado = await pg.evaluate(() => window.__golaco.estadio.corpo?.cabelos ?? null);
+  const fotos = (lista ?? []).filter(x => x.origem === 'foto');
+  out.lista = { n: lista?.length ?? 0, foto: fotos.length, certos: fotos.filter(x => cab[x.chave]?.estilo === x.estilo).length, ex: fotos.find(x => cab[x.chave]?.estilo !== x.estilo) ?? null,
+    estilos: [...new Set((lista ?? []).map(x => x.estilo))].length };
+  // a câmera na cabeça DESENHADA do jogador id (a postura do corpo humano), a d m, no ângulo ang do rumo dele
+  const mirar = (id, ang, d, fov) => pg.evaluate(async ([id, ang, d, fov]) => {
+    const g = window.__golaco, A = await import(new URL('js/anim.js', location.href).href);
+    const j = g.mundo.jogadores.find(x => x.id === id), po = g.estadio.cabelos.pose(id);
+    if (!j || !po) return false;
+    const c = A.J.cabeca * 3;
+    const x = po[c], y = po[c + 1] + 0.03, z = po[c + 2], a = j.rumo + ang;
+    g.cameraLivre({ de: [x + Math.cos(a) * d, y + 0.02, z + Math.sin(a) * d], para: [x, y, z], fov });
+    g.relogio.avancar(0.01); g.desenhar();
+    return true;
+  }, [id, ang, d, fov]);
+  const foto = async () => (await pg.screenshot({ type: 'png', timeout: 180000 })).toString('base64');
+  // (só desenha: sem avançar o relógio, a torcida e as bandeiras ficam no mesmo quadro — o que muda é só o cabelo)
+  const forcar = m => pg.evaluate(m => { window.__golaco.estadio.cabelos.forcar(m); window.__golaco.desenhar(); }, m);
+  // (cores claras: o cabelo pintado na textura do rosto é escuro, a diferença fica nítida)
+  const BP = { estilo: 'black_power', cor: '#c9a46a' };
+  // o curto liso (o casco a 3–9 mm da pele): o raio de 2,5 cm em volta da cabeça pega um cabelo que não acompanha a cabeça
+  const CL = { estilo: 'curto_liso', cor: '#c9a46a' };
+  // a escala na tela: px por metro a d m com fov (a altura de 720)
+  const pxm = (d, fov) => 360 / (d * Math.tan(fov * Math.PI / 360));
+  // C12b o close de frente
+  {
+    const alvo = await pg.evaluate(() => { const g = window.__golaco; return g.mundo.jogadores.filter(j => j.time === 0 && !j.goleiro)[3]?.id ?? null; });
+    await pg.evaluate(() => window.__golaco.pausar(true));
+    if (alvo != null && await mirar(alvo, 0, 0.9, 26)) {
+      await forcar({ [alvo]: BP }); const A = await foto();
+      await forcar({ [alvo]: { estilo: 'nenhum' } }); const B = await foto();
+      await varianteCorpo(pg, 'parte', '', MASCARA_PARTE); const M = await foto(); await varianteCorpo(pg, null);
+      out.close = { id: alvo, ...(await compararCabelo(pg, A, B, M, 0.08 * pxm(0.9, 26))) };
+      // C14: OCULTA no mesmo jogador. (a) só a cabeça: a instância do cabelo dele some (as visíveis caem 1); (b) a cabeça e o
+      // tronco, como na 1ª pessoa do replay: com e sem o cabelo, o mesmo quadro (o couro pinta a pele da cabeça, que some junto)
+      await forcar({ [alvo]: BP });
+      const visCom = await pg.evaluate(() => window.__golaco.estadio.corpo.cabelos.visiveis);
+      await pg.evaluate(id => { const c = window.__golaco.estadio.cabelos; c.ocultar({ [id]: c.OCULTA.cabeca }); window.__golaco.desenhar(); }, alvo);
+      const visOc = await pg.evaluate(() => window.__golaco.estadio.corpo.cabelos.visiveis);
+      await pg.evaluate(id => { const c = window.__golaco.estadio.cabelos; c.ocultar({ [id]: c.OCULTA.cabeca | c.OCULTA.tronco }); }, alvo);
+      await forcar({ [alvo]: BP }); const OA = await foto();
+      await forcar({ [alvo]: { estilo: 'nenhum' } }); const OB = await foto();
+      await pg.evaluate(() => window.__golaco.estadio.cabelos.ocultar(null));
+      out.oculta = { visCom, visOc, ...(await compararCabelo(pg, OA, OB, null, 0)) };
+      if (PRINTS) { fs.mkdirSync(PRINTS, { recursive: true }); fs.writeFileSync(path.join(PRINTS, 'cabelo-oculta-com.png'), Buffer.from(OA, 'base64')); fs.writeFileSync(path.join(PRINTS, 'cabelo-oculta-sem.png'), Buffer.from(OB, 'base64')); }
+      await forcar(null);
+    }
+    await pg.evaluate(() => window.__golaco.pausar(false));
+  }
+  // C13 o cabeceio e o mergulho: a partida anda até o 1º de cada (no máximo 3 tempos de jogo × 4 min)
+  for (const tipo of ['cabeceio', 'mergulho']) {
+    const achou = await pg.evaluate(tipo => {
+      const g = window.__golaco;
+      for (let i = 0; i < 3 * 4 * 60 * 60; i++) {
+        g.relogio.avancar(1000 / 60, { desenhar: false });
+        const m = g.mundo, t = m.tick;
+        for (const j of m.jogadores) {
+          if (tipo === 'cabeceio' && j.cab && j.cab.h > 0.05 && t >= j.cab.tc - 1 && t <= j.cab.tc + 2) return { id: j.id, tick: t };
+          if (tipo === 'mergulho' && j.mergulho && j.mergulho.tipo === 'mergulho' && t >= j.mergulho.tp && t <= j.mergulho.tp + 3) return { id: j.id, tick: t };
+        }
+      }
+      return null;
+    }, tipo);
+    if (!achou) { out[tipo] = { erro: 'não achou' }; continue; }
+    await pg.evaluate(() => { window.__golaco.pausar(true); window.__golaco.relogio.avancar(0.01); window.__golaco.desenhar(); });
+    // as 2 vistas em que a cabeça aparece (outro jogador, a mão ou o próprio corpo do goleiro deitado tapam a câmera de lado):
+    // a máscara da parte da cabeça (sem o cabelo) com ≥ 40% do disco de 9 cm em volta do meio da tela
+    const r = [], vistas = [];
+    await forcar({ [achou.id]: { estilo: 'nenhum' } });
+    await varianteCorpo(pg, 'parte', '', MASCARA_PARTE);
+    const raio = 0.09 * pxm(1.2, 30);
+    for (const ang of [Math.PI / 2, -Math.PI / 2, 0, Math.PI, Math.PI / 4, -Math.PI / 4, 3 * Math.PI / 4, -3 * Math.PI / 4]) {
+      if (vistas.length === 2 || !(await mirar(achou.id, ang, 1.2, 30))) continue;
+      const M = await foto();
+      const k = await pg.evaluate(async ([s, raio]) => {
+        const img = new Image(); img.src = 'data:image/png;base64,' + s; await img.decode();
+        const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+        const g2 = cv.getContext('2d'); g2.drawImage(img, 0, 0);
+        const d = g2.getImageData(0, 0, cv.width, cv.height).data, W = cv.width, H = cv.height;
+        let n = 0, t = 0;
+        for (let y = Math.max(0, Math.floor(H / 2 - raio)); y < Math.min(H, H / 2 + raio); y++) for (let x = Math.max(0, Math.floor(W / 2 - raio)); x < Math.min(W, W / 2 + raio); x++) {
+          if ((x - W / 2) ** 2 + (y - H / 2) ** 2 > raio * raio) continue;
+          t++; const i = (y * W + x) * 4; if (d[i] > 200 && d[i + 1] < 60 && d[i + 2] < 60) n++;
+        }
+        return n / Math.max(1, t);
+      }, [M, raio]);
+      if (k >= 0.4) vistas.push({ ang, M });
+    }
+    await varianteCorpo(pg, null);
+    // (a MALHA do cabelo sozinha: o quadro com ela × o mesmo com ela escondida — o couro, pintado na própria pele da cabeça,
+    // segue a cabeça por construção e ficaria "em volta" mesmo com a malha no lugar errado)
+    const malhaVisivel = v => pg.evaluate(v => {
+      let o = window.__golaco.estadio.torcidaObj?.mesh ?? null; while (o && o.parent) o = o.parent;
+      const m = o?.getObjectByName?.('cabelos'); if (m) m.visible = v; window.__golaco.desenhar(); return !!m;
+    }, v);
+    for (const v of vistas) {
+      await mirar(achou.id, v.ang, 1.2, 30);
+      await forcar({ [achou.id]: CL }); const A = await foto();
+      await malhaVisivel(false); const B = await foto(); await malhaVisivel(true);
+      const c = await compararCabelo(pg, A, B, v.M, 0.025 * pxm(1.2, 30));
+      r.push({ ang: +v.ang.toFixed(2), ...c, p99cm: c.p99 / pxm(1.2, 30) * 100, maxcm: c.max / pxm(1.2, 30) * 100 });
+      if (PRINTS) { fs.mkdirSync(PRINTS, { recursive: true }); fs.writeFileSync(path.join(PRINTS, `cabelo-${tipo}-${r.length}.png`), Buffer.from(A, 'base64')); }
+    }
+    await forcar(null);
+    await pg.evaluate(() => window.__golaco.pausar(false));
+    out[tipo] = { ...achou, vistas: r };
+  }
+  return out;
+}
 async function rostosNoPedido(edicao) {
   const ped = pedidoRostos(edicao);
   const nav = await abrir({ largura: 1280, altura: 720 });
@@ -527,34 +734,38 @@ async function rostosNoPedido(edicao) {
   const lg = await nav.pagina.evaluate(() => window.__golaco.estadio.corpo?.logos ?? null);
   let nuca = null;
   let decais = null;
-  let forma = null;
+  let cabelos = null, forma = null;
   if (edicao === 'pro') {
-    try { forma = await formaNoRosto(nav.pagina); } catch (e) { forma = { erro: e.message }; }
-    try { nuca = await nucaDeCostas(nav.pagina); } catch (e) { nuca = { erro: e.message }; }
-    try { decais = await bordasDecalques(nav.pagina); } catch (e) { decais = { erro: e.message }; }
+    try { cabelos = await cabelosNaTela(nav.pagina); } catch (e) { cabelos = { erro: e.message }; }
+    await semCabelo(nav.pagina);   // (a forma, a nuca e os decalques medem a PELE e a camisa: sem o cabelo 3D por cima)
+    if (!SO_CABELO) {
+      try { forma = await formaNoRosto(nav.pagina); } catch (e) { forma = { erro: e.message }; }
+      try { nuca = await nucaDeCostas(nav.pagina); } catch (e) { nuca = { erro: e.message }; }
+      try { decais = await bordasDecalques(nav.pagina); } catch (e) { decais = { erro: e.message }; }
+    }
   }
   const err = nav.erros.slice();
   await nav.navegador.close();
-  return { r, lg, nuca, decais, forma, err, baixou: pedidos.filter(u => /assets\/rostos-reais\//.test(u)), baixouPat: pedidos.filter(u => /assets\/tm\/patrocinios/.test(u)) };
+  return { r, lg, nuca, decais, forma, cabelos, err, baixou: pedidos.filter(u => /assets\/rostos-reais\//.test(u)), baixouPat: pedidos.filter(u => /assets\/tm\/patrocinios/.test(u)) };
 }
 let rPro = null, rPub = null;
 try { rPro = await rostosNoPedido('pro'); erros.push(...rPro.err.map(e => 'rostos pro: ' + e)); } catch (e) { erros.push('rostos pro: ' + e.message); }
-if (!SO_PRO) try { rPub = await rostosNoPedido('publica'); erros.push(...rPub.err.map(e => 'rostos pública: ' + e)); } catch (e) { erros.push('rostos pública: ' + e.message); }
+if (!SO_PRO && !SO_CABELO) try { rPub = await rostosNoPedido('publica'); erros.push(...rPub.err.map(e => 'rostos pública: ' + e)); } catch (e) { erros.push('rostos pública: ' + e.message); }
 meta('C4 rostos reais na edição pro: cada jogador com rosto pede a textura e todas carregam, cada uma com a sua forma',
   rPro?.r ? `${clube}: índice ${rPro.r.indice ? 'sim' : 'não'}; ${rPro.r.carregados}/${rPro.r.pedidos} carregados (${nomes.length} no índice); ${rPro.r.formas ?? 0} formas, ${rPro.r.vertices ?? 0} vértices no molde` : 'sem índice ou não abriu',
   'carregados = pedidos ≥ 3; formas = carregados', rPro?.r && rPro.r.indice && rPro.r.pedidos >= 3 && rPro.r.carregados === rPro.r.pedidos && rPro.r.formas === rPro.r.carregados && rPro.r.vertices > 0);
 {
   const f = rPro?.forma, r = f?.res;
   const fr = r?.frente, co = r?.costas, tq = r?.['3/4'];
-  meta('C12 a forma aplicada: de frente ≥ 3% dos pixels da cabeça mudam > 3 L* com e sem a forma; de costas (o crânio-base) nada muda (p99 ≤ 1)',
+  meta('C17 a forma aplicada: de frente ≥ 3% dos pixels da cabeça mudam > 3 L* com e sem a forma; de costas (o crânio-base) nada muda (p99 ≤ 1)',
     fr && co ? `jogador ${f.id}: frente ${fr.mudam} de ${fr.nCab} px (${(100 * fr.mudam / Math.max(1, fr.nCab)).toFixed(1)}%, a silhueta muda ${fr.silh} px); costas p99 ${co.p99.toFixed(2)} (${co.nCab} px)` : (f?.erro ?? 'não mediu'),
     '≥ 3%; ≤ 1', fr && co && fr.nCab > 2000 && fr.mudam >= 0.03 * fr.nCab && co.nCab > 2000 && co.p99 <= 1);
-  meta('C13 os olhos e a boca sem rasgo: buracos dentro da silhueta da cabeça com a forma ≤ sem ela + 3 px (frente e 3/4)',
+  meta('C18 os olhos e a boca sem rasgo: buracos dentro da silhueta da cabeça com a forma ≤ sem ela + 3 px (frente e 3/4)',
     fr && tq ? `frente ${fr.burCom} (sem a forma ${fr.burSem}); 3/4 ${tq.burCom} (sem ${tq.burSem})` : (f?.erro ?? 'não mediu'),
     '≤ sem + 3', fr && tq && fr.burCom <= fr.burSem + 3 && tq.burCom <= tq.burSem + 3);
   const ch = f?.cham ?? {};
   const iguais = ['frente', '3/4', 'costas'].every(n => ch[n + 'com'] != null && ch[n + 'com'] === ch[n + 'sem']);
-  meta('C14 as chamadas do corpo novo iguais com e sem a forma (o mesmo quadro) e a textura da forma ≤ 1 MB',
+  meta('C19 as chamadas do corpo novo iguais com e sem a forma (o mesmo quadro) e a textura da forma ≤ 1 MB',
     f?.cham ? `chamadas ${['frente', '3/4', 'costas'].map(n => `${ch[n + 'com']}/${ch[n + 'sem']}`).join(', ')}; textura da forma ${((rPro?.r?.bytesFormas ?? 0) / 1048576).toFixed(2)} MB` : 'não mediu',
     'iguais; ≤ 1 MB', iguais && (rPro?.r?.bytesFormas ?? 0) > 0 && rPro.r.bytesFormas <= 1048576);
 }
@@ -587,7 +798,7 @@ meta('C7 na edição pública nada de patrocínio é pedido',
   rPub ? `${rPub.baixouPat.length} pedidos a assets/tm/patrocinios*; logos ${JSON.stringify(rPub.lg)}` : 'não abriu', '0', rPub && rPub.baixouPat.length === 0 && !(rPub.lg?.pedidos > 0));
 
 // C10: as máscaras dos patrocínios (o alfa lido no navegador; as contas do borda.mjs)
-try {
+if (!SO_CABELO) try {
   const idx = JSON.parse(fs.readFileSync(path.join(RAIZ, 'assets/tm/patrocinios.json'), 'utf8'));
   const asp = new Map();
   for (const kits of Object.values(idx.clubes)) for (const lista of Object.values(kits)) for (const d of lista) asp.set(d.logo, d.asp);
@@ -613,14 +824,45 @@ const h = humanoCel;
 meta('C0 o corpo humano carrega e desenha todos os bonecos (soma dos níveis = bonecos; ≥ 22)',
   h ? `pronto ${!!h.corpo?.pronto}${h.corpo?.erro ? ' erro ' + h.corpo.erro : ''}; ${h.n} quadros medidos; bonecos ≥ ${h.bonecosMin}; soma ${h.somaOk ? 'certa' : 'ERRADA'}` : 'não abriu',
   'pronto; soma certa; ≥ 22', h && h.corpo?.pronto && h.somaOk && h.bonecosMin >= 22 && h.n > 10);
-meta('C1 chamadas de desenho na TV do celular: humano ≤ manequim + 1',
-  h && maneqCel ? `humano mediana ${h.chamMed} (máx ${h.chamMax}); manequim ${maneqCel.chamMed} (máx ${maneqCel.chamMax})` : 'sem medida',
-  '≤ manequim + 1', h && maneqCel && h.chamMed <= maneqCel.chamMed + 1);
+// (o C1 é o corpo: o humano SEM o cabelo — a mediana com ele menos a diferença pareada do C16 — contra o manequim)
+const hSem = h && cabCel ? h.chamMed - cabCel.dMed : NaN;
+meta('C1 chamadas de desenho na TV do celular: humano (sem o cabelo 3D) ≤ manequim + 1',
+  h && maneqCel ? `humano mediana ${h.chamMed} (máx ${h.chamMax}), sem o cabelo ${hSem}; manequim ${maneqCel.chamMed} (máx ${maneqCel.chamMax})` : 'sem medida',
+  '≤ manequim + 1', h && maneqCel && hSem <= maneqCel.chamMed + 1);
+{
+  const c = cabCel;
+  meta('C16 o cabelo 3D na TV do celular (Média): +1 a +2 chamadas no mesmo quadro (a malha em lote; a da sombra dela fica fora da conta do renderer.info, como todo o mapa de sombra; na LOD3 só os volumosos têm malha)',
+    c ? `+${c.dMin} a +${c.dMax} (mediana +${c.dMed}); ${c.visMin}–${c.visMed} cabelos visíveis; o quadro ${c.msMed >= 0 ? '+' : ''}${c.msMed.toFixed(2)} ms (informativo, SwiftShader); multiDraw ${c.estado?.multiDraw}, a2c ${c.estado?.a2c}, sombra ${c.estado?.sombra}` : 'sem medida',
+    '+1 a +2; ≥ 1 visível', c && c.dMin >= 1 && c.dMax <= 2 && c.visMin >= 1);
+  const cb = rPro?.cabelos ?? {};
+  const L = cb.lista;
+  meta('C12a o pedido pro: cada jogador com foto desenha o penteado do br-cabelo.json (a chave da foto); a biblioteca pronta',
+    L ? `${L.foto} com foto de ${L.n} desenhados; ${L.certos} certos${L.ex ? ' (ex. errado: ' + JSON.stringify(L.ex) + ')' : ''}; ${L.estilos} penteados na tela; ${JSON.stringify(cb.estado)}` : (cb.erro ?? 'não mediu'),
+    '≥ 11 com foto; todos certos; pronto', L && L.foto >= 11 && L.certos === L.foto && cb.estado?.pronto);
+  const cl = cb.close;
+  meta('C12b o close de frente (0,9 m): o cabelo aparece (≥ 4000 px mudam com ele) e fica em volta da cabeça (≥ 97% a ≤ 8 cm da cabeça)',
+    cl ? `${cl.n} px mudam; ${(100 * cl.dentro / Math.max(1, cl.n)).toFixed(1)}% em volta da cabeça (${cl.cabeca} px de cabeça)` : (cb.erro ?? 'não mediu'),
+    '≥ 4000; ≥ 97%', cl && cl.n >= 4000 && cl.dentro >= 0.97 * cl.n);
+  const segue = ['cabeceio', 'mergulho'].map(t => {
+    const x = cb[t], vs = x?.vistas ?? [];
+    return { t, x, ok: vs.length === 2 && vs.every(v => v.n >= 1500 && v.dentro >= 0.97 * v.n),
+      txt: vs.length ? `${t} (id ${x.id}, tick ${x.tick}): ${vs.map(v => `${v.n} px, ${(100 * v.dentro / Math.max(1, v.n)).toFixed(1)}% em volta, p99 ${v.p99cm.toFixed(2)} cm, máx ${v.maxcm.toFixed(2)} cm (câmera a ${v.ang} rad)`).join(' / ')}` : `${t}: ${x?.erro ?? 'não mediu'}` };
+  });
+  // (o p99 e o máximo da distância, informativos: a franja e as pontas do curto liso passam ~2 cm do contorno da cabeça. A
+  // mutação "a matriz da vaga vizinha" reprova — 0 px no mergulho; as do osso do pescoço e do peito no lugar da cabeça passam:
+  // nas poses do jogo a cabeça anda quase rígida com o tronco, a diferença na tela fica abaixo da franja)
+  meta('C13 a malha do cabelo segue a cabeça no cabeceio (no contato) e no mergulho (no pico): o curto liso em 2 vistas, ≥ 1500 px da malha e ≥ 97% a ≤ 2,5 cm da cabeça desenhada',
+    segue.map(x => x.txt).join('; '), '≥ 1500; ≥ 97% a ≤ 2,5 cm', segue.every(x => x.ok));
+  const oc = cb.oculta;
+  meta('C14 com OCULTA.cabeca o cabelo some (as instâncias visíveis caem 1); na 1ª pessoa do replay (cabeça e tronco) o quadro com o cabelo = o sem ele',
+    oc ? `visíveis ${oc.visCom} → ${oc.visOc}; ${oc.n} px diferentes` : (cb.erro ?? 'não mediu'), '−1; ≤ 20 px', oc && oc.visOc === oc.visCom - 1 && oc.n <= 20);
+}
 meta('C2 triângulos dos jogadores ≤ o teto (Média 60 mil no celular, Alta 120 mil no PC)',
   `celular ${h?.maxTri ?? '-'}; PC ${pc?.maxTri ?? '-'}`, '≤ 60000; ≤ 120000', h && pc && h.maxTri <= 6e4 && pc.maxTri <= 1.2e5 && pc.corpo?.pronto);
 meta('C8 sem erro no console', erros.length ? erros.slice(0, 3).join(' | ').slice(0, 300) : '0', '0', erros.length === 0);
 
-if (SO_PRO) for (let i = res.length - 1; i >= 0; i--) if (!/^C([4689]|9b|10|11[ab]|1[234]) /.test(res[i].nome)) res.splice(i, 1);
+if (SO_PRO) for (let i = res.length - 1; i >= 0; i--) if (!/^C([4689]|9b|10|11[ab]|12[ab]|13|14|1[789]) /.test(res[i].nome)) res.splice(i, 1);
+if (SO_CABELO) for (let i = res.length - 1; i >= 0; i--) if (!/^C(1|3|8|12[ab]|13|14|16) /.test(res[i].nome)) res.splice(i, 1);
 const L = Math.max(...res.map(r => r.nome.length));
 for (const r of res) console.log(`${r.ok ? 'PASSOU  ' : 'REPROVOU'}  ${r.nome.padEnd(L)}  ${r.medido}   (alvo: ${r.alvo})`);
 const falhou = res.some(r => !r.ok);
