@@ -1,0 +1,685 @@
+{
+"br-athletico-paranaense__felipinho": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos no alto, lados curtos"
+},
+"br-athletico-paranaense__jadson": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado curto"
+},
+"br-athletico-paranaense__kerwin-vargas": {
+"estilo": "moicano",
+"motivo": "conferido na foto: tranças no alto, lados raspados"
+},
+"br-athletico-paranaense__leo": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto no alto, degradê"
+},
+"br-athletico-paranaense__luiz-gustavo": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto com degradê"
+},
+"br-athletico-paranaense__stiven-mendoza": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-atletico-mineiro__alan-franco": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso penteado"
+},
+"br-atletico-mineiro__alan-minda": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-atletico-mineiro__angelo-preciado": {
+"estilo": "dreads",
+"motivo": "conferido na foto: twists caindo na testa"
+},
+"br-atletico-mineiro__bernard": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso médio"
+},
+"br-atletico-mineiro__everson": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente",
+"cor": "#1d1915"
+},
+"br-atletico-mineiro__gustavo-scarpa": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cacheado médio"
+},
+"br-atletico-mineiro__igor-gomes": {
+"estilo": "medio",
+"motivo": "conferido na foto: ondulado médio para trás"
+},
+"br-atletico-mineiro__leo-duarte": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente",
+"cor": "#2a2018"
+},
+"br-atletico-mineiro__reinier": {
+"estilo": "topete",
+"motivo": "conferido na foto: penteado para cima"
+},
+"br-atletico-mineiro__renan-lodi": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto com degradê"
+},
+"br-atletico-mineiro__vitor-hugo": {
+"estilo": "degrade",
+"motivo": "conferido na foto: boné na foto: o curto mais comum",
+"cor": "#1e1712"
+},
+"br-bahia__alejo-veliz": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"br-bahia__everton-ribeiro": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso, entradas"
+},
+"br-bahia__guido-herrera": {
+"estilo": "topete",
+"motivo": "conferido na foto: topete com degradê"
+},
+"br-bahia__jean-lucas": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-bahia__luiz-gustavo": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto com degradê",
+"cor": "#211a15"
+},
+"br-bahia__nicolas-acevedo": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto com degradê"
+},
+"br-bahia__rodrigo-nestor": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto com degradê"
+},
+"br-bahia__willian-jose": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"br-botafogo__allan": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto com degradê"
+},
+"br-botafogo__arthur-cabral": {
+"estilo": "careca",
+"motivo": "conferido na foto: careca"
+},
+"br-botafogo__cristian-medina": {
+"estilo": "medio",
+"motivo": "conferido na foto: ondulado médio"
+},
+"br-botafogo__danilo-santos": {
+"estilo": "dreads",
+"motivo": "conferido na foto: tranças/dreads presas atrás"
+},
+"br-botafogo__hakim-ziyech": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto com degradê"
+},
+"br-botafogo__mateo-ponte": {
+"estilo": "curto_espetado",
+"motivo": "conferido na foto: curto bagunçado"
+},
+"br-botafogo__warleson": {
+"estilo": "longo_preso",
+"motivo": "conferido na foto: puxado para trás"
+},
+"br-chapecoense__giovanni-augusto": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso com franja"
+},
+"br-chapecoense__kevin-ramirez": {
+"estilo": "curto_espetado",
+"motivo": "conferido na foto: curto bagunçado"
+},
+"br-chapecoense__yannick-bolasie": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente",
+"cor": "#1a1614"
+},
+"br-corinthians__allan": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"br-corinthians__andre-carrillo": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos médios"
+},
+"br-corinthians__andre-ramalho": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos volumosos"
+},
+"br-corinthians__breno-bidon": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso com franja"
+},
+"br-corinthians__dieguinho": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos no alto, degradê"
+},
+"br-corinthians__felipe-longo": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio bagunçado"
+},
+"br-corinthians__gui-negao": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"br-corinthians__hugo-souza": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos no alto"
+},
+"br-corinthians__jesse-lingard": {
+"estilo": "degrade",
+"motivo": "conferido na foto: boné na foto: o curto mais comum",
+"cor": "#1e1712"
+},
+"br-corinthians__kaue": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"br-corinthians__matheus-bidu": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado curto"
+},
+"br-corinthians__matheuzinho": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto descolorido com degradê"
+},
+"br-corinthians__memphis-depay": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto com degradê"
+},
+"br-corinthians__rodrigo-garro": {
+"estilo": "topete",
+"motivo": "conferido na foto: penteado para trás alto"
+},
+"br-corinthians__yuri-alberto": {
+"estilo": "topete",
+"motivo": "conferido na foto: topete"
+},
+"br-coritiba__breno-lopes": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-coritiba__bruno-melo": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"br-coritiba__fabinho": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-coritiba__joaquin-lavega": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos no alto, degradê"
+},
+"br-coritiba__jp-chermont": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"br-coritiba__pedro-rocha": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-coritiba__tinga": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-cruzeiro__bruno-rodrigues": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-cruzeiro__fagner": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"br-cruzeiro__gerson": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-cruzeiro__lucas-romero": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado curto"
+},
+"br-cruzeiro__lucas-silva": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso médio"
+},
+"br-cruzeiro__matheus-pereira": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos no alto"
+},
+"br-cruzeiro__wanderson": {
+"estilo": "moicano",
+"motivo": "conferido na foto: alto descolorido, lados raspados"
+},
+"br-cruzeiro__william": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto com degradê"
+},
+"br-flamengo__alex-sandro": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-flamengo__anthony-valencia": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos no alto"
+},
+"br-flamengo__ayrton-lucas": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso médio com franja"
+},
+"br-flamengo__giorgian-de-arrascaeta": {
+"estilo": "topete",
+"motivo": "conferido na foto: topete"
+},
+"br-flamengo__guillermo-varela": {
+"estilo": "topete",
+"motivo": "conferido na foto: descolorido penteado para o lado"
+},
+"br-flamengo__jorge-carrascal": {
+"estilo": "topete",
+"motivo": "conferido na foto: tingido penteado para cima"
+},
+"br-flamengo__jorginho": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado",
+"cor": "#2b2119"
+},
+"br-flamengo__leo-pereira": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos médios"
+},
+"br-flamengo__lucas-paqueta": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos curtos, degradê"
+},
+"br-flamengo__luiz-araujo": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso médio com franja"
+},
+"br-flamengo__pedro": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos curtos descoloridos"
+},
+"br-flamengo__saul-niguez": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio penteado para trás"
+},
+"br-fluminense__agustin-canobbio": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio ondulado"
+},
+"br-fluminense__alisson": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-fluminense__fabio": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"br-fluminense__ganso": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"br-fluminense__german-cano": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-fluminense__hulk": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"br-fluminense__jemmes": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-fluminense__thiago-silva": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"br-gremio__cristian-pavon": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-gremio__fabian-balbuena": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-gremio__filip-krovinovic": {
+"estilo": "medio",
+"motivo": "conferido na foto: ondulado médio"
+},
+"br-gremio__francis-amuzu": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto descolorido"
+},
+"br-gremio__jose-enamorado": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto com degradê"
+},
+"br-gremio__marcos-rocha": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-gremio__martin-braithwaite": {
+"estilo": "degrade",
+"motivo": "conferido na foto: boné na foto: o curto mais comum",
+"cor": "#1e1712"
+},
+"br-gremio__walter-kannemann": {
+"estilo": "curto_espetado",
+"motivo": "conferido na foto: curto bagunçado"
+},
+"br-gremio__weverton": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente",
+"cor": "#1c1612"
+},
+"br-internacional__bruno-henrique": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-internacional__juninho": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos curtos"
+},
+"br-mirassol__alesson": {
+"estilo": "topete",
+"motivo": "conferido na foto: penteado para cima"
+},
+"br-mirassol__alex-muralha": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-mirassol__andre-luis": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-mirassol__chico-kim": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso com franja"
+},
+"br-mirassol__reinaldo": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-mirassol__walter": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-mirassol__ze-roberto": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-palmeiras__agustin-giay": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio"
+},
+"br-palmeiras__carlos-miguel": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-palmeiras__felipe-anderson": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos médios"
+},
+"br-palmeiras__gustavo-gomez": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio penteado"
+},
+"br-palmeiras__jhon-arias": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente",
+"cor": "#1a1715"
+},
+"br-palmeiras__joaquin-piquerez": {
+"estilo": "topete",
+"motivo": "conferido na foto: ondulado alto, degradê"
+},
+"br-palmeiras__jose-manuel-lopez": {
+"estilo": "topete",
+"motivo": "conferido na foto: topete com degradê"
+},
+"br-palmeiras__lucas-evangelista": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos médios"
+},
+"br-palmeiras__marcelo-lomba": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"br-palmeiras__marlon-freitas": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-palmeiras__mauricio": {
+"estilo": "medio",
+"motivo": "conferido na foto: ondulado médio"
+},
+"br-palmeiras__murilo": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-palmeiras__vitor-roque": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos curtos"
+},
+"br-red-bull-bragantino__andres-hurtado": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos médios"
+},
+"br-red-bull-bragantino__matheus-fernandes": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"br-red-bull-bragantino__nacho-sosa": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio"
+},
+"br-remo__edson-fernando": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-remo__ivan": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-remo__marcelo-rangel": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso, entradas",
+"cor": "#2a2018"
+},
+"br-remo__marllon": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-remo__yago-pikachu": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-santos__alvaro-barreal": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto",
+"cor": "#2b2118"
+},
+"br-santos__arthur": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos médios"
+},
+"br-santos__benjamin-rollheiser": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-santos__gabriel-barbosa": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos curtos descoloridos"
+},
+"br-santos__gabriel-bontempo": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso médio"
+},
+"br-santos__gabriel-menino": {
+"estilo": "topete",
+"motivo": "conferido na foto: topete"
+},
+"br-santos__gonzalo-escobar": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-santos__igor-vinicius": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-santos__joao-alencar": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"br-santos__joao-ananias": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"br-santos__joao-paulo": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-santos__joao-pedro": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto",
+"cor": "#231a14"
+},
+"br-santos__joao-schmidt": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"br-santos__luan-peres": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"br-santos__lucas-verissimo": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-santos__miguel-terceros": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso médio"
+},
+"br-santos__vinicius-lira": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-santos__willian-arao": {
+"estilo": "black_power",
+"motivo": "conferido na foto: cachos volumosos"
+},
+"br-sao-paulo__artur": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio"
+},
+"br-sao-paulo__aurelio-buta": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-sao-paulo__carlos-coronel": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-sao-paulo__lucas-ramon": {
+"estilo": "topete",
+"motivo": "conferido na foto: topete"
+},
+"br-sao-paulo__luciano": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-sao-paulo__marcos-antonio": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-sao-paulo__rafael-toloi": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"br-sao-paulo__robert-arboleda": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-vasco-da-gama__andres-gomez": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos médios"
+},
+"br-vasco-da-gama__bruno-duarte": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto",
+"cor": "#2a211b"
+},
+"br-vasco-da-gama__carlos-cuesta": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"br-vasco-da-gama__lucas-piton": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"br-vasco-da-gama__paulo-henrique": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-vasco-da-gama__robert-renan": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-vasco-da-gama__tche-tche": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"br-vasco-da-gama__thiago-mendes": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-vitoria__emmanuel-martinez": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos médios"
+},
+"br-vitoria__gabriel-baralhas": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-vitoria__lucas-silva": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"br-vitoria__marinho": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto descolorido",
+"cor": "#a8a090"
+},
+"br-vitoria__renato-kayzer": {
+"estilo": "degrade",
+"motivo": "conferido na foto: boné na foto: o curto mais comum",
+"cor": "#1e1712"
+},
+"br-santos__neymar": {
+"cor": "#1e1712"
+},
+"br-vasco-da-gama__nuno-moreira": {
+"cor": "#1e1712"
+},
+"br-bahia__caio-alexandre": {
+"cor": "#1c1612"
+},
+"br-corinthians__kayke": {
+"cor": "#b8ad9e"
+},
+"br-red-bull-bragantino__isidro-pitta": {
+"cor": "#8a5a3a"
+}
+}

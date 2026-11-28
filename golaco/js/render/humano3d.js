@@ -8,12 +8,16 @@
 // posição de REPOUSO do vértice (frente e costas coerentes, sem costura da UV), o número das costas de um atlas de dígitos
 // e as dobras do pano pelo mapa de normais do Rocketbox (sem o logotipo nem o número do original).
 // A cabeça ainda é a do Rocketbox, no tom de pele de cada um (o rosto de cada jogador é a etapa seguinte).
+// O CABELO (render/cabelos3d.js): os penteados 3D numa BatchedMesh rígida no osso da cabeça e a pintura do cabelo na própria
+// cabeça (o "couro", no shader daqui: kit(29) = a cor e o penteado, kit(30) = o retângulo do couro no atlas).
 // Carregado sob demanda pela fachada render/jogador3d.js (com ?corpo=humano).
 import * as THREE from 'three';
 import { criarEsqueleto, NOSSOS } from './esqueleto.js';
 import { lerCorpo } from './corpo-dados.js';
 import { escolherLods, criarEstadoLod } from './lod-humano.js';
 import { comSombraEstadio } from './sombra-estadio-gpu.js';
+import { carregarCabelos, criarCabelos3D } from './cabelos3d.js';
+import { cabeloDoJogador, IDX_ESTILO } from './cabelos-dados.js';
 
 const BASE = new URL('../../assets/jogador/', import.meta.url);
 const TEXELS_KIT = 32;
@@ -106,6 +110,11 @@ uniform highp sampler2DArray tRostos;
 uniform highp sampler2DArray tLogos;
 uniform sampler2D tDigitos;
 uniform vec4 uNumero; // caixa do número das costas na UV (u0, v0, u1, v1)
+uniform sampler2D tCabelo; // o atlas dos cabelos (render/cabelos3d.js): RGB = a luminância dos fios (0,5 = a cor), A = a cobertura
+uniform vec2 uCabTam;      // o tamanho do atlas em texels
+uniform vec4 uCabD;        // o retângulo de D no atlas: a região da cabeça que o cabelo pode ocupar
+uniform float uVCouro;     // o couro cobre a UV da cabeça de v = uVCouro a 1
+uniform float uCabLodMax;  // o mip mais grosso sem misturar os blocos vizinhos do atlas
 varying vec3 vRest;
 varying float vParte;
 varying float vSlot;
@@ -130,6 +139,25 @@ float fwR(vec3 k) { return abs(dot(k, gRx)) + abs(dot(k, gRy)); } // fwidth(dot(
 // anisotropia 4) ficam no textureGrad (R1-1 da revisão)
 float lodUv(vec2 tam) { vec2 a = gUx * tam, b = gUy * tam; return 0.5 * log2(max(max(dot(a, a), dot(b, b)), 1e-12)); }
 float aa(float x, float w) { return smoothstep(-w, w, x); }
+// O COURO (o cabelo pintado na cabeça, por cima da textura do rosto): em D a pele do jogador (o careca e o raspado sem o cabelo
+// que a foto deixou no crânio) e, por cima, o cabelo do penteado (a cobertura do bloco dele; a luminância × 2 × a cor). As duas
+// leituras por textureLod com o nível da derivada do topo (lodUv: o mesmo cuidado do rosto, item 63), no máximo uCabLodMax.
+// a pele de D é a do PRÓPRIO rosto (a textura dele na testa e nas maçãs, num mip grosso: a média de ~3 cm), não o tom do kit:
+// a textura do rosto (a foto ou a cabeça base tingida) não é o tom chapado, e o crânio no tom chapado ficava ~2× mais claro
+const vec2 REF_TESTA = vec2(0.497, 0.80), REF_MACA_E = vec2(0.585, 0.697), REF_MACA_D = vec2(0.415, 0.697);
+vec3 couroCabelo(vec3 cor, vec4 kc, vec2 uv, vec3 pele) {   // (uv = o vUv: aqui, antes do uv_pars_fragment, ele ainda não existe)
+  float vv = (uv.y - uVCouro) / (1.0 - uVCouro);
+  if (vv <= 0.0) return cor;
+  vec2 q = vec2(clamp(uv.x, 0.0, 1.0), min(vv, 1.0)), dq = vec2(1.0, 1.0 / (1.0 - uVCouro));
+  float D = textureLod(tCabelo, uCabD.xy + q * uCabD.zw, min(lodUv(uCabTam * uCabD.zw * dq), uCabLodMax)).r;
+  cor = mix(cor, pele, D);
+  vec4 r = kit(30);
+  if (r.z > 0.0) {
+    vec4 t = textureLod(tCabelo, r.xy + q * r.zw, min(lodUv(uCabTam * r.zw * dq), uCabLodMax));
+    cor = mix(cor, kc.rgb * 2.0 * t.r, t.a);
+  }
+  return cor;
+}
 // padrões da camisa pela posição de repouso (x = frente, y = cima, z = direita; a camisa vai da barra em y 1,03 à gola em
 // 1,50, com ~0,2 m de meia largura)
 float padrao(float tipo, float n, float larg) {
@@ -223,8 +251,11 @@ const COR_F = `
   vec3 cor;
   if (vParte > 0.5) {
     float camada = kit(13).w;
+    vec3 peleRef = kit(11).rgb;
     if (camada > 0.5) {
       cor = textureLod(tRostos, vec3(vUv, camada), lodUv(vec2(textureSize(tRostos, 0).xy))).rgb; // o rosto do próprio jogador (a foto levada à pele da cabeça)
+      if (kit(29).w > 0.5) peleRef = (textureLod(tRostos, vec3(REF_TESTA, camada), 4.0).rgb + textureLod(tRostos, vec3(REF_MACA_E, camada), 4.0).rgb
+        + textureLod(tRostos, vec3(REF_MACA_D, camada), 4.0).rgb) / 3.0;
     } else {
       vec4 tc = textureLod(tCabeca, vUv, lodUv(vec2(textureSize(tCabeca, 0))));
       vec3 pele = kit(11).rgb, tomRB = vec3(0.78, 0.55, 0.43);
@@ -232,7 +263,11 @@ const COR_F = `
       float lum = dot(tc.rgb, vec3(0.299, 0.587, 0.114));
       float ehPele = smoothstep(0.18, 0.32, lum);
       cor = mix(tc.rgb, tc.rgb * pele / tomRB, ehPele);
+      if (kit(29).w > 0.5) peleRef = (textureLod(tCabeca, REF_TESTA, 4.0).rgb + textureLod(tCabeca, REF_MACA_E, 4.0).rgb
+        + textureLod(tCabeca, REF_MACA_D, 4.0).rgb) / 3.0 * pele / tomRB;
     }
+    vec4 kc = kit(29);
+    if (kc.w > 0.5) cor = couroCabelo(cor, kc, vUv, peleRef);
   } else {
     int r = int(texture(tReg, vUv).r * 255.0 + 0.5);
     vec4 k0 = kit(0), k1 = kit(1), pad = kit(12), est = kit(13);
@@ -324,6 +359,8 @@ export function criarHumano3D(cena, dados, opc = {}) {
     tOssos: { value: null }, tKits: { value: null }, tReg: { value: texReg },
     tCabeca: { value: opc.cabeca ?? null }, tDigitos: { value: atlasDigitos() }, tRostos: { value: null }, tLogos: { value: null },
     uNumero: { value: new THREE.Vector4() },
+    tCabelo: { value: null }, uCabTam: { value: new THREE.Vector2(1, 1) }, uCabD: { value: new THREE.Vector4() }, uVCouro: { value: 0.5 },
+    uCabLodMax: { value: 0 },
   };
   // a caixa do número na UV (regioes.json: na imagem, y para baixo; a UV sobe com o flipY)
   const nb = regioes.numero;
@@ -348,7 +385,7 @@ export function criarHumano3D(cena, dados, opc = {}) {
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0, normalMap: texNormal, normalScale: new THREE.Vector2(0.8, 0.8) });
   mat.defines = { USE_UV: '' }; // o vUv (máscara de regiões, cabeça, número) sem um mapa de cor
   mat.onBeforeCompile = sh => remendo(sh, uniforms, true);
-  mat.customProgramCacheKey = () => 'humano-v3';
+  mat.customProgramCacheKey = () => 'humano-v4';
   // a sombra do estádio (item 46: render/sombra-estadio-gpu.js), como no manequim
   comSombraEstadio(mat);
   const matSombra = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
@@ -365,6 +402,20 @@ export function criarHumano3D(cena, dados, opc = {}) {
     return { geo, mesh, tri: l.triangulos, slot: null };
   });
   capacidade(32);
+  // o cabelo: a biblioteca chega depois do corpo (sem segurar o 1º desenho dele); até lá, nenhum penteado (a cabeça como antes)
+  let cab = null, cabErro = null, versaoCab = 0, sombrasCab = true, glCab = null;
+  const TRI_CAB_MAX = [0, 0, 0, 0];
+  carregarCabelos(opc.qualidade).then(c => {
+    cab = criarCabelos3D(cena, c);
+    // (os uniforms do programa já compilado são os mesmos objetos: troca o valor, nunca o objeto)
+    const uc = cab.uniformsCabeca;
+    uniforms.tCabelo.value = uc.tCabelo.value; uniforms.uCabTam.value.copy(uc.uCabTam.value); uniforms.uCabD.value.copy(uc.uCabD.value);
+    uniforms.uVCouro.value = uc.uVCouro.value; uniforms.uCabLodMax.value = uc.uCabLodMax.value;
+    cab.definirSombras(sombrasCab);
+    if (glCab) cab.definirGL(glCab);
+    for (const t of cab.triangulos) for (let l = 0; l < 4; l++) TRI_CAB_MAX[l] = Math.max(TRI_CAB_MAX[l], t[l]);
+    versaoCab++;
+  }).catch(e => { cabErro = String(e?.message ?? e); console.error('cabelos:', e); });
   // rostos reais (edição pro): uma DataArrayTexture com uma camada por jogador da partida (a 0 fica vazia: a cabeça do
   // Rocketbox); a camada entra quando a imagem chega (versaoRostos muda e a fachada reescreve as linhas do uniforme)
   const LADO_R = opc.qualidade === 'alta' ? 512 : 256, CAMADAS = 40;
@@ -433,7 +484,7 @@ export function criarHumano3D(cena, dados, opc = {}) {
     rost.versao++;
   }
   const estLod = criarEstadoLod();
-  const centro = new THREE.Vector3();
+  const centro = new THREE.Vector3(), _cor = new THREE.Color();
   const OCULTA_OSSOS_TRONCO = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 21, 22];
   let tri = 0;
 
@@ -471,11 +522,19 @@ export function criarHumano3D(cena, dados, opc = {}) {
           if (ocu & 2) zerar(4);
           if (ocu & 4) for (const b of OCULTA_OSSOS_TRONCO) zerar(b);
         }
-        kitsF.set(it.kit, p * TEXELS_KIT * 4);
+        const ok = p * TEXELS_KIT * 4;
+        kitsF.set(it.kit, ok);
+        // o cabelo (kit(29) = a cor e o penteado + 1, escrito pela fachada): o retângulo do couro em kit(30); sem a biblioteca
+        // ainda, nenhum (a cabeça como antes, sem o careca de passagem)
+        if (cab && kitsF[ok + 119] > 0.5) {
+          const r = cab.couro(kitsF[ok + 119] - 1);
+          kitsF[ok + 120] = r ? r[0] : 0; kitsF[ok + 121] = r ? r[1] : 0; kitsF[ok + 122] = r ? r[2] : 0; kitsF[ok + 123] = r ? r[3] : 0;
+        } else kitsF[ok + 119] = 0;
       }
       texOssos.needsUpdate = true;
       texKits.needsUpdate = true;
-      const esc = escolherLods(estLod, n, itens, niveis.map(nv => nv.tri), teto);
+      // (o teto de triângulos conta o cabelo mais pesado de cada LOD)
+      const esc = escolherLods(estLod, n, itens, niveis.map((nv, l) => nv.tri + TRI_CAB_MAX[l]), teto);
       const cont = [0, 0, 0, 0];
       for (let p = 0; p < n; p++) {
         const l = esc[p];
@@ -488,8 +547,37 @@ export function criarHumano3D(cena, dados, opc = {}) {
         niveis[l].slot.needsUpdate = true;
         tri += cont[l] * niveis[l].tri;
       }
+      // o cabelo de cada boneco: o penteado na LOD do corpo, rígido na matriz de pele do osso da cabeça (4)
+      if (cab) {
+        cab.comecar(n);
+        for (let p = 0; p < n; p++) {
+          const ok = p * TEXELS_KIT * 4;
+          cab.instancia(p, kitsF[ok + 119] > 0.5 ? kitsF[ok + 119] - 1 : -1, esc[p], ossosF, p * NOSSOS * 12 + 4 * 12,
+            kitsF[ok + 116], kitsF[ok + 117], kitsF[ok + 118], (itens[p].ocultar | 0) & 2);
+        }
+        cab.terminar(n);
+        tri += cab.triQuadro;
+      }
     },
-    definirSombras(ligadas) { for (const nv of niveis) nv.mesh.castShadow = ligadas; },
+    definirSombras(ligadas) { for (const nv of niveis) nv.mesh.castShadow = ligadas; sombrasCab = ligadas; cab?.definirSombras(ligadas); },
+    /** As amostras do contexto (o MSAA) e se ele tem WEBGL_multi_draw (o cabelo numa chamada só). */
+    definirGL(o) { glCab = { ...glCab, ...o }; cab?.definirGL(o); },
+    /**
+     * O penteado e a cor de um jogador (render/cabelos-dados.js cabeloDoJogador) → {idx, r, g, b} (a cor linear) ou null.
+     * j = {id, tecnico, arbitro, foto, look, tmId, peleIdx, corId}.
+     */
+    cabeloDe(j) {
+      const c = cabeloDoJogador(j);
+      const idx = IDX_ESTILO[c.estilo];
+      if (idx == null) return null;
+      _cor.set(c.cor);
+      return { idx, r: _cor.r, g: _cor.g, b: _cor.b, estilo: c.estilo, origem: c.origem };
+    },
+    get versaoCabelos() { return versaoCab; },
+    /** O cabelo: {pronto, erro, visiveis, triangulos, multiDraw, a2c, sombra}. */
+    get cabelos() { return cab ? { pronto: true, erro: null, ...cab.estado } : { pronto: false, erro: cabErro }; },
+    /** A malha dos cabelos (testes). */
+    get malhaCabelos() { return cab?.malha ?? null; },
     /** As juntas DESENHADAS da pose po (a postura do desenho por cima: esqueleto.js postura), em out (NJ·3). */
     postura(po, v, peso, out) { return E.postura(po, v, peso, out); },
     /** O índice dos rostos reais ({chave: {nome, pele, foto}}) e a pasta das texturas (edição pro). */
@@ -526,7 +614,7 @@ export function criarHumano3D(cena, dados, opc = {}) {
     definirCabeca(tex) { uniforms.tCabeca.value = tex; },
     dispose() {
       for (const nv of niveis) { cena.remove(nv.mesh); nv.geo.dispose(); }
-      mat.dispose(); matSombra.dispose(); texOssos?.dispose(); texKits?.dispose();
+      mat.dispose(); matSombra.dispose(); texOssos?.dispose(); texKits?.dispose(); cab?.dispose();
     },
   };
 }

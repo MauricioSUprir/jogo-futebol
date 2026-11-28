@@ -406,7 +406,7 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
   cena.add(anelProx);
 
   // ---- corpo humano (sob demanda)
-  let humano = null, humanoErro = null, rostosPedidos = null, versaoRostos = 0;
+  let humano = null, humanoErro = null, rostosPedidos = null, versaoRostos = 0, glPedido = null;
   let ultimaLista = null;   // a lista do último quadro (poseDesenhada)
   const kitsBrutos = { ...KITS };
   if (opc.corpo === 'humano') {
@@ -417,13 +417,15 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
       cab.colorSpace = THREE.SRGBColorSpace;
       humano = H.criarHumano3D(cena, dados, { qualidade, cabeca: cab });
       humano.definirSombras(sombras);
+      if (glPedido) humano.definirGL(glPedido);
       if (rostosPedidos) humano.definirRostos(rostosPedidos.indice, rostosPedidos.base);
       linhasKit.clear();
     })().catch(e => { humanoErro = String(e?.message ?? e); console.error('corpo humano:', e); });
   }
   const linhasKit = new Map(); // chave da vaga → Float32Array(80)
   const _c = new THREE.Color();
-  let perfilDe = null; // id → {chave (do rosto real), num} (definirPerfis; o Total Match)
+  let perfilDe = null; // id → {chave (do rosto real), num, cabelo, look, tmId} (definirPerfis; o Total Match)
+  let cabeloForcado = null; // testes e folhas de conferência: id → {estilo, cor} (forcarCabelos)
   function linhaKit(jg) {
     const nome = NOMES_KIT[kitIdx(jg)];
     const kb = kitsBrutos[nome] ?? KITS.linha0;
@@ -454,6 +456,14 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
     if (kb.meiaoDetalhe) put(16, kb.meiaoDetalhe); else L[67] = 0;
     // patrocínios (só a versão de teste da pro: kb.decais, de assets/tm/patrocinios.json): até 6, nas linhas 17–28
     if (humano && kb.decais && !jg.tecnico) escreverDecais(L, kb.decais, kb);
+    // o cabelo (render/cabelos-dados.js, a escolha): a foto da edição pro, o look do TM ou o sorteio do id (a cor do manequim)
+    // — kit(29) = a cor linear e o penteado + 1 (o corpo humano põe o couro dele em kit(30))
+    if (humano) {
+      const cab = humano.cabeloDe({ id: jg.id, tecnico: !!jg.tecnico, arbitro: nome === 'arbitro', foto: cabeloForcado?.get(jg.id) ?? perfil?.cabelo ?? null,
+        look: perfil?.look ?? null, tmId: perfil?.tmId ?? null, peleIdx: Math.floor(sorteio(jg.id, 1) * PELES.length),
+        corId: CABELOS[Math.floor(sorteio(jg.id, 2) * CABELOS.length)] });
+      if (cab) { L[116] = cab.r; L[117] = cab.g; L[118] = cab.b; L[119] = cab.idx + 1; }
+    }
     linhasKit.set(ch, L);
     return L;
   }
@@ -663,7 +673,25 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
     get humano() {
       return { pedido: opc.corpo === 'humano', pronto: !!humano, erro: humanoErro, triangulos: humano ? humano.triangulos : 0,
         niveis: humano ? humano.niveis.map(n => n.geo.instanceCount) : null, bonecos: humano ? itensH.length : 0,
-        rostos: humano ? humano.rostos : null, logos: humano ? humano.logos : null };
+        rostos: humano ? humano.rostos : null, logos: humano ? humano.logos : null, cabelos: humano ? humano.cabelos : null };
+    },
+    /**
+     * O contexto do desenho (main.js, na criação e no cena.aoRecriar): {amostras (o MSAA: o recorte do cabelo por alfa para
+     * cobertura), multiDraw (WEBGL_multi_draw: o cabelo de todos numa chamada)}. Só o corpo humano usa.
+     */
+    definirGL(o) { glPedido = { ...glPedido, ...o }; humano?.definirGL(o); },
+    /** Testes e folhas de conferência: o penteado e a cor de cada id ({id: {estilo, cor '#rrggbb'}}; null volta à escolha). */
+    forcarCabelos(mapa) { cabeloForcado = mapa ? new Map(Object.entries(mapa).map(([k, v]) => [+k, v])) : null; linhasKit.clear(); },
+    /** O penteado escolhido para cada id desenhado no último quadro (testes): [{id, estilo, origem}] (só o corpo humano). */
+    cabelosDaLista() {
+      if (!humano || !ultimaLista) return null;
+      return ultimaLista.map(jg => {
+        const perfil = perfilDe ? perfilDe(jg.id) : null;
+        const c = humano.cabeloDe({ id: jg.id, tecnico: !!jg.tecnico, arbitro: NOMES_KIT[kitIdx(jg)] === 'arbitro', foto: cabeloForcado?.get(jg.id) ?? perfil?.cabelo ?? null,
+          look: perfil?.look ?? null, tmId: perfil?.tmId ?? null, peleIdx: Math.floor(sorteio(jg.id, 1) * PELES.length),
+          corId: CABELOS[Math.floor(sorteio(jg.id, 2) * CABELOS.length)] });
+        return { id: jg.id, estilo: c?.estilo ?? null, origem: c?.origem ?? null, chave: perfil?.chave ?? perfil?.chaveFoto ?? null };
+      });
     },
     /**
      * lista: [{id, time, goleiro, kit?, pose (Float32Array já interpolada), controlado, proximo, pressiona, x, z, rumo,
@@ -750,7 +778,7 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
       }
       segs.count = nj * NSEG;
       cabecas.count = cabelos.count = manchas.count = nj;
-      if (humano && humano.versaoRostos + humano.versaoLogos !== versaoRostos) { versaoRostos = humano.versaoRostos + humano.versaoLogos; linhasKit.clear(); }
+      if (humano && humano.versaoRostos + humano.versaoLogos + humano.versaoCabelos !== versaoRostos) { versaoRostos = humano.versaoRostos + humano.versaoLogos + humano.versaoCabelos; linhasKit.clear(); }
       if (humano) {
         // o corpo humano no lugar do manequim (a mancha de contato e as marcas continuam daqui)
         segs.count = 0; cabecas.count = cabelos.count = 0;
