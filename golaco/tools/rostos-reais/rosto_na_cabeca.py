@@ -47,8 +47,20 @@ def normalizar(F, Lf):
         ganho = np.clip(alvo / np.maximum(lin(claro.mean(0)), 1e-3), 0.8, 1.7)
         # o ganho de exposição comum (média) inteiro, o desvio de cor de cada canal pela metade (a esclera também é amarelada)
         gm = np.exp(np.log(ganho).mean()); ganho = gm * (ganho / gm) ** 0.5
+        # v3: a esclera só vale quando ela é de fato mais clara que a pele (≥ 12 L*): no olho apertado ou na sombra da
+        # sobrancelha os "40% mais claros" do contorno do olho são pálpebra, o ganho ia ao teto (1,7) e a pele ESCURA virava
+        # clara (o Gerson saía com L* 83 antes do teto da pele). Sem esclera confiável, só a cor (o brilho fica); e o brilho
+        # nunca sobe mais que 1,4×
+        _mp = np.zeros(F.shape[:2], np.uint8)
+        for _g in ([116, 117, 118, 119, 100, 142, 203, 206, 216, 192, 213, 147, 123], [345, 346, 347, 348, 329, 371, 423, 426, 436, 416, 433, 376, 352]):
+            cv2.fillPoly(_mp, [cv2.convexHull(Lf[_g, :2].astype(np.int32))], 255)
+        _lab = lambda x: cv2.cvtColor(np.clip(x, 0, 1).astype(np.float32)[None], cv2.COLOR_BGR2Lab)[0]
+        Lpele = float(np.median(_lab(F[_mp > 0])[:, 0])) if (_mp > 0).any() else 50.0
+        Lescl = float(_lab(claro.mean(0, keepdims=True))[0, 0])
+        if Lescl < Lpele + 12: ganho = ganho / gm; gm = 1.0
+        elif gm > 1.4: ganho = ganho * 1.4 / gm; gm = 1.4
         F = np.clip(srgb(lin(F) * ganho), 0, 1).astype(np.float32)
-        print('esclera: ganho BGR', ganho.round(2))
+        print('esclera: L* %.1f (pele %.1f), ganho BGR %s' % (Lescl, Lpele, ganho.round(2)))
     # a exposição conferida pela PELE (olho escuro ou apertado mostra pouca esclera e o ganho clareava o rosto até o branco):
     # o L* da pele das bochechas e da testa fica entre 24 e 72 (a faixa das peles de verdade sob luz de jogo)
     _m = np.zeros(F.shape[:2], np.uint8)

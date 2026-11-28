@@ -2184,6 +2184,9 @@ A versão "v3" do processo das texturas (commit `b3d07083`) se perdeu; o process
 - mais jogadores: a foto do TM (220², já livre e a própria referência de identidade) entra quando não há a do Commons e ela é
   de frente e neutra (16 jogadores); a busca nova no Commons (o `fotos_html.py`, com 429 a cada poucos pedidos) não achou
   foto nova nos ~160 primeiros; documento (o "Foto passaporte" do Stiven Mendoza, com o holograma no rosto) sai sempre;
+- a EXPOSIÇÃO pela esclera só quando ela é de fato mais clara que a pele (≥ 12 L*) e no máximo 1,4×: no olho apertado ou na
+  sombra da sobrancelha os "40% mais claros" do contorno do olho eram pálpebra, o ganho ia ao teto (1,7) e a pele ESCURA saía
+  clara (o Gerson, de pele escura, com L* 83 antes do teto da pele e rosado no jogo);
 - a cor do CABELO pintado no matiz dos cabelos de verdade (a* 0–18, b* 0–32; o escuro com pouco croma): a luz azul do estádio
   que vazava no recorte deixava o cabelo azulado (visto nos closes do Álvaro Barreal e do Gabriel Brazão).
 
@@ -2194,18 +2197,18 @@ SFace (render de frente × a foto do TM; galeria de 278):
 | | n | mediana | p10 | ≥ 0,40 | confusão (outro mais parecido) |
 |---|---|---|---|---|---|
 | antes (a main: a cabeça única, a textura de antes) | 112 | 0,386 | 0,224 | 42,9% | 37 (33%) |
-| a textura v3, a cabeça única | 127 | 0,379 | 0,233 | 40,2% | 42 (33%) |
-| **depois (a textura v3 + a forma)** | **127** | **0,404** | **0,260** | **51,2%** | **29 (23%)** |
-| os mesmos 111: antes → depois | 111 | 0,387 → 0,408 | 0,223 → 0,250 | 43% → 51% | 37 → 26 |
+| a textura v3, a cabeça única | 127 | 0,379 | 0,218 | 45,7% | 42 (33%) |
+| **depois (a textura v3 + a forma)** | **127** | **0,411** | **0,251** | **55,1%** | **28 (22%)** |
+| os mesmos 111: antes → depois | 111 | 0,387 → 0,412 | 0,223 → 0,250 | 43% → 55% | 37 → 26 |
 
-- A forma é o que move a medida (+0,03 na mediana, −12 confusões); a textura v3 empata com a de antes no SFace (os ganhos dela
-  são de aparência: a sombra dura, a íris, o tom).
-- Os 16 com a foto do TM: mediana 0,389 (a medida contra a mesma foto: circular, só informativa).
-- O 1º no ranking da galeria (o render mais parecido com a foto dele que com as outras 277): 75 de 112 → 98 de 127.
+- A forma é o que move a medida (+0,03 na mediana, −14 confusões); a textura v3 empata com a de antes no SFace (os ganhos dela
+  são de aparência: a sombra dura, a íris, o tom, a pele escura que saía clara).
+- Os 16 com a foto do TM: mediana 0,408 (a medida contra a mesma foto: circular, só informativa).
+- O 1º no ranking da galeria (o render mais parecido com a foto dele que com as outras 277): 75 de 112 → 99 de 127.
 - A forma: o maior deslocamento de cada jogador 4,6–13,0 mm (mediana 6,1 mm); a normal muda ≤ 0,50; nenhum triângulo virado;
   a pálpebra com o globo a ≤ 0,12 mm (a quantização); a fenda da boca abre ≤ 0,33 mm.
 - Os parâmetros da forma pelo SFace (127 jogadores): ganho 0,7 → 0,401, 0,9 → 0,400, 1,0 com a profundidade 0,6 → 0,405 —
-  dentro do ruído; ficou o 0,9/0,5 (menos deformação pelo mesmo resultado).
+  dentro do ruído (medido antes da correção da exposição); ficou o 0,9/0,5 (menos deformação pelo mesmo resultado).
 - Custo: as mesmas chamadas; VRAM +0,53 MB; download sob demanda +10 KB por jogador; o download inicial não muda.
 
 ### 6. Lições

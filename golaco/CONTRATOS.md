@@ -5213,7 +5213,8 @@ não mudam): `fecho-hash --diff` 0, `hash-igual` e `hash-partida` IGUAIS, nada n
   C12 (de frente a cabeça muda, de costas nada), C13 (sem buraco na silhueta da cabeça), C14 (as mesmas chamadas, a textura
   ≤ 1 MB). A medida do dono (o SFace do render × a foto do TM) é o `tools/rostos-reais/avaliar_sface.py`.
 - **Processo v3 das texturas** (`rosto_na_cabeca.py`; o contrato "Rostos reais — Etapa 5.2" vale): os marcos e a UV do molde
-  (a cabeça do jogo, sem o Blender); o tom pela média com a foto do TM; a luz dura de lado sai pelo lado de luz espelhado; a
+  (a cabeça do jogo, sem o Blender); a exposição pela esclera só quando ela é mais clara que a pele (≤ 1,4×: a pele escura
+  saía clara); o tom pela média com a foto do TM; a luz dura de lado sai pelo lado de luz espelhado; a
   íris no tom da foto (a do Rocketbox era cinza-esverdeada clara); o cabelo pintado no matiz dos cabelos de verdade (sem
   o azul da luz do estádio); a foto do TM entra quando não há foto do Commons e ela é de
   frente e neutra (`escolher_fotos.py`; o `foto.fonte` 'tm' no índice e "foto do TM" nos créditos); documento (passaporte)

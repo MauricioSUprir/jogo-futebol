@@ -42,8 +42,9 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
    - **Marcos:** os 468 da foto e os do molde. Os 898 triângulos da malha canônica do MediaPipe levam a foto para a UV. O
      lado escondido do rosto sai do lado visível espelhado.
    - **Portão de qualidade:** o resíduo de Procrustes dos marcos estáveis é ≤ 0,165 da distância entre os olhos.
-   - **Exposição:** primeiro pela esclera. Depois é conferida pela PELE, com L* entre 24 e 72. O olho escuro ou apertado
-     clareava o rosto até o branco.
+   - **Exposição:** primeiro pela esclera, só quando ela é ≥ 12 L* mais clara que a pele (v3: senão só a cor) e no máximo
+     1,4×. Depois é conferida pela PELE, com L* entre 24 e 72. O olho escuro ou apertado clareava o rosto até o branco (a
+     pele escura saía clara).
    - **Tom:** a média do tom da foto com o da foto do TM (`ROSTO_FOTOS_TM`: outra foto, outra luz). Depois vai para a faixa de
      cor de pele (a* 9–24, b* 10–30, matiz 35–66°).
    - **Luz de lado (v3):** com as bochechas da foto a mais de 8 L* uma da outra (sol duro, refletor), o lado da sombra vem do
