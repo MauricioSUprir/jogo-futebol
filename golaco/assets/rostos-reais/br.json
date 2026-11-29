@@ -1,7 +1,7 @@
 {
 "br-athletico-paranaense__gilberto-moraes": {
 "nome": "Gilberto Moraes",
-"pele": "#b98779",
+"pele": "#bd8c83",
 "foto": {
 "titulo": "File:GilbertoBenfica2020.jpg",
 "data": [
@@ -23,7 +23,11 @@
 "io": 234.4
 },
 "id": 0.745,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 115.4,
+"io": 224.3
+}
 },
 "forma": {
 "res": 0.0035,
@@ -35,7 +39,7 @@
 },
 "br-athletico-paranaense__jadson": {
 "nome": "Jadson",
-"pele": "#956d4d",
+"pele": "#946c4c",
 "foto": {
 "titulo": "File:Jadson-Juventude-Corinthians-jun-2022.jpg",
 "data": [
@@ -57,7 +61,11 @@
 "io": 375.3
 },
 "id": 0.961,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 186.5,
+"io": 241.0
+}
 },
 "forma": {
 "res": 0.0036,
@@ -69,7 +77,7 @@
 },
 "br-athletico-paranaense__kerwin-vargas": {
 "nome": "Kerwin Vargas",
-"pele": "#66463a",
+"pele": "#644436",
 "foto": {
 "titulo": "File:Kerwin Vargas NYCFC v Charlotte 20 Sep 2025-055 (cropped).jpg",
 "data": [
@@ -91,7 +99,11 @@
 "io": 220.5
 },
 "id": 0.901,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 653.1,
+"io": 219.2
+}
 },
 "forma": {
 "res": 0.0046,
@@ -103,7 +115,7 @@
 },
 "br-atletico-mineiro__alan-minda": {
 "nome": "Alan Minda",
-"pele": "#6c503e",
+"pele": "#73533a",
 "foto": {
 "titulo": "File:Alan Minda Cote D'Ivoire v Ecuador 14 June 2026-187.jpg",
 "data": [
@@ -125,7 +137,11 @@
 "io": 146.6
 },
 "id": 0.763,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 1919.1,
+"io": 144.5
+}
 },
 "forma": {
 "res": 0.0052,
@@ -137,7 +153,7 @@
 },
 "br-atletico-mineiro__bernard": {
 "nome": "Bernard",
-"pele": "#c4886e",
+"pele": "#a66e52",
 "foto": {
 "titulo": "File:Bernard Anício Caldeira Duarte 2015d.jpg",
 "data": [
@@ -159,7 +175,11 @@
 "io": 268.7
 },
 "id": 0.696,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 125.4,
+"io": 227.1
+}
 },
 "forma": {
 "res": 0.0034,
@@ -193,7 +213,11 @@
 "io": 328.4
 },
 "id": 0.978,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 518.8,
+"io": 252.4
+}
 },
 "forma": {
 "res": 0.0046,
@@ -205,7 +229,7 @@
 },
 "br-atletico-mineiro__gustavo-scarpa": {
 "nome": "Gustavo Scarpa",
-"pele": "#a56c53",
+"pele": "#ab7255",
 "foto": {
 "titulo": "File:Gustavo Scarpa Palmeiras 2022 02 12 Chelsea - 54593932295.jpg",
 "data": [
@@ -227,7 +251,11 @@
 "io": 304.0
 },
 "id": 0.638,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 255.0,
+"io": 238.3
+}
 },
 "forma": {
 "res": 0.0051,
@@ -239,7 +267,7 @@
 },
 "br-atletico-mineiro__kevin-castano": {
 "nome": "Kevin Castaño",
-"pele": "#7d5750",
+"pele": "#7c5650",
 "foto": {
 "titulo": "File:Kevin Castaño, Colombia NT presidential send-off, Jun 2026.jpg",
 "data": [
@@ -261,7 +289,11 @@
 "io": 303.9
 },
 "id": 0.921,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 148.6,
+"io": 242.9
+}
 },
 "forma": {
 "res": 0.0039,
@@ -295,7 +327,11 @@
 "io": 268.8
 },
 "id": 0.935,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 705.7,
+"io": 234.3
+}
 },
 "forma": {
 "res": 0.0033,
@@ -307,7 +343,7 @@
 },
 "br-atletico-mineiro__lyanco": {
 "nome": "Lyanco",
-"pele": "#a57e5c",
+"pele": "#a47e5c",
 "foto": {
 "titulo": "File:Lyanco Evangelista Silveira Neves Vojnović 2017.jpg",
 "data": [
@@ -329,7 +365,11 @@
 "io": 282.7
 },
 "id": 0.939,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 85.0,
+"io": 233.7
+}
 },
 "forma": {
 "res": 0.0032,
@@ -363,7 +403,11 @@
 "io": 275.7
 },
 "id": 0.962,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 239.3,
+"io": 229.8
+}
 },
 "forma": {
 "res": 0.0042,
@@ -397,7 +441,11 @@
 "io": 346.7
 },
 "id": 0.92,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 889.2,
+"io": 265.1
+}
 },
 "forma": {
 "res": 0.0038,
@@ -409,7 +457,7 @@
 },
 "br-atletico-mineiro__vitor-hugo": {
 "nome": "Vitor Hugo",
-"pele": "#9a714d",
+"pele": "#cc9e77",
 "foto": {
 "titulo": "File:Vitor Hugo Franchescoli de Souza (2020-21 Süper Lig) - Resim1.png",
 "data": [
@@ -431,7 +479,11 @@
 "io": 122.4
 },
 "id": 0.533,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 456.8,
+"io": 121.8
+}
 },
 "forma": {
 "res": 0.0045,
@@ -443,7 +495,7 @@
 },
 "br-bahia__caio-alexandre": {
 "nome": "Caio Alexandre",
-"pele": "#cf9673",
+"pele": "#cc9472",
 "foto": {
 "titulo": "File:Caio Alexandre De Oliveira (Legavolley 2019).jpg",
 "data": [
@@ -465,7 +517,11 @@
 "io": 462.6
 },
 "id": 0.838,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 669.0,
+"io": 267.4
+}
 },
 "forma": {
 "res": 0.0039,
@@ -477,7 +533,7 @@
 },
 "br-bahia__jean-lucas": {
 "nome": "Jean Lucas",
-"pele": "#bb9b83",
+"pele": "#ac8c7e",
 "foto": {
 "titulo": "File:20191002 Fußball, Männer, UEFA Champions League, RB Leipzig - Olympique Lyonnais by Stepro StP 0019-2.jpg",
 "data": [
@@ -499,7 +555,11 @@
 "io": 151.9
 },
 "id": 0.522,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 783.2,
+"io": 155.0
+}
 },
 "forma": {
 "res": 0.0037,
@@ -511,7 +571,7 @@
 },
 "br-bahia__luiz-gustavo": {
 "nome": "Luiz Gustavo",
-"pele": "#d1a790",
+"pele": "#d1a991",
 "foto": {
 "titulo": "File:Luiz-gustavo-bahia-entrevista-2023.png",
 "data": [
@@ -533,7 +593,11 @@
 "io": 49.8
 },
 "id": 1.0,
-"fonte": "tm"
+"fonte": "tm",
+"qualidade": {
+"nitidez": 65.4,
+"io": 49.8
+}
 },
 "forma": {
 "res": 0.0038,
@@ -567,7 +631,11 @@
 "io": 165.5
 },
 "id": 0.972,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 50.5,
+"io": 165.5
+}
 },
 "forma": {
 "res": 0.0043,
@@ -579,7 +647,7 @@
 },
 "br-botafogo__danilo-pereira": {
 "nome": "Danilo Pereira",
-"pele": "#945b48",
+"pele": "#925a46",
 "foto": {
 "titulo": "File:FC RB Salzburg gegen Feyenoord Rotterdam (Testspiel 2022-07-09) 28 (cropped).jpg",
 "data": [
@@ -601,7 +669,11 @@
 "io": 36.3
 },
 "id": 1.0,
-"fonte": "tm"
+"fonte": "tm",
+"qualidade": {
+"nitidez": 90.9,
+"io": 36.3
+}
 },
 "forma": {
 "res": 0.0046,
@@ -613,7 +685,7 @@
 },
 "br-botafogo__warleson": {
 "nome": "Warleson",
-"pele": "#874e3e",
+"pele": "#854e3d",
 "foto": {
 "titulo": "File:Warlesonjuni2024.jpg",
 "data": [
@@ -635,7 +707,11 @@
 "io": 76.7
 },
 "id": 1.0,
-"fonte": "tm"
+"fonte": "tm",
+"qualidade": {
+"nitidez": 306.5,
+"io": 76.7
+}
 },
 "forma": {
 "res": 0.0043,
@@ -647,7 +723,7 @@
 },
 "br-chapecoense__giovanni-augusto": {
 "nome": "Giovanni Augusto",
-"pele": "#c28b69",
+"pele": "#bf8a68",
 "foto": {
 "titulo": "File:Giovanni Augusto 2019.png",
 "data": [
@@ -669,7 +745,11 @@
 "io": 233.7
 },
 "id": 0.954,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 128.1,
+"io": 220.5
+}
 },
 "forma": {
 "res": 0.0043,
@@ -681,7 +761,7 @@
 },
 "br-chapecoense__vinicius-balieiro": {
 "nome": "Vinicius Balieiro",
-"pele": "#79452d",
+"pele": "#78442c",
 "foto": {
 "titulo": "File:Vinicius Balieiro - Campeonato Paulista Sub20- São Caetano 2 x 1 Santos FC - 48105549001 (cropped).jpg",
 "data": [
@@ -703,7 +783,11 @@
 "io": 233.1
 },
 "id": 0.939,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 62.6,
+"io": 221.3
+}
 },
 "forma": {
 "res": 0.0037,
@@ -715,7 +799,7 @@
 },
 "br-corinthians__andre-carrillo": {
 "nome": "André Carrillo",
-"pele": "#855a3b",
+"pele": "#865a3a",
 "foto": {
 "titulo": "File:CSKA Sporting (3) (cropped).jpg",
 "data": [
@@ -737,7 +821,11 @@
 "io": 279.3
 },
 "id": 0.954,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 319.8,
+"io": 231.9
+}
 },
 "forma": {
 "res": 0.0042,
@@ -749,7 +837,7 @@
 },
 "br-corinthians__andre-ramalho": {
 "nome": "André Ramalho",
-"pele": "#cca17d",
+"pele": "#cea98a",
 "foto": {
 "titulo": "File:FC RB Salzburg gegen LASK (14. Februar 2020) 26.jpg",
 "data": [
@@ -771,7 +859,11 @@
 "io": 279.6
 },
 "id": 0.781,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 300.4,
+"io": 235.3
+}
 },
 "forma": {
 "res": 0.0037,
@@ -805,7 +897,11 @@
 "io": 224.4
 },
 "id": 0.963,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 105.5,
+"io": 228.7
+}
 },
 "forma": {
 "res": 0.0038,
@@ -817,7 +913,7 @@
 },
 "br-corinthians__gabriel-paulista": {
 "nome": "Gabriel Paulista",
-"pele": "#ad775b",
+"pele": "#8f6e65",
 "foto": {
 "titulo": "File:Gabriel Paulista 2020.jpg",
 "data": [
@@ -839,7 +935,11 @@
 "io": 240.6
 },
 "id": 0.572,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 148.3,
+"io": 213.2
+}
 },
 "forma": {
 "res": 0.0053,
@@ -851,7 +951,7 @@
 },
 "br-corinthians__gustavo-henrique": {
 "nome": "Gustavo Henrique",
-"pele": "#d99c7d",
+"pele": "#d89b7c",
 "foto": {
 "titulo": "File:Gustavo Henrique (Press Conference, August 2022).png",
 "data": [
@@ -873,7 +973,11 @@
 "io": 218.0
 },
 "id": 0.934,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 36.2,
+"io": 210.7
+}
 },
 "forma": {
 "res": 0.004,
@@ -885,7 +989,7 @@
 },
 "br-corinthians__jesse-lingard": {
 "nome": "Jesse Lingard",
-"pele": "#c39c8c",
+"pele": "#bf9d8d",
 "foto": {
 "titulo": "File:250831 FC 서울 vs 안양 (Jesse Lingard) 4.jpg",
 "data": [
@@ -907,7 +1011,11 @@
 "io": 163.0
 },
 "id": 0.651,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 962.8,
+"io": 163.9
+}
 },
 "forma": {
 "res": 0.0046,
@@ -919,7 +1027,7 @@
 },
 "br-corinthians__raniele": {
 "nome": "Raniele",
-"pele": "#b49173",
+"pele": "#b59274",
 "foto": {
 "titulo": "File:Raniele 2020.png",
 "data": [
@@ -941,7 +1049,11 @@
 "io": 282.5
 },
 "id": 0.969,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 91.8,
+"io": 254.5
+}
 },
 "forma": {
 "res": 0.0041,
@@ -953,7 +1065,7 @@
 },
 "br-corinthians__vitinho": {
 "nome": "Vitinho",
-"pele": "#936c57",
+"pele": "#855d45",
 "foto": {
 "titulo": "File:Gol 2710.jpg",
 "data": [
@@ -975,7 +1087,11 @@
 "io": 141.8
 },
 "id": 0.707,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 245.2,
+"io": 142.6
+}
 },
 "forma": {
 "res": 0.0056,
@@ -987,7 +1103,7 @@
 },
 "br-coritiba__bruno-melo": {
 "nome": "Bruno Melo",
-"pele": "#d9a77d",
+"pele": "#d6a77c",
 "foto": {
 "titulo": "File:Bruno-Melo-Corinthians-jul-2022.jpg",
 "data": [
@@ -1009,7 +1125,11 @@
 "io": 396.5
 },
 "id": 0.977,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 999.0,
+"io": 261.1
+}
 },
 "forma": {
 "res": 0.0037,
@@ -1043,7 +1163,11 @@
 "io": 352.1
 },
 "id": 0.486,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 345.1,
+"io": 225.5
+}
 },
 "forma": {
 "res": 0.0033,
@@ -1055,7 +1179,7 @@
 },
 "br-coritiba__maicon": {
 "nome": "Maicon",
-"pele": "#d9a77d",
+"pele": "#d6a77d",
 "foto": {
 "titulo": "File:Maicon-Santos-jul-2022.jpg",
 "data": [
@@ -1077,7 +1201,11 @@
 "io": 304.1
 },
 "id": 0.95,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 622.0,
+"io": 238.5
+}
 },
 "forma": {
 "res": 0.0034,
@@ -1089,7 +1217,7 @@
 },
 "br-cruzeiro__bruno-rodrigues": {
 "nome": "Bruno Rodrigues",
-"pele": "#966a4d",
+"pele": "#8d6147",
 "foto": {
 "titulo": "File:Bruno-rodrigues-palmeiras-juventude-out2025.jpg",
 "data": [
@@ -1111,7 +1239,11 @@
 "io": 181.4
 },
 "id": 0.685,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 122.7,
+"io": 182.6
+}
 },
 "forma": {
 "res": 0.0041,
@@ -1123,7 +1255,7 @@
 },
 "br-cruzeiro__cassio": {
 "nome": "Cássio",
-"pele": "#bd9777",
+"pele": "#d1a885",
 "foto": {
 "titulo": "File:Cassio-Corinthians-jul-2022.jpg",
 "data": [
@@ -1145,7 +1277,11 @@
 "io": 308.3
 },
 "id": 0.756,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 376.9,
+"io": 226.5
+}
 },
 "forma": {
 "res": 0.004,
@@ -1157,7 +1293,7 @@
 },
 "br-cruzeiro__gerson": {
 "nome": "Gerson",
-"pele": "#8b655c",
+"pele": "#cc9b92",
 "foto": {
 "titulo": "File:1354783 sPICT (cropped).jpg",
 "data": [
@@ -1179,7 +1315,11 @@
 "io": 251.3
 },
 "id": 0.483,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 1021.1,
+"io": 243.7
+}
 },
 "forma": {
 "res": 0.0039,
@@ -1191,7 +1331,7 @@
 },
 "br-cruzeiro__luis-sinisterra": {
 "nome": "Luis Sinisterra",
-"pele": "#9c6347",
+"pele": "#9a6347",
 "foto": {
 "titulo": "File:Luis Sinisterra.png",
 "data": [
@@ -1213,7 +1353,11 @@
 "io": 201.3
 },
 "id": 0.957,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 213.9,
+"io": 200.0
+}
 },
 "forma": {
 "res": 0.0036,
@@ -1225,7 +1369,7 @@
 },
 "br-cruzeiro__wanderson": {
 "nome": "Wanderson",
-"pele": "#ba8862",
+"pele": "#d89f7d",
 "foto": {
 "titulo": "File:Wanderson Maciel Sousa Campos.jpg",
 "data": [
@@ -1247,7 +1391,11 @@
 "io": 363.2
 },
 "id": 0.737,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 755.3,
+"io": 283.2
+}
 },
 "forma": {
 "res": 0.0038,
@@ -1281,7 +1429,11 @@
 "io": 282.5
 },
 "id": 0.952,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 372.5,
+"io": 226.4
+}
 },
 "forma": {
 "res": 0.0034,
@@ -1293,7 +1445,7 @@
 },
 "br-flamengo__anthony-valencia": {
 "nome": "Anthony Valencia",
-"pele": "#cda285",
+"pele": "#d0a886",
 "foto": {
 "titulo": "File:Anthony Valencia 02082026 (2).jpg",
 "data": [
@@ -1315,7 +1467,11 @@
 "io": 278.7
 },
 "id": 0.804,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 179.5,
+"io": 240.9
+}
 },
 "forma": {
 "res": 0.0039,
@@ -1327,7 +1483,7 @@
 },
 "br-flamengo__ayrton-lucas": {
 "nome": "Ayrton Lucas",
-"pele": "#bb8862",
+"pele": "#9c6c49",
 "foto": {
 "titulo": "File:SPA SOCHI2019 (3).jpg",
 "data": [
@@ -1349,7 +1505,11 @@
 "io": 208.9
 },
 "id": 0.765,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 275.5,
+"io": 209.1
+}
 },
 "forma": {
 "res": 0.0047,
@@ -1361,7 +1521,7 @@
 },
 "br-flamengo__bruno-henrique": {
 "nome": "Bruno Henrique",
-"pele": "#7b533c",
+"pele": "#6f4323",
 "foto": {
 "titulo": "File:Bruno Henrique (35129405450) (cropped).jpg",
 "data": [
@@ -1383,7 +1543,11 @@
 "io": 242.0
 },
 "id": 0.738,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 59.5,
+"io": 227.8
+}
 },
 "forma": {
 "res": 0.0037,
@@ -1395,7 +1559,7 @@
 },
 "br-flamengo__danilo": {
 "nome": "Danilo",
-"pele": "#8c695b",
+"pele": "#8a6758",
 "foto": {
 "titulo": "File:Danilo at 2026 FIFA World Cup by YantsImages (cropped).jpg",
 "data": [
@@ -1417,7 +1581,11 @@
 "io": 253.4
 },
 "id": 0.926,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 186.4,
+"io": 220.6
+}
 },
 "forma": {
 "res": 0.0032,
@@ -1429,7 +1597,7 @@
 },
 "br-flamengo__giorgian-de-arrascaeta": {
 "nome": "Giorgian de Arrascaeta",
-"pele": "#d2a885",
+"pele": "#d1a885",
 "foto": {
 "titulo": "File:Giorgian De Arrascaeta 20171114 AUT URU 4546 (cropped).jpg",
 "data": [
@@ -1451,7 +1619,11 @@
 "io": 62.4
 },
 "id": 1.0,
-"fonte": "tm"
+"fonte": "tm",
+"qualidade": {
+"nitidez": 270.5,
+"io": 62.4
+}
 },
 "forma": {
 "res": 0.0035,
@@ -1463,7 +1635,7 @@
 },
 "br-flamengo__gonzalo-plata": {
 "nome": "Gonzalo Plata",
-"pele": "#9c7870",
+"pele": "#9b776f",
 "foto": {
 "titulo": "File:Gonzalo Plata Cote D'Ivoire v Ecuador 14 June 2026-12.jpg",
 "data": [
@@ -1485,7 +1657,11 @@
 "io": 117.6
 },
 "id": 0.959,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 855.0,
+"io": 113.3
+}
 },
 "forma": {
 "res": 0.0037,
@@ -1497,7 +1673,7 @@
 },
 "br-flamengo__leo-ortiz": {
 "nome": "Léo Ortiz",
-"pele": "#835a53",
+"pele": "#845b54",
 "foto": {
 "titulo": "File:LEO ORTIZ X FLU - ONE9 CONTENT - GABRIEL NUFFER 2024-7.jpg",
 "data": [
@@ -1519,7 +1695,11 @@
 "io": 183.4
 },
 "id": 0.952,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 360.2,
+"io": 184.2
+}
 },
 "forma": {
 "res": 0.0032,
@@ -1531,7 +1711,7 @@
 },
 "br-flamengo__leo-pereira": {
 "nome": "Léo Pereira",
-"pele": "#c28c7f",
+"pele": "#c18b7e",
 "foto": {
 "titulo": "File:Leo Pereira Brazil V Morocco 13 June 2026-136 (cropped).jpg",
 "data": [
@@ -1553,7 +1733,11 @@
 "io": 248.6
 },
 "id": 0.971,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 543.9,
+"io": 203.8
+}
 },
 "forma": {
 "res": 0.0046,
@@ -1587,7 +1771,11 @@
 "io": 34.0
 },
 "id": 1.0,
-"fonte": "tm"
+"fonte": "tm",
+"qualidade": {
+"nitidez": 203.4,
+"io": 34.0
+}
 },
 "forma": {
 "res": 0.004,
@@ -1599,7 +1787,7 @@
 },
 "br-fluminense__agustin-canobbio": {
 "nome": "Agustín Canobbio",
-"pele": "#806455",
+"pele": "#7f6354",
 "foto": {
 "titulo": "File:Agustín Canobbio 2018.jpg",
 "data": [
@@ -1621,7 +1809,11 @@
 "io": 168.4
 },
 "id": 0.962,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 196.0,
+"io": 154.2
+}
 },
 "forma": {
 "res": 0.0041,
@@ -1633,7 +1825,7 @@
 },
 "br-fluminense__fabio": {
 "nome": "Fábio",
-"pele": "#a4714f",
+"pele": "#a3704e",
 "foto": {
 "titulo": "File:Fábio.jpg",
 "data": [
@@ -1655,7 +1847,11 @@
 "io": 43.6
 },
 "id": 1.0,
-"fonte": "tm"
+"fonte": "tm",
+"qualidade": {
+"nitidez": 38.5,
+"io": 43.6
+}
 },
 "forma": {
 "res": 0.0047,
@@ -1667,7 +1863,7 @@
 },
 "br-fluminense__ganso": {
 "nome": "Ganso",
-"pele": "#bf8467",
+"pele": "#a1684e",
 "foto": {
 "titulo": "File:Ganso jogador.jpg",
 "data": [
@@ -1689,7 +1885,11 @@
 "io": 214.5
 },
 "id": 0.672,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 133.5,
+"io": 215.1
+}
 },
 "forma": {
 "res": 0.004,
@@ -1701,7 +1901,7 @@
 },
 "br-fluminense__german-cano": {
 "nome": "Germán Cano",
-"pele": "#be896f",
+"pele": "#a56c51",
 "foto": {
 "titulo": "File:Germancanoenmedallo (cropped).jpg",
 "data": [
@@ -1723,7 +1923,11 @@
 "io": 351.7
 },
 "id": 0.733,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 126.4,
+"io": 261.9
+}
 },
 "forma": {
 "res": 0.0041,
@@ -1735,7 +1939,7 @@
 },
 "br-fluminense__guilherme-arana": {
 "nome": "Guilherme Arana",
-"pele": "#906a46",
+"pele": "#926946",
 "foto": {
 "titulo": "File:Guilherme Arana 2017.jpg",
 "data": [
@@ -1757,7 +1961,11 @@
 "io": 239.3
 },
 "id": 0.949,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 103.3,
+"io": 222.8
+}
 },
 "forma": {
 "res": 0.0043,
@@ -1769,7 +1977,7 @@
 },
 "br-fluminense__hulk": {
 "nome": "Hulk",
-"pele": "#c99b74",
+"pele": "#ba916d",
 "foto": {
 "titulo": "File:Spar-Zen2015 (3).jpg",
 "data": [
@@ -1791,7 +1999,11 @@
 "io": 213.4
 },
 "id": 0.736,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 554.6,
+"io": 213.4
+}
 },
 "forma": {
 "res": 0.0046,
@@ -1803,7 +2015,7 @@
 },
 "br-fluminense__jefferson-savarino": {
 "nome": "Jefferson Savarino",
-"pele": "#c39a8b",
+"pele": "#c29b8b",
 "foto": {
 "titulo": "File:USAvVEN 2019-06-09 - Jefferson Savarino (51169633652) (cropped).jpg",
 "data": [
@@ -1825,7 +2037,11 @@
 "io": 267.1
 },
 "id": 0.953,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 123.6,
+"io": 226.7
+}
 },
 "forma": {
 "res": 0.0038,
@@ -1859,7 +2075,11 @@
 "io": 34.7
 },
 "id": 1.0,
-"fonte": "tm"
+"fonte": "tm",
+"qualidade": {
+"nitidez": 141.4,
+"io": 34.7
+}
 },
 "forma": {
 "res": 0.0041,
@@ -1871,7 +2091,7 @@
 },
 "br-fluminense__lucho-acosta": {
 "nome": "Lucho Acosta",
-"pele": "#a18075",
+"pele": "#9f7d70",
 "foto": {
 "titulo": "File:Luciano Acosta em 2023 pelo Cincinnati na MLS (cropped).jpg",
 "data": [
@@ -1893,7 +2113,11 @@
 "io": 129.6
 },
 "id": 0.933,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 82.1,
+"io": 129.3
+}
 },
 "forma": {
 "res": 0.0046,
@@ -1927,7 +2151,11 @@
 "io": 264.6
 },
 "id": 0.972,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 723.0,
+"io": 233.2
+}
 },
 "forma": {
 "res": 0.0044,
@@ -1939,7 +2167,7 @@
 },
 "br-fluminense__thiago-silva": {
 "nome": "Thiago Silva",
-"pele": "#926243",
+"pele": "#916143",
 "foto": {
 "titulo": "File:20180610 FIFA Friendly Match Austria vs. Brazil Thiago Silva 850 1582.jpg",
 "data": [
@@ -1961,7 +2189,11 @@
 "io": 46.3
 },
 "id": 1.0,
-"fonte": "tm"
+"fonte": "tm",
+"qualidade": {
+"nitidez": 124.8,
+"io": 46.3
+}
 },
 "forma": {
 "res": 0.0045,
@@ -1995,7 +2227,11 @@
 "io": 221.6
 },
 "id": 0.978,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 120.1,
+"io": 221.1
+}
 },
 "forma": {
 "res": 0.0033,
@@ -2007,7 +2243,7 @@
 },
 "br-gremio__caio-paulista": {
 "nome": "Caio Paulista",
-"pele": "#643525",
+"pele": "#643424",
 "foto": {
 "titulo": "File:Caio-PaulistaPalmeiras-Sao-Paulo-ago24.jpg",
 "data": [
@@ -2029,7 +2265,11 @@
 "io": 172.1
 },
 "id": 0.866,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 197.0,
+"io": 172.1
+}
 },
 "forma": {
 "res": 0.005,
@@ -2041,7 +2281,7 @@
 },
 "br-gremio__fabian-balbuena": {
 "nome": "Fabián Balbuena",
-"pele": "#a57a63",
+"pele": "#8c6252",
 "foto": {
 "titulo": "File:Fabian Balbuena France v Paraguay 4 July 2026-052.jpg",
 "data": [
@@ -2063,7 +2303,11 @@
 "io": 220.2
 },
 "id": 0.687,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 549.5,
+"io": 217.4
+}
 },
 "forma": {
 "res": 0.0041,
@@ -2075,7 +2319,7 @@
 },
 "br-gremio__martin-braithwaite": {
 "nome": "Martin Braithwaite",
-"pele": "#734a35",
+"pele": "#5d341d",
 "foto": {
 "titulo": "File:2021 - Q&A SM7 1798 (51650822487).jpg",
 "data": [
@@ -2097,7 +2341,11 @@
 "io": 153.0
 },
 "id": 0.687,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 834.0,
+"io": 155.8
+}
 },
 "forma": {
 "res": 0.0049,
@@ -2131,7 +2379,11 @@
 "io": 190.9
 },
 "id": 0.942,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 20.6,
+"io": 190.0
+}
 },
 "forma": {
 "res": 0.0042,
@@ -2143,7 +2395,7 @@
 },
 "br-gremio__weverton": {
 "nome": "Weverton",
-"pele": "#d1a586",
+"pele": "#d0a485",
 "foto": {
 "titulo": "File:Weverton Brazil V Morocco 13 June 2026-67 (cropped).jpg",
 "data": [
@@ -2165,7 +2417,11 @@
 "io": 276.1
 },
 "id": 0.978,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 622.7,
+"io": 230.0
+}
 },
 "forma": {
 "res": 0.005,
@@ -2177,7 +2433,7 @@
 },
 "br-internacional__alan-patrick": {
 "nome": "Alan Patrick",
-"pele": "#9e7565",
+"pele": "#aa755e",
 "foto": {
 "titulo": "File:AlanPatrickInter2014.jpg",
 "data": [
@@ -2199,7 +2455,11 @@
 "io": 173.8
 },
 "id": 0.615,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 63.3,
+"io": 175.5
+}
 },
 "forma": {
 "res": 0.0045,
@@ -2233,7 +2493,11 @@
 "io": 242.0
 },
 "id": 0.953,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 59.5,
+"io": 227.8
+}
 },
 "forma": {
 "res": 0.0037,
@@ -2245,7 +2509,7 @@
 },
 "br-internacional__felix-torres": {
 "nome": "Félix Torres",
-"pele": "#7b5b52",
+"pele": "#76564e",
 "foto": {
 "titulo": "File:Pedro Aquino, Félix Torres.png",
 "data": [
@@ -2267,7 +2531,11 @@
 "io": 102.1
 },
 "id": 0.607,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 30.0,
+"io": 98.6
+}
 },
 "forma": {
 "res": 0.0042,
@@ -2279,7 +2547,7 @@
 },
 "br-internacional__gabriel-mercado": {
 "nome": "Gabriel Mercado",
-"pele": "#9f755b",
+"pele": "#9f775c",
 "foto": {
 "titulo": "File:Gabriel Mercado.jpg",
 "data": [
@@ -2301,7 +2569,11 @@
 "io": 296.4
 },
 "id": 0.936,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 117.3,
+"io": 242.5
+}
 },
 "forma": {
 "res": 0.004,
@@ -2313,7 +2585,7 @@
 },
 "br-internacional__thiago-maia": {
 "nome": "Thiago Maia",
-"pele": "#ac8360",
+"pele": "#ab835f",
 "foto": {
 "titulo": "File:Brasil estreia contra a África do Sul no Mané Garrincha — копия (3).jpg",
 "data": [
@@ -2335,7 +2607,11 @@
 "io": 57.8
 },
 "id": 1.0,
-"fonte": "tm"
+"fonte": "tm",
+"qualidade": {
+"nitidez": 163.0,
+"io": 57.8
+}
 },
 "forma": {
 "res": 0.0041,
@@ -2369,7 +2645,11 @@
 "io": 224.2
 },
 "id": 0.966,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 237.1,
+"io": 221.4
+}
 },
 "forma": {
 "res": 0.0036,
@@ -2381,7 +2661,7 @@
 },
 "br-mirassol__chico-kim": {
 "nome": "Chico Kim",
-"pele": "#af8564",
+"pele": "#a2775b",
 "foto": {
 "titulo": "File:Brasileirão A- Corinthians 2 x 0 Juventude - 52139779294.jpg",
 "data": [
@@ -2403,7 +2683,11 @@
 "io": 144.0
 },
 "id": 0.831,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 124.4,
+"io": 144.4
+}
 },
 "forma": {
 "res": 0.0035,
@@ -2415,7 +2699,7 @@
 },
 "br-mirassol__neto-moura": {
 "nome": "Neto Moura",
-"pele": "#b29483",
+"pele": "#b19382",
 "foto": {
 "titulo": "File:08-05-2023 - Botafogo SP v Mirassol - Neto Moura (cropped).jpg",
 "data": [
@@ -2437,7 +2721,11 @@
 "io": 36.5
 },
 "id": 1.0,
-"fonte": "tm"
+"fonte": "tm",
+"qualidade": {
+"nitidez": 1426.5,
+"io": 36.5
+}
 },
 "forma": {
 "res": 0.0041,
@@ -2449,7 +2737,7 @@
 },
 "br-mirassol__reinaldo": {
 "nome": "Reinaldo",
-"pele": "#785736",
+"pele": "#795536",
 "foto": {
 "titulo": "File:Reinaldo-Sao-Paulo-Juventude-jun-2022.jpg",
 "data": [
@@ -2471,7 +2759,11 @@
 "io": 183.0
 },
 "id": 0.921,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 337.7,
+"io": 180.8
+}
 },
 "forma": {
 "res": 0.0045,
@@ -2483,7 +2775,7 @@
 },
 "br-mirassol__thomazella": {
 "nome": "Thomazella",
-"pele": "#a97f68",
+"pele": "#d1a88a",
 "foto": {
 "titulo": "File:DRAFT FUTEBOL 2019- Expressão Paulista 0 (2) x (3) 0 Água Santa - 49191182773 - Thomazella.jpg",
 "data": [
@@ -2505,7 +2797,11 @@
 "io": 219.0
 },
 "id": 0.587,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 138.6,
+"io": 221.0
+}
 },
 "forma": {
 "res": 0.0049,
@@ -2517,7 +2813,7 @@
 },
 "br-palmeiras__agustin-giay": {
 "nome": "Agustín Giay",
-"pele": "#a8765b",
+"pele": "#be876e",
 "foto": {
 "titulo": "File:Agustin Giay Palmeiras 2025 07 05 Chelsea.jpg",
 "data": [
@@ -2539,7 +2835,11 @@
 "io": 260.2
 },
 "id": 0.477,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 564.7,
+"io": 243.1
+}
 },
 "forma": {
 "res": 0.004,
@@ -2551,7 +2851,7 @@
 },
 "br-palmeiras__arthur-gabriel": {
 "nome": "Arthur Gabriel",
-"pele": "#a87565",
+"pele": "#955f55",
 "foto": {
 "titulo": "File:Arthur-Palmeiras-Jacuipense-abr26.jpg",
 "data": [
@@ -2573,7 +2873,11 @@
 "io": 153.3
 },
 "id": 0.644,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 293.6,
+"io": 150.6
+}
 },
 "forma": {
 "res": 0.0034,
@@ -2585,7 +2889,7 @@
 },
 "br-palmeiras__bruno-fuchs": {
 "nome": "Bruno Fuchs",
-"pele": "#c59271",
+"pele": "#c19078",
 "foto": {
 "titulo": "File:Bruno-fuchs-palmeiras-juventude-out2025-4.jpg",
 "data": [
@@ -2607,7 +2911,11 @@
 "io": 165.2
 },
 "id": 0.725,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 84.8,
+"io": 167.2
+}
 },
 "forma": {
 "res": 0.0036,
@@ -2619,7 +2927,7 @@
 },
 "br-palmeiras__carlos-miguel": {
 "nome": "Carlos Miguel",
-"pele": "#6a4535",
+"pele": "#694537",
 "foto": {
 "titulo": "File:Carlos-miguel-palmeiras-sport-ago-25-5.jpg",
 "data": [
@@ -2641,7 +2949,11 @@
 "io": 35.7
 },
 "id": 1.0,
-"fonte": "tm"
+"fonte": "tm",
+"qualidade": {
+"nitidez": 177.8,
+"io": 35.7
+}
 },
 "forma": {
 "res": 0.0042,
@@ -2653,41 +2965,45 @@
 },
 "br-palmeiras__emiliano-martinez": {
 "nome": "Emiliano Martínez",
-"pele": "#724e3f",
+"pele": "#957668",
 "foto": {
-"titulo": "File:Emiliano-Martinez-palmeiras-internacional-sep2025.jpg",
+"titulo": "File:Emiliano-martinez-palmeiras-sport-ago-25-3 (cropped).jpg",
 "data": [
 2025,
-9,
-13
+8,
+25
 ],
 "autor": "NullReason",
 "licenca": "CC BY-SA 4.0",
-"pagina": "https://commons.wikimedia.org/wiki/File%3AEmiliano-Martinez-palmeiras-internacional-sep2025.jpg",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AEmiliano-martinez-palmeiras-sport-ago-25-3_%28cropped%29.jpg",
 "av": {
-"yaw": 11.2,
-"pitch": 8.0,
-"roll": -4.1,
+"yaw": 4.8,
+"pitch": 11.9,
+"roll": 3.8,
 "sorriso": 0.0,
-"boca": 0.0,
+"boca": 0.09,
 "bico": 0.01,
-"piscada": 0.2,
-"io": 211.9
+"piscada": 0.14,
+"io": 297.7
 },
-"id": 0.845,
-"fonte": "commons"
+"id": 0.544,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 324.4,
+"io": 297.7
+}
 },
 "forma": {
-"res": 0.0042,
+"res": 0.0035,
 "olhos": [
-0.995,
-0.976
+0.981,
+0.979
 ]
 }
 },
 "br-palmeiras__gustavo-gomez": {
 "nome": "Gustavo Gómez",
-"pele": "#a57855",
+"pele": "#8d5e3c",
 "foto": {
 "titulo": "File:Gustavo-Gomez-Palmeiras-Santos-mai26-2.jpg",
 "data": [
@@ -2709,7 +3025,11 @@
 "io": 171.0
 },
 "id": 0.584,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 542.0,
+"io": 165.3
+}
 },
 "forma": {
 "res": 0.005,
@@ -2721,7 +3041,7 @@
 },
 "br-palmeiras__jefte": {
 "nome": "Jefté",
-"pele": "#714d34",
+"pele": "#533529",
 "foto": {
 "titulo": "File:Jefte-palmeiras-internacional-sep2025.jpg",
 "data": [
@@ -2743,7 +3063,11 @@
 "io": 253.6
 },
 "id": 0.431,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 72.4,
+"io": 240.2
+}
 },
 "forma": {
 "res": 0.004,
@@ -2777,7 +3101,11 @@
 "io": 39.2
 },
 "id": 1.0,
-"fonte": "tm"
+"fonte": "tm",
+"qualidade": {
+"nitidez": 432.6,
+"io": 39.2
+}
 },
 "forma": {
 "res": 0.0047,
@@ -2811,7 +3139,11 @@
 "io": 202.9
 },
 "id": 0.985,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 406.7,
+"io": 203.1
+}
 },
 "forma": {
 "res": 0.0041,
@@ -2823,7 +3155,7 @@
 },
 "br-palmeiras__lucas-evangelista": {
 "nome": "Lucas Evangelista",
-"pele": "#92644f",
+"pele": "#916451",
 "foto": {
 "titulo": "File:Lucas-evangelista-palmeiras-internacional-sep2025-2.jpg",
 "data": [
@@ -2845,7 +3177,11 @@
 "io": 51.1
 },
 "id": 1.0,
-"fonte": "tm"
+"fonte": "tm",
+"qualidade": {
+"nitidez": 26.3,
+"io": 51.1
+}
 },
 "forma": {
 "res": 0.0042,
@@ -2857,7 +3193,7 @@
 },
 "br-palmeiras__marcelo-lomba": {
 "nome": "Marcelo Lomba",
-"pele": "#c28c7b",
+"pele": "#bf8479",
 "foto": {
 "titulo": "File:Marcelo-Lomba-Palmeiras-Sao-Paulo-ago24-2.jpg",
 "data": [
@@ -2879,7 +3215,11 @@
 "io": 125.4
 },
 "id": 0.475,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 86.6,
+"io": 126.7
+}
 },
 "forma": {
 "res": 0.0039,
@@ -2891,7 +3231,7 @@
 },
 "br-palmeiras__mauricio": {
 "nome": "Maurício",
-"pele": "#8e6e56",
+"pele": "#ab886a",
 "foto": {
 "titulo": "File:Mauricio-palmeiras-juventude-out2025-2.jpg",
 "data": [
@@ -2913,7 +3253,11 @@
 "io": 127.1
 },
 "id": 0.592,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 147.1,
+"io": 129.8
+}
 },
 "forma": {
 "res": 0.0039,
@@ -2925,7 +3269,7 @@
 },
 "br-palmeiras__murilo": {
 "nome": "Murilo",
-"pele": "#97735b",
+"pele": "#cea98a",
 "foto": {
 "titulo": "File:Murilo Palmeiras 2025 06 23 Inter Miami.jpg",
 "data": [
@@ -2947,7 +3291,11 @@
 "io": 313.2
 },
 "id": 0.516,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 73.9,
+"io": 226.5
+}
 },
 "forma": {
 "res": 0.0036,
@@ -2959,7 +3307,7 @@
 },
 "br-palmeiras__ramon-sosa": {
 "nome": "Ramón Sosa",
-"pele": "#a97b53",
+"pele": "#aa7c54",
 "foto": {
 "titulo": "File:Ramon-Sosa-Palmeiras-Jacuipense-abr26.jpg",
 "data": [
@@ -2981,7 +3329,11 @@
 "io": 258.9
 },
 "id": 0.411,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 238.8,
+"io": 229.2
+}
 },
 "forma": {
 "res": 0.0035,
@@ -2993,7 +3345,7 @@
 },
 "br-palmeiras__vitor-roque": {
 "nome": "Vitor Roque",
-"pele": "#956d58",
+"pele": "#ac7356",
 "foto": {
 "titulo": "File:Vitor-Roque-Palmeiras-Jacuipense-abr26-2.jpg",
 "data": [
@@ -3015,7 +3367,11 @@
 "io": 161.7
 },
 "id": 0.511,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 95.8,
+"io": 164.9
+}
 },
 "forma": {
 "res": 0.0039,
@@ -3027,7 +3383,7 @@
 },
 "br-red-bull-bragantino__eduardo-sasha": {
 "nome": "Eduardo Sasha",
-"pele": "#a87a64",
+"pele": "#a77b64",
 "foto": {
 "titulo": "File:Internacional-2015 (3).jpg",
 "data": [
@@ -3049,7 +3405,11 @@
 "io": 35.2
 },
 "id": 1.0,
-"fonte": "tm"
+"fonte": "tm",
+"qualidade": {
+"nitidez": 135.7,
+"io": 35.2
+}
 },
 "forma": {
 "res": 0.0035,
@@ -3061,7 +3421,7 @@
 },
 "br-remo__ivan": {
 "nome": "Ivan",
-"pele": "#d2a699",
+"pele": "#d0a799",
 "foto": {
 "titulo": "File:Ivan Quaresma Zenit.jpg",
 "data": [
@@ -3083,7 +3443,11 @@
 "io": 393.7
 },
 "id": 0.917,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 609.5,
+"io": 229.9
+}
 },
 "forma": {
 "res": 0.0039,
@@ -3117,7 +3481,11 @@
 "io": 278.4
 },
 "id": 0.943,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 219.7,
+"io": 228.6
+}
 },
 "forma": {
 "res": 0.0047,
@@ -3129,7 +3497,7 @@
 },
 "br-remo__vitor-bueno": {
 "nome": "Vitor Bueno",
-"pele": "#997269",
+"pele": "#9b736c",
 "foto": {
 "titulo": "File:Витор Буэно. 27 августа 2018 года — 900177 (cropped).jpg",
 "data": [
@@ -3151,7 +3519,11 @@
 "io": 309.3
 },
 "id": 0.96,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 271.4,
+"io": 248.7
+}
 },
 "forma": {
 "res": 0.0035,
@@ -3163,7 +3535,7 @@
 },
 "br-santos__alvaro-barreal": {
 "nome": "Álvaro Barreal",
-"pele": "#8e6256",
+"pele": "#8c6356",
 "foto": {
 "titulo": "File:Álvaro Barreal 05-08-2025.png",
 "data": [
@@ -3185,7 +3557,11 @@
 "io": 431.8
 },
 "id": 0.902,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 61.1,
+"io": 345.5
+}
 },
 "forma": {
 "res": 0.0038,
@@ -3219,7 +3595,11 @@
 "io": 330.9
 },
 "id": 0.937,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 49.5,
+"io": 274.4
+}
 },
 "forma": {
 "res": 0.0035,
@@ -3231,7 +3611,7 @@
 },
 "br-santos__christian-oliva": {
 "nome": "Christian Oliva",
-"pele": "#c19381",
+"pele": "#ba9484",
 "foto": {
 "titulo": "File:Christian Oliva 2021.png",
 "data": [
@@ -3253,7 +3633,11 @@
 "io": 235.4
 },
 "id": 0.957,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 239.6,
+"io": 205.1
+}
 },
 "forma": {
 "res": 0.0039,
@@ -3265,7 +3649,7 @@
 },
 "br-santos__gabriel-barbosa": {
 "nome": "Gabriel Barbosa",
-"pele": "#c69978",
+"pele": "#bb987e",
 "foto": {
 "titulo": "File:Gabriel Barbosa 2016b.jpg",
 "data": [
@@ -3287,7 +3671,11 @@
 "io": 137.7
 },
 "id": 0.557,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 548.0,
+"io": 138.6
+}
 },
 "forma": {
 "res": 0.0036,
@@ -3299,7 +3687,7 @@
 },
 "br-santos__gabriel-brazao": {
 "nome": "Gabriel Brazão",
-"pele": "#a37459",
+"pele": "#c29779",
 "foto": {
 "titulo": "File:Gabriel Brazão 18-11-2024.png",
 "data": [
@@ -3321,7 +3709,11 @@
 "io": 412.6
 },
 "id": 0.561,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 536.5,
+"io": 301.4
+}
 },
 "forma": {
 "res": 0.0043,
@@ -3355,7 +3747,11 @@
 "io": 407.6
 },
 "id": 0.956,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 285.6,
+"io": 266.0
+}
 },
 "forma": {
 "res": 0.0041,
@@ -3389,7 +3785,11 @@
 "io": 323.8
 },
 "id": 0.936,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 174.3,
+"io": 258.3
+}
 },
 "forma": {
 "res": 0.0041,
@@ -3423,7 +3823,11 @@
 "io": 338.0
 },
 "id": 0.938,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 465.6,
+"io": 248.4
+}
 },
 "forma": {
 "res": 0.0035,
@@ -3435,7 +3839,7 @@
 },
 "br-santos__joao-pedro": {
 "nome": "João Pedro",
-"pele": "#826058",
+"pele": "#835e57",
 "foto": {
 "titulo": "File:João Pedro Santos 28-12-2024.png",
 "data": [
@@ -3457,7 +3861,11 @@
 "io": 264.8
 },
 "id": 0.943,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 91.4,
+"io": 220.3
+}
 },
 "forma": {
 "res": 0.0034,
@@ -3469,7 +3877,7 @@
 },
 "br-santos__luan-peres": {
 "nome": "Luan Peres",
-"pele": "#cc987b",
+"pele": "#ce9873",
 "foto": {
 "titulo": "File:Luan Peres 18-11-2024.png",
 "data": [
@@ -3491,7 +3899,11 @@
 "io": 361.5
 },
 "id": 0.601,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 688.7,
+"io": 254.9
+}
 },
 "forma": {
 "res": 0.0041,
@@ -3503,7 +3915,7 @@
 },
 "br-santos__lucas-verissimo": {
 "nome": "Lucas Veríssimo",
-"pele": "#916d63",
+"pele": "#8c6f65",
 "foto": {
 "titulo": "File:Lucas Veríssimo 2022.png",
 "data": [
@@ -3525,7 +3937,11 @@
 "io": 311.6
 },
 "id": 0.618,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 46.1,
+"io": 230.2
+}
 },
 "forma": {
 "res": 0.0033,
@@ -3559,7 +3975,11 @@
 "io": 346.1
 },
 "id": 0.941,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 338.4,
+"io": 276.9
+}
 },
 "forma": {
 "res": 0.005,
@@ -3571,7 +3991,7 @@
 },
 "br-santos__miguel-terceros": {
 "nome": "Miguel Terceros",
-"pele": "#ab8277",
+"pele": "#a88079",
 "foto": {
 "titulo": "File:Miguel Terceros 2023.png",
 "data": [
@@ -3593,7 +4013,11 @@
 "io": 297.6
 },
 "id": 0.644,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 93.9,
+"io": 237.9
+}
 },
 "forma": {
 "res": 0.0041,
@@ -3605,7 +4029,7 @@
 },
 "br-santos__nadson": {
 "nome": "Nadson",
-"pele": "#9a6a5f",
+"pele": "#8c5f52",
 "foto": {
 "titulo": "File:Nadson Juan 2026-09-01.png",
 "data": [
@@ -3627,7 +4051,11 @@
 "io": 288.9
 },
 "id": 0.713,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 297.7,
+"io": 230.7
+}
 },
 "forma": {
 "res": 0.0035,
@@ -3639,7 +4067,7 @@
 },
 "br-santos__neymar": {
 "nome": "Neymar",
-"pele": "#b7876f",
+"pele": "#a97c60",
 "foto": {
 "titulo": "File:كم-عمر-نيمار-جونيور-ويكيبيديا.jpg",
 "data": [
@@ -3661,7 +4089,11 @@
 "io": 307.8
 },
 "id": 0.643,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 325.2,
+"io": 217.6
+}
 },
 "forma": {
 "res": 0.0037,
@@ -3695,7 +4127,11 @@
 "io": 273.8
 },
 "id": 0.942,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 185.0,
+"io": 232.0
+}
 },
 "forma": {
 "res": 0.0032,
@@ -3729,7 +4165,11 @@
 "io": 278.9
 },
 "id": 0.96,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 151.3,
+"io": 235.4
+}
 },
 "forma": {
 "res": 0.0035,
@@ -3741,7 +4181,7 @@
 },
 "br-santos__willian-arao": {
 "nome": "Willian Arão",
-"pele": "#b39077",
+"pele": "#c8aa97",
 "foto": {
 "titulo": "File:Willian Arão 2023 (cropped).jpg",
 "data": [
@@ -3763,7 +4203,11 @@
 "io": 206.5
 },
 "id": 0.596,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 166.3,
+"io": 204.1
+}
 },
 "forma": {
 "res": 0.0047,
@@ -3775,7 +4219,7 @@
 },
 "br-sao-paulo__carlos-coronel": {
 "nome": "Carlos Coronel",
-"pele": "#c48d6b",
+"pele": "#c58e6c",
 "foto": {
 "titulo": "File:Carlos Coronel Red Bull Atlanta 5.31.25-05 (cropped).jpg",
 "data": [
@@ -3797,7 +4241,11 @@
 "io": 228.8
 },
 "id": 0.94,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 596.4,
+"io": 219.0
+}
 },
 "forma": {
 "res": 0.004,
@@ -3831,7 +4279,11 @@
 "io": 306.7
 },
 "id": 0.931,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 169.8,
+"io": 235.2
+}
 },
 "forma": {
 "res": 0.004,
@@ -3865,7 +4317,11 @@
 "io": 38.7
 },
 "id": 1.0,
-"fonte": "tm"
+"fonte": "tm",
+"qualidade": {
+"nitidez": 1379.7,
+"io": 38.7
+}
 },
 "forma": {
 "res": 0.0038,
@@ -3899,7 +4355,11 @@
 "io": 205.6
 },
 "id": 0.936,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 87.3,
+"io": 200.8
+}
 },
 "forma": {
 "res": 0.004,
@@ -3933,7 +4393,11 @@
 "io": 332.6
 },
 "id": 0.953,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 202.3,
+"io": 268.8
+}
 },
 "forma": {
 "res": 0.0061,
@@ -3945,7 +4409,7 @@
 },
 "br-sao-paulo__wendell": {
 "nome": "Wendell",
-"pele": "#9d6b49",
+"pele": "#a67552",
 "foto": {
 "titulo": "File:Wendell.jpg",
 "data": [
@@ -3967,7 +4431,11 @@
 "io": 322.4
 },
 "id": 0.941,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 391.0,
+"io": 251.8
+}
 },
 "forma": {
 "res": 0.0042,
@@ -3979,7 +4447,7 @@
 },
 "br-vasco-da-gama__adson": {
 "nome": "Adson",
-"pele": "#926d51",
+"pele": "#916c51",
 "foto": {
 "titulo": "File:Adson-Corinthians-Juventude-jul-2022.jpg",
 "data": [
@@ -4001,7 +4469,11 @@
 "io": 41.3
 },
 "id": 1.0,
-"fonte": "tm"
+"fonte": "tm",
+"qualidade": {
+"nitidez": 59.8,
+"io": 41.3
+}
 },
 "forma": {
 "res": 0.0037,
@@ -4013,7 +4485,7 @@
 },
 "br-vasco-da-gama__alan-saldivia": {
 "nome": "Alan Saldivia",
-"pele": "#ba896e",
+"pele": "#9f715a",
 "foto": {
 "titulo": "File:Alan Saldivia Copiapó v Colo-Colo 20241110 16.jpg",
 "data": [
@@ -4035,7 +4507,11 @@
 "io": 175.3
 },
 "id": 0.643,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 253.2,
+"io": 174.5
+}
 },
 "forma": {
 "res": 0.0048,
@@ -4047,7 +4523,7 @@
 },
 "br-vasco-da-gama__carlos-cuesta": {
 "nome": "Carlos Cuesta",
-"pele": "#d0a88e",
+"pele": "#cca890",
 "foto": {
 "titulo": "File:(Carlos Cuesta) FORO MADRID ESPAÑA SIN FILTROS. Pablo Casado, Carlos Cuesta, Daniel Lacalle y Jose Luis Martinez Almeida. (45581836112) (cropped).jpg",
 "data": [
@@ -4069,7 +4545,11 @@
 "io": 313.2
 },
 "id": 0.865,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 393.8,
+"io": 225.3
+}
 },
 "forma": {
 "res": 0.0046,
@@ -4081,7 +4561,7 @@
 },
 "br-vasco-da-gama__lucas-piton": {
 "nome": "Lucas Piton",
-"pele": "#cea988",
+"pele": "#cda98c",
 "foto": {
 "titulo": "File:Lucas-Piton-Corinthians-jul-2022.jpg",
 "data": [
@@ -4103,7 +4583,11 @@
 "io": 313.0
 },
 "id": 0.942,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 765.4,
+"io": 239.2
+}
 },
 "forma": {
 "res": 0.0033,
@@ -4137,7 +4621,11 @@
 "io": 347.2
 },
 "id": 0.91,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 163.0,
+"io": 256.3
+}
 },
 "forma": {
 "res": 0.0036,
@@ -4149,7 +4637,7 @@
 },
 "br-vasco-da-gama__tche-tche": {
 "nome": "Tchê Tchê",
-"pele": "#a07455",
+"pele": "#d69d7b",
 "foto": {
 "titulo": "File:Матч «Динамо» - «Ворскла» 1-0. 25 июля 2018 года — 889537.jpg",
 "data": [
@@ -4171,7 +4659,11 @@
 "io": 80.0
 },
 "id": 0.653,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 163.5,
+"io": 78.9
+}
 },
 "forma": {
 "res": 0.0049,
@@ -4183,7 +4675,7 @@
 },
 "br-vitoria__lucas-silva": {
 "nome": "Lucas Silva",
-"pele": "#cba89e",
+"pele": "#c9a99e",
 "foto": {
 "titulo": "File:250222 FC 서을 vs 안양 (Lucas Silva, 이승모).jpg",
 "data": [
@@ -4205,7 +4697,11 @@
 "io": 135.7
 },
 "id": 0.798,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 1460.9,
+"io": 134.8
+}
 },
 "forma": {
 "res": 0.0043,
@@ -4217,7 +4713,7 @@
 },
 "br-vitoria__renato-kayzer": {
 "nome": "Renato Kayzer",
-"pele": "#d7a592",
+"pele": "#d8a590",
 "foto": {
 "titulo": "File:Renato Kayzer 2022.png",
 "data": [
@@ -4239,7 +4735,11 @@
 "io": 285.6
 },
 "id": 0.96,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 67.5,
+"io": 240.4
+}
 },
 "forma": {
 "res": 0.0038,
@@ -4251,7 +4751,7 @@
 },
 "br-vitoria__tomas-pochettino": {
 "nome": "Tomás Pochettino",
-"pele": "#b9988e",
+"pele": "#b8988e",
 "foto": {
 "titulo": "File:Sulamericana CUP 2023 Semifinal - Corinthians x Fortaleza-CE - Tomás Pochettino (cropped).jpg",
 "data": [
@@ -4273,7 +4773,11 @@
 "io": 283.1
 },
 "id": 0.929,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 51.4,
+"io": 231.7
+}
 },
 "forma": {
 "res": 0.0045,
@@ -4285,7 +4789,7 @@
 },
 "br-vitoria__walace": {
 "nome": "Walace",
-"pele": "#72584a",
+"pele": "#715749",
 "foto": {
 "titulo": "File:Walace Souza Silva.jpg",
 "data": [
@@ -4307,7 +4811,11 @@
 "io": 280.6
 },
 "id": 0.95,
-"fonte": "commons"
+"fonte": "commons",
+"qualidade": {
+"nitidez": 323.2,
+"io": 267.6
+}
 },
 "forma": {
 "res": 0.0052,

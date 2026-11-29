@@ -135,11 +135,38 @@ np.savez(saida, L=L, Ls=Ls, Q3=Q3, UVr=UVr, par=par, R=R, ORTO=ORTO, CY=CY,
          globo0_0=globos[0], globo0_1=globos[1], globo1_0=globos1[0], globo1_1=globos1[1],
          anel0_0=anel[0], anel0_1=anel[1], anel1_0=anel1[0], anel1_1=anel1[1], z0_0=z0_0, cab=cab, costura=costura)
 cv2.imwrite(os.path.splitext(saida)[0] + '_frente.png', img)
+RET_ROSTO = (0.29, 0.465, 0.42, 0.40)
+
+
+def regioes_rosto(UVr):
+    """As regiões de PELE LISA do rosto na UV (o detector de manchas: tools/lib/manchas-rosto.mjs, teste-corpo-tela C20 e
+    medir_jogo.py): a testa (entre a linha de cima do rosto e o alto das sobrancelhas) e as duas maçãs."""
+    TESTA_CIMA = [21, 54, 103, 67, 109, 10, 338, 297, 332, 284, 251]
+    TESTA_BAIXO = [300, 293, 334, 296, 336, 9, 107, 66, 105, 63, 70]
+    cima, baixo = UVr[TESTA_CIMA], UVr[TESTA_BAIXO]
+    # a de cima desce 12% (a linha do cabelo pintado), a de baixo sobe 30% no meio (os pelos de cima das sobrancelhas grossas) e as
+    # pontas encolhem 22% para o meio (as têmporas com o cabelo e as pontas das sobrancelhas, que sobem)
+    # (nas pontas a de baixo sobe 85%: a ponta da sobrancelha sobe e entrava no canto da testa)
+    sobe = (0.30 + 0.55 * (np.abs(np.arange(11) - 5) / 5) ** 1.5)[:, None]
+    cima, baixo = cima + 0.12 * (baixo[::-1] - cima), baixo + sobe * (cima[::-1] - baixo)
+    P = np.vstack([cima, baixo]); c = P.mean(0); P[:, 0] = c[0] + 0.78 * (P[:, 0] - c[0])
+    # as maçãs: 80% em volta do meio e 10% da altura para baixo (a olheira fica de fora)
+    def maca(ix):
+        Q = UVr[ix].copy(); c = Q.mean(0); Q = c + 0.8 * (Q - c); Q[:, 1] -= 0.1 * (Q[:, 1].max() - Q[:, 1].min()); return Q
+    r = lambda P: [[round(float(x), 4), round(float(y), 4)] for x, y in P]
+    return {'testa': r(P), 'macas': [r(maca([116, 117, 118, 119, 100, 142, 36, 205, 187, 123])), r(maca([345, 346, 347, 348, 329, 371, 266, 425, 411, 352]))]}
+
+
+assert UVr[:468, 0].min() > RET_ROSTO[0] + 0.012 and UVr[:468, 0].max() < RET_ROSTO[0] + RET_ROSTO[2] - 0.012
+assert UVr[:468, 1].min() > RET_ROSTO[1] + 0.012 and UVr[:468, 1].max() < RET_ROSTO[1] + RET_ROSTO[3] - 0.012
 if json_jogo:
     json.dump({'versao': 1, 'fonte': 'golaco/tools/rostos-reais/molde.py (o crânio-base e os vértices que a forma mexe)',
                # mexem: os vértices que a forma mexe (o jogo lê só esses); cranio: os do CRÂNIO-BASE (a forma é ZERO neles: o
                # contrato com o cabelo 3D — o cabelo encaixa nesses vértices como estão no repouso)
                'lods': [{'nivel': 0, 'nv': int(len(P)), 'mexem': lista0.tolist(), 'cranio': np.flatnonzero(pele & (w0 == 0)).tolist()},
                         {'nivel': 1, 'nv': int(len(h1['pos'])), 'mexem': lista1.tolist(), 'cranio': np.flatnonzero(pele1 & (w1 == 0)).tolist()}],
-               'cranio': {'atrasX': ATRAS_X, 'cabeloL': 38, 'alargaCabelo': CAB_ALARGA, 'costuraPescoco': COSTURA_D, 'rampa': list(RAMPA)}},
+               'cranio': {'atrasX': ATRAS_X, 'cabeloL': 38, 'alargaCabelo': CAB_ALARGA, 'costuraPescoco': COSTURA_D, 'rampa': list(RAMPA)},
+               # v4: o RETÂNGULO DO ROSTO na UV (u0, v0, largura, altura; v para cima): os 468 marcos do molde (u 0,315–0,685,
+               # v 0,499–0,824) com ~2,5 a 4 pontos de margem. A textura do rosto em resolução maior (<chave>.rosto.webp) cobre só ele
+               'rosto': {'ret': list(RET_ROSTO), **regioes_rosto(UVr)}},
               open(json_jogo, 'w'), separators=(',', ':'))

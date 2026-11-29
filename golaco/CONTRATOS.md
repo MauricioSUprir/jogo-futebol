@@ -5163,6 +5163,42 @@ por PR (a 1ª: o Brasileirão, `br`).
     sem o mapa de normais: |ΔL*| p99 ≤ 2 no disco da cabeça) e C9b (a 0,8 m atrás do pescoço, só nos pixels da parte da
     cabeça, até a gola; a emenda cabeça–corpo e a costura do meio informativas). Os dois reprovam na base 7cb052ad.
 
+- **O "copia e cola" — Etapa 5.2d (29/11; dono: "pega uma foto do jogador, tenta fazer um copia e cola, se não conseguir,
+  faz o mais próximo POSSÍVEL")**: em close, o rosto tem de parecer a FOTO; continua a foto na pele da cabeça pela UV dela
+  (nunca um adesivo plano). SÓ DESENHO (`fecho-hash --diff` 0, `hash-igual` e `hash-partida` IGUAIS, nada no `config.js`) e só
+  na edição pro com o corpo humano. Pesquisa e medidas: `PESQUISA-ETAPA5.md` "Etapa 5.2d"; o processo: o README (processo v4).
+  - **O retângulo do rosto** (`forma-molde.json` `rosto`): `ret` = [u0, v0, largura, altura] na UV (v para cima; hoje 0,29,
+    0,465, 0,42, 0,40: os 468 marcos do molde com ~2,5 a 4 pontos de margem); `testa` (o polígono) e `macas` (dois conjuntos
+    de pontos, o fecho convexo de cada um) = as regiões de PELE LISA do detector de manchas, dentro do `ret`. Escrito pelo
+    `molde.py` (`RET_ROSTO`, `regioes_rosto`).
+  - **Assets**: além de `<chave>.webp` (a cabeça, 512²), `<chave>.rosto.webp` = o retângulo do rosto recortado da textura de
+    trabalho de 2048² e levado a 512² (`processar_liga.py`). O índice ganha `foto.qualidade` {nitidez, io} (informativo).
+  - **No jogo** (`render/humano3d.js`): a cabeça em `LADO_R` 384² (Alta) / 128² (Média e Baixa) e o rosto em `LADO_D` 512² /
+    256², duas `DataArrayTexture` com as MESMAS 40 camadas (`tRostos`, `tRostosD`, mips, sRGB). No shader da cabeça, dentro do
+    `uRostoRet` a cor vem da `tRostosD` (as coordenadas do retângulo; `textureLod` com o nível da derivada do topo, `lodUv`, a
+    regra das derivadas do item 63), misturada com a cabeça nos 3% da borda; a pele de referência do couro (`peleRef`) lida da
+    `tRostosD` no nível 5,25 (a mesma área do nível 4 de antes). O rosto que chega sem o `.rosto.webp` usa o mesmo pedaço da
+    cabeça (nada quebra com os assets de antes). `customProgramCacheKey` 'humano-v5'.
+  - **O piso de luz da cabeça** (`PISO_F`, depois do `lights_fragment_end`): com o peso `gPiso` (a frente da cabeça, x de −3 a
+    +3 cm; some do queixo para o pescoço, y 1,505 → 1,55 m; zero no cabelo do couro), a luz difusa total da cabeça não fica
+    abaixo de `uPisoRosto` × o brilho do céu (a luminância do `hemisphereLights[0].skyColor`) × a cor (luz branca). `PISO_ROSTO`
+    0,75 (a irradiância ~0,83 é a que o ACES do three devolve a cor da textura); `uPisoRosto` = 0 até o `definirRostos` (a
+    edição pro): fora dela nada muda. À noite o céu é ~0,09 e o piso quase some. O corpo, os outros materiais e o estádio não
+    mudam (C22 confere o corpo no mesmo quadro).
+  - `__golaco.estadio.corpo.rostos` ganhou `detalhes` (os rostos com o `.rosto.webp`), `ladoCabeca`, `ladoRosto`,
+    `bytesRostos` (as duas texturas sem os mips), `piso` e `retangulo`.
+  - **Custo**: as mesmas chamadas; +1 `textureLod` nos pixels do rosto; VRAM com as 40 camadas e os mips: Alta 55,9 → 87,4 MB
+    (+31,5), Média e Baixa 14,0 → 17,5 MB (+25%); download sob demanda por jogador ~37 → ~50 KB (a pasta br 4,6 → 5,8 MB com as
+    formas); o download inicial não muda.
+  - **O detector de manchas** (`tools/lib/manchas-rosto.mjs`, puro): na `testa` e nas `macas` do molde, os pixels ≥ 18 L* abaixo
+    da média local (quadrado de 2 × 6% da textura, só a região), juntos (vizinhança 8), com área entre 0,6% e 6% da região e
+    profundidade média ≥ 20 L* = uma mancha. Na v3: o Gustavo Gómez (o cacho na testa), o Nadson, o Vitor Bueno e o Carlos
+    Coronel; na v4: nenhum.
+  - **Testes**: `teste-rostos-reais` R8 (o `.rosto.webp` 512² ≤ 64 KB de cada chave, o `ret` e as regiões no molde) e R9
+    (informativo, a nitidez); `teste-corpo-tela` C20 (nenhuma mancha nos rostos do índice), C21 (detalhes = carregados; o rosto
+    ≥ 1,15× mais nítido com o retângulo; a VRAM ≤ 1,5× a de antes), C22 (o rosto na sombra com L* ≥ 30 e ≥ o sem o piso + 8; o
+    corpo igual) e C5 (na pública o piso fica 0). A medida no jogo: `tools/rostos-reais/closes-jogo.mjs` + `medir_jogo.py`.
+
 ## A forma da cabeça de cada jogador — Etapa 5.2c (28/11; contrato)
 
 Dono: "faz os rostos certos de cada jogador, mas faz ficar boa, o formato da cabeça, cabelo etc." Esta parte é o ROSTO e o

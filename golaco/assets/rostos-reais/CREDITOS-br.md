@@ -83,7 +83,7 @@ CREDITOS-imagens.md).
 - `br-palmeiras__arthur-gabriel` (Arthur Gabriel) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AArthur-Palmeiras-Jacuipense-abr26.jpg — 2026
 - `br-palmeiras__bruno-fuchs` (Bruno Fuchs) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ABruno-fuchs-palmeiras-juventude-out2025-4.jpg — 2025
 - `br-palmeiras__carlos-miguel` (Carlos Miguel) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Carlos-miguel-palmeiras-sport-ago-25-5.jpg — sem data — foto do TM
-- `br-palmeiras__emiliano-martinez` (Emiliano Martínez) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AEmiliano-Martinez-palmeiras-internacional-sep2025.jpg — 2025
+- `br-palmeiras__emiliano-martinez` (Emiliano Martínez) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AEmiliano-martinez-palmeiras-sport-ago-25-3_%28cropped%29.jpg — 2025
 - `br-palmeiras__gustavo-gomez` (Gustavo Gómez) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AGustavo-Gomez-Palmeiras-Santos-mai26-2.jpg — 2026
 - `br-palmeiras__jefte` (Jefté) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AJefte-palmeiras-internacional-sep2025.jpg — 2025
 - `br-palmeiras__jhon-arias` (Jhon Arias) — Pichotito1821 — CC BY 4.0 — https://commons.wikimedia.org/wiki/File%3AJhon_Arias_en_Palmeiras_-_Copa_Libertadores_2026.jpg — 2026 — foto do TM

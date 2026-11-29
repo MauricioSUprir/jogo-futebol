@@ -1,4 +1,4 @@
-# Rostos reais (Etapas 5.2 e 5.2c) — a versão de teste da edição pro do Total Match
+# Rostos reais (Etapas 5.2, 5.2c e 5.2d) — a versão de teste da edição pro do Total Match
 
 Cada jogador da edição **pro** (a "Season Update", trancada por chave no TM) ganha o rosto dele na pele da cabeça do corpo
 humano (Rocketbox `Sports_Male_02`, a UV da própria cabeça) e, desde o processo v3 (28/11), a **forma** da cabeça dele (a
@@ -70,6 +70,33 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
      que mexe, o deslocamento em int8 de 0,125 mm e a diferença da normal em int8 ÷ 127: ~10 KB), `<liga>.json` (nome,
      pele, foto com título/data/autor/licença/página/pose/expressão/identidade/fonte e a forma: o erro do Procrustes e a
      escala dos olhos) e `CREDITOS-<liga>.md`.
+4b. **O processo v4, "copia e cola" (29/11; dono: "pega uma foto do jogador, tenta fazer um copia e cola, se não conseguir,
+   faz o mais próximo POSSÍVEL").** O que mudou do v3, na ordem do que mais pesava nos closes:
+   - **A luz do jogo** (não é da textura: `render/humano3d.js`, o PISO DE LUZ da cabeça). De dia, o time de costas para o sol
+     tinha o rosto só com o céu (~0,2 da cor e azulado): L* 9–16 no close contra 37–45 da foto. A luz difusa da cabeça não fica
+     abaixo de 0,75 × o brilho do céu (luz branca). A conta: o ACES do three (`ACESFilmicToneMapping`, exposição 1) devolve a
+     cor da textura com a irradiância ~0,83 (ΔL* −1, nos 127 tons de pele do índice); 0,75 deixa o rosto ao sol um pouco abaixo
+     do teto. É um mínimo, não uma luz a mais; só na cabeça (some no pescoço e no cabelo do couro) e só na edição pro.
+   - **A resolução**: a textura de trabalho em 2048² (era 1024²) e o RETÂNGULO DO ROSTO (`forma-molde.json` `rosto.ret`: u
+     0,29–0,71, v 0,465–0,865) recortado dela em 512² à parte (`<chave>.rosto.webp`). No jogo, a cabeça em 384² (Alta) ou 128²
+     (Média e Baixa) e o rosto em 512² ou 256²: ~2,4× os pixels do rosto de antes.
+   - **O ruído da foto** sai antes (NL-means, a força pelo tamanho do rosto; a cor mais que o brilho).
+   - **Tirar a luz da foto pela SIMETRIA** do rosto: a média local da pele se divide, pelo par espelhado de cada ponto na UV, em
+     a parte assimétrica (a luz de lado: sai 85% do brilho e 90% da cor, como antes) e a simétrica (o sombreado que dá a forma
+     do nariz, das órbitas e das maçãs, e o tom real: sai só 30% do brilho e 50% da cor). O brilho só é comprimido acima de 12
+     L* da pele em volta, à metade. `ROSTO_LUZ_LS`, `ROSTO_LUZ_CS`, `ROSTO_BRILHO`, `ROSTO_BRILHO_LIM` para comparar (o v3:
+     0,85, 0,9, 0,35 e −1).
+   - **O tom é o da própria foto** (`ROSTO_TOM_TM`: o peso da foto do TM; v3 0,5, v4 0).
+   - **O cabelo na testa sai**: onde o segmentador vê cabelo (ou o que fica ≥ 14 L* abaixo da pele em volta) no polígono da
+     testa e na glabela, a pele vem da pele limpa da própria testa (Telea). Era o "V" escuro do cacho molhado do Gustavo Gómez.
+   - **As fendas finas** (a boca e as pálpebras) não são borda de ilha: em 2048 elas abriam e o inpaint da margem borrava os
+     lábios.
+   - **A foto**: a nitidez do rosto (a variância do Laplaciano com os olhos a 64 px) vai para o índice (`foto.qualidade`). A do
+     Emiliano Martínez (a coletiva, tremida, a mão no queixo: nitidez 97) foi trocada pela do treino de ago/2025 da mesma
+     categoria do Commons (324). O `fotos_html.py` escolhe pela data; as que estão abaixo da nitidez 60 ficam listadas para uma
+     busca nova (o Commons dá 429 daqui: as páginas pela `WebFetch`, as miniaturas por `thumb.wikimedia.org`).
+   - **O detector de manchas** (`tools/lib/manchas-rosto.mjs`, a conta usada pelo `teste-corpo-tela` C20): na testa e nas
+     maçãs do molde (`rosto.testa`, `rosto.macas`), o que fica ≥ 18 L* abaixo da média local, junto, em ≥ 0,6% da região.
 5. **`avaliar_sface.py`: a medida.** O SFace entre o render de frente da cabeça com o rosto (e a forma) e a foto do TM; a
    confusão contra a galeria de todas as fotos do TM da liga. `--sem-forma` mede a cabeça única.
 
@@ -104,4 +131,14 @@ $P -I $H/avaliar_sface.py golaco golaco/assets/rostos-reais $M $E/sface.json
 node golaco/tools/teste-rostos-reais.mjs --liga br
 ```
 
-Para conferir: `teste-rostos-reais` (Node: R1–R7 e a forma F1–F7) e `teste-corpo-tela` C4/C5 e C17–C19 (navegador).
+A medida NO JOGO (v4): `closes-jogo.mjs` (os closes de frente, na pose da foto e a 3/4 de todos os rostos, na página de
+verdade, Alta e dia; dois clubes por página, mandante e visitante: o sol de frente e de costas) e `medir_jogo.py` (o SFace do
+close de frente × a galeria das fotos do TM, separado em circular e não-circular; a fidelidade do close na pose da foto
+alinhado à foto: o SSIM do brilho no oval e o ΔE2000 da pele):
+
+```bash
+NODE_PATH=<playwright> node golaco/tools/rostos-reais/closes-jogo.mjs $E/closes
+$P -I $H/medir_jogo.py golaco $E/closes <manifesto> $M $E/medida.json
+```
+
+Para conferir: `teste-rostos-reais` (Node: R1–R9 e a forma F1–F7) e `teste-corpo-tela` C4/C5, C17–C19 e C20–C22 (navegador).

@@ -29,7 +29,13 @@
 //   F6 determinismo do caminho da GPU: o byte do arquivo levado à textura RGBA8 (+128) e lido como o shader lê
 //      (floor(t·255 + 0,5) − 128) dá o MESMO int8 em todos os vértices de todas as formas; a mesma forma lida duas vezes,
 //      os mesmos vértices;
-//   F7 cobertura: ≥ 120 rostos (a v2 tinha 112) e pasta ≤ 8 MB com as formas.
+//   F7 cobertura: ≥ 120 rostos (a v2 tinha 112) e pasta ≤ 8 MB com as formas e os rostos em resolução maior.
+// O "COPIA E COLA" (v4, 29/11: o dono, "pega uma foto do jogador, tenta fazer um copia e cola"):
+//   R8 cada chave tem o RETÂNGULO DO ROSTO em resolução maior (<liga>/<chave>.rosto.webp, WebP 512 × 512, ≤ 64 KB) e o molde
+//      diz onde ele fica na UV (forma-molde.json rosto.ret: dentro de [0, 1], com as regiões de pele lisa do detector de
+//      manchas — rosto.testa e rosto.macas — dentro dele); nenhum sobrando;
+//   R9 o processo v4 no índice: a foto guarda a NITIDEZ e o tamanho do rosto que a escolheram (foto.qualidade) — informativo.
+// (o detector de manchas escuras na testa e nas maçãs roda no navegador, que decodifica o WebP: teste-corpo-tela C20)
 // Na versão sem os rostos reais reprova (R1: o índice não existe); sem a forma (a v2), reprova no F1.
 //   node tools/teste-rostos-reais.mjs [--liga br]
 import fs from 'node:fs';
@@ -73,7 +79,7 @@ function webpTamanho(b) {
   return null;
 }
 const pastaLiga = path.join(PASTA, LIGA);
-const arquivos = fs.existsSync(pastaLiga) ? fs.readdirSync(pastaLiga).filter(f => f.endsWith('.webp')) : [];
+const arquivos = fs.existsSync(pastaLiga) ? fs.readdirSync(pastaLiga).filter(f => f.endsWith('.webp') && !f.endsWith('.rosto.webp')) : [];
 let ruinsR2 = [], maior = 0, total = 0;
 for (const k of chaves) {
   const f = path.join(pastaLiga, k + '.webp');
@@ -85,6 +91,28 @@ for (const k of chaves) {
 const sobrando = arquivos.filter(f => !indice[f.slice(0, -5)]);
 reg('R2 textura de cada rosto: WebP 512 × 512, ≤ 64 KB; nenhuma sobrando', `${ruinsR2.length} ruins${ruinsR2.length ? ' (ex.: ' + ruinsR2[0] + ')' : ''}; maior ${Math.round(maior / 1024)} KB; ${sobrando.length} sobrando`,
   '0; 0', ruinsR2.length === 0 && sobrando.length === 0);
+
+// R8: o retângulo do rosto (v4)
+{
+  const molde0 = fs.existsSync(path.join(PASTA, 'forma-molde.json')) ? JSON.parse(fs.readFileSync(path.join(PASTA, 'forma-molde.json'), 'utf8')) : null;
+  const ret = molde0?.rosto?.ret, ro = molde0?.rosto;
+  const dentroRet = ([u, v]) => ret && u > ret[0] && u < ret[0] + ret[2] && v > ret[1] && v < ret[1] + ret[3];
+  const retOk = Array.isArray(ret) && ret.length === 4 && ret.every(x => x >= 0 && x <= 1) && ret[0] + ret[2] <= 1 && ret[1] + ret[3] <= 1 && ret[2] > 0.2 && ret[3] > 0.2
+    && Array.isArray(ro.testa) && ro.testa.length >= 3 && ro.testa.every(dentroRet) && Array.isArray(ro.macas) && ro.macas.length === 2 && ro.macas.every(m => m.length >= 3 && m.every(dentroRet));
+  const ruinsD = []; let totD = 0, maiorD = 0;
+  for (const k of chaves) {
+    const f = path.join(pastaLiga, k + '.rosto.webp');
+    if (!fs.existsSync(f)) { ruinsD.push(k + ' (falta)'); continue; }
+    const b = fs.readFileSync(f); totD += b.length; maiorD = Math.max(maiorD, b.length);
+    const d = webpTamanho(b);
+    if (!d || d[0] !== 512 || d[1] !== 512 || b.length > 64 * 1024) ruinsD.push(`${k} (${d ? d.join('×') : 'não é WebP'}, ${Math.round(b.length / 1024)} KB)`);
+  }
+  const sobraD = (fs.existsSync(pastaLiga) ? fs.readdirSync(pastaLiga) : []).filter(f => f.endsWith('.rosto.webp') && !indice[f.slice(0, -11)]);
+  total += totD;
+  reg('R8 o retângulo do rosto em resolução maior: <chave>.rosto.webp 512 × 512, ≤ 64 KB, de cada chave; rosto.ret no molde (com a testa e as maçãs dentro); nenhum sobrando',
+    `${ruinsD.length} ruins${ruinsD.length ? ' (ex.: ' + ruinsD[0] + ')' : ''}; maior ${Math.round(maiorD / 1024)} KB; ret ${ret ? ret.join(', ') : 'não existe'} (${retOk ? 'certo' : 'ERRADO'}); ${sobraD.length} sobrando`,
+    '0; certo; 0', ruinsD.length === 0 && retOk && sobraD.length === 0);
+}
 
 // R3
 const LIVRE = /^(cc0|cc[ -]by(-sa)?( \d\.\d)?( [a-z]{2,3})?|public domain|pd.*|attribution.*|fal)$/i;
@@ -118,7 +146,13 @@ const naoNeutra = chaves.filter(k => {
 reg('R7 foto de frente e com o rosto neutro (sem sorriso aberto, boca aberta, bico, olho fechado)', `${naoNeutra.length} fora${naoNeutra.length ? ' (ex.: ' + naoNeutra[0] + ')' : ''}`, '0', naoNeutra.length === 0);
 
 // R6
-reg('R6 tamanho da pasta da liga', `${(total / 1048576).toFixed(2).replace('.', ',')} MB em ${arquivos.length} texturas`, '≤ 8 MB', total <= 8 * 1048576);
+reg('R6 tamanho da pasta da liga (a cabeça e o rosto)', `${(total / 1048576).toFixed(2).replace('.', ',')} MB em ${arquivos.length} cabeças + os rostos`, '≤ 8 MB', total <= 8 * 1048576);
+// R9 (informativo): a nitidez e o tamanho do rosto na foto (v4)
+{
+  const q = chaves.map(k => indice[k].foto?.qualidade).filter(Boolean);
+  const nit = q.map(x => x.nitidez).sort((a, b) => a - b);
+  console.log(`R9 (informativo): ${q.length} fotos com a qualidade medida; nitidez p10 ${nit[Math.floor(0.1 * (nit.length - 1))] ?? '-'} mediana ${nit[nit.length >> 1] ?? '-'}`);
+}
 
 // ---------------------------------------------------------------------------------------------------- a FORMA (F1–F7)
 const arqMolde = path.join(PASTA, 'forma-molde.json');

@@ -183,7 +183,7 @@ export const TEMPOS_NAVEGADOR = {
   // quadros a mais, 4 variantes do shader): 221 s aqui com carga ~3; +C12–C14 da forma da cabeça (F1: 12 quadros a mais, 3
   // variantes do vertex shader): ~+40 s; +C12–C16 do cabelo 3D (28/11: o close, o cabeceio e o mergulho achados andando a
   // partida e os pares de quadros do celular): o teste inteiro 188 s aqui sozinho (28/11); acertar pelo log do CI
-  'teste-corpo-tela.mjs': 330,
+  'teste-corpo-tela.mjs': 345,
   // (31/10, C6: medido aqui com a máquina dividida, carga ~10 em 4 núcleos: 52 s; acertar pelo log do CI)
   'teste-mira-tela.mjs': 60,
   // (item 66: medido aqui com a máquina sozinha, J 75 s + A/E/F/N 130 s; acertar pelo log do CI)
