@@ -67,7 +67,7 @@ async function close(pg, id, v = { ang: 0, d: 0.85, dy: 0, fov: 17 }) {
     return true;
   }, [id, v]);
 }
-async function foto(pg) { return pg.screenshot({ clip: { x: 160, y: 160, width: 400, height: 400 } }); }
+async function foto(pg) { return pg.screenshot({ clip: { x: 160, y: 160, width: 400, height: 400 }, timeout: 180000 }); }
 
 /** Uma cena: devolve os 8 quadros (PNG). */
 async function cena(nome, vivo) {
@@ -100,10 +100,12 @@ async function cena(nome, vivo) {
     } else if (nome === 'cabeceio') {
       const id = await pg.evaluate(() => {
         const g = window.__golaco;
+        // (a busca sem desenhar: o pulo começa no contramovimento, ~0,3 s antes do contato; o rosto vivo assenta no 1º quadro
+        // desenhado e anda nos 6 seguintes, antes da 1ª foto)
         for (let i = 0; i < 20000; i++) {
-          g.relogio.avancar(1000 / 60);
+          g.relogio.avancar(1000 / 60, { desenhar: false });
           const j = g.mundo.jogadores.find(x => x.cab);
-          if (j) return j.id;
+          if (j) { for (let k = 0; k < 6; k++) g.relogio.avancar(1000 / 60); return j.id; }
         }
         return null;
       });
@@ -161,7 +163,7 @@ async function folha(nome, antes, depois) {
   await nav.pagina.setContent(`<body style="margin:0;background:#111;color:#ddd;font:14px sans-serif">
     <div style="padding:4px 6px">${nome} — em cima o antes (?vivo=0), embaixo o rosto vivo</div>
     <div style="display:flex;gap:2px">${antes.map(img).join('')}</div><div style="display:flex;gap:2px;margin-top:2px">${depois.map(img).join('')}</div></body>`);
-  await nav.pagina.screenshot({ path: path.join(saida, nome + '.png'), fullPage: true });
+  await nav.pagina.screenshot({ path: path.join(saida, nome + '.png'), fullPage: true, timeout: 180000 });
   await nav.navegador.close();
 }
 
