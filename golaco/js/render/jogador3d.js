@@ -686,9 +686,8 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
     definirGL(o) { glPedido = { ...glPedido, ...o }; humano?.definirGL(o); },
     /** Testes e folhas de conferência: o penteado e a cor de cada id ({id: {estilo, cor '#rrggbb'}}; null volta à escolha). */
     forcarCabelos(mapa) { cabeloForcado = mapa ? new Map(Object.entries(mapa).map(([k, v]) => [+k, v])) : null; linhasKit.clear(); },
-    /** O rosto vivo de um id desenhado no último quadro (testes; só o corpo humano): {estado, saida (16 floats)} ou null. */
+    /** Testes: o rosto vivo (humano3d.js vivoDe, forcarVivo). */
     vivoDe(id) { return humano ? humano.vivoDe(id, itensH) : null; },
-    /** Testes e folhas: o rosto vivo forçado por id ({id: {piscar, boca, olhar, cabelo, tecido, labio}}; null tira). */
     forcarVivo(mapa) { humano?.forcarVivo(mapa); },
     /** Testes do corpo humano: {id: bits de OCULTA} somados aos da lista (a 1ª pessoa do replay sem rodar o replay); null tira. */
     forcarOculta(mapa) { ocultaForcada = mapa ? new Map(Object.entries(mapa).map(([k, v]) => [+k, v | 0])) : null; },
@@ -708,9 +707,7 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
      * dos 8 com a bola nas mãos — o anel âmbar sob o goleiro, Regra 12.3; −1 ou ausente = nada)
      * (kit: chave dos KITS pelo uniforme do elenco; sem ele, o do time; tecnico: o estilo do treinador; ocultar:
      * OCULTA.cabeca | OCULTA.tronco, a 1ª pessoa do replay)
-     * camera: para o tamanho constante da seta acima da cabeça. ctx (o rosto vivo do corpo humano; render/rosto-vivo.js):
-     * {dt (s do desenho: 0 na pausa), bola ({x, y, z} ou null), corte (assenta as molas)}; sem ele, o rosto fica parado.
-     * (grito, 0–1: a boca da comemoração, só nas cópias da cena do gol.)
+     * camera: para o tamanho constante da seta acima da cabeça. ctx e grito: o rosto vivo (humano3d.js atualizar).
      */
     atualizar(lista, camera, ctx = null) {
       ultimaLista = lista;

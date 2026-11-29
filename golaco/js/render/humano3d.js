@@ -879,7 +879,9 @@ export function criarHumano3D(cena, dados, opc = {}) {
       if (!vivo) return { ligado: false, anatomia: !!anat };
       const e = vivo.estado;
       return { ligado: true, anatomia: true, ativos: e.ativos, assentados: e.assentados, jogadores: e.jogadores, quadros: quadrosVivo,
-        msPorQuadro: quadrosVivo ? msVivo / quadrosVivo : 0, fechar: anat.fechar };
+        msPorQuadro: quadrosVivo ? msVivo / quadrosVivo : 0, ms: msVivo, fechar: anat.fechar,
+        // a memória de vídeo a mais: os pesos (aVivo e aOlho, 8 bytes por vértice das 4 LODs) e os 4 texels do kit por vaga
+        bytes: corpo.lods.reduce((a, l) => a + (l.partes.corpo.nv + l.partes.cabeca.nv) * 8, 0) + CAP * 4 * 16 };
     },
     /** O estado do rosto vivo de um id (testes: rosto-vivo.js estadoDe) e a saída dele no último quadro (16 floats) ou null. */
     vivoDe(id, itens) {

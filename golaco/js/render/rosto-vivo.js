@@ -70,7 +70,8 @@ export const VIVO = {
     ocioso: { media: 1.1, min: 0.3, yaw: 0.16, cima: 0.06, baixo: 0.12 },
     segueLid: 0.8, segueLidBaixo: 0.3,    // a pálpebra acompanha o olhar vertical (Becker e Fuchs 1988)
   },
-  // BOCA (Nicolò et al. 2017; Lucía et al. 1983: ~49–63 por minuto no máximo; Niinimaa et al. 1980: a boca abre acima de ~35%
+  // BOCA (Nicolò et al. 2017: a frequência respiratória responde rápido ao esforço; no pico, ~49 por minuto em sedentários e ~63
+  // em ciclistas de elite; Niinimaa et al. 1980: a boca abre acima de ~35%
   // do esforço máximo; Gallagher et al. 2004: abertura máxima de 53 mm nos homens). Nesta cabeça: 4–6° abrem 6–10 mm entre os
   // incisivos (ofegante) e o grito de 19–23°, 27–32 mm (~55–60% da máxima)
   boca: {

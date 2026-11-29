@@ -1460,9 +1460,7 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
       const it = lista[n] ?? (lista[n] = {});
       it.id = a.id; it.time = a.time; it.pose = des; it.controlado = false; it.goleiro = a.goleiro; it.proximo = false;
       it.tecnico = false; it.ocultar = 0;
-      // o grito do rosto vivo (render/rosto-vivo.js): o autor, os colegas que abraçam e o resto do time que marcou (os papéis da
-      // comemoração: 0 autor, 1 colega, 2 resto; quem sofreu, 3–5, fica de boca fechada)
-      it.grito = a.papel === 0 ? 1 : a.papel === 1 ? 0.85 : a.papel === 2 ? 0.5 : 0;
+      it.grito = a.papel === 0 ? 1 : a.papel === 1 ? 0.85 : a.papel === 2 ? 0.5 : 0; // (o rosto vivo: autor, colega, resto)
       it.kit = kitDoId(a.id, a.goleiro);
       it.x = lerp(a.x0, a.x1, al); it.z = lerp(a.z0, a.z1, al); it.rumo = lerpAng(a.r0, a.r1, al);
       it.v = Math.hypot(a.x1 - a.x0, a.z1 - a.z0) / PASSO;
@@ -1509,8 +1507,7 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   bp.yaw = bp.plano?.yaw ?? null;
   cam.bolaParada(bp.plano?.plano);
   cam.atualizar(dt, alvoCam, corteCamera);
-  // o rosto vivo (render/rosto-vivo.js): o relógio do desenho (parado na pausa), a bola para o olhar (nas cenas, o olhar ocioso)
-  // e o corte (as molas assentam)
+  // o rosto vivo (render/rosto-vivo.js)
   ctxVivo.dt = pausado() || pausaTeste ? 0 : dt; ctxVivo.corte = corteCamera;
   ctxVivo.bola = cenaGol || cenaSub || cenaCartao || cenaFim ? null : _bp;
   corteCamera = false;
@@ -2648,7 +2645,6 @@ function desenharReplay(dt, agoraMs, renderizar = true) {
   const sc = diretor.cena();
   const lista = sc.ativa ? soDaCena(listaR, sc.ids) : dx.sem != null ? semId(listaR, dx.sem) : listaR;
   bola3d.mesh.visible = !dx.semBola;
-  // o rosto vivo no tempo do replay (0,5×: as molas em câmera lenta, sem tremer; o corte do anel assenta pelo salto)
   ctxVivo.dt = pausado() ? 0 : dt * (diretor.velocidade ?? 1); ctxVivo.corte = false; ctxVivo.bola = _bpR;
   jog3d.atualizar(lista, diretor.camera, ctxVivo);
   desenhadosReplay = lista.length; ultimaListaReplay = lista; ultimoDesenhoReplay = dx;
@@ -4732,7 +4728,6 @@ async function iniciar() {
   // Match (o "Season Update", trancado por chave: a versão de teste com os jogadores reais) ele já vem ligado;
   // ?corpo=manequim desliga
   const corpoPedido = params.get('corpo') ?? (PEDIDO_TM?.edicao === 'pro' ? 'humano' : null);
-  // (o rosto vivo do corpo humano: ?vivo=0 desliga — os testes e as folhas do antes)
   jog3d = criarJogadores3D(cena3d.cena, qAtual, { corpo: corpoPedido === 'humano' ? 'humano' : null, vivo: params.get('vivo') !== '0' });
   // uniformes do Total Match (resolvidos sem confusão: identidade.js) nas chaves que o elenco dele usa
   if (IDENT) jog3d.definirKits(IDENT.kits);
@@ -5956,9 +5951,7 @@ const api = {
      *  pose(id) = a pose DESENHADA (com a postura do corpo humano: a cabeça onde ela aparece); ocultar({id: bits de OCULTA}). */
     cabelos: { lista: () => jog3d?.cabelosDaLista?.() ?? null, forcar: m => jog3d?.forcarCabelos?.(m),
       pose: id => jog3d?.poseDesenhada?.(id, new Float32Array(NJ * 3)) ?? null, ocultar: m => jog3d?.forcarOculta?.(m), OCULTA },
-    /** O rosto vivo do corpo humano (render/rosto-vivo.js): estado() = {ligado, ativos, assentados, msPorQuadro, ...}; de(id) =
-     *  {estado, saida} do último quadro; forcar({id: {piscar, boca, olhar: [yaw, pitch], cabelo, tecido, labio}}) (testes e
-     *  folhas; null tira). */
+    /** O rosto vivo (render/humano3d.js vivo, vivoDe, forcarVivo). */
     vivo: { estado: () => jog3d?.humano?.vivo ?? null, de: id => jog3d?.vivoDe?.(id) ?? null, forcar: m => jog3d?.forcarVivo?.(m) },
     /** As cores do manequim de um jogador desenhado no último quadro (render/jogador3d.js coresDe; o kit misto da troca). */
     coresJogador(id) { return jog3d?.coresDe ? jog3d.coresDe(id) : null; },

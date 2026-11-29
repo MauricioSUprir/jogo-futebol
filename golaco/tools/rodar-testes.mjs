@@ -181,7 +181,8 @@ const LISTA = [
   ['corpo humano: esqueleto do desenho pelas juntas (juntas exatas, sem saltos, sola no chão, dobra com volume) e os assets', 'teste-ossos.mjs'],
   ['corpo humano: nível de detalhe pela altura na tela (histerese, ≤ 2 na LOD0, ≤ 3 níveis, teto de triângulos)', 'teste-lod-humano.mjs'],
   ['rostos reais (edição pro): índice, texturas 512², licença livre e créditos, a foto do TM, tom de pele, foto neutra, a forma da cabeça (zero no crânio-base, limites, olhos e boca), o retângulo do rosto em resolução maior', 'teste-rostos-reais.mjs'],
-  ['cabelos 3D (Etapa 5): assets e LODs, a folga da pele e do corpo, a escolha do penteado, a cobertura do Brasileirão, as poses do jogo', 'teste-cabelos.mjs'],
+  ['cabelos 3D (Etapa 5): assets e LODs, a folga da pele e do corpo, a escolha do penteado, a cobertura do Brasileirão, as poses do jogo com a mola, os pesos da mola e o plano da pele', 'teste-cabelos.mjs'],
+  ['rosto vivo (Etapa 5.3): a anatomia e os pesos, a mola do tecido e do cabelo (independente do quadro, sem tremor, corte e replay), o piscar, o olhar, a boca e a respiração contra os dados reais, nada rasga, o custo', 'teste-rosto-vivo.mjs'],
   ['patrocínios nas camisas reais (versão de teste da pro): índice, logos 512 × 256, nada sobrando, decalques nos kits só com a base', 'teste-patrocinios.mjs'],
   // Ponte com o Total Match (15/10): o pedido do TM vira os times, o humano no lado do usuário, a trava e a súmula
   ['ponte com o Total Match: pedido → times, humano no visitante, trava "só o meu jogador", súmula e resultado', 'teste-ponte-tm.mjs'],

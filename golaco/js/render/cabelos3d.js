@@ -305,7 +305,9 @@ export function criarCabelos3D(cena, carga) {
     definirSombras(v) { sombras = !!v; aplicarSombra(); },
     /** {instancias visíveis, triângulos do quadro (antes do recorte da câmera), multiDraw, a2c, sombra}. */
     get estado() {
-      return { visiveis: inst.filter(i => i.vis).length, triangulos: triQuadro, multiDraw, a2c: mat.alphaToCoverage, sombra: malha.castShadow, estilos: ESTILOS_CABELO.length };
+      return { visiveis: inst.filter(i => i.vis).length, triangulos: triQuadro, multiDraw, a2c: mat.alphaToCoverage, sombra: malha.castShadow, estilos: ESTILOS_CABELO.length,
+        // a memória da mola (o rosto vivo): o peso (float) e a pele perto (4 bytes) de cada vértice e a textura das instâncias
+        bytesMola: [...unicas.keys()].reduce((a, g) => a + g.nv * 8, 0) + (UM.tMola.value ? UM.tMola.value.image.width * UM.tMola.value.image.height * 16 : 0) };
     },
     dispose() { cena.remove(malha); malha.dispose(); mat.dispose(); matSombra.dispose(); tex.dispose(); UM.tMola.value?.dispose(); },
   };
