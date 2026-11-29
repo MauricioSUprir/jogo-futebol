@@ -7,6 +7,7 @@
 #     crânio-base).
 # Saída, para o jogo (golaco/assets/rostos-reais/):
 #   <liga>/<chave>.webp        a textura da cabeça (512²) com o rosto; <chave> = o nome da foto do TM sem a extensão
+#   <liga>/<chave>.rosto.webp  v4: o retângulo do rosto (forma-molde.json rosto.ret) em 512², da textura de trabalho 2048²
 #   <liga>/<chave>.forma.bin   a forma (forma.py quantiza: 'FRM1', n0, n1, Δp e Δn em int8 por vértice que mexe)
 #   <liga>.json                {chave: {nome, pele '#rrggbb' (o tom da foto, para o corpo), foto {titulo, data, autor,
 #                               licenca, pagina, av, id, fonte}, forma {res, olhos}}}
@@ -38,6 +39,9 @@ MO = dict(np.load(moldef))
 # o render de frente do molde mora ao lado dele (molde.py grava <molde>_frente.png): o tom da cabeça base sai dele
 if not os.path.exists(os.path.splitext(moldef)[0] + '_frente.png'): sys.exit('falta ' + os.path.splitext(moldef)[0] + '_frente.png (molde.py)')
 LODS = ler_corpo(G + '/assets/jogador')
+# v4: o retângulo do rosto (o mesmo que o jogo lê) e a textura dele
+RET = json.load(open(os.path.join(saida, 'forma-molde.json')))['rosto']['ret']
+LADO_DET, QUAL_DET = 512, int(os.environ.get('ROSTO_QUAL_DET', 84))
 tab = {}
 
 def lab_hex(lab):
@@ -56,6 +60,16 @@ def residuo(L):
     a = A - A.mean(0); b = B - B.mean(0)
     U, Sg, Vt = np.linalg.svd(a.T @ b); sc = Sg.sum() / (a ** 2).sum()
     return float(np.linalg.norm(a @ (U @ Vt) * sc - b, axis=1).mean() / np.linalg.norm(B[3] - B[0]))
+OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109]
+def qualidade(arq, L):
+    """v4: a NITIDEZ do rosto na foto (a variância do Laplaciano no oval, com os olhos levados a 64 px: a foto tremida ou de
+    longe dá pouco) e os olhos em px — a foto manda mais que o processo (a do Emiliano Martínez de antes: 97, a de agora: 324)."""
+    img = cv2.imread(arq); L = np.array(L)[:, :2]
+    io = float(np.hypot(*(L[33] - L[263]))); s = 64 / io
+    im = cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+    m = np.zeros(im.shape[:2], np.uint8); cv2.fillPoly(m, [(L[OVAL] * s).astype(np.int32)], 1); m = cv2.erode(m, np.ones((5, 5), np.uint8))
+    lap = cv2.Laplacian(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY).astype(np.float32), cv2.CV_32F)
+    return {'nitidez': round(float(lap[m > 0].var()), 1), 'io': round(io, 1)}
 feitos = 0
 rejeitadas = {}
 for n, (k, v) in enumerate(itens):
@@ -76,8 +90,15 @@ for n, (k, v) in enumerate(itens):
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if r is not None and (r.returncode != 0 or not os.path.exists(cab)):
         print(f'{n + 1}/{len(itens)} {v["jogador"]}: FALHOU ({r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.returncode})', flush=True); continue
-    img = cv2.resize(cv2.imread(cab), (512, 512), interpolation=cv2.INTER_AREA)
+    grande = cv2.imread(cab)
+    img = cv2.resize(grande, (512, 512), interpolation=cv2.INTER_AREA)
     cv2.imwrite(os.path.join(saida, liga, chave + '.webp'), img, [cv2.IMWRITE_WEBP_QUALITY, 86])
+    # v4: o RETÂNGULO DO ROSTO (forma-molde.json "rosto.ret", u0, v0, largura, altura na UV) da textura de trabalho (2048²)
+    # em 512² à parte: o jogo o desenha por cima da cabeça (render/humano3d.js, tRostosD)
+    S_ = grande.shape[0]; u0, v0, du, dv = RET
+    x0, x1 = int(round(u0 * S_)), int(round((u0 + du) * S_)); y0, y1 = int(round((1 - v0 - dv) * S_)), int(round((1 - v0) * S_))
+    det_ = cv2.resize(grande[y0:y1, x0:x1], (LADO_DET, LADO_DET), interpolation=cv2.INTER_AREA)
+    cv2.imwrite(os.path.join(saida, liga, chave + '.rosto.webp'), det_, [cv2.IMWRITE_WEBP_QUALITY, QUAL_DET])
     out, info, olhos = forma(np.array(MK[foto]['L']), MO, LODS)
     open(os.path.join(saida, liga, chave + '.forma.bin'), 'wb').write(quantiza(out, MO))
     tom = json.load(open(os.path.join(pasta, 'rosto.json')))
@@ -86,7 +107,7 @@ for n, (k, v) in enumerate(itens):
                   'foto': {'titulo': e['titulo'], 'data': e['data'], 'autor': e.get('autor', ''), 'licenca': e.get('licenca', ''), 'pagina': e.get('pagina', ''),
                            # a pose e a expressão da foto (MediaPipe; o teste-rostos-reais confere)
                            'av': {x: e.get('av', {}).get(x) for x in ('yaw', 'pitch', 'roll', 'sorriso', 'boca', 'bico', 'piscada', 'io')},
-                           'id': e.get('id'), 'fonte': e.get('fonte', 'commons')},
+                           'id': e.get('id'), 'fonte': e.get('fonte', 'commons'), 'qualidade': qualidade(foto, MK[foto]['L'])},
                   # a forma: o erro do Procrustes (÷ a escala do molde, em m) e a escala de cada olho
                   'forma': {'res': round(info['res'], 4), 'olhos': [round(o[2], 3) for o in olhos]}}
     feitos += 1

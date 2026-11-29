@@ -2224,6 +2224,116 @@ SFace (render de frente × a foto do TM; galeria de 278):
 - **O teste de "não rasga" mede a relação, não a distância**: a pálpebra e o globo escalados juntos mudam a distância entre si
   pela escala, sem fresta — o teste confere a pálpebra contra a semelhança do globo.
 
+## Etapa 5.2d: o rosto "copia e cola" (29/11)
+
+Dono, depois do close de frente do Emiliano Martínez (Palmeiras): "pô, mas não está igual ao real né. pega uma foto do
+jogador, tenta fazer um copia e cola, se não conseguir, faz o mais próximo POSSÍVEL". A direção: em close o rosto tem de
+parecer a FOTO, continuando a foto na pele da cabeça pela UV dela (nunca um adesivo). Contrato: "Rostos reais — Etapa 5.2",
+parte "O copia e cola"; o processo: `tools/rostos-reais/README.md` (processo v4).
+
+### 1. O diagnóstico (o que mais afastava o render da foto, na ordem)
+
+A medida passou a ser NO JOGO (`tools/rostos-reais/closes-jogo.mjs`: a página de verdade, Alta, dia; o mandante e o visitante,
+o sol de costas e de frente) e não no render de Lambert do `avaliar_sface.py`:
+1. **A luz do jogo**: o time de costas para o sol tem o rosto só com o céu do hemisfério (~0,2 da cor e azulado). O L* da pele
+   no close: Emiliano 8,8 e Gustavo Gómez 16,2 contra 37,4 e 44,5 nas fotos; o ΔE2000 mediano da pele, render × foto, 21,6.
+   Era o "escuro e sujo" do close do dono.
+2. **A foto**: a do Emiliano era a de uma coletiva (tremida, a mão no queixo, ruído; nitidez 97 contra a mediana 203 das 127).
+3. **A resolução**: o rosto ocupava ~0,38 × 0,33 da UV de 512² — os olhos a ~75 px um do outro, ampliados ~2× no close de 720 px.
+4. **A luz tirada da foto**: 85% da média local saía; com ela o sombreado do nariz, das órbitas e das maçãs (o rosto chapado).
+5. **Defeitos de processo**: o cacho de cabelo na testa (o "V" do Gómez), a franja do Nadson e do Maurício, o lado estourado pelo
+   sol virando o "lado de luz" (o Vitor Bueno com manchas brancas e vermelhas), o reflexo de suor branco (o Hulk).
+
+### 2. Pesquisa (o que foi aproveitado de cada fonte)
+
+- **MediaPipe Face Geometry** (Google, "MediaPipe 3D Face Transform", 2020, e a documentação do Face Mesh): a malha do rosto
+  usa os marcos da foto como posição e herda a UV e a topologia da malha canônica; a pose (a matriz de transformação) é a
+  rígida que leva a malha canônica aos marcos. Aproveitado: a textura continua pela malha canônica (os 898 triângulos levam a
+  foto para a UV do molde: a projeção "pela câmera da foto" já é essa, triângulo a triângulo) e a pose da foto (yaw, pitch)
+  põe a câmera do jogo na mesma vista para medir (`closes-jogo.mjs`, a vista "foto").
+- **De-lighting** (Unity, "De-Lighting Tool", 2017: a textura fotografada vira albedo tirando a luz ambiente que dá para
+  estimar dela mesma) e o **quociente da própria imagem** (Wang et al. 2007, "self-quotient image": a imagem dividida pela
+  sua média local). Aproveitado: a média local da pele como a luz da foto (o v3 já fazia); o que mudou é QUANTO sai.
+- **A simetria do rosto separa a luz da forma** (Zhao e Chellappa 2001, "symmetric shape-from-shading"; o BMVC 2012 que usa a
+  simetria para tirar as bordas falsas da sombra). Aproveitado: a média local se divide, pelo par espelhado de cada ponto na UV
+  (o mesmo par dos marcos do lado escondido), na parte ASSIMÉTRICA (a luz de lado, que no jogo viraria uma sombra fixa do lado
+  errado: sai 85%) e na SIMÉTRICA (o sombreado que dá a forma e o tom real: sai só 30% do brilho e 50% da cor; perto do
+  contorno, onde o jogo já escurece a bochecha que vira, sai como a de lado).
+- **Completar o lado escondido pela simetria** (Deng et al., "UV-GAN", CVPR 2018: a UV de um rosto de uma foto só é sempre
+  incompleta pela auto-oclusão, e o espelho é o ponto de partida). Aproveitado: o espelhado continua só onde o lado da foto
+  está pouco visível; a rede (GAN) fica de fora (o rosto inventado não é a foto).
+- **NL-means** (Buades, Coll e Morel 2005; `cv2.fastNlMeansDenoisingColored`): o ruído de ISO alto e da compressão sai antes de
+  virar textura, a cor mais que o brilho (as franjas roxas e verdes em volta dos olhos).
+- **A luz só do personagem** (Unreal Engine, "Lighting Channels": "primarily intended for cinematic use to give users powerful
+  control over how Actors are lit"; os presets de luz de personagem da Epic). Aproveitado: um PISO de luz difusa só na cabeça,
+  na edição pro (um mínimo, não uma luz a mais: o rosto ao sol fica como estava).
+- **O ACES do three.js** (`ACESFilmicToneMapping` do r170: a exposição ÷ 0,6, a matriz de entrada, o ajuste RRT+ODT de
+  Narkowicz/Hill e a matriz de saída). Aproveitado: a conta, nos 127 tons de pele do índice, da irradiância que devolve a cor da
+  textura (0,83: ΔL* −1; com 0,75, ΔL* −3) — o piso é 0,75 × o brilho do céu (~1,0 de dia).
+- **three.js** (`DataArrayTexture` com `addLayerUpdate`, PR 27972: só a camada nova sobe; `textureLod` num `sampler2DArray`):
+  o retângulo do rosto é uma segunda textura de camadas, lida pelo nível da derivada do topo (a regra do item 63).
+- **SSIM** (Wang, Bovik, Sheikh e Simoncelli 2004) para a fidelidade no rosto alinhado, e o **ΔE2000** (CIE) para a pele.
+- Modelos de rosto de licença só para pesquisa (FLAME, BFM, SMPL) seguem de fora; nada pago, nenhum serviço com o rosto das
+  pessoas; as fotos são as livres do Commons e as do TM, com os créditos.
+
+### 3. Decisões (as recomendadas; as alternativas no "Depende do dono" 35)
+
+- **O piso de luz da cabeça em 0,75** (a cor da foto com ΔL* ≈ −3 na sombra; com 0,8 o rosto ao sol passava ~8 L* da foto).
+- **O rosto à parte em 512² / 256²** e a cabeça em 384² / 128² (Alta / Média e Baixa): o rosto com ~2,4× os pixels e a VRAM da
+  Média +25% (o teto era +50%), a da Alta +31,5 MB (o teto era ~+40).
+- **O tom da própria foto** (não mais a média com a do TM).
+- **A foto pela nitidez**: a do Emiliano trocada (a mesma categoria do Commons, ago/2025, nitidez 324); as outras com nitidez
+  baixa ficam listadas (o Commons dá 429 daqui; a busca nova é uma frente à parte).
+- **A forma** ficou a de antes (as variantes abaixo).
+
+### 4. Medidas (antes → depois)
+
+No JOGO (`closes-jogo.mjs` + `medir_jogo.py`; Alta, dia; os 127, a mesma página e o mesmo lado do sol para cada um; a base é a
+`origin/main` 73c85c01 com a câmera corrigida da pose da foto). SFace = o close de frente × a galeria das 278 fotos do TM;
+"circular" = a textura veio da própria foto do TM (16). Fidelidade = o close na pose da foto alinhado à foto de origem (SSIM do
+brilho no oval sem a mão nem a gola; ΔE2000 da cor mediana da pele):
+
+| | n | SFace mediana | p10 | ≥ 0,40 | confusão | 1º no ranking | SSIM | ΔE pele |
+|---|---|---|---|---|---|---|---|---|
+| antes, todos | 127 | 0,359 | 0,233 | 37,8% | 39,4% | 60,6% | 0,442 | 21,6 |
+| **depois, todos** | **127** | **0,462** | **0,291** | **69,3%** | **19,7%** | **80,3%** | **0,651** | **4,1** |
+| antes, não-circular | 111 | 0,354 | 0,225 | 36,9% | 40,5% | 59,5% | 0,425 | 22,4 |
+| **depois, não-circular** | **111** | **0,454** | **0,282** | **66,7%** | **21,6%** | **78,4%** | **0,639** | **4,3** |
+| antes, circular | 16 | 0,384 | 0,295 | 43,8% | 31,2% | 68,8% | 0,486 | 20,0 |
+| depois, circular | 16 | 0,493 | 0,402 | 87,5% | 6,2% | 93,8% | 0,731 | 3,3 |
+
+- Pelo lado do sol: o rosto na SOMBRA (o mandante, 61) L* da pele 22,7 → 56,8 (a foto 56,3), SFace 0,385 → 0,479, SSIM 0,366 →
+  0,604, ΔE 30,1 → 3,8; o rosto AO SOL (o visitante, 66) L* 50,2 → 59,1 (a foto 55,7: ~3 acima), SFace 0,346 → 0,435, SSIM 0,542
+  → 0,699, ΔE 9,7 → 4,9. Dos 111 não-circulares, 94 subiram no SFace.
+- O Emiliano Martínez (a foto trocada): SFace 0,06 (o 129º da galeria) → 0,223 (o 14º); SSIM 0,284 → 0,415; ΔE 23,1 → 1,9. A
+  referência do SFace é a foto do TM, da MESMA coletiva da foto de antes (a mão no queixo): a medida o subestima. O Gustavo
+  Gómez: 0,314 (6º) → 0,415 (1º), sem o "V".
+- A meta de aspiração (a mediana não-circular ≥ 0,50) não foi alcançada: 0,454. O que falta está na foto (12 rostos ainda vêm de fotos com
+  nitidez < 60: moles, de longe ou com a boca falando) e na forma da cabeça do Rocketbox (a mandíbula e as
+  bochechas de fora do oval são do molde).
+- Manchas (o detector, os 127): v3 4 (o Gómez, o Nadson, o Vitor Bueno, o Carlos Coronel) → v4 0.
+- A forma (o SFace do render de Lambert, as texturas v4): a de hoje (90% no plano, 50% na profundidade, 70% simétrica) 0,410 /
+  p10 0,262 / confusão 32; a inteira e assimétrica (100%, 100%, 0%) 0,416 / 0,271 / 31; a do meio (100%, 70%, 30%) 0,407 /
+  0,273 / 32 — dentro do ruído, como no 5.2c: a forma fica a de hoje (sem mexer no crânio-base nem nos testes F).
+- Custo: as mesmas chamadas; +1 `textureLod` nos pixels do rosto; VRAM dos rostos (40 camadas com os mips) Alta 55,9 → 87,4 MB,
+  Média e Baixa 14,0 → 17,5 MB; o download por jogador (a mediana) 23 + 10 → 24 + 12 + 10 KB (a cabeça, o rosto e a forma); a
+  pasta br 4,6 → 5,8 MB; o download inicial não muda (`teste-carga`).
+
+### 5. Lições
+
+- **O "escuro e sujo" não era a textura**: era a luz do jogo no rosto na sombra. Medir no jogo, com o sol de costas e de
+  frente, antes de mexer na textura.
+- **A foto manda mais que o processo (de novo)**: a melhor foto da categoria nem sempre é a mais recente — a nitidez do rosto
+  com os olhos a 64 px separa a coletiva tremida do treino nítido.
+- **O "lado de luz" não é sempre o mais claro**: com o sol estourando metade do rosto, o lado bom é o mais perto de uma
+  exposição normal.
+- **Fendas finas mudam de natureza com a resolução**: a fenda da boca era fechada pela rasterização em 1024² e virou borda de
+  ilha em 2048² (o borrão do inpaint em cima dos lábios).
+- **Um detector de manchas precisa ser LOCAL**: a sombra larga de uma maçã funda e a linha da barba que sobe na bochecha são da
+  pessoa; o cacho na testa e o borrão de processamento são locais (área 0,6–6% da região, ≥ 20 L*).
+- **O segmentador chama a barba e as sobrancelhas de pele do rosto** (a classe 3): o cabelo (a 1) pode sair do rosto inteiro
+  sem levar a barba.
+
 ## Cabelo 3D dos jogadores (Etapa 5, 28/11): pesquisa, decisões e medidas
 
 Pedido do dono: "faz os rostos certos de cada jogador, mas faz ficar boa, o formato da cabeça, cabelo etc.". Esta parte é

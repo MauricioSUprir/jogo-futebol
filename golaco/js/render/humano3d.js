@@ -130,6 +130,9 @@ uniform highp sampler2D tKits;
 uniform sampler2D tReg;
 uniform sampler2D tCabeca;
 uniform highp sampler2DArray tRostos;
+uniform highp sampler2DArray tRostosD; // v4 (29/11): o RETÂNGULO DO ROSTO em resolução maior (uRostoRet: u0, v0, largura, altura)
+uniform vec4 uRostoRet;
+uniform float uPisoRosto;              // o piso de luz da cabeça (0 = desligado: fora da edição pro dos rostos reais)
 uniform highp sampler2DArray tLogos;
 uniform sampler2D tDigitos;
 uniform vec4 uNumero; // caixa do número das costas na UV (u0, v0, u1, v1)
@@ -162,6 +165,10 @@ float fwR(vec3 k) { return abs(dot(k, gRx)) + abs(dot(k, gRy)); } // fwidth(dot(
 // anisotropia 4) ficam no textureGrad (R1-1 da revisão)
 float lodUv(vec2 tam) { vec2 a = gUx * tam, b = gUy * tam; return 0.5 * log2(max(max(dot(a, a), dot(b, b)), 1e-12)); }
 float aa(float x, float w) { return smoothstep(-w, w, x); }
+// o PISO DE LUZ da cabeça (v4, "o rosto tem de parecer a FOTO"): o peso de cada pixel (a frente da cabeça, sem o pescoço nem
+// o cabelo do couro), escrito no COR_F e lido depois das luzes (PISO_F)
+float gPiso = 0.0;
+float gCobCabelo = 0.0;
 // O COURO (o cabelo pintado na cabeça, por cima da textura do rosto): em D a pele do jogador (o careca e o raspado sem o cabelo
 // que a foto deixou no crânio) e, por cima, o cabelo do penteado (a cobertura do bloco dele; a luminância × 2 × a cor). As duas
 // leituras por textureLod com o nível da derivada do topo (lodUv: o mesmo cuidado do rosto, item 63), no máximo uCabLodMax.
@@ -178,6 +185,7 @@ vec3 couroCabelo(vec3 cor, vec4 kc, vec2 uv, vec3 pele) {   // (uv = o vUv: aqui
   if (r.z > 0.0) {
     vec4 t = textureLod(tCabelo, r.xy + q * r.zw, min(lodUv(uCabTam * r.zw * dq), uCabLodMax));
     cor = mix(cor, kc.rgb * 2.0 * t.r, t.a);
+    gCobCabelo = t.a;
   }
   return cor;
 }
@@ -268,6 +276,24 @@ vec3 decais(vec3 cor, int reg) {
   return cor;
 }
 `;
+// O PISO DE LUZ DA CABEÇA (v4, dono 29/11: "pega uma foto do jogador, tenta fazer um copia e cola"): de dia, com o rosto na
+// sombra (o time que joga de costas para o sol, ~metade dos closes), a cabeça só recebia o céu (o hemisfério: ~0,2 da cor, e
+// azulado) e saía escura e suja — L* 9 a 16 no close contra 37 a 45 da foto. A luz DIFUSA total da cabeça (o sol + o céu)
+// não fica abaixo de uPisoRosto × o brilho do céu, em luz branca: 0,75 × o céu do dia (~1,0), perto da irradiância (0,83) em que o ACES
+// do three devolve a cor da textura (a cor da foto) com ΔL* ≈ −1 (a conta: tools/rostos-reais/README.md, "A luz do jogo").
+// É um mínimo, não uma luz a mais: o rosto ao sol fica como antes; à noite o céu é ~0,09 e o piso quase some (os refletores
+// mandam). Só na cabeça (o corpo, o estádio e os outros materiais não mudam) e só com os rostos reais ligados (a edição pro):
+// a luz "só do personagem" dos motores (Unreal, Lighting Channels: "primarily intended for cinematic use").
+const PISO_F = `
+#include <lights_fragment_end>
+#if NUM_HEMI_LIGHTS > 0
+if (gPiso > 0.0) {
+  float ceu = dot(hemisphereLights[0].skyColor, vec3(0.2126, 0.7152, 0.0722));
+  vec3 alvo = material.diffuseColor * (ceu * gPiso);
+  reflectedLight.indirectDiffuse += max(alvo - (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse), vec3(0.0));
+}
+#endif
+`;
 const COR_F = `
 {
   gRx = dFdx(vRest); gRy = dFdy(vRest); gUx = dFdx(vUv); gUy = dFdy(vUv); // no fluxo uniforme (item 63)
@@ -277,8 +303,21 @@ const COR_F = `
     vec3 peleRef = kit(11).rgb;
     if (camada > 0.5) {
       cor = textureLod(tRostos, vec3(vUv, camada), lodUv(vec2(textureSize(tRostos, 0).xy))).rgb; // o rosto do próprio jogador (a foto levada à pele da cabeça)
-      if (kit(29).w > 0.5) peleRef = (textureLod(tRostos, vec3(REF_TESTA, camada), 4.0).rgb + textureLod(tRostos, vec3(REF_MACA_E, camada), 4.0).rgb
-        + textureLod(tRostos, vec3(REF_MACA_D, camada), 4.0).rgb) / 3.0;
+      // v4: dentro do retângulo do rosto, a textura dele em resolução maior (a mesma UV: o retângulo é um pedaço dela); a borda
+      // de 3% mistura com a cabeça (as duas saem da mesma imagem de trabalho: a borda não aparece). textureLod com o nível da
+      // derivada do topo (lodUv: fluxo não uniforme sem derivada implícita, item 63)
+      vec2 qd = (vUv - uRostoRet.xy) / max(uRostoRet.zw, vec2(1e-4));
+      float wd = uRostoRet.z > 0.0 ? smoothstep(0.0, 0.03, min(min(qd.x, 1.0 - qd.x), min(qd.y, 1.0 - qd.y))) : 0.0;
+      if (wd > 0.0) cor = mix(cor, textureLod(tRostosD, vec3(qd, camada), lodUv(vec2(textureSize(tRostosD, 0).xy) / uRostoRet.zw)).rgb, wd);
+      // (os três pontos moram no retângulo do rosto: lidos da textura dele no nível 5,25 — a mesma área, ~3 cm, do nível 4 da
+      // cabeça de 512² e da de 256² de antes; sem o retângulo, a cabeça)
+      if (kit(29).w > 0.5) {
+        if (uRostoRet.z > 0.0) peleRef = (textureLod(tRostosD, vec3((REF_TESTA - uRostoRet.xy) / uRostoRet.zw, camada), 5.25).rgb
+          + textureLod(tRostosD, vec3((REF_MACA_E - uRostoRet.xy) / uRostoRet.zw, camada), 5.25).rgb
+          + textureLod(tRostosD, vec3((REF_MACA_D - uRostoRet.xy) / uRostoRet.zw, camada), 5.25).rgb) / 3.0;
+        else peleRef = (textureLod(tRostos, vec3(REF_TESTA, camada), 4.0).rgb + textureLod(tRostos, vec3(REF_MACA_E, camada), 4.0).rgb
+          + textureLod(tRostos, vec3(REF_MACA_D, camada), 4.0).rgb) / 3.0;
+      }
     } else {
       vec4 tc = textureLod(tCabeca, vUv, lodUv(vec2(textureSize(tCabeca, 0))));
       vec3 pele = kit(11).rgb, tomRB = vec3(0.78, 0.55, 0.43);
@@ -291,6 +330,9 @@ const COR_F = `
     }
     vec4 kc = kit(29);
     if (kc.w > 0.5) cor = couroCabelo(cor, kc, vUv, peleRef);
+    // o piso de luz: da frente da orelha para a frente (x de −3 a +3 cm), do queixo para cima (some no pescoço até a costura
+    // com o corpo, y 1,505 → 1,55 m) e fora do cabelo do couro
+    gPiso = uPisoRosto * smoothstep(-0.03, 0.03, vRest.x) * smoothstep(1.505, 1.55, vRest.y) * (1.0 - gCobCabelo);
   } else {
     int r = int(texture(tReg, vUv).r * 255.0 + 0.5);
     vec4 k0 = kit(0), k1 = kit(1), pad = kit(12), est = kit(13);
@@ -361,6 +403,7 @@ function remendo(sh, uniforms, cor) {
     f = trocar(f, '#include <common>', '#include <common>\n' + DECL_F, 'fragment');
     f = trocar(f, '#include <color_fragment>', '#include <color_fragment>\n' + COR_F, 'fragment');
     f = trocar(f, '#include <normal_fragment_maps>', NORMAL_MAPS_F, 'fragment');
+    f = trocar(f, '#include <lights_fragment_end>', PISO_F, 'fragment');
     sh.fragmentShader = f;
   }
 }
@@ -381,6 +424,7 @@ export function criarHumano3D(cena, dados, opc = {}) {
   const uniforms = {
     tOssos: { value: null }, tKits: { value: null }, tReg: { value: texReg },
     tCabeca: { value: opc.cabeca ?? null }, tDigitos: { value: atlasDigitos() }, tRostos: { value: null }, tLogos: { value: null },
+    tRostosD: { value: null }, uRostoRet: { value: new THREE.Vector4() }, uPisoRosto: { value: 0 },
     tFormas: { value: null },
     uNumero: { value: new THREE.Vector4() },
     tCabelo: { value: null }, uCabTam: { value: new THREE.Vector2(1, 1) }, uCabD: { value: new THREE.Vector4() }, uVCouro: { value: 0.5 },
@@ -409,7 +453,7 @@ export function criarHumano3D(cena, dados, opc = {}) {
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0, normalMap: texNormal, normalScale: new THREE.Vector2(0.8, 0.8) });
   mat.defines = { USE_UV: '' }; // o vUv (máscara de regiões, cabeça, número) sem um mapa de cor
   mat.onBeforeCompile = sh => remendo(sh, uniforms, true);
-  mat.customProgramCacheKey = () => 'humano-v4';
+  mat.customProgramCacheKey = () => 'humano-v5';
   // a sombra do estádio (item 46: render/sombra-estadio-gpu.js), como no manequim
   comSombraEstadio(mat);
   const matSombra = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
@@ -442,8 +486,14 @@ export function criarHumano3D(cena, dados, opc = {}) {
   }).catch(e => { cabErro = String(e?.message ?? e); console.error('cabelos:', e); });
   // rostos reais (edição pro): uma DataArrayTexture com uma camada por jogador da partida (a 0 fica vazia: a cabeça do
   // Rocketbox); a camada entra quando a imagem chega (versaoRostos muda e a fachada reescreve as linhas do uniforme)
-  const LADO_R = opc.qualidade === 'alta' ? 512 : 256, CAMADAS = 40;
-  const rost = { indice: null, camadas: new Map(), pendentes: new Set(), prox: 1, versao: 0, dados: null, tex: null, molde: null };
+  // v4 (29/11): a CABEÇA em 384² na Alta e 128² nas outras (era 512 e 256) e o RETÂNGULO DO ROSTO (forma-molde.json rosto.ret,
+  // ~0,42 × 0,40 da UV) à parte em 512² e 256²: o rosto com ~2,4× (Alta) e ~2,4× (Média) os texels de antes. VRAM com as 40
+  // camadas e os mips: Alta 55,9 → 31,5 + 55,9 = 87,4 MB (+31,5); Média e Baixa 14,0 → 3,5 + 14,0 = 17,5 MB (+25%)
+  const LADO_R = opc.qualidade === 'alta' ? 384 : 128, LADO_D = opc.qualidade === 'alta' ? 512 : 256, CAMADAS = 40;
+  // o piso de luz da cabeça (PISO_F): × o brilho do céu; só com os rostos reais (definirRostos: a edição pro)
+  const PISO_ROSTO = 0.75;
+  const rost = { indice: null, camadas: new Map(), pendentes: new Set(), prox: 1, versao: 0, dados: null, tex: null, molde: null,
+    dadosD: null, texD: null, detalhes: 0 };
   // a FORMA da cabeça de cada um (Etapa 5.2c; ver "A forma" no DECL_V): o molde (assets/rostos-reais/forma-molde.json, os
   // vértices que mexem nas LOD0–1) e uma DataArrayTexture RGBA8 com as mesmas camadas dos rostos (2 texels por vértice)
   const LARG_F = 128;
@@ -464,6 +514,9 @@ export function criarHumano3D(cena, dados, opc = {}) {
   function aplicarMolde(m) {
     const ls = [0, 1].map(nv => m?.lods?.find(l => l.nivel === nv));
     const ok = ls.every((l, i) => l && niveis[i] && l.nv === corpo.lods[i].partes.cabeca.nv && Array.isArray(l.mexem));
+    // v4: o retângulo do rosto (a textura dele em resolução maior); sem ele, só a cabeça
+    const r = m?.rosto?.ret;
+    if (Array.isArray(r) && r.length === 4 && r.every(x => x >= 0 && x <= 1) && r[2] > 0 && r[3] > 0) uniforms.uRostoRet.value.set(r[0], r[1], r[2], r[3]);
     if (!ok) { console.warn('rostos: forma-molde.json não bate com o corpo (a forma fica de fora)'); return null; }
     let base = 0;
     ls.forEach((l, i) => {
@@ -484,6 +537,13 @@ export function criarHumano3D(cena, dados, opc = {}) {
     rost.tex.minFilter = THREE.LinearMipmapLinearFilter; rost.tex.magFilter = THREE.LinearFilter;
     rost.tex.needsUpdate = true;
     uniforms.tRostos.value = rost.tex;
+    rost.dadosD = new Uint8Array(LADO_D * LADO_D * 4 * CAMADAS);
+    rost.texD = new THREE.DataArrayTexture(rost.dadosD, LADO_D, LADO_D, CAMADAS);
+    rost.texD.colorSpace = THREE.SRGBColorSpace;
+    rost.texD.generateMipmaps = true;
+    rost.texD.minFilter = THREE.LinearMipmapLinearFilter; rost.texD.magFilter = THREE.LinearFilter;
+    rost.texD.needsUpdate = true;
+    uniforms.tRostosD.value = rost.texD;
     return rost.tex;
   }
   const cv = typeof document !== 'undefined' ? document.createElement('canvas') : null;
@@ -522,10 +582,12 @@ export function criarHumano3D(cena, dados, opc = {}) {
     logos.versao++;
   }
   async function carregarRosto(chave, url, camada) {
-    // a textura e a forma juntas (a forma que falta ou não bate com o molde fica em zero: a cabeça base com o rosto)
-    const [img, forma] = await Promise.all([
+    // a textura, a do rosto (v4) e a forma juntas (a forma que falta ou não bate com o molde fica em zero: a cabeça base com o
+    // rosto; a textura do rosto que falta sai do retângulo da cabeça)
+    const [img, forma, imgD] = await Promise.all([
       new Promise((ok, falha) => { const i = new Image(); i.onload = () => ok(i); i.onerror = falha; i.src = url; }),
       Promise.all([rost.molde, fetch(url.replace(/\.webp$/, '.forma.bin')).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null)]),
+      new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url.replace(/\.webp$/, '.rosto.webp'); }),
     ]);
     if (!cv) return;
     const [molde, buf] = forma;
@@ -549,6 +611,7 @@ export function criarHumano3D(cena, dados, opc = {}) {
     const g = cv.getContext('2d', { willReadFrequently: true });
     // a DataArrayTexture não vira a imagem (sem flipY em 3D): a linha 0 dos dados é o v = 0 (embaixo)
     g.setTransform(1, 0, 0, -1, 0, LADO_R);
+    g.imageSmoothingQuality = 'high'; // (a imagem de 512² reduzida: sem o 'high', o bilinear pulava pixels)
     g.drawImage(img, 0, 0, LADO_R, LADO_R);
     const px = g.getImageData(0, 0, LADO_R, LADO_R).data;
     texRostos();
@@ -556,6 +619,17 @@ export function criarHumano3D(cena, dados, opc = {}) {
     // só a camada nova sobe para a GPU (sem isso, cada rosto que chegava subia as 40 camadas: ~42 MB por rosto na Alta)
     if (rost.tex.addLayerUpdate) rost.tex.addLayerUpdate(camada);
     rost.tex.needsUpdate = true;
+    // o retângulo do rosto (v4): a textura dele ou, sem ela, o mesmo pedaço da cabeça
+    const R = uniforms.uRostoRet.value;
+    cv.width = cv.height = LADO_D;
+    g.setTransform(1, 0, 0, -1, 0, LADO_D);
+    g.imageSmoothingQuality = 'high';
+    if (imgD) g.drawImage(imgD, 0, 0, LADO_D, LADO_D);
+    else g.drawImage(img, R.x * img.width, (1 - R.y - R.w) * img.height, R.z * img.width, R.w * img.height, 0, 0, LADO_D, LADO_D);
+    rost.dadosD.set(g.getImageData(0, 0, LADO_D, LADO_D).data, camada * LADO_D * LADO_D * 4);
+    if (rost.texD.addLayerUpdate) rost.texD.addLayerUpdate(camada);
+    rost.texD.needsUpdate = true;
+    if (imgD) rost.detalhes++;
     rost.camadas.set(chave, camada);
     rost.versao++;
   }
@@ -659,6 +733,7 @@ export function criarHumano3D(cena, dados, opc = {}) {
     /** O índice dos rostos reais ({chave: {nome, pele, foto}}) e a pasta das texturas (edição pro). */
     definirRostos(indice, base) {
       rost.indice = indice; rost.base = base;
+      uniforms.uPisoRosto.value = PISO_ROSTO;
       rost.molde ??= fetch(new URL('../forma-molde.json', base)).then(r => (r.ok ? r.json() : null)).then(aplicarMolde).catch(() => null);
     },
     /** A pele (o tom da foto) do rosto real desta chave, ou null. */
@@ -691,7 +766,9 @@ export function criarHumano3D(cena, dados, opc = {}) {
     get logos() { return { carregados: logos.camadas.size, pedidos: logos.pendentes.size }; },
     get rostos() {
       return { indice: !!rost.indice, carregados: rost.camadas.size, pedidos: rost.pendentes.size, formas: rost.formas ?? 0, vertices: formas.n,
-        bytesFormas: formas.dados ? formas.dados.byteLength : 0 };
+        bytesFormas: formas.dados ? formas.dados.byteLength : 0, detalhes: rost.detalhes, ladoCabeca: LADO_R, ladoRosto: LADO_D,
+        bytesRostos: rost.dados ? rost.dados.byteLength + rost.dadosD.byteLength : 0, piso: uniforms.uPisoRosto.value,
+        retangulo: uniforms.uRostoRet.value.toArray() };
     },
     definirCabeca(tex) { uniforms.tCabeca.value = tex; },
     dispose() {
