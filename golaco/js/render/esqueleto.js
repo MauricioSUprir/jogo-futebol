@@ -62,6 +62,14 @@ const MEMBROS = [
   [16, 0, JE.joelhoD, JE.tornozeloD], [17, 16, -1, -1], [18, 17, -1, -1],
 ];
 const ESC_MIN = 0.9, ESC_MAX = 1.1;
+/**
+ * O VOLUME NA DOBRA FORTE (Etapa 5.4, item 49 da FILA: "volume na dobra ≥ 80%", o joelho a 120° do chute): a pele linear
+ * murcha a junta que dobra muito (o "efeito papel de bala": a seção perto do joelho guardava 77% da área a 120°). O ajudante de
+ * meio giro de cada joelho e cotovelo (os ossos 19–22) cresce em volta da junta pela dobra: × (1 + `ganho` × suave(de, ate)),
+ * de `de` (nada até lá: a corrida e o andar ficam como antes) a `ate` graus. A junta não sai do lugar (a escala é em volta
+ * dela); só os vértices divididos entre os dois ossos da dobra (os do ajudante) incham.
+ */
+export const VOLUME_DOBRA = { de: 70, ate: 140, ganho: 0.10 };
 const sq = Math.sqrt;
 
 /**
@@ -622,6 +630,18 @@ export function criarEsqueleto(repouso) {
     for (let h = 0; h < AJ_PAR.length; h++) {
       const b = N_PRINC + h, ia = IA[b], ob = off + b * 12;
       meio(out, off + AJ_PAR[h][0] * 12, off + AJ_PAR[h][1] * 12, ob);
+      // o volume na dobra forte (joelhos e cotovelos: h 0–3): a escala em volta da junta pela dobra (VOLUME_DOBRA)
+      if (h < 4) {
+        const a0 = IA[AJ_PAR[h][0]] * 3, j1 = ia * 3, a2 = IB[AJ_PAR[h][1]] * 3;
+        const ux = D[j1] - D[a0], uy = D[j1 + 1] - D[a0 + 1], uz = D[j1 + 2] - D[a0 + 2];
+        const vx = D[a2] - D[j1], vy = D[a2 + 1] - D[j1 + 1], vz = D[a2 + 2] - D[j1 + 2];
+        const cs = (ux * vx + uy * vy + uz * vz) / (sq((ux * ux + uy * uy + uz * uz) * (vx * vx + vy * vy + vz * vz)) || 1);
+        const g = (Math.acos(cs < -1 ? -1 : cs > 1 ? 1 : cs) * 180) / Math.PI;
+        let t = (g - VOLUME_DOBRA.de) / (VOLUME_DOBRA.ate - VOLUME_DOBRA.de);
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const k = 1 + VOLUME_DOBRA.ganho * t * t * (3 - 2 * t);
+        if (k !== 1) for (const q of [0, 1, 2, 4, 5, 6, 8, 9, 10]) out[ob + q] *= k;
+      }
       const jx = D0[ia * 3], jy = D0[ia * 3 + 1], jz = D0[ia * 3 + 2];
       out[ob + 3] = D[ia * 3] - (out[ob] * jx + out[ob + 1] * jy + out[ob + 2] * jz);
       out[ob + 7] = D[ia * 3 + 1] - (out[ob + 4] * jx + out[ob + 5] * jy + out[ob + 6] * jz);
