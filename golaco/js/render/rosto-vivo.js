@@ -483,7 +483,8 @@ export function pesosRostoVivo(cab, anat) {
  * O peso da mola de cada vértice de um penteado (Float32Array(nv), 0–1) e o ponto de ancoragem (o centro dos pesos, no
  * repouso): sobe da altura da orelha (1,665 m) até a ponta mais baixa do penteado; nada na frente das orelhas (a franja e as
  * costeletas ficam) nem em volta delas; no black power, o volume de fora (a distância ao centro do crânio). classe: a de
- * classeCabelo().
+ * classeCabelo(). Com a cabeça (a malha da LOD0), também a PELE perto de cada vértice que a mola mexe (pelePerto): {w, ancora,
+ * pele (Int8Array(nv · 4) ou null)}.
  */
 export function pesosMolaCabelo(g, classe, centro, cabeca = null) {
   const nv = g.nv, w = new Float32Array(nv);

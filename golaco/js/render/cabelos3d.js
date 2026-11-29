@@ -15,7 +15,8 @@
 //  - a MOLA (Etapa 5.3, o rosto vivo; render/rosto-vivo.js): cada vértice tem o peso `aMola` (0 na raiz e no alto da cabeça, 1
 //    na ponta de baixo: pesosMolaCabelo) e cada instância o deslocamento da mola dela (no repouso da cabeça) numa textura de
 //    dados (tMola, um texel por instância, escrito a cada quadro por `mola(p, x, y, z)`). O shader soma peso × deslocamento
-//    ANTES da matriz da instância (também na sombra) e nunca deixa a ponta entrar no crânio (a distância normalizada ao
+//    ANTES da matriz da instância (também na sombra) e nunca deixa a ponta passar do plano da pele mais perto dela (`aPele`:
+//    para a FOLGA_MOLA dela; os pesos e a pele calculados na carga, em fatias), entrar no crânio (a distância normalizada ao
 //    elipsoide dele não diminui), no pescoço (a distância ao eixo dele não diminui) nem descer abaixo da base do pescoço.
 import * as THREE from 'three';
 import { lerCabelos, IDX_ESTILO, ESTILOS_CABELO } from './cabelos-dados.js';
