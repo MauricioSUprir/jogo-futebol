@@ -109,7 +109,8 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   #632 (06/11); item 45 (os gráficos do celular, Baixa e Média) ENTREGUE no PR #639 (20/11); I-3 (itens 46, a sombra do
   estádio de dia, e 47, a torcida que reage em onda no gol e na chance) ENTREGUE no PR #654 (26/11); F1 (a forma da cabeça e o
   rosto v3 dos rostos reais) e o item 131 (o cabelo 3D) ENTREGUES no PR #656 (28/11); o rosto "copia e cola" (F1, v4) no PR
-  #658 (29/11); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33, 34 e 35.
+  #658 (29/11); o rosto vivo (Etapa 5.3, fase 1 do "100% mais realismo": o tecido mole, o piscar, o olhar, a boca e a mola do
+  cabelo) no PR #659 (29/11); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33, 34, 35 e 36.
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -1191,6 +1192,36 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     - **Fendas finas mudam de natureza com a resolução** (a da boca virou borda de ilha em 2048²).
     - **Um detector de manchas tem de ser LOCAL** (a sombra larga da maçã e a linha da barba são da pessoa).
     - **O segmentador chama a barba e as sobrancelhas de pele do rosto**: o cabelo sai do rosto sem levar a barba.
+- **O rosto vivo** (Etapa 5.3, fase 1, PR #659; dono, 29/11: "aumente em 100% a taxa de realismo dos jogadores, também,
+  colocando física nos elementos do rosto, de uma forma equilibrada e realista"; contrato "O rosto vivo — Etapa 5.3",
+  `PESQUISA-ETAPA5.md` "Etapa 5.3 — o rosto vivo"; as escolhas no "Depende do dono" 36): só desenho (fecho 0, hashes IGUAIS,
+  nada no `config.js`), só no corpo humano (`?corpo=humano` e a edição pro); `?vivo=0` desliga.
+  - `js/render/rosto-vivo.js` (PURO, sob demanda; o gêmeo em JS de cada conta dos shaders):
+    - **o tecido mole** (bochechas, papada, queixo e lábios): molas guiadas pela trajetória DESENHADA do rosto, por um
+      passa-baixa de 6 Hz, com ganho e teto; subpassos ≤ 1/240 s, a âncora interpolada dentro do quadro por uma parábola;
+      assenta no corte e no teletransporte;
+    - **o piscar** pelos dados reais (a taxa de cada um pelo id, a fadiga, a bola perto inibe, a piscada da sacada grande);
+    - **o olhar** como direção NO MUNDO (o vestíbulo-ocular de graça), perseguição, sacadas pela sequência principal, os
+      limites do globo e a pálpebra que segue o olhar vertical;
+    - **a boca**: fechada parado e andando, ofegante com o esforço, o `grito` da comemoração; a mandíbula gira num eixo mais
+      baixo que o côndilo e avança;
+    - **a mola do cabelo** por classe de penteado (longo e dreads ~1,4 Hz, Keller 2010).
+  - Shaders: `humano3d.js` `rostoVivo` (no repouso, depois da forma e antes da pele: as cenas, o replay e a sombra iguais;
+    os atributos `aVivo` e `aOlho`, o kit em 36 texels); `cabelos3d.js` `molaCabelo` (o plano da pele de cada vértice,
+    `aPele`, o elipsoide do crânio, o cilindro do pescoço, a base do pescoço).
+  - Antes → depois: o tecido correndo 0 → 1,7 mm (p99 4,3); piscadas 0 → 14,6 por minuto (descida 88 ms, total 337 ms; o real
+    92 e 334); o olhar na bola p90 3,7°; o grito 30 mm; o cabelo longo correndo 0 → 19 mm; nada atravessa; CPU ≤ 0,2 ms por
+    quadro; +0 chamadas; +189 KB de memória de vídeo; o download inicial +1,2 KB (a cola).
+  - Testes: `teste-rosto-vivo` (Node, padrão), `teste-cabelos` A6–A7 e `teste-corpo-tela` C23–C27 (`--so-vivo`); folhas
+    `tools/prints-rosto-vivo.mjs`.
+  - Lições:
+    - **A pose do jogo não é uma trajetória física**: a cabeça desenhada anda em retas com quinas (degraus de 100–230 m/s² a cada
+      passada); a física secundária pede um passa-baixa antes de derivar e o ganho pela ordem de grandeza real (~1 g).
+    - **Restrição isotrópica é conservadora demais para o que desliza**: o teto do peso pela folga parava as pontas deitadas na
+      nuca; o plano da pele no ponto mais perto (4 bytes por vértice) deixa a mecha correr de lado e só segura para dentro.
+    - **A mandíbula não gira no côndilo**: o centro de rotação fica no ramo (Grant 1973); girando na ATM, o ângulo da mandíbula
+      ia 3 cm para trás no grito e virava a pele.
+    - **Filtro e corte**: depois do corte o filtro começa no regime da rampa e só guia depois de 2 quadros (sem o tranco).
 - **Cabelos 3D** (Etapa 5, 28/11; dono: "faz os rostos certos de cada jogador, mas faz ficar boa, o formato da cabeça,
   cabelo etc."; PR #656; contrato "Cabelos 3D — Etapa 5", `PESQUISA-ETAPA5.md` "Cabelo 3D dos jogadores"; item 131 da FILA,
   as escolhas no "Depende do dono" 34): só com o corpo humano (`?corpo=humano` e a edição pro). Só desenho (fecho 0, hashes

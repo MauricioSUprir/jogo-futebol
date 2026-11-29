@@ -5178,7 +5178,7 @@ por PR (a 1ª: o Brasileirão, `br`).
     `uRostoRet` a cor vem da `tRostosD` (as coordenadas do retângulo; `textureLod` com o nível da derivada do topo, `lodUv`, a
     regra das derivadas do item 63), misturada com a cabeça nos 3% da borda; a pele de referência do couro (`peleRef`) lida da
     `tRostosD` no nível 5,25 (a mesma área do nível 4 de antes). O rosto que chega sem o `.rosto.webp` usa o mesmo pedaço da
-    cabeça (nada quebra com os assets de antes). `customProgramCacheKey` 'humano-v5'.
+    cabeça (nada quebra com os assets de antes). `customProgramCacheKey` 'humano-v5' ('humano-v6' desde o rosto vivo, Etapa 5.3).
   - **O piso de luz da cabeça** (`PISO_F`, depois do `lights_fragment_end`): com o peso `gPiso` (a frente da cabeça, x de −3 a
     +3 cm; some do queixo para o pescoço, y 1,505 → 1,55 m; zero no cabelo do couro), a luz difusa total da cabeça não fica
     abaixo de `uPisoRosto` × o brilho do céu (a luminância do `hemisphereLights[0].skyColor`) × a cor (luz branca). `PISO_ROSTO`
@@ -5314,6 +5314,59 @@ sem o corpo humano nada do cabelo é pedido). Pesquisa e decisões: `PESQUISA-ET
   (OCULTA), C16 (+1 a +2 chamadas no mesmo quadro); `teste-carga` (`SO_CORPO_HUMANO`: nada disso no download inicial).
   Folhas: `tools/prints-cabelos.mjs`; identidade: `tools/humano/sface_cabelos.py`.
 
+## O rosto vivo — Etapa 5.3 (29/11; contrato)
+
+Dono, 29/11: "aumente em 100% a taxa de realismo dos jogadores, também, colocando física nos elementos do rosto, de uma forma
+equilibrada e realista". O tecido mole do rosto com mola, o piscar, o olhar, a boca (a respiração e o grito) e a mola do
+cabelo, SÓ no corpo humano (`?corpo=humano` e a edição pro do TM). SÓ DESENHO: nada entra na simulação (`fecho-hash --diff` 0;
+`hash-igual` e `hash-partida` IGUAIS), nenhuma constante no `config.js` nem na `comemoracao.js`, nada de `Math.random` (a
+variação de cada jogador vem do id). O manequim não muda. Pesquisa, números e decisões: `PESQUISA-ETAPA5.md`, "Etapa 5.3 — o
+rosto vivo"; as escolhas no "Depende do dono" 36.
+
+- **`js/render/rosto-vivo.js`** (PURO, sob demanda com o corpo humano; o mesmo código no navegador e em Node): `VIVO` (todas as
+  constantes: o impulso, o tecido, o lábio, o cabelo por classe, o salto, o `fade` em px, o piscar, o olhar, a boca),
+  `anatomiaRosto(cabeça da LOD0)` → `{olhos: [{c, r, lado, vert, …}] (z < 0 primeiro), fechar, boca, atm, …}` ou null (a malha
+  não bate: o rosto fica parado), `pesosRostoVivo(cabeça, anat)` → `{vivo: Uint8 [tecido, lábio, mandíbula, 0], olho: Uint8
+  [pálpebra de cima, de baixo, globo, lado]}` por vértice (ZERO no crânio-base, nos dentes e nas orelhas; os soldados da costura
+  iguais), `criarRostoVivo(anat)` (o gerente: `quadro(dt, n, itens, S, esc, alturas, bola, corte)` → 16 floats por boneco: T0 o
+  tecido xyz + a mandíbula (rad), T1 o lábio xyz + o piscar (0–1), T2 o yaw de cada olho e o pitch, T3 o cabelo xyz + o
+  liga-desliga; `forcar(mapa)`, `estado`, `estadoDe(id)`, `definirCabelos`), `deformarRosto` e `molaCabelo` (as MESMAS contas
+  dos shaders, para os testes), `pesosMolaCabelo(geometria, classe, centro, cabeça)` → `{w, ancora, pele}`, `pelePerto`,
+  `classeCabelo`, `MOLA_LIMITES`, `FOLGA_MOLA` (2,6 mm), `PELE_MAX` (30 mm).
+- **A dinâmica** (por jogador, pelo id do boneco): o impulso = a trajetória DESENHADA de um ponto do rosto (a matriz de pele do
+  osso da cabeça) por um passa-baixa de 2ª ordem (6 Hz), × o ganho, com teto, mais a gravidade; molas de 3 eixos (o tecido, o
+  lábio, a do cabelo de cada classe; a do cabelo mais dura na vertical) por Euler semi-implícito em subpassos ≤ 1/240 s, com a
+  âncora interpolada dentro do quadro; o teto suave (tanh). **Assenta** (zera e só volta a ser guiada depois de 2 quadros com o
+  histórico novo): no `corte` da página, num salto de mais de 0,3 m + 14 m/s × dt e num quadro de mais de 0,25 s. Parado de pé:
+  zero; `dt` 0 (pausa): congela. Liga-desliga pela altura na tela: 0 abaixo de 108 px, 1 acima de 140 px (nada calcula quando
+  ninguém está perto: só as LOD0–1 têm pesos).
+- **O piscar, o olhar e a boca**: a taxa de cada um pelo id (12–20 por minuto, + fadiga, − bola perto), a descida, a fase fechada
+  e a subida (1 − u)³, as parciais, a piscada puxada pela sacada grande; o olhar como DIREÇÃO NO MUNDO (a bola; nas cenas e sem
+  bola, o olhar ocioso), a perseguição, as sacadas pela sequência principal, os limites do globo, a pálpebra que segue o olhar
+  vertical; a boca fechada parado e andando, ofegante com o esforço (a respiração pela velocidade acumulada), o `grito` (0–1) da
+  comemoração.
+- **`js/render/humano3d.js`**: os atributos `aVivo` e `aOlho` (Uint8 normalizados; zeros no corpo e nas LOD2–3); o kit passa a
+  36 texels (32–35 = o rosto vivo, escritos a cada quadro); a função `rostoVivo(p, n)` do vertex shader, no REPOUSO, DEPOIS da
+  forma e ANTES da pele (as cenas, o replay e a sombra iguais): o globo gira em volta do centro dele (o da forma: os texels 2n
+  e 2n + 1 da textura das formas), as pálpebras pelo piscar e pelo olhar vertical, a mandíbula em volta do eixo `atm` e para a
+  frente (`uVivoT`), o tecido e o lábio somados pelo peso. `atualizar(itens, camera, alturaPx, teto, ctx)`: `ctx = {dt (s do
+  desenho; 0 na pausa; × a velocidade do replay), bola ({x, y, z} ou null), corte}`; `itens[p].grito`. `vivo` (o estado: ligado,
+  ativos, msPorQuadro, bytes), `vivoDe(id, itens)`, `forcarVivo(mapa)`. Sem anatomia ou com `?vivo=0`: o liga-desliga em 0.
+- **`js/render/cabelos3d.js`**: `carregarCabelos(qualidade, cabeça)` calcula os pesos e a pele perto em fatias de ≤ 6 ms; os
+  atributos `aMola` (o peso: 0 na raiz e no alto da cabeça, 1 na ponta de baixo; zero em volta das orelhas) e `aPele` (Int8: a
+  normal do ponto mais perto da pele até o vértice e a folga ÷ `PELE_MAX`); a textura `tMola` (o deslocamento de cada
+  instância, lida por `getIndirectIndex(gl_DrawID)`); no shader `molaCabelo`: o deslocamento × o peso, para fora do plano da
+  pele (a `FOLGA_MOLA` dele), do elipsoide do crânio e do cilindro do pescoço, e nunca abaixo da base do pescoço (1,505 m). A
+  mesma chamada da `BatchedMesh` (e a da sombra).
+- **A página** (`main.js`, `render/jogador3d.js`, `render/prejogo.js`): o `ctxVivo` a cada quadro (o do jogo, o do replay no
+  tempo do replay e o do pré-jogo); o `grito` só nas cópias da comemoração (o autor 1, os colegas 0,85, o resto do time 0,5,
+  quem sofreu 0); `?vivo=0` desliga (os testes e as folhas do antes); `__golaco.estadio.vivo = {estado(), de(id), forcar(mapa)}`.
+- **Testes**: `teste-rosto-vivo` (Node, padrão: V1 a anatomia e os pesos, V2 a independência do quadro e sem tremor, V3 o corte
+  e o teletransporte, V4 as poses do jogo, V5 o piscar, V6 o olhar, V7 a boca, V8 nada atravessa, V9 o custo, o determinismo e a
+  pureza, V10 o replay); `teste-cabelos` A6 (as poses do jogo COM a mola) e A7 (os pesos e a mola no máximo a ≥ 2 mm da pele);
+  `teste-corpo-tela` C23–C27 (`--so-vivo`); `teste-carga` (`SO_CORPO_HUMANO`: o `rosto-vivo.js` fora do download inicial).
+  Folhas: `tools/prints-rosto-vivo.mjs <pasta> [--cenas corrida,cabeceio,comemoracao,forcado]` (em cima o antes, `?vivo=0`).
+
 ## Patrocínios nas camisas reais — SÓ a versão de teste (22/10; contrato)
 
 Dono, 22/10: "pode botar os patrocinadores sim, lembra que é só aquele teste? vamos tirar dps". Só na edição **pro**,
@@ -5347,7 +5400,7 @@ desenha nada.
 - **Caminho**:
   - `render/identidade-pagina.js carregarUniformes` baixa junto (só na pro).
   - `identidade.js comCamisasReais` põe `decais` (com a `url`) dentro de cada kit real.
-  - `render/jogador3d.js linhaKit` escreve até 6 decalques nas linhas 17–28 do kit (`TEXELS_KIT` 32):
+  - `render/jogador3d.js linhaKit` escreve até 6 decalques nas linhas 17–28 do kit (`TEXELS_KIT` 32; 36 desde o rosto vivo, que usa o 32–35):
     - A = [camada do logo, posição, largura em m, largura ÷ altura]; B = [cor, lado];
     - a largura relativa é da frente do tronco (0,34 m), com um teto de altura por posição; a caixa escrita é a largura ÷
       `escala` (a margem da borda fica fora do logo);

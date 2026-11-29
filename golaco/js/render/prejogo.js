@@ -264,6 +264,7 @@ export function criarPrejogo(ctx) {
     }
   }
 
+  const ctxVivo = { dt: 0, bola: null, corte: false };
   function desenharMundo(dt, agoraMs, renderizar, c, comCortejo, alfa, respira) {
     posicionarCamera(c);
     const { cena3d, jog3d, bola3d, campo, torcida } = ctx;
@@ -273,7 +274,8 @@ export function criarPrejogo(ctx) {
     if (p && p.id === 'tunel') { fx = 0; fz = 48; }
     else if (comCortejo) { fx = 0; fz = st.filaPronta ? 3.2 : clamp(c.lz, -10, 46); }
     cena3d.acompanhar(fx, fz);
-    jog3d.atualizar(montarLista(alfa, respira, agoraMs / 1000, comCortejo), camera());
+    ctxVivo.dt = dt; // (o rosto vivo)
+    jog3d.atualizar(montarLista(alfa, respira, agoraMs / 1000, comCortejo), camera(), ctxVivo);
     bola3d.atualizar(_bola, _q);
     campo.atualizar(agoraMs / 1000, camera(), renderizar);
     torcida.atualizar(agoraMs / 1000, st.emocao, camera(), ctx.som() ? ctx.som().relogioBatida : null, renderizar);

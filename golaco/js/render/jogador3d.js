@@ -415,7 +415,7 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
       const dados = await H.carregarHumano();
       const cab = await new Promise((ok, falha) => new THREE.TextureLoader().load(new URL('../../assets/jogador/cabeca-rb.webp', import.meta.url).href, ok, undefined, falha));
       cab.colorSpace = THREE.SRGBColorSpace;
-      humano = H.criarHumano3D(cena, dados, { qualidade, cabeca: cab });
+      humano = H.criarHumano3D(cena, dados, { qualidade, cabeca: cab, vivo: opc.vivo !== false });
       humano.definirSombras(sombras);
       if (glPedido) humano.definirGL(glPedido);
       if (rostosPedidos) humano.definirRostos(rostosPedidos.indice, rostosPedidos.base);
@@ -676,7 +676,8 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
     get humano() {
       return { pedido: opc.corpo === 'humano', pronto: !!humano, erro: humanoErro, triangulos: humano ? humano.triangulos : 0,
         niveis: humano ? humano.niveis.map(n => n.geo.instanceCount) : null, bonecos: humano ? itensH.length : 0,
-        rostos: humano ? humano.rostos : null, logos: humano ? humano.logos : null, cabelos: humano ? humano.cabelos : null };
+        rostos: humano ? humano.rostos : null, logos: humano ? humano.logos : null, cabelos: humano ? humano.cabelos : null,
+        vivo: humano ? humano.vivo : null };
     },
     /**
      * O contexto do desenho (main.js, na criação e no cena.aoRecriar): {amostras (o MSAA: o recorte do cabelo por alfa para
@@ -685,6 +686,9 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
     definirGL(o) { glPedido = { ...glPedido, ...o }; humano?.definirGL(o); },
     /** Testes e folhas de conferência: o penteado e a cor de cada id ({id: {estilo, cor '#rrggbb'}}; null volta à escolha). */
     forcarCabelos(mapa) { cabeloForcado = mapa ? new Map(Object.entries(mapa).map(([k, v]) => [+k, v])) : null; linhasKit.clear(); },
+    /** Testes: o rosto vivo (humano3d.js vivoDe, forcarVivo). */
+    vivoDe(id) { return humano ? humano.vivoDe(id, itensH) : null; },
+    forcarVivo(mapa) { humano?.forcarVivo(mapa); },
     /** Testes do corpo humano: {id: bits de OCULTA} somados aos da lista (a 1ª pessoa do replay sem rodar o replay); null tira. */
     forcarOculta(mapa) { ocultaForcada = mapa ? new Map(Object.entries(mapa).map(([k, v]) => [+k, v | 0])) : null; },
     /** O penteado escolhido para cada id desenhado no último quadro (testes): [{id, estilo, origem}] (só o corpo humano). */
@@ -698,14 +702,14 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
     },
     /**
      * lista: [{id, time, goleiro, kit?, pose (Float32Array já interpolada), controlado, proximo, pressiona, x, z, rumo,
-     * tecnico?, ocultar?}]
+     * tecnico?, ocultar?, grito?}]
      * (pressiona: o companheiro chamado pelo botão PRESSÃO — a marca âmbar acima da cabeça; relogio: 0–1 dos últimos 5 s
      * dos 8 com a bola nas mãos — o anel âmbar sob o goleiro, Regra 12.3; −1 ou ausente = nada)
      * (kit: chave dos KITS pelo uniforme do elenco; sem ele, o do time; tecnico: o estilo do treinador; ocultar:
      * OCULTA.cabeca | OCULTA.tronco, a 1ª pessoa do replay)
-     * camera: para o tamanho constante da seta acima da cabeça.
+     * camera: para o tamanho constante da seta acima da cabeça. ctx e grito: o rosto vivo (humano3d.js atualizar).
      */
-    atualizar(lista, camera) {
+    atualizar(lista, camera, ctx = null) {
       ultimaLista = lista;
       if (lista.length > cap) montar(Math.ceil(lista.length * 1.25));
       const nj = lista.length;
@@ -790,11 +794,12 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
           const jg = lista[p];
           const it = itensH[p] ?? (itensH[p] = { pose: null, kit: null, ocultar: 0, chave: 0, v: 1.5, postura: 1 });
           it.pose = jg.pose; it.kit = linhaKit(jg); it.ocultar = (jg.ocultar | 0) | (ocultaForcada?.get(jg.id) ?? 0); it.chave = jg.id;
+          it.grito = jg.grito || 0;
           // a postura do desenho (esqueleto.js): pela velocidade do boneco (sem ela, andando); o goleiro com a base de espera
           it.v = Number.isFinite(jg.v) ? jg.v : 1.5; it.postura = jg.goleiro ? 0.4 : 1;
         }
         const altura = (globalThis.innerHeight || 720) * (globalThis.devicePixelRatio || 1);
-        humano.atualizar(itensH, camera, altura, TETO_TRI[qualidade] ?? 6e4);
+        humano.atualizar(itensH, camera, altura, TETO_TRI[qualidade] ?? 6e4, ctx);
       }
       segs.instanceMatrix.needsUpdate = true;
       aDim.needsUpdate = true;

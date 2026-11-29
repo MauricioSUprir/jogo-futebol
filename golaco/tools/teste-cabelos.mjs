@@ -16,8 +16,15 @@
 //   A6 nas poses do JOGO (partidas IA × IA com os cabeceios e os mergulhos do goleiro, a pose do anim.js, a pele do
 //      esqueleto.js como no shader): o cabelo rígido no osso da cabeça (o vértice do cabelo a distância constante dos vértices
 //      da cabeça presos no osso: |Δ| ≤ 0,5 mm) e sem atravessar o corpo: a pior penetração no tronco, no pescoço e nos ombros
-//      (a distância com sinal à pele desenhada, a LOD2 do corpo) ≤ 15 mm, e em ≤ 0,5% das poses além de 5 mm.
-// Na main reprova (A1: os assets não existem).
+//      (a distância com sinal à pele desenhada, a LOD2 do corpo) ≤ 15 mm, e em ≤ 0,5% das poses além de 5 mm. Desde a Etapa
+//      5.3 (o rosto vivo) com a MOLA do cabelo: cada penteado que desce com o deslocamento da mola simulada quadro a quadro
+//      na partida (render/rosto-vivo.js, a mesma conta do shader: molaCabelo) — a rigidez vale para a raiz (o peso 0);
+//   A7 a mola do cabelo (Etapa 5.3): o peso de cada vértice (0–1; zero no alto da cabeça e na frente das orelhas nos que
+//      descem; a ponta de baixo dos longos e dos dreads, atrás, ≥ 0,6 — o peso 1 fica na ponta mais baixa, que nos longos é a
+//      do lado —; os curtos quase parados pelo teto deles) e, com a mola no máximo em 14 direções e o plano da pele de cada
+//      vértice (aPele), todo vértice a ≥ 2 mm da pele da cabeça (a folga é 3 mm parada) e nada abaixo da base do pescoço que
+//      já não estivesse lá.
+// Na main reprova (A1: os assets não existem); na base do rosto vivo, o A7 (a mola não existe).
 //   node tools/teste-cabelos.mjs [--sementes 4]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -241,6 +248,8 @@ const CURTOS = ['degrade', 'moicano', 'curto_liso', 'curto_espetado', 'topete'];
   const ES = await imp('render/esqueleto.js');
   const P = await imp('partida.js');
   const A = await imp('anim.js');
+  let RV = null;
+  try { RV = await imp('render/rosto-vivo.js'); } catch (_) { RV = null; }
   const E = ES.criarEsqueleto(corpo.repouso);
   const { NOSSOS } = ES;
   const S = new Float64Array(NOSSOS * 12);
@@ -273,7 +282,10 @@ const CURTOS = ['degrade', 'moicano', 'curto_liso', 'curto_espetado', 'topete'];
   const longos = dados.estilos.filter(e => e.lods[2]).map(e => {
     const g = e.lods[2], baixos = [];
     for (let v = 0; v < g.nv; v++) if (g.pos[v * 3 + 1] < 1.64) baixos.push(v);
-    return { id: e.id, g, baixos };
+    // a mola do penteado (o rosto vivo): o peso de cada vértice e a âncora — a mesma conta do render/cabelos3d.js
+    const classe = RV ? RV.classeCabelo(e.id) : null, pm = RV ? RV.pesosMolaCabelo(g, classe, dados.centro, CAB) : null;
+    const a0 = RV && e.lods[0] ? RV.pesosMolaCabelo(e.lods[0], classe, dados.centro, CAB).ancora : null;
+    return { id: e.id, idx: CD.IDX_ESTILO[e.id], g, baixos, w: pm?.w ?? null, pele: pm?.pele ?? null, classe, ancora: a0 };
   }).filter(x => x.baixos.length);
   const out = [0, 0, 0], aux = [0, 0, 0];
   // o sinal pela PSEUDO-NORMAL da feição mais perto (Bærentzen e Aanæs 2005: a do vértice pelos ângulos, a da aresta pelas
@@ -348,8 +360,18 @@ const CURTOS = ['degrade', 'moicano', 'curto_liso', 'curto_espetado', 'topete'];
     }
     return pior;
   };
-  const medir = (pose, v, peso, rotulo) => {
-    E.pele(pose, S, 0, v, peso);
+  // o deslocamento da mola de cada penteado para o jogador medido agora (repouso da cabeça; zeros sem o rosto vivo)
+  const desloc = new Map();
+  const qm = [0, 0, 0];
+  const comMola = (L, v2) => {
+    const x = L.g.pos[v2 * 3], y = L.g.pos[v2 * 3 + 1], z = L.g.pos[v2 * 3 + 2], d = desloc.get(L.id);
+    if (!RV || !d || !L.w) { qm[0] = x; qm[1] = y; qm[2] = z; return qm; }
+    const r = RV.molaCabelo([x, y, z], L.w[v2], d, dados.centro, RV.MOLA_LIMITES, RV.peleDe(L.pele, v2));
+    qm[0] = r[0]; qm[1] = r[1]; qm[2] = r[2];
+    return qm;
+  };
+  const medir = (pose, v, peso, rotulo, Spre = null) => {
+    if (Spre) S.set(Spre); else E.pele(pose, S, 0, v, peso);
     for (const v2 of listaUs) {
       ES.peleVertice(S, 0, OSS[v2], PES[v2], C2.pos[v2 * 3], C2.pos[v2 * 3 + 1], C2.pos[v2 * 3 + 2], out);
       posCorpo[v2 * 3] = out[0]; posCorpo[v2 * 3 + 1] = out[1]; posCorpo[v2 * 3 + 2] = out[2];
@@ -368,7 +390,8 @@ const CURTOS = ['degrade', 'moicano', 'curto_liso', 'curto_espetado', 'topete'];
     st.poses++;
     let piorPose = Infinity, piorBraco = 0, exBraco = '';
     for (const L of longos) for (const v2 of L.baixos) {
-      rig(L.g.pos[v2 * 3], L.g.pos[v2 * 3 + 1], L.g.pos[v2 * 3 + 2], out);
+      const pm = comMola(L, v2);
+      rig(pm[0], pm[1], pm[2], out);
       const sd = distSinal(out[0], out[1], out[2]);
       if (noBraco) { if (-sd > piorBraco) { piorBraco = -sd; exBraco = `${rotulo} ${L.id}`; } continue; }
       if (sd < piorPose) piorPose = sd;
@@ -387,23 +410,90 @@ const CURTOS = ['degrade', 'moicano', 'curto_liso', 'curto_espetado', 'topete'];
     st.poses = 0; st.pen5 = 0; st.pior = 0; st.piorEx = ''; st.braco = 0;
   }
   const t0 = Date.now();
+  let molaMax = 0;
   for (let sem = 1; sem <= N_SEM; sem++) {
     const m = P.criarPartida({ semente: 200 + sem, minutosPorTempo: 1 });
+    const nj = m.jogadores.length, Sall = new Float32Array(nj * NOSSOS * 12);
+    // a mola de cada penteado que desce, simulada quadro a quadro para todos (um gerente por penteado: todos com ele)
+    const gerentes = RV ? longos.map(L => {
+      const vv = RV.criarRostoVivo(null);
+      vv.definirCabelos({ [L.idx]: { classe: L.classe, ancora: L.ancora } });
+      return { L, vv, itens: m.jogadores.map(j => ({ chave: j.id, v: 0, grito: 0, estiloCabelo: L.idx })) };
+    }) : [];
+    const esc0 = new Uint8Array(nj), alt0 = new Float32Array(nj).fill(400);
     for (let i = 0; i < 3600; i++) {
       P.passoPartida(m, P.entradaDemoPartida(m), null);
+      if (RV) {
+        m.jogadores.forEach((j, p) => { A.pose(j, m, po); E.pele(po, Sall, p * NOSSOS * 12, Math.hypot(j.vx, j.vz), j.posicao === 'GOL' ? 0.4 : 1); });
+        for (const G of gerentes) G.out = G.vv.quadro(1 / 60, nj, G.itens, Sall, esc0, alt0, null, false);
+      }
       if (i % 12) continue;
-      for (const j of m.jogadores) {
+      m.jogadores.forEach((j, p) => {
         // (todo cabeceio e todo mergulho entram; dos outros, 1 em 4)
         const especial = j.cab || j.mergulho;
-        if (!especial && (j.id + i / 12) % 4) continue;
+        if (!especial && (j.id + i / 12) % 4) return;
         A.pose(j, m, po);
-        medir(po, Math.hypot(j.vx, j.vz), j.posicao === 'GOL' ? 0.4 : 1, `s${sem} t${i} j${j.id}${j.cab ? ' cabeceio' : j.mergulho ? ' mergulho' : ''}`);
-      }
+        for (const G of gerentes) {
+          const d = [G.out[p * 16 + 12], G.out[p * 16 + 13], G.out[p * 16 + 14]];
+          desloc.set(G.L.id, d); molaMax = Math.max(molaMax, Math.hypot(...d));
+        }
+        medir(po, Math.hypot(j.vx, j.vz), j.posicao === 'GOL' ? 0.4 : 1, `s${sem} t${i} j${j.id}${j.cab ? ' cabeceio' : j.mergulho ? ' mergulho' : ''}`,
+          RV ? Sall.subarray(p * NOSSOS * 12, (p + 1) * NOSSOS * 12) : null);
+      });
     }
   }
   reg(`A6 nas poses do jogo (${N_SEM} partidas IA × IA, cabeceios e mergulhos): fora do corpo parado, rígido no osso da cabeça (|Δ| ≤ 0,5 mm) e sem atravessar o tronco, o pescoço e os ombros (pior ≤ 15 mm, > 5 mm em ≤ 0,5% das poses)`,
-    `${st.poses} poses em ${((Date.now() - t0) / 1000).toFixed(0)} s (${NT} triângulos, ${nBorda} arestas de borda); parado ${fmt(st.repouso * 1000)} mm do corpo; rigidez ${fmt(st.rig * 1000, 2)} mm; pior penetração ${fmt(st.pior * 1000)} mm${st.piorEx ? ' (' + st.piorEx + ')' : ''}; > 5 mm em ${fmt(100 * st.pen5 / Math.max(1, st.poses), 2)}%; o braço (informativo): ${fmt(st.braco * 1000)} mm no cabelo, ${fmt(st.bracoCabeca * 1000)} mm na pele da cabeça na mesma pose${st.bracoEx ? ' (' + st.bracoEx + ')' : ''}`,
+    `${st.poses} poses em ${((Date.now() - t0) / 1000).toFixed(0)} s (${NT} triângulos, ${nBorda} arestas de borda; a mola ${RV ? `até ${fmt(molaMax * 1000)} mm` : 'ausente'}); parado ${fmt(st.repouso * 1000)} mm do corpo; rigidez ${fmt(st.rig * 1000, 2)} mm; pior penetração ${fmt(st.pior * 1000)} mm${st.piorEx ? ' (' + st.piorEx + ')' : ''}; > 5 mm em ${fmt(100 * st.pen5 / Math.max(1, st.poses), 2)}%; o braço (informativo): ${fmt(st.braco * 1000)} mm no cabelo, ${fmt(st.bracoCabeca * 1000)} mm na pele da cabeça na mesma pose${st.bracoEx ? ' (' + st.bracoEx + ')' : ''}`,
     '> 0; ≤ 0,5 mm; ≤ 15 mm; ≤ 0,5%', st.repouso > 0 && st.rig <= 0.0005 && st.pior <= 0.015 && st.pen5 <= 0.005 * st.poses);
+}
+
+// ------------------------------------------------------------------------------------------------------------ A7
+{
+  let RV = null;
+  try { RV = await imp('render/rosto-vivo.js'); } catch (_) { RV = null; }
+  if (!RV) reg('A7 a mola do cabelo (render/rosto-vivo.js)', 'não existe', 'existe', false);
+  else {
+    const ruins = [], resumo = [];
+    const DIRS = [];
+    for (const d of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) DIRS.push(d);
+    for (const a of [1, -1]) for (const b of [1, -1]) for (const c of [1, -1]) DIRS.push([a / Math.sqrt(3), b / Math.sqrt(3), c / Math.sqrt(3)]);
+    let piorPele = Infinity, piorEx = '';
+    for (const e of dados.estilos) {
+      if (!e.lods[0]) continue;
+      const classe = RV.classeCabelo(e.id), cls = RV.VIVO.cabelo[classe];
+      let pontaMin = 1, n = 0;
+      const vistos = new Set();
+      for (const g of e.lods) {
+        if (!g || vistos.has(g)) continue;
+        vistos.add(g);
+        const { w, pele } = RV.pesosMolaCabelo(g, classe, dados.centro, CAB);
+        let ymin = Infinity, yminAtras = Infinity;
+        for (let v = 0; v < g.nv; v++) { ymin = Math.min(ymin, g.pos[v * 3 + 1]); if (g.pos[v * 3] < -0.02) yminAtras = Math.min(yminAtras, g.pos[v * 3 + 1]); }
+        for (let v = 0; v < g.nv; v++) {
+          const x = g.pos[v * 3], y = g.pos[v * 3 + 1], z = g.pos[v * 3 + 2];
+          if (!(w[v] >= 0 && w[v] <= 1)) ruins.push(`${e.id}: peso ${w[v]}`);
+          if (classe !== 'black' && (y >= 1.70 || x >= 0.075) && w[v] > 0) { ruins.push(`${e.id}: peso no alto ou na frente`); break; }
+          if ((classe === 'longo' || classe === 'dreads') && x < -0.02 && y < yminAtras + 0.01) pontaMin = Math.min(pontaMin, w[v]);
+          // a mola no máximo: a pele e a base do pescoço (só a LOD0 contra a pele: a mais detalhada; as outras pela base)
+          if (w[v] <= 0) continue;
+          for (const dd of DIRS) {
+            const d = [dd[0] * cls.max, dd[1] * cls.max, dd[2] * cls.max];
+            const q2 = RV.molaCabelo([x, y, z], w[v], d, dados.centro, RV.MOLA_LIMITES, RV.peleDe(pele, v));
+            if (q2[1] < Math.min(y, RV.MOLA_LIMITES.baseY) - 1e-9) ruins.push(`${e.id}: abaixo da base`);
+            if (g === e.lods[0] && n++ % 3 === 0) {
+              const [dp] = distMalha(q2[0], q2[1], q2[2], CAB.pos, CAB.idx);
+              if (dp < piorPele) { piorPele = dp; piorEx = `${e.id} (${fmt(dp * 1000, 2)} mm)`; }
+            }
+          }
+        }
+      }
+      if ((classe === 'longo' || classe === 'dreads') && pontaMin < 0.6) ruins.push(`${e.id}: a ponta com peso ${fmt(pontaMin, 2)}`);
+      resumo.push(`${e.id} ${classe} ${fmt(cls.max * 1000)} mm${classe === 'longo' || classe === 'dreads' ? ` (a ponta de trás ${fmt(pontaMin, 2)})` : ''}`);
+    }
+    if (piorPele < 0.002) ruins.push(`a pele a ${fmt(piorPele * 1000, 2)} mm (${piorEx})`);
+    reg('A7 a mola do cabelo: os pesos (0–1; zero no alto e na frente das orelhas; a ponta de trás dos longos e dos dreads ≥ 0,6) e, com a mola no máximo em 14 direções e o plano da pele, ≥ 2 mm da pele da cabeça e nada abaixo da base do pescoço',
+      `pior à pele ${fmt(piorPele * 1000, 2)} mm (${piorEx}); ${resumo.join(', ')}${ruins.length ? ' — ' + [...new Set(ruins)].slice(0, 4).join('; ') : ''}`, '0 fora', !ruins.length);
+  }
 }
 
 console.log(tabelaTexto(linhas));

@@ -10,8 +10,11 @@
 // A cabeça é a do Rocketbox, no tom de pele de cada um; na edição pro, com o rosto real (a foto na UV da cabeça) e a FORMA
 // da cabeça de cada jogador (Etapa 5.2c: o deslocamento dos vértices do rosto, lido no vertex shader — ver "A forma"; zero
 // no crânio-base, onde o cabelo assenta).
-// O CABELO (render/cabelos3d.js): os penteados 3D numa BatchedMesh rígida no osso da cabeça e a pintura do cabelo na própria
+// O CABELO (render/cabelos3d.js): os penteados 3D numa BatchedMesh no osso da cabeça e a pintura do cabelo na própria
 // cabeça (o "couro", no shader daqui: kit(29) = a cor e o penteado, kit(30) = o retângulo do couro no atlas).
+// O ROSTO VIVO (Etapa 5.3, render/rosto-vivo.js): o tecido mole (bochechas, papadas, lábios) com mola, o piscar e o olhar, a
+// mandíbula (a respiração ofegante e o grito) e a mola do cabelo — o estado de cada boneco em kit(32)–kit(35), escrito a
+// cada quadro, e os pesos de cada vértice da cabeça nos atributos aVivo e aOlho (LOD0–1). Ver "O rosto vivo" no DECL_V.
 // Carregado sob demanda pela fachada render/jogador3d.js (com ?corpo=humano).
 import * as THREE from 'three';
 import { criarEsqueleto, NOSSOS } from './esqueleto.js';
@@ -20,9 +23,10 @@ import { escolherLods, criarEstadoLod } from './lod-humano.js';
 import { comSombraEstadio } from './sombra-estadio-gpu.js';
 import { carregarCabelos, criarCabelos3D } from './cabelos3d.js';
 import { cabeloDoJogador, IDX_ESTILO } from './cabelos-dados.js';
+import { anatomiaRosto, pesosRostoVivo, criarRostoVivo, ajustarEsfera, VIVO } from './rosto-vivo.js';
 
 const BASE = new URL('../../assets/jogador/', import.meta.url);
-const TEXELS_KIT = 32;
+const TEXELS_KIT = 36; // 0–31 a linha do uniforme (jogador3d.js linhaKit), 32–35 o rosto vivo (escrito aqui a cada quadro)
 
 /** Carrega o corpo (índice, dados, máscara, normais). */
 export async function carregarHumano() {
@@ -37,7 +41,7 @@ export async function carregarHumano() {
   return { corpo: lerCorpo(ind, bin), regioes: reg, texReg, texNormal };
 }
 
-function geometriaDoLod(lod) {
+function geometriaDoLod(lod, vivo = null) {
   const c = lod.partes.corpo, h = lod.partes.cabeca;
   const nv = c.nv + h.nv;
   const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
@@ -61,6 +65,11 @@ function geometriaDoLod(lod) {
   g.setAttribute('aPesos', new THREE.BufferAttribute(pesos, 4, true));
   g.setAttribute('aParte', new THREE.BufferAttribute(parte, 1));
   g.setAttribute('aForma', new THREE.BufferAttribute(forma, 1));
+  // o rosto vivo (Etapa 5.3): os pesos de cada vértice da cabeça (0 no corpo e nas LOD2–3)
+  const aVivo = new Uint8Array(nv * 4), aOlho = new Uint8Array(nv * 4);
+  if (vivo) { aVivo.set(vivo.vivo, c.nv * 4); aOlho.set(vivo.olho, c.nv * 4); }
+  g.setAttribute('aVivo', new THREE.BufferAttribute(aVivo, 4, true));
+  g.setAttribute('aOlho', new THREE.BufferAttribute(aOlho, 4, true));
   g.setIndex(new THREE.BufferAttribute(idx, 1));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
   return g;
@@ -80,6 +89,12 @@ varying vec3 vRest;
 varying float vParte;
 varying float vSlot;
 varying vec4 vMembro; // pesos: braço + antebraço (abaixo da clavícula), mão, canela+pé, coxa
+attribute vec4 aVivo; // o rosto vivo: tecido mole, lábio, mandíbula
+attribute vec4 aOlho; // pálpebra de cima, de baixo, globo (1), o lado do olho (0: z < 0, 1: z > 0)
+uniform vec4 uOlhoA, uOlhoB; // o centro de cada globo (repouso) e o raio
+uniform vec4 uVivoK;         // o fechamento total da pálpebra (rad), a ATM (x, y), o texel do centro do olho na forma (−1: sem)
+uniform vec4 uVivoP;         // o piscar: a soma das duas pálpebras, quanto é da de cima; o olhar: quanto a de cima e a de baixo seguem
+uniform float uVivoT;        // a mandíbula: o côndilo desliza para a frente (m/rad)
 mat4 ossoPele(float b) {
   int x = int(b + 0.5) * 3, y = int(iSlot + 0.5);
   vec4 r0 = texelFetch(tOssos, ivec2(x, y), 0), r1 = texelFetch(tOssos, ivec2(x + 1, y), 0), r2 = texelFetch(tOssos, ivec2(x + 2, y), 0);
@@ -100,6 +115,45 @@ void formaLe(out vec3 dp, out vec3 dn) {
   dp = (floor(a.xyz * 255.0 + 0.5) - 128.0) * 0.000125;
   dn = (floor(b.xyz * 255.0 + 0.5) - 128.0) / 127.0;
 }
+// O ROSTO VIVO (Etapa 5.3; render/rosto-vivo.js deformarRosto: a MESMA conta em JS): no repouso, DEPOIS da forma e ANTES da
+// pele (as cenas, o replay e a sombra iguais). O estado do boneco em kit(32)–kit(35): T0 = o tecido mole (m) e a mandíbula
+// (rad), T1 = o lábio (m) e o piscar (0–1), T2 = o yaw de cada olho e o pitch (rad), T3.w = o liga-desliga (0 de longe). Os
+// olhos giram em volta do centro do globo (o da forma: o bloco do olho anda junto): o globo pelo olhar, as pálpebras pelo
+// piscar e pelo olhar vertical; a mandíbula em volta da ATM (o eixo z) e para a frente (o côndilo desliza); o tecido e o
+// lábio somam o deslocamento × o peso.
+vec2 vivoGira(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(c * v.x - s * v.y, s * v.x + c * v.y); }
+void rostoVivo(inout vec3 p, inout vec3 n) {
+  if (aParte < 0.5 || dot(aVivo.xyz, vec3(1.0)) + dot(aOlho.xyz, vec3(1.0)) <= 0.0) return;
+  int sl = int(iSlot + 0.5);
+  if (texelFetch(tKits, ivec2(35, sl), 0).w <= 0.0) return;
+  vec4 T0 = texelFetch(tKits, ivec2(32, sl), 0), T1 = texelFetch(tKits, ivec2(33, sl), 0), T2 = texelFetch(tKits, ivec2(34, sl), 0);
+  if (dot(aOlho.xyz, vec3(1.0)) > 0.0) {
+    bool b = aOlho.w > 0.5;
+    vec3 c = b ? uOlhoB.xyz : uOlhoA.xyz;
+    float camada = texelFetch(tKits, ivec2(13, sl), 0).w;
+    if (camada > 0.5 && uVivoK.w > -0.5) {
+      int k = int(uVivoK.w + 0.5) + (b ? 1 : 0), w = textureSize(tFormas, 0).x;
+      c += (floor(texelFetch(tFormas, ivec3(k % w, k / w, int(camada + 0.5)), 0).xyz * 255.0 + 0.5) - 128.0) * 0.000125;
+    }
+    vec3 q = p - c;
+    if (aOlho.z > 0.5) {
+      float yaw = b ? T2.y : T2.x;
+      q.xy = vivoGira(q.xy, T2.z); n.xy = vivoGira(n.xy, T2.z);
+      q.xz = vivoGira(q.xz, yaw); n.xz = vivoGira(n.xz, yaw);
+    } else {
+      float B = T1.w, pc = T2.z;
+      float a = aOlho.x * (-B * uVivoP.x * uVivoP.y * uVivoK.x + uVivoP.z * pc * (1.0 - B))
+        + aOlho.y * (B * uVivoP.x * (1.0 - uVivoP.y) * uVivoK.x + uVivoP.w * pc * (1.0 - B));
+      q.xy = vivoGira(q.xy, a); n.xy = vivoGira(n.xy, a);
+    }
+    p = c + q;
+  }
+  if (aVivo.z > 0.0) {
+    float a = -T0.w * aVivo.z;
+    p.xy = uVivoK.yz + vivoGira(p.xy - uVivoK.yz, a) + vec2(uVivoT * T0.w * aVivo.z, 0.0); n.xy = vivoGira(n.xy, a);
+  }
+  p += aVivo.x * T0.xyz + aVivo.y * T1.xyz;
+}
 float pesoEm(float a, float b) {
   float s = 0.0;
   for (int k = 0; k < 4; k++) { float o = aOssos[k]; if (abs(o - a) < 0.5 || abs(o - b) < 0.5) s += aPesos[k]; }
@@ -108,17 +162,19 @@ float pesoEm(float a, float b) {
 `;
 const PELE_V = `
 vec3 _dp, _dn; formaLe(_dp, _dn);
+vec3 _pR = position + _dp, _nR = normal + _dn;
+rostoVivo(_pR, _nR);
 mat4 _S = aPesos.x * ossoPele(aOssos.x) + aPesos.y * ossoPele(aOssos.y) + aPesos.z * ossoPele(aOssos.z) + aPesos.w * ossoPele(aOssos.w);
 `;
 const NORMAL_V = `
 ${PELE_V}
-vec3 objectNormal = normalize(mat3(_S) * (normal + _dn));
+vec3 objectNormal = normalize(mat3(_S) * _nR);
 #ifdef USE_TANGENT
   vec3 objectTangent = vec3(tangent.xyz);
 #endif
 `;
 const POS_V = `
-vec3 transformed = (_S * vec4(position + _dp, 1.0)).xyz;
+vec3 transformed = (_S * vec4(_pR, 1.0)).xyz;
 vRest = position; vParte = aParte; vSlot = iSlot;
 // x: o braço abaixo da clavícula (braço, antebraço e o ajudante do cotovelo) — a manga comprida do goleiro e do técnico cobre o
 // braço inteiro, como no manequim (R2 da revisão do item 77: só com o antebraço sobrava uma faixa de pele entre o punho da
@@ -421,6 +477,12 @@ export function criarHumano3D(cena, dados, opc = {}) {
   texNormal.colorSpace = THREE.NoColorSpace;
   const E = criarEsqueleto(corpo.repouso);
   let CAP = 0, texOssos, ossosF, texKits, kitsF;
+  // o rosto vivo (Etapa 5.3): a anatomia pela cabeça da LOD0 (os globos, a abertura das pálpebras, a fenda da boca), os pesos
+  // das LOD0–1 e o gerente das molas; ?vivo=0 desliga (opc.vivo false: os pesos ficam, o liga-desliga em 0)
+  const anat = anatomiaRosto(corpo.lods[0].partes.cabeca);
+  if (!anat) console.warn('rosto vivo: a anatomia não bate com a cabeça (o rosto fica parado)');
+  const vivo = anat && opc.vivo !== false ? criarRostoVivo(anat, { nossos: NOSSOS }) : null;
+  const _bolaV = { x: 0, y: 0, z: 0 };
   const uniforms = {
     tOssos: { value: null }, tKits: { value: null }, tReg: { value: texReg },
     tCabeca: { value: opc.cabeca ?? null }, tDigitos: { value: atlasDigitos() }, tRostos: { value: null }, tLogos: { value: null },
@@ -429,7 +491,15 @@ export function criarHumano3D(cena, dados, opc = {}) {
     uNumero: { value: new THREE.Vector4() },
     tCabelo: { value: null }, uCabTam: { value: new THREE.Vector2(1, 1) }, uCabD: { value: new THREE.Vector4() }, uVCouro: { value: 0.5 },
     uCabLodMax: { value: 0 },
+    uOlhoA: { value: new THREE.Vector4() }, uOlhoB: { value: new THREE.Vector4() },
+    uVivoK: { value: new THREE.Vector4(0, 0, 0, -1) }, uVivoP: { value: new THREE.Vector4() }, uVivoT: { value: VIVO.boca.translada },
   };
+  if (anat) {
+    const [a, b] = anat.olhos;
+    uniforms.uOlhoA.value.set(a.c[0], a.c[1], a.c[2], a.r); uniforms.uOlhoB.value.set(b.c[0], b.c[1], b.c[2], b.r);
+    uniforms.uVivoK.value.set(anat.fechar, anat.atm[0], anat.atm[1], -1);
+    uniforms.uVivoP.value.set(VIVO.piscar.fecha, VIVO.piscar.deCima, VIVO.olhar.segueLid, VIVO.olhar.segueLidBaixo);
+  }
   // a caixa do número na UV (regioes.json: na imagem, y para baixo; a UV sobe com o flipY)
   const nb = regioes.numero;
   if (nb) uniforms.uNumero.value.set(nb[0], 1 - nb[3], nb[2], 1 - nb[1]);
@@ -453,14 +523,14 @@ export function criarHumano3D(cena, dados, opc = {}) {
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0, normalMap: texNormal, normalScale: new THREE.Vector2(0.8, 0.8) });
   mat.defines = { USE_UV: '' }; // o vUv (máscara de regiões, cabeça, número) sem um mapa de cor
   mat.onBeforeCompile = sh => remendo(sh, uniforms, true);
-  mat.customProgramCacheKey = () => 'humano-v5';
+  mat.customProgramCacheKey = () => 'humano-v6';
   // a sombra do estádio (item 46: render/sombra-estadio-gpu.js), como no manequim
   comSombraEstadio(mat);
   const matSombra = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   matSombra.onBeforeCompile = sh => remendo(sh, uniforms, false);
-  matSombra.customProgramCacheKey = () => 'humano-sombra-v2';
+  matSombra.customProgramCacheKey = () => 'humano-sombra-v3';
   const niveis = corpo.lods.map((l, i) => {
-    const geo = geometriaDoLod(l);
+    const geo = geometriaDoLod(l, anat && i <= 1 ? pesosRostoVivo(l.partes.cabeca, anat) : null);
     const mesh = new THREE.Mesh(geo, mat);
     mesh.customDepthMaterial = matSombra;
     mesh.frustumCulled = false;
@@ -473,8 +543,10 @@ export function criarHumano3D(cena, dados, opc = {}) {
   // o cabelo: a biblioteca chega depois do corpo (sem segurar o 1º desenho dele); até lá, nenhum penteado (a cabeça como antes)
   let cab = null, cabErro = null, versaoCab = 0, sombrasCab = true, glCab = null;
   const TRI_CAB_MAX = [0, 0, 0, 0];
-  carregarCabelos(opc.qualidade).then(c => {
+  // (a cabeça da LOD0: a pele perto de cada vértice da mola do cabelo)
+  carregarCabelos(opc.qualidade, corpo.lods[0].partes.cabeca).then(c => {
     cab = criarCabelos3D(cena, c);
+    vivo?.definirCabelos(cab.molas);
     // (os uniforms do programa já compilado são os mesmos objetos: troca o valor, nunca o objeto)
     const uc = cab.uniformsCabeca;
     uniforms.tCabelo.value = uc.tCabelo.value; uniforms.uCabTam.value.copy(uc.uCabTam.value); uniforms.uCabD.value.copy(uc.uCabD.value);
@@ -500,7 +572,7 @@ export function criarHumano3D(cena, dados, opc = {}) {
   const formas = { n: 0, dados: null, tex: null };
   function texFormas() {
     if (formas.tex) return formas.tex;
-    const alt = Math.ceil((2 * formas.n) / LARG_F);
+    const alt = Math.ceil((2 * formas.n + 2) / LARG_F); // (+2: o centro de cada globo pela forma, o rosto vivo)
     formas.dados = new Uint8Array(LARG_F * alt * 4 * CAMADAS).fill(128); // 128 = deslocamento zero
     formas.tex = new THREE.DataArrayTexture(formas.dados, LARG_F, alt, CAMADAS);
     formas.tex.magFilter = formas.tex.minFilter = THREE.NearestFilter;
@@ -526,7 +598,10 @@ export function criarHumano3D(cena, dados, opc = {}) {
       base += l.mexem.length;
     });
     formas.n = base;
-    return { n0: ls[0].mexem.length, n1: ls[1].mexem.length };
+    // o rosto vivo: o centro de cada globo pela forma mora nos 2 texels depois dos vértices (2n e 2n + 1)
+    uniforms.uVivoK.value.w = anat ? 2 * base : -1;
+    const ondeL0 = new Map(ls[0].mexem.map((v, j) => [v, j]));
+    return { n0: ls[0].mexem.length, n1: ls[1].mexem.length, ondeL0 };
   }
   function texRostos() {
     if (rost.tex) return rost.tex;
@@ -602,6 +677,19 @@ export function criarHumano3D(cena, dados, opc = {}) {
           formas.dados[d0] = (b[s0] + 128) & 255; formas.dados[d0 + 1] = (b[s0 + 1] + 128) & 255; formas.dados[d0 + 2] = (b[s0 + 2] + 128) & 255;
           formas.dados[d0 + 4] = (b[s0 + 3] + 128) & 255; formas.dados[d0 + 5] = (b[s0 + 4] + 128) & 255; formas.dados[d0 + 6] = (b[s0 + 5] + 128) & 255;
         }
+        // o rosto vivo: o centro de cada globo com a forma (o bloco do olho é uma semelhança: a esfera dos vértices dele
+        // deformados) — a pálpebra gira em volta DELE (ver rostoVivo no DECL_V)
+        if (anat) for (const o of anat.olhos) {
+          const pts = [], pc = corpo.lods[0].partes.cabeca.pos;
+          for (const v of o.vert) {
+            const j = molde.ondeL0.get(v);
+            const d = j == null ? [0, 0, 0] : [0, 1, 2].map(q => ((b[8 + j * 6 + q] << 24) >> 24) * 0.000125);
+            pts.push(pc[v * 3] + d[0], pc[v * 3 + 1] + d[1], pc[v * 3 + 2] + d[2]);
+          }
+          const e = ajustarEsfera(pts), d0 = camada * formas.tex.image.width * formas.tex.image.height * 4;
+          const t = (2 * formas.n + o.lado) * 4 + d0;
+          for (let q = 0; q < 3; q++) formas.dados[t + q] = Math.max(0, Math.min(255, Math.round((e.c[q] - o.c[q]) / 0.000125) + 128));
+        }
         if (formas.tex.addLayerUpdate) formas.tex.addLayerUpdate(camada);
         formas.tex.needsUpdate = true;
         rost.formas = (rost.formas ?? 0) + 1;
@@ -634,6 +722,7 @@ export function criarHumano3D(cena, dados, opc = {}) {
     rost.versao++;
   }
   const estLod = criarEstadoLod();
+  let msVivo = 0, quadrosVivo = 0;
   const centro = new THREE.Vector3(), _cor = new THREE.Color();
   const OCULTA_OSSOS_TRONCO = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 21, 22];
   let tri = 0;
@@ -642,11 +731,12 @@ export function criarHumano3D(cena, dados, opc = {}) {
     niveis,
     get triangulos() { return tri; },
     /**
-     * itens: [{pose, kit: Float32Array(16 × 4) já linear, ocultar, chave, v (m/s), postura (0–1)}] — o slot é a posição na
-     * lista (v e postura: a postura do desenho, esqueleto.js pele). alturaPx: a
-     * altura da tela em px reais; teto: o teto de triângulos da qualidade.
+     * itens: [{pose, kit: Float32Array(32 × 4) já linear, ocultar, chave, v (m/s), postura (0–1), grito (0–1)}] — o slot é a
+     * posição na lista (v e postura: a postura do desenho, esqueleto.js pele; grito: a comemoração). alturaPx: a altura da
+     * tela em px reais; teto: o teto de triângulos da qualidade. ctx (o rosto vivo): {dt (s do desenho: 0 na pausa; × a
+     * velocidade do replay), bola ({x, y, z} ou null: o olhar), corte (assenta as molas)}.
      */
-    atualizar(itens, camera, alturaPx, teto) {
+    atualizar(itens, camera, alturaPx, teto, ctx = null) {
       capacidade(itens.length);
       const n = itens.length;
       const k = alturaPx / (2 * Math.tan((camera.fov * Math.PI) / 360));
@@ -685,6 +775,17 @@ export function criarHumano3D(cena, dados, opc = {}) {
       texKits.needsUpdate = true;
       // (o teto de triângulos conta o cabelo mais pesado de cada LOD)
       const esc = escolherLods(estLod, n, itens, niveis.map((nv, l) => nv.tri + TRI_CAB_MAX[l]), teto);
+      // o rosto vivo: as molas, o piscar, o olhar e a boca de cada boneco → kit(32)–kit(35) (sem o gerente: tudo zero, o T3.w
+      // desligado — o shader nem lê os outros)
+      if (vivo) {
+        for (let p = 0; p < n; p++) { const ok = p * TEXELS_KIT * 4; itens[p].estiloCabelo = kitsF[ok + 119] > 0.5 ? kitsF[ok + 119] - 1 : -1; }
+        const t0 = performance.now();
+        const b = ctx?.bola;
+        if (b) { _bolaV.x = b.x; _bolaV.y = b.y; _bolaV.z = b.z; }
+        const sv = vivo.quadro(ctx?.dt ?? 0, n, itens, ossosF, esc, estLod.alturas, b ? _bolaV : null, !!ctx?.corte);
+        for (let p = 0; p < n; p++) kitsF.set(sv.subarray(p * 16, p * 16 + 16), p * TEXELS_KIT * 4 + 128);
+        msVivo += performance.now() - t0; quadrosVivo++;
+      } else for (let p = 0; p < n; p++) kitsF.fill(0, p * TEXELS_KIT * 4 + 128, p * TEXELS_KIT * 4 + 144);
       const cont = [0, 0, 0, 0];
       for (let p = 0; p < n; p++) {
         const l = esc[p];
@@ -704,6 +805,8 @@ export function criarHumano3D(cena, dados, opc = {}) {
           const ok = p * TEXELS_KIT * 4;
           cab.instancia(p, kitsF[ok + 119] > 0.5 ? kitsF[ok + 119] - 1 : -1, esc[p], ossosF, p * NOSSOS * 12 + 4 * 12,
             kitsF[ok + 116], kitsF[ok + 117], kitsF[ok + 118], (itens[p].ocultar | 0) & 2);
+          // a mola do cabelo (o rosto vivo: kit(35).xyz, já × o liga-desliga)
+          cab.mola(p, kitsF[ok + 140], kitsF[ok + 141], kitsF[ok + 142]);
         }
         cab.terminar(n);
         tri += cab.triQuadro;
@@ -771,6 +874,23 @@ export function criarHumano3D(cena, dados, opc = {}) {
         retangulo: uniforms.uRostoRet.value.toArray() };
     },
     definirCabeca(tex) { uniforms.tCabeca.value = tex; },
+    /** O rosto vivo: {ligado, anatomia, ativos (com as molas no último quadro), assentados, msPorQuadro, jogadores}. */
+    get vivo() {
+      if (!vivo) return { ligado: false, anatomia: !!anat };
+      const e = vivo.estado;
+      return { ligado: true, anatomia: true, ativos: e.ativos, assentados: e.assentados, jogadores: e.jogadores, quadros: quadrosVivo,
+        msPorQuadro: quadrosVivo ? msVivo / quadrosVivo : 0, ms: msVivo, fechar: anat.fechar,
+        // a memória de vídeo a mais: os pesos (aVivo e aOlho, 8 bytes por vértice das 4 LODs) e os 4 texels do kit por vaga
+        bytes: corpo.lods.reduce((a, l) => a + (l.partes.corpo.nv + l.partes.cabeca.nv) * 8, 0) + CAP * 4 * 16 };
+    },
+    /** O estado do rosto vivo de um id (testes: rosto-vivo.js estadoDe) e a saída dele no último quadro (16 floats) ou null. */
+    vivoDe(id, itens) {
+      if (!vivo) return null;
+      const p = itens ? itens.findIndex(it => it.chave === id) : -1;
+      return { estado: vivo.estadoDe(id), saida: p >= 0 ? Array.from(kitsF.subarray(p * TEXELS_KIT * 4 + 128, p * TEXELS_KIT * 4 + 144)) : null };
+    },
+    /** Testes e folhas: {id: {piscar, boca, olhar: [yaw, pitch], cabelo: [x, y, z], tecido, labio}} por cima da física; null tira. */
+    forcarVivo(mapa) { vivo?.forcar(mapa); },
     dispose() {
       for (const nv of niveis) { cena.remove(nv.mesh); nv.geo.dispose(); }
       mat.dispose(); matSombra.dispose(); texOssos?.dispose(); texKits?.dispose(); cab?.dispose();

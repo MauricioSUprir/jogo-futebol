@@ -57,11 +57,24 @@
 //   C22 o PISO DE LUZ da cabeça: no close de frente de um jogador da casa no começo (de costas para o sol: o rosto na sombra),
 //      o L* mediano do meio do rosto com o piso ≥ 30 e ≥ o sem ele + 8 (a variante sem o PISO_F); o corpo (os pixels da parte
 //      do corpo no mesmo quadro) igual com e sem (|ΔL*| p99 ≤ 1); na edição pública o piso fica 0 (C5).
+//   O ROSTO VIVO (Etapa 5.3; contrato "O rosto vivo — Etapa 5.3"), no mesmo pedido pro:
+//   C23 ligado no corpo novo; a física (rosto-vivo.js quadro) por quadro desenhado ≤ 0,3 ms na TV e com a câmera perto da bola
+//      (≥ 3 rostos com mola no pico) e a memória de vídeo a mais (os pesos das LODs, os 4 texels do kit, a mola do cabelo) ≤ 1 MB;
+//   C24 com o estado forçado (estadio.vivo.forcar) e a página parada, a 0,85 m de frente e a 3/4: o piscar, o olhar de lado e
+//      para baixo, a boca ofegando e no grito e o tecido no máximo mudam os pixels da cabeça (|ΔL*| > 3, mínimos por estado);
+//   C25 nenhum desses estados abre buraco na silhueta da cabeça (a máscara da parte, como o C18): ≤ o rosto parado + 3 px;
+//   C26 a mola do cabelo (o longo forçado, 3/4 atrás, o máximo da classe): para trás e para o lado o cabelo mexe (≥ 300 px),
+//      para dentro nenhum buraco a mais, e sem o cabelo a mola não mexe nada (≤ 20 px);
+//   C27 as chamadas das malhas do corpo novo e do cabelo (com a sombra) iguais com e sem a conta do rosto vivo e da mola no
+//      vertex shader (variantes), no mesmo quadro.
+//   As medidas de antes do rosto vivo no pedido pro (C9–C11, C17–C22) rodam com o rosto PARADO (rostoParado: o repouso forçado),
+//   como foram desenhadas.
 // Na versão sem o corpo humano reprova (C0); na base dos itens 62 e 63 (7cb052ad) reprovam o C9, o C9b, o C10 e o C11b; na
 // base do cabelo 3D e da forma (71c3035c) reprovam o C4 (sem formas), o C12a–C14, o C16 e o C17; na do v3 (73c85c01), o C20
-// (9 rostos com mancha), o C21 e o C22.
-//   node tools/teste-corpo-tela.mjs [--so-pro] [--so-cabelo] [--prints <pasta>]   (--so-pro: só o pedido pro — C4, C6, C8–C14,
-//   C17–C22; --so-cabelo: só o cabelo — C1, C3, C8, C12–C16; --prints: grava os closes do C9, do C13, da forma e do C21/C22)
+// (9 rostos com mancha), o C21 e o C22; na do rosto vivo (3c230e3e), o C23–C27 (não há estadio.vivo).
+//   node tools/teste-corpo-tela.mjs [--so-pro] [--so-cabelo] [--so-vivo] [--prints <pasta>]   (--so-pro: só o pedido pro — C4,
+//   C6, C8–C14, C17–C27; --so-cabelo: só o cabelo — C1, C3, C8, C12–C16; --so-vivo: só o rosto vivo — C4, C8, C23–C27;
+//   --prints: grava os closes do C9, do C13, da forma, do C21/C22 e do rosto vivo)
 import fs from 'node:fs';
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
@@ -73,7 +86,8 @@ const meta = (nome, medido, alvo, ok) => res.push({ nome, medido, alvo, ok: !!ok
 const srv = await servidor(0, RAIZ);
 const CEL = { largura: 844, altura: 390, dpr: 1, toque: true };
 const URL0 = '?demo=1&semente=4&hora=dia&replay=0&comemoracao=0';
-const SO_PRO = process.argv.includes('--so-pro');
+const SO_VIVO = process.argv.includes('--so-vivo');    // só o rosto vivo (C4, C8, C23–C27)
+const SO_PRO = process.argv.includes('--so-pro') || SO_VIVO;
 const SO_CABELO = process.argv.includes('--so-cabelo');   // só o cabelo 3D (C1, C3, C8, C12–C16)
 const PRINTS = process.argv.includes('--prints') ? process.argv[process.argv.indexOf('--prints') + 1] : null; // os closes do C9 (conferência)
 
@@ -659,6 +673,22 @@ async function rostoCopiaECola(pg) {
   return { id: alvo.id, ...r };
 }
 /** O cabelo 3D de todos os desenhados desligado (o penteado 'nenhum': a cabeça como antes) — os testes da PELE da cabeça. */
+/**
+ * O rosto vivo PARADO (o repouso: sem piscar, os olhos à frente, a boca fechada, o tecido e o cabelo sem mola) em todos os
+ * desenhados, por cima da física (estadio.vivo.forcar), ou de volta (false). As medidas de antes do rosto vivo (a forma, o
+ * copia e cola, a nuca, os decalques) comparam variantes do shader no MESMO quadro: com o rosto parado elas medem o que
+ * mediam (o queixo da boca ofegante de quem a pausa pegou correndo caía na faixa da borda de um logo da gola no C11b).
+ */
+async function rostoParado(pg, sim = true) {
+  await pg.evaluate(sim => {
+    const g = window.__golaco, V = g.estadio.vivo;
+    if (!V) return;
+    if (!sim) { V.forcar(null); return; }
+    const z = { piscar: 0, boca: 0, olhar: [0, 0], tecido: [0, 0, 0], labio: [0, 0, 0], cabelo: [0, 0, 0] };
+    const ids = new Set([...g.mundo.jogadores.map(j => j.id), ...(g.estadio.cabelos.lista() ?? []).map(x => x.id)]);
+    V.forcar(Object.fromEntries([...ids].map(id => [id, z])));
+  }, sim);
+}
 async function semCabelo(pg) {
   await pg.evaluate(() => {
     const c = window.__golaco.estadio.cabelos, ls = c?.lista?.() ?? [];
@@ -833,6 +863,173 @@ async function cabelosNaTela(pg) {
   }
   return out;
 }
+/**
+ * C23–C27: o ROSTO VIVO (Etapa 5.3; contrato "O rosto vivo — Etapa 5.3") no pedido pro. C23 o custo com o jogo andando (a TV
+ * e a câmera perto da bola: os rostos com mola) e a memória; C24–C25 um jogador da casa com rosto real, a página parada e o
+ * estado do rosto FORÇADO (estadio.vivo.forcar): de frente e a 3/4, o piscar, o olhar e a boca mudam os pixels da cabeça e
+ * nenhum deles abre buraco na silhueta (a máscara da parte, como o C18); C26 a mola do cabelo (o longo forçado) mexe o cabelo
+ * e, sem o cabelo, não mexe nada; C27 as chamadas das malhas do corpo e do cabelo iguais com e sem o rosto vivo (as variantes
+ * do vertex shader sem a conta) no mesmo quadro.
+ */
+async function rostoVivoNaTela(pg) {
+  const out = {};
+  // (o cabelo chega depois do corpo: a mola dele também)
+  await pg.waitForFunction(() => { const g = window.__golaco; g.relogio.avancar(1000 / 60); return g.estadio.corpo?.cabelos?.pronto; }, null, { timeout: 30000, polling: 200 }).catch(() => {});
+  out.custo = await pg.evaluate(() => {
+    const g = window.__golaco, V = g.estadio.vivo;
+    if (!V) return null;
+    g.pausar(false); g.cameraLivre(null); g.relogio.usarManual(true);
+    const med = (n, perto) => {
+      const e0 = V.estado();
+      let at = 0, atMax = 0;
+      for (let i = 0; i < n; i++) {
+        if (perto) { const b = g.mundo.bola.p; g.cameraLivre({ de: [b.x - 5, 1.7, b.z + 5], para: [b.x, 1.1, b.z], fov: 40 }); }
+        g.relogio.avancar(1000 / 60, { desenhar: true });
+        const e = V.estado(); at += e.ativos; atMax = Math.max(atMax, e.ativos);
+      }
+      const e1 = V.estado();
+      return { ms: (e1.ms - e0.ms) / Math.max(1, e1.quadros - e0.quadros), quadros: e1.quadros - e0.quadros, ativos: at / n, ativosMax: atMax };
+    };
+    const tv = med(60, false), perto = med(90, true);
+    g.cameraLivre(null);
+    const e = V.estado();
+    return { ligado: e?.ligado, tv, perto, bytes: e?.bytes ?? 0, bytesMola: g.estadio.corpo?.cabelos?.bytesMola ?? 0 };
+  });
+  if (!out.custo?.ligado) return out;
+  // o jogador: o 3º da casa com rosto real (de linha)
+  const id = await pg.evaluate(() => {
+    const g = window.__golaco, ls = g.estadio.cabelos.lista() ?? [];
+    const com = ls.filter(x => x.chave && g.mundo.jogadores.find(j => j.id === x.id && j.time === 0 && !j.goleiro));
+    g.pausar(true);
+    document.documentElement.classList.add('sem-hud');
+    return (com[2] ?? com[0] ?? ls[1])?.id ?? null;
+  });
+  if (id == null) return { ...out, erro: 'sem jogador' };
+  out.id = id;
+  // a câmera no rosto (a pose DESENHADA; a frente pelos ombros) e o estado forçado; dois desenhos (o kit da vaga é reescrito)
+  const quadro = async (f, v, estilo = null) => {
+    await pg.evaluate(async ([id, f, v, estilo]) => {
+      const g = window.__golaco, A = await import(new URL('js/anim.js', location.href).href);
+      g.estadio.cabelos.forcar({ [id]: { estilo: estilo ?? 'nenhum', cor: '#1d140e' } });
+      g.estadio.vivo.forcar({ [id]: f });
+      g.desenhar();
+      const po = g.estadio.cabelos.pose(id), c = A.J.cabeca * 3, e = A.J.ombroE * 3, d = A.J.ombroD * 3;
+      let rx = po[d] - po[e], rz = po[d + 2] - po[e + 2];
+      const l = Math.hypot(rx, rz) || 1; rx /= l; rz /= l;
+      const fx = rz, fz = -rx, h = Math.atan2(fz, fx) + v.ang;
+      const cx = po[c] + fx * 0.06, cy = po[c + 1] - 0.045, cz = po[c + 2] + fz * 0.06;
+      g.cameraLivre({ de: [cx + Math.cos(h) * v.d, cy + v.dy, cz + Math.sin(h) * v.d], para: [cx, cy, cz], fov: v.fov });
+      g.desenhar(); g.desenhar();
+    }, [id, f, v, estilo]);
+    return (await pg.screenshot({ type: 'png', timeout: 180000 })).toString('base64');
+  };
+  const NEUTRO = { piscar: 0, boca: 0, olhar: [0, 0], tecido: [0, 0, 0], labio: [0, 0, 0], cabelo: [0, 0, 0] };
+  const ESTADOS = {
+    neutro: NEUTRO, piscar: { ...NEUTRO, piscar: 1 }, olhar: { ...NEUTRO, olhar: [0.44, 0] }, olharBaixo: { ...NEUTRO, olhar: [0, -0.4] },
+    ofega: { ...NEUTRO, boca: 0.09 }, grito: { ...NEUTRO, boca: 0.38 }, tecido: { ...NEUTRO, tecido: [0, -0.006, 0], labio: [0, -0.003, 0] },
+  };
+  const VISTAS = { frente: { ang: 0, d: 0.85, dy: 0, fov: 17 }, '3/4': { ang: 0.6, d: 0.85, dy: 0, fov: 17 } };
+  const img = {};
+  for (const [nv, v] of Object.entries(VISTAS)) {
+    img[nv] = {};
+    for (const [ne, f] of Object.entries(ESTADOS)) img[nv][ne] = await quadro(f, v);
+    await varianteCorpo(pg, 'vivo-parte', '', MASCARA_PARTE);
+    for (const [ne, f] of Object.entries(ESTADOS)) img[nv]['parte-' + ne] = await quadro(f, v);
+    await varianteCorpo(pg, null);
+  }
+  // a mola do cabelo: o longo de 3/4 atrás, parado × deslocado (o máximo da classe para trás e para o lado); sem o cabelo
+  const VC = { ang: 2.0, d: 1.0, dy: 0.05, fov: 22 };
+  const cab = {
+    parado: await quadro(NEUTRO, VC, 'longo'), tras: await quadro({ ...NEUTRO, cabelo: [-0.024, 0, 0] }, VC, 'longo'),
+    lado: await quadro({ ...NEUTRO, cabelo: [0, 0, 0.024] }, VC, 'longo'), dentro: await quadro({ ...NEUTRO, cabelo: [0.024, 0, 0] }, VC, 'longo'),
+    semParado: await quadro(NEUTRO, VC, 'nenhum'), semLado: await quadro({ ...NEUTRO, cabelo: [0, 0, 0.024] }, VC, 'nenhum'),
+  };
+  await varianteCorpo(pg, 'vivo-parte', '', MASCARA_PARTE);
+  cab.parteParado = await quadro(NEUTRO, VC, 'longo'); cab.parteDentro = await quadro({ ...NEUTRO, cabelo: [0.024, 0, 0] }, VC, 'longo');
+  await varianteCorpo(pg, null);
+  if (PRINTS) { fs.mkdirSync(PRINTS, { recursive: true }); for (const [n, o] of Object.entries(img)) for (const [m, b] of Object.entries(o)) fs.writeFileSync(path.join(PRINTS, `vivo-${n.replace(/\W+/g, '-')}-${m}.png`), Buffer.from(b, 'base64')); for (const [m, b] of Object.entries(cab)) fs.writeFileSync(path.join(PRINTS, `vivo-cabelo-${m}.png`), Buffer.from(b, 'base64')); }
+  // as contas na página (as do C18: a cabeça pela máscara da parte; os buracos = fora da cabeça e do corpo sem chegar à borda)
+  const contas = async (pares) => pg.evaluate(async pares => {
+    const ler = async s => {
+      const im = new Image(); im.src = 'data:image/png;base64,' + s; await im.decode();
+      const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+      const g2 = cv.getContext('2d'); g2.drawImage(im, 0, 0);
+      return { d: g2.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, h: cv.height };
+    };
+    const lin = x => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+    const L = (d, i) => { const Y = 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]); return Y > 0.008856 ? 116 * Math.cbrt(Y) - 16 : 903.3 * Y; };
+    const res = {};
+    for (const [nome, a, b, ma, mb] of pares) {
+      const A = await ler(a), B = await ler(b), W = A.w, H = A.h;
+      const MA = ma ? await ler(ma) : null, MB = mb ? await ler(mb) : null;
+      const cabM = M => { const m = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) m[i] = M.d[i * 4] > 200 && M.d[i * 4 + 1] < 60 && M.d[i * 4 + 2] < 60 ? 1 : 0; return m; };
+      const buracos = (m, M) => {
+        const corpo = i => M.d[i * 4 + 1] > 200 && M.d[i * 4] < 60;
+        const vis = new Uint8Array(W * H), fila = [];
+        for (let x = 0; x < W; x++) for (const y of [0, H - 1]) { const i = y * W + x; if (!m[i]) { vis[i] = 1; fila.push(i); } }
+        for (let y = 0; y < H; y++) for (const x of [0, W - 1]) { const i = y * W + x; if (!m[i] && !vis[i]) { vis[i] = 1; fila.push(i); } }
+        while (fila.length) {
+          const i = fila.pop(), x = i % W, y = (i / W) | 0;
+          for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1]) if (j >= 0 && !vis[j] && !m[j]) { vis[j] = 1; fila.push(j); }
+        }
+        let n = 0; for (let i = 0; i < W * H; i++) if (!m[i] && !vis[i] && !corpo(i)) n++;
+        return n;
+      };
+      let mudam = 0, nCab = 0, rgb = 0; const dl = [];
+      const ca = MA ? cabM(MA) : null, cb = MB ? cabM(MB) : null;
+      for (let i = 0; i < W * H; i++) {
+        const d = Math.abs(L(A.d, i * 4) - L(B.d, i * 4));
+        dl.push(d);
+        if (Math.abs(A.d[i * 4] - B.d[i * 4]) + Math.abs(A.d[i * 4 + 1] - B.d[i * 4 + 1]) + Math.abs(A.d[i * 4 + 2] - B.d[i * 4 + 2]) > 30) rgb++;
+        if (ca && cb && (ca[i] || cb[i])) { nCab++; if (d > 3) mudam++; }
+      }
+      dl.sort((p, q) => p - q);
+      let cabA = 0, cabB = 0; if (ca) for (let i = 0; i < W * H; i++) { cabA += ca[i]; cabB += cb[i]; }
+      res[nome] = { mudam, nCab, rgb, p99: dl[Math.floor(0.99 * (dl.length - 1))], burA: ca ? buracos(ca, MA) : null, burB: cb ? buracos(cb, MB) : null, cabA, cabB };
+    }
+    return res;
+  }, pares);
+  out.rosto = {};
+  for (const nv of Object.keys(VISTAS)) {
+    const I = img[nv];
+    out.rosto[nv] = await contas(Object.keys(ESTADOS).filter(e => e !== 'neutro').map(e => [e, I.neutro, I[e], I['parte-neutro'], I['parte-' + e]]));
+  }
+  out.cabelo = await contas([['tras', cab.parado, cab.tras], ['lado', cab.parado, cab.lado], ['dentro', cab.parado, cab.dentro, cab.parteParado, cab.parteDentro],
+    ['semLado', cab.semParado, cab.semLado]]);
+  // C27: as chamadas das malhas do corpo novo e do cabelo num quadro (o onAfterRender de cada uma, também o da sombra), com e
+  // sem a conta do rosto vivo e da mola no vertex shader, no mesmo quadro da TV
+  out.chamadas = await pg.evaluate(() => {
+    const g = window.__golaco;
+    g.estadio.vivo.forcar(null); g.estadio.cabelos.forcar(null); g.cameraLivre(null);
+    let o = g.estadio.torcidaObj?.mesh ?? null; while (o && o.parent) o = o.parent;
+    const malhas = []; o?.traverse(x => { if (/^humano-lod|^cabelos$/.test(x.name)) malhas.push(x); });
+    const mats = [...new Set(malhas.flatMap(m => [m.material, m.customDepthMaterial]).filter(Boolean))];
+    const variante = sem => {
+      for (const mat of mats) {
+        mat.__origV ??= { obc: mat.onBeforeCompile, chave: mat.customProgramCacheKey };
+        const { obc, chave } = mat.__origV;
+        if (!sem) { mat.onBeforeCompile = obc; mat.customProgramCacheKey = chave; }
+        else {
+          mat.onBeforeCompile = (sh, r) => {
+            obc(sh, r);
+            sh.vertexShader = sh.vertexShader.replace('rostoVivo(_pR, _nR);', '').replace('if (dot(_md, _md) > 0.0) transformed = molaCabelo(', 'if (false) transformed = molaCabelo(');
+          };
+          mat.customProgramCacheKey = () => 'teste-vivo-sem-' + (chave?.() ?? '');
+        }
+        mat.needsUpdate = true;
+      }
+      g.desenhar(); g.desenhar();
+      let n = 0;
+      for (const m of malhas) { m.__oarV ??= m.onAfterRender; m.onAfterRender = (...a) => { n++; m.__oarV?.(...a); }; }
+      g.desenhar();
+      for (const m of malhas) m.onAfterRender = m.__oarV;
+      return n;
+    };
+    const sem = variante(true), com = variante(false);
+    return { com, sem, malhas: malhas.length };
+  });
+  return out;
+}
 async function rostosNoPedido(edicao) {
   const ped = pedidoRostos(edicao);
   const nav = await abrir({ largura: 1280, altura: 720 });
@@ -849,21 +1046,24 @@ async function rostosNoPedido(edicao) {
   const lg = await nav.pagina.evaluate(() => window.__golaco.estadio.corpo?.logos ?? null);
   let nuca = null;
   let decais = null;
-  let cabelos = null, forma = null, manchas = null, copia = null;
+  let cabelos = null, forma = null, manchas = null, copia = null, vivo = null;
   if (edicao === 'pro') {
-    try { cabelos = await cabelosNaTela(nav.pagina); } catch (e) { cabelos = { erro: e.message }; }
+    if (!SO_VIVO) try { cabelos = await cabelosNaTela(nav.pagina); } catch (e) { cabelos = { erro: e.message }; }
     await semCabelo(nav.pagina);   // (a forma, a nuca e os decalques medem a PELE e a camisa: sem o cabelo 3D por cima)
-    if (!SO_CABELO) {
+    if (!SO_CABELO && !SO_VIVO) {
+      await rostoParado(nav.pagina);
       try { forma = await formaNoRosto(nav.pagina); } catch (e) { forma = { erro: e.message }; }
       try { copia = await rostoCopiaECola(nav.pagina); } catch (e) { copia = { erro: e.message }; }
       try { manchas = await manchasNosRostos(nav.pagina); } catch (e) { manchas = { erro: e.message }; }
       try { nuca = await nucaDeCostas(nav.pagina); } catch (e) { nuca = { erro: e.message }; }
       try { decais = await bordasDecalques(nav.pagina); } catch (e) { decais = { erro: e.message }; }
+      await rostoParado(nav.pagina, false);
     }
+    if (!SO_CABELO) try { vivo = await rostoVivoNaTela(nav.pagina); } catch (e) { vivo = { erro: e.message }; }
   }
   const err = nav.erros.slice();
   await nav.navegador.close();
-  return { r, lg, nuca, decais, forma, cabelos, manchas, copia, err, baixou: pedidos.filter(u => /assets\/rostos-reais\//.test(u)), baixouPat: pedidos.filter(u => /assets\/tm\/patrocinios/.test(u)) };
+  return { r, lg, nuca, decais, forma, cabelos, manchas, copia, vivo, err, baixou: pedidos.filter(u => /assets\/rostos-reais\//.test(u)), baixouPat: pedidos.filter(u => /assets\/tm\/patrocinios/.test(u)) };
 }
 let rPro = null, rPub = null;
 try { rPro = await rostosNoPedido('pro'); erros.push(...rPro.err.map(e => 'rostos pro: ' + e)); } catch (e) { erros.push('rostos pro: ' + e.message); }
@@ -899,6 +1099,29 @@ meta('C4 rostos reais na edição pro: cada jogador com rosto pede a textura e t
   meta('C22 o piso de luz da cabeça: o rosto na sombra (o jogador da casa no começo) com L* mediano ≥ 30 e ≥ o sem o piso + 8; o corpo igual com e sem (|ΔL*| p99 ≤ 1)',
     c && !c.erro ? `jogador ${c.id}: L* ${c.Lcom.toFixed(1)} (sem o piso ${c.LsemPiso.toFixed(1)}); o corpo p99 ${c.corpoP99.toFixed(2)} (${c.corpoN} px); piso ${r?.piso}` : (c?.erro ?? 'não mediu'),
     '≥ 30 e ≥ sem + 8; ≤ 1', c && !c.erro && c.Lcom >= 30 && c.Lcom >= c.LsemPiso + 8 && c.corpoN > 2000 && c.corpoP99 <= 1 && r?.piso > 0);
+}
+{
+  const v = rPro?.vivo, c = v?.custo, R = v?.rosto, H = v?.cabelo, ch = v?.chamadas;
+  const ms = x => (x ? x.ms.toFixed(3) : '-');
+  meta('C23 o rosto vivo ligado no corpo novo: a física por quadro desenhado (os 22 e os treinadores) ≤ 0,3 ms na TV e com a câmera perto da bola (rostos com mola: ≥ 3 ativos no pico) e a memória de vídeo a mais ≤ 1 MB',
+    c ? `ligado ${c.ligado}; TV ${ms(c.tv)} ms (${c.tv.ativos.toFixed(1)} ativos); perto ${ms(c.perto)} ms (${c.perto.ativos.toFixed(1)} ativos, pico ${c.perto.ativosMax}); memória ${((c.bytes + c.bytesMola) / 1024).toFixed(0)} KB (corpo ${(c.bytes / 1024).toFixed(0)}, cabelo ${(c.bytesMola / 1024).toFixed(0)})` : (v?.erro ?? 'sem o rosto vivo'),
+    '≤ 0,3 ms; ≥ 3; ≤ 1 MB', c && c.ligado && c.tv.quadros >= 30 && c.perto.quadros >= 30 && c.tv.ms <= 0.3 && c.perto.ms <= 0.3 && c.perto.ativosMax >= 3 && c.bytes > 0 && c.bytesMola > 0 && c.bytes + c.bytesMola <= 1048576);
+  // os mínimos de pixels que mudam na cabeça (a 0,85 m, fov 17): ~metade do medido na 1ª rodada
+  const MIN = { piscar: 400, olhar: 150, olharBaixo: 150, ofega: 40, grito: 800, tecido: 40 };
+  const linha = nv => (R?.[nv] ? Object.entries(R[nv]).map(([e, x]) => `${e} ${x.mudam}`).join(', ') : '-');
+  const okMuda = R && ['frente', '3/4'].every(nv => R[nv] && Object.entries(MIN).every(([e, m]) => R[nv][e]?.mudam >= m));
+  meta('C24 o rosto vivo na tela (o estado forçado, a página parada; 0,85 m, frente e 3/4): o piscar, o olhar (de lado e para baixo), a boca (ofegando e no grito) e o tecido mudam os pixels da cabeça (|ΔL*| > 3)',
+    R ? `jogador ${v.id}: frente ${linha('frente')}; 3/4 ${linha('3/4')}` : (v?.erro ?? 'não mediu'),
+    Object.entries(MIN).map(([e, m]) => `${e} ≥ ${m}`).join(', '), okMuda);
+  const bur = nv => (R?.[nv] ? Object.entries(R[nv]).map(([e, x]) => `${e} ${x.burB}`).join(', ') + ` (neutro ${Object.values(R[nv])[0]?.burA})` : '-');
+  const okBur = R && ['frente', '3/4'].every(nv => R[nv] && Object.values(R[nv]).every(x => x.burB <= x.burA + 3));
+  meta('C25 nada rasga: com o olho fechado, o olhar no limite, a boca no grito e o tecido no máximo, os buracos dentro da silhueta da cabeça ≤ os do rosto parado + 3 px (frente e 3/4)',
+    R ? `frente ${bur('frente')}; 3/4 ${bur('3/4')}` : (v?.erro ?? 'não mediu'), '≤ neutro + 3', okBur);
+  meta('C26 a mola do cabelo (o longo forçado, 3/4 atrás, o máximo da classe): para trás e para o lado o cabelo mexe (≥ 300 px); para dentro, nenhum buraco a mais; sem o cabelo, a mola não mexe nada (≤ 20 px)',
+    H ? `trás ${H.tras.rgb}, lado ${H.lado.rgb}, para dentro ${H.dentro.rgb} px (buracos ${H.dentro.burA} → ${H.dentro.burB}); sem o cabelo ${H.semLado.rgb} px` : (v?.erro ?? 'não mediu'),
+    '≥ 300; ≤ +3; ≤ 20', H && H.tras.rgb >= 300 && H.lado.rgb >= 300 && H.dentro.burB <= H.dentro.burA + 3 && H.semLado.rgb <= 20);
+  meta('C27 as chamadas das malhas do corpo novo e do cabelo (com a sombra) iguais com e sem a conta do rosto vivo e da mola no vertex shader, no mesmo quadro da TV',
+    ch ? `${ch.com} com, ${ch.sem} sem (${ch.malhas} malhas)` : (v?.erro ?? 'não mediu'), 'iguais', ch && ch.malhas >= 2 && ch.com > 0 && ch.com === ch.sem);
 }
 meta('C5 na edição pública nada de rosto real é pedido (e o piso de luz da cabeça fica desligado)',
   rPub ? `${rPub.baixou.length} pedidos a assets/rostos-reais; rostos ${JSON.stringify(rPub.r)}` : 'não abriu', '0; piso 0', rPub && rPub.baixou.length === 0 && !(rPub.r?.pedidos > 0) && !(rPub.r?.piso > 0));
@@ -992,7 +1215,8 @@ meta('C2 triângulos dos jogadores ≤ o teto (Média 60 mil no celular, Alta 12
   `celular ${h?.maxTri ?? '-'}; PC ${pc?.maxTri ?? '-'}`, '≤ 60000; ≤ 120000', h && pc && h.maxTri <= 6e4 && pc.maxTri <= 1.2e5 && pc.corpo?.pronto);
 meta('C8 sem erro no console', erros.length ? erros.slice(0, 3).join(' | ').slice(0, 300) : '0', '0', erros.length === 0);
 
-if (SO_PRO) for (let i = res.length - 1; i >= 0; i--) if (!/^C([4689]|9b|10|11[ab]|12[ab]|13|14|1[789]|2[012]) /.test(res[i].nome)) res.splice(i, 1);
+if (SO_PRO) for (let i = res.length - 1; i >= 0; i--) if (!/^C([4689]|9b|10|11[ab]|12[ab]|13|14|1[789]|2[0-7]) /.test(res[i].nome)) res.splice(i, 1);
+if (SO_VIVO) for (let i = res.length - 1; i >= 0; i--) if (!/^C([48]|2[3-7]) /.test(res[i].nome)) res.splice(i, 1);
 if (SO_CABELO) for (let i = res.length - 1; i >= 0; i--) if (!/^C(1|3|8|12[ab]|13|14|16) /.test(res[i].nome)) res.splice(i, 1);
 const L = Math.max(...res.map(r => r.nome.length));
 for (const r of res) console.log(`${r.ok ? 'PASSOU  ' : 'REPROVOU'}  ${r.nome.padEnd(L)}  ${r.medido}   (alvo: ${r.alvo})`);
