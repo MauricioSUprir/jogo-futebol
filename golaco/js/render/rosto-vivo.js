@@ -481,9 +481,10 @@ export function pesosRostoVivo(cab, anat) {
 /**
  * O peso da mola de cada vértice de um penteado (Float32Array(nv), 0–1) e o ponto de ancoragem (o centro dos pesos, no
  * repouso): sobe da altura da orelha (1,665 m) até a ponta mais baixa do penteado; nada na frente das orelhas (a franja e as
- * costeletas ficam); no black power, o volume de fora (a distância ao centro do crânio). classe: a de classeCabelo().
+ * costeletas ficam) nem em volta delas; no black power, o volume de fora (a distância ao centro do crânio). classe: a de
+ * classeCabelo().
  */
-export function pesosMolaCabelo(g, classe, centro) {
+export function pesosMolaCabelo(g, classe, centro, cabeca = null) {
   const nv = g.nv, w = new Float32Array(nv);
   let ymin = Infinity, rmax = 0;
   for (let v = 0; v < nv; v++) {
@@ -498,12 +499,18 @@ export function pesosMolaCabelo(g, classe, centro) {
     if (classe === 'black') {
       const r = Math.hypot(x - centro[0], y - centro[1], z - centro[2]);
       p = sm(rmax - 0.07, rmax - 0.01, r) * (1 - sm(0.07, 0.13, x));
-    } else p = sm(topo, fundo, y) * (1 - sm(0.035, 0.075, x));
+    } else p = sm(topo, fundo, y) * (1 - sm(-0.01, 0.03, x));
+    // em volta das orelhas (e embaixo delas, até o ângulo da mandíbula) o cabelo fica: a orelha sai do crânio para o lado e a
+    // mola levava a mecha para dentro dela
+    p *= sm(0.026, 0.046, Math.hypot(x - 0.015, (y - 1.640) * 0.6, Math.abs(z) - 0.075));
     w[v] = p;
     sx += p * x; sy += p * y; sz += p * z; sw += p;
   }
   const ancora = sw > 1e-6 ? [sx / sw, sy / sw, sz / sw] : [centro[0], centro[1], centro[2]];
-  return { w, ancora };
+  // a pele de cada vértice que a mola mexe (com a cabeça da LOD0): o plano da pele no ponto mais perto dela (a normal de lá até
+  // o vértice e a folga, Int8 normalizado: x, y, z e a folga / PELE_MAX) — o shader não deixa a mola passar de FOLGA_MOLA dele
+  const pele = cabeca ? pelePerto(g.pos, cabeca, w) : null;
+  return { w, ancora, pele };
 }
 /**
  * Os limites da mola do cabelo (no repouso da cabeça; o centro do crânio vem do cabelos.json): o crânio como um elipsoide
@@ -514,8 +521,15 @@ export const MOLA_LIMITES = { eixos: [0.11, 0.095, 0.09], pescoco: [0.005, 0.0, 
  * A mola do cabelo num vértice (a MESMA conta do vertex shader de render/cabelos3d.js, para os testes): p (repouso), w (o
  * peso), d (o deslocamento da instância), c (o centro do crânio). Devolve o ponto novo.
  */
-export function molaCabelo(p, w, d, c, L = MOLA_LIMITES) {
+export function molaCabelo(p, w, d, c, L = MOLA_LIMITES, pele = null) {
   const q = [p[0] + w * d[0], p[1] + w * d[1], p[2] + w * d[2]];
+  if (pele) {
+    // o plano da pele (a normal n do ponto mais perto da pele até o vértice, a folga f): o deslocamento para dentro dele para em
+    // FOLGA_MOLA da pele (e nunca empurra para fora o que já estava mais perto)
+    const n0 = pele[0], n1 = pele[1], n2 = pele[2], lim = Math.min(0, FOLGA_MOLA - pele[3]);
+    const s = (q[0] - p[0]) * n0 + (q[1] - p[1]) * n1 + (q[2] - p[2]) * n2;
+    if (s < lim) { q[0] += n0 * (lim - s); q[1] += n1 * (lim - s); q[2] += n2 * (lim - s); }
+  }
   if (p[1] < L.pescoco[2]) {
     const h0x = p[0] - L.pescoco[0], h0z = p[2] - L.pescoco[1], h1x = q[0] - L.pescoco[0], h1z = q[2] - L.pescoco[1];
     const a0 = Math.hypot(h0x, h0z), a1 = Math.hypot(h1x, h1z);
@@ -527,6 +541,97 @@ export function molaCabelo(p, w, d, c, L = MOLA_LIMITES) {
   if (l1 < l0) { const k = l0 / Math.max(l1, 1e-5); for (let i = 0; i < 3; i++) q[i] = c[i] + E[i] * r1[i] * k; }
   q[1] = Math.max(q[1], Math.min(p[1], L.baseY));
   return q;
+}
+/** A folga mínima do cabelo com a mola até a pele da cabeça (m; a folga parada é 3 mm: tools/humano/cabelos.py). */
+export const FOLGA_MOLA = 0.0026;
+/** A folga até onde o plano da pele vale (m; além dela, sem plano: a mola é livre). */
+export const PELE_MAX = 0.030;
+/**
+ * A pele perto de cada ponto (pos: Float32Array x, y, z) na malha da cabeça (a pele e o resto: {nv, ntri, pos, idx}): a direção
+ * do ponto mais perto da pele até ele e a distância (Ericson §5.1.5), numa grade de 1,5 cm. Int8Array(nv · 4) normalizado:
+ * x, y, z da direção × 127 e a folga / PELE_MAX × 127, ARREDONDADA PARA BAIXO (a folga lida nunca é maior que a de verdade);
+ * longe da pele (≥ PELE_MAX), tudo 0 (sem plano). `peleDe(a, v)` devolve [nx, ny, nz, folga].
+ */
+const GRADES = new WeakMap();
+function gradeDaCabeca(cab, L) {
+  let G = GRADES.get(cab);
+  if (G) return G;
+  const grade = new Map(), nt = cab.ntri, caixa = new Float32Array(nt * 6);
+  for (let t = 0; t < nt; t++) {
+    const o = t * 6;
+    caixa[o] = caixa[o + 1] = caixa[o + 2] = Infinity; caixa[o + 3] = caixa[o + 4] = caixa[o + 5] = -Infinity;
+    for (let q = 0; q < 3; q++) { const v = cab.idx[t * 3 + q]; for (let c = 0; c < 3; c++) { caixa[o + c] = Math.min(caixa[o + c], cab.pos[v * 3 + c]); caixa[o + 3 + c] = Math.max(caixa[o + 3 + c], cab.pos[v * 3 + c]); } }
+    for (let i = Math.floor(caixa[o] / L); i <= Math.floor(caixa[o + 3] / L); i++) for (let j = Math.floor(caixa[o + 1] / L); j <= Math.floor(caixa[o + 4] / L); j++)
+      for (let k = Math.floor(caixa[o + 2] / L); k <= Math.floor(caixa[o + 5] / L); k++) { const c = chaveGrade(i, j, k); (grade.get(c) ?? grade.set(c, []).get(c)).push(t); }
+  }
+  G = { grade, caixa, marca: new Int32Array(nt) };
+  GRADES.set(cab, G);
+  return G;
+}
+const chaveGrade = (i, j, k) => (i + 512) * 1048576 + (j + 512) * 1024 + (k + 512);
+export function pelePerto(pos, cab, so = null) {
+  const L = 0.015, G = gradeDaCabeca(cab, L), { grade, caixa } = G, chave = chaveGrade;
+  G.marca.fill(-1);
+  const nv = pos.length / 3, out = new Int8Array(nv * 4), q = [0, 0, 0], qb = [0, 0, 0], marca = G.marca;
+  for (let v = 0; v < nv; v++) {
+    if (so && !(so[v] > 0)) continue;     // (só quem a mola mexe)
+    const px = pos[v * 3], py = pos[v * 3 + 1], pz = pos[v * 3 + 2];
+    const i0 = Math.floor(px / L), j0 = Math.floor(py / L), k0 = Math.floor(pz / L);
+    let best = Infinity;
+    // o bloco 3 × 3 × 3 em volta cobre tudo a < L do ponto; sem nada a < L, o 5 × 5 × 5 cobre os 2L = PELE_MAX
+    for (let raio = 1; raio <= 2 && !(best < (raio - 1 ? Infinity : L)); raio++) {
+      for (let i = i0 - raio; i <= i0 + raio; i++) for (let j = j0 - raio; j <= j0 + raio; j++) for (let k = k0 - raio; k <= k0 + raio; k++) {
+        const lst = grade.get(chave(i, j, k));
+        if (!lst) continue;
+        for (const t of lst) {
+          if (marca[t] === v) continue;
+          marca[t] = v;
+          const o = t * 6;
+          const dx = Math.max(caixa[o] - px, 0, px - caixa[o + 3]), dy = Math.max(caixa[o + 1] - py, 0, py - caixa[o + 4]), dz = Math.max(caixa[o + 2] - pz, 0, pz - caixa[o + 5]);
+          if (dx * dx + dy * dy + dz * dz >= best * best) continue;
+          const d = distTri(px, py, pz, cab.pos, cab.idx[t * 3] * 3, cab.idx[t * 3 + 1] * 3, cab.idx[t * 3 + 2] * 3, q);
+          if (d < best) { best = d; qb[0] = q[0]; qb[1] = q[1]; qb[2] = q[2]; }
+        }
+      }
+    }
+    if (!(best < PELE_MAX) || best < 1e-6) continue;
+    out[v * 4] = Math.round((px - qb[0]) / best * 127); out[v * 4 + 1] = Math.round((py - qb[1]) / best * 127);
+    out[v * 4 + 2] = Math.round((pz - qb[2]) / best * 127); out[v * 4 + 3] = Math.floor(best / PELE_MAX * 127);
+  }
+  return out;
+}
+/** A pele de um vértice como o shader lê (Int8 normalizado: max(c / 127, −1)): [nx, ny, nz, folga em m] ou null (sem plano). */
+export function peleDe(a, v) {
+  if (!a || !(a[v * 4 + 3] || a[v * 4] || a[v * 4 + 1] || a[v * 4 + 2])) return null;
+  const f = c => Math.max(c / 127, -1);
+  return [f(a[v * 4]), f(a[v * 4 + 1]), f(a[v * 4 + 2]), f(a[v * 4 + 3]) * PELE_MAX];
+}
+function distTri(px, py, pz, P, a, b, c, out) {
+  const ax = P[a], ay = P[a + 1], az = P[a + 2], bx = P[b], by = P[b + 1], bz = P[b + 2], cx = P[c], cy = P[c + 1], cz = P[c + 2];
+  const abx = bx - ax, aby = by - ay, abz = bz - az, acx = cx - ax, acy = cy - ay, acz = cz - az, apx = px - ax, apy = py - ay, apz = pz - az;
+  const d1 = abx * apx + aby * apy + abz * apz, d2 = acx * apx + acy * apy + acz * apz;
+  let qx, qy, qz;
+  if (d1 <= 0 && d2 <= 0) { qx = ax; qy = ay; qz = az; } else {
+    const bpx = px - bx, bpy = py - by, bpz = pz - bz, d3 = abx * bpx + aby * bpy + abz * bpz, d4 = acx * bpx + acy * bpy + acz * bpz;
+    if (d3 >= 0 && d4 <= d3) { qx = bx; qy = by; qz = bz; } else {
+      const vc = d1 * d4 - d3 * d2;
+      if (vc <= 0 && d1 >= 0 && d3 <= 0) { const t = d1 / (d1 - d3); qx = ax + t * abx; qy = ay + t * aby; qz = az + t * abz; } else {
+        const cpx = px - cx, cpy = py - cy, cpz = pz - cz, d5 = abx * cpx + aby * cpy + abz * cpz, d6 = acx * cpx + acy * cpy + acz * cpz;
+        if (d6 >= 0 && d5 <= d6) { qx = cx; qy = cy; qz = cz; } else {
+          const vb = d5 * d2 - d1 * d6;
+          if (vb <= 0 && d2 >= 0 && d6 <= 0) { const t = d2 / (d2 - d6); qx = ax + t * acx; qy = ay + t * acy; qz = az + t * acz; } else {
+            const va = d3 * d6 - d5 * d4;
+            if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) { const t = (d4 - d3) / ((d4 - d3) + (d5 - d6)); qx = bx + t * (cx - bx); qy = by + t * (cy - by); qz = bz + t * (cz - bz); } else {
+              const den = 1 / (va + vb + vc), v = vb * den, w = vc * den;
+              qx = ax + abx * v + acx * w; qy = ay + aby * v + acy * w; qz = az + abz * v + acz * w;
+            }
+          }
+        }
+      }
+    }
+  }
+  out[0] = qx; out[1] = qy; out[2] = qz;
+  return Math.hypot(px - qx, py - qy, pz - qz);
 }
 /** A classe da mola pelo nome do penteado (render/cabelos-dados.js ESTILOS_CABELO). */
 export function classeCabelo(estilo) {

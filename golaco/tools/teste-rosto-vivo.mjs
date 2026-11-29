@@ -25,7 +25,9 @@
 //      pálpebra gira em volta do centro do globo DELA (o raio ao globo não muda); no grito e nos extremos do tecido nenhum
 //      triângulo do rosto vira e nenhuma pele entra no globo; os lábios no máximo ficam na frente dos dentes;
 //   V9 o custo: ≤ 0,25 ms por quadro com 22 jogadores (mediana), e o mesmo resultado em duas rodadas (determinístico, sem
-//      Math.random); o módulo puro (sem three.js nem DOM).
+//      Math.random); o módulo puro (sem three.js nem DOM);
+//   V10 o replay a 0,5× e a 0,35× (o dt × a velocidade, o quadro entre dois passos interpolado): a mesma curva do tecido no
+//      tempo do lance (±12%) e sem tremer (a aspereza ≤ 1,3× a de 1×).
 // Na base reprova (V1: o módulo não existe).
 //   node tools/teste-rosto-vivo.mjs [--sementes 2]
 import fs from 'node:fs';
@@ -546,6 +548,52 @@ const jogo = { tec: {}, lab: {}, cab: {}, imp: [], err: [], foraLim: 0, n: 0, ms
   const ms = q(jogo.ms, 0.5), ms95 = q(jogo.ms, 0.95);
   reg('V9 o custo (≤ 0,25 ms por quadro com 22, mediana), determinístico (duas rodadas iguais) e puro (sem three.js, DOM, import nem Math.random)',
     `${fmt(ms, 3)} ms (p95 ${fmt(ms95, 3)}); rodadas ${h1 === h2 ? 'iguais' : 'DIFERENTES'}; puro ${puro}`, '≤ 0,25; iguais; sim', ms <= 0.25 && h1 === h2 && puro);
+}
+
+// ------------------------------------------------------------------------------------------------------------ V10 (o replay)
+{
+  // 3 s de um jogador correndo na partida (a matriz do osso da cabeça a cada passo) tocados como no jogo (1×: um passo por
+  // quadro) e como no replay a 0,5× e a 0,35× (o quadro entre dois passos interpolado e o dt × a velocidade: o tempo do
+  // replay). A mesma resposta em câmera lenta, sem tremer: a curva do tecido no tempo do lance a ±12% (RMS) da de 1× e a
+  // aspereza (a 2ª diferença no tempo do lance) ≤ 1,3× a de 1×
+  const m = P.criarPartida({ semente: 470, minutosPorTempo: 1 });
+  const po = new Float32Array(A.NJ * 3), Sj = new Float64Array(NOS * 12), passos = [];
+  let alvoId = null;
+  for (let i = 0; i < 4000 && passos.length < 180; i++) {
+    P.passoPartida(m, P.entradaDemoPartida(m), null);
+    const j = alvoId == null ? m.jogadores.find(x => x.posicao !== 'GOL' && Math.hypot(x.vx, x.vz) > 5) : m.jogadores.find(x => x.id === alvoId);
+    if (!j) continue;
+    alvoId = j.id;
+    A.pose(j, m, po); E.pele(po, Sj, 0, Math.hypot(j.vx, j.vz), 1);
+    passos.push(Float64Array.from(Sj.subarray(48, 60)));
+  }
+  const tocar = vel => {
+    const vv = V.criarRostoVivo(an), S = new Float64Array(NOS * 12), t = [], y = [];
+    const qpp = Math.round(1 / vel * 100) / 100; // quadros por passo
+    let tl = 0;
+    for (let f = 0; tl < passos.length - 1.001; f++) {
+      tl = f * vel;
+      const k = Math.floor(tl), a = tl - k, A0 = passos[k], A1 = passos[Math.min(k + 1, passos.length - 1)];
+      for (let i = 0; i < 12; i++) S[48 + i] = A0[i] + (A1[i] - A0[i]) * a;
+      const o = vv.quadro(vel / 60, 1, UM, S, ESC, ALT, null, false);
+      t.push(tl / 60); y.push(o[1]);
+    }
+    void qpp;
+    return { t, y };
+  };
+  const um = tocar(1), meio = tocar(0.5), lento = tocar(0.35);
+  const amostra = (r, tt) => { const i = Math.min(r.t.length - 2, Math.max(0, Math.floor(tt / (r.t[1] - r.t[0])))); const a = (tt - r.t[i]) / (r.t[i + 1] - r.t[i]); return r.y[i] + (r.y[i + 1] - r.y[i]) * a; };
+  const comp = r => {
+    let se = 0, sr = 0;
+    for (let k = 30; k < um.t.length - 2; k++) { const d = amostra(r, um.t[k]) - um.y[k]; se += d * d; sr += um.y[k] * um.y[k]; }
+    return Math.sqrt(se / Math.max(sr, 1e-12));
+  };
+  // a aspereza: a 2ª diferença na grade de 1/60 s do lance (a curva reamostrada)
+  const asp = r => { let s2 = 0, n = 0; for (let k = 31; k < um.t.length - 3; k++) { const a = amostra(r, um.t[k - 1]), b = amostra(r, um.t[k]), c = amostra(r, um.t[k + 1]); s2 += (a - 2 * b + c) ** 2; n++; } return Math.sqrt(s2 / n); };
+  const e5 = comp(meio), e35 = comp(lento), a1 = asp(um), a5 = asp(meio), a35 = asp(lento);
+  reg('V10 o replay a 0,5× e a 0,35× (o tempo do replay): a curva do tecido no tempo do lance a ±12% da de 1× e a aspereza ≤ 1,3× (sem tremer)',
+    `${passos.length} passos; diferença 0,5× ${fmt(e5 * 100)}%, 0,35× ${fmt(e35 * 100)}%; aspereza 1× ${fmt(a1 * 1e6, 2)} µm, 0,5× ${fmt(a5 * 1e6, 2)}, 0,35× ${fmt(a35 * 1e6, 2)}`,
+    '≤ 12%; ≤ 1,3×', passos.length >= 150 && e5 <= 0.12 && e35 <= 0.12 && a5 <= 1.3 * a1 && a35 <= 1.3 * a1);
 }
 
 console.log(tabelaTexto(linhas));

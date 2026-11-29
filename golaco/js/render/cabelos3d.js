@@ -19,7 +19,7 @@
 //    elipsoide dele não diminui), no pescoço (a distância ao eixo dele não diminui) nem descer abaixo da base do pescoço.
 import * as THREE from 'three';
 import { lerCabelos, IDX_ESTILO, ESTILOS_CABELO } from './cabelos-dados.js';
-import { pesosMolaCabelo, classeCabelo, MOLA_LIMITES } from './rosto-vivo.js';
+import { pesosMolaCabelo, classeCabelo, MOLA_LIMITES, FOLGA_MOLA, PELE_MAX } from './rosto-vivo.js';
 import { comSombraEstadio } from './sombra-estadio-gpu.js';
 import { aplicarTrocas } from './gramado-shader.js';
 import { alfaDoCanvas } from './util.js';
@@ -53,16 +53,35 @@ async function carregarAtlas(url) {
 }
 
 /** Baixa a biblioteca: o índice, os dados e o atlas da qualidade (Alta: 2048; as outras: 1024). */
-export async function carregarCabelos(qualidade) {
+export async function carregarCabelos(qualidade, cabeca = null) {
   const [ind, bin] = await Promise.all([
     fetch(new URL('cabelos.json', BASE)).then(r => r.json()),
     fetch(new URL('cabelos.bin', BASE)).then(r => r.arrayBuffer()),
   ]);
   const dados = lerCabelos(ind, bin);
   const alta = qualidade === 'alta';
-  const tex = await carregarAtlas(new URL(alta ? ind.atlas.alta : ind.atlas.media, BASE));
+  const atlas = carregarAtlas(new URL(alta ? ind.atlas.alta : ind.atlas.media, BASE));
+  // os pesos e a pele perto da mola (rosto-vivo.js pesosMolaCabelo: ~45 ms no PC para as 37 geometrias) enquanto o atlas chega,
+  // em fatias de ≤ 6 ms (a página não engasga)
+  const pesos = await pesosDosCabelos(dados, cabeca);
+  const tex = await atlas;
   // o nível de mip mais grosso sem misturar os blocos vizinhos (8 px de borda no 2048, 4 no 1024)
-  return { dados, tex, tam: alta ? [ind.atlas.largura, ind.atlas.altura] : [ind.atlas.largura / 2, ind.atlas.altura / 2], lodMax: alta ? 3 : 2 };
+  return { dados, tex, tam: alta ? [ind.atlas.largura, ind.atlas.altura] : [ind.atlas.largura / 2, ind.atlas.altura / 2], lodMax: alta ? 3 : 2, cabeca, pesos };
+}
+// cede a vez ao navegador (o MessageChannel não é atrasado numa aba escondida como o setTimeout)
+const ceder = () => (globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); }));
+async function pesosDosCabelos(dados, cabeca) {
+  const m = new Map();
+  let t0 = performance.now();
+  for (let i = 0; i < dados.estilos.length; i++) {
+    const classe = classeCabelo(ESTILOS_CABELO[i]);
+    for (const g of dados.estilos[i].lods) {
+      if (!g || m.has(g)) continue;
+      m.set(g, pesosMolaCabelo(g, classe, dados.centro, cabeca));
+      if (performance.now() - t0 > 6) { await ceder(); t0 = performance.now(); }
+    }
+  }
+  return m;
 }
 
 // o recorte (alfa para cobertura centrado no limiar com MSAA, o descarte sem) com o alfa crescendo com o mip
@@ -82,16 +101,21 @@ const RECORTE = `#ifdef USE_ALPHATEST
 // os dois lados com a mesma normal (a do volume, para fora): sem a virada da face de trás
 const NORMAL_BEGIN = THREE.ShaderChunk.normal_fragment_begin.replace('#ifdef DOUBLE_SIDED\n\t\tnormal *= faceDirection;\n\t#endif', '');
 if (NORMAL_BEGIN === THREE.ShaderChunk.normal_fragment_begin) console.error('cabelos3d: o normal_fragment_begin do three mudou — os cards saem com a face de trás escura');
-// a mola do cabelo (o rosto vivo): o crânio como um elipsoide (uCabC, uCabE) e o pescoço como um cilindro vertical (uPescoco:
-// x, z do eixo; w = abaixo de que altura) no repouso da cabeça; uCabY = a base do pescoço (nada desce dela)
+// a mola do cabelo (o rosto vivo): o plano da pele perto de cada vértice (aPele: a normal e a folga / uPeleMax; a mola não passa
+// de uCabY.y desse plano), o crânio como um elipsoide (uCabC, uCabE) e o pescoço como um cilindro vertical (uPescoco: x, z do
+// eixo; w = abaixo de que altura) no repouso da cabeça; uCabY.x = a base do pescoço (nada desce dela)
 const MOLA_DECL = `
 attribute float aMola;
+attribute vec4 aPele;
 uniform highp sampler2D tMola;
 uniform vec3 uCabC, uCabE;
 uniform vec4 uPescoco;
-uniform float uCabY;
-vec3 molaCabelo(vec3 p, float w, vec3 d) {
+uniform vec2 uCabY;
+uniform float uPeleMax;
+vec3 molaCabelo(vec3 p, float w, vec3 d, vec4 pele) {
   vec3 q = p + w * d;
+  float _s = dot(q - p, pele.xyz), _l = min(0.0, uCabY.y - pele.w);
+  if (_s < _l) q += pele.xyz * (_l - _s);
   if (p.y < uPescoco.w) {
     vec2 h0 = p.xz - uPescoco.xz, h1 = q.xz - uPescoco.xz;
     float a0 = length(h0), a1 = length(h1);
@@ -100,7 +124,7 @@ vec3 molaCabelo(vec3 p, float w, vec3 d) {
   vec3 r0 = (p - uCabC) / uCabE, r1 = (q - uCabC) / uCabE;
   float l0 = length(r0), l1 = length(r1);
   if (l1 < l0) q = uCabC + uCabE * (r1 * (l0 / max(l1, 1e-5)));
-  q.y = max(q.y, min(p.y, uCabY));
+  q.y = max(q.y, min(p.y, uCabY.x));
   return q;
 }`;
 const MOLA_V = `#include <begin_vertex>
@@ -108,7 +132,7 @@ const MOLA_V = `#include <begin_vertex>
 if (aMola > 0.0) {
   int _mi = int(getIndirectIndex(gl_DrawID) + 0.5), _mw = textureSize(tMola, 0).x;
   vec3 _md = texelFetch(tMola, ivec2(_mi % _mw, _mi / _mw), 0).xyz;
-  if (dot(_md, _md) > 0.0) transformed = molaCabelo(transformed, aMola, _md);
+  if (dot(_md, _md) > 0.0) transformed = molaCabelo(transformed, aMola, _md, vec4(aPele.xyz, aPele.w * uPeleMax));
 }
 #endif`;
 // (as constantes do crânio e do pescoço: rosto-vivo.js MOLA_LIMITES; a mesma conta em JS: rosto-vivo.js molaCabelo)
@@ -127,7 +151,7 @@ export function criarCabelos3D(cena, carga) {
   const LM = MOLA_LIMITES;
   const UM = {
     tMola: { value: null }, uCabC: { value: new THREE.Vector3(...dados.centro) }, uCabE: { value: new THREE.Vector3(...LM.eixos) },
-    uPescoco: { value: new THREE.Vector4(LM.pescoco[0], 0, LM.pescoco[1], LM.pescoco[2]) }, uCabY: { value: LM.baseY },
+    uPescoco: { value: new THREE.Vector4(LM.pescoco[0], 0, LM.pescoco[1], LM.pescoco[2]) }, uCabY: { value: new THREE.Vector2(LM.baseY, FOLGA_MOLA) }, uPeleMax: { value: PELE_MAX },
   };
   let molaF = null;
   function texMola(n) {
@@ -147,10 +171,10 @@ export function criarCabelos3D(cena, carga) {
     ], 'cabelos3d, vertex');
   };
   // o peso de cada vértice e a âncora de cada penteado (rosto-vivo.js pesosMolaCabelo)
-  const pesoGeo = new Map(), molas = {};
+  const pesoGeo = carga.pesos ?? new Map(), molas = {};
   dados.estilos.forEach((e, i) => {
     const classe = classeCabelo(ESTILOS_CABELO[i]);
-    for (const g of e.lods) if (g && !pesoGeo.has(g)) pesoGeo.set(g, pesosMolaCabelo(g, classe, dados.centro));
+    for (const g of e.lods) if (g && !pesoGeo.has(g)) pesoGeo.set(g, pesosMolaCabelo(g, classe, dados.centro, carga.cabeca ?? null));
     if (e.lods[0]) molas[i] = { classe, ancora: pesoGeo.get(e.lods[0]).ancora };
   });
   // as geometrias: cada LOD de cada penteado (a mesma geometria quando a LOD repete a de cima)
@@ -168,11 +192,11 @@ export function criarCabelos3D(cena, carga) {
       ['#include <normal_fragment_begin>', NORMAL_BEGIN],
     ], 'cabelos3d, fragment');
   };
-  mat.customProgramCacheKey = () => 'cabelo-v2';
+  mat.customProgramCacheKey = () => 'cabelo-v3';
   comSombraEstadio(mat);
   const matSombra = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5, side: THREE.DoubleSide });
   matSombra.onBeforeCompile = comMola;
-  matSombra.customProgramCacheKey = () => 'cabelo-sombra-v1';
+  matSombra.customProgramCacheKey = () => 'cabelo-sombra-v2';
   let cap = 48;
   const malha = new THREE.BatchedMesh(cap, nv, ni, mat);
   malha.name = 'cabelos';
@@ -184,6 +208,8 @@ export function criarCabelos3D(cena, carga) {
     bg.setAttribute('normal', new THREE.BufferAttribute(g.nor, 3));
     bg.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2));
     bg.setAttribute('aMola', new THREE.BufferAttribute(pesoGeo.get(g).w, 1));
+    // a pele perto (Int8 normalizado; sem a cabeça na carga, zeros = sem plano)
+    bg.setAttribute('aPele', new THREE.BufferAttribute(pesoGeo.get(g).pele ?? new Int8Array(g.nv * 4), 4, true));
     bg.setIndex(new THREE.BufferAttribute(g.idx, 1));
     unicas.set(g, malha.addGeometry(bg));
     bg.dispose();

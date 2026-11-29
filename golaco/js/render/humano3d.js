@@ -543,7 +543,8 @@ export function criarHumano3D(cena, dados, opc = {}) {
   // o cabelo: a biblioteca chega depois do corpo (sem segurar o 1º desenho dele); até lá, nenhum penteado (a cabeça como antes)
   let cab = null, cabErro = null, versaoCab = 0, sombrasCab = true, glCab = null;
   const TRI_CAB_MAX = [0, 0, 0, 0];
-  carregarCabelos(opc.qualidade).then(c => {
+  // (a cabeça da LOD0: a pele perto de cada vértice da mola do cabelo)
+  carregarCabelos(opc.qualidade, corpo.lods[0].partes.cabeca).then(c => {
     cab = criarCabelos3D(cena, c);
     vivo?.definirCabelos(cab.molas);
     // (os uniforms do programa já compilado são os mesmos objetos: troca o valor, nunca o objeto)
