@@ -2468,3 +2468,187 @@ mergulho).
   https://github.com/microsoft/Microsoft-Rocketbox
 - MediaPipe (Apache 2.0): o ImageSegmenter com o `selfie_multiclass_256x256` e o Face Landmarker; OpenCV Zoo (SFace,
   Apache 2.0; YuNet, MIT) na medida de identidade.
+
+## Etapa 5.3 — o rosto vivo (29/11)
+
+Dono, 29/11: "aumente em 100% a taxa de realismo dos jogadores, também, colocando física nos elementos do rosto, de uma forma
+equilibrada e realista". Esta é a fase 1 (o rosto e a cabeça VIVOS; a pele e o mocap são as fases 2 e 3). Só no corpo humano
+(`?corpo=humano` e a edição pro) e SÓ DESENHO (fecho 0, hashes IGUAIS). Contrato: "O rosto vivo — Etapa 5.3" no `CONTRATOS.md`;
+o código: `js/render/rosto-vivo.js` (puro) + o vertex shader do `humano3d.js` + o do `cabelos3d.js`.
+
+### 1. O que estava parado (antes)
+
+Na base (3c230e3e) a cabeça do corpo humano era rígida no osso: as bochechas, a papada e os lábios não reagiam à passada, ao
+pouso do cabeceio nem ao mergulho; os olhos olhavam sempre para a frente e nunca piscavam; a boca ficava fechada também na
+corrida forte e no grito do gol; o cabelo longo era uma peça rígida (os itens do "Depende do dono" 34, C6: a mola do cabelo).
+
+### 2. Pesquisa (o que foi aproveitado de cada fonte)
+
+**O tecido mole.**
+- **Zoss, Sifakis, Gross, Beeler e Bradley, "Data-driven Extraction and Composition of Secondary Dynamics in Facial Performance
+  Capture"** (ACM TOG 39(4), SIGGRAPH 2020; Disney): a carne do rosto é mole o bastante para deformar por INÉRCIA quando o
+  crânio acelera (o ator andando e correndo), e essa dinâmica secundária se SOMA à expressão quase estática. Aproveitado: o
+  tecido é uma camada por cima (a forma, os olhos e a boca primeiro; a mola depois), guiada pela aceleração do osso da cabeça.
+- **Wakeling e Nigg 2001** (J Appl Physiol 90: o tecido mole da perna é um oscilador SUB-AMORTECIDO, a frequência e o
+  amortecimento sobem com a tensão do músculo) e **Boyer e Nigg 2005** (ISB: ~15–23 Hz; o tecido relaxado oscila perto de
+  15 Hz; o impacto da corrida excita de 10 a 30 Hz). Aproveitado: o tecido do rosto a 11 Hz com ζ 0,30 (sem músculo tenso
+  embaixo, abaixo do relaxado da perna) e o lábio a 14 Hz com ζ 0,35 (mais preso). Não achamos uma medida em mm do rosto
+  correndo (as buscas trouxeram expressões voluntárias e o método da Disney, sem mm): a amplitude é escolha (abaixo).
+- **Mercer et al. 2002** (Eur J Appl Physiol) e **Gruber, Boyer, Derrick e Hamill 2014** (J Sport Health Sci): a cabeça
+  recebe o impacto depois da atenuação do corpo (~60% da tíbia à cabeça); o pico da cabeça não muda com o tipo de pisada.
+  Aproveitado: a ORDEM de grandeza do impulso (≈ 1 g) para calibrar o ganho — a cabeça DESENHADA anda em retas com quinas (a
+  pose do jogo dá degraus de 100–230 m/s² a cada passada), então a trajetória passa por um passa-baixa de 2ª ordem a 6 Hz
+  (fica o ritmo da passada, saem as quinas de um passo) e o ganho 0,32 a leva a ~0,6 g de mediana correndo (p90 1,4 g).
+
+**O cabelo.**
+- **Keller 2010** ("Ponytail motion", SIAM J Appl Math): o rabo de cavalo é um pêndulo; 25 cm dão ~1,41 Hz e ele balança com
+  a cadência da corrida (o crescimento quando a frequência natural é perto de um múltiplo de metade da do apoio). **Plaut e
+  Virgin 2013** (J Sound Vib): o pêndulo composto com molas e amortecedores nas juntas. Aproveitado: uma mola por instância
+  na ponta (longo 1,4 Hz, dreads 1,3, médio 2,4, preso 3,0, black power 5,0, curtos 6,0) com o peso de cada vértice pela
+  distância à raiz.
+- **Valve, "Jigglebone"** (Source SDK): o osso com uma massa simulada na ponta, o modo "base spring" só translação.
+  Aproveitado: a mola só de TRANSLAÇÃO num ponto (a âncora de cada penteado), aplicada pelo peso — nada de osso novo.
+- **Jakobsen, "Advanced Character Physics"** (GDC 2001): a colisão por PROJEÇÃO depois do passo. Aproveitado: no shader do
+  cabelo o vértice deslocado é projetado para fora do plano da pele mais perto dele (a 2,6 mm), do elipsoide do crânio e do
+  cilindro do pescoço, e nunca abaixo da base do pescoço — uma passada, sem relaxação.
+
+**Os olhos.**
+- **VanderWerf, Brassinga, Reits, Aramideh e Ongerboer de Visser 2003** ("Eyelid movements: behavioral studies of blinking
+  in humans under different stimulus conditions", J Neurophysiol): espontâneas, 92 ± 17 ms de descida e 334 ± 67 ms no total;
+  a amplitude e a duração mudam com a posição do olho. **Kwon et al. 2013** (J R Soc Interface; alta velocidade): a fase
+  fechada curta (~58 ms nas voluntárias) e a reabertura longa. **Trutoiu, Carter, Matthews e Hodgins 2011** ("Modeling and
+  animating eye blinks", ACM TAP): a pálpebra desce rápido e sobe devagar, convergindo de forma assintótica; as taxas variam
+  muito de pessoa para pessoa (6,6 a 27 por minuto nos três atores). **Ruhland et al. 2015** (CGF, a revisão do olhar em
+  agentes virtuais): 8–21 por minuto olhando à frente, 10,5–32,5 conversando; a descida ~2× mais rápida que a subida; as
+  piscadas acompanham as grandes mudanças do olhar. **Paśko et al. 2022** (IJERPH): a taxa sobe com a fadiga percebida (com
+  muita variação). **Evinger et al. 1994** ("Not looking while leaping"): a sacada grande puxa uma piscada. Aproveitado: a
+  taxa de cada jogador pelo id (12–20 por minuto), +35% com a fadiga, −40% com a bola perto (a tarefa visual inibe a
+  piscada), a descida em cosseno de 75–105 ms, a fase fechada de 10–40 ms, a subida (1 − u)³ de 2,2–2,8× a descida, 18% de
+  piscadas parciais, os intervalos Erlang-2 (sem metrônomo) e a piscada puxada pela sacada > 25°.
+- **Ruhland et al. 2015** de novo (o olhar): as sacadas de 5–10° duram 30–40 ms, as de 30° ~500°/s; a latência ~200 ms (até
+  ~100); o intervalo mínimo entre sacadas ~150 ms; a perseguição lenta quebra acima de 30°/s; o reflexo vestíbulo-ocular com
+  7–15 ms. **Bahill, Clark e Stark 1975** (a "sequência principal": a duração cresce linear com a amplitude). **Becker e
+  Fuchs 1988** (a pálpebra de cima acompanha o olhar vertical). Aproveitado: o olhar guardado como DIREÇÃO NO MUNDO (o
+  vestíbulo-ocular sai de graça: a cabeça vira, o olho fica), a perseguição a 27°/s com ganho 0,9, a sacada com a duração 21 ms
+  + 2,2 ms/° e o perfil de jerk mínimo, a latência de 120–220 ms, os limites do globo (28° de lado, 18° para cima, 25° para
+  baixo), a vergência (cada olho para o mesmo ponto) e a pálpebra que segue o olhar (0,8 para baixo pela de cima).
+
+**A boca.**
+- **Nicolò, Massaroni e Passfield 2017** ("Respiratory frequency during exercise: the neglected physiological measure", Front
+  Physiol): a frequência respiratória responde rápido no começo e no fim do esforço e sobe quase linear até perto do máximo;
+  no pico, ~49 por minuto em sedentários e ~63 em ciclistas de elite (um estudo pequeno citado pela busca). **Niinimaa et al.
+  1980** (Respir Physiol): a respiração passa a ser pela boca acima de ~35–38% do esforço máximo. **Gallagher et al. 2004** (J
+  Oral Rehabil; a abertura máxima entre os incisivos: 52,9 mm nos homens) e **Li et al. 2016** (54,2 mm). **Grant 1973** (J
+  Biomech: o centro instantâneo de rotação da mandíbula fica ABAIXO do côndilo, no ramo, e o côndilo desliza para a frente ao
+  abrir). Aproveitado: a boca fechada parado e andando; a respiração de 15 por minuto em repouso a ~47 no esforço máximo; a
+  abertura ofegante de 4–6° (6–10 mm entre os incisivos) com o esforço acima do limiar e o grito da comemoração de 19–23°
+  (27–32 mm, ~55–60% da máxima); o eixo da mandíbula mais baixo + o avanço de 15 mm por radiano.
+
+**A integração.**
+- **D. Holden, "Spring-It-On" e "Spring Roll Call"** (theorangeduck.com): a mola parametrizada pela frequência e pela razão de
+  amortecimento (k = (2πf)², c = 2ζ·2πf) e a independência do quadro. Aproveitado: os parâmetros por f e ζ; a integração por
+  Euler semi-implícito em subpassos de no máximo 1/240 s (o mesmo pico a 30, 60, 120 e 144 qps: ±0,4%), com a âncora
+  interpolada DENTRO do quadro por uma parábola dos três últimos pontos (a reta dava −13% a 30 qps).
+
+Nada pago, nenhum serviço externo com o rosto de ninguém, nenhum modelo de rosto com licença só para pesquisa (FLAME, BFM).
+
+### 3. Decisões (as recomendadas; as alternativas no "Depende do dono" 36)
+
+- **A amplitude do tecido**: correndo, 1,7 mm de mediana e ~4 mm no p99 (perceptível no close, nunca gelatina); o teto suave de
+  6 mm (tanh) e o ganho 0,32 do impulso.
+- **Tudo nas três qualidades**, com a física desligada de longe: só as LOD0–1 têm pesos e a mola só anda com o boneco ≥ 108 px
+  de altura na tela (rampa até 140 px; o celular na TV, ~38 px, não gasta nada além do laço que pula).
+- **As orelhas ficam rígidas** (cartilagem; e a mola do cabelo fica parada em volta delas: a orelha sai do crânio para o lado).
+- **O plano da pele no cabelo** (2,6 mm da pele com a mola no máximo) no lugar de um teto do peso pela folga (que parava as
+  pontas deitadas na nuca: o médio ia a 0,07 do máximo).
+- **O grito** de 19–23° (a boca bem aberta, sem a máxima); o autor 1, os colegas que abraçam 0,85, o resto do time 0,5; quem
+  sofreu o gol de boca fechada.
+
+### 4. Medidas (antes → depois)
+
+`teste-rosto-vivo` (Node; as poses do jogo de 2 partidas IA × IA, os canhões do piscar e do olhar) e `teste-corpo-tela` C23–C27
+(navegador, a página de verdade na edição pro). "Antes" = a base 3c230e3e (tudo parado).
+
+| | antes | depois | o real (a fonte) |
+|---|---|---|---|
+| tecido do rosto parado (mediana) | 0 | 0,20 mm | ~0 |
+| tecido correndo (mediana / p90 / p99) | 0 | 1,70 / 3,23 / 4,32 mm | perceptível, sem gelatina (escolha) |
+| frequência do tecido (a resposta medida) | — | 10,7 Hz (esperada 10,5) | 10–30 Hz no impacto, ~15 relaxado |
+| impulso correndo (mediana / p90) | — | 0,64 / 1,43 g | ≈ 1 g na cabeça |
+| cabelo longo correndo (mediana / p90) | 0 (rígido) | 18,9 / 23,2 mm | pêndulo de ~1,4 Hz (Keller 2010) |
+| cabelo dreads / médio / black power correndo | 0 | 20,0 / 11,8 / 5,5 mm | |
+| cabelo curto (p90) | 0 | 1,5 mm | quase parado |
+| piscadas por minuto (mediana; de cada um) | 0 | 14,6 (11,4–20,8) | 8–21 (Ruhland 2015) |
+| descida / total | — | 88 / 337 ms | 92 ± 17 / 334 ± 67 ms (VanderWerf 2003) |
+| subida ÷ descida | — | 2,86 | ~2× mais lenta (Ruhland 2015) |
+| parciais / com a fadiga | — | 18,4% / +35,6% | sobe com a fadiga (Paśko 2022) |
+| o olhar na bola cruzando a 10 m (mediana / p90) | olhos fixos | 0,0° / 3,7° | |
+| sacadas: desvio da sequência principal / pico | — | 2,9 ms / 609°/s | 21 + 2,2 ms/°; ~500°/s a 30° |
+| vestíbulo-ocular (a cabeça girando) | — | 0,09° de erro | 7–15 ms de latência |
+| boca correndo forte (máximo) | 0 | 5,0° (6,1°, 9 mm) | pela boca acima de ~35% (Niinimaa 1980) |
+| respiração repouso → esforço | — | 15 → 47 por minuto | 12–20 → 49–63 |
+| o grito | 0 | 21,2° (30 mm) | 53 mm de máxima (Gallagher 2004) |
+| nada atravessa (V8, C25, A7) | — | fresta do piscar 0,52 mm; 0 triângulos virados; 0 buracos na tela; o cabelo no máximo a ≥ 2,09 mm da pele | 0 |
+| replay 0,5× / 0,35× (a curva no tempo do lance) | — | 4,3% / 9,8% de diferença, sem tremer | |
+| CPU por quadro (22 + treinadores) | 0 | Node, todos com mola: 0,077 ms (p95 0,17); página: 0,04–0,07 ms na TV, 0,14–0,19 ms perto da bola (5–7 com mola) | |
+| chamadas de desenho (com a sombra) | — | +0 (C27) | |
+| memória de vídeo | — | +189 KB (os pesos das 4 LODs 78 KB; a mola do cabelo 110 KB) | |
+| download | — | inicial +1,2 KB (a cola no `main.js`, `jogador3d.js` e `prejogo.js`); sob demanda +66 KB do `rosto-vivo.js`, +9 KB no `humano3d.js`, +6 KB no `cabelos3d.js` | |
+| a carga dos cabelos | — | +~45 ms de CPU no PC (os pesos e a pele perto das 37 geometrias), em fatias de ≤ 6 ms | |
+
+### 5. O que não deu certo (e o que entrou no lugar)
+
+- **A aceleração desenhada crua** saturava o tecido: a pose do jogo leva a cabeça em retas com quinas (degraus de 100–230
+  m/s² a cada passada, contra ~1 g de verdade). Entrou o passa-baixa de 2ª ordem (6 Hz) + o ganho + o teto de 45 m/s².
+- **O filtro depois do corte** dava um tranco (o histórico novo começava do zero): ele começa no regime da rampa (y = p +
+  (h − 2/ω)·v) depois de 2 quadros com o histórico novo.
+- **A âncora em reta dentro do quadro** tirava 13% do pico a 30 qps: entrou a parábola dos três últimos pontos.
+- **A mandíbula girando no côndilo** (a ATM, ~1 cm à frente do trago) levava o ângulo da mandíbula 3 cm para trás no grito e
+  virava a pele atrás dele: o eixo desceu para o ramo (Grant 1973) e a mandíbula avança com a abertura.
+- **Os dentes de cima pesados pela suavização** dos pesos abriam junto com a mandíbula: os dentes voltam rígidos depois de
+  suavizar; os lábios nunca ficam atrás dos dentes (o recuo limitado a 0,8 mm).
+- **O canto da boca rachava** (os vértices soldados da costura com pesos diferentes): os grupos soldados recebem o mesmo peso
+  (a pele manda, depois os dentes de cima, os de baixo e o resto).
+- **O cabelo com a gravidade inteira e a mola igual nos três eixos** ficava pendurado no máximo o tempo todo: a vertical 2–3×
+  mais dura (o penteado segura a forma) e só 6–10% da gravidade.
+- **O teto do peso pela folga até a pele** (o vértice nunca anda mais que a folga) parava as pontas deitadas na nuca (o médio a
+  0,07 do máximo, o longo a 0,24): entrou o PLANO da pele por vértice no shader, que deixa a mecha correr de lado e só segura
+  para dentro. Com 2 mm do plano, a pele curva deixava a mecha a 1,6 mm; com 2,6 mm, ≥ 2,09 mm.
+- **A mola levava as mechas para dentro da orelha**: em volta das orelhas (até o ângulo da mandíbula) o peso é zero.
+
+### 6. Lições
+
+- **A pose do jogo não é uma trajetória física**: a cabeça desenhada tem quinas de um passo; a física secundária precisa de um
+  passa-baixa antes de derivar duas vezes, e o ganho se calibra pela ordem de grandeza real, não pelo número cru.
+- **Uma restrição isotrópica (a folga) é conservadora demais para um corpo que desliza**: o cabelo encostado anda de lado; o
+  que não pode é entrar — o plano da pele no ponto mais perto resolve com 4 bytes por vértice.
+- **Colisão por projeção no vertex shader precisa do gêmeo em JS**: a MESMA conta (`molaCabelo`, `deformarRosto`) em Node é que
+  mede a pele, os triângulos virados e a fresta; na tela, só o que se vê (buracos, chamadas, pixels).
+- **O olhar no MUNDO dá o reflexo vestíbulo-ocular de graça** (e a sacada só quando o alvo foge da fóvea).
+
+### 7. Fontes
+
+- G. Zoss, E. Sifakis, M. Gross, T. Beeler e D. Bradley, "Data-driven Extraction and Composition of Secondary Dynamics in
+  Facial Performance Capture", ACM TOG 39(4), 2020, doi:10.1145/3386569.3392463.
+- J. M. Wakeling e B. M. Nigg, "Modification of soft tissue vibrations in the leg by muscular activity", J Appl Physiol 90:
+  412–420, 2001; K. A. Boyer e B. M. Nigg, resumo no ISB 2005 (as frequências naturais do tecido mole).
+- J. A. Mercer et al., Eur J Appl Physiol 2002, doi:10.1007/s00421-002-0646-9; A. H. Gruber, K. A. Boyer, T. R. Derrick e J.
+  Hamill, J Sport Health Sci 2014 (a aceleração da cabeça e a atenuação do impacto na corrida).
+- J. B. Keller, "Ponytail motion", SIAM J Appl Math 70(7), 2010; R. H. Plaut e L. N. Virgin, "Pendulum models of ponytail
+  motion during walking and running", J Sound Vib 332, 2013.
+- Valve Developer Community, "$jigglebone" (Source SDK); T. Jakobsen, "Advanced Character Physics", GDC 2001.
+- F. VanderWerf et al., "Eyelid movements: behavioral studies of blinking in humans under different stimulus conditions", J
+  Neurophysiol 89, 2003; K.-A. Kwon et al., "High-speed camera characterization of voluntary eye blinking kinematics", J R Soc
+  Interface 10, 2013; L. C. Trutoiu, E. J. Carter, I. Matthews e J. K. Hodgins, "Modeling and animating eye blinks", ACM TAP
+  8(3), 2011; W. Paśko et al., "Relationship between Eye Blink Frequency and Incremental Exercise among Young Healthy Men",
+  IJERPH 19, 2022; C. Evinger et al., "Not looking while leaping: the linkage of blinking and saccadic gaze shifts", Exp Brain
+  Res 100, 1994.
+- K. Ruhland et al., "A Review of Eye Gaze in Virtual Agents, Social Robotics and HCI", Computer Graphics Forum 34(6), 2015;
+  A. T. Bahill, M. R. Clark e L. Stark, "The main sequence, a tool for studying human eye movements", Math Biosci 24, 1975;
+  W. Becker e A. F. Fuchs, "Lid-eye coordination during vertical gaze changes in man and monkey", J Neurophysiol 60, 1988.
+- A. Nicolò, C. Massaroni e L. Passfield, "Respiratory Frequency during Exercise: The Neglected Physiological Measure", Front
+  Physiol 8:922, 2017; V. Niinimaa et al., "The switching point from nasal to oronasal breathing", Respir Physiol 42, 1980.
+- C. Gallagher et al., "The normal range of mouth opening in an Irish population", J Oral Rehabil 31, 2004; X. Y. Li et al.,
+  "The normal range of maximum mouth opening ... in the young adult Chinese population", 2016; P. W. Grant, "Biomechanical
+  significance of the instantaneous center of rotation: the human temporomandibular joint", J Biomech 6, 1973.
+- D. Holden, "Spring-It-On: The Game Developer's Spring-Roll-Call" (theorangeduck.com).

@@ -67,6 +67,8 @@
 //      para dentro nenhum buraco a mais, e sem o cabelo a mola não mexe nada (≤ 20 px);
 //   C27 as chamadas das malhas do corpo novo e do cabelo (com a sombra) iguais com e sem a conta do rosto vivo e da mola no
 //      vertex shader (variantes), no mesmo quadro.
+//   As medidas de antes do rosto vivo no pedido pro (C9–C11, C17–C22) rodam com o rosto PARADO (rostoParado: o repouso forçado),
+//   como foram desenhadas.
 // Na versão sem o corpo humano reprova (C0); na base dos itens 62 e 63 (7cb052ad) reprovam o C9, o C9b, o C10 e o C11b; na
 // base do cabelo 3D e da forma (71c3035c) reprovam o C4 (sem formas), o C12a–C14, o C16 e o C17; na do v3 (73c85c01), o C20
 // (9 rostos com mancha), o C21 e o C22; na do rosto vivo (3c230e3e), o C23–C27 (não há estadio.vivo).
@@ -671,6 +673,22 @@ async function rostoCopiaECola(pg) {
   return { id: alvo.id, ...r };
 }
 /** O cabelo 3D de todos os desenhados desligado (o penteado 'nenhum': a cabeça como antes) — os testes da PELE da cabeça. */
+/**
+ * O rosto vivo PARADO (o repouso: sem piscar, os olhos à frente, a boca fechada, o tecido e o cabelo sem mola) em todos os
+ * desenhados, por cima da física (estadio.vivo.forcar), ou de volta (false). As medidas de antes do rosto vivo (a forma, o
+ * copia e cola, a nuca, os decalques) comparam variantes do shader no MESMO quadro: com o rosto parado elas medem o que
+ * mediam (o queixo da boca ofegante de quem a pausa pegou correndo caía na faixa da borda de um logo da gola no C11b).
+ */
+async function rostoParado(pg, sim = true) {
+  await pg.evaluate(sim => {
+    const g = window.__golaco, V = g.estadio.vivo;
+    if (!V) return;
+    if (!sim) { V.forcar(null); return; }
+    const z = { piscar: 0, boca: 0, olhar: [0, 0], tecido: [0, 0, 0], labio: [0, 0, 0], cabelo: [0, 0, 0] };
+    const ids = new Set([...g.mundo.jogadores.map(j => j.id), ...(g.estadio.cabelos.lista() ?? []).map(x => x.id)]);
+    V.forcar(Object.fromEntries([...ids].map(id => [id, z])));
+  }, sim);
+}
 async function semCabelo(pg) {
   await pg.evaluate(() => {
     const c = window.__golaco.estadio.cabelos, ls = c?.lista?.() ?? [];
@@ -1033,11 +1051,13 @@ async function rostosNoPedido(edicao) {
     if (!SO_VIVO) try { cabelos = await cabelosNaTela(nav.pagina); } catch (e) { cabelos = { erro: e.message }; }
     await semCabelo(nav.pagina);   // (a forma, a nuca e os decalques medem a PELE e a camisa: sem o cabelo 3D por cima)
     if (!SO_CABELO && !SO_VIVO) {
+      await rostoParado(nav.pagina);
       try { forma = await formaNoRosto(nav.pagina); } catch (e) { forma = { erro: e.message }; }
       try { copia = await rostoCopiaECola(nav.pagina); } catch (e) { copia = { erro: e.message }; }
       try { manchas = await manchasNosRostos(nav.pagina); } catch (e) { manchas = { erro: e.message }; }
       try { nuca = await nucaDeCostas(nav.pagina); } catch (e) { nuca = { erro: e.message }; }
       try { decais = await bordasDecalques(nav.pagina); } catch (e) { decais = { erro: e.message }; }
+      await rostoParado(nav.pagina, false);
     }
     if (!SO_CABELO) try { vivo = await rostoVivoNaTela(nav.pagina); } catch (e) { vivo = { erro: e.message }; }
   }
