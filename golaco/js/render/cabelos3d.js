@@ -11,9 +11,15 @@
 //    (Golus 2017: o recorte de longe não some);
 //  - sem WEBGL_multi_draw (o r170 desenharia uma chamada por instância): só os 4 maiores na tela, na LOD0–1, sem sombra;
 //  - a pintura do cabelo na própria cabeça (o "couro": o degradê, o raspado, a linha do cabelo; o careca) é do shader da cabeça
-//    (render/humano3d.js), pelo mesmo atlas: `uniformsCabeca` e `couro(estilo)`.
+//    (render/humano3d.js), pelo mesmo atlas: `uniformsCabeca` e `couro(estilo)`;
+//  - a MOLA (Etapa 5.3, o rosto vivo; render/rosto-vivo.js): cada vértice tem o peso `aMola` (0 na raiz e no alto da cabeça, 1
+//    na ponta de baixo: pesosMolaCabelo) e cada instância o deslocamento da mola dela (no repouso da cabeça) numa textura de
+//    dados (tMola, um texel por instância, escrito a cada quadro por `mola(p, x, y, z)`). O shader soma peso × deslocamento
+//    ANTES da matriz da instância (também na sombra) e nunca deixa a ponta entrar no crânio (a distância normalizada ao
+//    elipsoide dele não diminui), no pescoço (a distância ao eixo dele não diminui) nem descer abaixo da base do pescoço.
 import * as THREE from 'three';
 import { lerCabelos, IDX_ESTILO, ESTILOS_CABELO } from './cabelos-dados.js';
+import { pesosMolaCabelo, classeCabelo, MOLA_LIMITES } from './rosto-vivo.js';
 import { comSombraEstadio } from './sombra-estadio-gpu.js';
 import { aplicarTrocas } from './gramado-shader.js';
 import { alfaDoCanvas } from './util.js';
@@ -76,6 +82,36 @@ const RECORTE = `#ifdef USE_ALPHATEST
 // os dois lados com a mesma normal (a do volume, para fora): sem a virada da face de trás
 const NORMAL_BEGIN = THREE.ShaderChunk.normal_fragment_begin.replace('#ifdef DOUBLE_SIDED\n\t\tnormal *= faceDirection;\n\t#endif', '');
 if (NORMAL_BEGIN === THREE.ShaderChunk.normal_fragment_begin) console.error('cabelos3d: o normal_fragment_begin do three mudou — os cards saem com a face de trás escura');
+// a mola do cabelo (o rosto vivo): o crânio como um elipsoide (uCabC, uCabE) e o pescoço como um cilindro vertical (uPescoco:
+// x, z do eixo; w = abaixo de que altura) no repouso da cabeça; uCabY = a base do pescoço (nada desce dela)
+const MOLA_DECL = `
+attribute float aMola;
+uniform highp sampler2D tMola;
+uniform vec3 uCabC, uCabE;
+uniform vec4 uPescoco;
+uniform float uCabY;
+vec3 molaCabelo(vec3 p, float w, vec3 d) {
+  vec3 q = p + w * d;
+  if (p.y < uPescoco.w) {
+    vec2 h0 = p.xz - uPescoco.xz, h1 = q.xz - uPescoco.xz;
+    float a0 = length(h0), a1 = length(h1);
+    if (a1 < a0) q.xz = uPescoco.xz + h1 * (a0 / max(a1, 1e-5));
+  }
+  vec3 r0 = (p - uCabC) / uCabE, r1 = (q - uCabC) / uCabE;
+  float l0 = length(r0), l1 = length(r1);
+  if (l1 < l0) q = uCabC + uCabE * (r1 * (l0 / max(l1, 1e-5)));
+  q.y = max(q.y, min(p.y, uCabY));
+  return q;
+}`;
+const MOLA_V = `#include <begin_vertex>
+#ifdef USE_BATCHING
+if (aMola > 0.0) {
+  int _mi = int(getIndirectIndex(gl_DrawID) + 0.5), _mw = textureSize(tMola, 0).x;
+  vec3 _md = texelFetch(tMola, ivec2(_mi % _mw, _mi / _mw), 0).xyz;
+  if (dot(_md, _md) > 0.0) transformed = molaCabelo(transformed, aMola, _md);
+}
+#endif`;
+// (as constantes do crânio e do pescoço: rosto-vivo.js MOLA_LIMITES; a mesma conta em JS: rosto-vivo.js molaCabelo)
 
 /**
  * carga: o de carregarCabelos. Devolve {estiloIdx, couro(i), uniformsCabeca, comecar(n), instancia(p, …), terminar(n), malha,
@@ -87,6 +123,36 @@ export function criarCabelos3D(cena, carga) {
     tCabelo: { value: tex }, uCabTam: { value: new THREE.Vector2(tam[0], tam[1]) }, uCabD: { value: new THREE.Vector4(...dados.d) },
     uVCouro: { value: dados.vcouro }, uCabLodMax: { value: lodMax },
   };
+  // a mola (o rosto vivo): o deslocamento de cada instância (RGBA float, 64 por linha)
+  const LM = MOLA_LIMITES;
+  const UM = {
+    tMola: { value: null }, uCabC: { value: new THREE.Vector3(...dados.centro) }, uCabE: { value: new THREE.Vector3(...LM.eixos) },
+    uPescoco: { value: new THREE.Vector4(LM.pescoco[0], 0, LM.pescoco[1], LM.pescoco[2]) }, uCabY: { value: LM.baseY },
+  };
+  let molaF = null;
+  function texMola(n) {
+    const alt = Math.max(1, Math.ceil(n / 64));
+    if (UM.tMola.value && UM.tMola.value.image.height >= alt) return;
+    UM.tMola.value?.dispose();
+    molaF = new Float32Array(64 * alt * 4);
+    UM.tMola.value = new THREE.DataTexture(molaF, 64, alt, THREE.RGBAFormat, THREE.FloatType);
+    UM.tMola.value.magFilter = UM.tMola.value.minFilter = THREE.NearestFilter;
+    UM.tMola.value.needsUpdate = true;
+  }
+  const comMola = sh => {
+    Object.assign(sh.uniforms, UM);
+    sh.vertexShader = aplicarTrocas(sh.vertexShader, [
+      ['#include <common>', '#include <common>' + MOLA_DECL],
+      ['#include <begin_vertex>', MOLA_V],
+    ], 'cabelos3d, vertex');
+  };
+  // o peso de cada vértice e a âncora de cada penteado (rosto-vivo.js pesosMolaCabelo)
+  const pesoGeo = new Map(), molas = {};
+  dados.estilos.forEach((e, i) => {
+    const classe = classeCabelo(ESTILOS_CABELO[i]);
+    for (const g of e.lods) if (g && !pesoGeo.has(g)) pesoGeo.set(g, pesosMolaCabelo(g, classe, dados.centro));
+    if (e.lods[0]) molas[i] = { classe, ancora: pesoGeo.get(e.lods[0]).ancora };
+  });
   // as geometrias: cada LOD de cada penteado (a mesma geometria quando a LOD repete a de cima)
   const unicas = new Map();
   let nv = 0, ni = 0;
@@ -94,6 +160,7 @@ export function criarCabelos3D(cena, carga) {
   const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.62, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.5 });
   mat.color.setRGB(2, 2, 2, THREE.LinearSRGBColorSpace);
   mat.onBeforeCompile = sh => {
+    comMola(sh);
     sh.uniforms.uCabTam = U.uCabTam;
     sh.fragmentShader = aplicarTrocas(sh.fragmentShader, [
       ['#include <common>', '#include <common>\nuniform vec2 uCabTam;'],
@@ -101,9 +168,11 @@ export function criarCabelos3D(cena, carga) {
       ['#include <normal_fragment_begin>', NORMAL_BEGIN],
     ], 'cabelos3d, fragment');
   };
-  mat.customProgramCacheKey = () => 'cabelo-v1';
+  mat.customProgramCacheKey = () => 'cabelo-v2';
   comSombraEstadio(mat);
   const matSombra = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5, side: THREE.DoubleSide });
+  matSombra.onBeforeCompile = comMola;
+  matSombra.customProgramCacheKey = () => 'cabelo-sombra-v1';
   let cap = 48;
   const malha = new THREE.BatchedMesh(cap, nv, ni, mat);
   malha.name = 'cabelos';
@@ -114,6 +183,7 @@ export function criarCabelos3D(cena, carga) {
     bg.setAttribute('position', new THREE.BufferAttribute(g.pos, 3));
     bg.setAttribute('normal', new THREE.BufferAttribute(g.nor, 3));
     bg.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2));
+    bg.setAttribute('aMola', new THREE.BufferAttribute(pesoGeo.get(g).w, 1));
     bg.setIndex(new THREE.BufferAttribute(g.idx, 1));
     unicas.set(g, malha.addGeometry(bg));
     bg.dispose();
@@ -125,6 +195,7 @@ export function criarCabelos3D(cena, carga) {
   const branco = new THREE.Color(1, 1, 1);
   function garantir(n) {
     if (n > cap) { cap = Math.max(n, cap * 2); malha.setInstanceCount(cap); }
+    texMola(cap);
     while (inst.length < n) {
       const id = malha.addInstance(geo.find(l => l[0] >= 0)[0]);
       malha.setVisibleAt(id, false);
@@ -177,6 +248,17 @@ export function criarCabelos3D(cena, carga) {
       if (!it.vis) { malha.setVisibleAt(it.id, true); it.vis = true; }
       triQuadro += tri[i][l]; visiveis++;
     },
+    /** A mola da vaga p: o deslocamento (m, no repouso da cabeça) da ponta do cabelo (rosto-vivo.js; 0 = parado). */
+    mola(p, x, y, z) {
+      const it = inst[p];
+      if (!it || !molaF) return;
+      const o = it.id * 4;
+      if (molaF[o] !== x || molaF[o + 1] !== y || molaF[o + 2] !== z) { molaF[o] = x; molaF[o + 1] = y; molaF[o + 2] = z; UM.tMola.value.needsUpdate = true; }
+    },
+    /** O penteado → {classe, ancora} da mola (rosto-vivo.js definirCabelos). */
+    get molas() { return molas; },
+    /** O peso da mola de cada vértice de cada LOD de um penteado (testes). */
+    pesosMola(i) { return dados.estilos[i]?.lods.map(g => (g ? pesoGeo.get(g).w : null)) ?? null; },
     /** Fim do quadro: as vagas além de n somem; sem multi-draw, só os MAX_SEM_MULTIDRAW maiores (LOD0–1) ficam. */
     terminar(n) {
       for (let p = n; p < inst.length; p++) if (inst[p].vis) { malha.setVisibleAt(inst[p].id, false); inst[p].vis = false; }
@@ -199,6 +281,6 @@ export function criarCabelos3D(cena, carga) {
     get estado() {
       return { visiveis: inst.filter(i => i.vis).length, triangulos: triQuadro, multiDraw, a2c: mat.alphaToCoverage, sombra: malha.castShadow, estilos: ESTILOS_CABELO.length };
     },
-    dispose() { cena.remove(malha); malha.dispose(); mat.dispose(); matSombra.dispose(); tex.dispose(); },
+    dispose() { cena.remove(malha); malha.dispose(); mat.dispose(); matSombra.dispose(); tex.dispose(); UM.tMola.value?.dispose(); },
   };
 }
