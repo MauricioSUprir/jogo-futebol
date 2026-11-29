@@ -184,6 +184,7 @@
 | 46 | ✅ **Sombra do estádio no gramado de dia**: a cobertura, as arquibancadas, as torres e os telões fazem sombra no gramado, nas linhas, nos jogadores e na bola pela forma de cada estádio, com a borda dura do sol, só de dia; a sombra do jogador dentro dela não escurece de novo (#654) | 6 |
 | 47 | ✅ **Torcida reagindo em onda no gol e na chance**: a reação nasce no lance e anda pelo estádio — quem está perto do gol levanta antes, a arquibancada de lá inteira em ~1 s na TV, ninguém no mesmo instante que o vizinho e ninguém parado lá longe (a reação chega inteira); vale no quadro, no torcedor 3D e no impostor; quem sofreu o gol não comemora e debaixo do bandeirão ninguém fura o pano (#654) | 4 |
 | F1 | ✅ **Rostos certos de cada jogador do Brasileirão** (a versão de teste): o formato da cabeça e do rosto de cada um tirado da foto (o queixo, o nariz, a largura do rosto), o rosto refeito sem a sombra dura e com a cor dos olhos, e 127 jogadores com rosto (eram 112); a semelhança com a foto subiu e a confusão com outro jogador caiu de 33% para 22% (#656) | — |
+| F1 | ✅ **O rosto "copia e cola"**: o rosto na sombra deixa de ficar escuro e sujo (fica na cor da foto), o rosto em resolução maior, a luz da foto tirada sem apagar o sombreado do nariz e das maçãs, o cabelo fora da testa (o "V" do Gustavo Gómez) e a foto nova do Emiliano Martínez; a semelhança com a foto (SFace no jogo) 0,36 → 0,46 e a confusão com outro jogador 39% → 20% (#658) | — |
 | 131 | ✅ **Cabelo 3D de cada jogador**: 14 penteados (do raspado ao black power e aos dreads) com o formato de verdade em volta da cabeça, a cor e o penteado de cada jogador real tirados da foto e conferidos um a um, e os outros pelo visual do Total Match (#656) | — |
 | 48 | Fotógrafos atrás do gol | 10 |
 | 49 | Acabamento do corpo nos closes | 6 |
@@ -257,11 +258,20 @@
     - O cabelo não balança. Dá para balançar com a corrida e o pulo (~12 h, mais CPU).
     - Eu conferi os 278 jogadores com foto um a um (163 penteados mudaram). Dá para você revisar a lista.
     Para conferir no seu celular: o close da comemoração e a TV de dia e de noite. Detalhes na FILA ("Depende do dono" 34).
+34. 🙂 F1, o rosto "copia e cola" (#658): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - O rosto tem um piso de luz (na sombra fica na cor da foto; ao sol, um pouco mais claro). Dá para mais forte, mais fraco ou
+      sem (o rosto escuro na sombra, como o corpo).
+    - O rosto em resolução maior (+31 MB de memória de vídeo na Alta, +25% na Média). Dá para um pouco menor.
+    - Fica a sombra do nariz e das maçãs da foto (o rosto parece mais a foto de frente; de lado a sombra não acompanha o sol).
+      Dá para tirar como antes (mais chapado).
+    - A foto do Emiliano Martínez foi trocada por uma mais nítida (a de antes era a da coletiva, com a mão no queixo).
+    Para conferir no seu celular: um close de um jogador de costas para o sol. Detalhes na FILA ("Depende do dono" 35).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🙂 O rosto "copia e cola": em close, o rosto ficou mais parecido com a foto do jogador — na sombra não fica mais escuro e sujo, o rosto em resolução maior, o sombreado do nariz e das maçãs da própria foto, sem a mancha na testa do Gustavo Gómez e com a foto nova do Emiliano Martínez; a confusão com outro jogador caiu de 39% para 20% (#658)
 - 🙂 Os rostos certos de cada jogador do Brasileirão (a versão de teste): o formato da cabeça e do rosto de cada um tirado da foto, o rosto refeito (sem a sombra dura, com a cor dos olhos e o tom de pele certos) e 127 jogadores com rosto (eram 112); a confusão com outro jogador caiu de 33% para 22% (#656)
 - 💇 O cabelo 3D de cada jogador: 14 penteados (do raspado ao black power e aos dreads) com o volume de verdade em volta da cabeça; o penteado e a cor dos 278 jogadores do Brasileirão tirados da foto e conferidos um a um, e os outros pelo visual do Total Match (#656)
 - 🌤️ A sombra do estádio de dia: a cobertura, as arquibancadas, as torres e os telões fazem sombra no gramado, nas linhas, nos jogadores e na bola, pela forma de cada estádio e com a borda dura do sol; a sombra do jogador dentro dela não escurece de novo e de noite nada muda; só desenho, o jogo continua igual (item 46, #654)

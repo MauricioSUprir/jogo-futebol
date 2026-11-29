@@ -108,8 +108,8 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   de apoio do carrinho) ENTREGUE no PR #631 (06/11); I-2 (item 61, a passada natural fora da partida) ENTREGUE no PR
   #632 (06/11); item 45 (os gráficos do celular, Baixa e Média) ENTREGUE no PR #639 (20/11); I-3 (itens 46, a sombra do
   estádio de dia, e 47, a torcida que reage em onda no gol e na chance) ENTREGUE no PR #654 (26/11); F1 (a forma da cabeça e o
-  rosto v3 dos rostos reais) e o item 131 (o cabelo 3D) ENTREGUES no PR #656 (28/11); as escolhas em `golaco/FILA.md`
-  "Depende do dono" 27, 28, 30, 31, 32, 33 e 34.
+  rosto v3 dos rostos reais) e o item 131 (o cabelo 3D) ENTREGUES no PR #656 (28/11); o rosto "copia e cola" (F1, v4) no PR
+  #658 (29/11); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33, 34 e 35.
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -1162,6 +1162,35 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   - a normal da malha deformada se solda como a da exportação (posição E ângulo < 60°): só pela posição, a fenda da boca
     juntava os dois lábios;
   - "não rasga" se mede pela relação (a pálpebra contra a semelhança do globo), não pela distância.
+- **O rosto "copia e cola"** (F1, Etapa 5.2d, PR #658; dono, 29/11: "pega uma foto do jogador, tenta fazer um copia e cola, se não
+  conseguir, faz o mais próximo POSSÍVEL"; contrato "Rostos reais — Etapa 5.2", parte "O copia e cola"; `PESQUISA-ETAPA5.md`
+  "Etapa 5.2d"; as escolhas no "Depende do dono" 35): só desenho (fecho 0, hashes IGUAIS), só na edição pro com o corpo humano.
+  - **O piso de luz da cabeça** (`render/humano3d.js` `PISO_F`): de dia, o rosto na sombra (o time de costas para o sol) só
+    recebia o céu e saía escuro e sujo (L* 23 contra 56 da foto); a luz difusa da cabeça não fica abaixo de 0,75 × o brilho do
+    céu (o ACES do three devolve a cor da textura com ~0,83). Um mínimo, não uma luz a mais; some no pescoço e no cabelo do
+    couro; `uPisoRosto` 0 fora da edição pro.
+  - **O rosto em resolução maior**: a textura de trabalho em 2048² e o RETÂNGULO DO ROSTO (`forma-molde.json` `rosto.ret`) à parte
+    (`<chave>.rosto.webp`, 512²); no jogo a cabeça em 384²/128² e o rosto em 512²/256² (Alta / Média e Baixa): ~2,4× os pixels do
+    rosto; VRAM Alta 55,9 → 87,4 MB, Média 14,0 → 17,5 MB.
+  - **O processo v4 das texturas** (`rosto_na_cabeca.py`): o ruído da foto sai (NL-means); a luz da foto sai pela SIMETRIA (a de
+    lado 85%, a simétrica — o sombreado do nariz e das maçãs — só 30%, e perto do contorno como a de lado); o reflexo branco vai
+    à cor da pele; o tom é o da própria foto; o cabelo na testa (o "V" do cacho do Gustavo Gómez) e o que cai pelos lados do
+    rosto saem; o lado bom da luz é o mais perto de uma exposição normal (o lado estourado pelo sol não é "o de luz"); as fendas
+    finas da boca e das pálpebras não são borda de ilha.
+  - **A foto pela nitidez**: a do Emiliano Martínez (a coletiva tremida, com a mão no queixo) trocada pela do treino de ago/2025 da
+    mesma categoria do Commons; a nitidez de cada foto no índice (`foto.qualidade`).
+  - **A medida no jogo**: `tools/rostos-reais/closes-jogo.mjs` (os closes de verdade, o sol de frente e de costas) +
+    `medir_jogo.py` (o SFace × a galeria do TM, circular e não-circular; o SSIM e o ΔE2000 da pele contra a foto de origem na
+    pose dela). Antes → depois, os 127: SFace mediana 0,359 → 0,462 (não-circular 0,354 → 0,454), ≥ 0,40 38% → 69%, confusão
+    39% → 20%, SSIM 0,44 → 0,65, ΔE da pele 21,6 → 4,1; manchas 4 → 0 (`tools/lib/manchas-rosto.mjs`).
+  - Testes: `teste-rostos-reais` R8–R9, `teste-corpo-tela` C20–C22 (e o C5 com o piso 0 na pública).
+  - Lições:
+    - **O "escuro e sujo" era a luz do jogo, não a textura**: medir no jogo, com o sol de frente e de costas, antes de mexer.
+    - **A foto manda mais que o processo** (de novo): a mais recente nem sempre é a melhor — a nitidez com os olhos a 64 px
+      separa a coletiva tremida do treino nítido.
+    - **Fendas finas mudam de natureza com a resolução** (a da boca virou borda de ilha em 2048²).
+    - **Um detector de manchas tem de ser LOCAL** (a sombra larga da maçã e a linha da barba são da pessoa).
+    - **O segmentador chama a barba e as sobrancelhas de pele do rosto**: o cabelo sai do rosto sem levar a barba.
 - **Cabelos 3D** (Etapa 5, 28/11; dono: "faz os rostos certos de cada jogador, mas faz ficar boa, o formato da cabeça,
   cabelo etc."; PR #656; contrato "Cabelos 3D — Etapa 5", `PESQUISA-ETAPA5.md` "Cabelo 3D dos jogadores"; item 131 da FILA,
   as escolhas no "Depende do dono" 34): só com o corpo humano (`?corpo=humano` e a edição pro). Só desenho (fecho 0, hashes
