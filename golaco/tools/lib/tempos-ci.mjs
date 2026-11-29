@@ -100,10 +100,11 @@ export const TEMPOS_NODE = {
   'teste-cadeiras-estadios.mjs': 40, // item 69, PR 4 (medido: 33 s aqui com 3 linhas de execução — ocupa 3 vagas; ~70 s numa só)
   'teste-corrida-cobranca.mjs': 40, // item 70 P1 (medido: ~15 s aqui com outro processo; 01/11, + o C11 com o canhão de 75 cobradores: ~19 s) (01/11, P2: + o canhão de estilos, 68 cobranças)
   'teste-estilos-penalti.mjs': 130, // item 70 P2: 1.760 cobranças da IA em 3 processos + a pessoa, a disputa e a IA (~80 s aqui com 3 processos e a máquina livre; estimado)
-  'teste-ossos.mjs': 25,
+  'teste-ossos.mjs': 32, // + O10–O12 da Etapa 5.4 (o canhão de 60 cruzamentos e a grade de 480 chutes: ~+7 s; 31 s aqui, 29/11)
   'teste-lod-humano.mjs': 1,
   'teste-rostos-reais.mjs': 1,
   'teste-cabelos.mjs': 40, // A6: ~6600 poses de 4 partidas IA × IA com a mola quadro a quadro + A7 (os pesos e a mola no máximo contra a pele): ~38 s aqui (29/11)
+  'teste-pele.mjs': 2, // Etapa 5.4 (medido: ~1 s aqui, 29/11)
   'teste-rosto-vivo.mjs': 15, // Etapa 5.3 (medido: ~13 s aqui sozinho, 29/11; 2 partidas IA × IA no V4 e no V6)
   'teste-patrocinios.mjs': 1,
   'teste-ponte-tm.mjs': 21,
@@ -186,7 +187,9 @@ export const TEMPOS_NAVEGADOR = {
   // partida e os pares de quadros do celular): o teste inteiro 188 s aqui sozinho (28/11); acertar pelo log do CI; +C23–C27 do
   // rosto vivo (29/11: 150 quadros desenhados, 34 capturas, 2 variantes do vertex shader): ~+150 s (só eles, com a página: ~290 s
   // aqui com a máquina dividida)
-  'teste-corpo-tela.mjs': 495,
+  // +C28–C33 da pele dos closes (29/11: 2 closes × 5 capturas, 48 quadros da cintilação, 3 variantes do fragment shader; o
+  // --so-pele inteiro ~210 s aqui com a página): ~+120 s
+  'teste-corpo-tela.mjs': 615,
   // (31/10, C6: medido aqui com a máquina dividida, carga ~10 em 4 núcleos: 52 s; acertar pelo log do CI)
   'teste-mira-tela.mjs': 60,
   // (item 66: medido aqui com a máquina sozinha, J 75 s + A/E/F/N 130 s; acertar pelo log do CI)
