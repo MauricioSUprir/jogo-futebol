@@ -73,7 +73,38 @@ jobs:
         with:
           name: github-pages-rapido
           path: '_site'
-      - uses: actions/deploy-pages@v4
+      # O deploy-pages às vezes não acha o pacote logo depois do envio ("Fetching artifact metadata failed ... No artifacts
+      # named ..."; actions/deploy-pages#451, aconteceu 3 vezes em 28–29/11): repete SÓ a publicação, nunca o envio (um 2º envio
+      # dá "Multiple artifacts"), esperando 20, 60 e 120 s.
+      - id: publica_rapido
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-rapido
+      - name: Esperar 20 s antes de tentar publicar de novo
+        if: steps.publica_rapido.outcome == 'failure'
+        run: sleep 20
+      - id: publica_rapido_1
+        if: steps.publica_rapido.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-rapido
+      - name: Esperar 60 s antes de tentar publicar de novo
+        if: steps.publica_rapido_1.outcome == 'failure'
+        run: sleep 60
+      - id: publica_rapido_2
+        if: steps.publica_rapido_1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-rapido
+      - name: Esperar 120 s antes de tentar publicar de novo
+        if: steps.publica_rapido_2.outcome == 'failure'
+        run: sleep 120
+      - id: publica_rapido_3
+        if: steps.publica_rapido_2.outcome == 'failure'
+        uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-rapido
   deploy:
@@ -82,7 +113,7 @@ jobs:
     if: ${{ !cancelled() }}
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_1.outputs.page_url || steps.deployment_2.outputs.page_url || steps.deployment_3.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -101,5 +132,29 @@ jobs:
           # Subpastas: /financas-casa/, /looklab/, /studylab/, /katseye-central/, /marte/, /aviao/, /futebol3d/, /golaco/, /velocista/ e /simulador/.
           # O CreateFlow (raiz do repo) é hospedado à parte (Railway), não pelo Pages.
           path: '_site'
+      # O deploy-pages às vezes não acha o pacote logo depois do envio ("Fetching artifact metadata failed ... No artifacts
+      # named ..."; actions/deploy-pages#451, aconteceu 3 vezes em 28–29/11): repete SÓ a publicação, nunca o envio (um 2º envio
+      # dá "Multiple artifacts"), esperando 20, 60 e 120 s.
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Esperar 20 s antes de tentar publicar de novo
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 20
+      - id: deployment_1
+        if: steps.deployment.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Esperar 60 s antes de tentar publicar de novo
+        if: steps.deployment_1.outcome == 'failure'
+        run: sleep 60
+      - id: deployment_2
+        if: steps.deployment_1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Esperar 120 s antes de tentar publicar de novo
+        if: steps.deployment_2.outcome == 'failure'
+        run: sleep 120
+      - id: deployment_3
+        if: steps.deployment_2.outcome == 'failure'
         uses: actions/deploy-pages@v4
