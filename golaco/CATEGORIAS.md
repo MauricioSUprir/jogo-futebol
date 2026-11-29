@@ -185,6 +185,7 @@
 | 47 | ✅ **Torcida reagindo em onda no gol e na chance**: a reação nasce no lance e anda pelo estádio — quem está perto do gol levanta antes, a arquibancada de lá inteira em ~1 s na TV, ninguém no mesmo instante que o vizinho e ninguém parado lá longe (a reação chega inteira); vale no quadro, no torcedor 3D e no impostor; quem sofreu o gol não comemora e debaixo do bandeirão ninguém fura o pano (#654) | 4 |
 | F1 | ✅ **Rostos certos de cada jogador do Brasileirão** (a versão de teste): o formato da cabeça e do rosto de cada um tirado da foto (o queixo, o nariz, a largura do rosto), o rosto refeito sem a sombra dura e com a cor dos olhos, e 127 jogadores com rosto (eram 112); a semelhança com a foto subiu e a confusão com outro jogador caiu de 33% para 22% (#656) | — |
 | F1 | ✅ **O rosto "copia e cola"**: o rosto na sombra deixa de ficar escuro e sujo (fica na cor da foto), o rosto em resolução maior, a luz da foto tirada sem apagar o sombreado do nariz e das maçãs, o cabelo fora da testa (o "V" do Gustavo Gómez) e a foto nova do Emiliano Martínez; a semelhança com a foto (SFace no jogo) 0,36 → 0,46 e a confusão com outro jogador 39% → 20% (#658) | — |
+| F1 | ✅ **O rosto vivo**: o tecido mole do rosto com mola (bochechas, papada, lábios), o piscar, o olhar que segue a bola, a boca na corrida forte e no grito do gol, e o cabelo comprido que balança; tudo medido contra os dados reais e sem atravessar nada (#659) | — |
 | 131 | ✅ **Cabelo 3D de cada jogador**: 14 penteados (do raspado ao black power e aos dreads) com o formato de verdade em volta da cabeça, a cor e o penteado de cada jogador real tirados da foto e conferidos um a um, e os outros pelo visual do Total Match (#656) | — |
 | 48 | Fotógrafos atrás do gol | 10 |
 | 49 | Acabamento do corpo nos closes | 6 |
@@ -266,11 +267,23 @@
       Dá para tirar como antes (mais chapado).
     - A foto do Emiliano Martínez foi trocada por uma mais nítida (a de antes era a da coletiva, com a mão no queixo).
     Para conferir no seu celular: um close de um jogador de costas para o sol. Detalhes na FILA ("Depende do dono" 35).
+35. 🙂 O rosto vivo (#659): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - As bochechas, a papada e os lábios balançam um pouco na corrida e no pouso (1,7 mm de mediana correndo). Dá para mais sutil
+      ou mais visível.
+    - O cabelo comprido e os dreads balançam até ~2,4 cm; os curtos quase não mexem. Dá para mais solto ou rígido como antes.
+    - Eles piscam 12–20 vezes por minuto, cada um no seu ritmo, mais cansados e menos com a bola perto. Dá para mais devagar.
+    - Os olhos seguem a bola. Dá para o seu jogador olhar para onde você aponta o analógico.
+    - A boca abre um pouco correndo forte e fecha em ~12 s depois de parar; no gol, o grito (30 mm). Dá para a boca aberta por mais
+      tempo depois do pique ou um grito maior.
+    - As orelhas não mexem. Dá para uma mola própria (~2 h).
+    Para conferir no seu celular: pausa → Replay depois de uma corrida, de um cabeceio e de um gol. Detalhes na FILA ("Depende do
+    dono" 36).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🙂 O rosto vivo: as bochechas, a papada e os lábios balançam na corrida e no pouso; eles piscam (cada um no seu ritmo, mais quando cansados), os olhos seguem a bola, a boca abre ofegante na corrida forte e grita no gol, e o cabelo comprido balança — tudo pelos números de verdade (a piscada de 0,34 s, a respiração de 15 a 47 por minuto), sem atravessar nada e sem pesar no celular; só desenho, o jogo continua igual (#659)
 - 🙂 O rosto "copia e cola": em close, o rosto ficou mais parecido com a foto do jogador — na sombra não fica mais escuro e sujo, o rosto em resolução maior, o sombreado do nariz e das maçãs da própria foto, sem a mancha na testa do Gustavo Gómez e com a foto nova do Emiliano Martínez; a confusão com outro jogador caiu de 39% para 20% (#658)
 - 🙂 Os rostos certos de cada jogador do Brasileirão (a versão de teste): o formato da cabeça e do rosto de cada um tirado da foto, o rosto refeito (sem a sombra dura, com a cor dos olhos e o tom de pele certos) e 127 jogadores com rosto (eram 112); a confusão com outro jogador caiu de 33% para 22% (#656)
 - 💇 O cabelo 3D de cada jogador: 14 penteados (do raspado ao black power e aos dreads) com o volume de verdade em volta da cabeça; o penteado e a cor dos 278 jogadores do Brasileirão tirados da foto e conferidos um a um, e os outros pelo visual do Total Match (#656)
