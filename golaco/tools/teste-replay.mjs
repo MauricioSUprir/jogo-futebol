@@ -18,7 +18,8 @@
 //      uma tecla do jogo (K) pula e não vira chute; no celular (toque), "Pular" aparece e um toque em qualquer lugar
 //      pula; "Replays automáticos: desligado" na pausa é salvo e o gol seguinte não tem replay; sem nada gravado, o
 //      "Replay" da pausa não fecha a pausa;
-//   E) custos: gravar ≤ 50 µs por passo; quadro do replay (CPU, sem o desenho) ≤ quadro ao vivo; anel ≤ 4 MB; console
+//   E) custos: gravar ≤ 50 µs por passo; quadro do replay (CPU, sem o desenho) ≤ quadro ao vivo; anel ≤ 4 MB (≤ 4,8 MB com a pose
+//      estendida da Etapa 5.3d: o teto do plano dela); console
 //      sem erros;
 //   F) a cena SEMIAUTOMÁTICA do impedimento (pedido do dono de 12/10): o selo "IMPEDIMENTO" só no quadro final da análise
 //      (≥ 90% dos quadros dele, 0 antes; A10: nenhum selo fora dele em nenhum replay); as caixas do selo, do placar, da
@@ -47,6 +48,7 @@
 // F7 e F8 reprovam.
 //   node tools/teste-replay.mjs [--raiz <pasta do jogo>] [--base <pasta do jogo de comparação para o hash>]
 import path from 'node:path';
+import fs from 'node:fs';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
 import { golRoteirizado } from './lib/gol-roteirizado.mjs';
 import { acharImpedimento } from './lib/acha-impedimento.mjs';
@@ -468,7 +470,10 @@ else try {
     meta('E1 gravar no anel (Chromium, mediana de 7 lotes de 120)', `${f2(lote * 1000)} µs por passo (no jogo, passo a passo: ${f2(vivoM.c.gravarMsPorPasso * 1000)} µs em ${vivoM.c.passos} passos)`, '≤ 50 µs', lote <= 0.05);
     meta('E2 quadro do replay (CPU, sem o desenho) × quadro ao vivo', `${rpc.quadroReplayMs.toFixed(3)} ms × ${vivoM.q.cpu.media.toFixed(3)} ms`, 'replay ≤ ao vivo', rpc.quadros > 0 && rpc.quadroReplayMs <= vivoM.q.cpu.media);
     const anelB = await pg.evaluate(() => window.__golaco.replay.anel.bytes);
-    meta('E3 memória do anel (10 s, 24 vagas)', `${f2(anelB / 1048576)} MB`, '≤ 4 MB', anelB > 0 && anelB <= 4 * 1048576);
+    // (com a pose estendida — Etapa 5.3d, js/pose-estendida.js: a cabeça e as palmas, 23 juntas no anel — o teto do plano dela,
+    // 4,8 MB, como o A13 do teste-replay-anel; antes dela, as 19 e 4 MB)
+    const teto = fs.existsSync(path.join(raiz, 'js/pose-estendida.js')) ? 4.8 : 4;
+    meta('E3 memória do anel (10 s, as vagas do REPLAY)', `${f2(anelB / 1048576)} MB`, `≤ ${String(teto).replace('.', ',')} MB`, anelB > 0 && anelB <= teto * 1048576);
   } finally { await P.fechar(); }
 } catch (e) { meta('C–E execução (impedimento, pausa, custos)', erroCurto(e), 'sem exceção', false); }
 
