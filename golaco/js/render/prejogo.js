@@ -29,6 +29,8 @@ import { criarPrejogoTela } from '../prejogo-tela.js';
 import { criarEstadioFora } from './estadio-fora.js';
 import { criarTecnicos, criarLeitura, leituraVazia, passoTecnicos, pedirAplauso, afastarDeTecnicos } from '../tecnicos.js';
 import { CORTEJO } from '../cortejo.js';
+import { clipes } from '../marcha.js';
+import { NJX, NJ0, semExtras } from '../pose-estendida.js';
 
 const ASPECTO_TV = 16 / 9;
 const NEVOA = { dia: [320, 1700], noite: [160, 1000] };     // névoa nos planos de fora (perto, longe)
@@ -71,7 +73,7 @@ export function criarPrejogo(ctx) {
   // ---------------------------------------------------------------- cortejo
   function estadoDe(k) {
     let e = est[k];
-    if (!e) { e = { ant: new Float32Array(NJ * 3), atu: new Float32Array(NJ * 3), des: new Float32Array(NJ * 3), x0: 0, z0: 0, r0: 0, x1: 0, z1: 0, r1: 0 }; est[k] = e; }
+    if (!e) { e = { ant: new Float32Array(NJ * 3), atu: new Float32Array(NJ * 3), des: semExtras(new Float32Array(NJX * 3)), x0: 0, z0: 0, r0: 0, x1: 0, z1: 0, r1: 0 }; est[k] = e; }
     return e;
   }
   /** Pose atual de todos (depois de um passo ou de montar a fila); `copia`: a anterior = a atual (corte). */
@@ -165,7 +167,11 @@ export function criarPrejogo(ctx) {
     if (comCortejo) c.andantes.forEach((a, k) => {
       const e = estadoDe(k);
       interpolarPose(e.ant, e.atu, alfa, e.des);
-      if (respira) respirar(e.des, a.id, tempo);
+      // (a fila parada: o parado CAPTURADO de cada um — a camada B do mocap, com os pontos da pose estendida —; sem ele, a
+      // respiração de código)
+      const CL = respira ? clipes() : null;
+      if (CL) CL.paradoEm(a.id, e.des, e.r1, tempo, 1, e.ext ?? (e.ext = e.des.subarray(NJ0 * 3)));
+      else { semExtras(e.des); if (respira) respirar(e.des, a.id, tempo); }
       const it = lista[n] ?? (lista[n] = {});
       it.id = a.id; it.time = a.time; it.goleiro = a.goleiro; it.kit = a.kit; it.pose = e.des;
       it.controlado = false; it.proximo = false; it.tecnico = false; it.ocultar = 0;

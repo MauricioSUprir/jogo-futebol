@@ -33,7 +33,7 @@ import { criarAtor, separar, maoEm, gesto, hashGol, limitarCamera, ajustarCelula
 import { fichaDe, atributosDe } from './elenco.js';
 import { solidoEm } from './estadio-forma.js';
 import { teleportar } from './partida.js';
-import { parametrosMarcha, marchar, rampaMarcha, filtrarMarcha } from './marcha.js';
+import { parametrosMarcha, marchar, rampaMarcha, filtrarMarcha, clipes } from './marcha.js';
 
 const S = SUBST;
 const MX = CAMPO.meioX, MZ = CAMPO.meioZ;
@@ -572,12 +572,22 @@ function poseAtor(c, a, t) {
   // (a velocidade filtrada: recomeça no 1º quadro da cena, t = 0)
   filtrarMarcha(j, a.vm ?? (a.vm = { v: null, f: 0 }), PASSO, !(t > 0), o);
   marchar(o, j, a.mp ?? (a.mp = parametrosMarcha(a.id)), rampaMarcha(t), a.vm);
-  if (a.tipo === SAI_T && a.cruzou >= 0) palmas(o, h, t, suave((t - a.cruzou * PASSO) / S.aplauso.entra));
-  else if (a.tipo === ENTRA_T && a.fase === 'espera') trocaPeso(o, j, t, a.ordem * 1.7);
-  else if (a.tipo === QUARTO_T) {
+  // (os clipes da camada B — marcha.js clipes, com o mocap: quem sai bate as palmas CAPTURADAS para a torcida, quem entra
+  // espera com o parado capturado; os pontos da pose estendida do ator andam junto com a pose)
+  const CL = clipes();
+  if (CL) CL.passo(a);
+  let comClipe = false;
+  if (a.tipo === SAI_T && a.cruzou >= 0) {
+    const w = suave((t - a.cruzou * PASSO) / S.aplauso.entra);
+    if (CL) { CL.neutro(a); CL.gesto(a, o, j, 'palmasAlto', t, w, { sobre: true }); comClipe = true; } else palmas(o, h, t, w);
+  } else if (a.tipo === ENTRA_T && a.fase === 'espera') {
+    if (CL) { CL.parado(a, o, j, t, 1); comClipe = true; } else trocaPeso(o, j, t, a.ordem * 1.7);
+  } else if (a.tipo === QUARTO_T) {
     gesto(o, h, -1, G_PLACA, null, 0, 1);
     gesto(o, h, 1, G_PLACA, null, 0, 1);
   }
+  if (CL && !comClipe && !CL.sairParado(a, o, j)) CL.neutro(a);
+  if (CL) CL.depois(a);
 }
 
 /**

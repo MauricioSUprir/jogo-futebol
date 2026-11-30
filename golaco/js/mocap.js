@@ -1247,7 +1247,8 @@ function extDe(a) {
   if (!a.ext) { a.ext = new Float32Array(12); a.extAnt = new Float32Array(12); a.extNovo = true; }
   return a.ext;
 }
-const novoEstado = () => ({ uso: null, nome: null, t0: 0, t: -1, w: 0, est: {}, espelho: false, wt: null });
+const _jf = { rumo: 0, vx: 0, vz: 0 };
+const novoEstado = () => ({ uso: null, nome: null, t0: 0, t: -1, w: 0, est: {}, espelho: false, wt: null, f: 0 });
 /** O peso do tronco e da raiz do clipe pela velocidade do ator (1 parado, 0 trotando; COMEMORA.trote), com o teto de mudança. */
 function pesoTronco(s, j) {
   const v = Math.hypot(j.vx || 0, j.vz || 0), alvo = 1 - suave(COMEMORA.trote[0], COMEMORA.trote[1], v);
@@ -1315,7 +1316,8 @@ export function camadaClipes(DC) {
      * (COMEMORA.trote, com a rampa: o andar é da locomoção) e os braços ficam. P = a pose do ator (19 juntas, alterada no
      * lugar). opc: {canal ('p': o parado, a base do ator fixo; senão o gesto — dois estados, um clipe de cada por passo), sobre
      * (um gesto por cima de outro clipe: os pontos da pose estendida misturados pelo peso, sem salto na entrada), semBraco,
-     * espelho (null: pelo id), chave, nome (força um clipe)}. Devolve o peso aplicado (0: os pontos neutros, menos com `sobre`).
+     * espelho (null: pelo id), chave, nome (força um clipe), fase (s: o clipe começa nesse ponto)}. Devolve o peso aplicado (0: os
+     * pontos neutros, menos com `sobre`).
      */
     gesto(a, P, j, uso, t, w, opc = null) {
       // (o estado: o do parado em a.mcP; o de cada gesto pelo uso em a.mcG — dois gestos que se cruzam na janela da cena, as
@@ -1329,7 +1331,7 @@ export function camadaClipes(DC) {
         let k = hashCena(a.id | 0, opc && opc.chave != null ? opc.chave | 0 : 7) % lista.length;
         if (opc && opc.nome) k = Math.max(0, lista.findIndex(c => c.nome === opc.nome));
         else if (lista.length > 1 && lista[k].nome === s.nome) k = (k + 1) % lista.length;
-        s.uso = uso; s.nome = lista[k].nome; s.t0 = t; s.est = {}; s.wt = null;
+        s.uso = uso; s.nome = lista[k].nome; s.t0 = t; s.est = {}; s.wt = null; s.f = opc && opc.fase ? opc.fase : 0;
         s.espelho = opc && opc.espelho != null ? !!opc.espelho : (hashCena(a.id | 0, 91) & 1) === 1;
       }
       s.t = t;
@@ -1413,7 +1415,19 @@ export function camadaClipes(DC) {
       const lista = usos('parado');
       if (!lista.length) return 0;
       const k = hashCena(a.id | 0, 61) % lista.length;
-      return API.gesto(a, P, j, 'parado', t + sorteioMarcha(a.id | 0, 62) * lista[k].T, w, { nome: lista[k].nome, canal: 'p' });
+      return API.gesto(a, P, j, 'parado', t, w, { nome: lista[k].nome, canal: 'p', fase: sorteioMarcha(a.id | 0, 62) * lista[k].T });
+    },
+    /**
+     * O parado SEM ESTADO (a fila do pré-jogo: a pose é refeita a cada quadro do desenho, no relógio da página): o clipe do id
+     * aos t s (o mesmo começo pelo id do `parado`), o peso w, com os pontos da pose estendida em X (12 números; sem ele, nada
+     * além das 19 juntas). Devolve o peso aplicado.
+     */
+    paradoEm(id, P, rumo, t, w, X = null) {
+      const lista = usos('parado');
+      if (!lista.length) return 0;
+      const cl = lista[hashCena(id | 0, 61) % lista.length];
+      _jf.rumo = rumo;
+      return aplicarClipe(P, _jf, cl, t + sorteioMarcha(id | 0, 62) * cl.T, w, { ext: X, espelho: (hashCena(id | 0, 91) & 1) === 1 });
     },
     /**
      * As MÃOS de um clipe do `uso` para os treinadores (o modo 'o' do tecnicos.js: do ombro, no referencial do tronco — f para a
@@ -1441,7 +1455,7 @@ export function camadaClipes(DC) {
   /** O clipe do estado s no ator aos t s (o relógio da cena) com o peso we (os braços; o tronco e a raiz × o peso da velocidade). */
   function aplicarEstado(a, P, j, s, t, we, sobre, semBraco) {
     s.w = we;
-    const cl = DC.porNome.get(s.nome), tc = t - s.t0, wt = pesoTronco(s, j);
+    const cl = DC.porNome.get(s.nome), tc = t - s.t0 + (s.f || 0), wt = pesoTronco(s, j);
     const novo = !a.ext;
     const X = extDe(a);
     if (novo || a.extNovo) { extrasNeutros(P, X, 0); a.extAnt.set(X); a.extNovo = false; }

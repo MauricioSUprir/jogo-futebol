@@ -38,7 +38,7 @@ import { hash01 } from './rng.js';
 import { maoEm, poseAgachado, G_SOCO, G_V, G_PUNHO, G_CINTURA, G_AVIAO } from './comemoracao.js';
 import { areaTecnica } from './estadio-forma.js';
 import { proxVelRolando, DT_BOLA } from './bola.js';
-import { parametrosMarcha, marchar, filtrarMarcha } from './marcha.js';
+import { parametrosMarcha, marchar, filtrarMarcha, clipes } from './marcha.js';
 
 const MZ = CAMPO.meioZ, MX = CAMPO.meioX;
 const s60 = s => Math.round(s / PASSO);
@@ -710,6 +710,17 @@ function palmas(p, t, f, y, frente) {
   mao(p.e, 'o', frente, l - 0.19, y, 0.2, 1, -0.5, 1);
   mao(p.d, 'o', frente, l - 0.19, y, 0.2, 1, -0.5, 1);
 }
+/**
+ * As mãos de um clipe CAPTURADO (a camada B do mocap: marcha.js clipes; o `uso`, o id e o tempo do gesto) no lugar das de
+ * código, no mesmo modo 'o' (do ombro, no referencial do tronco, com o polo do cotovelo): a troca de gesto e a foto misturam
+ * como sempre. Sem os clipes (o mocap desligado ou ainda não chegou), false: o gesto de código.
+ */
+function maosCapturadas(p, uso, id, t) {
+  const CL = clipes();
+  if (!CL || !CL.maos(uso, id, t, p)) return false;
+  p.e.m = 'o'; p.e.w = 1; p.d.m = 'o'; p.d.w = 1;
+  return true;
+}
 /** As duas mãos em cima da cabeça (dos lados, por cima): fora dela. */
 function maosNaCabeca(p, w) {
   mao(p.e, 'c', 0.02, 0.11, 0.095, 0.1, 1, 0.6, w);
@@ -756,11 +767,13 @@ function gestoEm(T, tc, estado, v, postura, t, out) {
       break;
     }
     case 'aplaude': case 'vamos':
-      if (estado === 'vamos' || v === 0) palmas(out, t, TC.aplaude.freq, -0.12, 0.3);
+      if (estado === 'vamos' || v === 0) { if (!maosCapturadas(out, 'palmas', tc.id, t)) palmas(out, t, TC.aplaude.freq, -0.12, 0.3); }
       else if (v === 1) palmas(out, t, TC.aplaude.freq, 0.42, 0.12);
       else { mao(out.d, 'o', 0.42, 0.06, -0.08, 0, 1, -0.6, 1); maoG(out.e, G_CINTURA, 0.7); }
       break;
     case 'reclama':
+      // ("o que foi isso?": os ombros erguidos com as palmas para cima, capturado)
+      if (v === 0 && maosCapturadas(out, 'ombros', tc.id, t)) break;
       if (v === 0 || (v === 1 && t > 0.9)) { // braços abertos, palmas para cima
         mao(out.e, 'o', 0.22, 0.42, -0.28, -0.2, 1, -0.5, 1); mao(out.d, 'o', 0.22, 0.42, -0.28, -0.2, 1, -0.5, 1);
         out.fase = v === 1 ? 1 : 0;
@@ -800,11 +813,11 @@ function gestoEm(T, tc, estado, v, postura, t, out) {
       else { bracosCruzados(out, 1); out.pitch = 0.25; out.fase = 2; }
       break;
     }
-    case 'intervalo': palmas(out, t, 2, -0.12, 0.3); break;
+    case 'intervalo': if (!maosCapturadas(out, 'palmas', tc.id, t)) palmas(out, t, 2, -0.12, 0.3); break;
     case 'fim':
       if (v === 0) { maoG(out.e, G_V, 1); maoG(out.d, G_V, 1); }
       else if (v === 1) { maoG(out.e, G_CINTURA, 1); maoG(out.d, G_CINTURA, 1); out.pitch = 0.3; }
-      else palmas(out, t, 2, -0.12, 0.3);
+      else if (!maosCapturadas(out, 'palmas', tc.id, t)) palmas(out, t, 2, -0.12, 0.3);
       break;
     default: break;
   }
