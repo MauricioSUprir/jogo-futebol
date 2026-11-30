@@ -119,7 +119,12 @@ const CENA = {
         const g = window.__golaco;
         // (a festa capturada é de quem PAROU ou anda: o 1º do resto do time abaixo de 1 m/s depois de 1,8 s; trotando fica o punho)
         const parado = () => (g.comemoracao.atores() || []).filter(a => a.papel === 'resto' && !a.goleiro && a.v < 1).sort((a, b) => b.z - a.z);
-        for (let i = 0; i < 2000 && !(g.comemoracao.ativa && g.comemoracao.estado.t >= 1.8 && parado().length); i++) g.relogio.avancar(1000 / 60);
+        // (sem desenhar até a hora: a cena acaba antes de 2000 passos e o laço para com ela)
+        let viu = false;
+        for (let i = 0; i < 2000 && !(g.comemoracao.ativa && g.comemoracao.estado.t >= 1.8 && parado().length); i++) {
+          if (g.comemoracao.ativa) viu = true; else if (viu) break;
+          g.relogio.avancar(1000 / 60, { desenhar: false });
+        }
         if (!g.comemoracao.ativa) return null;
         const at = parado();
         return at.length ? { id: at[0].id, t: g.comemoracao.estado.t } : null;

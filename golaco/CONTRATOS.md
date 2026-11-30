@@ -5598,7 +5598,8 @@ Os gestos de quem está parado nas cenas pela CAPTURA, por cima da pose que a ce
   - a COMEMORAÇÃO (`marcha.js avancarComMarcha`, depois da camada A): o resto do time que marcou troca o punho no ar pela CADEIA
     de festas (cada uma inteira, a próxima sem repetir, emendadas em 0,4 s) a partir de 1 s, SÓ quem parou ou anda (o clipe
     inteiro pelo `COMEMORA.trote`, 1,2–2,6 m/s, com a rampa de 0,5 s: trotando para o grupo fica o punho no ar da cena — com os
-    braços do clipe trotando a festa parecia menos festiva que o punho, nas folhas); o autor da finalização "braços" faz
+    braços do clipe trotando a festa parecia menos festiva que o punho, nas folhas; o `teste-mocap-cenas` C1b cobra a festa à
+    vista em ≥ 80% do resto do time); o autor da finalização "braços" faz
     uma festa de braços para cima (o V ou as palmas, sem repetir a do gol anterior) e devolve os braços ao V da cena na rampa; no
     abraço o tronco dele leva só 35% do desvio (os colegas põem a mão nos ombros da pose da cena). Os golpes (o deslize, os
     joelhos, o mergulho, o carrinho, o pulo do cabeceio, o agachado) ficam como a cena faz.

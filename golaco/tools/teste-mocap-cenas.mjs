@@ -6,7 +6,8 @@
 //  A — o ASSET: A1 os usos (parado ≥ 3, a cadeia da festa inteira, palmas, palmasAlto, aceno, ombros) e as emendas dos laços
 //      inteiros (≤ 0,5°); A2 o tamanho (≤ 120 KB) e a decodificação sem NaN.
 //  C — a COMEMORAÇÃO (6 gols — 3 roteirizados, 3 da partida — e 4 com a finalização "braços"): C1 toda festa da cadeia toca e a
-//      do ator nunca repete a anterior; C2 a festa do autor não repete a do gol anterior; C3 os tornozelos com × sem ≤ 1 mm;
+//      do ator nunca repete a anterior; C1b a festa à vista (só quem parou ou anda) em ≥ 80% do resto do time; C2 a festa do
+//      autor não repete a do gol anterior; C3 os tornozelos com × sem ≤ 1 mm;
 //      C4 o tranco da mão nos passos com clipe: p99 com ≤ sem + 0,5 cm/passo² e o máximo com ≤ sem + 2,5; C5 a cabeça desenhada
 //      (os pontos da pose estendida) não gira > 25° num passo em que o pescoço sem o clipe gira < 8°.
 //  S — as CENAS do intervalo, do fim (com o melhor em campo) e do cartão (9): S1 tocam o parado, as palmas, o aceno e as palmas
@@ -147,27 +148,31 @@ function guardas(pre, M) {
     const plano = CM.planejarComemoracao(mm, g.gol, { timeHumano: 0 });
     if (variante) plano.variante = variante;
     const c = CM.criarCena(plano, mm);
-    const reg = new Map(), seq = new Map();
+    const reg = new Map(), seq = new Map(), vista = new Map();
     for (let k = 0; k < 2400 && !c.acabou; k++) {
       MA.avancarComMarcha(c, PASSO, CM.passoCena);
       gravar(reg, c.atores, a => (a.mcF && (a.mcF.nome || a.mcF.f) ? [a.mcF.f ? a.mcF.f.nome : a.mcF.nome] : null));
       for (const a of c.atores) if (a.mcF && a.mcF.nome && a.papel === 2) {
         const l = seq.get(a.id) ?? (seq.set(a.id, []), seq.get(a.id));
         if (l[l.length - 1] !== a.mcF.nome) l.push(a.mcF.nome);
+        // (a festa À VISTA: só quem parou ou anda — trotando fica o punho no ar da cena)
+        if (a.mcF.wt > 0.5) vista.set(a.id, (vista.get(a.id) | 0) + 1); else if (!vista.has(a.id)) vista.set(a.id, 0);
       }
     }
-    return { reg, seq, autor: c.autor && c.autor.mcF && c.autor.mcF.f ? c.autor.mcF.f.nome : null };
+    return { reg, seq, vista, autor: c.autor && c.autor.mcF && c.autor.mcF.f ? c.autor.mcF.f.nome : null };
   }
   const M = novaMedida();
   const tocou = new Set();
-  let repete = 0, seqs = 0;
+  let repete = 0, seqs = 0, comVista = 0, nVista = 0;
   for (const g of gols) {
     const a = rodar(g, true, null), b = rodar(g, false, null);
     medir(a.reg, b.reg, M);
+    for (const [, k] of a.vista) { nVista++; if (k >= 30) comVista++; }
     for (const [, l] of a.seq) { seqs++; for (let i = 0; i < l.length; i++) { tocou.add(l[i]); if (i && l[i] === l[i - 1]) repete++; } }
   }
   const faltam = MC.COMEMORA.cadeia.filter(n => !tocou.has(n));
   reg(`C1 a cadeia da festa (o resto do time, ${gols.length} gols): toda festa toca; a do ator nunca repete a anterior`, `${seqs} atores; faltam ${faltam.length ? faltam.join(', ') : 'nenhuma'}; ${repete} repetidas`, 'nenhuma falta; 0', !faltam.length && repete === 0 && seqs > 0);
+  reg('C1b a festa à vista (quem parou ou anda; trotando fica o punho no ar): os do resto do time com ≥ 0,5 s dela', `${comVista}/${nVista}`, '≥ 80%', nVista > 0 && comVista >= 0.8 * nVista);
   // a finalização "braços" em 4 gols seguidos: a festa do autor alterna (API.ultimaFesta)
   MA.ligarClipes(API);
   API.ultimaFesta = null;
