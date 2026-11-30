@@ -19361,7 +19361,7 @@
   }
   // o mesmo slug das fotos (placeholders.js stadSlug)
   function slugFisico(s) {
-    return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase();
+    return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase();
   }
   // [cm, kg] REAIS do jogador (0 = sem esse dado) ou null; cada clube do arquivo é lido uma vez
   var _fisicoClubes = Object.create(null);
