@@ -626,5 +626,94 @@ reg('O5 volume na dobra a 90° (área da seção perto da junta ÷ a do descanso
 console.log(`teste-ossos: ${N_SEM} partidas (1 min por tempo) + ${cenas} comemorações, ${st.amostras} amostras em ${fmt(seg, 1)} s`);
 if (detalhe) console.log('  saltos por fonte:', JSON.stringify(st.porFonte));
 if (detalhe) ES.NOMES_OSSOS.forEach((n, b) => st.saltosPorOsso[b] && console.log(`  saltos ${n}: ${st.saltosPorOsso[b]}`));
+// ------------------------------------------------------------------------------------------------ O13 a pose estendida (5.3d)
+// A partida com a camada do mocap e o olhar como no main.js (os pontos da cabeça e das palmas no fim da pose): a cabeça do
+// desenho tem a guinada e a arfagem dos pontos SOBRE o pescoço do desenho (a postura endireita o pescoço; a conta é a mesma);
+// a palma do desenho (a normal do descanso na mão, PALMA_L) vai à dos pontos em volta do antebraço; nenhum salto novo da cabeça,
+// do pescoço, das mãos e dos antebraços (o critério do O2); o pescoço leva a metade da guinada (a torção dividida).
+if (fs.existsSync(path.join(RAIZ, 'js/pose-estendida.js')) && fs.existsSync(path.join(RAIZ, 'js/mocap.js'))) {
+  const PE = await imp('pose-estendida.js'), MC = await imp('mocap.js');
+  const MD = MC.decodificar((await import(pathToFileURL(path.join(RAIZ, 'assets/mocap/locomocao.js')).href)).LOCOMOCAO);
+  const poX = new Float32Array(PE.NJX * 3), poS = new Float32Array(PE.NJX * 3), ang = new Float64Array(3), Rn = new Float64Array(9), nP = new Float64Array(3);
+  const o13 = { n: 0, errA: 0, errE: 0, pesc: [], nPal: 0, errPal: [], saltos: 0, nSaltos: 0, giroMax: 0 };
+  const antX = new Map();
+  const rotOsso = (W, b) => [W[b * 12], W[b * 12 + 4], W[b * 12 + 8], W[b * 12 + 1], W[b * 12 + 5], W[b * 12 + 9], W[b * 12 + 2], W[b * 12 + 6], W[b * 12 + 10]];
+  const angRot = (A1, A2) => {
+    let tr = 0;
+    for (let c = 0; c < 3; c++) { let na = 0, nb = 0, d = 0; for (let r = 0; r < 3; r++) { na += A1[c * 3 + r] ** 2; nb += A2[c * 3 + r] ** 2; d += A1[c * 3 + r] * A2[c * 3 + r]; } tr += d / (Math.sqrt(na * nb) || 1); }
+    return Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 57.29578;
+  };
+  for (let sem = 1; sem <= 2; sem++) {
+    const m = P.criarPartida({ semente: 300 + sem, minutosPorTempo: 1 });
+    const est = new Map();
+    for (let i = 0; i < 3600; i++) {
+      P.passoPartida(m, P.entradaDemoPartida(m), null);
+      for (const j of m.jogadores) {
+        let e = est.get(j.id); const novo = !e; if (novo) est.set(j.id, e = {});
+        A.pose(j, m, poX);
+        MC.aplicarMocap(MD, poX, j, MC.estadoJogo(j, m, poX, e, novo), e);
+        MC.olharJogo(j, m, poX, e, novo);
+        const v = Math.hypot(j.vx, j.vz);
+        E.pele(poX, S, 0, v, j.posicao === 'GOL' ? 0.4 : 1);
+        const W = E.mundo, D = E.desenho;
+        if (!PE.angulosCabeca(poX, ang)) continue;
+        o13.n++;
+        // a cabeça do desenho no pescoço do desenho: a frente do osso (Y × X) contra cabecaEm(a, e) no referencial de D
+        PE.pescocoDe(D, Rn);
+        const hb = 4 * 12, X = [W[hb], W[hb + 4], W[hb + 8]], Y = [W[hb + 1], W[hb + 5], W[hb + 9]];
+        const ly = Math.hypot(...Y) || 1, lx = Math.hypot(...X) || 1;
+        for (let k = 0; k < 3; k++) { Y[k] /= ly; X[k] /= lx; }
+        const F = [Y[1] * X[2] - Y[2] * X[1], Y[2] * X[0] - Y[0] * X[2], Y[0] * X[1] - Y[1] * X[0]];
+        const px = F[0] * Rn[0] + F[1] * Rn[1] + F[2] * Rn[2], py = F[0] * Rn[3] + F[1] * Rn[4] + F[2] * Rn[5], pf = F[0] * Rn[6] + F[1] * Rn[7] + F[2] * Rn[8];
+        const aD = Math.atan2(px, pf), eD = Math.atan2(py, Math.hypot(px, pf));
+        o13.errA = Math.max(o13.errA, Math.abs(aD - ang[0]) * 57.29578); o13.errE = Math.max(o13.errE, Math.abs(eD - ang[1]) * 57.29578);
+        // o pescoço: a direita dele contra a do peito e a da cabeça (a fração da guinada que ele leva)
+        if (Math.abs(ang[0]) > 0.35) {
+          const pb = 3 * 12, Xp = [W[pb], W[pb + 4], W[pb + 8]], cb = 2 * 12, Xc = [W[cb], W[cb + 4], W[cb + 8]];
+          const aPC = Math.atan2(Xc[1] * 0 + (Xc[2] * Xp[0] - Xc[0] * Xp[2]), Xc[0] * Xp[0] + Xc[2] * Xp[2]);
+          const aHP = Math.atan2(Xp[2] * X[0] - Xp[0] * X[2], Xp[0] * X[0] + Xp[2] * X[2]);
+          if (Math.abs(aPC + aHP) > 0.2) o13.pesc.push(aPC / (aPC + aHP));
+        }
+        // a palma: a normal do descanso na mão do desenho contra a dos pontos (sem a parte ao longo do antebraço)
+        for (let l = 0; l < 2; l++) {
+          const w = PE.pesoPalma(poX, l, nP);
+          if (!(w > 0.99)) continue;
+          const nl = E.palmaDescanso?.[l]; if (!nl) continue;
+          const b = (l ? 12 : 8) * 12, fa = (l ? 11 : 7) * 12, yx = W[fa + 1], yy = W[fa + 5], yz = W[fa + 9], ln = Math.hypot(yx, yy, yz) || 1;
+          let ax = W[b] * nl[0] + W[b + 1] * nl[1] + W[b + 2] * nl[2], ay = W[b + 4] * nl[0] + W[b + 5] * nl[1] + W[b + 6] * nl[2], az = W[b + 8] * nl[0] + W[b + 9] * nl[1] + W[b + 10] * nl[2];
+          let d = (ax * yx + ay * yy + az * yz) / ln; ax -= d * yx / ln; ay -= d * yy / ln; az -= d * yz / ln;
+          let bx = nP[0], by = nP[1], bz = nP[2]; d = (bx * yx + by * yy + bz * yz) / ln; bx -= d * yx / ln; by -= d * yy / ln; bz -= d * yz / ln;
+          const c = (ax * bx + ay * by + az * bz) / ((Math.hypot(ax, ay, az) * Math.hypot(bx, by, bz)) || 1);
+          o13.nPal++; o13.errPal.push(Math.acos(Math.max(-1, Math.min(1, c))) * 57.29578);
+        }
+        // saltos (o O2): a cabeça, o pescoço, os antebraços e as mãos, com a pose do jogo calma (< 10° nos eixos) — os NOVOS (a
+        // mesma pose sem os pontos não salta: o antebraço quase reto do goleiro e do lateral já torce de uma vez sem eles, o O2)
+        const a0 = antX.get(j.id);
+        const R1 = [4, 3, 7, 8, 11, 12].map(b => rotOsso(W, b));
+        poS.set(poX); PE.semExtras(poS);
+        E.pele(poS, S, 0, v, j.posicao === 'GOL' ? 0.4 : 1);
+        const R0 = [4, 3, 7, 8, 11, 12].map(b => rotOsso(E.mundo, b));
+        if (a0 && a0.tick === m.tick - 1) {
+          let calmo = true;
+          for (const [qa, qb] of [[J.pescoco, J.cabeca], [J.cotoveloE, J.maoE], [J.cotoveloD, J.maoD], [J.peito, J.pescoco]]) if (angAxis(a0.po, poX, qa, qb) > 10) calmo = false;
+          if (calmo) for (let k = 0; k < R1.length; k++) {
+            const g = angRot(a0.R[k], R1[k]), g0 = angRot(a0.R0[k], R0[k]); o13.nSaltos++; o13.giroMax = Math.max(o13.giroMax, g - g0);
+            if (g > 25 && g0 <= 25) {
+              o13.saltos++;
+              if (detalhe && o13.saltos <= 12) console.log('O13d', ['cabeca', 'pescoco', 'antebracoE', 'maoE', 'antebracoD', 'maoD'][k], fmt(g, 1), j.id, j.posicao, 'tick', m.tick, 'v', fmt(v, 2), 'ang', fmt(ang[0] * 57.3, 1), fmt(ang[1] * 57.3, 1), fmt(ang[2] * 57.3, 1), 'palmas', fmt(PE.pesoPalma(poX, 0, nP), 2), fmt(PE.pesoPalma(poX, 1, nP), 2));
+            }
+          }
+        }
+        antX.set(j.id, { tick: m.tick, R: R1, R0, po: Float32Array.from(poX) });
+      }
+    }
+  }
+  const q = (xs, f) => { const s2 = [...xs].sort((x, y) => x - y); return s2.length ? s2[Math.min(s2.length - 1, Math.floor(f * s2.length))] : NaN; };
+  reg('O13a a cabeça do desenho no pescoço do desenho = os ângulos dos pontos (guinada; arfagem: o erro máximo)', `${fmt(o13.errA, 3)}°; ${fmt(o13.errE, 3)}° (${o13.n} poses)`, '≤ 0,5°', o13.n > 10000 && o13.errA <= 0.5 && o13.errE <= 0.5);
+  reg('O13b o pescoço leva parte da guinada (a fração dele entre o peito e a cabeça: p10–p90)', `${fmt(q(o13.pesc, 0.1), 2)}–${fmt(q(o13.pesc, 0.9), 2)} (${o13.pesc.length})`, '0,3–0,7', o13.pesc.length > 100 && q(o13.pesc, 0.1) >= 0.3 && q(o13.pesc, 0.9) <= 0.7);
+  reg('O13c a palma do desenho = a dos pontos (peso 1; sem a parte do antebraço): p99', `${fmt(q(o13.errPal, 0.99), 2)}° (${o13.nPal} mãos)`, '≤ 1°', o13.nPal > 10000 && q(o13.errPal, 0.99) <= 1);
+  reg('O13d saltos NOVOS > 25° num passo da cabeça, do pescoço, dos antebraços e das mãos (a pose calma; sem os pontos ≤ 25°); o maior giro a mais', `${o13.saltos} de ${o13.nSaltos}; ${fmt(o13.giroMax, 1)}°`, '0', o13.saltos === 0);
+}
+
 console.log(tabelaTexto(linhas));
 process.exit(falhas ? 1 : 0);

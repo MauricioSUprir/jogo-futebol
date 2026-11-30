@@ -725,6 +725,8 @@ export function criarEsqueleto(repouso) {
     /** As juntas do desenho da última pele e as do descanso. */
     get desenho() { return D; },
     get desenhoRepouso() { return D0; },
+    /** A normal da palma do descanso no referencial do osso de cada mão (null sem ela no repouso): os testes. */
+    get palmaDescanso() { return PALMA_L; },
     get comprimentos() { return compr; },
   };
 }
