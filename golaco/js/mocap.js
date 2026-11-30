@@ -40,7 +40,7 @@ import { carrinhoAtivo } from './carrinho.js';
 import { puloAtivo } from './cabeceio.js';
 import { alturaSalto } from './bolas-paradas.js';
 import { conferencia, sorteioMarcha, MARCHA } from './marcha.js';
-import { NJ0, NJX, JX, L_CABECA, L_PALMA, cabecaEm } from './pose-estendida.js';
+import { NJ0, NJX, JX, L_CABECA, L_PALMA, cabecaEm, pescocoDe } from './pose-estendida.js';
 
 export const OSSOS = ['pelve', 'lombar', 'torax', 'peito', 'cabeca', 'clavE', 'bracoE', 'anteE', 'maoE', 'clavD', 'bracoD', 'anteD', 'maoD'];
 export const NOSSOS = OSSOS.length;
@@ -452,6 +452,16 @@ export function aplicarMocap(D, P, j, w, op = null) {
     pd = _pdE; pd[0] = sd.kd[1]; pd[1] = sd.kd[3]; pd[2] = sd.kd[5];
   }
   amostrar(D, u, v, vf, vl, j.id | 0, tq, Q, giro, !(op && op.semParado), op && op.cr != null ? op.cr : null, pd);
+  return nucleo(P, j, w, wb, op, sd, tq, X, xb, fx, fz, rx, rz, v, null);
+}
+
+/**
+ * O NÚCLEO da camada (a locomoção — aplicarMocap — e os clipes das cenas — aplicarClipe): com os quaternions de cada osso no Q
+ * (o desvio no tronco, o arco nas clavículas, o local nos braços), a pelve gira em volta do pivô, a coluna e a cabeça pelo
+ * desvio, os braços pela soma do desvio sobre o braço de referência (`clipe`: o da pose; senão, o da passada), as pernas pela IK
+ * com os tornozelos presos, o braço fora da coxa, a palma. `clipe`: null (a locomoção) ou {raiz: [frente, cima, direita] (m)}.
+ */
+function nucleo(P, j, w, wb, op, sd, tq, X, xb, fx, fz, rx, rz, v, clipe) {
 
   // ---- pelve: o referencial do jogo (a linha dos quadris, a vertical) → o do rumo com o desvio da captura
   const iE = J.quadrilE * 3, iD = J.quadrilD * 3, iP = J.pelve * 3;
@@ -470,8 +480,10 @@ export function aplicarMocap(D, P, j, w, op = null) {
   qConj(_qa, _g); qMul(_qc, _g, _h);
   if (_h[3] < 0) for (let c = 0; c < 4; c++) _h[c] = -_h[c];
   // o pivô: o quadril de cada pé no APOIO pela fase do jogo (sin² da fração do apoio: zero no pouso e na saída), o meio sem pé
+  // (um clipe da cena, no lugar: o meio dos quadris)
   let px = 0, py = 0, pz = 0, ws = MOCAP.pivoMeio;
-  {
+  if (clipe) { px = (P[iE] + P[iD]) / 2; py = (P[iE + 1] + P[iD + 1]) / 2; pz = (P[iE + 2] + P[iD + 2]) / 2; }
+  else {
     const carga = cargaPassada(v);
     px = P[iP] * ws; py = (P[iE + 1] + P[iD + 1]) / 2 * ws; pz = P[iP + 2] * ws;
     for (let p = 0; p < 2; p++) {
@@ -492,6 +504,9 @@ export function aplicarMocap(D, P, j, w, op = null) {
     k = lo;
   }
   girarPelve(ALVO, P, _h, k, px, py, pz);
+  // a RAIZ do clipe (o peso de um pé para o outro, o agachar): a pelve e os quadris levados pelo peso, no referencial do rumo, o
+  // quanto as pernas alcançam (os tornozelos ficam: a IK refaz os joelhos)
+  if (clipe && clipe.raiz) levarRaiz(ALVO, P, clipe.raiz, fx, fz, rx, rz, w);
 
   // ---- coluna, pescoço e cabeça: o desvio de cada segmento no referencial dele (Y = o segmento da pose, X = a frente)
   // (com o peso: o segmento vai do da pose ao da camada pelo nlerp das direções)
@@ -507,7 +522,8 @@ export function aplicarMocap(D, P, j, w, op = null) {
   }
   // ---- ombros (clavículas) e braços, no referencial do peito da camada (o desvio da clavícula; o braço local da captura)
   const semBraco = !!(op && op.semBraco);
-  if (!semBraco && wb > 0) bracosPassada(P, j, _BP);
+  // (o braço de referência do desvio: o da passada; num clipe da cena, o da própria pose — o braço do clipe inteiro com o peso)
+  if (!semBraco && wb > 0) { if (clipe) bracosDaPose(P, _BP); else bracosPassada(P, j, _BP); }
   for (let q = 0; q < 2; q++) {
     const lado = q ? 1 : -1, iO = q ? J.ombroD : J.ombroE, iC = q ? J.cotoveloD : J.cotoveloE, iM = q ? J.maoD : J.maoE;
     const bc = q ? 9 : 5;
@@ -583,6 +599,8 @@ export function aplicarMocap(D, P, j, w, op = null) {
     if (wb > 0 && !semBraco) palmaCapturada(P, q, Q, _peito, wb, X, xb + (2 + q) * 3);
     else palmaNaMao(P, q, X, xb + (2 + q) * 3);
   }
+  // ---- a cabeça do clipe (5.3c + 5.3d): a torção dela em volta do pescoço (a parte que a direção do segmento não guarda)
+  if (clipe && X) cabecaDoClipe(P, Q, w, X, xb);
   return Math.max(w, wb);
 }
 
@@ -1044,3 +1062,361 @@ export function olharJogo(j, m, P, est, inicio = false) {
   return s.a;
 }
 const _olF = new Float64Array(3), _olU = new Float64Array(3);
+
+// ================================================================================== 5.3c: a CAMADA B (os clipes das cenas)
+// Os clipes capturados no lugar (assets/mocap/cenas.js, gerado por tools/mocap/gerar-cenas.mjs; Rocketbox MIT): o parado (a
+// fila do pré-jogo, quem fica fixo nas cenas), a festa (a comemoração), as palmas, as palmas por cima da cabeça, o aceno e os
+// ombros. Cada clipe passa pelo MESMO núcleo da locomoção (nucleo): o tronco pelo desvio do neutro, a raiz (o peso de um pé para
+// o outro, o agachar) com os tornozelos presos (a IK refaz os joelhos: os pés da cena não saem do lugar), os braços do clipe
+// inteiros pelo peso (o braço de referência é o da própria pose), a palma e a torção da cabeça (os pontos da pose estendida).
+// A escolha do clipe sai do id e de uma chave da cena (o tick do gol) — nunca do m.rng —, e a entrada e a saída andam numa
+// rampa suave (MOCAP.clipe): a troca nunca salta.
+MOCAP.clipe = {
+  entra: 0.35,          // s — o peso de um clipe vai de 0 a 1 em tanto (smoothstep)
+  sai: 0.4,             // s — e de 1 a 0
+  emenda: 0.15,         // s — a volta do trecho que repete (as palmas) mistura o fim com o começo em tanto
+};
+
+/**
+ * Os clipes decodificados: {clipes: [{nome, uso, fps, n, T, laco (true: o clipe inteiro repete; [a, b]: o trecho que repete,
+ * s; null: uma vez), q: Float32Array(n × 13 × 4), raiz: Float32Array(n × 3) (m: frente, cima, direita)}], porNome, porUso}.
+ */
+export function decodificarCenas(C) {
+  const by = bytesDe(C.dados), nW = by.length / 4, pal = new Uint32Array(nW);
+  for (let i = 0; i < nW; i++) pal[i] = (by[i * 4] | (by[i * 4 + 1] << 8) | (by[i * 4 + 2] << 16) | (by[i * 4 + 3] << 24)) >>> 0;
+  const rb = bytesDe(C.raiz), ri = new Int16Array(rb.length / 2);
+  for (let i = 0; i < ri.length; i++) ri[i] = ((rb[i * 2] | (rb[i * 2 + 1] << 8)) << 16) >> 16;
+  const tmp = new Float64Array(4);
+  const DC = { clipes: [], porNome: new Map(), porUso: new Map() };
+  for (const m of C.clipes) {
+    const q = new Float32Array(m.n * NOSSOS * 4), raiz = new Float32Array(m.n * 3);
+    for (let k = 0; k < m.n * NOSSOS; k++) { decodificarQ(pal[m.ini + k], tmp); q.set(tmp, k * 4); }
+    for (let k = 0; k < m.n * 3; k++) raiz[k] = ri[m.iniRaiz * 3 + k] / 1000;
+    const cl = { nome: m.nome, uso: m.uso, fps: m.fps, n: m.n, T: (m.n - 1) / m.fps, laco: m.laco === true ? true : Array.isArray(m.laco) ? m.laco : null, q, raiz };
+    DC.clipes.push(cl); DC.porNome.set(cl.nome, cl);
+    if (!DC.porUso.has(cl.uso)) DC.porUso.set(cl.uso, []);
+    DC.porUso.get(cl.uso).push(cl);
+  }
+  return DC;
+}
+
+/** O tempo DENTRO do clipe (s) aos t s dele: no laço inteiro, o resto do período; no trecho [a, b], a volta nele; senão, preso. */
+export function tempoDoClipe(cl, t) {
+  if (!(t > 0)) return 0;
+  if (cl.laco === true) return t % cl.T;
+  if (cl.laco) { const a = cl.laco[0], b = cl.laco[1]; return t <= b ? t : a + ((t - a) % (b - a)); }
+  return t < cl.T ? t : cl.T;
+}
+const _clq = new Float64Array(NOSSOS * 4), _clr = new Float64Array(3);
+/**
+ * O clipe `cl` aos t s em Q (13 × 4) e R (a raiz: frente, cima, direita): o B-spline quadrático pelos quadros (a derivada
+ * contínua, como na locomoção), o laço pelo período (o último quadro é o primeiro) e a volta do trecho [a, b] misturada em
+ * MOCAP.clipe.emenda s. `espelho`: o clipe do outro lado (E ↔ D, o plano do meio; a raiz para o outro lado).
+ */
+export function amostrarClipe(cl, t, Q, R, espelho = false) {
+  const u = tempoDoClipe(cl, t);
+  amostrarQuadro(cl, u, Q, R, espelho);
+  // a volta do trecho que repete: os últimos `emenda` s antes de b misturam com os mesmos antes de a (o mesmo lugar da volta)
+  if (cl.laco && cl.laco !== true && t > cl.laco[1] - MOCAP.clipe.emenda) {
+    const a = cl.laco[0], b = cl.laco[1], e = MOCAP.clipe.emenda, r = u - (b - e);
+    if (r > 0 && r < e) {
+      amostrarQuadro(cl, u - (b - a), _clq, _clr, espelho);
+      const k = suave(0, 1, r / e);
+      for (let i = 0; i < NOSSOS; i++) {
+        const o = i * 4, s = Q[o] * _clq[o] + Q[o + 1] * _clq[o + 1] + Q[o + 2] * _clq[o + 2] + Q[o + 3] * _clq[o + 3] < 0 ? -1 : 1;
+        for (let c = 0; c < 4; c++) Q[o + c] = Q[o + c] * (1 - k) + s * _clq[o + c] * k;
+        qNorm(Q, o);
+      }
+      for (let c = 0; c < 3; c++) R[c] = R[c] * (1 - k) + _clr[c] * k;
+    }
+  }
+  return Q;
+}
+function amostrarQuadro(cl, u, Q, R, espelho) {
+  const nU = cl.laco === true ? cl.n - 1 : cl.n, x = u * cl.fps + 0.5, k0 = Math.floor(x), tt = x - k0;
+  const p0 = 0.5 * (1 - tt) * (1 - tt), p2 = 0.5 * tt * tt, p1 = 1 - p0 - p2;
+  Q.fill(0); R[0] = R[1] = R[2] = 0;
+  for (let r = 0; r < 3; r++) {
+    const p = r === 0 ? p0 : r === 1 ? p1 : p2;
+    let k = k0 - 1 + r;
+    k = cl.laco === true ? ((k % nU) + nU) % nU : k < 0 ? 0 : k > nU - 1 ? nU - 1 : k;
+    const base = k * NOSSOS * 4, q = cl.q;
+    for (let b = 0; b < NOSSOS; b++) {
+      const i = base + (espelho ? PAR[b] : b) * 4, o = b * 4;
+      let qx = q[i], qy = q[i + 1];
+      const qz = q[i + 2], qw = q[i + 3];
+      if (espelho) { qx = -qx; qy = -qy; }
+      const pp = qw < 0 ? -p : p;
+      Q[o] += pp * qx; Q[o + 1] += pp * qy; Q[o + 2] += pp * qz; Q[o + 3] += pp * qw;
+    }
+    R[0] += p * cl.raiz[k * 3]; R[1] += p * cl.raiz[k * 3 + 1]; R[2] += p * cl.raiz[k * 3 + 2] * (espelho ? -1 : 1);
+  }
+  for (let b = 0; b < NOSSOS; b++) qNorm(Q, b * 4);
+}
+
+const _opClipe = { raiz: new Float64Array(3) }, _mxq = new Float64Array(NOSSOS * 4), _mxr = new Float64Array(3);
+/**
+ * Um clipe na pose P (19 juntas; alterada no lugar) do ator `j` (o rumo, os pés), aos t s do clipe, com o peso w. op: {est (o
+ * estado do ator: o braço fora da coxa), tr (o relógio do estado), ext (os 4 pontos da pose estendida do ator: a palma e a torção
+ * da cabeça; sem ele, no fim de P se couber), semBraco (os braços como estão, presos ao peito: um gesto da cena com as mãos
+ * ocupadas), espelho, wb (o peso dos braços; sem ele, w), mix ({cl, t, k}: o clipe seguinte aos t s dele com o peso k — a emenda)}.
+ * Devolve o peso aplicado.
+ */
+export function aplicarClipe(P, j, cl, t, w, op = null) {
+  const X = op && op.ext ? op.ext : P.length >= NJX * 3 ? P : null, xb = op && op.ext ? 0 : NJ0 * 3;
+  if (!cl || !MOCAP.ligado || !(w > 0)) { if (X) extrasNeutros(P, X, xb); return 0; }
+  if (w > 1) w = 1;
+  let wb = op && op.wb != null ? op.wb : w;
+  if (wb > 1) wb = 1;
+  amostrarClipe(cl, t, Q, _opClipe.raiz, !!(op && op.espelho));
+  // a EMENDA de dois clipes (a cadeia de festas): o próximo aos t s dele, misturado com o peso k (nlerp pelo mesmo hemisfério)
+  const mx = op && op.mix;
+  if (mx && mx.k > 0) {
+    amostrarClipe(mx.cl, mx.t, _mxq, _mxr, !!(op && op.espelho));
+    const k = mx.k > 1 ? 1 : mx.k, R = _opClipe.raiz;
+    for (let b = 0; b < NOSSOS; b++) {
+      const o = b * 4, sg = Q[o] * _mxq[o] + Q[o + 1] * _mxq[o + 1] + Q[o + 2] * _mxq[o + 2] + Q[o + 3] * _mxq[o + 3] < 0 ? -1 : 1;
+      for (let c = 0; c < 4; c++) Q[o + c] = Q[o + c] * (1 - k) + sg * _mxq[o + c] * k;
+      qNorm(Q, o);
+    }
+    for (let c = 0; c < 3; c++) R[c] = R[c] * (1 - k) + _mxr[c] * k;
+  }
+  const h = j.rumo, fx = Math.cos(h), fz = Math.sin(h);
+  return nucleo(P, j, w, wb, op, op ? op.est ?? null : null, op ? op.tr ?? 0 : 0, X, xb, fx, fz, -fz, fx, 0, _opClipe);
+}
+/** Os pontos da pose estendida sem camada (o desenho de sempre, e contínuos com os da camada a peso 0): a cabeça na frente do pescoço, as palmas nas mãos. */
+export function extrasNeutros(P, X, xb) {
+  pescocoDe(P, _pn);
+  const ic = J.cabeca * 3;
+  X[xb] = P[ic] + _pn[6] * L_CABECA; X[xb + 1] = P[ic + 1] + _pn[7] * L_CABECA; X[xb + 2] = P[ic + 2] + _pn[8] * L_CABECA;
+  X[xb + 3] = P[ic] + _pn[3] * L_CABECA; X[xb + 4] = P[ic + 1] + _pn[4] * L_CABECA; X[xb + 5] = P[ic + 2] + _pn[5] * L_CABECA;
+  palmaNaMao(P, 0, X, xb + 6); palmaNaMao(P, 1, X, xb + 9);
+}
+const _pn = new Float64Array(9);
+/** Os cotovelos (0–5) e as mãos (6–11) da própria pose em o (o braço de referência do clipe: o desvio é o clipe inteiro). */
+function bracosDaPose(P, o) {
+  for (let c = 0; c < 3; c++) {
+    o[c] = P[J.cotoveloE * 3 + c]; o[3 + c] = P[J.cotoveloD * 3 + c]; o[6 + c] = P[J.maoE * 3 + c]; o[9 + c] = P[J.maoD * 3 + c];
+  }
+}
+/**
+ * A raiz do clipe (R: frente, cima, direita, m) × w levada à pelve e aos quadris de O (no rumo f, r), o quanto as pernas de P
+ * alcançam os tornozelos (nunca mais longe que a perna da pose ou o alcance do jogo).
+ */
+function levarRaiz(O, P, R, fx, fz, rx, rz, w) {
+  const dx = (R[0] * fx + R[2] * rx) * w, dy = R[1] * w, dz = (R[0] * fz + R[2] * rz) * w;
+  if (dx === 0 && dy === 0 && dz === 0) return;
+  const cabe = f => {
+    for (let p = 0; p < 2; p++) {
+      const iQ = (p ? J.quadrilD : J.quadrilE) * 3, iT = (p ? J.tornozeloD : J.tornozeloE) * 3;
+      const d = len3(P[iT] - (O[iQ] + dx * f), P[iT + 1] - (O[iQ + 1] + dy * f), P[iT + 2] - (O[iQ + 2] + dz * f));
+      const d0 = len3(P[iT] - O[iQ], P[iT + 1] - O[iQ + 1], P[iT + 2] - O[iQ + 2]);
+      if (d > Math.max(LMAX, d0) + 1e-6) return false;
+    }
+    return true;
+  };
+  let f = 1;
+  if (!cabe(1)) { let lo = 0, hi = 1; for (let it = 0; it < 7; it++) { const m = (lo + hi) / 2; if (cabe(m)) lo = m; else hi = m; } f = lo; }
+  for (const i of PELVE3) { O[i * 3] += dx * f; O[i * 3 + 1] += dy * f; O[i * 3 + 2] += dz * f; }
+}
+/**
+ * A torção da cabeça do clipe (a parte do desvio da cabeça em volta do eixo do segmento: o "olhar em volta"; o resto — a
+ * inclinação — já foi pela direção do segmento) × w nos pontos da cabeça, sobre o pescoço de P (o desenho de sempre com a
+ * torção 0). No referencial do clipe (x frente, y cima, z direita), girar em volta de +y leva a frente para a esquerda.
+ */
+function cabecaDoClipe(P, Qc, w, X, xb) {
+  const o = 4 * 4;
+  let a = 2 * Math.atan2(Qc[o + 1], Qc[o + 3]);
+  if (a > Math.PI) a -= 2 * Math.PI; else if (a < -Math.PI) a += 2 * Math.PI;
+  pescocoDe(P, _pn);
+  cabecaEm(-a * w, 0, _pn[0], _pn[1], _pn[2], _pn[3], _pn[4], _pn[5], _pn[6], _pn[7], _pn[8], _olF, _olU);
+  const ic = J.cabeca * 3;
+  X[xb] = P[ic] + _olF[0] * L_CABECA; X[xb + 1] = P[ic + 1] + _olF[1] * L_CABECA; X[xb + 2] = P[ic + 2] + _olF[2] * L_CABECA;
+  X[xb + 3] = P[ic] + _olU[0] * L_CABECA; X[xb + 4] = P[ic + 1] + _olU[1] * L_CABECA; X[xb + 5] = P[ic + 2] + _olU[2] * L_CABECA;
+}
+
+// ------------------------------------------------------------------------------------------------ os clipes nas cenas
+// (o hash sem estado do rng.js, copiado: o mocap.js não importa o rng — a escolha é função do id e da chave da cena)
+function hashCena(a, b) {
+  let x = Math.imul((a | 0) ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul((b | 0) + 0x632BE5AB, 0xC2B2AE35);
+  x ^= x >>> 15; x = Math.imul(x, 0x2C1B3C6D); x ^= x >>> 12; x = Math.imul(x, 0x297A2D39); x ^= x >>> 15;
+  return x >>> 0;
+}
+/** Os 4 pontos da pose estendida do ator de cena (a.ext; a.extAnt: os do passo anterior, que o desenho interpola). */
+function extDe(a) {
+  if (!a.ext) { a.ext = new Float32Array(12); a.extAnt = new Float32Array(12); a.extNovo = true; }
+  return a.ext;
+}
+/**
+ * A CAMADA B nas cenas (o que o marcha.js guarda: ligarClipes): o parado, os gestos (as palmas, as palmas por cima da cabeça, o
+ * aceno, os ombros), a festa da comemoração e as mãos dos treinadores. O estado de cada ator mora em a.mcB ({uso, nome, t0, t,
+ * w, est, espelho}); o peso de cada clipe anda numa rampa suave (MOCAP.clipe.entra/sai) no relógio da cena.
+ */
+export function camadaClipes(DC) {
+  const usos = uso => DC.porUso.get(uso) || [];
+  const API = {
+    DC,
+    /** A festa da última comemoração do autor (a escolha do próximo gol não repete). */
+    ultimaFesta: null,
+    /**
+     * O passo dos pontos do ator: os de agora viram os de antes (chamado UMA vez por passo da cena, antes dos clipes dele); o 1º
+     * passo começa com os dois iguais (o desenho não interpola do nada).
+     */
+    passo(a) {
+      if (!a.ext) return;
+      a.extAnt.set(a.ext);
+      a.mcBk = (a.mcBk | 0) + 1;
+    },
+    /** Sem clipe neste passo: os pontos neutros (o desenho de sempre, contínuo com o da camada a peso 0). */
+    neutro(a) {
+      if (!a.ext) return;
+      extrasNeutros(a.atu, a.ext, 0);
+      if (a.extNovo) { a.extAnt.set(a.ext); a.extNovo = false; }
+    },
+    /**
+     * Um clipe do `uso` no ator: o nome pelo id (e a chave da cena), o relógio dele desde a 1ª vez que o peso passou de 0 (a
+     * escolha fica até o peso voltar a 0), o peso w (a janela da cena) × a rampa da entrada. P = a pose do ator (19 juntas,
+     * alterada no lugar). opc: {semBraco, espelho (null: pelo id), chave, nome (força um clipe)}. Devolve o peso aplicado.
+     */
+    gesto(a, P, j, uso, t, w, opc = null) {
+      const s = a.mcB ?? (a.mcB = { uso: null, nome: null, t0: 0, t: -1, w: 0, est: {}, espelho: false });
+      const lista = usos(uso);
+      if (!(w > 0) || !lista.length) { if (s.uso === uso) s.uso = null; return 0; }
+      if (s.uso !== uso || !(t - s.t < 0.1)) {
+        // começa: o clipe pelo id e pela chave (sem repetir o último deste ator)
+        let k = hashCena(a.id | 0, opc && opc.chave != null ? opc.chave | 0 : 7) % lista.length;
+        if (opc && opc.nome) k = Math.max(0, lista.findIndex(c => c.nome === opc.nome));
+        else if (lista.length > 1 && lista[k].nome === s.nome) k = (k + 1) % lista.length;
+        s.uso = uso; s.nome = lista[k].nome; s.t0 = t; s.est = {};
+        s.espelho = opc && opc.espelho != null ? !!opc.espelho : (hashCena(a.id | 0, 91) & 1) === 1;
+      }
+      s.t = t;
+      const cl = DC.porNome.get(s.nome), tc = t - s.t0;
+      const we = w * suave(0, MOCAP.clipe.entra, tc);
+      const X = extDe(a);
+      const r = aplicarClipe(P, j, cl, tc, we, { est: s.est, tr: t, ext: X, semBraco: !!(opc && opc.semBraco), espelho: s.espelho });
+      if (a.extNovo) { a.extAnt.set(a.ext); a.extNovo = false; }
+      return r;
+    },
+    /**
+     * A COMEMORAÇÃO (js/comemoracao.js é do fecho: a cena chama isto depois de cada passo dela — marcha.js avancarComMarcha —,
+     * por cima da pose que ela calculou; o papel, a variante e os ticks são lidos do estado dela): quem comemora de longe (o
+     * "resto" do time que marcou) troca o punho no ar por uma sequência de festas capturadas (cada uma começa e termina no
+     * neutro: emendam sem rampa) a partir de COMEMORA.resto s; o autor da finalização "braços" faz uma festa de braços para cima
+     * (sem repetir a do gol anterior) e devolve os braços à pose da cena antes da descida do clipe. Os golpes (o deslize, os
+     * joelhos, o mergulho, o carrinho, o pulo do cabeceio, o agachado) ficam como a cena faz.
+     */
+    comemoracao(c) {
+      const t = c.k * PASSO;
+      if (!usos('festa').length) return;
+      const chave = hashCena(c.plano.golTick | 0, c.plano.autorId | 0);
+      for (const a of c.atores) {
+        API.passo(a);
+        let w = 0;
+        const livre = !(a.mergulha || a.noCarrinho || a.desliza || a.ajoelhado || a.voa || a.fixo || a.agacha > 0.02);
+        if (livre && a.papel === 2 && !a.noAr && !a.goleiro && t >= COMEMORA.resto) w = festaEmCadeia(a, t - COMEMORA.resto, t, chave);
+        else if (livre && a.papel === 0 && c.variante === 'bracos' && c.kFinal >= 0 && t >= c.kFinal * PASSO) w = festaDoAutor(a, t - c.kFinal * PASSO, t, chave, c);
+        if (!(w > 0)) API.neutro(a);
+      }
+    },
+    /** O tempo (s) do clipe em andamento no ator (e o total dele), ou null. */
+    noClipe(a) {
+      const s = a.mcB;
+      if (!s || !s.uso) return null;
+      const cl = DC.porNome.get(s.nome);
+      return { nome: s.nome, uso: s.uso, t: s.t - s.t0, T: cl.T, laco: !!cl.laco };
+    },
+    /** O corpo PARADO (a fila, quem fica fixo): o clipe do id em laço, começando num ponto pelo id (ninguém no mesmo tempo). */
+    parado(a, P, j, t, w) {
+      const lista = usos('parado');
+      if (!lista.length) return 0;
+      const k = hashCena(a.id | 0, 61) % lista.length;
+      return API.gesto(a, P, j, 'parado', t + sorteioMarcha(a.id | 0, 62) * lista[k].T, w, { nome: lista[k].nome });
+    },
+    /**
+     * As MÃOS de um clipe do `uso` para os treinadores (o modo 'o' do tecnicos.js: do ombro, no referencial do tronco — f para a
+     * frente, r para fora, y para cima —, e o polo do cotovelo): o clipe do id aos t s, com o braço e o antebraço do jogo
+     * (anim.js BRACO, ANTEBRACO). out = {e: {f, r, y, pf, pr, py}, d: {…}}. Devolve out (ou null sem o clipe).
+     */
+    maos(uso, id, t, out) {
+      const lista = usos(uso);
+      if (!lista.length) return null;
+      const cl = lista[hashCena(id | 0, 71) % lista.length];
+      amostrarClipe(cl, t, _clq, _clr, false);
+      for (let q = 0; q < 2; q++) {
+        const lado = q ? 1 : -1, bb = q ? 10 : 6, o = q ? out.d : out.e;
+        qMul(_clq, _clq, _qa, 0, 3 * 4, bb * 4);                  // o peito do clipe · o braço
+        qRot(_qa, 0, -BRACO, 0, _v);
+        qMul(_qa, _clq, _qb, 0, 0, (bb + 1) * 4);                  // · o antebraço
+        qRot(_qb, 0, -ANTEBRACO, 0, _w);
+        const hx = _v[0] + _w[0], hy = _v[1] + _w[1], hz = _v[2] + _w[2];
+        o.f = hx; o.r = lado * hz; o.y = hy;
+        o.pf = _v[0] - hx / 2; o.pr = lado * (_v[2] - hz / 2); o.py = _v[1] - hy / 2;
+      }
+      return out;
+    },
+  };
+  /**
+   * A sequência de festas do ator (o "resto"; COMEMORA.cadeia: as que começam e terminam com os braços embaixo): cada uma inteira,
+   * a próxima sem repetir a de agora, emendadas nos últimos COMEMORA.emenda s (os quatérnios misturados); a 1ª entra na rampa.
+   * Trotando para o grupo, o tronco e a raiz do clipe saem pela velocidade (o trote é da locomoção) e os braços ficam.
+   */
+  function festaEmCadeia(a, tr, t, chave) {
+    const lista = COMEMORA.cadeia.map(n => DC.porNome.get(n)).filter(Boolean);
+    const n = lista.length;
+    if (!n) return 0;
+    const s = a.mcF ?? (a.mcF = { i: 0, t0: 0, est: {}, h: hashCena(a.id | 0, chave), nome: null });
+    const passo = n > 1 ? 1 + (s.h >>> 8) % (n - 1) : 0, e = COMEMORA.emenda;
+    const de = i => lista[(s.h + i * passo) % n];
+    let cl = de(s.i);
+    if (tr - s.t0 >= cl.T) { s.t0 += cl.T - e; s.i++; cl = de(s.i); }
+    const tc = tr - s.t0, nx = de(s.i + 1), k = suave(cl.T - e, cl.T, tc);
+    const wb = s.i === 0 ? suave(0, MOCAP.clipe.entra, tc) : 1;
+    const v = Math.hypot(a.j.vx, a.j.vz), w = wb * (1 - suave(COMEMORA.trote[0], COMEMORA.trote[1], v));
+    const X = extDe(a);
+    _mix.cl = nx; _mix.t = tc - (cl.T - e); _mix.k = n > 1 ? k : 0;
+    const r = aplicarClipe(a.atu, a.j, cl, tc, Math.max(w, 1e-6), { est: s.est, tr: t, ext: X, espelho: (s.h & 1) === 1, wb, mix: _mix });
+    if (a.extNovo) { a.extAnt.set(a.ext); a.extNovo = false; }
+    s.nome = k > 0.5 ? nx.nome : cl.nome;
+    return r;
+  }
+  /**
+   * A festa do autor na finalização "braços" (COMEMORA.autor: os braços para cima; não repete a do gol anterior): do instante `de`
+   * do clipe (os braços já subindo, como o V da cena) até `ate` (ainda em cima: a rampa de saída devolve ao V da cena). No abraço o
+   * tronco leva só COMEMORA.troncoAbraco do desvio (os colegas põem a mão nos ombros da pose da cena, antes da camada).
+   */
+  function festaDoAutor(a, tf, t, chave, c) {
+    const s = a.mcF ?? (a.mcF = { f: null, est: {} });
+    if (!s.f) {
+      const lista = COMEMORA.autor.filter(f => DC.porNome.has(f.nome));
+      if (!lista.length) return 0;
+      let k = chave % lista.length;
+      if (lista.length > 1 && lista[k].nome === API.ultimaFesta) k = (k + 1) % lista.length;
+      s.f = lista[k]; API.ultimaFesta = s.f.nome;
+    }
+    const f = s.f, cl = DC.porNome.get(f.nome), tc = f.de + tf;
+    const wb = suave(0, MOCAP.clipe.entra, tf) * (1 - suave(f.ate - MOCAP.clipe.sai, f.ate, tc));
+    if (!(wb > 0)) return 0;
+    const abraco = c.kFimFinal >= 0 && c.k >= c.kFimFinal ? 1 : 0;
+    const X = extDe(a);
+    const r = aplicarClipe(a.atu, a.j, cl, tc, wb * (1 - (1 - COMEMORA.troncoAbraco) * abraco), { est: s.est, tr: t, ext: X, wb });
+    if (a.extNovo) { a.extAnt.set(a.ext); a.extNovo = false; }
+    return r;
+  }
+  return API;
+}
+/**
+ * As constantes da festa na comemoração: `resto` s depois do gol o "resto" do time começa (o punho no ar da cena começa em 1 s);
+ * a `cadeia` dele (as festas que começam e terminam com os braços embaixo: as emendas entre elas de 10° a 36°; a das palmas e a do
+ * punho começam no meio do gesto, 53° a 91°) e a `emenda` (s); o `trote` (m/s) em que o tronco do clipe sai; as festas do autor
+ * na finalização "braços" (`de`–`ate`: s do clipe, os braços em cima); o tronco do autor no abraço.
+ */
+export const COMEMORA = {
+  resto: 1.0,
+  cadeia: ['festa-v', 'festa-soco', 'festa-socos'],
+  emenda: 0.4,
+  trote: [1.2, 2.6],
+  autor: [{ nome: 'festa-v', de: 0.6, ate: 3.3 }, { nome: 'festa-palmas', de: 0.5, ate: 2.75 }],
+  troncoAbraco: 0.35,
+};
+const _mix = { cl: null, t: 0, k: 0 };

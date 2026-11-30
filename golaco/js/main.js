@@ -192,7 +192,7 @@ import {
 } from './comemoracao.js';
 // a passada natural na comemoração (item 61; marcha.js, fora do fecho do hash): o braço e o tronco de quem anda, depois de
 // cada passo da cena (comemoracao.js é do fecho: a camada vem por fora, só no desenho)
-import { avancarComMarcha, ligarMocap } from './marcha.js';
+import { avancarComMarcha, ligarMocap, ligarClipes } from './marcha.js';
 import { NJX, semExtras } from './pose-estendida.js';
 import {
   planejarSubstituicao, criarCenaSubst, avancarCenaSubst, planoCameraSubst, criarPlanoCameraSubst, tempoCenaSubst,
@@ -548,11 +548,14 @@ const SOB = {
   },
   mocap: {
     carga: null, ok: false,
-    baixar: () => (MOCAP_ON ? Promise.all([import('./mocap.js'), import('../assets/mocap/locomocao.js')]).then(([md, dd]) => ({ md, dd })) : Promise.resolve(null)),
+    baixar: () => (MOCAP_ON ? Promise.all([import('./mocap.js'), import('../assets/mocap/locomocao.js'), import('../assets/mocap/cenas.js')])
+      .then(([md, dd, dc]) => ({ md, dd, dc })) : Promise.resolve(null)),
     criar(x) {
       if (!x) return;
       MOC = x.md; MOC_D = MOC.decodificar(x.dd.LOCOMOCAO);
       ligarMocap(MOC.camadaCena(MOC_D));
+      // a camada B (5.3c): os clipes das cenas
+      ligarClipes(MOC.camadaClipes(MOC.decodificarCenas(x.dc.CENAS_MOCAP)));
     },
   },
   cenas: {
