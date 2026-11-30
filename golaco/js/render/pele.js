@@ -27,17 +27,26 @@ export const PELE = {
   // a normal do DIFUSO por canal: quanto de cada canal está nas gaussianas mais largas que um poro (σ ≥ 0,2 mm: da 2ª em
   // diante) — essa parte da luz "não vê" o poro (a luz que sai do poro entrou ao lado dele); o especular vê tudo
   borra: [0.767, 0.545, 0.351],
-  // o especular: F0 da pele (n ≈ 1,4: d'Eon e Luebke 2007, 0,028); a rugosidade de Beckmann m e a escala ρs por região
-  // (Weyrich et al. 2006, fig. 15: m 0,24–0,32, ρs 0,20–0,34); o GGX com α ≈ m; os DOIS lóbulos (o "dual specular" do
-  // Unreal, o perfil de subsuperfície: rugosidade × 0,75 e × 1,30) misturados por `mix` (o fino) — calibrado contra as fotos
+  // o especular em DOIS lóbulos (o "dual specular" do Unreal, o perfil de subsuperfície: um largo e um fino):
+  //  - o LARGO é a pele SECA: o especular de sempre do material (`seca`: a rugosidade 0,78 e F0 0,04 do humano3d.js; 0,78 é o
+  //    × 1,30 do Unreal numa pele com m ≈ 0,36) — a luz com que os rostos do #658 foram calibrados contra as fotos;
+  //  - o FINO é a oleosidade e o suor: a rugosidade √m × `lobo.fino` (0,75) pela região de Weyrich et al. 2006 (fig. 15: m
+  //    0,24–0,32), F0 0,028 (n ≈ 1,4: d'Eon e Luebke 2007), × ρs ÷ `rhoRef` da região (ρs 0,20–0,34), com o peso do suor.
+  //  Medido (PESQUISA-ETAPA5.md, Etapa 5.4, §4): todo brilho a mais no rosto ao sol com a pele seca baixava a semelhança com as
+  //  fotos (os dois lóbulos de Weyrich desde o apito: SFace −0,012, SSIM −0,010) — o começo do jogo fica com a pele de antes e
+  //  o suor traz o brilho das fotos de jogadores em jogo.
   f0: 0.028,
-  lobo: { fino: 0.75, largo: 1.30, mix: 0.5 },
+  seca: { rug: 0.78, f0: 0.04 },
+  lobo: { fino: 0.75 },
   // ρs de referência (o do modelo de microfacetas de sempre: ρs 0,25 ≡ a escala 1 do BRDF do three.js com o mesmo F0)
   rhoRef: 0.25,
   // o olho (a córnea: n 1,376 → F0 0,025; lisa e molhada)
   olho: { f0: 0.025, rug: 0.12 },
-  // o suor: escala do especular × (1 + escala·s), o lóbulo fino mais liso × (1 − liso·s) e mais forte (+ mais·s)
-  suor: { escala: 1.2, liso: 0.25, mais: 0.25, corpo: 0.6, base: 0.06, jogo: 0.6, minutos: 75, esforco: 0.34 },
+  // o suor s (0–1) = base + jogo × suave(0 → `minutos`) + esforco × o esforço lento do rosto vivo (base 0: no apito, parado, a
+  // pele seca — com 0,06 o lóbulo fino já no apito baixava a semelhança dos 127: SFace −0,003, Etapa 5.4 §4); o peso do lóbulo
+  // fino = `fino` × s (na metade do 1º tempo com esforço médio, s ≈ 0,31: o especular +32%, como os +34% de Seo et al. 2012
+  // depois de 5 min de corrida; no fim do jogo, ~+100%), o fino mais liso × (1 − liso·s); o corpo com `corpo` do suor do rosto
+  suor: { fino: 1.5, liso: 0.25, corpo: 0.6, base: 0, jogo: 0.66, minutos: 75, esforco: 0.34 },
   // o tamanho do pedaço de pele da textura de poros (m) e a UV da cabeça no rosto (m por unidade da UV, medida na malha:
   // tools/teste-pele.mjs a confere)
   ladoPoros: 0.016, mPorUv: 0.587,
@@ -46,7 +55,7 @@ export const PELE = {
   // a profundidade das linhas (mm) e o "liga" do relevo por qualidade (o shader lê uPeleDet)
   rugaMm: 0.45,
   // a normal de detalhe: a força dos poros e das rugas (multiplica o gradiente métrico)
-  forca: { poros: 0.55, rugas: 0.6 },
+  forca: { poros: 0.55, rugas: 0.85 },
   // o anti-serrilhado do especular (Tokuyoshi e Kaplanyan 2019; o "specular anti-aliasing" do Filament): a variância da
   // normal na tela (σ² 0,25) e o teto do α² somado
   aaVar: 0.25, aaTeto: 0.18,
@@ -101,7 +110,7 @@ export function* gerarLutPele(nl = PELE.lut.nl, nk = PELE.lut.nk, passos = PELE.
       for (let q = 0; q < 3; q++) d[o + q] = Math.round(255 * Math.sqrt(Math.max(0, Math.min(1, den[q] > 0 ? num[q] / den[q] : Math.max(0, c)))));
       d[o + 3] = 255;
     }
-    if ((j & 7) === 7) yield;
+    yield;
   }
   return { w: nl, h: nk, dados: d };
 }
@@ -122,8 +131,8 @@ function rng(s) {
 }
 /**
  * A ALTURA da pele (mm) num pedaço de PELE.ladoPoros, periódica, em lado × lado texels (Float32Array, linha 0 = v 0):
- * os poros (covinhas de raio 0,05–0,11 mm e 0,02–0,06 mm de fundo, ~75 por cm²: Mavon et al. 2007 e os 50–100 por cm² do
- * rosto), a rede de sulcos (a distância à borda das células de Voronoi de ~0,45 mm, 0,012 mm de fundo; a microrrede da
+ * os poros (covinhas de raio 0,05–0,11 mm e 0,02–0,06 mm de fundo, ~75 por cm²: entre os visíveis, ~10–90 por cm², e todos,
+ * 200–300 por cm², de Flament et al. 2015), a rede de sulcos (a distância à borda das células de Voronoi de ~0,45 mm, 0,012 mm de fundo; a microrrede da
  * pele, Cula et al. 2005) e a ondulação larga (ruído de valor em 3 oitavas, ±0,008 mm).
  */
 export function alturaPoros(lado = 256, semente = 7) { return terminar(gerarAlturaPoros(lado, semente)); }
@@ -141,9 +150,9 @@ export function* gerarAlturaPoros(lado = 256, semente = 7) {
         const sx = (x / lado) * n, i0 = Math.floor(sx), fx0 = sx - i0, fx = fx0 * fx0 * (3 - 2 * fx0), ia = i0 % n, ib = (i0 + 1) % n;
         h[y * lado + x] += ((g[ja * n + ia] * (1 - fx) + g[ja * n + ib] * fx) * (1 - fy) + (g[jb * n + ia] * (1 - fx) + g[jb * n + ib] * fx) * fy) * amp;
       }
+      if ((y & 31) === 31) yield;
     }
   }
-  yield;
   // os sulcos: F2 − F1 das células de Voronoi (uma semente por célula de uma grade NC × NC)
   const NC = Math.round((PELE.ladoPoros * 1000) / 0.45), cel = lado / NC;
   const cx = new Float32Array(NC * NC), cy = new Float32Array(NC * NC);
@@ -165,12 +174,12 @@ export function* gerarAlturaPoros(lado = 256, semente = 7) {
       const borda = (Math.sqrt(f2) - Math.sqrt(f1)) * cel * kb;
       h[y * lado + x] -= 0.012 * Math.exp(-borda * borda);
     }
-    if ((y & 15) === 15) yield;
+    if ((y & 7) === 7) yield;
   }
   // os poros: uma grade NP × NP com sorteio (12% vazios: a densidade varia), cada um "carimbado" nos texels em volta
   const NP = Math.round(PELE.ladoPoros * 1000 * Math.sqrt(0.75)), cp = lado / NP;
   for (let j = 0; j < NP; j++) for (let i = 0; i < NP; i++) {
-    if (i === 0 && (j & 3) === 3) yield;
+    if (i === 0 && (j & 1) === 1) yield;
     const px = (i + 0.15 + 0.7 * r()) * cp, py = (j + 0.15 + 0.7 * r()) * cp, raio = 0.05 + 0.06 * r(), fundo = r() < 0.12 ? 0 : 0.02 + 0.04 * r();
     if (!fundo) continue;
     const R = Math.ceil((3 * raio) / mm), k = 1.6 / (raio * raio);
@@ -201,7 +210,7 @@ export function* gerarTexturaPoros(lado = 256, semente = 7) {
     const o = (y * lado + x) * 4;
     d[o] = Math.round((nx * 0.5 + 0.5) * 255); d[o + 1] = Math.round((ny * 0.5 + 0.5) * 255); d[o + 2] = Math.round((nz * 0.5 + 0.5) * 255);
     d[o + 3] = Math.round(255 * (1 - 0.4 * Math.max(0, Math.min(1, h[y * lado + x] / hmin))));
-    if (x === lado - 1 && (y & 31) === 31) yield;
+    if (x === lado - 1 && (y & 15) === 15) yield;
   }
   return d;
 }
@@ -216,7 +225,7 @@ export const MARCOS = {
   maca: [0.4013, 0.6563], sobrancelha: [0.40, 0.750], labioSup: [0.500, 0.6085], labioInf: [0.500, 0.5783],
 };
 // as regiões (Weyrich et al. 2006, fig. 15: a média dos 149 rostos; ρs e m de Beckmann) e o peso dos poros (o nariz e as
-// bochechas mais porosos, a testa e o queixo no meio, os lábios e as pálpebras sem: Mavon 2007; a dermatoscopia)
+// bochechas mais porosos, a testa e o queixo no meio, os lábios e as pálpebras sem: Kim et al. 2018; Flament et al. 2015)
 const REGIOES = [
   // [u, v, σu, σv, ρs, m, poros, espelha]
   [0.500, 0.795, 0.075, 0.030, 0.260, 0.265, 0.55, false], // testa (2)
@@ -275,7 +284,8 @@ const LINHAS = (() => {
       L.push({ a: [o[0] + sg * r0 * ca, o[1] + r0 * sa], c: [o[0] + sg * (r0 + r1) * 0.5 * ca, o[1] + (r0 + r1) * 0.5 * sa + 0.001], b: [o[0] + sg * r1 * ca, o[1] + r1 * sa], w: 0.0010, f, ponta: true });
     }
     // a pálpebra de baixo (o sulco sob o olho)
-    L.push({ a: e([0.462, 0.704], s), c: e([0.433, 0.690], s), b: e([0.407, 0.701], s), w: 0.0014, f: 0.18 });
+    // (fraca: o sombreado do olho já vem da foto; mais forte, virava "olheira")
+    L.push({ a: e([0.462, 0.704], s), c: e([0.433, 0.690], s), b: e([0.407, 0.701], s), w: 0.0014, f: 0.08 });
     // o sulco nasolabial: da asa do nariz até o lado do canto da boca (o mais fundo; mais largo e mais forte em cima)
     L.push({ a: e([0.462, 0.643], s), c: e([0.441, 0.624], s), b: e([0.438, 0.586], s), w: 0.0045, f: 1.0, desce: 0.55 });
   }
@@ -312,9 +322,12 @@ export function rugaEm(u, v) {
 export function mapaRosto(lado = 256) { return terminar(gerarMapaRosto(lado)); }
 export function* gerarMapaRosto(lado = 256) {
   const [u0, v0, du, dv] = PELE.ret, G = 33, reg = new Float32Array(G * G * 3), dados = new Uint8Array(lado * lado * 4);
-  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
-    const g = regiaoPele(u0 + (i / (G - 1)) * du, v0 + (j / (G - 1)) * dv), o = (j * G + i) * 3;
-    reg[o] = g.rho; reg[o + 1] = g.m; reg[o + 2] = g.poros;
+  for (let j = 0; j < G; j++) {
+    for (let i = 0; i < G; i++) {
+      const g = regiaoPele(u0 + (i / (G - 1)) * du, v0 + (j / (G - 1)) * dv), o = (j * G + i) * 3;
+      reg[o] = g.rho; reg[o + 1] = g.m; reg[o + 2] = g.poros;
+    }
+    if ((j & 7) === 7) yield;
   }
   const ruga = new Float32Array(lado * lado);
   for (const l of LINHAS) {
@@ -322,7 +335,10 @@ export function* gerarMapaRosto(lado = 256) {
     const by0 = Math.min(l.a[1], l.b[1], l.c[1]) - 4 * l.w, by1 = Math.max(l.a[1], l.b[1], l.c[1]) + 4 * l.w;
     const x0 = Math.max(0, Math.floor(((bx0 - u0) / du) * lado)), x1 = Math.min(lado - 1, Math.ceil(((bx1 - u0) / du) * lado));
     const y0 = Math.max(0, Math.floor(((by0 - v0) / dv) * lado)), y1 = Math.min(lado - 1, Math.ceil(((by1 - v0) / dv) * lado));
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) ruga[y * lado + x] += linhaEm(l, u0 + ((x + 0.5) / lado) * du, v0 + ((y + 0.5) / lado) * dv);
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) ruga[y * lado + x] += linhaEm(l, u0 + ((x + 0.5) / lado) * du, v0 + ((y + 0.5) / lado) * dv);
+      if ((y & 7) === 7) yield;
+    }
     yield;
   }
   for (let y = 0; y < lado; y++) {
@@ -336,7 +352,7 @@ export function* gerarMapaRosto(lado = 256) {
       }
       dados[o + 3] = Math.round(255 * (1 - Math.min(1, ruga[y * lado + x])));
     }
-    if ((y & 63) === 63) yield;
+    if ((y & 15) === 15) yield;
   }
   return dados;
 }
@@ -351,15 +367,17 @@ export function suorDe(minuto, esforco = 0) {
   return Math.max(0, Math.min(1, S.base + S.jogo * t * t * (3 - 2 * t) + S.esforco * Math.max(0, Math.min(1, esforco))));
 }
 /**
- * Os dois lóbulos da pele (o gêmeo do shader): de ρs e m (Weyrich) e do suor → {r0, r1 (a rugosidade do three: α = r²),
- * w0 (o peso do fino), escala (× o BRDF de sempre com F0 da pele)}.
+ * Os dois lóbulos da pele (o gêmeo do shader): de ρs e m (Weyrich) e do suor → {rLargo, f0Largo (a pele seca: o material),
+ * rFino (a rugosidade do three: α = r²), wFino (o peso do fino, × o GGX com F0 da pele), energia (o especular total ÷ o da pele
+ * seca, pela refletância de incidência normal de cada lóbulo)}.
  */
 export function lobosPele(rho, m, suor = 0, corpo = false) {
-  const S = PELE.suor, s = suor * (corpo ? S.corpo : 1), r = Math.sqrt(m);
+  const S = PELE.suor, s = suor * (corpo ? S.corpo : 1);
+  const wFino = S.fino * s * (rho / PELE.rhoRef);
   return {
-    r0: PELE.lobo.fino * r * (1 - S.liso * s), r1: PELE.lobo.largo * r,
-    w0: Math.min(0.9, PELE.lobo.mix + S.mais * s),
-    escala: (rho / PELE.rhoRef) * (1 + S.escala * s),
+    rLargo: PELE.seca.rug, f0Largo: PELE.seca.f0,
+    rFino: PELE.lobo.fino * Math.sqrt(m) * (1 - S.liso * s), wFino,
+    energia: (PELE.seca.f0 + wFino * PELE.f0) / PELE.seca.f0,
   };
 }
 /** Toksvig (2005) para o GGX: o α² somado pela variância da normal filtrada de comprimento len (< 1 no mip). */

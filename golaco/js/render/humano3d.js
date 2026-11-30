@@ -15,8 +15,9 @@
 // O ROSTO VIVO (Etapa 5.3, render/rosto-vivo.js): o tecido mole (bochechas, papadas, lábios) com mola, o piscar e o olhar, a
 // mandíbula (a respiração ofegante e o grito) e a mola do cabelo — o estado de cada boneco em kit(32)–kit(35), escrito a
 // cada quadro, e os pesos de cada vértice da cabeça nos atributos aVivo e aOlho (LOD0–1). Ver "O rosto vivo" no DECL_V.
-// A PELE DOS CLOSES (Etapa 5.4, render/pele.js): a luz da pele (a difusa pré-integrada por canal, o especular em dois
-// lóbulos por região, o suor), o relevo da cabeça (os poros e as linhas finas) e o olho molhado. Ver "A pele" no DECL_F.
+// A PELE DOS CLOSES (Etapa 5.4, render/pele.js): a luz da pele (a difusa pré-integrada por canal; o especular em dois
+// lóbulos: o da pele seca de sempre e o fino da oleosidade, por região, que sobe com o suor), o relevo da cabeça (os poros e as
+// linhas finas) e o olho molhado. Ver "A pele" no DECL_F.
 // Carregado sob demanda pela fachada render/jogador3d.js (com ?corpo=humano).
 import * as THREE from 'three';
 import { criarEsqueleto, NOSSOS, JUNTAS_ESQ } from './esqueleto.js';
@@ -350,8 +351,8 @@ uniform sampler2D tMapaPele; // o mapa do rosto sobre uPeleRet (R ρs, G m, B o 
 uniform vec4 uPeleRet;       // o retângulo do mapa na UV da cabeça (u0, v0, largura, altura)
 uniform vec4 uPeleTam;       // o lado dos poros, a repetição deles pela UV, o lado do mapa, o relevo ligado (as texturas prontas)
 uniform vec4 uPeleK;         // a força dos poros, a das rugas, o fundo da linha ÷ o mm por UV, kMax (1/mm)
-uniform vec4 uPeleLobo;      // os dois lóbulos: × a rugosidade (fino, largo), o peso do fino, o ρs de referência
-uniform vec4 uPeleSuor;      // o suor: × o especular, × menos rugosidade do fino, + peso do fino, a fração no corpo
+uniform vec4 uPeleLobo;      // o lóbulo fino: × a rugosidade (√m), o ρs de referência (o largo é o do material: a pele seca)
+uniform vec4 uPeleSuor;      // o suor: o peso do lóbulo fino por s, × menos rugosidade do fino, a fração no corpo
 uniform vec4 uPeleF0;        // F0 da pele, F0 do olho, a rugosidade do olho, a luz da pele ligada (a LUT pronta)
 uniform vec3 uPeleBorra;     // a normal do difuso de cada canal (0 = a com os poros, 1 = a borrada)
 uniform vec2 uPeleAA;        // o anti-serrilhado do especular: a variância na tela e o teto do α² somado
@@ -441,11 +442,9 @@ const COR_F = `
     }
     vec4 kc = kit(29);
     if (kc.w > 0.5) cor = couroCabelo(cor, kc, vUv, peleRef);
-    // o piso de luz: da frente da orelha para a frente (x de −3 a +3 cm), do queixo para cima (some no pescoço até a costura
-    // com o corpo, y 1,505 → 1,55 m) e fora do cabelo do couro
     // a pele dos closes: a cabeça é pele fora do cabelo do couro e do globo do olho (o olho: a córnea molhada)
-    gOlho = step(0.5, vOlho);
-    gPele = (1.0 - gCobCabelo) * (1.0 - gOlho) * uPeleF0.w;
+    gOlho = step(0.5, vOlho) * uPeleF0.w;
+    gPele = (1.0 - gCobCabelo) * (1.0 - step(0.5, vOlho)) * uPeleF0.w;
     gSuor = kit(34).w;
     if (uPeleTam.w > 0.5 && gPele > 0.0) peleRelevo(vUv);
     // o piso de luz em TODA a pele (Etapa 5.4: antes, só da frente da orelha para a frente e sumindo no pescoço — o rosto na
@@ -511,8 +510,10 @@ const NORMAL_MAPS_F = trocar(THREE.ShaderChunk.normal_fragment_maps, 'mapN.xy *=
 //  - o DIFUSO pela pele pré-integrada (Penner e Borshukov, GPU Pro 2, 2011): cada canal com a sua normal — entre a de detalhe
 //    e a borrada pela fração do perfil de difusão de d'Eon e Luebke (2007) mais larga que o poro (PELE.borra) — e a curvatura
 //    da superfície (gCurv) numa LUT integrada com o mesmo perfil: o vermelho espalha mais, o terminador fica macio e quente;
-//  - o ESPECULAR em dois lóbulos GGX (o "dual specular" do Unreal: × 0,75 e × 1,30 a rugosidade da região de Weyrich et al.
-//    2006), F0 0,028, × ρs da região, × (1 + o suor), × a cavidade dos poros, com o α² somado (o anti-serrilhado e o Toksvig);
+//  - o ESPECULAR em dois lóbulos (o "dual specular" do Unreal): o LARGO é a pele seca — o GGX de sempre do material
+//    (rugosidade 0,78, F0 0,04: a luz da calibração dos rostos do #658; um brilho a mais com a pele seca baixava a semelhança
+//    com as fotos) — e o FINO é a oleosidade e o suor: √m × 0,75 da região de Weyrich et al. 2006, F0 0,028, × ρs da região,
+//    × a cavidade dos poros, com o α² somado (o anti-serrilhado e o Toksvig), com o peso 1,5 × o suor (Seo et al. 2012);
 //  - o OLHO: a córnea molhada, um lóbulo fino (F0 0,025);
 //  - fora da pele, a conta de sempre (o pano, a chuteira, o cabelo do couro). A luz que não acende (o "extra" de dia) não
 //    gasta.
@@ -543,11 +544,9 @@ void peleDireta(const in IncidentLight dl, const in vec3 irradiance, const in fl
   vec3 esp;
   if (gOlho > 0.5) esp = peleGGX(L, V, N, uPeleF0.y, uPeleF0.z);
   else {
-    float s = gSuor * (gCorpoPele > 0.5 ? uPeleSuor.w : 1.0), r = sqrt(gM);
-    vec3 e0 = peleGGX(L, V, N, uPeleF0.x, uPeleLobo.x * r * (1.0 - uPeleSuor.y * s));
-    vec3 e1 = peleGGX(L, V, N, uPeleF0.x, uPeleLobo.y * r);
-    esp = mix(e1, e0, min(0.9, uPeleLobo.z + uPeleSuor.z * s)) * (gRho / uPeleLobo.w) * (1.0 + uPeleSuor.x * s) * gCav;
-    esp = mix(BRDF_GGX(dl.direction, V, N, material), esp, gPele);
+    esp = BRDF_GGX(dl.direction, V, N, material); // o lóbulo largo: a pele seca (o de sempre)
+    float s = gSuor * (gCorpoPele > 0.5 ? uPeleSuor.z : 1.0), w = gPele * uPeleSuor.x * s;
+    if (w > 0.0) esp += w * peleGGX(L, V, N, uPeleF0.x, uPeleLobo.x * sqrt(gM) * (1.0 - uPeleSuor.y * s)) * (gRho / uPeleLobo.y) * gCav;
   }
   reflectedLight.directSpecular += irradiance * esp;
 }
@@ -619,8 +618,8 @@ export function criarHumano3D(cena, dados, opc = {}) {
     uPeleRet: { value: new THREE.Vector4(...PELE.ret) },
     uPeleTam: { value: new THREE.Vector4(LADO_POROS, PELE.mPorUv / PELE.ladoPoros, LADO_MAPA, 0) },
     uPeleK: { value: new THREE.Vector4(PELE.forca.poros, PELE.forca.rugas, PELE.rugaMm / (PELE.mPorUv * 1000), PELE.lut.kMax) },
-    uPeleLobo: { value: new THREE.Vector4(PELE.lobo.fino, PELE.lobo.largo, PELE.lobo.mix, PELE.rhoRef) },
-    uPeleSuor: { value: new THREE.Vector4(PELE.suor.escala, PELE.suor.liso, PELE.suor.mais, PELE.suor.corpo) },
+    uPeleLobo: { value: new THREE.Vector4(PELE.lobo.fino, PELE.rhoRef, 0, 0) },
+    uPeleSuor: { value: new THREE.Vector4(PELE.suor.fino, PELE.suor.liso, PELE.suor.corpo, 0) },
     uPeleF0: { value: new THREE.Vector4(PELE.f0, PELE.olho.f0, PELE.olho.rug, 0) },
     uPeleBorra: { value: new THREE.Vector3(...PELE.borra) },
     uPeleAA: { value: new THREE.Vector2(PELE.aaVar, PELE.aaTeto) },
@@ -655,9 +654,10 @@ export function criarHumano3D(cena, dados, opc = {}) {
   mat.defines = { USE_UV: '' }; // o vUv (máscara de regiões, cabeça, número) sem um mapa de cor
   mat.onBeforeCompile = sh => remendo(sh, uniforms, true);
   mat.customProgramCacheKey = () => 'humano-v7';
-  // A PELE: a LUT (64 × 32), os poros (256², repetidos) e o mapa do rosto, montados UMA vez em fatias de ≤ 6 ms do tempo ocioso
+  // A PELE: a LUT (64 × 32), os poros (256², repetidos) e o mapa do rosto, montados UMA vez em fatias de ~6 ms do tempo ocioso
   // (render/pele.js: os geradores rendem a cada bloco de linhas); até lá, a luz e o relevo de antes (uPeleF0.w e uPeleTam.w 0).
-  // VRAM: LUT 8 KB + poros 256 KB (+ mips 85) + mapa 1 MB na Alta (+ mips 341) / 256 KB nas outras (+ mips 85)
+  // VRAM (com os mips): LUT 8 KB + poros 341 KB + mapa 1,33 MB na Alta / 341 KB nas outras = 1,67 MB na Alta, 0,67 MB na Média e na
+  // Baixa
   const pele = { ligada: peleLigada, lut: false, relevo: false, ms: 0, fatias: 0, maior: 0, bytes: 0, texs: [] };
   function texPele(dados, w, h, rep, mips) {
     const t = new THREE.DataTexture(dados, w, h, THREE.RGBAFormat, THREE.UnsignedByteType);

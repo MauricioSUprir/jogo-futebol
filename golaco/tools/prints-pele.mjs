@@ -6,6 +6,7 @@
 //   <chave>-tres4.png   a 3/4 (35°) a 0,9 m;
 //   <chave>-perto.png   de frente a 0,62 m e 12° (o close mais fechado: os poros e as linhas; o plano próximo da câmera é 0,5 m);
 //   tv.png              a câmera de TV do jogo (o celular deitado na Média: --lado 844x390 --q media).
+// A página abre com o relógio manual (?prints=1): o antes e o depois com a mesma pose e a mesma luz.
 // Com --suor s o suor de todos fica em s (o meio do jogo: 0,5). Para o ANTES, rode esta cópia numa árvore da base (a pele de
 // antes) ou com --sem-pele (a luz e o relevo da pele de antes; o piso de luz e o contato da cabeça continuam os de agora).
 //   node tools/prints-pele.mjs <pasta> [--hora dia|noite] [--q alta] [--lado 1280x720] [--suor 0.5] [--sem-pele]
@@ -40,7 +41,7 @@ const ped = { v: 2, id: 'pp1', titulo: 'R', origem: 'teste', userSide: 'home', c
 const srv = await servidor(0, RAIZ);
 const nav = await abrir({ largura: LW, altura: LH, toque: LW < 900 });
 await nav.contexto.addInitScript(([id, j]) => { localStorage.setItem('tm3d:pedido:' + id, j); }, [ped.id, JSON.stringify(ped)]);
-await nav.pagina.goto(srv.url + `index.html?tm=${ped.id}&q=${Q}&replay=0&comemoracao=0&prejogo=0&hora=${HORA}&corpo=humano${SEM_PELE ? '&pele=0' : ''}`, { waitUntil: 'load' });
+await nav.pagina.goto(srv.url + `index.html?tm=${ped.id}&q=${Q}&replay=0&comemoracao=0&prejogo=0&prints=1&hora=${HORA}&corpo=humano${SEM_PELE ? '&pele=0' : ''}`, { waitUntil: 'load' });
 await nav.pagina.waitForFunction(() => window.__golaco && window.__golaco.pronto, null, { timeout: 240000 });
 await nav.pagina.waitForFunction(() => window.__golaco.estadio.corpo?.cabelos?.pronto || window.__golaco.estadio.corpo?.cabelos?.erro, null, { timeout: 120000 });
 await nav.pagina.evaluate(() => { const g = window.__golaco; g.relogio.usarManual(true); for (let i = 0; i < 30; i++) g.relogio.avancar(1000 / 60); });

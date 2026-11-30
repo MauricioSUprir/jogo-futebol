@@ -13,9 +13,10 @@
 //      os poros: nariz ≥ 0,85, lábios e pálpebras ≤ 0,12; as linhas: fundo ≥ 0,3 no sulco nasolabial e ≥ 0,2 na testa, ~0 no meio da
 //      bochecha e da ponta do nariz; as regiões simétricas (u ↔ 1 − u) ≤ 2/255;
 //   P4 o retângulo do mapa = o do forma-molde.json (rosto.ret) e o mPorUv a ±6% da UV da malha (a cabeça da LOD0 no rosto);
-//   P5 o suor: sobe com o minuto e com o esforço; 0' parado ≤ 0,1; o especular × (1 + 1,2 s): na metade do 1º tempo com
-//      esforço médio, +30 a +80% (Seo et al. 2012: +34% depois de 5 min de corrida); os lóbulos: o fino mais liso que o
-//      largo, α de 0,08 a 0,6;
+//   P5 o suor: sobe com o minuto e com o esforço; 0' parado ≤ 0,1; os lóbulos: o largo é a pele seca (o especular de sempre:
+//      a rugosidade e o F0 do material do humano3d.js) e o fino (a oleosidade) tem peso 0 sem suor; na metade do 1º tempo com
+//      esforço médio o especular sobe +30 a +80% (Seo et al. 2012: +34% depois de 5 min de corrida); o fino mais liso que o
+//      largo, α do fino de 0,08 a 0,3;
 //   P6 os geradores rendem (≥ 4 fatias cada: o tempo ocioso da página) e dão o mesmo resultado que a conta inteira;
 //   P7 o contato da cabeça (render/contato-cabeca.js): com a bola no toque a pele encosta (|folga| ≤ 3 mm, pela tabela da
 //      forma); longe (> toque + zona), segura com as duas mãos ou abaixo do queixo: nada; o deslocamento ≤ 6 cm;
@@ -148,12 +149,16 @@ catch (e) { reg('js/render/pele.js e js/render/contato-cabeca.js', 'não existem
   const s0 = P.suorDe(0, 0), sm = P.suorDe(22, 0.5), sf = P.suorDe(95, 1), sn = P.suorDe(null, 0);
   let mono = true;
   for (let m = 0; m < 100; m += 5) for (let e = 0; e < 1; e += 0.25) if (P.suorDe(m + 5, e) < P.suorDe(m, e) - 1e-9 || P.suorDe(m, e + 0.25) < P.suorDe(m, e) - 1e-9) mono = false;
-  const L0 = P.lobosPele(0.25, 0.265, 0), Lm = P.lobosPele(0.25, 0.265, sm), ganho = Lm.escala / L0.escala - 1;
-  const a = [L0.r0 ** 2, L0.r1 ** 2, Lm.r0 ** 2];
-  reg('P5 o suor (o minuto e o esforço) e os lóbulos: o especular na metade do 1º tempo; o fino mais liso; α de 0,08 a 0,6',
-    `0' ${f(s0, 2)}, sem jogo ${f(sn, 2)}, 22' com esforço 0,5 ${f(sm, 2)}, 95' ${f(sf, 2)}; monótono ${mono}; especular +${f(ganho * 100, 0)}%; α ${a.map(x => f(x, 3)).join(' / ')}`,
-    '≤ 0,1; sobe; +30 a +80%; fino < largo',
-    s0 <= 0.1 && sn <= 0.1 && sf >= 0.95 && mono && ganho >= 0.3 && ganho <= 0.8 && L0.r0 < L0.r1 && Lm.r0 < L0.r0 && a.every(x => x >= 0.08 && x <= 0.6));
+  const L0 = P.lobosPele(0.25, 0.265, 0), Lm = P.lobosPele(0.25, 0.265, sm), ganho = Lm.energia / L0.energia - 1;
+  const a = [L0.rFino ** 2, Lm.rFino ** 2];
+  // o lóbulo largo = o material do corpo (humano3d.js: o MeshStandardMaterial com a rugosidade e o F0 0,04 de sempre)
+  const fonte = fs.readFileSync(path.join(RAIZ, 'js/render/humano3d.js'), 'utf8');
+  const mr = /new THREE\.MeshStandardMaterial\(\{ roughness: ([0-9.]+), metalness: 0,/.exec(fonte);
+  const seca = mr && +mr[1] === P.PELE.seca.rug && P.PELE.seca.f0 === 0.04 && L0.rLargo === P.PELE.seca.rug && L0.wFino === 0;
+  reg('P5 o suor (o minuto e o esforço) e os lóbulos: a pele seca = o especular de sempre; na metade do 1º tempo o especular sobe; o fino mais liso',
+    `0' ${f(s0, 2)}, sem jogo ${f(sn, 2)}, 22' com esforço 0,5 ${f(sm, 2)}, 95' ${f(sf, 2)}; monótono ${mono}; o largo ${mr ? mr[1] : '?'} × PELE.seca ${P.PELE.seca.rug}, o fino sem suor ${f(L0.wFino, 2)}; especular +${f(ganho * 100, 0)}%; α do fino ${a.map(x => f(x, 3)).join(' / ')}`,
+    '≤ 0,1; sobe; iguais, 0; +30 a +80%; 0,08–0,3, cai',
+    s0 <= 0.1 && sn <= 0.1 && sf >= 0.95 && mono && seca && ganho >= 0.3 && ganho <= 0.8 && L0.rFino < L0.rLargo && Lm.rFino < L0.rFino && a.every(x => x >= 0.08 && x <= 0.3));
 }
 
 // ------------------------------------------------------------------------------------------------ P6 os geradores em fatias

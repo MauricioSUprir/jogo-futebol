@@ -72,21 +72,23 @@
 //   A PELE DOS CLOSES (Etapa 5.4; contrato "A pele dos closes — Etapa 5.4"), no mesmo pedido pro (o rosto parado, sem o cabelo
 //   3D; a pele ligada e desligada pelo material — mat.userData.pele —, no MESMO quadro):
 //   C28 a pele pronta: a LUT, os poros e o mapa montados nas fatias do tempo ocioso (a maior fatia, informativa) e a memória de
-//      vídeo deles ≤ 1,6 MB;
-//   C29 o rosto ao sol (o jogador de fora no começo, de frente para o sol; o suor forçado em 0): o realce da pele (L* p99 − p50
-//      no meio do rosto) sobe ≥ 1,5 com a pele (o especular em dois lóbulos) e o L* mediano muda ≤ 4 (a cor da foto fica);
-//   C30 a costura de tom cabeça–pescoço na sombra (o jogador da casa: o piso de luz em toda a pele): |L* do rosto − L* do
-//      pescoço| ≤ 7 e o degrau na costura (2 px acima × 2 px abaixo da borda da malha da cabeça, a mediana das colunas) ≤ 4;
-//      na base o piso parava no queixo (o rosto ~20 L* acima do pescoço);
+//      vídeo deles na Média (a página do teste) ≤ 0,8 MB (a Alta, com o mapa em 512², ~1,8 MB);
+//   C29 o rosto ao sol (o jogador de fora no começo, de frente para o sol) com a pele SECA (o suor forçado em 0): o brilho como
+//      sem a pele — o realce (L* p99 − p50 no meio do rosto) muda ≤ 1,5 e o L* mediano ≤ 2 (o lóbulo largo é o de sempre e o
+//      fino só vem com o suor: todo brilho a mais com a pele seca baixava a semelhança com as fotos, PESQUISA-ETAPA5.md §4);
+//   C30 a costura de tom cabeça–pescoço na sombra (o jogador da casa: o piso de luz em toda a pele), pela LUZ (o albedo cinza
+//      no mesmo quadro): |L* do meio do rosto − L* do pescoço (a malha da cabeça nos 18% de baixo, até a gola)| ≤ 7 e o maior
+//      degrau entre faixas de 3% do pescoço ≤ 4; na base o piso parava no queixo (o pescoço ~38 L* abaixo do rosto);
 //   C31 a cintilação do relevo de longe: a câmera a 5 m e a 12 m de um jogador ao sol andando 1/4 de pixel por quadro (12
 //      quadros): a variação no tempo do L* nos pixels da cabeça com a pele ≤ 1,25× a sem ela + 0,3;
-//   C32 o suor: no rosto ao sol, o suor 1 × 0 sobe o realce ≥ 1,5; na sombra (sem luz direta) o L* mediano muda ≤ 1;
+//   C32 o suor: no rosto ao sol, o suor 1 × 0 sobe o realce ≥ 1,5 (o lóbulo fino da oleosidade); na sombra (sem luz direta) o
+//      L* mediano muda ≤ 1;
 //   C33 as chamadas das malhas do corpo novo (com a sombra) iguais com e sem a pele, no mesmo quadro da TV.
 //   C22 desde a Etapa 5.4: a ROUPA (os pixels do corpo fora da pele) igual com e sem o piso — o piso vale agora na pele toda.
 // Na versão sem o corpo humano reprova (C0); na base dos itens 62 e 63 (7cb052ad) reprovam o C9, o C9b, o C10 e o C11b; na
 // base do cabelo 3D e da forma (71c3035c) reprovam o C4 (sem formas), o C12a–C14, o C16 e o C17; na do v3 (73c85c01), o C20
 // (9 rostos com mancha), o C21 e o C22; na do rosto vivo (3c230e3e), o C23–C27 (não há estadio.vivo); na da pele dos closes
-// (9bc23b0e), o C28–C33 (não há a pele no material) — o C30 com o tom do pescoço ~20 L* abaixo do rosto.
+// (9bc23b0e), o C28–C33 (não há a pele no material) — o C30 com o pescoço ~38 L* abaixo do rosto pela luz.
 //   node tools/teste-corpo-tela.mjs [--so-pro] [--so-cabelo] [--so-vivo] [--so-pele] [--prints <pasta>]   (--so-pro: só o pedido pro — C4,
 //   C6, C8–C14, C17–C27; --so-cabelo: só o cabelo — C1, C3, C8, C12–C16; --so-vivo: só o rosto vivo — C4, C8, C23–C27;
 //   --so-pele: só a pele dos closes — C4, C8, C22, C28–C33; --prints: grava os closes do C9, do C13, da forma, do C21/C22, do rosto
@@ -1334,12 +1336,12 @@ meta('C4 rostos reais na edição pro: cada jogador com rosto pede a textura e t
 {
   const pe = rPro?.pele, e = pe?.estado, so = pe?.rosto?.sol, sb = pe?.rosto?.sombra, ci = pe?.cintila, ch = pe?.chamadas;
   const n1 = x => (Number.isFinite(x) ? x.toFixed(1) : '-'), n2 = x => (Number.isFinite(x) ? x.toFixed(2) : '-');
-  meta('C28 a pele pronta (a LUT, os poros e o mapa do rosto nas fatias do tempo ocioso) e a memória de vídeo dela ≤ 1,6 MB',
+  meta('C28 a pele pronta (a LUT, os poros e o mapa do rosto nas fatias do tempo ocioso) e a memória de vídeo dela na Média ≤ 0,8 MB',
     e ? `ligada ${e.ligada}, LUT ${e.lut}, relevo ${e.relevo}; ${(e.bytes / 1048576).toFixed(2)} MB (poros ${e.ladoPoros}², mapa ${e.ladoMapa}²); ${e.fatias} fatias, a maior ${n1(e.maior)} ms, ${n1(e.ms)} ms no total` : (pe?.erro ?? 'não mediu'),
-    'pronta; ≤ 1,6 MB', e && e.ligada && e.lut && e.relevo && e.ativa && e.relevoAtivo && e.bytes > 0 && e.bytes <= 1.6 * 1048576);
-  meta('C29 o rosto ao sol (o jogador de fora; o suor 0): o realce da pele (L* p99 − p50 no meio do rosto) sobe ≥ 1,5 com a pele e o L* mediano muda ≤ 4',
+    'pronta; ≤ 0,8 MB', e && e.ligada && e.lut && e.relevo && e.ativa && e.relevoAtivo && e.bytes > 0 && e.bytes <= 0.8 * 1048576);
+  meta('C29 o rosto ao sol (o jogador de fora) com a pele SECA (o suor 0): o brilho como sem a pele — o realce (L* p99 − p50 no meio do rosto) muda ≤ 1,5 e o L* mediano ≤ 2 (um brilho a mais com a pele seca baixava a semelhança com as fotos: o brilho vem do suor, C32)',
     so?.sem ? `jogador ${so.id}: realce ${n1(so.sem.realce)} → ${n1(so.com.realce)}; L* ${n1(so.sem.p50)} → ${n1(so.com.p50)} (${so.n} px)` : (pe?.erro ?? 'não mediu'),
-    '≥ +1,5; ≤ 4', so?.sem && so.n > 1500 && so.com.realce >= so.sem.realce + 1.5 && Math.abs(so.com.p50 - so.sem.p50) <= 4);
+    '≤ 1,5; ≤ 2', so?.sem && so.n > 1500 && Math.abs(so.com.realce - so.sem.realce) <= 1.5 && Math.abs(so.com.p50 - so.sem.p50) <= 2);
   meta('C30 a costura de tom cabeça–pescoço na sombra (o jogador da casa; a LUZ: o albedo cinza no mesmo quadro): |L* do meio do rosto − L* do pescoço (do queixo à gola)| ≤ 7 e o maior degrau entre faixas de 3% do pescoço ≤ 4 (ao sol, informativo)',
     sb?.pescoco ? `jogador ${sb.id}: rosto ${n1(sb.rostoCom)}, pescoço ${n1(sb.pescoco.p50)} (${sb.pescoco.n} px), degrau ${n1(sb.pescoco.degrau)} (perfil da gola ao queixo ${sb.pescoco.perfil.join(' ')}); ao sol: rosto ${n1(so?.rostoCom)}, pescoço ${n1(so?.pescoco?.p50)}, degrau ${n1(so?.pescoco?.degrau)}` : (pe?.erro ?? 'não mediu'),
     '≤ 7; ≤ 4', sb?.pescoco && sb.pescoco.n > 300 && sb.pescoco.nDeg >= 4 && Math.abs(sb.rostoCom - sb.pescoco.p50) <= 7 && sb.pescoco.degrau <= 4 && !pe?.erro);
