@@ -29,6 +29,10 @@
      KO o campeonato ONLINE pela firebase() sobre o banco falso (2, 4 e 8 aparelhos; a limpeza; as regras opcionais do
      firebase/regras-leilao-validate.json avaliadas em cada gravação: nenhuma honesta recusada, as adulterações recusadas)
    Uma linha por bloco; o código de saída é 1 se algum reprovar.
+   LB os robôs inteligentes (regras 6) contra os de antes (as medidas de ferramentas/lib/robos-leilao.mjs com metas; --robos
+   imprime a tabela inteira do PLANO §8 "Os robôs inteligentes (30/11)"). O L7 confere também os robôs de antes (as salas de
+   regras 1 a 5) bit a bit contra a referência gravada da main (ferramentas/dados/robos-ref.json; --gravar-robos a regrava,
+   --com-main compara também com a origin/main pelo git)
    Uso: node ferramentas/testar-leilao.mjs [--so L1,L7] [--leiloes 1000] [-v] [--rapido] [--caso O1,O4,quatro]
    (o --caso também escolhe os do KO: dois, limpeza, quatro, oito)
    --gravar-motor [arquivo]: regrava a referência do motor do C7 (padrão: o js/engine.js da origin/main, pelo git) — só
@@ -54,6 +58,7 @@ import crypto from "node:crypto";
 import { execSync } from "node:child_process";
 import { avaliadorRegras } from "./lib/regras-leilao.mjs";
 import { PASTA_ENSAIO_3D, servirEnsaio3d, ligaEnsaio3d } from "./lib/ensaio-3d.mjs";
+import { rodarLeilao, medidas, acumulador } from "./lib/robos-leilao.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -62,6 +67,9 @@ const SO = opt("--so", null) ? opt("--so").split(",").map(s => s.trim().toUpperC
 const N_LEILOES = +opt("--leiloes", 1000);
 // --ocultas: o L7 com as notas escondidas (os robôs pela nota percebida, PR 6) — a medida "depois" do PLANO §8 "Durante o PR 6"
 const OCULTAS_L7 = args.includes("--ocultas");
+// --robos: a tabela inteira do antes (os robôs de regras 1 a 5) e do depois (os de regras 6) — PLANO §8 "Os robôs inteligentes
+// (30/11)": por T, as notas escondidas e as 7 "pessoas" de teste (ferramentas/lib/robos-leilao.mjs); --leiloes N por cenário
+const TABELA_ROBOS = args.includes("--robos");
 const VERBOSO = args.includes("-v");
 const SO_3D = args.includes("--so3d");
 const SO_OCULTAS = args.includes("--soOcultas");
@@ -69,9 +77,11 @@ if (args.includes("--tela")) process.exit(await testeTela());
 const ARQS = ["js/rng.js", "js/data.js", "js/viverde.js", "js/competitions.js", "js/ultimate.js", "js/engine.js", "js/leilao.js", "js/leilao-camp.js", "js/leilao-rede.js", "js/leilao-sessao.js"];
 const REF_MOTOR = path.join(RAIZ, "ferramentas/dados/motor-ref.json");
 if (args.includes("--gravar-motor")) process.exit(gravarMotor());
+// a referência dos robôs de antes (o L7: as salas de regras 1 a 5 bit a bit iguais às da main): --gravar-robos [arquivo leilao.js]
+const REF_ROBOS = path.join(RAIZ, "ferramentas/dados/robos-ref.json");
 
 /* ---------- o carregador: um mundo por edição, com um TM.storage falso ---------- */
-function carrega(ed, guardado) {
+function carrega(ed, guardado, leilaoSrc) {
   const store = Object.assign({}, guardado || {});
   const ctx = { console, Math, Date, JSON, Promise, setTimeout, clearTimeout, Uint32Array, crypto: globalThis.crypto };
   ctx.window = ctx;
@@ -89,7 +99,7 @@ function carrega(ed, guardado) {
     // o ultimate.js só usa o TM.ui nas telas: na carga, basta existir
     ui: { el: () => null, register: () => {}, go: () => {} }
   };
-  for (const f of ARQS) vm.runInContext(fs.readFileSync(path.join(RAIZ, f), "utf8"), ctx, { filename: f });
+  for (const f of ARQS) vm.runInContext(f === "js/leilao.js" && leilaoSrc ? leilaoSrc : fs.readFileSync(path.join(RAIZ, f), "utf8"), ctx, { filename: f });
   ctx.TM._store = store;
   return ctx.TM;
 }
@@ -179,6 +189,25 @@ function leilaoRobos(ctx, o) {
   return { v, estados, vendas, erros, minutos: (agora - 1000) / 60000, bots };
 }
 function rngT(s) { return TMs.public.rng.make(TMs.public.rng.hashStr(String(s))); }
+
+// --gravar-robos [arquivo]: a referência dos robôs de antes do L7 (padrão: o js/leilao.js da origin/main, pelo git) — os
+// leilões do L7 à mostra e escondidos; regravar só quando os robôs de antes mudarem DE PROPÓSITO (dizer no PR)
+if (args.includes("--gravar-robos")) {
+  const i = args.indexOf("--gravar-robos"), arq = args[i + 1] && !args[i + 1].startsWith("--") ? args[i + 1] : null;
+  let src = null, de = null;
+  if (arq) { src = fs.readFileSync(arq, "utf8"); de = path.relative(RAIZ, path.resolve(arq)); }
+  else {
+    src = leilaoDaMain();
+    if (!src) { console.log("sem a origin/main no git (git fetch origin main) e sem arquivo: nada gravado"); process.exit(1); }
+    de = "origin/main " + execSync("git rev-parse --short origin/main", { cwd: RAIZ }).toString().trim();
+  }
+  const LM = carrega("public", null, src).leilao, ref = { sobre: "Os robôs de antes (as salas de regras 1 a 5): o sha256 das vendas e do fim de cada leilão do L7 (testar-leilao.mjs; " + N_LEILOES + " leilões só de robôs, à mostra e com as notas escondidas). Regravar só com mudança DE PROPÓSITO nos robôs de antes: node ferramentas/testar-leilao.mjs --gravar-robos", de };
+  for (const k of ["mostra", "ocultas"]) ref[k] = { n: N_LEILOES, sha256: sha(textoRobosAntes(LM, k === "ocultas", N_LEILOES, false)) };
+  fs.mkdirSync(path.dirname(REF_ROBOS), { recursive: true });
+  fs.writeFileSync(REF_ROBOS, JSON.stringify(ref, null, 2) + "\n");
+  console.log("referência dos robôs gravada: " + path.relative(RAIZ, REF_ROBOS) + " (" + N_LEILOES + " leilões, de " + de + ")");
+  process.exit(0);
+}
 
 /* ===================================================== L1 lotes ===================================================== */
 bloco("L1", "lotes por cota de posição do mundo-base", (ok, nota) => {
@@ -575,14 +604,51 @@ bloco("L6", "fim: 11 que cabem, 1 goleiro, o completar só com os de fora", (ok,
 });
 
 /* ===================================================== L7 robôs ===================================================== */
-bloco("L7", `robôs: ${N_LEILOES} leilões só de robôs${OCULTAS_L7 ? " com as notas escondidas (a nota percebida)" : ""}`, (ok, nota) => {
-  const r = rngT("L7");
+// os leilões do L7 (as mesmas sementes de sempre): ed, liga e T de cada um
+function sorteioL7(n) {
+  const r = rngT("L7"), out = [];
+  for (let k = 0; k < n; k++) out.push({ ed: r() < 0.5 ? "public" : "pro", liga: LIGAS[Math.floor(r() * LIGAS.length)], T: 2 + Math.floor(r() * 7), sem: "L7-" + k });
+  return out;
+}
+// os robôs de antes (as salas de regras 1 a 5) em todos os leilões do L7: o texto das vendas e do fim de cada um, para comparar
+// bit a bit (com a main pelo git e com a referência gravada em ferramentas/dados/robos-ref.json). Lx = o TM.leilao a usar (o
+// daqui, com as regras 5, ou o da main, que não conhece as regras e decide pelos robôs de antes)
+function textoRobosAntes(Lx, ocultas, n, comRegras) {
+  const linhas = [];
+  for (const x of sorteioL7(n)) {
+    const { lotes, fora } = lotesDe(x.ed, x.liga, x.T);
+    const ctx = Lx.contexto(Object.assign({ T: x.T, lotes, fora, semente: x.sem }, ocultas ? { notasOcultas: true } : null, comRegras ? { regras: 5 } : null));
+    const res = leilaoRobos(ctx, { LE: Lx });
+    linhas.push(JSON.stringify(res.vendas) + "|" + resumoFinal(res.v) + "|" + res.minutos.toFixed(4));
+  }
+  return linhas.join("\n");
+}
+function leilaoDaMain() {
+  try { return execSync("git show origin/main:legacy-total-match/js/leilao.js", { cwd: RAIZ, stdio: ["ignore", "pipe", "ignore"] }).toString(); } catch (e) { return null; }
+}
+bloco("L7", `robôs: ${N_LEILOES} leilões só de robôs${OCULTAS_L7 ? " com as notas escondidas (a nota percebida)" : ""} — os de regras 6 (as metas) e os de antes (bit a bit)`, (ok, nota) => {
   let completos = 0, recusas = 0, acimaMax = 0, precoSobe = 0, comQuartis = 0, minutos = 0, sobra = 0, tecs = 0, conf = 0;
   let somaPreco = 0, nVendas = 0, somaNotaTime = 0, nTimes = 0;
   const amostra = [];
-  for (let n = 0; n < N_LEILOES; n++) {
-    const ed = r() < 0.5 ? "public" : "pro", liga = LIGAS[Math.floor(r() * LIGAS.length)], T = 2 + Math.floor(r() * 7);
-    const ctx = ctxDe(ed, liga, T, "L7-" + n, OCULTAS_L7 ? { notasOcultas: true } : null), res = leilaoRobos(ctx);
+  // os robôs de antes: as salas de regras 1 a 5 seguem IGUAIS (o mesmo leilão, venda a venda) — contra a referência gravada da
+  // main (sempre: o CI não tem a origin/main) e contra a própria main quando o git a tem
+  {
+    const k = OCULTAS_L7 ? "ocultas" : "mostra", txt = textoRobosAntes(LE, OCULTAS_L7, N_LEILOES, true), h = sha(txt);
+    const ref = fs.existsSync(REF_ROBOS) ? JSON.parse(fs.readFileSync(REF_ROBOS, "utf8")) : null;
+    if (ref && ref[k] && ref[k].n === N_LEILOES) ok(h === ref[k].sha256, `L7 os robôs de antes (regras 5) mudaram: ${N_LEILOES} leilões ${k === "ocultas" ? "escondidos" : "à mostra"} com outro sha256 que a referência gravada (${ref.de})`);
+    else nota(`(sem a referência gravada de ${N_LEILOES} leilões ${k}: só contra a main)`);
+    // a main pelo git só sem a referência (ou com --com-main): a referência foi gravada da main e o CI não tem a origin/main
+    const src = !(ref && ref[k] && ref[k].n === N_LEILOES) || args.includes("--com-main") ? leilaoDaMain() : null;
+    if (src) {
+      const LM = carrega("public", null, src).leilao, hm = sha(textoRobosAntes(LM, OCULTAS_L7, N_LEILOES, false));
+      ok(hm === h, `L7 os robôs de antes diferentes da origin/main em ${N_LEILOES} leilões ${k}`);
+      nota(`os de antes = a main em ${N_LEILOES} leilões ${k}${ref && ref[k] && ref[k].n === N_LEILOES ? " e = a referência gravada" : ""}`);
+    } else if (ref && ref[k] && ref[k].n === N_LEILOES) nota(`os de antes = a referência gravada da main em ${N_LEILOES} leilões ${k}`);
+    else nota("(sem a origin/main no git e sem a referência: os de antes não conferidos)");
+  }
+  for (const x of sorteioL7(N_LEILOES)) {
+    const { ed, liga, T } = x, n = +x.sem.slice(3);
+    const ctx = ctxDe(ed, liga, T, x.sem, Object.assign({ regras: LE.REGRAS }, OCULTAS_L7 ? { notasOcultas: true } : null)), res = leilaoRobos(ctx);
     res.vendas.forEach(x => { somaPreco += x.preco; nVendas++; });
     if (res.v.fase === "fim") for (let t = 0; t < T; t++) { const tm = LE.timeDe(res.v, ctx, t); if (tm.length) { somaNotaTime += tm.reduce((a, l) => a + l.overall, 0) / tm.length; nTimes++; } }
     if (res.erros.length) { recusas++; if (recusas <= 5) ok(false, `${ed}/${liga}/T${T}/L7-${n}: ${res.erros[0]}`); }
@@ -610,7 +676,7 @@ bloco("L7", `robôs: ${N_LEILOES} leilões só de robôs${OCULTAS_L7 ? " com as 
   ok(ps >= 0.9, `o quartil de cima custa mais em ${(ps * 100).toFixed(1)}% dos leilões (meta ≥ 90%)`);
   // a mesma semente dá o mesmo leilão
   for (const { ctx, res } of amostra.slice(0, 10)) {
-    const ctx2 = LE.contexto({ T: ctx.T, lotes: ctx.lotes, fora: ctx.fora, semente: ctx.semente, notasOcultas: ctx.notasOcultas });
+    const ctx2 = LE.contexto({ T: ctx.T, lotes: ctx.lotes, fora: ctx.fora, semente: ctx.semente, notasOcultas: ctx.notasOcultas, regras: LE.REGRAS });
     ok(jsonIgual(leilaoRobos(ctx2).vendas, res.vendas), `mesma semente, outro leilão (${ctx.semente})`);
   }
   // dois robôs com o MESMO perfil não repetem a sequência (o sorteio leva o técnico)
@@ -661,6 +727,92 @@ bloco("L7", `robôs: ${N_LEILOES} leilões só de robôs${OCULTAS_L7 ? " com as 
   }
   ok(conf === 0, `conferência acusou ${conf} transições honestas`);
   nota(`${(pc * 100).toFixed(1)}% completos sem a reposição; quartil de cima mais caro em ${(ps * 100).toFixed(0)}%; ~${(minutos / N_LEILOES).toFixed(1)} min de leilão em média; sobra média R$ ${(sobra / tecs).toFixed(1)} por técnico; preço médio R$ ${(somaPreco / Math.max(1, nVendas)).toFixed(2)}; nota média do time ${(somaNotaTime / Math.max(1, nTimes)).toFixed(2)}`);
+});
+
+/* ===================================================== LB os robôs inteligentes ===================================================== */
+// O pedido do dono (30/11): "o leilão tem que melhorar, principalmente a inteligência dos bots, a quantidade de jogadores no time
+// deles e o dinheiro". As medidas de cada leilão (ferramentas/lib/robos-leilao.mjs) com os robôs de antes (regras 5) e os de
+// regras 6, as mesmas sementes: só robôs, as notas escondidas e com uma "pessoa" de teste no técnico 0 (a esperta, a que espera
+// as estrelas do fim e a que sobe o preço e larga). Cada meta tem de passar com os de regras 6 e o bloco reprova se os de antes
+// passassem em todas (o teste não testaria nada). --robos: a tabela inteira do PLANO (por T, as 7 pessoas).
+function cenariosRobos(tabela) {
+  const N = tabela ? N_LEILOES : Math.min(N_LEILOES, 300), NP = tabela ? N_LEILOES : Math.min(N_LEILOES, 120);
+  const c = [
+    { nome: "robôs", n: N }, { nome: "escondidas", n: NP, ocultas: true },
+    { nome: "esperto", n: NP, pessoa: "esperto" }, { nome: "espera", n: NP, pessoa: "espera" }, { nome: "bomba", n: NP, pessoa: "bomba" },
+    { nome: "treino com 1 bot", n: NP, T: 2, pessoa: "esperto" }
+  ];
+  if (tabela) c.push({ nome: "T=2", n: N, T: 2 }, { nome: "T=4", n: N, T: 4 }, { nome: "T=8", n: N, T: 8 },
+    { nome: "estrelas", n: NP, pessoa: "estrelas" }, { nome: "passivo", n: NP, pessoa: "passivo" }, { nome: "oráculo", n: NP, pessoa: "oraculo" });
+  return c;
+}
+function medirRobos(c, regras) {
+  const r = rngT("LB:" + c.nome), A = acumulador(), P = acumulador();
+  let erros = 0;
+  for (let n = 0; n < c.n; n++) {
+    const ed = r() < 0.5 ? "public" : "pro", liga = LIGAS[Math.floor(r() * LIGAS.length)], T = c.T || 2 + Math.floor(r() * 7);
+    const Lx = TMs[ed].leilao, ctx = ctxDe(ed, liga, T, "LB-" + c.nome + "-" + n, Object.assign({ regras }, c.ocultas ? { notasOcultas: true } : null));
+    const res = rodarLeilao(Lx, ctx, { pessoa: c.pessoa || null });
+    if (res.erros.length) erros++;
+    const m = medidas(Lx, ctx, res);
+    A.junta(m, !!c.pessoa);
+    if (T <= 3) P.junta(m, !!c.pessoa);
+  }
+  return Object.assign(A.resumo(), { erros, pequenas: P.resumo() });
+}
+bloco("LB", "os robôs inteligentes (regras 6) contra os de antes: o time inteiro comprado, o dinheiro sem sobra, a função, as estrelas, as pessoas de teste", (ok, nota) => {
+  const cen = cenariosRobos(TABELA_ROBOS), R = { 5: {}, 6: {} };
+  for (const regras of [5, LE.REGRAS]) for (const c of cen) R[regras === 5 ? 5 : 6][c.nome] = medirRobos(c, regras);
+  const f1 = x => (typeof x === "number" ? x.toFixed(1) : String(x)), f2 = x => (typeof x === "number" ? x.toFixed(2) : String(x));
+  // as metas: [nome, função do resumo de um lado → { v (o número), passa }]
+  const metas = [
+    ["os robôs compram o time inteiro (nenhum de graça no fim)", X => ({ v: X["robôs"].gratis, passa: X["robôs"].gratis === 0 && X["escondidas"].gratis === 0 && X["esperto"].gratis === 0 })],
+    ["sobra média por robô ≤ R$ 7", X => ({ v: "R$ " + f1(X["robôs"].saldo), passa: X["robôs"].saldo <= 7 })],
+    ["sobra do robô no p90 ≤ R$ 15", X => ({ v: "R$ " + X["robôs"].saldoP90, passa: X["robôs"].saldoP90 <= 15 })],
+    ["robôs com R$ 10 ou mais parados ≤ 20%", X => ({ v: f1(X["robôs"].saldo10) + "%", passa: X["robôs"].saldo10 <= 20 })],
+    ["sobra média nas salas de 2 e 3 técnicos ≤ R$ 13", X => ({ v: "R$ " + f1(X["robôs"].pequenas.saldo), passa: X["robôs"].pequenas.saldo <= 13 })],
+    ["o último quarto da fila (com a repescagem) leva ≥ 15% do gasto (não gasta tudo cedo)", X => ({ v: f1(X["robôs"].gastoQ[3]) + "%", passa: X["robôs"].gastoQ[3] >= 15 })],
+    ["nenhum quarto da fila leva mais de 35% do gasto", X => ({ v: X["robôs"].gastoQ.map(f1).join("/"), passa: X["robôs"].gastoQ.every(q => q <= 35) })],
+    ["o −1/−2 de fora da função por time ≤ 7", X => ({ v: f2(X["robôs"].penBots), passa: X["robôs"].penBots <= 7 })],
+    ["compras a R$ 1 ≤ 20%", X => ({ v: f1(X["robôs"].a1) + "%", passa: X["robôs"].a1 <= 20 })],
+    ["estrelas (acima do 10º percentil) a R$ 2 ou sem dono ≤ 4%", X => ({ v: f1(X["robôs"].estrelaBarata) + "%", passa: X["robôs"].estrelaBarata <= 4 })],
+    ["R$ 5 ou mais por um jogador pior que um do mesmo grupo a R$ 1 depois ≤ 4%", X => ({ v: f1(X["robôs"].caroRuim) + "%", passa: X["robôs"].caroRuim <= 4 })],
+    ["o preço segue a nota (Spearman ≥ 0,70)", X => ({ v: f2(X["robôs"].spearman), passa: X["robôs"].spearman >= 0.7 })],
+    ["escondidas: sobra ≤ R$ 8 e o time inteiro comprado", X => ({ v: "R$ " + f1(X["escondidas"].saldo), passa: X["escondidas"].saldo <= 8 && X["escondidas"].gratis === 0 })],
+    ["a pessoa esperta não leva vantagem (≤ +0,3 de força média)", X => ({ v: f2(X["esperto"].vantagem), passa: X["esperto"].vantagem <= 0.3 })],
+    ["quem espera as estrelas do fim não leva vantagem (≤ 0) e as estrelas baratas com ela ≤ 12%", X => ({ v: f2(X["espera"].vantagem) + " · " + f1(X["espera"].estrelaBarata) + "%", passa: X["espera"].vantagem <= 0 && X["espera"].estrelaBarata <= 12 })],
+    ["quem sobe o preço e larga não leva vantagem (≤ 0) e os robôs não ficam com dinheiro parado (≤ R$ 8)", X => ({ v: f2(X["bomba"].vantagem) + " · R$ " + f1(X["bomba"].saldo), passa: X["bomba"].vantagem <= 0 && X["bomba"].saldo <= 8 })],
+    // o treino com 1 bot contra a pessoa esperta: sem outro rival, o que sobra é o que ninguém disputou (sem em que gastar); a
+    // meta é o bot não ficar com mais da metade do dinheiro parado nem com o time pior que o da pessoa
+    ["treino com 1 bot: a pessoa esperta não leva vantagem (≤ +0,2) e o bot não fica com mais de R$ 35 parados", X => ({ v: f2(X["treino com 1 bot"].vantagem) + " · R$ " + f1(X["treino com 1 bot"].saldo), passa: X["treino com 1 bot"].vantagem <= 0.2 && X["treino com 1 bot"].saldo <= 35 })]
+  ];
+  let antesFalha = 0;
+  const linhas = [];
+  for (const [nome, fn] of metas) {
+    const a = fn(R[5]), d = fn(R[6]);
+    ok(d.passa, `LB ${nome}: ${d.v} com os robôs de regras 6 (antes ${a.v})`);
+    if (!a.passa) antesFalha++;
+    linhas.push(`${a.passa ? "  " : "✗ "}${nome}: ${a.v} → ${d.v}`);
+  }
+  ok(antesFalha >= 5, `LB os robôs de antes passaram em ${metas.length - antesFalha} de ${metas.length} metas (o teste não separa os dois)`);
+  // guardas: a força dos times dos robôs não cai, a duração não cresce mais de 10%, nada recusado
+  ok(R[6]["robôs"].forcaBots >= R[5]["robôs"].forcaBots - 0.05, `LB a força média dos times dos robôs caiu: ${f2(R[5]["robôs"].forcaBots)} → ${f2(R[6]["robôs"].forcaBots)}`);
+  ok(R[6]["robôs"].minutos <= R[5]["robôs"].minutos * 1.1, `LB a duração só de robôs cresceu: ${f1(R[5]["robôs"].minutos)} → ${f1(R[6]["robôs"].minutos)} min`);
+  ok(R[6]["esperto"].vantagem <= R[5]["esperto"].vantagem + 0.1 && R[6]["bomba"].vantagem <= R[5]["bomba"].vantagem + 0.1, "LB os robôs novos mais fáceis de explorar que os de antes");
+  for (const k of [5, 6]) for (const c of cen) if (R[k][c.nome].erros) ok(false, `LB ${R[k][c.nome].erros} leilões recusados (${c.nome}, regras ${k})`);
+  nota(`os de antes reprovam em ${antesFalha} de ${metas.length} metas`);
+  if (VERBOSO || TABELA_ROBOS) {
+    console.log("         as metas (antes → regras 6; ✗ = os de antes reprovam):");
+    linhas.forEach(l => console.log("         " + l));
+  }
+  if (TABELA_ROBOS) {
+    const ch = ["compras", "gratis", "saldo", "saldoP90", "saldo10", "gastoQ", "comprasQ", "completoAos", "precoMedio", "a1", "forcaBots", "avisoBots", "penBots", "spearman", "estrelaBarata", "caroRuim", "minutos", "forcaPessoa", "saldoPessoa", "vantagem", "pessoaMelhor"];
+    const fm = x => Array.isArray(x) ? x.map(f1).join("/") : f2(x);
+    for (const c of cen) {
+      console.log(`         == ${c.nome} (${c.n} leilões)`);
+      console.log("         " + ch.filter(k => R[5][c.nome][k] != null).map(k => `${k} ${fm(R[5][c.nome][k])} → ${fm(R[6][c.nome][k])}`).join(" | "));
+    }
+  }
 });
 
 /* ===================================================== L8 protocolo (a sessão) ===================================================== */
@@ -1160,7 +1312,9 @@ bloco("L10", "conferência: o vivo adulterado é acusado", (ok, nota) => {
   }
   ok(LE.conferir(null, E[0], ctx).ok, "o vivo inicial");
   // pega um estado com lance e um fechamento com venda
-  const kLance = E.findIndex((v, k) => k > 0 && v.seq === E[k - 1].seq && (v.n || 0) === (E[k - 1].n || 0) + 1 && v.valor >= 3);
+  // (um lance que cobre outro: o "lance que não sobe" abaixo repete o valor de antes, que tem de ser um lance — com os saltos dos
+  // robôs de regras 6 o 1º lance do lote já pode valer 3 ou mais)
+  const kLance = E.findIndex((v, k) => k > 0 && v.seq === E[k - 1].seq && (v.n || 0) === (E[k - 1].n || 0) + 1 && v.valor >= 3 && (E[k - 1].valor || 0) >= 1);
   const kVenda = E.findIndex((v, k) => k > 0 && v.seq === E[k - 1].seq + 1 && (E[k - 1].lider ?? -1) >= 0);
   const cl = o => JSON.parse(JSON.stringify(o));
   const acusa = (a, b, nome) => { const c = LE.conferir(a, b, ctx); ok(!c.ok, `${nome}: não acusou`); if (VERBOSO) console.log("         " + nome + " → " + c.motivo); return c.motivo; };
@@ -2957,8 +3111,8 @@ function medidasRobos(ctx, res, Lx) {
 async function testeOcultas() {
   await blocoAsync("NO", "notas escondidas (PR 6): as regras, a nota percebida conferida, os robôs só com ela, a opção da sala e a revelação no fim", async (ok, nota) => {
     const TMx = TMs.public, Lx = TMx.leilao, LC = TMx.leilaoCamp, SS = TMx.leilaoSessao, mundo = MUNDO.public;
-    /* ---- NO1 as regras: 5, as de antes aceitas e à mostra ---- */
-    ok(Lx.REGRAS === 5 && Lx.REGRAS_OCULTAS === 5 && jsonIgual(Lx.REGRAS_ACEITAS, [1, 2, 3, 4, 5]) && [1, 2, 3, 4, 5].every(r => Lx.regrasAceitas(r)) && !Lx.regrasAceitas(6),
+    /* ---- NO1 as regras: 6 (os robôs inteligentes, 30/11; as notas escondidas desde as 5), as de antes aceitas e à mostra ---- */
+    ok(Lx.REGRAS === 6 && Lx.REGRAS_OCULTAS === 5 && jsonIgual(Lx.REGRAS_ACEITAS, [1, 2, 3, 4, 5, 6]) && [1, 2, 3, 4, 5, 6].every(r => Lx.regrasAceitas(r)) && !Lx.regrasAceitas(7),
       `NO1 regras ${Lx.REGRAS}, aceitas ${JSON.stringify(Lx.REGRAS_ACEITAS)}`);
     const sala = (regras, overall) => ({ meta: { regras }, cfg: { overall } });
     ok(Lx.ocultasNaSala(sala(5, "escondido")) && !Lx.ocultasNaSala(sala(5, "mostra")) && !Lx.ocultasNaSala(sala(5, undefined)) && !Lx.ocultasNaSala(sala(5, "sim")) &&
@@ -3210,7 +3364,7 @@ async function testeOcultas() {
       const A = await V.espera(SS.criarTreino(Object.assign({ liga: "it", bots, semente: id, codigo: cod, formato, tempo: 10, overall }, base)));
       const esc = overall === "escondido";
       let w = A.ver();
-      ok(A.sala.meta.regras === 5 && A.sala.cfg.overall === (esc ? "escondido" : "mostra") && w.overall === (esc ? "escondido" : "mostra") && w.notasOcultas === esc && !!A.ctx.notasOcultas === esc,
+      ok(A.sala.meta.regras === Lx.REGRAS && A.sala.cfg.overall === (esc ? "escondido" : "mostra") && w.overall === (esc ? "escondido" : "mostra") && w.notasOcultas === esc && !!A.ctx.notasOcultas === esc,
         `${id}: a sala (${A.sala.cfg.overall}, regras ${A.sala.meta.regras}) e a vista (${w.overall}, ${w.notasOcultas}, ctx ${A.ctx.notasOcultas})`);
       ok(A.ctx.ov.every((x, i) => x === (esc ? percebidaRef(id, A.ctx.lotes[i].id, A.ctx.lotes[i].overall) : A.ctx.lotes[i].overall)), `${id}: os robôs da sessão sem a nota ${esc ? "percebida" : "de verdade"}`);
       let viuAberta = false;
@@ -3683,7 +3837,7 @@ async function testeCamp3d() {
     {
       const { V, A } = await treino("TD10RG");
       const Lx = TMx.leilao;
-      ok(Lx.REGRAS === 5 && Lx.REGRAS_3D === 2 && Lx.REGRAS_20 === 3 && [1, 2, 3, 4, 5].every(r => Lx.regrasAceitas(r)) && !Lx.regrasAceitas(6) && A._com3d() && A.ver().camp.meuJogo.podeJogar, "TD10 as regras 5 (as notas escondidas, PR 6; o par desde as 4; 20 lotes por técnico desde as 3) e o Jogar na sala nova");
+      ok(Lx.REGRAS === 6 && Lx.REGRAS_3D === 2 && Lx.REGRAS_20 === 3 && [1, 2, 3, 4, 5, 6].every(r => Lx.regrasAceitas(r)) && !Lx.regrasAceitas(7) && A._com3d() && A.ver().camp.meuJogo.podeJogar, "TD10 as regras 6 (os robôs inteligentes; as notas escondidas desde as 5, o par desde as 4; 20 lotes por técnico desde as 3) e o Jogar na sala nova");
       A.sala.meta.regras = 1; A._jogosVer++;
       const mj = A.ver().camp.meuJogo, r = await V.espera(A.jogar3d());
       ok(!A.soOlhar && !A._com3d() && mj.com3d === false && !mj.podeJogar && mj.podeSimular && !r.ok && r.motivo === "sem3d", "TD10 a sala de regras 1: " + JSON.stringify({ so: A.soOlhar, pj: mj.podeJogar, ps: mj.podeSimular, r }));
@@ -3870,9 +4024,10 @@ async function testeCamp3d() {
     ].filter(([x, y]) => x !== y);
     ok(!ok3.length, "PAR3 a vez do jogo de duas pessoas e do par: " + JSON.stringify(ok3));
 
-    /* ---- PAR4 as regras: 5 (as notas escondidas, PR 6; o par desde as 4), as salas de regras 1 a 4 aceitas (as de 1 a 3 sem o
-       par; a de 4 COM ele, o jogo contra um amigo em 3D), a de 6 só olhar; o Jogar contra um bot não é o par ---- */
-    ok(Lx.REGRAS === 5 && Lx.REGRAS_PAR === 4 && Lx.REGRAS_3D === 2 && [1, 2, 3, 4, 5].every(r => Lx.regrasAceitas(r)) && !Lx.regrasAceitas(6), "PAR4 as regras 5 (as notas escondidas, PR 6; o par desde as 4) e as aceitas");
+    /* ---- PAR4 as regras: 6 (os robôs inteligentes, 30/11; as notas escondidas desde as 5, o par desde as 4), as salas de regras
+       1 a 5 aceitas (as de 1 a 3 sem o par; a de 4 COM ele, o jogo contra um amigo em 3D), a de 7 só olhar; o Jogar contra um bot
+       não é o par ---- */
+    ok(Lx.REGRAS === 6 && Lx.REGRAS_PAR === 4 && Lx.REGRAS_3D === 2 && [1, 2, 3, 4, 5, 6].every(r => Lx.regrasAceitas(r)) && !Lx.regrasAceitas(7), "PAR4 as regras 6 (os robôs inteligentes; as notas escondidas desde as 5, o par desde as 4) e as aceitas");
     A.retomar();
     const mj = A.ver().camp.meuJogo, rb = await V.espera(A.jogarPar());
     ok(A.sala.meta.regras === Lx.REGRAS && A._comPar() && mj.comPar && !mj.contraAmigo && !mj.par && !rb.ok && rb.motivo === "contraBot", "PAR4 a sala nova com o par; o Jogar contra um bot não é o par: " + JSON.stringify({ rb, mj: [mj.comPar, mj.contraAmigo] }));
@@ -4967,8 +5122,8 @@ async function testeTela() {
     await ate(p, () => TM.ui.current() === "leilao-lote" && !!TM.leilaoSessao.atual() && !!document.querySelector(".lei-lote-card .lei-nota"), null, 30000);
     await p.evaluate(() => TM.leilaoSessao.acelerar(0.02));
     let V = await ver(p);
-    confere("T15 a sala do treino com o Overall escondido (regras 5): a vista com as notas escondidas e o selo '?'",
-      V.overall === "escondido" && V.notasOcultas && (await p.evaluate(() => TM.leilaoSessao.atual().sala.meta.regras)) === 5 && (await p.evaluate(() => document.querySelector(".lei-lote-card .lei-nota b").textContent)) === "?", { overall: V.overall, oc: V.notasOcultas });
+    confere("T15 a sala do treino com o Overall escondido (as regras desta versão, ≥ 5): a vista com as notas escondidas e o selo '?'",
+      V.overall === "escondido" && V.notasOcultas && (await p.evaluate(() => TM.leilaoSessao.atual().sala.meta.regras === TM.leilao.REGRAS && TM.leilao.REGRAS >= TM.leilao.REGRAS_OCULTAS)) && (await p.evaluate(() => document.querySelector(".lei-lote-card .lei-nota b").textContent)) === "?", { overall: V.overall, oc: V.notasOcultas });
     // a aba Leilão nos 8 tamanhos, escuro e claro (com os Próximos lotes abertos)
     await p.evaluate(() => { const b = document.querySelector(".lei-bloco-bt"); if (b && b.getAttribute("aria-expanded") !== "true") b.click(); });
     await nadaSobreNadaTemas(p, "oculto-lote", comVaza("lote"), TAM_OCULTO);

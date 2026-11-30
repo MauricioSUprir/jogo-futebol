@@ -1907,6 +1907,28 @@ O Chromium headless não passa pelo proxy: os testes usam `tools/cdn-route.mjs`
   `--tela` T15 (`--soOcultas`: nenhuma nota em 54 telas, o fim que revela em 72, com o 667×375), `testar-leilao-online.mjs` D6f
   (o Saguão nos 8 tamanhos), `testar-3d.mjs` seção 8; golaco `teste-ponte-tm` P15, `teste-prepartida-tela` E27 e E27b,
   `teste-editor-tela` 17, `teste-pausa-tela` P14 (`--so notas`).
+  **Os robôs inteligentes (dono, 30/11: "o leilão tem que melhorar, principalmente a inteligência dos bots, a quantidade de
+  jogadores no time deles e o dinheiro"; PR #667, TM v392; PLANO §3.5 item 10 e §8 "Os robôs inteligentes (30/11)")**: `REGRAS`
+  6 (aceitas 1 a 6, `REGRAS_ROBOS` 6): o `contexto({ regras })` escolhe os robôs (`leilao.js robosDe`: os de antes,
+  `limiteRobo1`, nas salas de regras 1 a 5, intocados; os de `limiteRobo2` nas de 6) e a sessão passa as regras da sala
+  (`_montaCtx`). O que os novos fazem: a demanda de cada posição pela formação de cada técnico (antes um 4-4-2 para todos), o
+  valor do lote pela nota efetiva na vaga do time do PRÓPRIO robô (o −1/−2 pelo húngaro da escalação), nada no nível da
+  reposição antes de 60% da fila (sai a R$ 1 no fim: ~45% dos lotes sobram), o orçamento por vaga (o dinheiro do robô por vaga
+  contra o da sala, a inflação da fila, mais lance com 3 ou menos rivais comprando e, dos 35% aos 85% da fila, a parte do lote
+  no plano das vagas que faltam), o teto do perfil só com muitas vagas, nunca acima do maior máximo legal dos rivais + 1, ruído
+  de ±15% e saltos de lance (constantes em `ROBO2`, congeladas). Medido (`testar-leilao.mjs --so LB --robos`, 300 leilões por
+  cenário, as mesmas sementes): sobra por robô R$ 16,7 → 4,2 (p90 37 → 11; com R$ 10+ parados 61% → 13%), no treino com 1 bot
+  contra a pessoa esperta R$ 59 → 22 e a vantagem dela +0,53 → −0,16; compras a R$ 1 27% → 12%; −1/−2 por time 8,1 → 6,2;
+  estrelas a R$ 2 ou sem dono 5,0% → 3,4% (com quem espera as estrelas do fim 18,5% → 9,6%); os 11 sempre comprados (0 de graça,
+  antes e depois); a duração igual (12,8 min); nenhuma pessoa de teste (`ferramentas/lib/robos-leilao.mjs`: esperta, estrelas,
+  parada, a que espera, a que sobe o preço e larga, o oráculo que sabe os limites) leva vantagem sobre os novos. Testes:
+  `testar-leilao.mjs` LB (17 metas; os de antes reprovam em 13), L7 (os novos com as metas de sempre e os de antes bit a bit
+  contra `ferramentas/dados/robos-ref.json`, gravada da main 929e1bd4 — `--gravar-robos` regrava, `--com-main` compara pelo git;
+  o CI não tem a main). Lições: com 20 lotes por técnico o jogador do nível da reposição sai a R$ 1 na repescagem — comprá-lo
+  cedo enche a vaga e deixa o dinheiro parado (o robô de antes fazia isso em 27% das compras); a força do time sozinha separa
+  pouco (as notas de uma liga cabem em ~6 pontos): medir o dinheiro, a função e as estrelas; mais inflação com poucos rivais só
+  adianta o gasto (o lote sem disputa sai barato de qualquer jeito); mudança nos robôs troca o leilão inteiro dos testes que
+  pilotam com eles (o L10 escolhia o lance pelo valor e, com os saltos, caía num 1º lance).
   Lições: o resultado que todos veem é gravado UMA vez e ninguém recalcula para mostrar; a ação que abre uma
   tela a partir da resposta de uma transação espera o dado chegar à vista (o ouvinte entrega depois); no teste online, o
   acontecimento que depende do sorteio do calendário se procura no servidor e o piloto segura o toque até ele (sem
