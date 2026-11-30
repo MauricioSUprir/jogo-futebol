@@ -83,6 +83,16 @@ export function cabeloDoJogador(j) {
 }
 
 /**
+ * A pele tirada da FOTO do jogador no TM (o `look` do pedido: skin '#rrggbb' com skinFoto — tm3d.js aparencia, as cores de
+ * legacy-total-match/assets/cores-jogadores.json; dono, 30/11: "as cores e rostos tem que ser iguais"), ou null: sem o rosto
+ * real, o corpo e a cabeça do jogador usam ela (render/jogador3d.js linhaKit); o look sem skinFoto é o SORTEIO do TM e fica de
+ * fora (o sorteio pelo id do manequim, como antes).
+ */
+export function peleDoLook(look) {
+  return look && look.skinFoto === true && /^#[0-9a-f]{6}$/i.test(look.skin ?? '') ? look.skin.toLowerCase() : null;
+}
+
+/**
  * Lê a biblioteca: indice = o JSON de cabelos.json, bin = ArrayBuffer de cabelos.bin. Devolve {estilos: [{id, couro: [u0, v0,
  * du, dv] | null, lods: [{nv, ntri, ncasco, pos, uv, nor, idx, esfera} | null] × 4}], d, vcouro, centro, atlas}. Uma LOD igual à
  * anterior é o MESMO objeto (a mesma geometria).

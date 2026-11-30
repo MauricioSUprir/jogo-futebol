@@ -220,9 +220,15 @@ const CURTOS = ['degrade', 'moicano', 'curto_liso', 'curto_espetado', 'topete'];
   const fotoOk = CD.cabeloDoJogador({ id: 7, foto: { estilo: 'dreads', cor: '#101010' } }).origem === 'foto';
   const lookOk = CD.cabeloDoJogador({ id: 1, tmId: 'x', look: { hair: 'afro', hairColor: '#15110e' } }).estilo === 'black_power';
   const nenhum = CD.cabeloDoJogador({ id: 1, foto: { estilo: 'nenhum' } }) === null;
-  reg('A4 a escolha determinística (2 chamadas iguais), o look do TM nos 7 valores, os fictícios (≥ 10 penteados; black power e dreads só nos escuros), a foto antes do look, o "nenhum"',
-    `${ruins.length} diferentes; look sem mapa: ${faltaLook.join(',') || 'nenhum'}; fictícios: ${variedade} penteados, ${claroVolumoso} claros volumosos; foto ${fotoOk}; look ${lookOk}; nenhum ${nenhum}`,
-    '0; nenhum; ≥ 10, 0; sim', ruins.length === 0 && !faltaLook.length && variedade >= 10 && claroVolumoso === 0 && fotoOk && lookOk && nenhum);
+  // a cor do cabelo da FOTO do TM (look.hairColor com hairFoto: tm3d.js aparencia, as cores de cores-jogadores.json) e a pele da
+  // foto (peleDoLook: só com skinFoto — o look sem ele é o sorteio do TM)
+  const corFoto = CD.cabeloDoJogador({ id: 1, tmId: 'y', look: { hair: 'short', hairColor: '#5a3c22', hairFoto: true } }).cor === '#5a3c22';
+  const pl = typeof CD.peleDoLook === 'function'
+    ? [CD.peleDoLook({ skin: '#8A5A3C', skinFoto: true }) === '#8a5a3c', CD.peleDoLook({ skin: '#8a5a3c' }) === null, CD.peleDoLook({ skin: 'x', skinFoto: true }) === null, CD.peleDoLook(null) === null].every(Boolean)
+    : false;
+  reg('A4 a escolha determinística (2 chamadas iguais), o look do TM nos 7 valores, os fictícios (≥ 10 penteados; black power e dreads só nos escuros), a foto antes do look, o "nenhum"; a cor e a pele da foto do TM (peleDoLook)',
+    `${ruins.length} diferentes; look sem mapa: ${faltaLook.join(',') || 'nenhum'}; fictícios: ${variedade} penteados, ${claroVolumoso} claros volumosos; foto ${fotoOk}; look ${lookOk}; nenhum ${nenhum}; cor da foto ${corFoto}; peleDoLook ${pl}`,
+    '0; nenhum; ≥ 10, 0; sim', ruins.length === 0 && !faltaLook.length && variedade >= 10 && claroVolumoso === 0 && fotoOk && lookOk && nenhum && corFoto && pl);
 }
 
 // ------------------------------------------------------------------------------------------------------------ A5
