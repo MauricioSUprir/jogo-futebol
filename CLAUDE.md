@@ -113,8 +113,9 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   cabelo) no PR #659 (29/11); a pele dos closes (Etapa 5.4, fase 2: a luz da pele, o relevo da cabeça, o suor e o item 49) no PR
   #661 (30/11); o mocap da locomoção (fase 3a: os itens 50 e 51) no PR #662 (30/11); a fase 3b (os itens 52 e 53: os clipes nas cenas e a pose
   estendida) no PR #663 (30/11); a altura e o peso reais (item 132, no TM) no PR #665 (30/11); a altura e o físico de cada
-  jogador no desenho (item 133) no PR #666 (30/11); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33,
-  34, 35, 36, 37, 38, 39, 40 e 41.
+  jogador no desenho (item 133) no PR #666 (30/11); as manchas e as cores dos rostos (item
+  134) no PR #668 (30/11); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33,
+  34, 35, 36, 37, 38, 39, 40, 41 e 42.
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -1267,6 +1268,59 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
       shader).
     - **Um módulo puro do rosto vivo não importa nada** (o V9 cobra): o suor sai como o esforço e a conta mora no `humano3d.js`.
     - **Teste de tela que compara variantes do shader precisa da página PARADA** (o goleiro ao fundo andava entre as capturas).
+- **As manchas e as cores dos rostos** (v5 dos rostos reais, item 134, PR #668; dono, 30/11: "nas faces dos jogadores, tem algumas
+  manchas ... as cores e rostos tem que ser iguais, capriche"; contrato "Rostos reais — Etapa 5.2", parte "O v5";
+  `tools/rostos-reais/README.md` 4c; as escolhas no "Depende do dono" 42): só desenho (fecho 0, `hash-igual` e `hash-partida`
+  IGUAIS), só na edição pro (as cores das fotos vêm pelo pedido do TM).
+  - **As manchas eram da TEXTURA** (a medida no arquivo e a dos closes do jogo concordam; o shader não fazia mancha), de quatro
+    tipos:
+    1. o lado errado no ESPELHO: no rosto virado, a malha do lado escondido cai no fundo e a luz de lado escolhia a GRAMA (a
+       bochecha verde do Danilo Pereira); a borda dura do espelho virava a linha escura ao lado do nariz (o Walter Kannemann);
+    2. o 6a só corrigia o que ficava perto do tom: o reflexo estourado, a bochecha vermelha e a sombra funda ficavam;
+    3. a cor do ruído (o salpicado de cor do Fred);
+    4. o BRILHO da foto (a luz dura de cima, o flash, a foto pequena): o Pablo Maia, o Lucas Ramon, o Neto Moura.
+  - **O processo v5** (`rosto_na_cabeca.py` 6a'): o espelho pela validade (o segmentador × a cor perto do tom; o lado que é pele
+    ganha; a mistura suave); a pele à referência local ROBUSTA (Retinex) pelo JOELHO, o claro até +7 L* igual e a COR até 2,5 (a
+    pele de verdade varia ΔE*ab 1–4 entre a testa e a bochecha, Xiao et al. 2017); o ESCURO da referência fica; a barba (abaixo da
+    linha da orelha à base do nariz) fica.
+  - **A semelhança manda no quanto.** Comprimir também o BRILHO da pele tirava as manchas todas e a semelhança junto: desde o zero,
+    SFace 0,403 → 0,332 no render e 0,461 → 0,339 no jogo; com joelhos de 7–10 L*, −0,02 a −0,04 nos de barba e de pele escura.
+    O teto do ESCURO em 10 L* custava −0,003 nos 127 e −0,03 nos 8 que mais perdiam, por isso saiu. Ficaram o teto do claro, a cor e
+    o espelho; o brilho com mancha que sobra é da FOTO.
+  - **As cores**:
+    - O CORPO vai ao tom do ROSTO: a mediana da pele de cima na textura pronta vira o `pele` do índice. Levar o rosto ao tom da foto
+      custava −0,027 de SFace nos 8 piores; a cabeça inteira ao tom do rosto, −0,019.
+    - O PESCOÇO da cabeça vai a ele na costura (`pescoco.py`: o Rocketbox tem o pescoço ~6 L* mais escuro que as bochechas).
+    - Os jogadores SEM rosto real: a pele e o cabelo de cada foto do TM (`cores_fotos.py`, offline, a mesma conta do tom:
+      `tom_pele.py`) em `legacy-total-match/assets/cores-jogadores.json` (159 KB, 75 KB com gzip, pedido no tempo ocioso só na
+      pro). O `tm3d.js aparencia` põe no `look` (`skinFoto`/`hairFoto`, o MESMO número de sorteios) e o 3D pinta o corpo e a
+      cabeça com ela (`render/cabelos-dados.js peleDoLook`). TM v393.
+  - Antes → depois (os 127):
+    - manchas v2 na textura (C34): mediana 3,11 → 2,76%, p90 9,38 → 7,81%; só a cor (a medida em Python) mediana 0,48 → 0,19%,
+      p90 4,2 → 2,8% (o Danilo Pereira 10,3 → 2,5%);
+    - nos closes do jogo: 8,35 → 7,38% (só a cor 1,77 → 1,51%);
+    - a cor rosto × corpo (C35) ΔE00 2,91 → 0,57 (pior 8,64 → 1,13); o pescoço × o corpo 5,18 → 0,47;
+    - SFace PAREADO (cada um contra ele mesmo): no render −0,001 (IC95 −0,003 a +0,001; mediana 0,405 → 0,402, confusão 36 → 33);
+      no jogo −0,001 (IC95 −0,003 a +0,002; mediana 0,462 → 0,460, confusão 21 → 22 de 127);
+    - as fotos do TM com a pele: 4076 de 5076 (80%); com o cabelo: 4978 (98%).
+  - Testes: `teste-corpo-tela` C34–C35 (`--so-manchas`; reprovam na base), `teste-ponte-tm` P16 (reprova na base), `teste-cabelos`
+    A4.
+  - Lições:
+    - **A mancha e o rosto moram no mesmo lugar**: o sombreado da foto, a barba rala e o bigode fino são o rosto da pessoa para o
+      SFace; limpar o BRILHO e o ESCURO da pele custa a semelhança; de graça saem só a cor, o espelho e o reflexo. Medir cada parte
+      desligada (o ablativo) nos que mais perdem antes de escolher.
+    - **Amostra pequena engana no SFace**: um subconjunto de 26 (um a cada 5) deu uma variante igual à base (0,404 × 0,403) e os
+      127 deram −0,016; os que perdiam eram os de barba e de pele escura. Medir os PIORES separados antes de rodar tudo.
+    - **Decidir o SFace PAREADO**: a mediana muda com a ordem (−0,003 com a média pareada em −0,001); o intervalo da média das
+      diferenças diz se caiu.
+    - **Textura que passou por "passes" à parte não sai igual da rodada da árvore** (17% dos pixels do rosto diferentes): no fim,
+      refazer a liga inteira de uma vez pelo processo que vai para o commit e medir ESSA.
+    - **Somar cor no L*a*b* azula o escuro** (os olhos do Patrick): troca de tom é ganho em cada canal no linear (von Kries).
+    - **A mediana "da pele" depende da máscara** (2–3 L* entre duas máscaras parecidas, e a mistura da borda com a cabeça entra):
+      a correção e a medida usam a MESMA região (`tom_pele.regiao_cor` = `manchas-rosto.mjs corDaPele`), tirada da textura PRONTA.
+    - **Correção "só na pele" com limiar contra o alvo trava nos grandes desvios** (o pescoço do Kerwin Vargas, 13 L* abaixo,
+      corrigido pela metade): o limiar é contra o que já está lá.
+    - **8 processos de 2048² estouram a memória** (o kernel mata os do meio): 4 por vez na máquina, e conferir os FALHOU no fim.
 - **O mocap da locomoção** (Etapa 5.3, fase 3a: itens 50 e 51, PR #662; dono, 29/11: "aumente em 100% a taxa de realismo dos
   jogadores ... de uma forma equilibrada e realista"; contrato "Mocap — Etapa 5.3", `PESQUISA-ETAPA5.md` "Etapa 5.3a/5.3b — o mocap
   da locomoção"; as escolhas no "Depende do dono" 38): só desenho (fecho 0, hashes IGUAIS, nada no `config.js`, no `anim.js` nem na

@@ -25,7 +25,7 @@ import { lerCorpo } from './corpo-dados.js';
 import { escolherLods, criarEstadoLod } from './lod-humano.js';
 import { comSombraEstadio } from './sombra-estadio-gpu.js';
 import { carregarCabelos, criarCabelos3D } from './cabelos3d.js';
-import { cabeloDoJogador, IDX_ESTILO } from './cabelos-dados.js';
+import { cabeloDoJogador, IDX_ESTILO, peleDoLook } from './cabelos-dados.js';
 import { anatomiaRosto, pesosRostoVivo, criarRostoVivo, ajustarEsfera, VIVO } from './rosto-vivo.js';
 import { PELE, gerarLutPele, gerarTexturaPoros, gerarMapaRosto, suorDe } from './pele.js';
 import { criarContatoCabeca } from './contato-cabeca.js';
@@ -1024,6 +1024,8 @@ export function criarHumano3D(cena, dados, opc = {}) {
     },
     /** A pele (o tom da foto) do rosto real desta chave, ou null. */
     peleDe(chave) { return (chave && rost.indice?.[chave]?.pele) || null; },
+    /** A pele da FOTO do jogador sem o rosto real (o look do TM com skinFoto: render/cabelos-dados.js peleDoLook), ou null. */
+    peleDoLook,
     /** A camada do rosto real desta chave (0 = ainda não chegou ou não há; pede a carga na 1ª vez). */
     camadaDe(chave) {
       if (!chave || !rost.indice?.[chave]) return 0;

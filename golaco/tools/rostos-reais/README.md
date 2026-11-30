@@ -1,4 +1,4 @@
-# Rostos reais (Etapas 5.2, 5.2c e 5.2d) — a versão de teste da edição pro do Total Match
+# Rostos reais (Etapas 5.2, 5.2c, 5.2d e o v5) — a versão de teste da edição pro do Total Match
 
 Cada jogador da edição **pro** (a "Season Update", trancada por chave no TM) ganha o rosto dele na pele da cabeça do corpo
 humano (Rocketbox `Sports_Male_02`, a UV da própria cabeça) e, desde o processo v3 (28/11), a **forma** da cabeça dele (a
@@ -97,6 +97,50 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
      busca nova (o Commons dá 429 daqui: as páginas pela `WebFetch`, as miniaturas por `thumb.wikimedia.org`).
    - **O detector de manchas** (`tools/lib/manchas-rosto.mjs`, a conta usada pelo `teste-corpo-tela` C20): na testa e nas
      maçãs do molde (`rosto.testa`, `rosto.macas`), o que fica ≥ 18 L* abaixo da média local, junto, em ≥ 0,6% da região.
+4c. **O processo v5, as manchas e as cores (30/11; dono: "nas faces dos jogadores, tem algumas manchas ... as cores e rostos tem que
+   ser iguais, capriche").** As manchas eram da TEXTURA (a medida no próprio arquivo e nos closes do jogo concordam), de quatro
+   tipos, e cada um tinha a sua causa:
+   - Os 127 (antes → depois): manchas v2 na textura (C34) mediana 3,11 → 2,76%, p90 9,38 → 7,81%; só a cor (a medida em Python)
+     mediana 0,48 → 0,19%, p90 4,2 → 2,8%; nos closes do jogo 8,35 → 7,38% (só a cor 1,77 → 1,51%); a cor rosto × corpo (C35) ΔE00
+     2,91 → 0,57 (pior 8,64 → 1,13); o pescoço da cabeça × o corpo 5,18 → 0,47; SFace PAREADO (cada um contra ele mesmo) no render
+     −0,001 (IC95 −0,003 a +0,001; a mediana 0,405 → 0,402, a confusão 36 → 33) e no jogo −0,001 (IC95 −0,003 a +0,002; a mediana
+     0,462 → 0,460, a confusão 21 → 22 de 127).
+   - **O lado errado no espelho:** no rosto virado, a malha do lado escondido passa da silhueta e cai no fundo; a luz de lado
+     escolhia o lado claro e a GRAMA (clara) ganhava — a mancha verde na bochecha do Danilo Pereira; a borda dura do `a` virava a
+     linha escura ao lado do nariz (o Walter Kannemann). Agora cada ponto da foto vale pelo segmentador (pele 1, cabelo 0,35, o
+     resto 0) × a cor perto do tom da pele, o lado que é pele ganha e a mistura é suavizada (`ROSTO_V5_ESPELHO`).
+   - **O que ficava longe do tom não era corrigido:** o 6a (a luz pela média local) só pesava os pixels "perto do tom"; o reflexo
+     estourado nas maçãs e no nariz, a bochecha vermelha, a sombra funda ficavam como estavam. O 6a' leva a pele à referência
+     local ROBUSTA (repesada contra o que fica longe; Retinex, Land e McCann 1971) pelo JOELHO: a referência até +7 L* igual
+     (além, comprimida; o ESCURO dela fica) e a COR até 2,5 (a pele de verdade: testa × bochecha ΔE*ab 1–4, Xiao et al. 2017), também a cor da faixa
+     do meio (σ 2,5% da distância entre os olhos) e o grão de cor (`ROSTO_V5_TETO`, `ROSTO_V5_FAIXAS`, `ROSTO_V5_JOELHOS`). Fora:
+     os olhos com as pálpebras, as sobrancelhas, a boca, as narinas e a BARBA (abaixo da linha da orelha à base do nariz, o
+     escuro e a cor do que é bem mais escuro).
+   - **A semelhança manda no quanto** (medido parte a parte, cada uma desligada; 26 rostos e os 8 que mais perdiam): comprimir
+     também o BRILHO da pele (a faixa do meio e a fina) tirava as manchas TODAS e a semelhança junto — desde o zero, SFace 0,403
+     → 0,332 no render e 0,461 → 0,339 no jogo; com joelhos de 7 a 10 L*, ainda −0,02 a −0,04 nos de barba e de pele escura (o
+     bigode fino, a barba rala, a sobrancelha e o sombreado das órbitas são o rosto da pessoa); levar o rosto ao tom da foto
+     −0,027 e levar a cabeça toda ao tom do rosto −0,019; o teto do ESCURO da referência (a sombra funda da órbita, do nariz e da
+     barba) em 10 L* custava −0,003 nos 127 e −0,03 nos 8 que mais perdiam (em 12, 16 e 20 L* ainda −0,03 a −0,02): saiu. Ficaram
+     o teto do claro, a cor e o espelho. O brilho da pele com mancha é da FOTO (a luz dura de cima, o flash, a foto pequena): a
+     troca de foto, não o processo.
+   - **A cor:** o rosto saía até 10 L* mais claro que o corpo (o corpo ia ao tom da foto; a luz de lado espelha o lado claro e o
+     6a guarda o sombreado). Agora o CORPO vai ao tom do ROSTO: a mediana da pele de cima do rosto na textura (`tom_pele.py
+     regiao_cor`) vira o `pele` do índice (`rosto.json` `tom_lab_pele`), e o PESCOÇO da cabeça (o Rocketbox tem o pescoço ~6 L*
+     mais escuro que as bochechas) vai a ele na costura com o corpo (`pescoco.py`) (`ROSTO_V5_TOM`). O tom da foto (`tf`: a
+     cabeça fora do rosto) com luz fria vai para ~55° de matiz (`ROSTO_V5_MATIZ`); o matiz do ROSTO continua o da foto (o Jhon
+     Arias segue rosado-acinzentado: levar o rosto ao tom custava a semelhança). `ROSTO_V5=0` refaz o v4 (o SFace igual ao da
+     árvore).
+   - **A medida das manchas v2** (`tools/lib/manchas-rosto.mjs` `manchasRosto2`, o `teste-corpo-tela` C34; os marcos do molde que
+     ela usa em `forma-molde.json` `rosto.marcos`, gravados pelo `molde.py`): na pele LISA do retângulo do rosto (o oval sem olhos e a borda deles até 9%, sobrancelhas, boca e o
+     nariz inteiro), o L*a*b* suavizado (σ 1,2% da distância entre os olhos), a referência local robusta (σ 12%) e mancha = ΔE*ab
+     > 8 em pedaço ≥ 4 mm; embaixo da base do nariz só o claro e a cor que se afastam também do tom de cima. E a cor: `corDaPele`
+     (a mediana da pele de cima) × o `pele` do índice em ΔE00 (C35).
+   - **As cores das fotos de quem não tem rosto real** (`cores_fotos.py`): a pele (a mesma conta do tom, `tom_pele.py`) e o cabelo
+     de cada foto do TM (`legacy-total-match/assets/jogadores`), offline, em `legacy-total-match/assets/cores-jogadores.json`; o
+     `tm3d.js` (`aparencia`) põe a pele e o cabelo da foto no `look` (`skinFoto`, `hairFoto`) e o 3D pinta o corpo e a cabeça com
+     ela (`render/cabelos-dados.js peleDoLook`).
+   - O resto das manchas é a FOTO (a luz dura de cima, o flash, o rosto pequeno): o Pablo Maia, o Lucas Ramon, o Neto Moura.
 5. **`avaliar_sface.py`: a medida.** O SFace entre o render de frente da cabeça com o rosto (e a forma) e a foto do TM; a
    confusão contra a galeria de todas as fotos do TM da liga. `--sem-forma` mede a cabeça única.
 
@@ -141,4 +185,11 @@ NODE_PATH=<playwright> node golaco/tools/rostos-reais/closes-jogo.mjs $E/closes
 $P -I $H/medir_jogo.py golaco $E/closes <manifesto> $M $E/medida.json
 ```
 
-Para conferir: `teste-rostos-reais` (Node: R1–R9 e a forma F1–F7) e `teste-corpo-tela` C4/C5, C17–C19 e C20–C22 (navegador).
+As cores das fotos do TM (v5; ~2 min com 4 processos):
+
+```bash
+$P -I $H/cores_fotos.py $TM/jogadores $M legacy-total-match/assets/cores-jogadores.json --par 4
+```
+
+Para conferir: `teste-rostos-reais` (Node: R1–R9 e a forma F1–F7), `teste-corpo-tela` C4/C5, C17–C19, C20–C22 e C34–C35
+(navegador; `--so-manchas` só o C20 e o C34–C35), `teste-cabelos` A4 (o `peleDoLook`) e `teste-ponte-tm` P16 (as cores das fotos).

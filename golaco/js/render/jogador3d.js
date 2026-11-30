@@ -483,7 +483,10 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
     const perfil = perfilDe ? perfilDe(jg.id) : null;
     const camada = humano && perfil?.chave ? humano.camadaDe(perfil.chave) : 0;
     const peleReal = humano && perfil?.chave ? humano.peleDe(perfil.chave) : null;
-    const pele = peleReal ? new THREE.Color(peleReal) : pelesLin[Math.floor(sorteio(jg.id, 1) * pelesLin.length)];
+    // sem o rosto real, a pele tirada da FOTO do jogador no TM (o look.skin com skinFoto: tm3d.js aparencia, as cores de
+    // assets/cores-jogadores.json — dono, 30/11: "as cores e rostos tem que ser iguais"); sem foto, o sorteio pelo id
+    const peleFoto = humano && !peleReal ? humano.peleDoLook(perfil?.look) : null;
+    const pele = peleReal ? new THREE.Color(peleReal) : peleFoto ? new THREE.Color(peleFoto) : pelesLin[Math.floor(sorteio(jg.id, 1) * pelesLin.length)];
     // (o kit misto da troca de camisa traz o número do dono da camisa: kb.num)
     const num = kb.num ?? jg.num ?? perfil?.num ?? (jg.id > 0 && jg.id % 100 > 0 && jg.id % 100 < 100 ? jg.id % 100 : 0);
     const ch = `${nome}|${jg.id}|${jg.goleiro ? 1 : 0}|${jg.tecnico ? 1 : 0}|${camada}`;

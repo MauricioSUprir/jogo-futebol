@@ -124,16 +124,58 @@
     if (a.length < 2) return a[0] || "Jogador";
     return a[0][0] + ". " + a.slice(1).join(" ");
   }
-  // aparência fixa por jogador (mesma em todo jogo): o 3D escolhe o rosto por ela
-  function aparencia(p) {
+  // as CORES REAIS das fotos (dono, 30/11: "as cores e rostos tem que ser iguais"): a pele e o cabelo de cada jogador com foto,
+  // tirados da própria foto (golaco/tools/rostos-reais/cores_fotos.py, offline: a mesma conta do tom dos rostos reais) em
+  // assets/cores-jogadores.json — {"clubes": {"<liga>-<clube>": {"<jogador>": "rrggbb" (a pele) | "rrggbbRRGGBB" (+ o cabelo) |
+  // "-RRGGBB" (só o cabelo)}}}, pela foto "<liga>-<clube>__<jogador>.jpg". Só na edição pro (a das fotos), sob demanda: pedido no
+  // tempo ocioso depois da abertura do TM (não atrasa a abertura) e de novo no 1º pedido de partida; antes de chegar, o sorteio
+  var CORES = null, coresPedidas = false;
+  function pedeCores() {
+    if (coresPedidas || CORES) return;
+    coresPedidas = true;
+    try {
+      fetch("assets/cores-jogadores.json?v=" + VERSAO_CORES).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { if (j && j.clubes) CORES = j.clubes; else coresPedidas = false; })
+        .catch(function () { coresPedidas = false; });
+    } catch (e) { coresPedidas = false; }
+  }
+  var VERSAO_CORES = 1;
+  try {
+    setTimeout(function () {
+      if (!edicaoPro()) return;
+      if (typeof global.requestIdleCallback === "function") global.requestIdleCallback(pedeCores, { timeout: 8000 }); else pedeCores();
+    }, 4000);
+  } catch (e) {}
+  // {pele, cabelo} da foto REAL do jogador (assets/jogadores; a importada da carreira própria não tem), ou null
+  function coresReais(p) {
+    if (!CORES) { pedeCores(); return null; }
+    var u = null;
+    try { u = TM.img && TM.img.playerPhotoUrl ? TM.img.playerPhotoUrl(p) : null; } catch (e) { u = null; }
+    var m = typeof u === "string" ? /(?:^|\/)assets\/jogadores\/([^/?#]+)\.jpg(?:[?#]|$)/.exec(u) : null;
+    var partes = m ? m[1].split("__") : null, cl = partes && partes.length === 2 ? CORES[partes[0]] : null;
+    var c = cl ? cl[partes[1]] : null;
+    if (!c || typeof c !== "string") return null;
+    var pele = /^[0-9a-f]{6}/i.test(c) ? "#" + c.slice(0, 6).toLowerCase() : null;
+    var cab = c.charAt(0) === "-" ? c.slice(1, 7) : c.slice(6, 12);
+    return { pele: pele, cabelo: /^[0-9a-f]{6}$/i.test(cab) ? "#" + cab.toLowerCase() : null };
+  }
+  // aparência fixa por jogador (mesma em todo jogo): o 3D escolhe o rosto por ela. Na edição pro, a pele e a cor do cabelo de
+  // quem tem foto vêm dela (skinFoto/hairFoto: o 3D usa a pele no corpo e na cabeça de quem não tem o rosto real); o resto
+  // (o penteado, a altura, o físico, a barba) segue o mesmo sorteio — o MESMO número de chamadas ao r() com ou sem as cores
+  function aparencia(p, pro) {
     var r = sorteio(hash("look" + p.id));
     var si = Math.floor(r() * PELES.length), escura = si >= 5;
+    var real = pro ? coresReais(p) : null;
+    if (real && real.pele) escura = lum(real.pele) < 0.46;   // (a pele da foto escolhe a lista de penteados: PELES[5] tem 0,41)
     var hc = escura ? (r() < 0.9 ? CABELOS[0] : CABELOS[1]) : CABELOS[Math.min(CABELOS.length - 1, Math.floor(Math.pow(r(), 1.4) * CABELOS.length))];
     var estilos = escura ? ["short", "buzz", "curly", "afro", "bald", "short", "buzz", "bun"] : ["short", "short", "buzz", "curly", "long", "bald", "bun", "short"];
     var alt = p.height ? p.height / 100 : 1.70 + r() * 0.2;
     var imc = (p.weight && p.height) ? p.weight / Math.pow(p.height / 100, 2) : 21.5 + r() * 3;
-    return { skin: PELES[si], hair: escolhe(estilos, r), hairColor: hc, height: Math.round(alt * 100) / 100,
+    var o = { skin: PELES[si], hair: escolhe(estilos, r), hairColor: hc, height: Math.round(alt * 100) / 100,
              build: Math.max(0, Math.min(1, (imc - 20) / 6)), beard: r() < 0.3 };
+    if (real && real.pele) { o.skin = real.pele; o.skinFoto = true; }
+    if (real && real.cabelo) { o.hairColor = real.cabelo; o.hairFoto = true; }
+    return o;
   }
   // a FOTO do jogador no 3D (item 31: a cena da comemoração mostra o autor com a foto, o número e o nome; a tela antes do
   // jogo, as fichas). Só na edição pro: as fotos REAIS de licença livre (assets/jogadores, as mesmas do TM) e a importada
@@ -164,7 +206,7 @@
       tmId: p.id, name: nomeCurto(p.name), nomeCompleto: p.name, num: p.number || (i + 1), pos: pos,
       attrs: { pac: a.pac || nota, sho: a.sho || nota, pas: a.pas || nota, dri: a.dri || nota, def: a.def || nota, phy: a.phy || nota,
                gk: gol ? nota : 8 + Math.floor(r() * 14) },
-      overall: nota, foot: esq ? "E" : "D", look: aparencia(p)
+      overall: nota, foot: esq ? "E" : "D", look: aparencia(p, !!(orc && orc.pro))
     };
     if (vaga) j.slot = [vaga[0], vaga[1], vaga[2]];   // vaga na prancheta do TM: o 3D põe cada um no lugar mais parecido
     var foto = fotoDe(p, orc);
@@ -782,5 +824,7 @@
   api._gravaPedido = gravaPedido;   // (testes: golaco/tools/teste-ponte-tm.mjs P11)
   api._abre3d = abre3d;             // (testes: golaco/tools/teste-ponte-tm.mjs P14 — o recado tm3d:tela e o quadro que some já)
   api._partidaDe = partidaDe;       // (testes: golaco/tools/teste-ponte-tm.mjs P15 — as notas escondidas do Modo Leilão no pedido)
+  api._aparencia = aparencia;       // (testes: golaco/tools/teste-ponte-tm.mjs P16 — as cores reais das fotos)
+  api._usarCores = function (c) { CORES = c; };
   TM.tm3d = api;
 })(window);

@@ -74,6 +74,13 @@
 //      A tela (prepartida.js dadosDaPartida com notasOcultas): as fichas com nota null e a raridade 'n', o time sem o geral e sem as
 //      estrelas; sem ele, as notas de sempre. Na versão sem notasOcultasDoPedido REPROVA.
 //
+//  P16 (as cores reais das fotos, 30/11: "as cores e rostos tem que ser iguais") o tm3d.js do TM num vm: com as cores da foto
+//      (assets/cores-jogadores.json; a pele e o cabelo tirados da foto por tools/rostos-reais/cores_fotos.py) e a edição pro, o
+//      look leva a pele (skin + skinFoto) e o cabelo (hairColor + hairFoto) da foto; a altura, o físico e a barba IGUAIS aos de
+//      sem as cores (o MESMO número de chamadas ao sorteio); sem as cores, na pública, sem foto ou com a foto importada (data:),
+//      o look de antes bit a bit. E o arquivo das cores: ≥ 4000 fotos com a pele, cada cor um '#rrggbb' de pele (L* 15–85, matiz
+//      35–75°), ≤ 200 KB. Na versão sem TM.tm3d._aparencia REPROVA.
+//
 //   node tools/teste-ponte-tm.mjs [--js <pasta>] [--tm <pasta do TM>] [--min 0.5] [--base <pasta js>]   (minutos por tempo: P3 com --min, P4 com
 //      2×, P5-A com 4×)
 import path from 'node:path';
@@ -978,6 +985,70 @@ if (typeof SU.melhorEmCampo === 'function') {
     }
     reg('P15 notasOcultasDoPedido: true só com partida.notasOcultas === true (o online nos dois lados); o tm3d.js põe o campo só com simOpts.notasOcultas; a simulação igual (times e hash); a tela sem nota, raridade, geral e estrelas',
       ruins.join('; ') || `os ${casos.length} casos certos, o tm3d, a simulação igual e a tela`, `os ${casos.length} casos certos, o tm3d, a simulação igual e a tela`, ruins.length === 0);
+  }
+}
+
+// ------------------------------------------------------------------ P16 as cores reais das fotos no look do TM
+{
+  const vm = await import('node:vm');
+  const fs = await import('node:fs');
+  const TMD = path.resolve(arg('--tm', path.join(JS, '../../legacy-total-match')));
+  const TMJS = path.join(TMD, 'js/tm3d.js');
+  const ruins = [];
+  let ap = null, usar = null;
+  try {
+    const ctx = { TM: { ui: { el() { return null; } }, storage: { settings: () => ({}), edition: () => 'pro' },
+      img: { playerPhotoUrl: p => p.foto ?? null } }, console, setTimeout() {} };
+    ctx.window = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(TMJS, 'utf8'), ctx, { filename: TMJS });
+    ap = ctx.TM.tm3d?._aparencia; usar = ctx.TM.tm3d?._usarCores;
+  } catch (e) { ruins.push('o tm3d.js no vm: ' + e.message); }
+  if (!ap || !usar) reg('P16 as cores reais das fotos no look do TM', 'o tm3d.js sem TM.tm3d._aparencia (versão de antes: a pele sorteada)', 'existe', false);
+  else {
+    const jog = [
+      { id: 'a1', height: 181, weight: 77, foto: 'assets/jogadores/br-x__a.jpg' },        // a pele e o cabelo da foto
+      { id: 'a2', foto: 'https://h.exemplo/legacy-total-match/assets/jogadores/br-x__b.jpg' }, // só a pele (sem altura: os sorteios dela)
+      { id: 'a3', foto: 'assets/jogadores/br-x__c.jpg' },                                  // só o cabelo
+      { id: 'a4', foto: 'assets/jogadores/br-x__fora.jpg' },                               // a foto sem cor no arquivo
+      { id: 'a5', foto: 'data:image/jpeg;base64,AAAA' },                                   // a importada: nada
+      { id: 'a6' },                                                                         // sem foto
+    ];
+    usar(null);
+    const antes = jog.map(p => JSON.parse(JSON.stringify(ap(p, true))));
+    usar({ 'br-x': { a: '5a3a2a1c1410', b: 'c9a184', c: '-806040' } });
+    const depois = jog.map(p => JSON.parse(JSON.stringify(ap(p, true)))), pub = jog.map(p => JSON.parse(JSON.stringify(ap(p, false))));
+    const mesmo = (a, b, ks) => ks.every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
+    if (!(depois[0].skin === '#5a3a2a' && depois[0].skinFoto === true && depois[0].hairColor === '#1c1410' && depois[0].hairFoto === true)) ruins.push('a1: ' + JSON.stringify(depois[0]));
+    if (!(depois[1].skin === '#c9a184' && depois[1].skinFoto === true && !depois[1].hairFoto && depois[1].hairColor === antes[1].hairColor)) ruins.push('a2: ' + JSON.stringify(depois[1]));
+    if (!(depois[2].hairColor === '#806040' && depois[2].hairFoto === true && !depois[2].skinFoto && depois[2].skin === antes[2].skin)) ruins.push('a3: ' + JSON.stringify(depois[2]));
+    for (let i = 0; i < jog.length; i++) {
+      if (!mesmo(depois[i], antes[i], ['height', 'build', 'beard'])) ruins.push(`${jog[i].id}: a altura/o físico/a barba mudaram (${JSON.stringify([antes[i].height, antes[i].build, antes[i].beard])} → ${JSON.stringify([depois[i].height, depois[i].build, depois[i].beard])})`);
+      if (i >= 3 && JSON.stringify(depois[i]) !== JSON.stringify(antes[i])) ruins.push(`${jog[i].id}: o look mudou sem a cor da foto`);
+      if (JSON.stringify(pub[i]) !== JSON.stringify(antes[i])) ruins.push(`${jog[i].id}: na pública o look mudou`);
+    }
+    // o arquivo das cores
+    const arq = path.join(TMD, 'assets/cores-jogadores.json');
+    let info = 'sem o arquivo';
+    if (!fs.existsSync(arq)) ruins.push('falta assets/cores-jogadores.json');
+    else {
+      const { hexLab } = await import('./lib/manchas-rosto.mjs');
+      const j = JSON.parse(fs.readFileSync(arq, 'utf8')), tam = fs.statSync(arq).size;
+      const ent = Object.entries(j.clubes ?? {}).flatMap(([c, js]) => Object.entries(js).map(([n, v]) => [c + '__' + n, v]));
+      const peles = ent.filter(([, v]) => /^[0-9a-f]{6}/.test(v));
+      const foraDaFaixa = peles.filter(([, v]) => { const [L, a, b] = hexLab('#' + v.slice(0, 6)), h = (Math.atan2(b, a) * 180) / Math.PI; return !(L >= 15 && L <= 85 && h >= 35 && h <= 75); });
+      const ruimFmt = ent.filter(([, v]) => !/^([0-9a-f]{6}|[0-9a-f]{12}|-[0-9a-f]{6})$/.test(v));
+      const fotos = fs.readdirSync(path.join(TMD, 'assets/jogadores')).filter(f => f.endsWith('.jpg')).map(f => f.slice(0, -4));
+      const semFoto = ent.filter(([k]) => !fotos.includes(k));
+      info = `${peles.length} de ${fotos.length} fotos com a pele, ${ent.length - ruimFmt.length} entradas, ${(tam / 1024).toFixed(0)} KB`;
+      if (peles.length < 4000) ruins.push(`só ${peles.length} fotos com a pele`);
+      if (foraDaFaixa.length) ruins.push(`${foraDaFaixa.length} peles fora da faixa (ex.: ${foraDaFaixa.slice(0, 2).map(x => x.join(' ')).join(', ')})`);
+      if (ruimFmt.length) ruins.push(`${ruimFmt.length} cores mal escritas`);
+      if (semFoto.length) ruins.push(`${semFoto.length} cores sem a foto (ex.: ${semFoto[0][0]})`);
+      if (tam > 200 * 1024) ruins.push(`o arquivo com ${(tam / 1024).toFixed(0)} KB`);
+    }
+    reg('P16 as cores reais das fotos: o look do TM com a pele e o cabelo da foto (skinFoto/hairFoto), o resto do sorteio igual; sem a cor, na pública e sem foto, o de antes; o arquivo das cores',
+      ruins.join('; ') || `os 6 jogadores certos; ${info}`, 'os 6 certos; ≥ 4000 com a pele; ≤ 400 KB', ruins.length === 0);
   }
 }
 

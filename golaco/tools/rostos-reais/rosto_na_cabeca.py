@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from canon import carregar
 from cabeca_jogo import ler_corpo
 marcos, foto, moldef, G, obj, saida, segmod = sys.argv[1:8]
+GOLACO = G  # (o G vira a média local no 6a)
 fototm = sys.argv[8] if len(sys.argv) > 8 else None
 os.makedirs(saida, exist_ok=True)
 D = json.load(open(marcos))
@@ -30,54 +31,7 @@ headtex = G + '/assets/jogador/cabeca-rb.webp'
 S = int(os.environ.get('ROSTO_S', 2048)); KP = S / 1024
 H = cv2.resize(cv2.imread(headtex)[:, :, :3], (S, S), interpolation=cv2.INTER_CUBIC if S > 2048 else cv2.INTER_AREA).astype(np.float32) / 255
 F = cv2.imread(foto).astype(np.float32) / 255
-def normalizar(F, Lf):
-    # balanço de branco e exposição pela ESCLERA (o branco dos olhos é quase branco em qualquer pessoa): a foto de estádio,
-    # de sombra ou de câmera fria deixava o rosto escuro e cinza no jogo. Os pixels dentro do contorno dos olhos, fora da
-    # íris, os 40% mais claros; ganho por canal (no linear) para levar à esclera de referência, limitado
-    OLHO_E = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246]
-    OLHO_D = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398]
-    msc = np.zeros(F.shape[:2], np.uint8)
-    for ol in (OLHO_E, OLHO_D): cv2.fillPoly(msc, [Lf[ol, :2].astype(np.int32)], 255)
-    for ci in (468, 473):
-        raio = np.mean([np.hypot(*(Lf[ci + j, :2] - Lf[ci, :2])) for j in range(1, 5)])
-        cv2.circle(msc, tuple(int(x) for x in Lf[ci, :2]), max(1, int(raio * 1.15)), 0, -1)
-    px = F[msc > 0]
-    if len(px) >= 12:
-        lum = px.mean(1); claro = px[lum >= np.percentile(lum, 60)]
-        lin = lambda x: np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
-        srgb = lambda x: np.where(x <= 0.0031308, x * 12.92, 1.055 * np.power(np.maximum(x, 0), 1 / 2.4) - 0.055)
-        alvo = lin(np.array([0.74, 0.76, 0.80]))          # BGR: a esclera de referência, levemente fria
-        ganho = np.clip(alvo / np.maximum(lin(claro.mean(0)), 1e-3), 0.8, 1.7)
-        # o ganho de exposição comum (média) inteiro, o desvio de cor de cada canal pela metade (a esclera também é amarelada)
-        gm = np.exp(np.log(ganho).mean()); ganho = gm * (ganho / gm) ** 0.5
-        # v3: a esclera só vale quando ela é de fato mais clara que a pele (≥ 12 L*): no olho apertado ou na sombra da
-        # sobrancelha os "40% mais claros" do contorno do olho são pálpebra, o ganho ia ao teto (1,7) e a pele ESCURA virava
-        # clara (o Gerson saía com L* 83 antes do teto da pele). Sem esclera confiável, só a cor (o brilho fica); e o brilho
-        # nunca sobe mais que 1,4×
-        _mp = np.zeros(F.shape[:2], np.uint8)
-        for _g in ([116, 117, 118, 119, 100, 142, 203, 206, 216, 192, 213, 147, 123], [345, 346, 347, 348, 329, 371, 423, 426, 436, 416, 433, 376, 352]):
-            cv2.fillPoly(_mp, [cv2.convexHull(Lf[_g, :2].astype(np.int32))], 255)
-        _lab = lambda x: cv2.cvtColor(np.clip(x, 0, 1).astype(np.float32)[None], cv2.COLOR_BGR2Lab)[0]
-        Lpele = float(np.median(_lab(F[_mp > 0])[:, 0])) if (_mp > 0).any() else 50.0
-        Lescl = float(_lab(claro.mean(0, keepdims=True))[0, 0])
-        if Lescl < Lpele + 12: ganho = ganho / gm; gm = 1.0
-        elif gm > 1.4: ganho = ganho * 1.4 / gm; gm = 1.4
-        F = np.clip(srgb(lin(F) * ganho), 0, 1).astype(np.float32)
-        print('esclera: L* %.1f (pele %.1f), ganho BGR %s' % (Lescl, Lpele, ganho.round(2)))
-    # a exposição conferida pela PELE (olho escuro ou apertado mostra pouca esclera e o ganho clareava o rosto até o branco):
-    # o L* da pele das bochechas e da testa fica entre 24 e 72 (a faixa das peles de verdade sob luz de jogo)
-    _m = np.zeros(F.shape[:2], np.uint8)
-    for _g in ([116, 117, 118, 119, 100, 142, 203, 206, 216, 192, 213, 147, 123], [345, 346, 347, 348, 329, 371, 423, 426, 436, 416, 433, 376, 352], [109, 10, 338, 337, 336, 9, 107, 108, 151, 299, 69]):
-        cv2.fillPoly(_m, [cv2.convexHull(Lf[_g, :2].astype(np.int32))], 255)
-    _L = float(np.median(cv2.cvtColor(np.clip(F, 0, 1).astype(np.float32), cv2.COLOR_BGR2Lab)[..., 0][_m > 0]))
-    _alvoL = min(72.0, max(24.0, _L))
-    if abs(_alvoL - _L) > 0.5:
-        _lin = lambda x: np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
-        _srgb = lambda x: np.where(x <= 0.0031308, x * 12.92, 1.055 * np.power(np.maximum(x, 0), 1 / 2.4) - 0.055)
-        _Y = lambda L: ((L + 16) / 116) ** 3
-        F = np.clip(_srgb(_lin(F) * (_Y(_alvoL) / _Y(_L))), 0, 1).astype(np.float32)
-        print('exposição pela pele: L* %.1f -> %.1f' % (_L, _alvoL))
-    return F
+from tom_pele import normalizar, faixa_pele  # (o tom da pele: a mesma conta das cores das fotos do TM, cores_fotos.py)
 
 # v4: o RUÍDO da foto (ISO alto do estádio, compressão) sai antes de virar textura: o NL-means (Buades, Coll e Morel 2005) com
 # a força pelo tamanho do rosto (os olhos a ~200 px), a cor mais que o brilho (as franjas roxas e verdes em volta dos olhos)
@@ -155,6 +109,38 @@ if peso_luz > 0:
     al = np.clip(0.5 + (_lx - _lm) / 16 * (1 if CLARO_BOM else -1), 0, 1)
     a = a * (1 - peso_luz * (1 - al))
 print('luz de lado: bochechas %.1f L* de diferença, peso %.2f, o lado bom: o %s' % (ASSIM, peso_luz, 'claro' if CLARO_BOM else 'escuro'))
+# v5 (30/11, as manchas; dono: "nas faces dos jogadores, tem algumas manchas ... as cores e rostos tem que ser iguais"): o lado
+# que NÃO é pele na foto perde para o outro. No rosto virado, a malha do lado escondido passa da silhueta e cai no fundo (a
+# grama, a arquibancada, a camisa): a mancha VERDE na bochecha do Danilo Pereira era a grama atrás do rosto, escolhida pela luz
+# de lado (a grama clara "ganhava" do lado da sombra). A validade de cada ponto da foto = o segmentador (pele do rosto ou do
+# corpo 1; cabelo 0,35; o resto 0) × a cor perto do tom da pele da foto (a grama e a camisa colorida ficam longe); cada pixel da
+# UV fica com o lado que é pele, na proporção de antes quando os dois são. Depois a mistura é suavizada (σ 0,6% da textura:
+# o "a" de antes tinha quinas — a linha escura ao lado do nariz do Walter Kannemann era a borda dura entre os dois lados).
+V5 = os.environ.get('ROSTO_V5', '1') == '1'
+# (as partes do v5 uma a uma, para medir: ROSTO_V5_ESPELHO, _TETO, _FAIXAS, _TOM, _MATIZ = 0 desliga a parte)
+V5P = {p: V5 and os.environ.get('ROSTO_V5_' + p, '1') == '1' for p in ('ESPELHO', 'TETO', 'FAIXAS', 'TOM', 'MATIZ')}
+import mediapipe as mp
+from mediapipe.tasks.python import vision, BaseOptions
+seg0 = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(base_options=BaseOptions(model_asset_path=segmod), output_category_mask=True))
+cat0 = seg0.segment(mp.Image.create_from_file(foto)).category_mask.numpy_view().astype(np.uint8)
+cat0 = cv2.resize(cat0, (F.shape[1], F.shape[0]), interpolation=cv2.INTER_NEAREST)
+IO_F = float(np.hypot(*(Lf[33, :2] - Lf[263, :2])))   # a distância entre os cantos de fora dos olhos na foto (px)
+if V5P['ESPELHO']:
+    _labF = cv2.cvtColor(np.clip(F, 0, 1).astype(np.float32), cv2.COLOR_BGR2Lab)
+    _ov = np.zeros(F.shape[:2], np.uint8)
+    _OV = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109]
+    _cen = Lf[_OV, :2].mean(0); cv2.fillPoly(_ov, [((Lf[_OV, :2] - _cen) * 0.8 + _cen).astype(np.int32)], 1)
+    _pp = (_ov > 0) & (cat0 == 3)
+    _tom0 = np.median(_labF[_pp], 0) if _pp.sum() > 50 else np.median(_labF[_ov > 0], 0)
+    _dab = np.hypot(_labF[..., 1] - _tom0[1], _labF[..., 2] - _tom0[2])
+    val = np.where(np.isin(cat0, (2, 3)), 1.0, np.where(cat0 == 1, 0.35, 0.0)).astype(np.float32) * np.exp(-(_dab / 14.0) ** 2).astype(np.float32)
+    val = cv2.GaussianBlur(val, (0, 0), max(1.0, IO_F * 0.01))
+    vx = cv2.remap(val, src[..., 0].astype(np.float32) - 0.5, src[..., 1].astype(np.float32) - 0.5, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    vmv = cv2.remap(val, srcm[..., 0].astype(np.float32) - 0.5, srcm[..., 1].astype(np.float32) - 0.5, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    _num = a * vx; _den = _num + (1 - a) * vmv
+    a = np.where(_den > 0.05, _num / np.maximum(_den, 1e-6), a).astype(np.float32)
+    a = np.where(cobre, cv2.GaussianBlur(a, (0, 0), S * 0.006), a)
+    print('v5: lado sem pele trocado em %.1f%% do rosto' % (100 * float(((vx < 0.3) & (vmv >= 0.3) & cobre).sum()) / max(1, cobre.sum())))
 face = Fx * a[..., None] + Fm * (1 - a[..., None])
 print('espelhado (pixels com < 50% da foto):', int(((a < 0.5) & cobre).sum()))
 
@@ -180,12 +166,8 @@ print('tom foto Lab', tf.round(1), 'cabeça', tr.round(1))
 # o tom de PELE de verdade fica numa faixa de cor (a* 7–24, b* 9–30, matiz 35–72°): a luz verde do gramado, o casaco ou a
 # sombra azulada da foto puxavam o tom para o cinza-esverdeado; a cor vai para o ponto mais perto dentro da faixa (o L*
 # fica: a exposição já foi conferida pela pele)
-_c = float(np.hypot(tf[1], tf[2])); _h = math.degrees(math.atan2(tf[2], tf[1]))
-_h2 = min(66.0, max(35.0, _h)); _c2 = min(32.0, max(15.0, _c))
-_a, _b = _c2 * math.cos(math.radians(_h2)), _c2 * math.sin(math.radians(_h2))
-_a, _b = min(24.0, max(9.0, _a)), min(30.0, max(10.0, _b))
-if abs(_a - tf[1]) + abs(_b - tf[2]) > 0.5:
-    tf = np.array([tf[0], _a, _b]); print('tom levado à faixa de pele:', tf.round(1))
+tf, _mudou = faixa_pele(tf, V5P['MATIZ'])
+if _mudou: print('tom levado à faixa de pele:', tf.round(1))
 
 # 5) a pele da cabeça (fora do rosto) ganha o tom da foto: deslocamento em Lab só onde é pele (perto do tom da cabeça)
 HL = lab(H)
@@ -207,11 +189,7 @@ perto_rosto = cv2.dilate(cheio, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (in
 # 5b) o cabelo: a cor do cabelo da foto (segmentador, classe 1) no cabelo da cabeça (o que não é pele, na metade de cima,
 # FORA do rosto: os olhos, as sobrancelhas e a boca da textura não são pele e ganhavam a cor do cabelo — as manchas
 # marrons em volta dos olhos)
-import mediapipe as mp
-from mediapipe.tasks.python import vision, BaseOptions
-seg0 = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(base_options=BaseOptions(model_asset_path=segmod), output_category_mask=True))
-cat0 = seg0.segment(mp.Image.create_from_file(foto)).category_mask.numpy_view().astype(np.uint8)
-cat0 = cv2.resize(cat0, (F.shape[1], F.shape[0]), interpolation=cv2.INTER_NEAREST)
+# (a segmentação da foto: cat0, feita antes do espelho)
 cab_px = cv2.erode((cat0 == 1).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
 if cab_px.sum() > 200:
     # o brilho do sol no cabelo puxava a mediana para o cinza: o L de um tom mais escuro (30%) e a cor da metade escura
@@ -235,11 +213,7 @@ if cab_px.sum() > 200:
 
 # 6) o rosto por cima. A borda da malha do MediaPipe passa rente ao contorno do rosto (pega fundo e gola da foto): a
 # mistura começa 1% para dentro e sobe em 3,5%; e só onde o segmentador vê pele do rosto, cabelo ou barba na foto
-import mediapipe as mp
-from mediapipe.tasks.python import vision, BaseOptions
-seg = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(base_options=BaseOptions(model_asset_path=segmod), output_category_mask=True))
-cat = seg.segment(mp.Image.create_from_file(foto)).category_mask.numpy_view().astype(np.uint8)
-cat = cv2.resize(cat, (F.shape[1], F.shape[0]), interpolation=cv2.INTER_NEAREST)
+cat = cat0  # (a mesma segmentação)
 ok_px = (~np.isin(cat, (0, 4))).astype(np.float32)
 ok_px = cv2.erode(ok_px, np.ones((5, 5), np.uint8))
 # o miolo do rosto (sobrancelhas, olhos, nariz, boca, queixo) vem sempre da foto: o contorno do rosto encolhido 18%
@@ -368,15 +342,127 @@ if BR_LIM >= 0:
 print('luz de lado na pele: %.1f L* (p95 |assimétrica|)' % np.percentile(np.abs(As[..., 0])[cob > 0.5], 95))
 face = cv2.cvtColor(FL.astype(np.float32), cv2.COLOR_Lab2BGR)
 print('luz tirada: L local da pele %.1f–%.1f (tom %.1f)' % (np.percentile(G[..., 0][cob > 0.5], 5), np.percentile(G[..., 0][cob > 0.5], 95), Lm))
+# 6a') v5 (30/11, as MANCHAS; dono: "nas faces dos jogadores, tem algumas manchas ... as cores e rostos tem que ser iguais").
+# O 6a tira a luz pela média local só dos pixels "perto do tom" (o peso w): o que ficava LONGE do tom — o reflexo estourado nas
+# maçãs e no nariz, a grama verde, a bochecha vermelha da foto, a sombra funda da órbita — não entrava na média nem era
+# corrigido, e ficava na pele como estava. A pele de verdade quase não muda de cor de uma região do rosto para outra: testa ×
+# bochecha ΔE*ab ~1–4 (Xiao et al. 2017, 4 etnias, colorímetro). Então, na PELE (fora dos olhos com as pálpebras, das
+# sobrancelhas, da boca e das narinas: os marcos do molde, a borda suave):
+#  - a referência LOCAL robusta (a média gaussiana de σ 0,2 da distância entre os olhos, repesada 3× contra o que fica longe
+#    dela: Retinex, Land e McCann 1971 — a luz e a forma variam devagar; a mancha não entra na média que a julga);
+#  - a referência vai ao tom da pele pelo JOELHO (até 7 L* mais clara igual; além disso, comprimida em 3), a cor até 2,5 igual:
+#    o sombreado da forma fica, o reflexo e a cor da foto não. O ESCURO da referência fica (o joelho do escuro em 99): a sombra
+#    funda da órbita, do nariz e da barba é o rosto da pessoa — com ele em 10 L*, os 8 que mais perdiam iam de SFace 0,402 a 0,370
+#    (em 12 0,372, 16 0,378, 20 0,384, sem ele 0,390) e os 127 caíam 0,003 em média, no render e no jogo;
+#  - a COR do que sobra em volta dela em duas faixas ("frequency separation" do retoque de pele): a do meio (σ 2,5% da distância
+#    entre os olhos: as manchas de 3 mm a 3 cm) pelo joelho em 2,5 e a fina (o grão de cor do ruído) × 0,4;
+#  - a BARBA fica (abaixo da linha da orelha à base do nariz o escuro e a cor do que é bem mais escuro não são tocados).
+# MEDIDO (a medida das manchas v2 e o SFace de tools/rostos-reais/avaliar_sface.py, parte a parte desligada; 26 rostos e os 8
+# que mais perdiam): comprimir também o BRILHO na pele (a faixa do meio e a fina) tirava as manchas todas e a SEMELHANÇA junto —
+# desde o zero, SFace 0,403 → 0,332 (no jogo 0,461 → 0,339); com joelhos de 7 a 10 L*, ainda −0,02 a −0,04 nos de barba e pele
+# escura (o bigode fino, a barba rala, a sobrancelha e o sombreado da foto são o rosto da pessoa). Ficaram a cor, o teto do CLARO
+# e o espelho (os 127: SFace no render, a média pareada −0,001, IC95 −0,003 a +0,001; a confusão 36 → 33); o resto das manchas é
+# a FOTO (a luz dura de cima, o flash, a foto pequena).
+# ROSTO_V5=0 desliga (o v4); ROSTO_V5_<PARTE>=0 desliga uma parte (ESPELHO, TETO, FAIXAS, TOM, MATIZ); ROSTO_V5_JOELHOS os joelhos.
+OLHO_E_ = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246]
+OLHO_D_ = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398]
+SOBR_E_ = [70, 63, 105, 66, 107, 55, 65, 52, 53, 46]
+SOBR_D_ = [300, 293, 334, 296, 336, 285, 295, 282, 283, 276]
+LABIOS_ = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185]
+NARINAS_ = [64, 98, 97, 2, 326, 327, 294, 240, 460, 79, 309, 166, 392, 75, 305]
+def _suave(x, t): return t * np.tanh(x / t)
+BARBA_ = [234, 205, 2, 425, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93]
+# o JOELHO: até k igual (a variação natural e o sombreado moderado da forma ficam — a semelhança, SFace, cai quando eles saem),
+# além de k comprimido até k + t
+def _joelho(x, k, t): ax = np.abs(x); return np.where(ax <= k, x, np.sign(x) * (k + t * np.tanh((ax - k) / t)))
+# os joelhos (L* e a*b*): o teto da referência (escuro, claro), a faixa do meio (escuro, claro), a fina, a cor; ROSTO_V5_JOELHOS
+# troca (para medir)
+JO = dict(zip(('tE', 'tC', 'mE', 'mC', 'h', 'cor'), (float(x) for x in os.environ.get('ROSTO_V5_JOELHOS', '99,7,99,99,99,2.5').split(','))))
+if V5:
+    def _pol(idx):
+        P = cv2.convexHull(np.stack([uvr[idx, 0] * S, (1 - uvr[idx, 1]) * S], 1).astype(np.float32))[:, 0]
+        m = np.zeros((S, S), np.uint8); cv2.fillPoly(m, [np.round(P * 4).astype(np.int32)], 1, lineType=cv2.LINE_8, shift=2); return m
+    IO_UV = float(np.hypot(*((uvr[33] - uvr[263]) * S)))
+    def _dil(m, r): k = int(r) * 2 + 1; return cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    feat = (_dil(_pol(OLHO_E_) | _pol(OLHO_D_), 0.06 * IO_UV) | _dil(_pol(SOBR_E_) | _pol(SOBR_D_), 0.07 * IO_UV)
+            | _dil(_pol(LABIOS_), 0.035 * IO_UV) | _dil(_pol(NARINAS_), 0.02 * IO_UV)).astype(np.float32)
+    feat = np.clip(cv2.GaussianBlur(feat, (0, 0), 0.02 * IO_UV) * 1.5, 0, 1)
+    ws = (cheio > 0).astype(np.float32) * (1 - feat)
+    ws = ws * np.clip(dt / (S * 0.012), 0, 1)                 # (a borda de fora do rosto: a mistura com a cabeça cuida)
+    wface = (cheio > 0).astype(np.float32) * np.clip(dt / (S * 0.012), 0, 1)
+    FL = lab(face)
+    PQ = 512; kq = PQ / S
+    FLq = cv2.resize(FL, (PQ, PQ), interpolation=cv2.INTER_AREA); wq = cv2.resize(ws, (PQ, PQ), interpolation=cv2.INTER_AREA)
+    sr = 0.2 * IO_UV * kq
+    # o tom: a média robusta da pele de CIMA (acima da base do nariz: sem barba)
+    yb = (1 - uvr[2, 1]) * PQ
+    alta = (np.arange(PQ)[:, None] < yb).astype(np.float32) * np.ones((1, PQ), np.float32)
+    wr = wq.copy()
+    for _it in range(3):
+        den = cv2.GaussianBlur(wr, (0, 0), sr) + 1e-5
+        ref = np.stack([cv2.GaussianBlur(FLq[..., c] * wr, (0, 0), sr) / den for c in range(3)], -1)
+        wr = wq * np.exp(-(np.sqrt(((FLq - ref) ** 2).sum(-1)) / 10.0) ** 2)
+    _wt = wr * alta
+    tom5 = (FLq * _wt[..., None]).sum((0, 1)) / max(1e-6, _wt.sum())
+    # a BARBA (o bigode, o cavanhaque, a barba rala, e a sombra do queixo): embaixo da base do nariz o ESCURO fica como está — só
+    # a cor e o claro saem. Medido: com o escuro comprimido também ali (a barba só pela referência 6–14 L* abaixo do tom), o
+    # bigode fino e a barba rala clareavam (o Gilberto Moraes, o Gustavo Henrique) e a semelhança caía (SFace no jogo −0,12)
+    # a zona da barba: o rosto abaixo da linha da orelha (234/454) à base do nariz passando pela bochecha ao lado da narina
+    # (205/425) — a barba cheia sobe pelas bochechas até ali (o Lucas Silva, o Jadson); com só a reta da base do nariz, a barba das
+    # bochechas era "pele" e clareava
+    _Pb = np.stack([uvr[BARBA_, 0] * PQ, (1 - uvr[BARBA_, 1]) * PQ], 1)
+    _mb = np.zeros((PQ, PQ), np.uint8); cv2.fillPoly(_mb, [np.round(_Pb * 4).astype(np.int32)], 1, lineType=cv2.LINE_8, shift=2)
+    pb = np.clip(cv2.GaussianBlur(_mb.astype(np.float32), (0, 0), 0.05 * IO_UV * kq), 0, 1)
+    dref = ref - tom5
+    ref2 = ref.copy()
+    ref2[..., 0] = tom5[0] + np.where(dref[..., 0] < 0, _joelho(dref[..., 0], JO['tE'], 4.0), _joelho(dref[..., 0], JO['tC'], 3.0))
+    ref2[..., 1:] = tom5[1:] + _joelho(dref[..., 1:], JO['cor'], 2.0)
+    # (na barba, a COR da barba fica: o que é bem mais escuro que o tom não vai para a cor da pele — a barba ficava marrom)
+    _esc_r = pb * np.clip((tom5[0] - ref[..., 0] - 4) / 8, 0, 1)
+    ref2[..., 1:] = ref2[..., 1:] + (ref[..., 1:] - ref2[..., 1:]) * _esc_r[..., None]
+    ref2[..., 0] = ref2[..., 0] + (np.maximum(ref2[..., 0], ref[..., 0]) - ref2[..., 0]) * pb   # (na barba, o escuro da referência fica)
+    if not V5P['TETO']: ref2 = ref.copy()
+    REF = cv2.resize(ref, (S, S), interpolation=cv2.INTER_LINEAR); REF2 = cv2.resize(ref2, (S, S), interpolation=cv2.INTER_LINEAR)
+    PB = cv2.resize(pb, (S, S), interpolation=cv2.INTER_LINEAR)
+    # (i) a LUZ local (a referência levada ao teto) vale no rosto inteiro, também nos olhos e nas sobrancelhas — o Retinex: a
+    # luz é um campo suave por cima de tudo
+    FL1 = FL + (REF2 - REF) * wface[..., None]
+    # (ii) as manchas e o salpicado: só na pele
+    Dv = FL - REF
+    Dm = cv2.GaussianBlur(Dv, (0, 0), 0.025 * IO_UV); Dh = Dv - Dm
+    Dm2 = Dm.copy(); Dh2 = Dh.copy()
+    Dm2[..., 0] = np.where(Dm[..., 0] < 0, _joelho(Dm[..., 0], JO['mE'], 3.0), _joelho(Dm[..., 0], JO['mC'], 2.5))
+    Dm2[..., 1:] = _joelho(Dm[..., 1:], JO['cor'], 1.5)
+    Dh2[..., 0] = _joelho(Dh[..., 0], JO['h'], 2.5); Dh2[..., 1:] = Dh[..., 1:] * 0.4
+    _esc = (PB * np.clip((-Dv[..., 0] - 4) / 8, 0, 1))[..., None]
+    Dm2[..., 1:] = Dm2[..., 1:] + (Dm[..., 1:] - Dm2[..., 1:]) * _esc; Dh2[..., 1:] = Dh2[..., 1:] + (Dh[..., 1:] - Dh2[..., 1:]) * _esc
+    # na barba: o ESCURO de antes (a barba e a sombra dela); o claro e a cor como no resto
+    Dm2[..., 0] = Dm2[..., 0] + (np.minimum(Dm[..., 0], Dm2[..., 0]) - Dm2[..., 0]) * PB; Dh2[..., 0] = Dh2[..., 0] + (np.minimum(Dh[..., 0], Dh2[..., 0]) - Dh2[..., 0]) * PB
+    FL2 = REF2 + Dm2 + Dh2
+    if not V5P['FAIXAS']: FL2 = FL1
+    FL = FL1 + (FL2 - FL1) * ws[..., None]
+    face = cv2.cvtColor(np.clip(FL, [0, -127, -127], [100, 127, 127]).astype(np.float32), cv2.COLOR_Lab2BGR)
+    _bx = (wq > 0.5) & (alta < 0.5)
+    print('v5: pele limpa — tom do rosto', tom5.round(1), 'barba %.0f%% da pele de baixo' % (100 * float((pb[_bx] > 0.5).mean()) if _bx.any() else 0))
 # a cor do rosto casa com a pele da cabeça no anel da emenda (a luz da foto x o albedo da textura): deslocamento em Lab
 FL = lab(face); anel = cobre & (alfa > 0.15) & (alfa < 0.7) & (dt < S * 0.05)
 dif = np.median(HL2[anel], 0) - np.median(FL[anel], 0)
 print('ajuste do rosto (Lab) na emenda:', dif.round(1))
 FL2 = FL.copy(); FL2[..., 0] += dif[0] * 0.25; FL2[..., 1] += dif[1] * 0.2; FL2[..., 2] += dif[2] * 0.2
 face = cv2.cvtColor(FL2.astype(np.float32), cv2.COLOR_Lab2BGR)
+TOM_PELE = tf
+# (iii) v5, a COR: o rosto saía até 10 L* mais claro que o corpo (ΔE00 rosto × corpo mediana 2,8, máx 9,4: o Patrick) — o corpo
+# e a cabeça iam ao tom da foto (tf: a mediana das duas bochechas e da testa) e o rosto não (a luz de lado espelha o lado
+# claro; o 6a guarda o sombreado). Levar o ROSTO ao tf custava a semelhança (os 8 piores: SFace 0,432 → 0,377), e levar a
+# cabeça inteira ao tom do rosto também (−0,019: o contraste do rosto com a testa e as têmporas é dele); então o CORPO vai ao
+# tom do rosto — a mediana da pele de cima do rosto (tom_pele.py regiao_cor: a mesma região da medida da cor,
+# manchas-rosto.mjs corDaPele, o teste-corpo-tela C35) vira o 'pele' do índice — e o PESCOÇO da cabeça vai a ele na
+# costura com o corpo (pescoco.py)
+# (a mediana é tirada no FIM, na textura pronta — com a mistura do rosto com a cabeça na borda, como o jogo e o teste a veem)
 out = H2 * (1 - alfa[..., None]) + face * alfa[..., None]
-cv2.imwrite(os.path.join(saida, 'dbg_face.png'), np.uint8(np.clip(face, 0, 1) * 255))
-cv2.imwrite(os.path.join(saida, 'dbg_alfa.png'), np.uint8(np.clip(alfa, 0, 1) * 255))
+if os.environ.get('ROSTO_DBG'):  # (v5: só com ROSTO_DBG — 2 PNGs de 2048² por jogador enchiam o disco)
+    cv2.imwrite(os.path.join(saida, 'dbg_face.png'), np.uint8(np.clip(face, 0, 1) * 255))
+    cv2.imwrite(os.path.join(saida, 'dbg_alfa.png'), np.uint8(np.clip(alfa, 0, 1) * 255))
 # a íris: a cor da íris da foto (marcos 468–477) no olho da textura (a ilha do olho embaixo: o círculo escuro no meio)
 iris = np.zeros(F.shape[:2], np.uint8)
 for ci in (468, 473):
@@ -494,8 +580,15 @@ for k, (Dc, Wc) in corr.items():
     out32 = np.where((idmap == k)[..., None], out32 + cc, out32)
 out = np.clip(out32, 0, 1)
 print('costura: %d pares de arestas igualados' % len(pares))
+# v5: o pescoço da cabeça no tom do corpo (pescoco.py: o degrau de ΔE00 ~5 na costura com o corpo)
+if V5P['TOM']:
+    from tom_pele import regiao_cor
+    TOM_PELE = np.median(lab(out)[regiao_cor(uvr, S)], 0)
+    print('v5: o tom da pele do rosto %s (o da foto %s): o corpo e o pescoço vão a ele' % (TOM_PELE.round(1), np.round(tf, 1)))
+    from pescoco import corrigir_pescoco
+    out = corrigir_pescoco(out, GOLACO, TOM_PELE)
 cv2.imwrite(os.path.join(saida, 'cabeca_cor.png'), np.uint8(np.clip(out, 0, 1) * 255))
 
-json.dump({'tom_lab_foto': tf.tolist(), 'tom_lab_cabeca': tr.tolist(), 'yaw': D[foto]['yaw']}, open(os.path.join(saida, 'rosto.json'), 'w'))
+json.dump({'tom_lab_foto': tf.tolist(), 'tom_lab_cabeca': tr.tolist(), 'tom_lab_pele': np.asarray(TOM_PELE, float).tolist(), 'yaw': D[foto]['yaw'], 'pescoco': bool(V5P['TOM'])}, open(os.path.join(saida, 'rosto.json'), 'w'))
 print('ok')
 os._exit(0)

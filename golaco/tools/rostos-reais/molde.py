@@ -154,7 +154,21 @@ def regioes_rosto(UVr):
     def maca(ix):
         Q = UVr[ix].copy(); c = Q.mean(0); Q = c + 0.8 * (Q - c); Q[:, 1] -= 0.1 * (Q[:, 1].max() - Q[:, 1].min()); return Q
     r = lambda P: [[round(float(x), 4), round(float(y), 4)] for x, y in P]
-    return {'testa': r(P), 'macas': [r(maca([116, 117, 118, 119, 100, 142, 36, 205, 187, 123])), r(maca([345, 346, 347, 348, 329, 371, 266, 425, 411, 352]))]}
+    # v5 (30/11): os marcos do molde que a medida das MANCHAS v2 usa (tools/lib/manchas-rosto.mjs manchasRosto2, o oval, os
+    # olhos, as sobrancelhas, a boca, as narinas, a base do nariz e os cantos de fora dos olhos), por índice do MediaPipe
+    marcos = sorted(set(MARCOS_MANCHAS))
+    return {'testa': r(P), 'macas': [r(maca([116, 117, 118, 119, 100, 142, 36, 205, 187, 123])), r(maca([345, 346, 347, 348, 329, 371, 266, 425, 411, 352]))],
+            'marcos': {str(i): [round(float(UVr[i, 0]), 4), round(float(UVr[i, 1]), 4)] for i in marcos}}
+
+
+# os índices do MediaPipe que a medida das manchas v2 usa (tools/lib/manchas-rosto.mjs REGIOES2; o mesmo de rosto_na_cabeca.py v5)
+MARCOS_MANCHAS = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150,
+                  136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109,
+                  33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246,
+                  362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398,
+                  70, 63, 105, 66, 107, 55, 65, 52, 53, 46, 300, 293, 334, 296, 336, 285, 295, 282, 283, 276,
+                  61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185,
+                  64, 98, 97, 2, 326, 327, 294, 240, 460, 79, 309, 166, 392, 75, 305] + [168, 6, 197, 195, 5, 4, 1, 19, 94, 2, 98, 327, 64, 294, 129, 358, 49, 279, 48, 278, 115, 344, 220, 440, 45, 275, 131, 360, 102, 331, 240, 460, 75, 305, 193, 417, 122, 351, 245, 465, 188, 412, 174, 399, 217, 437, 198, 420]
 
 
 assert UVr[:468, 0].min() > RET_ROSTO[0] + 0.012 and UVr[:468, 0].max() < RET_ROSTO[0] + RET_ROSTO[2] - 0.012
