@@ -180,9 +180,23 @@ export function conferencia(P, j) {
   return 1 - suave(MARCHA.confere[0], MARCHA.confere[1], desvio);
 }
 
+// A CAMADA A DO MOCAP (Etapa 5.3b; js/mocap.js): com os dados carregados (main.js SOB.mocap; os testes chamam ligarMocap),
+// ela entra no LUGAR da camada procedural de baixo — ficam a fase espalhada e o ritmo de cada um (parametrosMarcha,
+// espalharFase), a rampa da entrada (w), a conferência do braço e o estado filtrado (filtrarMarcha: a velocidade, as
+// componentes para a frente e para o lado e o tempo do ciclo parado); a mistura com a pose do jogo pela velocidade (vSai) não
+// vale (o mocap cobre a corrida, como no jogo). camada(P, j, w, est, semBraco) → o peso aplicado; null desliga.
+let camadaMocap = null;
+export function ligarMocap(camada) { camadaMocap = camada || null; }
+export function mocapLigado() { return !!camadaMocap; }
+
 export function marchar(P, j, mp, w = 1, est = null, semBraco = false) {
   const M = MARCHA;
   if (!M.ligada || !(w > 0) || j.posicao === 'GOL') return 0;
+  if (camadaMocap) {
+    const c = est && est.c != null ? suave(0, 1, est.c) : conferencia(P, j);
+    const wt = w * c;
+    return wt > 0 ? camadaMocap(P, j, wt, est, semBraco) : 0;
+  }
   const s = hyp(j.vx, j.vz), h = j.rumo, fase = j.fase;
   const vf = est ? est.f : j.vx * Math.cos(h) + j.vz * Math.sin(h);
   // k: 0 = a camada, 1 = a pose do jogo (a corrida). Com o estado, as misturas filtradas (rampas de taxa fixa) passam por um
@@ -322,17 +336,33 @@ export function filtrarMarcha(j, est, dt, inicio = false, P = null) {
   const M = MARCHA;
   const v = hyp(j.vx, j.vz), f = j.vx * Math.cos(j.rumo) + j.vz * Math.sin(j.rumo);
   const ct = P ? conferencia(P, j) : null;
+  // (o mocap: a componente para a direita do rumo, filtrada como a da frente, e o tempo do ciclo parado — que segue andando
+  // também quando o estado recomeça)
+  const l = -j.vx * Math.sin(j.rumo) + j.vz * Math.cos(j.rumo);
+  est.t = (est.t ?? 0) + dt;
   if (inicio || est.v == null) {
-    est.v = v; est.f = f; est.k = misturaAlvo(v); est.g = ganhoAlvo(f); est.c = ct;
+    est.v = v; est.f = f; est.l = l; est.k = misturaAlvo(v); est.g = ganhoAlvo(f); est.c = ct;
+    est.vm = v; est.fm = f; est.lm = l; est.gm = j.giro || 0;
     return est;
   }
   const a = 1 - Math.exp(-dt / M.filtroV);
-  est.v += (v - est.v) * a; est.f += (f - est.f) * a;
+  est.v += (v - est.v) * a; est.f += (f - est.f) * a; est.l = (est.l ?? l) + (l - (est.l ?? l)) * a;
+  // (o mocap: a velocidade da mistura com teto de mudança e o giro, como no estado do jogo — js/mocap.js estadoJogo)
+  filtrarMocap(est, v, f, l, j.giro || 0, dt);
   const dk = dt / M.taxaSai, dg = dt * M.taxaGanho, dc = dt / M.taxaConfere;
   est.k += clamp(misturaAlvo(est.v) - est.k, -dk, dk);
   est.g += clamp(ganhoAlvo(est.f) - est.g, -dg, dg);
   est.c = ct == null ? null : est.c == null ? ct : est.c + clamp(ct - est.c, -dc, dc);
   return est;
+}
+
+/** O estado do mocap nas cenas (as constantes do js/mocap.js MOCAP, copiadas: este módulo não importa o mocap). */
+const MOC_FILTRO = { v: 0.12, dir: 0.25, acel: 3 };
+function filtrarMocap(est, v, f, l, g, dt) {
+  if (est.vm == null) { est.vm = v; est.fm = f; est.lm = l; est.gm = g; return; }
+  const a = 1 - Math.exp(-dt / MOC_FILTRO.v), ad = 1 - Math.exp(-dt / MOC_FILTRO.dir), dv = MOC_FILTRO.acel * dt;
+  est.vm += clamp((v - est.vm) * a, -dv, dv); est.fm += clamp((f - est.fm) * ad, -dv, dv); est.lm += clamp((l - est.lm) * ad, -dv, dv);
+  est.gm += (g - est.gm) * a;
 }
 
 /** A rampa de entrada da camada pelo tempo (s) desde o começo da cena. */

@@ -38,7 +38,9 @@ const SOB_DEMANDA_ARQ = ['js/render/replay.js', 'js/render/replay-roteiro.js', '
   // o impostor octaédrico da torcida (item 69, PR 3): chega com as cadeiras 3D e assa quando o modelo do torcedor chega
   'js/render/impostor.js', 'js/render/impostor-dados.js',
   // a pausa do item 58: o cartão do meu time e as Estatísticas (a lista da pausa é do 1º quadro: abre no 1º Esc)
-  'js/pausa-tela.js', 'css/pausa.css'];
+  'js/pausa-tela.js', 'css/pausa.css',
+  // o mocap da locomoção (Etapa 5.3: a camada e os ciclos capturados; até chegarem, a pose do jogo)
+  'js/mocap.js', 'assets/mocap/locomocao.js'];
 // a fonte da cara do TM na pausa sem ?tm (item 58): só com a pausa na tela ou pela pré-carga dela (main.js SOB.pausa) — nunca no
 // download inicial sem ?tm (com ?tm o tm.css a usa desde o 1º quadro)
 const FONTES_PAUSA = ['assets/tm/fontes/inter-400.woff2', 'assets/tm/fontes/inter-600.woff2', 'assets/tm/fontes/inter-800.woff2'];

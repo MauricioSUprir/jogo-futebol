@@ -77,6 +77,17 @@ const CJ = await imp('cortejo.js');
 const JG = await imp('jogador.js');
 let MA = null;
 try { MA = await imp('marcha.js'); } catch (e) { MA = null; }
+// a camada A do MOCAP (Etapa 5.3; js/mocap.js): com os dados, ela entra no LUGAR da camada procedural do marchar — como na
+// página (main.js SOB.mocap → ligarMocap). As guardas (G1, G2 por boneco e tick, G8, S3) valem para ela; --sem-mocap mede a
+// camada procedural do item 61 (a base de antes do mocap)
+const SEM_MOCAP = args.includes('--sem-mocap');
+if (MA && MA.ligarMocap && !SEM_MOCAP) {
+  try {
+    const MC = await imp('mocap.js');
+    const L = (await import(pathToFileURL(path.join(RAIZ, 'assets/mocap/locomocao.js')).href)).LOCOMOCAO;
+    MA.ligarMocap(MC.camadaCena(MC.decodificar(L)));
+  } catch (e) { /* sem o mocap: a camada procedural */ }
+}
 const ES = await imp('render/esqueleto.js');
 const CD = await imp('render/corpo-dados.js');
 const indice = JSON.parse(fs.readFileSync(path.join(RAIZ, 'assets/jogador/corpo.json'), 'utf8'));
