@@ -3,7 +3,7 @@
 // mesmos passos nas duas (o mocap é só desenho). O relógio manual, sem o HUD, a câmera livre na frente do ator:
 //   olhar        — a partida IA × IA: um jogador sem a bola com ela de lado (a cabeça vira para a bola sobre o pescoço);
 //   tecnico      — o treinador da casa batendo palmas ou no "o que foi?" (as mãos dos clipes);
-//   comemoracao  — o gol roteirizado: um do resto do time comemorando (a cadeia de festas no lugar do punho no ar);
+//   comemoracao  — o gol roteirizado: um do resto do time que parou comemorando (a cadeia de festas no lugar do punho no ar);
 //   substituicao — quem entra esperando (o parado) e quem sai batendo palmas para a torcida.
 // Uma folha por cena e por corpo (o manequim e o ?corpo=humano).
 //   node tools/prints-mocap-cenas.mjs <pasta> [--corpos manequim,humano] [--cenas olhar,tecnico,comemoracao,substituicao] [--q alta]
@@ -117,9 +117,11 @@ const CENA = {
       if (!r.ok) return null;
       return pg.evaluate(() => {
         const g = window.__golaco;
-        for (let i = 0; i < 2000 && !(g.comemoracao.ativa && g.comemoracao.estado.t >= 1.8); i++) g.relogio.avancar(1000 / 60);
+        // (a festa capturada é de quem PAROU ou anda: o 1º do resto do time abaixo de 1 m/s depois de 1,8 s; trotando fica o punho)
+        const parado = () => (g.comemoracao.atores() || []).filter(a => a.papel === 'resto' && !a.goleiro && a.v < 1).sort((a, b) => b.z - a.z);
+        for (let i = 0; i < 2000 && !(g.comemoracao.ativa && g.comemoracao.estado.t >= 1.8 && parado().length); i++) g.relogio.avancar(1000 / 60);
         if (!g.comemoracao.ativa) return null;
-        const at = g.comemoracao.atores().filter(a => a.papel === 'resto' && !a.goleiro).sort((a, b) => b.z - a.z);
+        const at = parado();
         return at.length ? { id: at[0].id, t: g.comemoracao.estado.t } : null;
       });
     },
