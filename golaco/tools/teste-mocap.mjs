@@ -3,12 +3,12 @@
 // tools/mocap/gerar.mjs a partir do Microsoft Rocketbox, da CMU e do 100STYLE). Contrato "Mocap — Etapa 5.3" no
 // CONTRATOS.md; pesquisa e números: PESQUISA-ETAPA5.md, "Etapa 5.3a/5.3b".
 //  D — os DADOS: D1 a codificação "smallest three" (100 mil rotações ao acaso: erro médio ≤ 0,1°, máximo ≤ 0,2°) e o asset
-//      decodificado e recodificado sai igual palavra a palavra; D2 os ciclos fecham sem degrau (a 2ª diferença na emenda
+//      o erro guardado pelo gerador nos dados do asset (os mesmos limites); D2 os ciclos fecham sem degrau (a 2ª diferença na emenda
 //      — a amostra 31 → 0 e, nos de meia passada, 15 → 16 — ≤ 2°); D3 o espelho: nos ciclos de frente e de costas a amostra
 //      s + 16 é o espelho da s (E ↔ D) — ≤ 0,01°; D4 o asset ≤ 26 KB e os ciclos de cada família em ordem de velocidade.
 //  M — as METAS na pose DESENHADA da partida IA × IA (a mesma conta na captura: tools/lib/mocap-medidas.mjs; trechos de
 //      ≥ 0,67 s sem a bola, |a| ≤ 1,5 m/s², o corpo alinhado com a velocidade; p5–p95 dentro de cada trecho, a mediana dos
-//      trechos), base (a camada desligada: a pose do jogo de hoje) × com a camada, de 3 a 6 m/s: M1 a obliquidade da pelve
+//      trechos), base (a camada desligada: a pose do jogo de hoje) × com a camada, de 2,4 a 5,5 m/s: M1 a obliquidade da pelve
 //      7–15° (captura: CMU 8,7–10,3; Rocketbox 5,8–8,9); M2 a rolagem do tronco 5–14° (CMU 6,3–7,7); M3 o cotovelo
 //      (ângulo interno médio) 65–90° (CMU 64–74, Rocketbox 84–105); M4 o braço p5–p95 ≤ 75° de 3 a 5 m/s (CMU 27–43,
 //      Rocketbox 40–44) e ≤ a captura a ~6 m/s + 10° (a única captura livre nessa faixa, o Rocketbox fast: 55–86°); M5 a
@@ -17,10 +17,12 @@
 //      pouso ao fim do apoio); G3 a cabeça desenhada = a da simulação no pulo do cabeceio, do começo ao contato (≤ 1 mm;
 //      cabeceios roteirizados e os da partida); G4 nenhum osso gira > 25° num passo onde a pose do jogo gira < 10° (a camada
 //      não cria salto); G5 os ossos com o comprimento da pose (≤ 1 mm) e nenhum NaN; G6 sem os dados ou com peso 0 a pose
-//      sai IGUAL (bit a bit) e a mesma entrada dá a mesma saída; G7 o custo ≤ 0,1 ms por passo para 22 jogadores (Node);
+//      sai IGUAL (bit a bit) e a mesma entrada dá a mesma saída (o estado anda uma vez por passo); G7 o custo para 22
+//      jogadores (Node) ≤ 2,5× o da pose do jogo (o ~0,1 ms do plano ao lado; a CPU desta máquina varia ±20%);
 //      G8 a mão ou o antebraço dentro do tronco ou da coxa (raios do manequim): com ≤ sem + 1 ponto.
-// Na base (sem o mocap) reprova M1–M4 e o resto não existe (o teste falha ao carregar).
-//   node tools/teste-mocap.mjs [--js <pasta js>] [--sementes N] [--min M]
+// Na base (sem o mocap) o teste não carrega; com a camada desligada (--sem-camada: MOCAP.ligado = false, a pose do jogo de hoje)
+// reprova M1–M3 (a pelve sem obliquidade, o tronco sem rolagem, o cotovelo a 127°).
+//   node tools/teste-mocap.mjs [--js <pasta js>] [--sementes N] [--min M] [--sem-camada] [--detalhe]
 import path from 'node:path';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -48,6 +50,7 @@ const P = await imp('partida.js');
 const MC = await imp('mocap.js');
 const L = (await import(pathToFileURL(path.join(RAIZ, 'assets/mocap/locomocao.js')).href)).LOCOMOCAO;
 const D = MC.decodificar(L);
+if (args.includes('--sem-camada')) MC.MOCAP.ligado = false;
 
 // ================================================================================================ D: os dados
 {
@@ -218,25 +221,26 @@ for (let sem = 1; sem <= NSEM; sem++) {
   }
 }
 
-// as metas (3 a 6 m/s: as bandas 1–4 com a metade de cima da 0 — 2,4–3,0 fica informativa)
+// as metas (2,4 a 5,5 m/s: as bandas 0–3 — em 1,5 min × 4 sementes a corrida firme de 3 a 5,5 m/s dá só ~8 trechos; a 5,5–6,5
+// só o braço)
 const junta = (lado, bs) => bs.flatMap(b => tre[lado][b]);
 const md = (xs, k) => mediana(xs.map(x => x[k]));
 const linhaBandas = (k, f = f1) => BANDAS.map((b, i) => `${b[0]}–${b[1]}: ${f(md(tre.base[i], k))} → ${f(md(tre.moc[i], k))} (${tre.moc[i].length})`).join(' · ');
-const B36 = [1, 2, 3], B35 = [1, 2, 3], B6 = [4];
+const B36 = [0, 1, 2, 3], B35 = [0, 1, 2, 3], B6 = [4];
 {
   const mb = junta('base', B36), mm = junta('moc', B36);
-  reg('M1 obliquidade da pelve p5–p95 (3–5,5 m/s)', `${f1(md(mb, 'obliq'))} → ${f1(md(mm, 'obliq'))}°`, '7–15°', md(mm, 'obliq') >= 7 && md(mm, 'obliq') <= 15);
+  reg('M1 obliquidade da pelve p5–p95 (2,4–5,5 m/s)', `${f1(md(mb, 'obliq'))} → ${f1(md(mm, 'obliq'))}°`, '7–15°', md(mm, 'obliq') >= 7 && md(mm, 'obliq') <= 15);
   reg('   (por banda: base → mocap, trechos)', linhaBandas('obliq'), '', true, true);
-  reg('M2 rolagem do tronco p5–p95 (3–5,5 m/s)', `${f1(md(mb, 'rolagem'))} → ${f1(md(mm, 'rolagem'))}°`, '5–14°', md(mm, 'rolagem') >= 5 && md(mm, 'rolagem') <= 14);
+  reg('M2 rolagem do tronco p5–p95 (2,4–5,5 m/s)', `${f1(md(mb, 'rolagem'))} → ${f1(md(mm, 'rolagem'))}°`, '5–14°', md(mm, 'rolagem') >= 5 && md(mm, 'rolagem') <= 14);
   reg('   (por banda)', linhaBandas('rolagem'), '', true, true);
-  reg('M3 cotovelo, ângulo interno médio (3–5,5 m/s)', `${f1(md(mb, 'cotovelo'))} → ${f1(md(mm, 'cotovelo'))}°`, '65–90°', md(mm, 'cotovelo') >= 65 && md(mm, 'cotovelo') <= 90);
+  reg('M3 cotovelo, ângulo interno médio (2,4–5,5 m/s)', `${f1(md(mb, 'cotovelo'))} → ${f1(md(mm, 'cotovelo'))}°`, '65–90°', md(mm, 'cotovelo') >= 65 && md(mm, 'cotovelo') <= 90);
   reg('   (por banda)', linhaBandas('cotovelo'), '', true, true);
   const b35 = junta('moc', B35), b35b = junta('base', B35), b6 = junta('moc', B6), b6b = junta('base', B6);
-  reg('M4 braço p5–p95 (3–5,5 m/s)', `${f1(md(b35b, 'braco'))} → ${f1(md(b35, 'braco'))}°`, '≤ 75°', md(b35, 'braco') <= 75);
+  reg('M4 braço p5–p95 (2,4–5,5 m/s)', `${f1(md(b35b, 'braco'))} → ${f1(md(b35, 'braco'))}°`, '≤ 75°', md(b35, 'braco') <= 75);
   reg('M4 braço p5–p95 (5,5–6,5 m/s)', `${f1(md(b6b, 'braco'))} → ${f1(md(b6, 'braco'))}°`, '≤ 86 + 10° (Rocketbox fast)', b6.length === 0 || md(b6, 'braco') <= 96);
   reg('   (por banda)', linhaBandas('braco'), '', true, true);
   const fr = xs => xs.filter(x => x.cabMenor).length / (xs.length || 1);
-  reg('M5 a cabeça oscila menos que o tronco (fração dos trechos, 3–5,5 m/s)', `${f2(fr(mb))} → ${f2(fr(mm))}`, '≥ 0,70', fr(mm) >= 0.7);
+  reg('M5 a cabeça oscila menos que o tronco (fração dos trechos, 2,4–5,5 m/s)', `${f2(fr(mb))} → ${f2(fr(mm))}`, '≥ 0,70', fr(mm) >= 0.7);
   reg('   torção ombros × quadris (informativo)', linhaBandas('torcao'), '', true, true);
   reg('   flexão do tronco (informativo)', linhaBandas('flexao'), '', true, true);
 }

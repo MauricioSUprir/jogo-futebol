@@ -160,21 +160,22 @@ const misturaAlvo = v => suave(MARCHA.vSai[0], MARCHA.vSai[1], v);
  * amp·sen(π·fase) e a dobra fixa `flex`, dos ombros da pose; a camada inteira até MARCHA.confere[0], nada além de [1].
  */
 export function conferencia(P, j) {
+  bracosPassada(P, j, _BP);
   let desvio = 0;
   for (let q = 0; q < 2; q++) {
-    const iC = q ? J.cotoveloD : J.cotoveloE, iM = q ? J.maoD : J.maoE;
-    bracoPassada(P, j, q, _C, _H);
+    const iC = q ? J.cotoveloD : J.cotoveloE, iM = q ? J.maoD : J.maoE, k = q * 3;
     desvio = Math.max(desvio,
-      hyp(P[iC * 3] - _C[0], P[iC * 3 + 1] - _C[1], P[iC * 3 + 2] - _C[2]),
-      hyp(P[iM * 3] - _H[0], P[iM * 3 + 1] - _H[1], P[iM * 3 + 2] - _H[2]));
+      hyp(P[iC * 3] - _BP[k], P[iC * 3 + 1] - _BP[k + 1], P[iC * 3 + 2] - _BP[k + 2]),
+      hyp(P[iM * 3] - _BP[6 + k], P[iM * 3 + 1] - _BP[7 + k], P[iM * 3 + 2] - _BP[8 + k]));
   }
   return 1 - suave(MARCHA.confere[0], MARCHA.confere[1], desvio);
 }
+const _BP = new Float64Array(12);
 /**
- * O braço da passada do braço q (0 = E) da pose P — a conta do anim.js, a mesma da conferência: o balanço amp·sen(π·fase) e a
- * dobra `flex`, dos ombros da pose — com o cotovelo em C e a mão em H (o js/mocap.js soma a ele o desvio da captura).
+ * Os braços da passada da pose P — a conta do anim.js, a mesma da conferência: o balanço amp·sen(π·fase) e a dobra `flex`,
+ * dos ombros da pose — em o: o cotovelo E e o D (0–5) e a mão E e a D (6–11) (o js/mocap.js soma a eles o desvio da captura).
  */
-export function bracoPassada(P, j, q, C, H) {
+export function bracosPassada(P, j, o) {
   const s = hyp(j.vx, j.vz), fase = j.fase;
   const iE = J.ombroE * 3, iD = J.ombroD * 3;
   let orx = P[iD] - P[iE], orz = P[iD + 2] - P[iE + 2];
@@ -183,10 +184,14 @@ export function bracoPassada(P, j, q, C, H) {
   const ofx = orz, ofz = -orx;
   const amp = lerp(0.25, 0.95, clamp(s / 7, 0, 1)), flex = lerp(0.35, 1.45, clamp(s / 5, 0, 1));
   const abre = MARCHA.abre + (j.cond && j.cond.pedalada ? 0.35 : 0);
-  const lado = q ? 1 : -1, iO = q ? J.ombroD : J.ombroE;
-  const bal = amp * Math.sin(Math.PI * fase) * (lado < 0 ? 1 : -1);
-  braco(P[iO * 3], P[iO * 3 + 1], P[iO * 3 + 2], ofx, ofz, orx, orz, lado, bal, bal + flex, abre);
-  if (C !== _C) { C[0] = _C[0]; C[1] = _C[1]; C[2] = _C[2]; H[0] = _H[0]; H[1] = _H[1]; H[2] = _H[2]; }
+  const sf = amp * Math.sin(Math.PI * fase);
+  for (let q = 0; q < 2; q++) {
+    const lado = q ? 1 : -1, iO = q ? iD : iE, bal = lado < 0 ? sf : -sf;
+    braco(P[iO], P[iO + 1], P[iO + 2], ofx, ofz, orx, orz, lado, bal, bal + flex, abre);
+    const k = q * 3;
+    o[k] = _C[0]; o[k + 1] = _C[1]; o[k + 2] = _C[2]; o[6 + k] = _H[0]; o[7 + k] = _H[1]; o[8 + k] = _H[2];
+  }
+  return o;
 }
 
 // A CAMADA A DO MOCAP (Etapa 5.3b; js/mocap.js): com os dados carregados (main.js SOB.mocap; os testes chamam ligarMocap),
