@@ -1297,6 +1297,7 @@ function guardar(a) {
  */
 export function camadaClipes(DC) {
   const usos = uso => DC.porUso.get(uso) || [];
+  const CADEIA = COMEMORA.cadeia.map(n => DC.porNome.get(n)).filter(Boolean);
   const API = {
     DC,
     /** A festa da última comemoração do autor (a escolha do próximo gol não repete). */
@@ -1484,8 +1485,7 @@ export function camadaClipes(DC) {
    * Trotando para o grupo, o tronco e a raiz do clipe saem pela velocidade (o trote é da locomoção) e os braços ficam.
    */
   function festaEmCadeia(a, tr, t, chave) {
-    const lista = COMEMORA.cadeia.map(n => DC.porNome.get(n)).filter(Boolean);
-    const n = lista.length;
+    const lista = CADEIA, n = lista.length;
     if (!n) return 0;
     const s = a.mcF ?? (a.mcF = { i: 0, t0: 0, est: {}, h: hashCena(a.id | 0, chave), nome: null });
     const passo = n > 1 ? 1 + (s.h >>> 8) % (n - 1) : 0, e = COMEMORA.emenda;
