@@ -1668,6 +1668,25 @@ O Chromium headless não passa pelo proxy: os testes usam `tools/cdn-route.mjs`
   **Online 3D** (`js/online3d.js`, `jogarOnline`; dono, 16/10): sala privada por código/link (`?online3d=`), o anfitrião
   aceita ou recusa, cada um escolhe o SEU time, o anfitrião monta o pedido `modo: "online"`, só o anfitrião grava h2h e
   ranking, sair no meio = W.O. (fair play). Teste `ferramentas/testar-online3d.mjs [--golaco]`.
+- **Físico real dos jogadores** (dono, 30/11: "o físico dos jogadores tem que ser mais real, e baseado na real e parecido";
+  PR #665; `ferramentas/fisico/README.md`): os jogadores REAIS da edição pro levam a altura e o peso do Wikidata (CC0;
+  P2048/P2067) — `assets/fisico.js` (`window.TM_FISICO`, 174 KB, 76 KB com gzip, um script logo depois do `photo-index.js`;
+  a chave é a da foto: `"<liga>-<clube>"` + o nome pelo slug do `placeholders.js`). Cobertura (30/11): altura real em 8 602 dos
+  15 884 reais (54,2%; en 94%, it 85%, es 83%, br 60%, br3 13%), peso real em 2 354 (14,8%). Achados por `ferramentas/fisico/`
+  (`listar.mjs` → `buscar.py` → `gerar.py`): o QID dos créditos das fotos ou a busca por nome entre os jogadores de futebol,
+  decidida pela idade (±1 ano em 1º/10/2026), o clube (P54) e a nacionalidade; precisão medida contra os QIDs conhecidos de
+  99,1% a 100% por regra. Quem não tem o dado real (a edição pública inteira, os elencos gerados, o peso que falta) sorteia pela
+  distribuição REAL da posição: `data.js FISICO_POS` (altura média ± dp e IMC por posição, medidos nos reais do arquivo — GOL
+  189,4 ± 4,5, ZAG 186,8, CA 183,5, VOL 181,0, MC 179,0, LD/LE 178,7, MEI 177,4, ME/MD 177,0, PE/PD 176,5; IMC 22,4–23,0 ± 1,3–1,5;
+  batem com o CIES e com Bongiovanni et al. 2023) + `FISICO_LIGA` (it +2,5 cm … mx −3,1). **A conta usa os MESMOS dois sorteios do
+  rng do mundo** (eram `R.int(168, 196)` e `R.int(62, 92)`): o resto do mundo sai igual, número por número (o leilão, os
+  atributos, as idades). Peça nova que sorteia no `generateWorld` NUNCA muda o número de chamadas ao `rng`. Fora: a base e os
+  newgens da carreira (`competitions.js`, `scouting.js`: adolescentes, `Math.random`) e o Viverde (altura fixa do dono).
+  Teste: `ferramentas/testar-fisico.mjs` (no job node do `tm-testes.yml`; F6 = o mundo só muda na altura e no peso, contra o
+  sorteio de antes e, com o git ou `--base`, contra a main). Refazer quando o `PRO_SQUADS` mudar: o F2 acusa as entradas órfãs.
+  Lições: a API da Wikipedia (e a do Commons) dá 429 a esta máquina — o SPARQL do Wikidata responde; o nome igual não basta
+  (homônimos da mesma idade): validar cada regra de casamento contra um conjunto de identidade conhecida (os QIDs dos créditos)
+  antes de usar; a idade do TM às vezes não é a real (o mesmo nome no mesmo clube com 2–8 anos de diferença).
 - **Modo Leilão** (dono, 14/11; plano `PLANO-LEILAO.md`, as decisões na §7, o que o código pediu de diferente na §8): "Leilão"
   (ícone `gavel`) em "Mais modos". **PR 1 (v382): o TREINO num aparelho** — você + 1 a 7 bots (nomes "Bot Arrojado",
   "Bot Paciente"…, clubes inventados, escudo desenhado do Ultimate, cores sem repetir), os jogadores da liga escolhida no

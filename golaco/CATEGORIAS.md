@@ -191,6 +191,7 @@
 | 48 | Fotógrafos atrás do gol | 10 |
 | 50–51 | ✅ **O mocap da corrida**: os jogadores correm com o movimento capturado de corredores de verdade — o quadril que cai e sobe a cada passo, o tronco que balança, o cotovelo dobrado e o braço que vai e volta como na corrida real, de frente, de costas e de lado, cada um com o seu jeito; os pés, a bola e o ritmo continuam os do jogo; no jogo, no túnel e nas cenas, no boneco simples e no corpo novo (#662) | — |
 | 52–53 | ✅ **O mocap nas cenas e o olhar**: na comemoração quem chega de longe festeja com movimentos capturados (o V, o soco, os socos), o autor ergue os braços com uma festa de verdade; quem espera parado nas cenas, na fila do pré-jogo e na substituição se mexe como gente parada (o peso de um pé para o outro, os braços soltos); as palmas, o aceno do melhor em campo e as palmas e o "o que foi?" do treinador capturados; na partida a cabeça de cada jogador vira para a bola e a mão gira como a da captura; nos dois corpos (#663). A rolagem do pé ficou para você decidir | — |
+| 132 | ✅ **O físico de cada jogador como o de verdade**: os jogadores reais da versão de teste com a altura e o peso reais (do Wikidata: a altura de mais da metade, 94% na Premier League), e os outros com a altura e o peso de verdade da posição deles (goleiro ~1,89 m, zagueiro ~1,87, centroavante ~1,83, ponta ~1,76) e da liga (a italiana mais alta, a mexicana mais baixa) — antes todo mundo tinha de 1,68 a 1,96 m por sorteio, igual em qualquer posição (#665) | 6 |
 | 54 | Rostos reais das outras ligas (uma por PR) | ~5 por liga |
 | 55 | Os 418 estádios sem forma própria, em lotes | ~10 por lote |
 
@@ -310,11 +311,17 @@
     - o aperto de mão continua o de antes (a captura de uma pessoa só não encontra a mão da outra);
     - a cabeça vira até 70° para a bola só na partida (dá para mais ou menos, ou também nas cenas);
     - no treinador, só as mãos dos movimentos capturados; o melhor em campo acena para a torcida no lugar do soco no ar.
+39. 📏 O físico de verdade (#665): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - a altura e o peso reais vêm só do Wikidata (a altura de 54% dos jogadores reais, o peso de 15%; a Wikipedia recusa esta
+      máquina e o Transfermarkt não deixa);
+    - quem não tem o dado real ganha a altura e o peso de verdade da posição e da liga (dá para só pela posição);
+    - os garotos da base e os da carreira e o Viverde ficaram como estavam (a altura do Viverde, só você sabe).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 📏 O físico de verdade: os jogadores reais da versão de teste com a altura e o peso reais (do Wikidata) e os outros com os da posição e da liga deles (goleiro ~1,89 m, ponta ~1,76); antes todo mundo tinha de 1,68 a 1,96 m por sorteio (#665)
 - 🎉 O mocap nas cenas e o olhar: na comemoração quem chega de longe festeja com movimentos de gente de verdade (o V, o soco, os socos) e o autor ergue os braços numa festa capturada; quem espera parado nas cenas, na fila do pré-jogo e na substituição troca o peso de um pé para o outro e solta os braços; as palmas e o aceno do melhor em campo, as palmas para a torcida e as do treinador, e o "o que foi?" dele, capturados; na partida a cabeça de cada jogador vira para a bola (os olhos fazem o resto) e a mão gira como a da captura; os pés e o jogo não mudam; nos dois corpos (#663)
 - 🏃 O mocap da corrida: os jogadores correm com o movimento de corredores de verdade (o quadril que cai e sobe a cada passo, o tronco que balança, o cotovelo dobrado e o braço que vai e volta como na corrida real), de frente, de costas e de lado, cada um com o seu jeito; os pés, a bola e o ritmo do jogo não mudam; no jogo, no túnel e nas cenas, nos dois corpos (#662)
 - 🙂 A pele dos closes: a pele com a luz de pele de verdade, os poros e as linhas finas, o olho molhado, o suor que traz o brilho da testa e do nariz com o jogo e o esforço, o rosto e o pescoço no mesmo tom na sombra; no cabeceio a cabeça encosta na bola e o joelho não murcha na dobra forte; a semelhança com a foto igual no apito, sem pesar no celular; só desenho, o jogo continua igual (#661)
