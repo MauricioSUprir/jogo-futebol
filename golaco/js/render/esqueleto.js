@@ -68,6 +68,8 @@ const MEMBROS = [
   [16, 0, JE.joelhoD, JE.tornozeloD], [17, 16, -1, -1], [18, 17, -1, -1],
 ];
 const ESC_MIN = 0.9, ESC_MAX = 1.1;
+/** Alguma largura do físico diferente de 1? */
+const temLargura = a => { for (let i = 0; i < a.length; i++) if (a[i] !== 1) return true; return false; };
 /**
  * O VOLUME NA DOBRA FORTE (Etapa 5.4, item 49 da FILA: "volume na dobra ≥ 80%", o joelho a 120° do chute): a pele linear
  * murcha a junta que dobra muito (o "efeito papel de bala": a seção perto do joelho guardava 77% da área a 120°). O ajudante de
@@ -83,7 +85,9 @@ const sq = Math.sqrt;
  * do JOGO em pé. Devolve {pele(pose, out, off), juntasDesenho(pose, out), mundo(pose, out), bind}.
  */
 export function criarEsqueleto(repouso) {
-  const QUEDA = repouso.queda, ABRE = repouso.abre, L1 = repouso.braco, L2 = repouso.antebraco;
+  // as medidas do corpo de hoje; as de agora (o físico de cada jogador, render/fisico.js: × s, o fator da altura) em escalar()
+  const QUEDA0 = repouso.queda, ABRE0 = repouso.abre, L10 = repouso.braco, L20 = repouso.antebraco;
+  let QUEDA = QUEDA0, ABRE = ABRE0, L1 = L10, L2 = L20;
   const SOBE_TORN = repouso.sobeTornozelo ?? 0;
   const IA = new Int32Array(OSSOS.map(o => JE[o[0]]));
   const IB = new Int32Array(OSSOS.map(o => (o[1] ? JE[o[1]] : -1)));
@@ -143,6 +147,18 @@ export function criarEsqueleto(repouso) {
   const BP = new Float64Array(9), PE_REP = new Float64Array(6);
   let temPeRep = false;
   let LC = 0.45, LK = 0.45; // coxa e canela do JOGO (do repouso; a postura do desenho refaz o joelho com elas)
+  let LC0 = LC, LK0 = LK, ES = 1;
+  /**
+   * O físico do boneco (render/fisico.js; a pose já vem no corpo dele — ajustarPose): os comprimentos do desenho (o ombro, o
+   * braço, a coxa e a canela) × s. Sem ele (ou s 1), os de hoje, bit a bit.
+   */
+  function escalar(corpo) {
+    // (o da pose: deitado o fator volta a 1 — render/fisico.js ajustarPose)
+    const s = corpo ? (corpo.sPose > 0 ? corpo.sPose : corpo.s > 0 ? corpo.s : 1) : 1;
+    if (s === ES) return;
+    ES = s;
+    QUEDA = QUEDA0 * s; ABRE = ABRE0 * s; L1 = L10 * s; L2 = L20 * s; LC = LC0 * s; LK = LK0 * s;
+  }
   function basePe(po, a, t, q) {
     let fx = po[q] - po[t], fy = po[q + 1] - po[t + 1], fz = po[q + 2] - po[t + 2];
     let l = sq(fx * fx + fy * fy + fz * fz) || 1e-9; fx /= l; fy /= l; fz /= l;
@@ -494,6 +510,7 @@ export function criarEsqueleto(repouso) {
   temPeRep = true;
   LC = sq((R0[JE.joelhoE * 3] - R0[JE.quadrilE * 3]) ** 2 + (R0[JE.joelhoE * 3 + 1] - R0[JE.quadrilE * 3 + 1]) ** 2 + (R0[JE.joelhoE * 3 + 2] - R0[JE.quadrilE * 3 + 2]) ** 2);
   LK = sq((R0[JE.tornozeloE * 3] - R0[JE.joelhoE * 3]) ** 2 + (R0[JE.tornozeloE * 3 + 1] - R0[JE.joelhoE * 3 + 1]) ** 2 + (R0[JE.tornozeloE * 3 + 2] - R0[JE.joelhoE * 3 + 2]) ** 2);
+  LC0 = LC; LK0 = LK;
   {
     const p = JE.peito * 3, n = JE.pescoco * 3;
     let yx = R0[n] - R0[p], yy = R0[n + 1] - R0[p + 1], yz = R0[n + 2] - R0[p + 2];
@@ -586,7 +603,8 @@ export function criarEsqueleto(repouso) {
    * mão de apoio do carrinho deitado (item 77): o punho no chão (render/apoio-mao.js); o peso de cada lado fica para a palma
    * (mundoDesenho).
    */
-  function postura(po, v, peso, o) {
+  function postura(po, v, peso, o, corpo = null) {
+    escalar(corpo);
     posturaCorpo(po, v, peso, o);
     WAP[0] = WAP[1] = 0;
     if (peso > 0) for (let l = 0; l < 2; l++) {
@@ -678,9 +696,9 @@ export function criarEsqueleto(repouso) {
    * do anim.js), escritas em out (Float32Array ou Float64Array) a partir de off: 12 floats por osso (3×4 por linhas).
    * v: a velocidade do boneco (m/s; sem ela, 1,5 = andando); peso 0–1 da postura do desenho (0 = a pose do jogo).
    */
-  function pele(po, out, off = 0, v = 1.5, peso = 1) {
+  function pele(po, out, off = 0, v = 1.5, peso = 1, corpo = null) {
     lerExtras(po);
-    postura(po, v, peso, PS);
+    postura(po, v, peso, PS, corpo);
     juntasDesenho(PS, D);
     mundoDesenho(D, W);
     // escala ao longo do eixo Y de cada osso com eixo
@@ -688,11 +706,16 @@ export function criarEsqueleto(repouso) {
       if (IB[b] < 0 || b === 15 || b === 18) continue; // o pé é rígido (o tornozelo do desenho preso a ele)
       const a = IA[b] * 3, c = IB[b] * 3;
       let k = sq((D[c] - D[a]) ** 2 + (D[c + 1] - D[a + 1]) ** 2 + (D[c + 2] - D[a + 2]) ** 2) / compr[b];
-      k = k < ESC_MIN ? ESC_MIN : k > ESC_MAX ? ESC_MAX : k;
+      // (o limite em volta do comprimento do físico: o pescoço não escala — a cabeça vai junto dele sem escalar)
+      if (ES !== 1 && b !== 3) { k /= ES; k = (k < ESC_MIN ? ESC_MIN : k > ESC_MAX ? ESC_MAX : k) * ES; }
+      else k = k < ESC_MIN ? ESC_MIN : k > ESC_MAX ? ESC_MAX : k;
       const i = b * 12;
       W[i + 1] *= k; W[i + 5] *= k; W[i + 9] *= k;
     }
     multiplicar(W, INV, N_PRINC, out, off);
+    // o físico (render/fisico.js): a largura e a espessura de cada osso (o X e o Z do referencial dele, em volta do eixo); os
+    // ajudantes de meio giro (abaixo) saem das rotações SEM ela (a conta de sempre) e levam a média das duas regiões
+    const larg = corpo && corpo.ossos && temLargura(corpo.ossos) ? corpo.ossos : null;
     for (let h = 0; h < AJ_PAR.length; h++) {
       const b = N_PRINC + h, ia = IA[b], ob = off + b * 12;
       meio(out, off + AJ_PAR[h][0] * 12, off + AJ_PAR[h][1] * 12, ob);
@@ -705,19 +728,28 @@ export function criarEsqueleto(repouso) {
         const g = (Math.acos(cs < -1 ? -1 : cs > 1 ? 1 : cs) * 180) / Math.PI;
         let t = (g - VOLUME_DOBRA.de) / (VOLUME_DOBRA.ate - VOLUME_DOBRA.de);
         t = t < 0 ? 0 : t > 1 ? 1 : t;
-        const k = 1 + VOLUME_DOBRA.ganho * t * t * (3 - 2 * t);
+        const k = (1 + VOLUME_DOBRA.ganho * t * t * (3 - 2 * t)) * (larg ? larg[b] : 1);
         if (k !== 1) for (const q of [0, 1, 2, 4, 5, 6, 8, 9, 10]) out[ob + q] *= k;
-      }
+      } else if (larg && larg[b] !== 1) for (const q of [0, 1, 2, 4, 5, 6, 8, 9, 10]) out[ob + q] *= larg[b];
       const jx = D0[ia * 3], jy = D0[ia * 3 + 1], jz = D0[ia * 3 + 2];
       out[ob + 3] = D[ia * 3] - (out[ob] * jx + out[ob + 1] * jy + out[ob + 2] * jz);
       out[ob + 7] = D[ia * 3 + 1] - (out[ob + 4] * jx + out[ob + 5] * jy + out[ob + 6] * jz);
       out[ob + 11] = D[ia * 3 + 2] - (out[ob + 8] * jx + out[ob + 9] * jy + out[ob + 10] * jz);
     }
+    if (larg) {
+      for (let b = 0; b < N_PRINC; b++) {
+        const f = larg[b];
+        if (f === 1) continue;
+        const i = b * 12;
+        W[i] *= f; W[i + 4] *= f; W[i + 8] *= f; W[i + 2] *= f; W[i + 6] *= f; W[i + 10] *= f;
+      }
+      multiplicar(W, INV, N_PRINC, out, off);
+    }
     return out;
   }
   return {
     pele,
-    juntasDesenho,
+    juntasDesenho(po, o, corpo = null) { escalar(corpo); return juntasDesenho(po, o); },
     postura,
     POSTURA,
     /** Matrizes de mundo da última pele (com a escala), para os testes. */

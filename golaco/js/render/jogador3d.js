@@ -428,6 +428,46 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
       linhasKit.clear();
     })().catch(e => { humanoErro = String(e?.message ?? e); console.error('corpo humano:', e); });
   }
+  // ---- o físico de cada jogador (render/fisico.js, sob demanda: main.js SOB.fisico → ligarFisico; ?fisico=0 nunca liga): a
+  // altura e a largura pelo look do pedido do TM (definirCorpos: id → {look, pos}) ou pelo sorteio fixo do id na distribuição
+  // real da posição. A pose de cada um no corpo dele (ajustarPose: os pés e os contatos do jogo) vale para os DOIS corpos, as
+  // marcas acima da cabeça e a poseDesenhada. Chegando no meio do jogo, entra numa rampa de `FIS_RAMPA` s (sem salto)
+  let MF = null, fisDesde = 0, corpoDe = null, fisForcado = null;
+  const FIS_RAMPA = 0.6;
+  const fisCache = new Map();      // id → o físico (fisicoDe)
+  const fisVaga = [];              // vaga → {s, ossos, segs} do quadro (com a rampa)
+  const posesF = [];               // vaga → a pose no corpo dele (Float32Array NJX·3)
+  const bolaFis = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, ok: false };
+  const _infoFis = {};
+  // o estado dos contatos de cada um (o teto de mudança dos pesos e da descida da pelve); some no corte e em quem sai da lista
+  const estadosFis = new Map();
+  let fisQuadro = 0;
+  function estFis(id, ctx) {
+    let e = estadosFis.get(id);
+    if (!e || ctx?.corte || e.q < fisQuadro - 1) { e = { q: 0 }; estadosFis.set(id, e); }
+    e.q = fisQuadro;
+    return e;
+  }
+  /** O físico (do cache) de um item da lista. */
+  function fisicoDoItem(jg) {
+    let F = fisCache.get(jg.id);
+    if (F && F.tec === !!jg.tecnico && F.gol === !!jg.goleiro) return F;
+    const c = corpoDe ? corpoDe(jg.id) : null;
+    const arbitro = jg.kit === 'arbitro' || (jg.id >= 200 && jg.id <= 203);
+    F = MF.fisicoDe({ id: jg.id, goleiro: !!jg.goleiro, tecnico: !!jg.tecnico, arbitro, pos: c?.pos ?? null, look: c?.look ?? null, forcado: fisForcado?.get(jg.id) ?? null });
+    F.tec = !!jg.tecnico; F.gol = !!jg.goleiro;
+    fisCache.set(jg.id, F);
+    return F;
+  }
+  /** O físico da vaga p neste quadro (a rampa de chegada por cima do do jogador). */
+  function fisDaVaga(p, F, k) {
+    const V = fisVaga[p] ?? (fisVaga[p] = { s: 1, ossos: new Float32Array(25), segs: new Float32Array(16) });
+    if (k >= 1) { V.s = F.s; V.ossos.set(F.ossos); V.segs.set(F.segs); return V; }
+    V.s = 1 + (F.s - 1) * k;
+    for (let i = 0; i < 25; i++) V.ossos[i] = 1 + (F.ossos[i] - 1) * k;
+    for (let i = 0; i < 16; i++) V.segs[i] = 1 + (F.segs[i] - 1) * k;
+    return V;
+  }
   const linhasKit = new Map(); // chave da vaga → Float32Array(80)
   const _c = new THREE.Color();
   let perfilDe = null; // id → {chave (do rosto real), num, cabelo, look, tmId} (definirPerfis; o Total Match)
@@ -637,8 +677,9 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
       for (let p = 0; p < L.length; p++) {
         const jg = L[p];
         if (jg.id !== id || !jg.pose) continue;
-        if (humano) return humano.postura(jg.pose, Number.isFinite(jg.v) ? jg.v : 1.5, jg.goleiro ? 0.4 : 1, out);
-        const pd = poseDoManequim(jg.pose, estilosDe(jg), out);
+        const po = posesF[p]?.fis ? posesF[p] : jg.pose;
+        if (humano) return humano.postura(po, Number.isFinite(jg.v) ? jg.v : 1.5, jg.goleiro ? 0.4 : 1, out, posesF[p]?.fis ?? null);
+        const pd = poseDoManequim(po, estilosDe(jg), out);
         if (pd !== out) { out.set(pd.length > out.length ? pd.subarray(0, out.length) : pd); if (pd.length < out.length) out.fill(NaN, pd.length); }
         return out;
       }
@@ -692,6 +733,37 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
     definirGL(o) { glPedido = { ...glPedido, ...o }; humano?.definirGL(o); },
     /** Testes e folhas de conferência: o penteado e a cor de cada id ({id: {estilo, cor '#rrggbb'}}; null volta à escolha). */
     forcarCabelos(mapa) { cabeloForcado = mapa ? new Map(Object.entries(mapa).map(([k, v]) => [+k, v])) : null; linhasKit.clear(); },
+    /** O módulo do físico (render/fisico.js; main.js SOB.fisico): a partir daqui cada um no corpo dele (numa rampa de FIS_RAMPA s). */
+    ligarFisico(md) { if (MF === md) return; MF = md; fisDesde = performance.now(); fisCache.clear(); },
+    /** Quem é cada id (main.js: o look do pedido do TM e a posição da ficha): fn(id) → {look, pos} ou null. */
+    definirCorpos(fn) { corpoDe = fn; fisCache.clear(); },
+    /** Testes e folhas: a altura (m) e o IMC de cada id ({id: {altura, imc}}; null volta ao look/sorteio). Sem a rampa. */
+    forcarFisico(mapa) { fisForcado = mapa ? new Map(Object.entries(mapa).map(([k, v]) => [+k, v])) : null; fisCache.clear(); fisDesde = -1e9; },
+    /** O físico de um id ({altura, imc, s, w, origem}; null sem o módulo) — os testes e a 1ª pessoa do replay. */
+    fisicoDe(id, comoItem = null) {
+      if (!MF) return null;
+      const L = ultimaLista, jg = comoItem ?? L?.find(x => x.id === id) ?? { id };
+      const F = fisicoDoItem(jg);
+      return { altura: F.altura, imc: F.imc, s: F.s, w: F.w, origem: F.origem, ossos: F.ossos, segs: F.segs };
+    },
+    /**
+     * A pose `pose` do jogador `id` no corpo dele, com a bola `bola` ({x, y, z, vx, vy, vz} ou null), em out (a 1ª pessoa do replay:
+     * a cabeça desenhada). Sem o módulo: a cópia.
+     */
+    ajustarPoseDe(id, pose, bola, out, info = null) {
+      if (!MF) { out.set(pose.length > out.length ? pose.subarray(0, out.length) : pose); return out; }
+      return MF.ajustarPose(pose, fisicoDoItem(ultimaLista?.find(x => x.id === id) ?? { id }), bola ? { ...bola, ok: true } : null, out, info);
+    },
+    /** A pose no corpo do jogador `id` no último quadro (os testes: a altura desenhada, os pés, os contatos) ou null. */
+    poseFisico(id, out) {
+      const L = ultimaLista;
+      if (!L) return null;
+      const p = L.findIndex(x => x.id === id);
+      if (p < 0) return null;
+      const po = posesF[p]?.fis ? posesF[p] : L[p].pose;
+      out.set(po.length > out.length ? po.subarray(0, out.length) : po);
+      return out;
+    },
     /** Testes: o rosto vivo (humano3d.js vivoDe, forcarVivo). */
     vivoDe(id) { return humano ? humano.vivoDe(id, itensH) : null; },
     forcarVivo(mapa) { humano?.forcarVivo(mapa); },
@@ -722,6 +794,15 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
       const mat = segs.instanceMatrix.array;
       const dim = aDim.array;
       let controlado = null, proximo = null, pressiona = null, relogio = null;
+      let pc = -1, pp = -1;
+      // o físico: a bola do desenho (a posição e a velocidade: os contatos) e a rampa de chegada do módulo
+      const kFis = MF ? Math.min(1, (performance.now() - fisDesde) / (FIS_RAMPA * 1000)) : 0;
+      if (MF) {
+        MF.seguirBola(bolaFis, ctx?.bola ?? null, ctx?.dt ?? 0, !!ctx?.corte);
+        fisQuadro++;
+        // (quem não foi desenhado no quadro anterior recomeça: a cena, o replay, quem entrou)
+        if (fisQuadro % 120 === 0) for (const [id, e] of estadosFis) if (fisQuadro - e.q > 2) estadosFis.delete(id);
+      }
       for (let p = 0; p < nj; p++) {
         const jg = lista[p];
         // cores fixas por vaga (só reescreve quando a vaga muda de dono/time/função/uniforme)
@@ -730,7 +811,17 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
         const chave = kitIdx(jg) * 1e7 + jg.id * 4 + (jg.time === 1 ? 2 : 0) + (jg.goleiro ? 1 : 0);
         if (vagaDe.get(p) !== chave) { vagaDe.set(p, chave); escreverCores(p, jg); }
         const est = estilosDe(jg);
-        const pose = poseDoManequim(jg.pose, est);
+        // a pose no corpo do jogador (os pés e os contatos do jogo); sem o físico, a da lista
+        let poseF = jg.pose, V = null;
+        if (MF && jg.pose) {
+          V = fisDaVaga(p, fisicoDoItem(jg), kFis);
+          const B = posesF[p] && posesF[p].length === jg.pose.length ? posesF[p] : (posesF[p] = new Float32Array(jg.pose.length));
+          poseF = MF.ajustarPose(jg.pose, V, bolaFis.ok ? bolaFis : null, B, _infoFis, estFis(jg.id, ctx), ctx?.dt ?? 0);
+          // (o fator desta pose: deitado ele vai a 1 — o esqueleto do corpo humano mede os ossos por ele)
+          V.sPose = _infoFis.s;
+          B.fis = V;
+        } else if (posesF[p]) posesF[p].fis = null;
+        const pose = poseDoManequim(poseF, est);
         const ocu = jg.ocultar | 0;
         frente(pose, J.ombroE, J.ombroD, fSup);
         frente(pose, J.quadrilE, J.quadrilD, fInf);
@@ -757,7 +848,9 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
           mat[o + 4] = Y.x; mat[o + 5] = Y.y; mat[o + 6] = Y.z; mat[o + 7] = 0;
           mat[o + 8] = Z.x; mat[o + 9] = Z.y; mat[o + 10] = Z.z; mat[o + 11] = 0;
           mat[o + 12] = A.x; mat[o + 13] = A.y; mat[o + 14] = A.z; mat[o + 15] = 1;
-          dim[i * 4] = e.r ? e.r[0] : sg[2]; dim[i * 4 + 1] = e.r ? e.r[1] : sg[3]; dim[i * 4 + 2] = len; dim[i * 4 + 3] = e.achata;
+          // (o físico: a largura do segmento × o raio)
+          const kr = V ? V.segs[s] : 1;
+          dim[i * 4] = (e.r ? e.r[0] : sg[2]) * kr; dim[i * 4 + 1] = (e.r ? e.r[1] : sg[3]) * kr; dim[i * 4 + 2] = len; dim[i * 4 + 3] = e.achata;
           if ((ocu & 4) && OCULTA_TRONCO[s]) { dim[i * 4] = 0; dim[i * 4 + 1] = 0; dim[i * 4 + 2] = 0; }
         }
         // cabeça: "cima" pelo pescoço, "frente" média de ombros e quadris (com a pose estendida, os pontos da cabeça)
@@ -790,9 +883,9 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
         const pl = J.pelve * 3;
         _m.compose(_v.set(pose[pl], 0.016, pose[pl + 2]), _q, _s.set(1.15, 1, 0.85));
         manchas.setMatrixAt(p, _m);
-        if (jg.controlado) controlado = jg;
+        if (jg.controlado) { controlado = jg; pc = p; }
         else if (jg.proximo) proximo = jg;
-        if (jg.pressiona && !jg.controlado) pressiona = jg;
+        if (jg.pressiona && !jg.controlado) { pressiona = jg; pp = p; }
         if (jg.relogio != null && jg.relogio >= 0) relogio = jg;
       }
       segs.count = nj * NSEG;
@@ -805,7 +898,8 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
         for (let p = 0; p < nj; p++) {
           const jg = lista[p];
           const it = itensH[p] ?? (itensH[p] = { pose: null, kit: null, ocultar: 0, chave: 0, v: 1.5, postura: 1 });
-          it.pose = jg.pose; it.kit = linhaKit(jg); it.ocultar = (jg.ocultar | 0) | (ocultaForcada?.get(jg.id) ?? 0); it.chave = jg.id;
+          it.pose = posesF[p]?.fis ? posesF[p] : jg.pose; it.fis = posesF[p]?.fis ?? null;
+          it.kit = linhaKit(jg); it.ocultar = (jg.ocultar | 0) | (ocultaForcada?.get(jg.id) ?? 0); it.chave = jg.id;
           it.grito = jg.grito || 0;
           // a postura do desenho (esqueleto.js): pela velocidade do boneco (sem ela, andando); o goleiro com a base de espera
           it.v = Number.isFinite(jg.v) ? jg.v : 1.5; it.postura = jg.goleiro ? 0.4 : 1;
@@ -824,7 +918,7 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
         anelTodo.position.set(controlado.x, 0.02, controlado.z);
         anelTodo.rotation.y = -controlado.rumo;
         const ic2 = J.cabeca * 3;
-        const pose = controlado.pose;
+        const pose = posesF[pc]?.fis ? posesF[pc] : controlado.pose;
         marca.visible = true;
         marca.position.set(pose[ic2], pose[ic2 + 1] + 0.42, pose[ic2 + 2]);
         if (camera) {
@@ -839,7 +933,7 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
         marca.visible = false;
       }
       if (pressiona) {
-        const ic3 = J.cabeca * 3, pz = pressiona.pose;
+        const ic3 = J.cabeca * 3, pz = posesF[pp]?.fis ? posesF[pp] : pressiona.pose;
         marcaPressao.visible = true;
         marcaPressao.position.set(pz[ic3], pz[ic3 + 1] + 0.42, pz[ic3 + 2]);
         if (camera) {
