@@ -48,7 +48,7 @@ export const CLIPES = [
   { nome: 'palmas-1', uso: 'palmas', clipe: 'm_claphands_01', de: 0.1, ate: 5.4, laco: [0.7, 4.6] },
   { nome: 'palmas-2', uso: 'palmas', clipe: 'm_claphands_02', de: 0.1, ate: 5.0, laco: [0.8, 4.2] },
   { nome: 'palmas-alto', uso: 'palmasAlto', clipe: 'm_cheer_01', de: 11.4, ate: 14.3, laco: [12.4, 13.8] },
-  { nome: 'aceno', uso: 'aceno', clipe: 'm_wave_01', de: 0.2, ate: 2.4 },
+  { nome: 'aceno', uso: 'aceno', clipe: 'm_wave_01', de: 0.2, ate: 2.4, laco: [0.95, 1.7] },
   { nome: 'ombros', uso: 'ombros', clipe: 'm_gestic_shrug_02', de: 0.9, ate: 3.0 },
 ];
 const EMENDA = 0.5; // s — o fim dos laços vai ao começo (a média dos dois) nesse tempo

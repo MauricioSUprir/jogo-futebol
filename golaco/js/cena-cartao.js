@@ -763,7 +763,7 @@ function gestos(c, a, t) {
       case 'rosto': {
         const tb = c.plano.planos[3].t0;   // o túnel (P3b): solta o rosto e bate palmas para a torcida
         gRosto(o, h, janela(t, T.reacao, tb, 0.3, 0.05));
-        gPalmasAlto(o, h, t, janela(t, tb + 0.35, 1e9, 0.3, 0.3));
+        gPalmasAlto(o, h, t, janela(t, tb + 0.35, 1e9, 0.3, 0.3), a);
         if (!c.palmas && t >= tb + 0.45) { c.palmas = true; c.eventos.push({ tipo: 'aplausoExpulso', time: a.time, id: a.id }); }
         break;
       }

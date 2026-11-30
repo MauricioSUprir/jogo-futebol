@@ -1247,6 +1247,42 @@ function extDe(a) {
   if (!a.ext) { a.ext = new Float32Array(12); a.extAnt = new Float32Array(12); a.extNovo = true; }
   return a.ext;
 }
+const novoEstado = () => ({ uso: null, nome: null, t0: 0, t: -1, w: 0, est: {}, espelho: false, wt: null });
+/** O peso do tronco e da raiz do clipe pela velocidade do ator (1 parado, 0 trotando; COMEMORA.trote), com o teto de mudança. */
+function pesoTronco(s, j) {
+  const v = Math.hypot(j.vx || 0, j.vz || 0), alvo = 1 - suave(COMEMORA.trote[0], COMEMORA.trote[1], v);
+  if (s.wt == null) s.wt = alvo;
+  s.wt += clamp(alvo - s.wt, -PASSO / COMEMORA.troteRampa, PASSO / COMEMORA.troteRampa);
+  return s.wt;
+}
+const _xa = new Float64Array(12), _xm = new Float64Array(9);
+/**
+ * Os pontos de um gesto por cima de outro clipe (`sobre`): os de antes (_xa, com a cabeça e as mãos de antes em _xm) e os do
+ * gesto misturados pelo peso w — as direções da cabeça (no comprimento L_CABECA) e os vetores das palmas (o peso vai junto).
+ */
+function misturarExtras(P, X, w) {
+  for (let p = 0; p < 4; p++) {
+    const o = p * 3, im = p < 2 ? J.cabeca * 3 : p === 2 ? J.maoE * 3 : J.maoD * 3, mo = p < 2 ? 0 : p === 2 ? 3 : 6;
+    let vx = (_xa[o] - _xm[mo]) * (1 - w) + (X[o] - P[im]) * w;
+    let vy = (_xa[o + 1] - _xm[mo + 1]) * (1 - w) + (X[o + 1] - P[im + 1]) * w;
+    let vz = (_xa[o + 2] - _xm[mo + 2]) * (1 - w) + (X[o + 2] - P[im + 2]) * w;
+    if (p < 2) { const l = len3(vx, vy, vz) || 1; vx *= L_CABECA / l; vy *= L_CABECA / l; vz *= L_CABECA / l; }
+    X[o] = P[im] + vx; X[o + 1] = P[im + 1] + vy; X[o + 2] = P[im + 2] + vz;
+  }
+}
+/** Guarda no ator o que o depois() precisa: os ângulos da cabeça sobre o pescoço, as mãos e os vetores das palmas. */
+function guardar(a) {
+  const X = a.ext, P = a.atu;
+  const g = a.mcX ?? (a.mcX = { a: 0, e: 0, m: new Float64Array(6), p: new Float64Array(6) });
+  pescocoDe(P, _pn);
+  const ic = J.cabeca * 3, fx = X[0] - P[ic], fy = X[1] - P[ic + 1], fz = X[2] - P[ic + 2];
+  const px = fx * _pn[0] + fy * _pn[1] + fz * _pn[2], py = fx * _pn[3] + fy * _pn[4] + fz * _pn[5], pf = fx * _pn[6] + fy * _pn[7] + fz * _pn[8];
+  g.a = Math.atan2(px, pf); g.e = Math.atan2(py, Math.sqrt(px * px + pf * pf));
+  for (let q = 0; q < 2; q++) {
+    const im = (q ? J.maoD : J.maoE) * 3, b = q * 3;
+    for (let c = 0; c < 3; c++) { g.m[b + c] = P[im + c]; g.p[b + c] = X[6 + b + c] - P[im + c]; }
+  }
+}
 /**
  * A CAMADA B nas cenas (o que o marcha.js guarda: ligarClipes): o parado, os gestos (as palmas, as palmas por cima da cabeça, o
  * aceno, os ombros), a festa da comemoração e as mãos dos treinadores. O estado de cada ator mora em a.mcB ({uso, nome, t0, t,
@@ -1263,40 +1299,86 @@ export function camadaClipes(DC) {
      * passo começa com os dois iguais (o desenho não interpola do nada).
      */
     passo(a) {
-      if (!a.ext) return;
-      a.extAnt.set(a.ext);
       a.mcBk = (a.mcBk | 0) + 1;
+      if (a.ext) a.extAnt.set(a.ext);
     },
     /** Sem clipe neste passo: os pontos neutros (o desenho de sempre, contínuo com o da camada a peso 0). */
     neutro(a) {
       if (!a.ext) return;
       extrasNeutros(a.atu, a.ext, 0);
+      guardar(a);
       if (a.extNovo) { a.extAnt.set(a.ext); a.extNovo = false; }
     },
     /**
      * Um clipe do `uso` no ator: o nome pelo id (e a chave da cena), o relógio dele desde a 1ª vez que o peso passou de 0 (a
-     * escolha fica até o peso voltar a 0), o peso w (a janela da cena) × a rampa da entrada. P = a pose do ator (19 juntas,
-     * alterada no lugar). opc: {semBraco, espelho (null: pelo id), chave, nome (força um clipe)}. Devolve o peso aplicado.
+     * escolha fica até o peso voltar a 0), o peso w (a janela da cena) × a rampa da entrada; o tronco e a raiz saem andando
+     * (COMEMORA.trote, com a rampa: o andar é da locomoção) e os braços ficam. P = a pose do ator (19 juntas, alterada no
+     * lugar). opc: {canal ('p': o parado, a base do ator fixo; senão o gesto — dois estados, um clipe de cada por passo), sobre
+     * (um gesto por cima de outro clipe: os pontos da pose estendida misturados pelo peso, sem salto na entrada), semBraco,
+     * espelho (null: pelo id), chave, nome (força um clipe)}. Devolve o peso aplicado (0: os pontos neutros, menos com `sobre`).
      */
     gesto(a, P, j, uso, t, w, opc = null) {
-      const s = a.mcB ?? (a.mcB = { uso: null, nome: null, t0: 0, t: -1, w: 0, est: {}, espelho: false });
+      // (o estado: o do parado em a.mcP; o de cada gesto pelo uso em a.mcG — dois gestos que se cruzam na janela da cena, as
+      // palmas saindo e o aceno entrando, não recomeçam um ao outro; a.mcB = o do último gesto com peso)
+      const sobre = !!(opc && opc.sobre), G = opc && opc.canal === 'p' ? null : (a.mcG ?? (a.mcG = {}));
+      const s = G ? (G[uso] ?? (G[uso] = novoEstado())) : (a.mcP ?? (a.mcP = novoEstado()));
       const lista = usos(uso);
-      if (!(w > 0) || !lista.length) { if (s.uso === uso) s.uso = null; return 0; }
+      if (!(w > 0) || !lista.length) { if (s.uso === uso) s.uso = null; if (!sobre) API.neutro(a); return 0; }
       if (s.uso !== uso || !(t - s.t < 0.1)) {
         // começa: o clipe pelo id e pela chave (sem repetir o último deste ator)
         let k = hashCena(a.id | 0, opc && opc.chave != null ? opc.chave | 0 : 7) % lista.length;
         if (opc && opc.nome) k = Math.max(0, lista.findIndex(c => c.nome === opc.nome));
         else if (lista.length > 1 && lista[k].nome === s.nome) k = (k + 1) % lista.length;
-        s.uso = uso; s.nome = lista[k].nome; s.t0 = t; s.est = {};
+        s.uso = uso; s.nome = lista[k].nome; s.t0 = t; s.est = {}; s.wt = null;
         s.espelho = opc && opc.espelho != null ? !!opc.espelho : (hashCena(a.id | 0, 91) & 1) === 1;
       }
       s.t = t;
-      const cl = DC.porNome.get(s.nome), tc = t - s.t0;
-      const we = w * suave(0, MOCAP.clipe.entra, tc);
-      const X = extDe(a);
-      const r = aplicarClipe(P, j, cl, tc, we, { est: s.est, tr: t, ext: X, semBraco: !!(opc && opc.semBraco), espelho: s.espelho });
-      if (a.extNovo) { a.extAnt.set(a.ext); a.extNovo = false; }
-      return r;
+      if (G) a.mcB = s;
+      s.k = a.mcBk | 0; s.ws = null;
+      return aplicarEstado(a, P, j, s, t, w * suave(0, MOCAP.clipe.entra, t - s.t0), sobre, !!(opc && opc.semBraco));
+    },
+    /**
+     * A SAÍDA do parado (o ator fixo que volta a andar: cena-atores.js soltar): o clipe segue no relógio dele com o peso caindo
+     * em MOCAP.clipe.sai s por cima da pose de agora (sem ela, a pose do parado pulava para a do andar num passo: a torção da
+     * cabeça e o braço do clipe). Devolve o peso aplicado (0: acabou; os pontos ficam para o neutro).
+     */
+    sairParado(a, P, j) {
+      const s = a.mcP;
+      if (!s || !s.uso || s.k === (a.mcBk | 0)) return 0;
+      return sair(a, P, j, s, false);
+    },
+    /**
+     * Depois dos gestos da cena (os de código: as mãos na cintura, o aperto, a cabeça baixa) por cima do clipe: o gesto
+     * capturado que a cena deixou de pedir neste passo sai na rampa (a janela da cena acabou de um passo para o outro: o plano
+     * mudou), os pontos da cabeça refeitos no pescoço de agora (os ângulos do último clipe) e a palma que saiu com a mão some na
+     * distância (COMEMORA.palmaSai m: a torção é do braço do clipe, não do gesto).
+     */
+    depois(a) {
+      // (primeiro os pontos na pose de agora: a saída por cima mistura com eles — com os de antes dos gestos, a cabeça que o
+      // gesto baixou deixava a direção de antes 8 cm fora do lugar e o olhar subia 70° no fim da rampa)
+      API.refazer(a);
+      const G = a.mcG;
+      if (G) for (const u in G) { const s = G[u]; if (s.uso && s.k !== (a.mcBk | 0)) sair(a, a.atu, a.j, s, true); }
+    },
+    /** Os pontos da cabeça no pescoço de agora e a palma pela mão (o fim do depois). */
+    refazer(a) {
+    /**
+     * Depois dos gestos da cena (os de código: as mãos na cintura, o aperto, a cabeça baixa) por cima do clipe: os pontos da
+     * cabeça refeitos no pescoço de agora (os ângulos do último clipe) e a palma que saiu com a mão some na distância
+     * (COMEMORA.palmaSai m: a torção é do braço do clipe, não do gesto).
+     */
+      const g = a.mcX, X = a.ext, P = a.atu;
+      if (!g || !X) return;
+      pescocoDe(P, _pn);
+      cabecaEm(g.a, g.e, _pn[0], _pn[1], _pn[2], _pn[3], _pn[4], _pn[5], _pn[6], _pn[7], _pn[8], _olF, _olU);
+      const ic = J.cabeca * 3;
+      for (let c = 0; c < 3; c++) { X[c] = P[ic + c] + _olF[c] * L_CABECA; X[3 + c] = P[ic + c] + _olU[c] * L_CABECA; }
+      for (let q = 0; q < 2; q++) {
+        const im = (q ? J.maoD : J.maoE) * 3, o = 6 + q * 3, m = g.m, b = q * 3;
+        const d = len3(P[im] - m[b], P[im + 1] - m[b + 1], P[im + 2] - m[b + 2]);
+        const k = 1 - suave(COMEMORA.palmaSai[0], COMEMORA.palmaSai[1], d);
+        for (let c = 0; c < 3; c++) X[o + c] = P[im + c] + g.p[b + c] * k;
+      }
     },
     /**
      * A COMEMORAÇÃO (js/comemoracao.js é do fecho: a cena chama isto depois de cada passo dela — marcha.js avancarComMarcha —,
@@ -1331,7 +1413,7 @@ export function camadaClipes(DC) {
       const lista = usos('parado');
       if (!lista.length) return 0;
       const k = hashCena(a.id | 0, 61) % lista.length;
-      return API.gesto(a, P, j, 'parado', t + sorteioMarcha(a.id | 0, 62) * lista[k].T, w, { nome: lista[k].nome });
+      return API.gesto(a, P, j, 'parado', t + sorteioMarcha(a.id | 0, 62) * lista[k].T, w, { nome: lista[k].nome, canal: 'p' });
     },
     /**
      * As MÃOS de um clipe do `uso` para os treinadores (o modo 'o' do tecnicos.js: do ombro, no referencial do tronco — f para a
@@ -1356,6 +1438,26 @@ export function camadaClipes(DC) {
       return out;
     },
   };
+  /** O clipe do estado s no ator aos t s (o relógio da cena) com o peso we (os braços; o tronco e a raiz × o peso da velocidade). */
+  function aplicarEstado(a, P, j, s, t, we, sobre, semBraco) {
+    s.w = we;
+    const cl = DC.porNome.get(s.nome), tc = t - s.t0, wt = pesoTronco(s, j);
+    const novo = !a.ext;
+    const X = extDe(a);
+    if (novo || a.extNovo) { extrasNeutros(P, X, 0); a.extAnt.set(X); a.extNovo = false; }
+    if (sobre) { _xa.set(X); for (let c = 0; c < 3; c++) { _xm[c] = P[J.cabeca * 3 + c]; _xm[3 + c] = P[J.maoE * 3 + c]; _xm[6 + c] = P[J.maoD * 3 + c]; } }
+    const r = aplicarClipe(P, j, cl, tc, Math.max(we * wt, 1e-6), { est: s.est, tr: t, ext: X, semBraco, espelho: s.espelho, wb: we });
+    if (sobre) misturarExtras(P, X, we);
+    guardar(a);
+    return r;
+  }
+  /** Um passo da saída do estado s (o clipe que a cena deixou de pedir): o relógio dele anda, o peso cai; no 0, acaba. */
+  function sair(a, P, j, s, sobre) {
+    s.ws = (s.ws == null ? s.w : s.ws) - PASSO / MOCAP.clipe.sai;
+    s.t += PASSO;
+    if (!(s.ws > 0) || !(s.w > 0)) { s.uso = null; s.ws = null; s.w = 0; return 0; }
+    return aplicarEstado(a, P, j, s, s.t, s.ws, sobre, false);
+  }
   /**
    * A sequência de festas do ator (o "resto"; COMEMORA.cadeia: as que começam e terminam com os braços embaixo): cada uma inteira,
    * a próxima sem repetir a de agora, emendadas nos últimos COMEMORA.emenda s (os quatérnios misturados); a 1ª entra na rampa.
@@ -1372,7 +1474,9 @@ export function camadaClipes(DC) {
     if (tr - s.t0 >= cl.T) { s.t0 += cl.T - e; s.i++; cl = de(s.i); }
     const tc = tr - s.t0, nx = de(s.i + 1), k = suave(cl.T - e, cl.T, tc);
     const wb = s.i === 0 ? suave(0, MOCAP.clipe.entra, tc) : 1;
-    const v = Math.hypot(a.j.vx, a.j.vz), w = wb * (1 - suave(COMEMORA.trote[0], COMEMORA.trote[1], v));
+    // (o peso do tronco pela velocidade, com o teto de mudança por passo: a freada do trote para o grupo cai de 2,8 a 1,4 m/s num
+    // passo e o tronco do clipe entrava inteiro de uma vez — 20° no pescoço)
+    const w = wb * pesoTronco(s, a.j);
     const X = extDe(a);
     _mix.cl = nx; _mix.t = tc - (cl.T - e); _mix.k = n > 1 ? k : 0;
     const r = aplicarClipe(a.atu, a.j, cl, tc, Math.max(w, 1e-6), { est: s.est, tr: t, ext: X, espelho: (s.h & 1) === 1, wb, mix: _mix });
@@ -1408,14 +1512,16 @@ export function camadaClipes(DC) {
 /**
  * As constantes da festa na comemoração: `resto` s depois do gol o "resto" do time começa (o punho no ar da cena começa em 1 s);
  * a `cadeia` dele (as festas que começam e terminam com os braços embaixo: as emendas entre elas de 10° a 36°; a das palmas e a do
- * punho começam no meio do gesto, 53° a 91°) e a `emenda` (s); o `trote` (m/s) em que o tronco do clipe sai; as festas do autor
+ * punho começam no meio do gesto, 53° a 91°) e a `emenda` (s); o `trote` (m/s) em que o tronco do clipe sai (e o tempo da rampa dele: troteRampa s de 0 a 1); a distância (m) em que a palma do clipe
+ * some quando um gesto de código leva a mão (palmaSai); as festas do autor
  * na finalização "braços" (`de`–`ate`: s do clipe, os braços em cima); o tronco do autor no abraço.
  */
 export const COMEMORA = {
   resto: 1.0,
   cadeia: ['festa-v', 'festa-soco', 'festa-socos'],
   emenda: 0.4,
-  trote: [1.2, 2.6],
+  trote: [1.2, 2.6], troteRampa: 0.5,
+  palmaSai: [0.01, 0.06],
   autor: [{ nome: 'festa-v', de: 0.6, ate: 3.3 }, { nome: 'festa-palmas', de: 0.5, ate: 2.75 }],
   troncoAbraco: 0.35,
 };

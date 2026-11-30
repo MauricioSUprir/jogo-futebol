@@ -33,7 +33,7 @@ import {
 import { mergulhoAtivo, passoMergulho, fixarMergulho, pesMergulho } from './goleiro.js';
 import { carrinhoAtivo, passoCarrinho, fixarCarrinho, pesCarrinho } from './carrinho.js';
 import { solidoEm } from './estadio-forma.js';
-import { parametrosMarcha, espalharFase, marchar, rampaMarcha, filtrarMarcha, MARCHA } from './marcha.js';
+import { parametrosMarcha, espalharFase, marchar, rampaMarcha, filtrarMarcha, MARCHA, clipes } from './marcha.js';
 
 // ------------------------------------------------------------------------------------------------ passada natural (item 61)
 // (marcha.js) Quem anda na cena: a camada do braço e do tronco por cima da pose da locomoção, antes dos gestos (entra na
@@ -491,13 +491,18 @@ export function passoAtores(c, desejo, gestos) {
     a.ant.set(a.atu);
     a.x0 = a.x1; a.z0 = a.z1; a.r0 = a.r1;
     a.noAr = false;
+    // (os clipes da camada B — marcha.js clipes, com o mocap: os pontos da pose estendida do ator andam junto com a pose)
+    const CL = clipes();
+    if (CL) CL.passo(a);
     // no carrinho: só a pose do quadro (anim.js poseCarrinho), sem gestos
-    if (a.noCarrinho) { pose(j, mF, a.atu); a.wm = 0; }
+    if (a.noCarrinho) { pose(j, mF, a.atu); a.wm = 0; if (CL) CL.neutro(a); }
     else {
-      if (a.fixo) respirar(a, tk);
+      if (a.fixo) respirar(a, tk, CL);
       else {
         pose(j, mF, a.atu);
         marcharAtor(c, a);
+        // (quem acabou de sair do parado: o clipe dele sai na rampa por cima do andar)
+        if (CL && !CL.sairParado(a, a.atu, j)) CL.neutro(a);
         // parado e plantado: fica fixo (a pose da locomoção de agora é a base — sem os gestos, que vão por cima a cada tick,
         // como a respiração: quem parou antes de pôr as mãos na cintura põe depois)
         if (a.podeFixar && Math.hypot(j.vx, j.vz) < 0.02 && j.pes[0].apoio && j.pes[1].apoio && !j.pes[0].pendente && !j.pes[1].pendente) {
@@ -510,6 +515,7 @@ export function passoAtores(c, desejo, gestos) {
       if (wl < 1) _semGesto.set(a.atu);
       gestos(c, a, tk);
       if (wl < 1) misturarPose(a.atu, _semGesto, wl);
+      if (CL) CL.depois(a);
     }
     a.x1 = j.x; a.z1 = j.z; a.r1 = j.rumo;
   }
@@ -520,12 +526,14 @@ const RESPIRA = [J.lombar, J.peito, J.pescoco, J.cabeca, J.ombroE, J.ombroD, J.c
 /**
  * Parado respirando (só no desenho, sobre a pose de base: os pés plantados e as pernas não mexem): o peito sobe e desce
  * ±1 cm a ~0,25 Hz e o peso passa de um pé para o outro (o tronco ±1,2 cm de lado), cada um no seu ritmo (pelo id). Entra
- * devagar (do 0 no tick em que ficou fixo: sem salto).
+ * devagar (do 0 no tick em que ficou fixo: sem salto). Com os clipes (CL: a camada B do mocap), o parado CAPTURADO do id
+ * no lugar (o peso de um pé para o outro, o tronco e os braços de quem espera em pé; mocap.js camadaClipes parado).
  */
-function respirar(a, t) {
+function respirar(a, t, CL = null) {
   const o = a.atu, b = a.base;
   o.set(b);
   const w = suave((t - a.tFixo) / 0.6);
+  if (CL) { CL.parado(a, o, a.j, t - a.tFixo, w); return; }
   if (w <= 0) return;
   const f = 0.22 + a.respira * 0.08, fase = a.id * 1.7, dt = t - a.tFixo;
   const sobe = CENAS.respira.sobe * Math.sin(2 * Math.PI * f * dt + fase) * w;
@@ -701,15 +709,34 @@ export function rosto(o, h, out) {
   return out;
 }
 
-/** G_PALMAS_ALTO: palmas acima da cabeça a 2 Hz (os pulsos ≥ 0,10 m acima do topo da cabeça). */
-export function gPalmasAlto(o, h, t, w) {
+/**
+ * Um gesto CAPTURADO (a camada B do mocap: marcha.js clipes) no ator `a` no lugar do de código: devolve true quando o clipe
+ * entrou (o peso > 0). Sem os clipes (o mocap desligado ou ainda não chegou) ou sem o ator, false: o gesto de código.
+ */
+function gestoCapturado(a, o, uso, t, w) {
+  const CL = a && a.j ? clipes() : null;
+  if (!CL || !CL.DC.porUso.has(uso)) return false;
+  CL.gesto(a, o, a.j, uso, t, w, { sobre: true });
+  return true;
+}
+
+/**
+ * G_PALMAS_ALTO: palmas acima da cabeça a 2 Hz (os pulsos ≥ 0,10 m acima do topo da cabeça). Com o ator `a` e os clipes, as
+ * palmas capturadas por cima da cabeça (palmas-alto).
+ */
+export function gPalmasAlto(o, h, t, w, a = null) {
+  if (gestoCapturado(a, o, 'palmasAlto', t, w)) return;
   if (w <= 0) return;
   const ab = 0.5 + 0.5 * Math.cos(2 * Math.PI * 2 * t);
   for (const lado of [-1, 1]) maoNoCorpo(o, h, lado, J.cabeca, 0.1, 0.03 + 0.06 * ab, 0.26, w, POLO_FORA);
 }
 
-/** G_PALMAS (o melhor em campo, PR 4): palmas na frente do peito a 2,2 Hz (as mãos a 0,02–0,14 m uma da outra). */
-export function gPalmas(o, h, t, w) {
+/**
+ * G_PALMAS (o melhor em campo, PR 4): palmas na frente do peito a 2,2 Hz (as mãos a 0,02–0,14 m uma da outra). Com o ator `a`
+ * e os clipes, as palmas capturadas (palmas-1, palmas-2).
+ */
+export function gPalmas(o, h, t, w, a = null) {
+  if (gestoCapturado(a, o, 'palmas', t, w)) return;
   if (w <= 0) return;
   const ab = 0.5 + 0.5 * Math.cos(2 * Math.PI * 2.2 * t);
   for (const lado of [-1, 1]) maoNoCorpo(o, h, lado, J.peito, 0.3, 0.01 + 0.06 * ab, 0.02, w, POLO_BAIXO);
@@ -751,6 +778,8 @@ export function gAperto(o, h, px, py, pz, w) { if (w > 0) maoEm(o, h, 1, px, py,
 /** G_CEU e G_SOCO (da comemoração): os dois braços para o céu; o soco no ar (lado). */
 export function gCeu(o, h, w) { if (w > 0) { gesto(o, h, -1, G_CEU, null, 0, w); gesto(o, h, 1, G_CEU, null, 0, w); } }
 export function gSoco(o, h, lado, w, dy = 0) { if (w > 0) gesto(o, h, lado, G_SOCO, null, 0, w, dy); }
+/** O ACENO para a torcida (o melhor em campo): o capturado com o ator `a` e os clipes; sem eles, o soco no ar do lado `lado`. */
+export function gAceno(o, h, lado, t, w, a = null) { if (!gestoCapturado(a, o, 'aceno', t, w)) gSoco(o, h, lado, w); }
 
 /** Postura cabisbaixo: cabeça e pescoço ~30° para a frente, o tronco +8° (os braços soltos: os da locomoção). */
 export function posturaCabisbaixo(o, h, w) {
