@@ -21,7 +21,7 @@ Fora (30/11): a API da Wikipedia (as fichas dos artigos) responde 429 a esta má
 ```bash
 cd legacy-total-match
 node ferramentas/fisico/listar.mjs <pasta de trabalho>              # os jogadores reais do mundo pro + os QIDs dos créditos
-python3 ferramentas/fisico/buscar.py <pasta de trabalho> --validar  # o Wikidata (~10 min; as respostas ficam em <pasta>/bruto)
+python3 ferramentas/fisico/buscar.py <pasta de trabalho> --validar  # o Wikidata (~20 min da 1ª vez; as respostas ficam em <pasta>/bruto)
 python3 ferramentas/fisico/gerar.py <pasta de trabalho>             # grava assets/fisico.js e mostra cobertura e precisão
 node ferramentas/testar-fisico.mjs                                  # o teste
 ```
