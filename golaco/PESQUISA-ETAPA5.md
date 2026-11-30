@@ -3039,8 +3039,8 @@ origin/main` IGUAIS). Contrato: `CONTRATOS.md`, "Mocap — Etapa 5.3" (partes "A
 - **A camada B** (5.3c; `assets/mocap/cenas.js`, 111 KB, sob demanda com o mocap): 13 clipes do Rocketbox (o parado ×3, a festa
   ×5, as palmas ×2, as palmas por cima da cabeça, o aceno e os ombros) pelo MESMO núcleo da locomoção — o tronco pelo desvio do 1º
   quadro, a raiz pelos quadris com os tornozelos da cena presos, os braços do clipe inteiros pelo peso, a palma e a torção da
-  cabeça nos pontos da pose estendida. Onde entra: a comemoração (a cadeia de festas do resto do time que parou ou anda e a do autor
-  na finalização "braços"), as cenas do cartão e do fim (o parado de quem fica fixo, as palmas e o aceno do melhor em campo, as palmas por cima da
+  cabeça nos pontos da pose estendida. Onde entra: a comemoração (a cadeia de festas do resto do time e a do autor na finalização
+  "braços"), as cenas do cartão e do fim (o parado de quem fica fixo, as palmas e o aceno do melhor em campo, as palmas por cima da
   cabeça do aplauso e do expulso), os treinadores (as palmas e o "o que foi?" pelas mãos do clipe), a fila do pré-jogo (o parado,
   sem estado) e a substituição (quem entra espera com o parado; quem sai bate palmas para a torcida).
 
@@ -3102,9 +3102,9 @@ o `mocap.js` 59 → 99 KB e as contas 5 KB. Chamadas de desenho: +0.
 
 ### 4. O que não deu certo (e o que entrou no lugar)
 
-- **A festa trotando para o grupo**: com os braços do clipe inteiros e só o tronco saindo pela velocidade, quem trotava para o
-  grupo fazia o V e os socos no ritmo do trote — nas folhas, menos festivo que o punho no ar da cena. A festa ficou para quem parou
-  ou anda (o clipe inteiro pelo `COMEMORA.trote`, com a rampa de 0,5 s); trotando, o punho no ar de antes.
+- **A festa só para quem parou** (tentada depois da revisão das folhas, onde o V e os socos trotando pareciam menos festivos que o
+  punho no ar): o resto do time trota até o fim da cena (4,5 a 7,5 s; v < 1,2 m/s em 7% dos instantes, quase todos no 1º passo) e
+  o clipe à vista ficava em ~0,5 s no começo — a festa sumia. Ficou a festa com os braços trotando ("Depende do dono" 39, P2).
 - **A cadeia com as 5 festas**: as palmas e o punho (do `m_cheer_01`) começam no meio do gesto — a emenda com as outras ia a
   53–91° num passo. A cadeia ficou com as 3 que começam e terminam com os braços embaixo (10–36°, emendadas em 0,4 s); as palmas
   entraram na festa do autor (do instante em que os braços já estão em cima).

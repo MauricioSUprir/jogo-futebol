@@ -1323,7 +1323,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     os braços do clipe inteiros pelo peso, a palma e a torção da cabeça nos pontos). `mocap.js camadaClipes(DC)` → a API que o
     `marcha.js ligarClipes`/`clipes()` guarda: a escolha pelo id e por uma chave da cena (nunca o `m.rng`), a entrada em 0,35 s, a
     SAÍDA em 0,4 s no relógio do próprio clipe (o fixo que volta a andar, a janela que acaba), o tronco e a raiz fora andando (com
-    teto de mudança) e um estado por gesto. Onde entra: a comemoração (a cadeia V → soco → socos do resto do time que parou, sem repetir, e a
+    teto de mudança) e um estado por gesto. Onde entra: a comemoração (a cadeia V → soco → socos do resto do time, sem repetir, e a
     festa do autor na finalização "braços", o V ou as palmas, alternando entre os gols), as cenas do cartão e do fim (o PARADO de
     quem fica fixo no lugar da respiração de código, as palmas e o ACENO do melhor em campo, as palmas por cima da cabeça do aplauso
     e do expulso; os gestos de código continuam POR CIMA e os pontos se refazem depois deles), os treinadores (as palmas e o "o que

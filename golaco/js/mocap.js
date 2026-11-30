@@ -1492,8 +1492,7 @@ export function camadaClipes(DC) {
   /**
    * A sequência de festas do ator (o "resto"; COMEMORA.cadeia: as que começam e terminam com os braços embaixo): cada uma inteira,
    * a próxima sem repetir a de agora, emendadas nos últimos COMEMORA.emenda s (os quatérnios misturados); a 1ª entra na rampa.
-   * Só para quem PAROU (ou anda): trotando para o grupo o clipe inteiro sai pela velocidade (o trote é da locomoção) e fica o
-   * punho no ar da cena — com os braços do clipe trotando, a festa parecia menos festiva que o punho de antes (as folhas).
+   * Trotando para o grupo, o tronco e a raiz do clipe saem pela velocidade (o trote é da locomoção) e os braços ficam.
    */
   function festaEmCadeia(a, tr, t, chave) {
     const lista = CADEIA, n = lista.length;
@@ -1508,12 +1507,11 @@ export function camadaClipes(DC) {
     // (o peso do tronco pela velocidade, com o teto de mudança por passo: a freada do trote para o grupo cai de 2,8 a 1,4 m/s num
     // passo e o tronco do clipe entrava inteiro de uma vez — 20° no pescoço)
     const w = wb * pesoTronco(s, a.j);
-    s.nome = k > 0.5 ? nx.nome : cl.nome;
-    if (!(w > 1e-4)) return 0;
     const X = extDe(a);
     _mix.cl = nx; _mix.t = tc - (cl.T - e); _mix.k = n > 1 ? k : 0;
-    const r = aplicarClipe(a.atu, a.j, cl, tc, w, { est: s.est, tr: t, ext: X, espelho: (s.h & 1) === 1, wb: w, mix: _mix });
+    const r = aplicarClipe(a.atu, a.j, cl, tc, Math.max(w, 1e-6), { est: s.est, tr: t, ext: X, espelho: (s.h & 1) === 1, wb, mix: _mix });
     if (a.extNovo) { a.extAnt.set(a.ext); a.extNovo = false; }
+    s.nome = k > 0.5 ? nx.nome : cl.nome;
     return r;
   }
   /**
