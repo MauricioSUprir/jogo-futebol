@@ -117,13 +117,13 @@ const CENA = {
       if (!r.ok) return null;
       return pg.evaluate(() => {
         const g = window.__golaco;
-        // (a festa capturada é de quem PAROU ou anda: o 1º do resto do time abaixo de 1 m/s depois de 1,8 s; trotando fica o punho)
-        const parado = () => (g.comemoracao.atores() || []).filter(a => a.papel === 'resto' && !a.goleiro && a.v < 1).sort((a, b) => b.z - a.z);
-        // (sem desenhar até a hora: a cena acaba antes de 2000 passos e o laço para com ela)
+        // (a festa capturada é de quem PAROU ou anda: o 1º do resto do time abaixo de 1,5 m/s depois de 1,8 s; trotando fica o punho)
+        const parado = () => (g.comemoracao.atores() || []).filter(a => a.papel === 'resto' && !a.goleiro && a.v < 1.5).sort((a, b) => b.z - a.z);
+        // (a cena anda no desenho; o laço para quando ela acaba)
         let viu = false;
         for (let i = 0; i < 2000 && !(g.comemoracao.ativa && g.comemoracao.estado.t >= 1.8 && parado().length); i++) {
           if (g.comemoracao.ativa) viu = true; else if (viu) break;
-          g.relogio.avancar(1000 / 60, { desenhar: false });
+          g.relogio.avancar(1000 / 60);
         }
         if (!g.comemoracao.ativa) return null;
         const at = parado();
