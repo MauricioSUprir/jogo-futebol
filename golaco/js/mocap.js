@@ -1286,8 +1286,10 @@ function guardar(a) {
 }
 /**
  * A CAMADA B nas cenas (o que o marcha.js guarda: ligarClipes): o parado, os gestos (as palmas, as palmas por cima da cabeça, o
- * aceno, os ombros), a festa da comemoração e as mãos dos treinadores. O estado de cada ator mora em a.mcB ({uso, nome, t0, t,
- * w, est, espelho}); o peso de cada clipe anda numa rampa suave (MOCAP.clipe.entra/sai) no relógio da cena.
+ * aceno, os ombros), a festa da comemoração e as mãos dos treinadores. O estado de cada ator: o parado em a.mcP, cada gesto
+ * pelo uso em a.mcG (a.mcB = o último com peso), a festa em a.mcF ({uso, nome, t0, t, w, ws, k, f, est, espelho, wt}); os
+ * pontos da pose estendida em a.ext/a.extAnt (o desenho interpola os dois) e o que o depois() precisa em a.mcX; o passo em
+ * a.mcBk. O peso de cada clipe anda numa rampa suave (MOCAP.clipe.entra/sai) no relógio da cena.
  */
 export function camadaClipes(DC) {
   const usos = uso => DC.porUso.get(uso) || [];
