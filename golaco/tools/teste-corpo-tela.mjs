@@ -1335,7 +1335,7 @@ meta('C4 rostos reais na edição pro: cada jogador com rosto pede a textura e t
     const piores = v2.slice().sort((a, b) => b.frac - a.frac).slice(0, 3).map(x => `${x.k} ${(100 * x.frac).toFixed(1)}%`);
     // a pele de verdade: testa × bochecha ΔE 1–4 (Xiao 2017); mancha = ΔE > 8 em ≥ 4 mm. A meta é a do v5 (o que sai sem custar a
     // semelhança: a cor, o espelho e o extremo — o brilho com mancha que sobra é da FOTO; README dos rostos reais, 4c): a mediana
-    // ≤ 3% e o p90 ≤ 8% (a base, o v4: 3,11% e 9,38%; o v5: 2,74% e 7,39%). O pior e o salpicado são informativos (o Pablo Maia:
+    // ≤ 3% e o p90 ≤ 8% (a base, o v4: 3,11% e 9,38%; o v5: 2,76% e 7,81%). O pior e o salpicado são informativos (o Pablo Maia:
     // a foto pequena com a luz dura; o grão do brilho não sai — sair custava o SFace)
     meta('C34 as manchas v2 no retângulo do rosto de cada um: a fração da pele com mancha (ΔE*ab > 8 da pele em volta, em ≥ 4 mm) e o salpicado',
       `${v2.length} rostos: mancha mediana ${(100 * pct(fr, 0.5)).toFixed(2)}%, p90 ${(100 * pct(fr, 0.9)).toFixed(2)}%, máx ${(100 * fr[fr.length - 1]).toFixed(2)}% (${piores.join(', ')}); salpicado mediana ${pct(sp, 0.5).toFixed(2)}, máx ${sp[sp.length - 1].toFixed(2)} L*`,

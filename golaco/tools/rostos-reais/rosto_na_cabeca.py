@@ -350,16 +350,19 @@ print('luz tirada: L local da pele %.1f–%.1f (tom %.1f)' % (np.percentile(G[..
 # sobrancelhas, da boca e das narinas: os marcos do molde, a borda suave):
 #  - a referência LOCAL robusta (a média gaussiana de σ 0,2 da distância entre os olhos, repesada 3× contra o que fica longe
 #    dela: Retinex, Land e McCann 1971 — a luz e a forma variam devagar; a mancha não entra na média que a julga);
-#  - a referência vai ao tom da pele pelo JOELHO (até 10 L* mais escura e 7 mais clara igual; além disso, comprimida em 4/3), a
-#    cor até 2,5 igual: o sombreado da forma fica, o extremo não;
+#  - a referência vai ao tom da pele pelo JOELHO (até 7 L* mais clara igual; além disso, comprimida em 3), a cor até 2,5 igual:
+#    o sombreado da forma fica, o reflexo e a cor da foto não. O ESCURO da referência fica (o joelho do escuro em 99): a sombra
+#    funda da órbita, do nariz e da barba é o rosto da pessoa — com ele em 10 L*, os 8 que mais perdiam iam de SFace 0,402 a 0,370
+#    (em 12 0,372, 16 0,378, 20 0,384, sem ele 0,390) e os 127 caíam 0,003 em média, no render e no jogo;
 #  - a COR do que sobra em volta dela em duas faixas ("frequency separation" do retoque de pele): a do meio (σ 2,5% da distância
 #    entre os olhos: as manchas de 3 mm a 3 cm) pelo joelho em 2,5 e a fina (o grão de cor do ruído) × 0,4;
 #  - a BARBA fica (abaixo da linha da orelha à base do nariz o escuro e a cor do que é bem mais escuro não são tocados).
 # MEDIDO (a medida das manchas v2 e o SFace de tools/rostos-reais/avaliar_sface.py, parte a parte desligada; 26 rostos e os 8
 # que mais perdiam): comprimir também o BRILHO na pele (a faixa do meio e a fina) tirava as manchas todas e a SEMELHANÇA junto —
 # desde o zero, SFace 0,403 → 0,332 (no jogo 0,461 → 0,339); com joelhos de 7 a 10 L*, ainda −0,02 a −0,04 nos de barba e pele
-# escura (o bigode fino, a barba rala, a sobrancelha e o sombreado da foto são o rosto da pessoa). Ficou a cor, o teto e o espelho
-# (os 26: SFace 0,403 → 0,405; os 8: 0,432 → 0,422); o resto das manchas é a FOTO (a luz dura de cima, o flash, a foto pequena).
+# escura (o bigode fino, a barba rala, a sobrancelha e o sombreado da foto são o rosto da pessoa). Ficaram a cor, o teto do CLARO
+# e o espelho (os 127: SFace no render, a média pareada −0,001, IC95 −0,003 a +0,001; a confusão 36 → 33); o resto das manchas é
+# a FOTO (a luz dura de cima, o flash, a foto pequena).
 # ROSTO_V5=0 desliga (o v4); ROSTO_V5_<PARTE>=0 desliga uma parte (ESPELHO, TETO, FAIXAS, TOM, MATIZ); ROSTO_V5_JOELHOS os joelhos.
 OLHO_E_ = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246]
 OLHO_D_ = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398]
@@ -374,7 +377,7 @@ BARBA_ = [234, 205, 2, 425, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 15
 def _joelho(x, k, t): ax = np.abs(x); return np.where(ax <= k, x, np.sign(x) * (k + t * np.tanh((ax - k) / t)))
 # os joelhos (L* e a*b*): o teto da referência (escuro, claro), a faixa do meio (escuro, claro), a fina, a cor; ROSTO_V5_JOELHOS
 # troca (para medir)
-JO = dict(zip(('tE', 'tC', 'mE', 'mC', 'h', 'cor'), (float(x) for x in os.environ.get('ROSTO_V5_JOELHOS', '10,7,99,99,99,2.5').split(','))))
+JO = dict(zip(('tE', 'tC', 'mE', 'mC', 'h', 'cor'), (float(x) for x in os.environ.get('ROSTO_V5_JOELHOS', '99,7,99,99,99,2.5').split(','))))
 if V5:
     def _pol(idx):
         P = cv2.convexHull(np.stack([uvr[idx, 0] * S, (1 - uvr[idx, 1]) * S], 1).astype(np.float32))[:, 0]

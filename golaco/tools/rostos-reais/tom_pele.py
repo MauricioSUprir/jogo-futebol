@@ -104,7 +104,8 @@ def lab_hex(lab_):
 # ---------------------------------------------------------------------------- a cor da pele do rosto = a do corpo (v5)
 # A região da COR (a mesma de tools/lib/manchas-rosto.mjs corDaPele, o teste-corpo-tela C35): a pele de cima do rosto — o oval
 # dos marcos encolhido 6% da distância entre os cantos de fora dos olhos, sem os olhos (até 9%), as sobrancelhas (até 6%) e o
-# nariz (até 5%), acima da base do nariz (a reta pelo marco 2 paralela à dos olhos). A mediana dela vai ao tom da foto.
+# nariz (até 5%), acima da base do nariz (a reta pelo marco 2 paralela à dos olhos). A mediana dela na textura pronta é o tom
+# da pele do rosto: o 'pele' do índice (o corpo) e o pescoço da cabeça (rosto_na_cabeca.py v5, pescoco.py).
 OVAL_M = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58,
           132, 93, 234, 127, 162, 21, 54, 103, 67, 109]
 OLHOS_M = [[33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246], [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398]]
@@ -130,30 +131,3 @@ def regiao_cor(uvr, S):
     yy, xx = np.mgrid[0:S, 0:S]
     cima = (xx - P[2, 0]) * n[0] + (yy - P[2, 1]) * n[1] < 0
     return oval & ~fora & cima
-
-
-_lin = lambda x: np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
-_srgb = lambda x: np.where(x <= 0.0031308, x * 12.92, 1.055 * np.power(np.maximum(x, 0), 1 / 2.4) - 0.055)
-
-
-def lab_bgr(lab_):
-    """um L*a*b* → BGR float 0–1 (sRGB)."""
-    return np.clip(cv2.cvtColor(np.float32([[lab_]]), cv2.COLOR_Lab2BGR)[0, 0], 1e-4, 1)
-
-
-def ganho_para_tom(img, de, para, peso, teto=(0.5, 2.0)):
-    """a imagem (BGR 0–1) com um GANHO por canal no linear (von Kries: a exposição e o balanço de branco — o escuro fica escuro)
-    que leva a cor `de` (L*a*b*) à `para`, vezes o peso (S × S)."""
-    g = np.clip(_lin(lab_bgr(para)) / np.maximum(_lin(lab_bgr(de)), 1e-5), *teto).astype(np.float32)
-    k = (1 + (g[None, None, :] - 1) * peso[..., None]).astype(np.float32)
-    novo = np.clip(_srgb(_lin(np.clip(img, 0, 1)) * k), 0, 1).astype(np.float32)
-    return np.where((peso > 1e-3)[..., None], novo, img)
-
-
-def levar_ao_tom(img, uvr, tf, peso):
-    """a pele de cima do rosto (regiao_cor) com a mediana no tom tf (L*a*b*), por ganho em cada canal no linear (ganho_para_tom),
-    vezes o peso (S × S: 1 no rosto, 0 fora). Devolve (img, a mediana de antes)."""
-    S = img.shape[0]
-    lab = cv2.cvtColor(np.clip(img, 0, 1).astype(np.float32), cv2.COLOR_BGR2Lab)
-    md = np.median(lab[regiao_cor(uvr, S)], 0)
-    return ganho_para_tom(img, md, tf, peso, (0.6, 1.7)), md

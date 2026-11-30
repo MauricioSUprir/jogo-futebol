@@ -100,14 +100,19 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
 4c. **O processo v5, as manchas e as cores (30/11; dono: "nas faces dos jogadores, tem algumas manchas ... as cores e rostos tem que
    ser iguais, capriche").** As manchas eram da TEXTURA (a medida no próprio arquivo e nos closes do jogo concordam), de quatro
    tipos, e cada um tinha a sua causa:
+   - Os 127 (antes → depois): manchas v2 na textura (C34) mediana 3,11 → 2,76%, p90 9,38 → 7,81%; só a cor (a medida em Python)
+     mediana 0,48 → 0,19%, p90 4,2 → 2,8%; nos closes do jogo 8,35 → 7,38% (só a cor 1,77 → 1,51%); a cor rosto × corpo (C35) ΔE00
+     2,91 → 0,57 (pior 8,64 → 1,13); o pescoço da cabeça × o corpo 5,18 → 0,47; SFace PAREADO (cada um contra ele mesmo) no render
+     −0,001 (IC95 −0,003 a +0,001; a mediana 0,405 → 0,402, a confusão 36 → 33) e no jogo −0,001 (IC95 −0,003 a +0,002; a mediana
+     0,462 → 0,460, a confusão 21 → 22 de 127).
    - **O lado errado no espelho:** no rosto virado, a malha do lado escondido passa da silhueta e cai no fundo; a luz de lado
      escolhia o lado claro e a GRAMA (clara) ganhava — a mancha verde na bochecha do Danilo Pereira; a borda dura do `a` virava a
      linha escura ao lado do nariz (o Walter Kannemann). Agora cada ponto da foto vale pelo segmentador (pele 1, cabelo 0,35, o
      resto 0) × a cor perto do tom da pele, o lado que é pele ganha e a mistura é suavizada (`ROSTO_V5_ESPELHO`).
    - **O que ficava longe do tom não era corrigido:** o 6a (a luz pela média local) só pesava os pixels "perto do tom"; o reflexo
      estourado nas maçãs e no nariz, a bochecha vermelha, a sombra funda ficavam como estavam. O 6a' leva a pele à referência
-     local ROBUSTA (repesada contra o que fica longe; Retinex, Land e McCann 1971) pelo JOELHO: a referência até −10/+7 L* igual
-     (além, comprimida) e a COR até 2,5 (a pele de verdade: testa × bochecha ΔE*ab 1–4, Xiao et al. 2017), também a cor da faixa
+     local ROBUSTA (repesada contra o que fica longe; Retinex, Land e McCann 1971) pelo JOELHO: a referência até +7 L* igual
+     (além, comprimida; o ESCURO dela fica) e a COR até 2,5 (a pele de verdade: testa × bochecha ΔE*ab 1–4, Xiao et al. 2017), também a cor da faixa
      do meio (σ 2,5% da distância entre os olhos) e o grão de cor (`ROSTO_V5_TETO`, `ROSTO_V5_FAIXAS`, `ROSTO_V5_JOELHOS`). Fora:
      os olhos com as pálpebras, as sobrancelhas, a boca, as narinas e a BARBA (abaixo da linha da orelha à base do nariz, o
      escuro e a cor do que é bem mais escuro).
@@ -115,14 +120,16 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
      também o BRILHO da pele (a faixa do meio e a fina) tirava as manchas TODAS e a semelhança junto — desde o zero, SFace 0,403
      → 0,332 no render e 0,461 → 0,339 no jogo; com joelhos de 7 a 10 L*, ainda −0,02 a −0,04 nos de barba e de pele escura (o
      bigode fino, a barba rala, a sobrancelha e o sombreado das órbitas são o rosto da pessoa); levar o rosto ao tom da foto
-     −0,027 e levar a cabeça toda ao tom do rosto −0,019. Ficaram o teto, a cor e o espelho (os 26: SFace 0,403 → 0,405; os 8:
-     0,432 → 0,422). O brilho da pele com mancha é da FOTO (a luz dura de cima, o flash, a foto pequena): a troca de foto, não o
-     processo.
+     −0,027 e levar a cabeça toda ao tom do rosto −0,019; o teto do ESCURO da referência (a sombra funda da órbita, do nariz e da
+     barba) em 10 L* custava −0,003 nos 127 e −0,03 nos 8 que mais perdiam (em 12, 16 e 20 L* ainda −0,03 a −0,02): saiu. Ficaram
+     o teto do claro, a cor e o espelho. O brilho da pele com mancha é da FOTO (a luz dura de cima, o flash, a foto pequena): a
+     troca de foto, não o processo.
    - **A cor:** o rosto saía até 10 L* mais claro que o corpo (o corpo ia ao tom da foto; a luz de lado espelha o lado claro e o
      6a guarda o sombreado). Agora o CORPO vai ao tom do ROSTO: a mediana da pele de cima do rosto na textura (`tom_pele.py
      regiao_cor`) vira o `pele` do índice (`rosto.json` `tom_lab_pele`), e o PESCOÇO da cabeça (o Rocketbox tem o pescoço ~6 L*
-     mais escuro que as bochechas) vai a ele na costura com o corpo (`pescoco.py`); o matiz da foto com luz fria vai para ~55° (a
-     pele escura saía lilás: o Jhon Arias) (`ROSTO_V5_TOM`, `ROSTO_V5_MATIZ`). `ROSTO_V5=0` refaz o v4 (o SFace igual ao da
+     mais escuro que as bochechas) vai a ele na costura com o corpo (`pescoco.py`) (`ROSTO_V5_TOM`). O tom da foto (`tf`: a
+     cabeça fora do rosto) com luz fria vai para ~55° de matiz (`ROSTO_V5_MATIZ`); o matiz do ROSTO continua o da foto (o Jhon
+     Arias segue rosado-acinzentado: levar o rosto ao tom custava a semelhança). `ROSTO_V5=0` refaz o v4 (o SFace igual ao da
      árvore).
    - **A medida das manchas v2** (`tools/lib/manchas-rosto.mjs` `manchasRosto2`, o `teste-corpo-tela` C34; os marcos do molde que
      ela usa em `forma-molde.json` `rosto.marcos`, gravados pelo `molde.py`): na pele LISA do retângulo do rosto (o oval sem olhos e a borda deles até 9%, sobrancelhas, boca e o
