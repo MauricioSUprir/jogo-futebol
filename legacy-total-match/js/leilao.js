@@ -23,13 +23,15 @@
   var TM = (global.TM = global.TM || {});
 
   /* ---------- constantes ---------- */
-  var REGRAS = 5;                 // versão das regras: só muda quando a regra muda (quem tem outra versão só olha). 2 = o PR 4
+  var REGRAS = 6;                 // versão das regras: só muda quando a regra muda (quem tem outra versão só olha). 2 = o PR 4
                                   // (o 3D contra um bot: o reservado no 3D ganha o abriu, o W.O. e o simulado do 3D que não abriu);
                                   // 3 = 20 lotes por técnico (15/11; eram 13); 4 = o PR 5 (o par: pessoa × pessoa no Online 3D,
                                   // com o prazo, os toques vem0/vem1 e os W.O. dele); 5 = o PR 6 (o "Overall escondido": o
                                   // cfg.overall e os robôs com a nota percebida — o aparelho de antes mostraria as notas e
-                                  // daria lances pela nota de verdade)
-  var REGRAS_ACEITAS = [1, 2, 3, 4, 5]; // as salas que este aparelho joga: as de regras 1 (criadas antes do PR 4) seguem valendo, SEM o
+                                  // daria lances pela nota de verdade); 6 = os robôs inteligentes (30/11: o valor pela necessidade do
+                                  // próprio time, o orçamento por vaga e a leitura dos rivais — o aparelho de antes, na mesma sala,
+                                  // daria outros lances pelos robôs)
+  var REGRAS_ACEITAS = [1, 2, 3, 4, 5, 6]; // as salas que este aparelho joga: as de regras 1 (criadas antes do PR 4) seguem valendo, SEM o
                                   // Jogar (nada de 3D nelas: o aparelho de antes, na mesma sala, não conhece o abriu nem o W.O.);
                                   // as de regras 1 e 2, com os 13 lotes por técnico de quando foram criadas (lotesPorTec); as de
                                   // regras 1–3 (antes do PR 5), com o jogo contra um amigo simulado ao abrir a rodada (o aparelho de
@@ -38,6 +40,8 @@
   var REGRAS_20 = 3;              // a 1ª versão com 20 lotes por técnico
   var REGRAS_PAR = 4;             // a 1ª versão com o par (o jogo contra um amigo no Online 3D)
   var REGRAS_OCULTAS = 5;         // a 1ª versão com o "Overall escondido" (as de antes ficam à mostra, como foram criadas)
+  var REGRAS_ROBOS = 6;           // a 1ª versão com os robôs inteligentes (30/11; §3.5 "Os robôs de regras 6"): as salas de antes
+                                  // seguem com os robôs de antes (ctx.robos 1), bit a bit
   // as notas escondidas ("leilão no olho", PR 6; PLANO-LEILAO.md §1.6 e decisão 13): o robô dá lance pela NOTA PERCEBIDA (a nota
   // ± PERCEBIDA, a mesma em todo aparelho: semente da sala + id do jogador) e as telas não mostram nada que entregue a nota até
   // a revelação. REVELA_NOTAS: "campeonato" (a recomendada, aplicada: só no fim do campeonato; durante as partidas, inclusive no
@@ -220,8 +224,11 @@
   }
 
   /* ---------- o contexto (o que não muda durante o leilão) ---------- */
+  /** Os robôs de uma sala pelas regras dela: 1 = os de antes (salas de regras 1 a 5), 2 = os inteligentes (regras ≥ 6; sem
+   *  regras, os deste aparelho). */
+  function robosDe(regras) { return typeof regras === "number" && regras < REGRAS_ROBOS ? 1 : 2; }
   /** ctx a partir dos lotes gravados: { T, lotes, fora, semente, tempo (ms do relógio do lote), notasOcultas (os robôs pela nota
-   *  percebida) } */
+   *  percebida), regras (as da sala: decidem os robôs, robosDe) } */
   function contexto(o) {
     var T = o.T, lotes = o.lotes || [], fora = o.fora || [], oc = !!o.notasOcultas, sem0 = String(o.semente);
     var dur = TEMPOS.indexOf(o.tempo) >= 0 ? o.tempo : DUR;
@@ -230,7 +237,7 @@
     var ov = lotes.map(function (l) { return oc ? notaPercebida(sem0, l.id, l.overall) : l.overall; });
     var ovs = ov.slice().sort(function (a, b) { return a - b; });
     var ctx = {
-      T: T, lotes: lotes, fora: fora, semente: sem0, L: lotes.length, notasOcultas: oc, ov: ov,
+      T: T, lotes: lotes, fora: fora, semente: sem0, L: lotes.length, notasOcultas: oc, ov: ov, robos: robosDe(o.regras),
       fila: o.fila || ordem(lotes, String(o.semente), T, oc),
       dur: dur, ext: Math.min(EXT, dur), durRep: DUR_REP, extRep: Math.min(EXT, DUR_REP), espera: ESPERA,
       mL: lotes.map(mascara), gL: lotes.map(function (l) { return IDX[l.pos]; }),
@@ -870,39 +877,191 @@
       return { D: D, G: G, V: V, val: val, dem: dem, sup: sup, rest: rest, cntRest: cntRest };
     })());
   }
-  /** O limite do robô no lote atual (R$; nunca acima do máximo legal). Constante dentro do lote. */
+  /** O limite do robô no lote atual (R$; nunca acima do máximo legal). Constante dentro do lote. Os robôs da sala: os de antes
+   *  (ctx.robos 1, as salas de regras 1 a 5, bit a bit) ou os inteligentes (2: limiteRobo2). */
   function limiteRobo(v0, ctx, bot, semente) {
     var v = norm(v0, ctx), t = bot.t, sem = semente != null ? semente : ctx.semente;
     if (v.fase === "fim" || v.i < 0 || vagas(v, t) <= 0) return 0;
-    var c = cacheEstado(ctx, v), chave = t + "|" + bot.perfil + "|" + bot.agress + "|" + bot.formacao + "|" + sem;
+    var c = cacheEstado(ctx, v), chave = ctx.robos + "|" + t + "|" + bot.perfil + "|" + bot.agress + "|" + bot.formacao + "|" + sem;
     if (c.lim[chave] != null) return c.lim[chave];
-    return (c.lim[chave] = (function () {
-      var max = maximo(v, t), i = v.i, g = ctx.gL[i];
-      var tm = times(v, ctx)[t], cnt = comMais(tm.cnt, ctx.mL[i]);
-      if (!cabeAlguma(cnt)) return 0;
-      var mk = mercado(v, ctx);
-      // fim de jogo: com vagas ≥ os lotes que cabem e restam, vai até o máximo legal
-      var cabem = 0;
-      for (var m = 1; m < 16; m++) if (mk.cntRest[m] && cabeAlguma(comMais(tm.cnt, m))) cabem += mk.cntRest[m];
-      if (vagas(v, t) >= cabem) return max;
-      // o lote fora dos D melhores que restam no grupo (abaixo do nível de reposição) fica para quem precisar no fim: com 20
-      // lotes por técnico sobram 9 por técnico, e o R$ 1 em tudo enchia o time cedo de quem não vale nada e sobrava dinheiro
-      // (testar-leilao L7)
-      if (!mk.dem[i] && v.fase === "lotes") return 0;
-      var M = 1 + (mk.V > 0 ? mk.G * (mk.val[i] || 0) / mk.V : 0);
-      var nec = cabeEm(cnt, bot.formacao) ? 1 : 0.5;
-      if (mk.sup[g] <= mk.D[g]) nec *= 1.3;
-      var naForma = VAGAS_FORM[bot.formacao] || ALVO, tem = v.cx[t][2 + g];
-      if (naForma[g] - tem === 1 && mk.sup[g] <= ctx.T) nec *= 1.5;
-      var prog = v.fase === "rep" ? 1 : (v.k + 1) / Math.max(1, ctx.fila.length);
-      var perf = bot.perfil === "estrelas" ? (ctx.ov[i] >= ctx.p80 ? 1.25 : 0.8)
-        : bot.perfil === "paciente" ? (prog < 0.5 ? 0.85 : 1.15) : 1;
-      var r = rngRapido(sem, "limite", v.seq, t, 0);
-      var ruido = 0.9 + 0.2 * r();
-      var teto = Math.max(1, Math.floor(v.cx[t][0] * (TETO_PERFIL[bot.perfil] || 0.35)));
-      var L = Math.round(M * nec * perf * (bot.agress || 1) * ruido);
-      return Math.max(0, Math.min(max, L, teto));
+    return (c.lim[chave] = ctx.robos === 2 ? limiteRobo2(v, ctx, bot, sem) : limiteRobo1(v, ctx, bot, sem));
+  }
+  // os robôs de antes (salas de regras 1 a 5): a conta de antes, intocada
+  function limiteRobo1(v, ctx, bot, sem) {
+    var t = bot.t, max = maximo(v, t), i = v.i, g = ctx.gL[i];
+    var tm = times(v, ctx)[t], cnt = comMais(tm.cnt, ctx.mL[i]);
+    if (!cabeAlguma(cnt)) return 0;
+    var mk = mercado(v, ctx);
+    // fim de jogo: com vagas ≥ os lotes que cabem e restam, vai até o máximo legal
+    var cabem = 0;
+    for (var m = 1; m < 16; m++) if (mk.cntRest[m] && cabeAlguma(comMais(tm.cnt, m))) cabem += mk.cntRest[m];
+    if (vagas(v, t) >= cabem) return max;
+    // o lote fora dos D melhores que restam no grupo (abaixo do nível de reposição) fica para quem precisar no fim: com 20
+    // lotes por técnico sobram 9 por técnico, e o R$ 1 em tudo enchia o time cedo de quem não vale nada e sobrava dinheiro
+    // (testar-leilao L7)
+    if (!mk.dem[i] && v.fase === "lotes") return 0;
+    var M = 1 + (mk.V > 0 ? mk.G * (mk.val[i] || 0) / mk.V : 0);
+    var nec = cabeEm(cnt, bot.formacao) ? 1 : 0.5;
+    if (mk.sup[g] <= mk.D[g]) nec *= 1.3;
+    var naForma = VAGAS_FORM[bot.formacao] || ALVO, tem = v.cx[t][2 + g];
+    if (naForma[g] - tem === 1 && mk.sup[g] <= ctx.T) nec *= 1.5;
+    var prog = v.fase === "rep" ? 1 : (v.k + 1) / Math.max(1, ctx.fila.length);
+    var perf = bot.perfil === "estrelas" ? (ctx.ov[i] >= ctx.p80 ? 1.25 : 0.8)
+      : bot.perfil === "paciente" ? (prog < 0.5 ? 0.85 : 1.15) : 1;
+    var r = rngRapido(sem, "limite", v.seq, t, 0);
+    var ruido = 0.9 + 0.2 * r();
+    var teto = Math.max(1, Math.floor(v.cx[t][0] * (TETO_PERFIL[bot.perfil] || 0.35)));
+    var L = Math.round(M * nec * perf * (bot.agress || 1) * ruido);
+    return Math.max(0, Math.min(max, L, teto));
+  }
+
+  // as constantes dos robôs inteligentes (medidas no testar-leilao LB e no --robos; PLANO §8 "Os robôs inteligentes (30/11)")
+  var ROBO2 = Object.freeze({
+    rico: 0.75,     // o expoente do dinheiro por vaga do robô contra o da sala (R): o rico paga mais, o pobre menos
+    infl: 0.5,      // a inflação pelo andamento da fila (× 1 + 0,5 × progresso): os preços da sala sobem quando o valor acaba
+    poucos: 0.9,    // com 3, 2 ou 1 rival ainda comprando: × 1 + 0,9 × (4 − rivais) / 3 (o lote disputado é a chance de gastar)
+    plano0: 0.35,   // o orçamento por vaga começa aos 35% da fila…
+    plano1: 0.5,    // …e vale inteiro aos 85% (0,35 + 0,5)
+    planoEx: 1.5,   // o peso de cada vaga do plano: (nota − a pior que resta no grupo + 1) ^ 1,5
+    planoK: 1.3,    // a parte do lote no dinheiro que pode gastar × 1,3 (ganha a disputa do fim com a sobra)
+    enche: 0.6,     // o jogador do nível da reposição só a partir de 60% da fila (e só se o robô vai precisar dele)
+    ruido: 0.15,    // o limite × 1 ± 15% por lote (pela semente)
+    mudaForma: 0.55, mudaFormaEstrela: 0.85  // o lote que tira o robô da formação dele vale × 0,55 (a estrela, × 0,85)
+  });
+  /* ---------- os robôs inteligentes (regras ≥ 6; PLANO-LEILAO.md §3.5 "Os robôs de regras 6" e §8 "Os robôs inteligentes (30/11)") ---
+     A mesma base de antes (o valor acima da reposição e o preço de mercado do "auction calculator": G·v/V) com o que faltava:
+     (1) a demanda de cada posição pela FORMAÇÃO de cada técnico (antes, um 4-4-2 fixo para todos: o 3º atacante de quem joga no
+     4-3-3 não contava e a estrela de ataque saía a R$ 1 na repescagem); (2) o valor do lote pela necessidade do PRÓPRIO time: a
+     vaga que ele ocupa na formação do robô e o −1/−2 de fora da função (a nota efetiva; o mesmo húngaro da escalação); (3) nada
+     no nível da reposição cedo (sai a R$ 1 no fim: ~45% dos lotes ficam sem dono) — enchia a vaga e o dinheiro sobrava; (4) o
+     orçamento por vaga: o dinheiro do robô por vaga aberta contra o da sala (rico paga mais, pobre menos), a inflação que cresce
+     com a fila, mais lance com poucos rivais ainda comprando e, do meio da fila em diante, a parte do lote no plano das vagas
+     que faltam (as melhores que restam para cada uma) — no fim, nada parado; (5) a leitura dos rivais: ninguém mais passa do maior
+     máximo legal entre os que podem comprar o lote (nunca paga acima disso + 1); (6) o teto do perfil num lote só enquanto há
+     muitas vagas (com 2, o que pode); (7) o ruído de ±15% e os saltos de lance pelo que falta até o limite, pela semente: menos
+     previsível. Os perfis (estrelas, equilibrado, paciente), a agressividade e a formação continuam os de perfilRobo. Tudo função
+     pura do vivo, do ctx e da semente (a nota é a do ctx.ov: a percebida com as notas escondidas). */
+  // a formação que cada técnico persegue: a do perfil do lugar dele (a do robô; da pessoa não se sabe — a sorteada do lugar)
+  function prefDe(ctx, t) {
+    var c = ctx._pref || (ctx._pref = []);
+    return c[t] || (c[t] = perfilRobo(ctx.semente, t).formacao);
+  }
+  function mercado2(v, ctx) {
+    var c = cacheEstado(ctx, v);
+    return c.mk2 || (c.mk2 = (function () {
+      var rest = restantes(v, ctx), tm = times(v, ctx), D = [0, 0, 0, 0], G = 0, NV = 0;
+      for (var t = 0; t < ctx.T; t++) {
+        var cx = v.cx[t];
+        if (cx[1] <= 0) continue;
+        G += cx[0] - cx[1]; NV += cx[1];
+        var f = formacaoPara(prefDe(ctx, t), tm[t].cnt) || "4-4-2", q = VAGAS_FORM[f], nd = [0, 0, 0, 0], tot = 0;
+        for (var g = 0; g < 4; g++) { nd[g] = Math.max(0, q[g] - cx[2 + g]); tot += nd[g]; }
+        while (tot > cx[1]) { var gm = 0; for (var g2 = 1; g2 < 4; g2++) if (nd[g2] > nd[gm]) gm = g2; nd[gm]--; tot--; }
+        for (var g3 = 0; g3 < 4; g3++) D[g3] += nd[g3];
+      }
+      var porG = [[], [], [], []], cntRest = new Array(16).fill(0);
+      rest.forEach(function (i) { porG[ctx.gL[i]].push(i); cntRest[ctx.mL[i]]++; });
+      porG.forEach(function (l) { l.sort(function (x, y) { return ctx.rank[x] - ctx.rank[y]; }); });
+      var rep = [0, 0, 0, 0], val = {}, V = 0, dem = {}, sup = [0, 0, 0, 0];
+      for (var h = 0; h < 4; h++) {
+        var l = porG[h]; sup[h] = l.length;
+        rep[h] = l.length > D[h] ? ctx.ov[l[D[h]]] : (l.length ? ctx.ov[l[l.length - 1]] - 3 : 0);
+        for (var x = 0; x < l.length; x++) {
+          var vv = Math.pow(Math.max(0, ctx.ov[l[x]] - rep[h]), 1.5);
+          val[l[x]] = vv;
+          if (x < D[h]) { V += vv; dem[l[x]] = 1; }
+        }
+      }
+      return { D: D, G: G, NV: NV, V: V, val: val, dem: dem, sup: sup, rest: rest, cntRest: cntRest, porG: porG, rep: rep };
     })());
+  }
+  // o −1/−2 de fora da função do time t (os lotes comprados) na formação f, com ou sem o lote i: { pen, g (o grupo da vaga do
+  // lote) } ou null se não cabe (o mesmo húngaro da escalação: a soma mínima)
+  function escalaCom(v, ctx, t, i, f) {
+    var tm = times(v, ctx)[t], rs = tm.lotes.map(function (k) { return ctx.lotes[k]; });
+    if (i != null) rs.push(ctx.lotes[i]);
+    var e = escalacao(rs, f), sl = slotsDe(f);
+    if (!e) return null;
+    var pen = 0, g = -1;
+    for (var s = 0; s < e.tit.length; s++) {
+      if (e.tit[s] < 0) continue;
+      pen += e.pen[s];
+      if (i != null && e.tit[s] === rs.length - 1) g = IDX[sl[s][0]];
+    }
+    return { pen: pen, g: g };
+  }
+  function limiteRobo2(v, ctx, bot, sem) {
+    var t = bot.t, max = maximo(v, t), i = v.i, cx = v.cx[t], vg = cx[1];
+    var tm = times(v, ctx)[t], cnt = comMais(tm.cnt, ctx.mL[i]);
+    if (!cabeAlguma(cnt)) return 0;
+    var mk = mercado2(v, ctx);
+    // fim de jogo: com vagas ≥ os lotes que cabem e restam, vai até o máximo legal
+    var cabem = 0;
+    for (var m = 1; m < 16; m++) if (mk.cntRest[m] && cabeAlguma(comMais(tm.cnt, m))) cabem += mk.cntRest[m];
+    if (vg >= cabem) return max;
+    // a formação: a do perfil se o lote cabe nela; senão a que cabe e mais se parece (o robô prefere não mudar)
+    var F = cabeEm(cnt, bot.formacao) ? bot.formacao : formacaoPara(bot.formacao, cnt);
+    var com = slotsDe(F) ? escalaCom(v, ctx, t, i, F) : null, sem0 = com ? escalaCom(v, ctx, t, null, F) : null;
+    var dp = com ? Math.max(0, com.pen - (sem0 ? sem0.pen : 0)) : 0, gv = com && com.g >= 0 ? com.g : ctx.gL[i];
+    // o valor acima da reposição pela nota efetiva (a nota que o robô vê menos o −1/−2 da vaga que o lote ocupa)
+    var val = Math.pow(Math.max(0, ctx.ov[i] - dp - mk.rep[gv]), 1.5), estrela = ctx.ov[i] >= ctx.p80;
+    // na reposição ou abaixo dela (pela nota efetiva): fica para a repescagem e o fim de jogo — com ~45% dos lotes sem dono no fim,
+    // o jogador do nível da reposição sai a R$ 1 lá; comprá-lo cedo enchia a vaga de quem não vale nada e sobrava dinheiro
+    if (v.fase === "lotes" && !mk.dem[i]) return 0;
+    var prog = v.fase === "rep" ? 1 : (v.k + 1) / Math.max(1, ctx.fila.length);
+    if (v.fase === "lotes" && val <= 0) {
+      // no nível da reposição: só da reta final em diante e só se o robô vai mesmo precisar de alguém assim (mais vagas no grupo
+      // do que lotes acima da reposição que ainda vêm): o time enche ao longo do leilão, não todo na repescagem
+      if (prog < ROBO2.enche) return 0;
+      var acima = 0, lg = mk.porG[gv];
+      for (var y = 0; y < lg.length; y++) if (lg[y] !== i && ctx.ov[lg[y]] > mk.rep[gv] && cabeAlguma(comMais(tm.cnt, ctx.mL[lg[y]]))) acima++;
+      var precisaG = Math.max(0, (VAGAS_FORM[F] || ALVO)[gv] - cx[2 + gv]);
+      if (precisaG <= Math.floor(acima / Math.max(1, ctx.T))) return 0;
+    }
+    var M = 1 + (mk.V > 0 ? mk.G * val / mk.V : 0);
+    var nec = F === bot.formacao ? 1 : (estrela ? ROBO2.mudaFormaEstrela : ROBO2.mudaForma);
+    if (mk.sup[gv] <= mk.D[gv]) nec *= 1.3;
+    if ((VAGAS_FORM[F] || ALVO)[gv] - cx[2 + gv] === 1 && mk.sup[gv] <= ctx.T) nec *= 1.5;
+    // o dinheiro do robô por vaga contra o da sala (o orçamento por vaga e o caixa dos rivais): o rico paga mais, o pobre menos
+    var S = cx[0] - vg, R = mk.NV > 0 && mk.G > 0 ? (S / vg) / (mk.G / mk.NV) : 1;
+    R = Math.max(0.4, Math.min(3, R));
+    var perf = bot.perfil === "estrelas" ? (estrela ? 1.25 : 0.8)
+      : bot.perfil === "paciente" ? (prog < 0.5 ? 0.85 : 1.15) : 1;
+    var r = rngRapido(sem, "limite2", v.seq, t, 0), ruido = 1 - ROBO2.ruido + 2 * ROBO2.ruido * r();
+    var L = M * nec * perf * (bot.agress || 1) * Math.pow(R, ROBO2.rico) * ruido;
+    // a inflação da sala (o "auction calculator" do fantasy: dinheiro que resta contra o valor que resta) cresce com a fila
+    L *= 1 + ROBO2.infl * prog;
+    // com poucos rivais ainda comprando, o lote disputado é a chance de gastar (o preço fica no limite do 2º; sem disputa, sai
+    // barato e o dinheiro sobra): sobe o lance
+    var ativos = 0;
+    for (var w2 = 0; w2 < ctx.T; w2++) if (w2 !== t && v.cx[w2][1] > 0) ativos++;
+    L *= 1 + ROBO2.poucos * Math.max(0, 4 - ativos) / 3;
+    // o plano (orçamento por vaga): para cada vaga aberta da formação, as melhores que restam e cabem, pelo peso (a nota acima da
+    // pior que resta no grupo); do meio da fila em diante (e na repescagem) o lote do plano vale a parte dele no dinheiro que o
+    // robô pode gastar: no fim, nada parado (o dinheiro que sobra não vale nada no campeonato)
+    var kappa = Math.max(0, Math.min(1, (prog - ROBO2.plano0) / ROBO2.plano1));
+    if (kappa > 0) {
+      var q = VAGAS_FORM[F] || ALVO, soma = 0, noPlano = false, piso = [0, 0, 0, 0];
+      for (var h0 = 0; h0 < 4; h0++) { var lh = mk.porG[h0]; piso[h0] = lh.length ? ctx.ov[lh[lh.length - 1]] - 1 : 0; }
+      var peso = function (j, h) { return Math.pow(Math.max(0, ctx.ov[j] - piso[h]), ROBO2.planoEx); };
+      for (var h = 0; h < 4; h++) {
+        var precisa = Math.max(0, q[h] - cx[2 + h]), l = mk.porG[h], n = 0;
+        for (var x = 0; x < l.length && n < precisa; x++) {
+          if (!cabeAlguma(comMais(tm.cnt, ctx.mL[l[x]]))) continue;
+          soma += peso(l[x], h); n++;
+          if (l[x] === i) noPlano = true;
+        }
+      }
+      var pi = peso(i, gv);
+      if (!noPlano) soma += pi;
+      if (soma > 0) L = Math.max(L, 1 + S * pi / soma * kappa * ROBO2.planoK * ruido);
+    }
+    // o teto do perfil num lote (o robô não aposta tudo num só cedo); com poucas vagas, o que pode
+    var teto = Math.max(1, Math.floor(cx[0] * (TETO_PERFIL[bot.perfil] || 0.35)), Math.floor(S * Math.min(1, 2 / vg)) + 1);
+    // os rivais: ninguém mais passa do maior máximo legal entre os que podem comprar este lote
+    var maxRival = 0;
+    for (var u = 0; u < ctx.T; u++) if (u !== t && vagas(v, u) > 0 && cabeLote(v, ctx, u, i)) maxRival = Math.max(maxRival, maximo(v, u));
+    return Math.max(0, Math.min(max, Math.round(L), teto, maxRival + 1));
   }
   /** A ação do robô no estado atual: { acao: 'lance'|'passar', alvo, quando } ou null (lidera, passou, não pode, fim).
    *  `quando` = 0,7–2,5 s depois do último acontecimento (o lote abrir ou o último lance), nunca com menos de 0,6 s. */
@@ -918,7 +1077,11 @@
     var quando = Math.max(base, Math.min(base + 700 + Math.floor(r() * 1800), fim - 600));
     if (v.valor + 1 > L) return { acao: "passar", quando: quando };
     var passo = 1;
-    if (v.valor + 5 < L * 0.5) passo = 2 + Math.floor(r() * 4);
+    if (ctx.robos === 2) {
+      // os inteligentes: o salto pelo que falta até o limite (não entrega o limite no 1º lance nem anda sempre de 1 em 1)
+      var falta = L - v.valor;
+      if (falta > 6 && r() < 0.6) passo = 2 + Math.floor(r() * Math.min(6, Math.floor(falta / 3)));
+    } else if (v.valor + 5 < L * 0.5) passo = 2 + Math.floor(r() * 4);
     return { acao: "lance", alvo: Math.min(L, v.valor + passo), quando: quando };
   }
   /** A transação do robô (qualquer aparelho, idempotente): refaz a conta no estado ATUAL; se o estado mudou desde o
@@ -953,6 +1116,7 @@
     escalacaoDe: escalacaoDe, trocarVagas: trocarVagas, FORA_VAGA: FORA_VAGA, _hungaro: hungaro,
     cabeLote: function (v, ctx, t, i) { return cabeLote(norm(v, ctx), ctx, t, i == null ? v.i : i); },
     // conferência e robôs
-    conferir: conferir, perfilRobo: perfilRobo, robo: robo, limiteRobo: limiteRobo, aplicarRobo: aplicarRobo
+    conferir: conferir, perfilRobo: perfilRobo, robo: robo, limiteRobo: limiteRobo, aplicarRobo: aplicarRobo,
+    REGRAS_ROBOS: REGRAS_ROBOS, robosDe: robosDe, ROBO2: ROBO2
   };
 })(window);

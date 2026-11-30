@@ -1,0 +1,12 @@
+{
+  "sobre": "Os robôs de antes (as salas de regras 1 a 5): o sha256 das vendas e do fim de cada leilão do L7 (testar-leilao.mjs; 1000 leilões só de robôs, à mostra e com as notas escondidas). Regravar só com mudança DE PROPÓSITO nos robôs de antes: node ferramentas/testar-leilao.mjs --gravar-robos",
+  "de": "origin/main 929e1bd4",
+  "mostra": {
+    "n": 1000,
+    "sha256": "c72f68f541dca2eaf6b88a5174c15461a3c488fe9f5074a7f54c21ceb90c8da5"
+  },
+  "ocultas": {
+    "n": 1000,
+    "sha256": "e8fc5cdd158d2f9257905a5c61f24ab0560de381add159a4b71ca3aecb157856"
+  }
+}
