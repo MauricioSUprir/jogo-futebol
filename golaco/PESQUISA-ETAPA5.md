@@ -3150,3 +3150,82 @@ o `mocap.js` 59 → 99 KB e as contas 5 KB. Chamadas de desenho: +0.
 - J. Gregory, Game Engine Architecture, 3ª ed., CRC Press, 2018, cap. 12 (a mistura por partes do esqueleto e a aditiva).
 - J. Perry e J. M. Burnfield, Gait Analysis: Normal and Pathological Function, 2ª ed., 2010 (os "rockers" do pé).
 - CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu (os sujeitos 18/19 e 141 olhados para o aperto de mão).
+
+## O físico de cada jogador (30/11)
+
+O dono (30/11): "a altura. e o físico dos jogadores tem que ser mais real, e baseado na real e parecido". PR #666; contrato "O físico
+de cada jogador".
+
+### 1. O que estava (antes)
+Todos com 1,775 m (o alto da cabeça do `corpo.bin`; o manequim 1,78) e a mesma largura: os 22, os árbitros, os treinadores e o
+cortejo. O pedido do TM já trazia o `look.height` (m) e o `look.build` (0–1, do IMC) de cada jogador — só o penteado e a cor do
+cabelo eram lidos do look.
+
+### 2. Pesquisa (o que foi aproveitado de cada fonte)
+- **Petri, C. et al. (2024). Sports 12(3):69** — antropometria da Série A por função: a ordem e as médias de altura (goleiros e
+  zagueiros mais altos, laterais e pontas mais baixos) e o IMC médio 23,3 ± 1,3 (o corpo de hoje é o jogador médio); a população
+  masculina adulta para o treinador.
+- **Silva Júnior, C. et al. (2021)** — o Brasileirão: a mesma ordem das funções no futebol brasileiro, com médias um pouco abaixo das
+  europeias.
+- **CIES Football Observatory, Monthly Report 79 (2022)** — 12.281 jogadores de 31 ligas: média 182 cm, goleiros 189,95, meias
+  ofensivos 177,75. A tabela por função ficou entre a europeia e a brasileira.
+- **Casajús, J. A.; Castagna, C. (2007)** — árbitros espanhóis de elite: 1,79 m e 74 kg (IMC ~23,1).
+- **Burton, R. F. (2013). Annals of Human Biology 40** — a perna e o tronco variam em proporção à altura, a cabeça quase não: a cabeça
+  não escala (e com isso o rosto, a forma do F1 e o cabelo 3D ficam como estão).
+- **Bereznyak, A. "IK Rig: Procedural Pose Animation", GDC 2016 (Ubisoft)** — a pose como alvos de IK com os pés presos no mundo: a
+  MESMA animação em corpos de proporções diferentes sem patinar.
+- **Unreal Engine, IK Retargeter** (documentação) — a pelve "Animation Scaled" pela razão das alturas, os pés pelos alvos de IK de
+  origem e as mãos também quando há contato: o desenho escala em volta da pelve e prende os pés e os contatos.
+- **Nicholas, A. (2011). "Soft IK"** — a exponencial perto do alcance: o joelho do baixo não trava reto de uma vez na saída do apoio
+  (a perna estica até 3% antes de a pelve descer).
+- **Ericson, C. (2005). Real-Time Collision Detection, §5.1.5** — o ponto mais perto do triângulo, na folga do cabelo ao corpo do
+  teste.
+- **A largura:** a massa é IMC × altura² e o volume ∝ largura² × altura (a mesma forma), então a largura relativa ∝ √(IMC × altura).
+
+### 3. Decisões (as recomendadas; as alternativas no "Depende do dono" 41)
+- Sem o look, o sorteio fixo pelo id na distribuição da função (o corpo de hoje em todos ficaria "todos iguais", que é o pedido).
+- A cabeça não escala; as mãos e os pés também não (o pé é o da simulação, a chuteira na bola).
+- Deitado, o corpo volta ao de hoje (a perna do carrinho é a do jogo).
+- A largura em [0,86; 1,16]; o ombro alarga com o ganho 0,85, mas a DISTÂNCIA entre os ombros só escala com a altura.
+
+### 4. Medidas (antes → depois)
+A tabela do PR #666 (a altura de 27 cm de erro a 0,5/0,0 cm; os pés 0 mm; a cabeça no cabeceio p95 3,9 mm; as mãos do goleiro
+máximo 4,7 mm; o carrinho 0,4 mm; 3 saltos novos em 3,7 milhões; os saltos do esqueleto 5.702 → 5.271; o rosto 0 mm; o cabelo
+19,5 → 15,9 mm; 0,093 ms por passo).
+
+### 5. O que não deu certo (e o que entrou no lugar)
+- **O peso do contato pela distância de agora:** a cabeça e o tronco davam tranco quando a bola passava perto ou quando a simulação
+  a levava 0,7 m num passo (o domínio). Entrou o estado por jogador com taxa (0,15 s para subir, 0,25 s para descer), a velocidade
+  da bola filtrada e a gravidade em rampa pela altura da bola.
+- **A IK dura e a pelve sem taxa:** o baixo quicava a pelve a cada passo e as mãos saltavam. Entrou a IK macia, a folga de 3% de
+  estiramento e a descida com taxa (0,5 m/s para baixo, 0,2 m/s de volta: correndo a do passo seguinte chega antes de a de agora
+  voltar).
+- **A altura no carrinho:** a perna esticada do alto no chão dobrava o joelho 20 cm para cima, e a perna desenhada passava 89 mm da do
+  jogo. Entrou o "deitado" (s → 1) e o joelho preso ao do jogo com a bola na canela: 0,4 mm.
+- **A taxa nas mãos do goleiro:** a simulação põe a bola na mão num passo e a mão chegava 100 mm atrasada. Entrou a mão que vai na
+  hora quando a bola anda junto do corpo (pela velocidade relativa à pelve): 4,7 mm.
+- **A previsão pela velocidade da bola:** no cabeceio o corpo vai ao encontro da bola e o peso subia tarde. Entrou a velocidade
+  RELATIVA (a bola menos o ponto do corpo, a velocidade do ponto pelo estado).
+- **O rosto pela malha abaixo de 1,58 m:** o queixo e o pescoço são pesados pelo osso do peito (que alarga) e mexiam 2,6 mm. O E1
+  passou a medir o rosto acima de 1,58 m (0 mm) e o E2 a folga de verdade do cabelo ao corpo.
+
+### 6. Lições
+- Camada de desenho que segura um contato da simulação prevê a aproximação pela velocidade relativa do ponto do corpo, não da bola.
+- Peso de contato com estado e taxa; a exceção é a mão que já está na bola andando junto do corpo.
+- Duas mãos perto da bola não é segurar: segurar pede as mãos juntas.
+- Corpo deitado não tem altura.
+
+### 7. Fontes
+- Petri C, Campa F, Holway F, Pengue L, Arrones LS. *Anthropometric Profiles of Elite Soccer Players by Playing Position.* Sports
+  2024;12(3):69.
+- Silva Júnior CA et al. (2021). Perfil antropométrico de jogadores do Campeonato Brasileiro por posição.
+- CIES Football Observatory. *Monthly Report 79: Height of players* (2022).
+- Casajús JA, Castagna C. *Aerobic fitness and field test performance in elite Spanish soccer referees of different ages.* J Sci
+  Med Sport 2007;10(6):382–389.
+- Burton RF. *Leg length and sitting height as measures of fat-free mass and in relation to body size.* Ann Hum Biol 2013;40.
+- Bereznyak A. *IK Rig: Procedural Pose Animation.* GDC 2016.
+- Epic Games. *IK Rig / IK Retargeter* (documentação do Unreal Engine 5).
+- Nicholas A. *Soft IK* (2011).
+- Ericson C. *Real-Time Collision Detection.* Morgan Kaufmann, 2005, §5.1.5.
+
+(Os títulos de Petri, Silva Júnior e Burton estão como os anotei na pesquisa; conferir o título exato antes de publicar.)
