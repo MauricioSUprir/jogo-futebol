@@ -48,6 +48,8 @@ const C = await imp('config.js');
 const { PASSO } = C;
 const P = await imp('partida.js');
 const MC = await imp('mocap.js');
+const MA = await imp('marcha.js');
+const _bp = new Float64Array(12);
 const L = (await import(pathToFileURL(path.join(RAIZ, 'assets/mocap/locomocao.js')).href)).LOCOMOCAO;
 const D = MC.decodificar(L);
 if (args.includes('--sem-camada')) MC.MOCAP.ligado = false;
@@ -105,7 +107,7 @@ if (args.includes('--sem-camada')) MC.MOCAP.ligado = false;
 const BANDAS = [[2.4, 3.0], [3.0, 3.8], [3.8, 4.6], [4.6, 5.5], [5.5, 6.5]];
 const tre = { base: BANDAS.map(() => []), moc: BANDAS.map(() => []) };
 const ossos = SEGMENTOS.filter(([a, b]) => !(a === J.ombroE && b === J.ombroD) && !(a === J.quadrilE && b === J.quadrilD));
-const g = { msPose: 0, torn: 0, pontaM: [], pontaB: [], pontaIg: 0, cab: 0, cabN: 0, salto: 0, saltoN: 0, comp: 0, nan: 0, igual: 0, puro: 0, ms: 0, chamadas: 0, dentroB: 0, dentroM: 0, n: 0 };
+const g = { passada: [], msPose: 0, torn: 0, pontaM: [], pontaB: [], pontaIg: 0, cab: 0, cabN: 0, salto: 0, saltoN: 0, comp: 0, nan: 0, igual: 0, puro: 0, ms: 0, chamadas: 0, dentroB: 0, dentroM: 0, n: 0 };
 const dist = (o, a, b) => Math.hypot(o[a * 3] - o[b * 3], o[a * 3 + 1] - o[b * 3 + 1], o[a * 3 + 2] - o[b * 3 + 2]);
 const dif3 = (o, q, i) => Math.hypot(o[i * 3] - q[i * 3], o[i * 3 + 1] - q[i * 3 + 1], o[i * 3 + 2] - q[i * 3 + 2]);
 /** O ângulo (graus) entre o osso a → b em duas poses. */
@@ -157,6 +159,13 @@ for (let sem = 1; sem <= NSEM; sem++) {
         for (let k = 0; k < NJ * 3; k++) if (P2[k] !== Pm[k]) { g.puro++; break; }
         P2.set(Pb); MC.aplicarMocap(null, P2, j, 1, es); MC.aplicarMocap(D, P2, j, 0, { t: es.t });
         for (let k = 0; k < NJ * 3; k++) if (P2[k] !== Pb[k]) { g.igual++; break; }
+        // G9 o braço da passada da camada (a cópia da conta do anim.js) contra o da pose do jogo, quando a conferência diz 1
+        if (j.posicao !== 'GOL' && MA.conferencia(Pb, j) === 1) {
+          MC.bracosPassada(Pb, j, _bp);
+          let d = 0;
+          for (const [i, k] of [[J.cotoveloE, 0], [J.cotoveloD, 3], [J.maoE, 6], [J.maoD, 9]]) d = Math.max(d, Math.hypot(Pb[i * 3] - _bp[k], Pb[i * 3 + 1] - _bp[k + 1], Pb[i * 3 + 2] - _bp[k + 2]));
+          g.passada.push(d);
+        }
       }
       // G5 os ossos e o NaN
       for (let k = 0; k < NJ * 3; k++) if (!Number.isFinite(Pm[k])) { g.nan++; break; }
@@ -257,6 +266,10 @@ const usPorJog = g.ms * 1000 / g.chamadas, usPose = g.msPose * 1000 / g.chamadas
 // (o custo absoluto depende da máquina — o do CI varia de rodada para rodada —: a meta reprova pela razão com a pose do jogo,
 // medida no mesmo laço; o absoluto fica ao lado)
 reg('G7 custo por passo para 22 jogadores (Node): a camada ÷ a pose do jogo', `${f3(usPorJog * 22 / 1000)} ms (${f1(usPorJog)} µs cada; a pose ${f1(usPose)} µs: ${f2(usPorJog / usPose)}×)`, '≤ ~0,1 ms; ≤ 2,5× a pose', usPorJog / usPose <= 2.5);
+{
+  const ps = g.passada.slice().sort((a, b) => a - b), q = x => ps[Math.floor(x * (ps.length - 1))];
+  reg('G9 o braço da passada da camada (a conta do anim.js copiada) = o da pose do jogo (conferência 1): mediana; p90', `${f3(q(0.5) * 1000)} mm; ${f3(q(0.9) * 1000)} mm (${ps.length} instantes)`, '≤ 0,01 mm; informativo', ps.length > 100 && q(0.5) <= 1e-5);
+}
 reg('G8 a mão/antebraço dentro do tronco ou da coxa (% dos instantes)', `${f2(100 * g.dentroB / g.n)} → ${f2(100 * g.dentroM / g.n)}%`, '≤ base + 1 ponto', 100 * (g.dentroM - g.dentroB) / g.n <= 1);
 
 console.log(tabelaTexto(linhas));

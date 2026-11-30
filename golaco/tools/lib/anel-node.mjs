@@ -6,6 +6,8 @@
 // teste-replay-anel) e o medir-saot.
 //   const G = await criarGravador(pastaJs);  const S = G.novaPartida(semente, {comoPagina});  G.passo(S) → eventos
 // comoPagina: a entrada da IA pelo humano chega como a página (?demo=1) entrega — x, z, botões e a marca `iaCobra` (lib/acha-gol.mjs).
+// Com js/mocap.js (Etapa 5.3), a camada A do mocap entra na pose como no main.js (camadaMocap: o estado por jogador, a 1ª pose
+// com o estado novo) — o anel grava o que é desenhado; {mocap: false} no novaPartida desliga (a pose do jogo pura).
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -34,6 +36,12 @@ export async function criarGravador(pastaJs) {
   const { NJ, pose } = await imp('anim.js');
   let TE = null;
   try { TE = await imp('tecnicos.js'); } catch (_) { TE = null; }
+  // o mocap (a pasta de antes dele: sem; o módulo que existe e não carrega é um defeito)
+  let MC = null, MD = null;
+  if (fs.existsSync(path.join(pastaJs, 'mocap.js'))) {
+    MC = await imp('mocap.js');
+    MD = MC.decodificar((await import(pathToFileURL(path.join(pastaJs, '../assets/mocap/locomocao.js')).href)).LOCOMOCAO);
+  }
   const P = NJ * 3;
   const ent = { 0: { x: 0, z: 0, botoes: 0 } };
   Object.defineProperties(ent, { x: { value: 0, writable: true }, z: { value: 0, writable: true }, botoes: { value: 0, writable: true }, iaCobra: { value: false, writable: true } });
@@ -44,7 +52,7 @@ export async function criarGravador(pastaJs) {
     const bAnt = { x: m.bola.p.x, y: m.bola.p.y, z: m.bola.p.z };
     const T = TE && opc.tecnicos !== false ? TE.criarTecnicos(m.times, semente) : null;
     // medirCusto: o custo de gravar também SEM a espera na fila e sem os `aquece` primeiros passos (o JIT): msLimpo/nLimpo
-    return { m, a, est, bAnt, ms: 0, n: 0, comoPagina: !!opc.comoPagina, semente, T, L: T ? TE.criarLeitura() : null,
+    return { m, a, est, bAnt, ms: 0, n: 0, comoPagina: !!opc.comoPagina, semente, T, L: T ? TE.criarLeitura() : null, mocap: !!MD && opc.mocap !== false,
       medir: !!opc.medirCusto, aquece: opc.aquece ?? 600, msLimpo: 0, nLimpo: 0 };
   }
   function entrada(S) {
@@ -65,8 +73,11 @@ export async function criarGravador(pastaJs) {
     let cortou = false;
     for (const j of m.jogadores) {
       let e = est.get(j.id);
-      if (!e) { e = { atu: new Float32Array(P), x: j.x, z: j.z }; est.set(j.id, e); }
+      const novo = !e;
+      if (!e) { e = { atu: new Float32Array(P), x: j.x, z: j.z, mc: null }; est.set(j.id, e); }
       pose(j, m, e.atu);
+      // (o main.js camadaMocap: o estado nasce na 1ª pose do jogador — estadoDe — com o peso de agora)
+      if (S.mocap) { if (novo) e.mc = {}; MC.aplicarMocap(MD, e.atu, j, MC.estadoJogo(j, m, e.atu, e.mc, novo), e.mc); }
       if (Math.hypot(j.x - e.x, j.z - e.z) > 2) cortou = true;
       e.x = j.x; e.z = j.z;
     }
