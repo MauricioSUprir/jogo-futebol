@@ -2897,7 +2897,7 @@ rodada). A Alta não coube no tempo do teste no SwiftShader (~1,5 s por quadro).
 Dono, 29/11: "aumente em 100% a taxa de realismo dos jogadores ... de uma forma equilibrada e realista" — a fase 3 (itens 50 e 51 da
 FILA): os DADOS (5.3a) e a CAMADA A (5.3b). Contrato: `CONTRATOS.md`, "Mocap — Etapa 5.3"; créditos: `assets/mocap/CREDITOS.md`;
 refazer os dados: `tools/mocap/README.md`. As escolhas no "Depende do dono" 38. A camada B (os clipes nas cenas, 5.3c) e a pose
-estendida (5.3d) ficaram para a fase 3b: o `js/mocap.js` já decodifica qualquer ciclo do asset (`decodificar` → `D.ciclos`) e o
+estendida (5.3d) ficaram para a fase 3b (feita: "Etapa 5.3c/5.3d", no fim): o `js/mocap.js` já decodifica qualquer ciclo do asset (`decodificar` → `D.ciclos`) e o
 `aplicarMocap` recebe o estado e o peso de fora (a cena pode dar o seu).
 
 ### 1. O que entrou
@@ -3014,3 +3014,132 @@ com × sem a camada, ≤ +2,5 cm/tick²): cortejo +1,35, intervalo +1,31, fim +1
   running", Gait & Posture 7(1), 1998 — a pelve do balanço cai no apoio, o braço em oposição à perna.
 - G. Fiedler, "Snapshot Compression" (Gaffer On Games, 2015) — o "smallest three".
 - K. Shoemake, "Uniform Random Rotations", Graphics Gems III, 1992 — as rotações ao acaso do D1.
+
+## Etapa 5.3c/5.3d — os clipes nas cenas e a pose estendida (30/11)
+
+A fase 3b do mocap (itens 52 e 53 da FILA): a CAMADA B (5.3c: os gestos capturados nas cenas) e a POSE ESTENDIDA (5.3d: o
+olhar para a bola e a torção da palma). Só desenho (`fecho-hash --diff` 0; `hash-igual --ref origin/main` e `hash-partida --ref
+origin/main` IGUAIS). Contrato: `CONTRATOS.md`, "Mocap — Etapa 5.3" (partes "A pose estendida" e "A camada B"); créditos:
+`assets/mocap/CREDITOS.md`; refazer os clipes: `tools/mocap/README.md`. As escolhas no "Depende do dono" 39.
+
+### 1. O que entrou
+
+- **A pose estendida** (5.3d): 4 PONTOS no fim da pose desenhada (os índices `J` não mudam) — a frente e o "cima" da cabeça e a
+  normal de cada palma (o comprimento da palma é o peso da torção) —, lidos como direções e interpolados como as juntas. Os
+  "dedos" do plano (6 pontos) ficaram de fora: o corpo humano não tem o osso dos dedos do pé. O anel do replay vai a 23 juntas
+  (3,56 → 4,49 MB; meta ≤ 4,8). `js/pose-estendida.js` (as constantes, 0,7 KB, no 1º quadro) e `js/pose-estendida-contas.js` (o
+  pescoço, a cabeça por guinada e arfagem, os ângulos de volta, o peso da palma; sob demanda).
+  - **O olhar** (`mocap.js olharJogo`): na partida, a cabeça de cada um vira para a bola sobre o pescoço, por uma mola NO MUNDO
+    (a direção fica parada quando o peito oscila com a passada), limitada no pescoço (±70° de guinada, 15° para cima, 30° para
+    baixo); o resto é dos olhos do rosto vivo. A bola atrás do peito, perto da cabeça ou o corpo deitado: o alvo vai à frente.
+  - **A palma** (`mocap.js palmaCapturada`): a torção da mão da captura (o osso da mão no antebraço) no antebraço desenhado.
+  - **O desenho**: o `render/esqueleto.js` gira o osso da cabeça pelos ângulos lidos dos pontos sobre o pescoço desenhado (metade
+    da guinada no osso do pescoço) e a mão em volta do antebraço; o manequim (`render/jogador3d.js`) põe a cabeça pelos pontos; a
+    1ª pessoa do replay (`render/replay-olhos.js`) olha pela frente da cabeça gravada.
+- **A camada B** (5.3c; `assets/mocap/cenas.js`, 111 KB, sob demanda com o mocap): 13 clipes do Rocketbox (o parado ×3, a festa
+  ×5, as palmas ×2, as palmas por cima da cabeça, o aceno e os ombros) pelo MESMO núcleo da locomoção — o tronco pelo desvio do 1º
+  quadro, a raiz pelos quadris com os tornozelos da cena presos, os braços do clipe inteiros pelo peso, a palma e a torção da
+  cabeça nos pontos da pose estendida. Onde entra: a comemoração (a cadeia de festas do resto do time e a do autor na finalização
+  "braços"), as cenas do cartão e do fim (o parado de quem fica fixo, as palmas e o aceno do melhor em campo, as palmas por cima da
+  cabeça do aplauso e do expulso), os treinadores (as palmas e o "o que foi?" pelas mãos do clipe), a fila do pré-jogo (o parado,
+  sem estado) e a substituição (quem entra espera com o parado; quem sai bate palmas para a torcida).
+
+### 2. Pesquisa (o que foi aproveitado de cada fonte)
+
+- **Pozzo, Berthoz e Lefort 1990** (a cabeça estabilizada no espaço durante a locomoção, ±5° no plano sagital): a mola do olhar
+  mora no MUNDO, não no pescoço — o peito oscila com a passada e a direção da cabeça fica no alvo (a guinada sobre o pescoço
+  absorve a oscilação). Medido: a cabeça oscila menos que o tronco em 97% dos trechos de corrida (era o M5 da 3a) e o erro do
+  olhar p90 caiu de 46,5° para 7,4°.
+- **Freedman 2008** (a coordenação dos olhos e da cabeça na troca do olhar: o pico da velocidade da cabeça cresce com a
+  amplitude, 200–400°/s nas trocas grandes; os olhos levam a 1ª parte): o teto da mola em 4,4 rad/s (~250°/s; p99 medido 251,6°/s
+  com o peito calmo) e a guinada só até 70° no pescoço — o resto, os olhos do rosto vivo (±28° na cabeça).
+- **Ruhland e outros 2015** (a revisão do olhar em agentes virtuais: a divisão olho × cabeça; o olho sozinho até ~15–20°): o rosto
+  vivo (#659) já guardava o alvo no mundo e media o olho contra a cabeça DESENHADA; conferido que os dois não brigam — a cabeça
+  virando, o olho volta para o meio sozinho (nenhuma mudança no `render/rosto-vivo.js`).
+- **Microsoft Rocketbox** (Gonzalez-Franco e outros 2020; MIT): a pasta `motextr_static` tem os gestos NO LUGAR (sem a raiz
+  andando) — o que uma cena com o corpo parado precisa; 11 arquivos de 9 gestos.
+- **Bollo 2018** (a inercialização): o clipe que a cena para de pedir de um passo para o outro (o fixo que volta a andar, a janela
+  do aplauso que acaba) SEGUE no relógio dele enquanto o peso cai em 0,4 s — a pose de antes não salta para a de depois.
+- **J. Gregory, Game Engine Architecture, 3ª ed., 2018, cap. 12** (a mistura por partes do esqueleto e a aditiva): o braço do clipe
+  INTEIRO pelo peso (a mistura por partes; a referência do desvio é o braço da própria pose) e o tronco pelo DESVIO (a aditiva) —
+  o braço aditivo por cima de um gesto da cena já erguido passava do alto da cabeça.
+- **Perry e Burnfield 2010** (os três "rockers" da marcha: o calcanhar, o tornozelo e o antepé; o calcanhar sobe a ~30–40% do ciclo
+  e a ponta sai a ~60%): medido que o pé apoiado do jogo é chato o apoio inteiro (`anim.js`, `incl` 0) — a rolagem ficou de fora
+  (abaixo).
+- **CMU 18/19, 141_23** (capturas de duas pessoas: o aperto de mão): olhadas e não usadas — o aperto pede as duas mãos se
+  encontrando, e a captura de um só não encontra a mão do outro; o `gAperto` de código (a mão no meio dos dois) fica.
+
+### 3. Medidas (antes → depois)
+
+A pose estendida (`teste-mocap` O e `teste-ossos` O13; a partida IA × IA, 4 sementes):
+
+| medida | antes | depois | meta |
+|---|---|---|---|
+| O1 o erro da guinada da cabeça para a bola, p50; p90 | 7,5; 46,5° | 1,9; 7,4° | p90 ≤ 10° |
+| O2 a guinada máxima sobre o pescoço | — | 69,9° | ≤ 70° |
+| O3 a velocidade da cabeça no mundo, p99 (peito < 100°/s) | — | 251,6°/s | ≤ 300°/s |
+| O4 a junta da cabeça | — | 0,000 mm | 0 |
+| O13 os ângulos lidos de volta no desenho; a fração do pescoço; a palma p99 | — | 0,000°; 0,46–0,52; 0,00° | ≤ 0,5°; 0,3–0,7; ≤ 1° |
+| O13 saltos NOVOS > 25° num passo (cabeça, pescoço, antebraço, mão) | — | 0 (o maior giro a mais 5,6°) | 0 |
+| custo do olhar, 22 jogadores (Node) | — | 0,021 ms | ≤ 0,1 ms |
+| a camada A com a palma (G7), 22 jogadores | 0,13–0,14 ms (1,9–2,0×) | 0,15 ms (2,1×) | ≤ 2,5× |
+| o anel do replay | 3,56 MB | 4,49 MB | ≤ 4,8 MB |
+
+A camada B (`teste-mocap-cenas`, com × sem os clipes nas mesmas cenas; o tranco da mão nos passos com clipe, cm/passo²):
+
+| cena | o que toca | tranco p99 (sem → com) | máximo (sem → com) | tornozelos | cabeça por passo |
+|---|---|---|---|---|---|
+| comemoração (6 gols + 4 "braços") | a cadeia (V, soco, socos) em 54 atores; o autor alterna o V e as palmas | 3,01 → 3,00 | 17,67 → 12,97 | 0,00 mm | ≤ 14,9° |
+| intervalo, fim e cartão (9) | parado 199, palmas por cima da cabeça 34, palmas 3, aceno 3 | 0,92 → 1,08 | 101,96 → 77,39 (elipses) | 0,00 mm | ≤ 9,2° |
+| treinadores (3 × 2 min) | palmas, ombros | 2,25 → 2,37 | a mão 4,55 → 4,11 m/s | — | — |
+| substituição (3) | palmas por cima da cabeça, parado | 2,30 → 2,07 | 7,10 → 4,15 | 0,00 mm | ≤ 7,8° |
+| fila do pré-jogo (22 × 10 s) | parado | — → 0,02 cm/quadro² | — | 0,00 mm | — |
+
+Quem espera parado (a fila, a mediana dos 22 em 8 s): o peito anda 2,3 → 3,5 cm (p5–p95) e a mão 1,2 → 1,6 cm/s — o peso que passa
+de um pé para o outro e o braço que se mexe, no lugar do seno de ±1 cm. Custo: o parado de 22 atores num passo 0,079 ms (Node).
+Download: inicial +3,6 KB (+1,6 KB com gzip; a folga do `teste-carga` 366,9 KB); sob demanda o `cenas.js` 111 KB (~67 KB com gzip),
+o `mocap.js` 59 → 99 KB e as contas 5 KB. Chamadas de desenho: +0.
+
+### 4. O que não deu certo (e o que entrou no lugar)
+
+- **A cadeia com as 5 festas**: as palmas e o punho (do `m_cheer_01`) começam no meio do gesto — a emenda com as outras ia a
+  53–91° num passo. A cadeia ficou com as 3 que começam e terminam com os braços embaixo (10–36°, emendadas em 0,4 s); as palmas
+  entraram na festa do autor (do instante em que os braços já estão em cima).
+- **O clipe que some de um passo para o outro**: o fixo que volta a andar perdia o parado num passo (a torção da cabeça de 8,8°
+  para 0 e o braço do clipe para o do andar). A saída na rampa, no relógio do próprio clipe.
+- **O tronco do clipe pela velocidade sem teto**: a freada do trote para o grupo (2,8 → 1,4 m/s num passo) punha o tronco do clipe
+  inteiro de uma vez (20° no pescoço). O peso com teto de mudança (0,5 s de 0 a 1).
+- **Os pontos misturados com os de antes do gesto de código**: a cabeça baixa do gesto deixava a direção de antes 8 cm fora do
+  lugar e, no fim da rampa de saída, o olhar subia 70°. Os pontos se refazem DEPOIS dos gestos de código, pelos ângulos guardados.
+- **Dois gestos capturados que se cruzam na janela** (as palmas saindo e o aceno entrando, no melhor em campo) num estado só
+  recomeçavam um ao outro a cada passo (o peso dos dois em 0). Um estado por gesto.
+- **O download inicial**: a 1ª versão punha 10,6 KB no 1º quadro (as contas da pose estendida inteiras e os comentários). As contas
+  foram para um módulo sob demanda e o 1º quadro ficou com +3,6 KB — acima das "algumas centenas de bytes" pedidas: é o mínimo
+  para o desenho do 1º quadro (o manequim, o anel, a fila e os treinadores) ler os 4 pontos novos.
+- **A rolagem calcanhar–ponta** (medido: o pé apoiado do jogo é chato o apoio inteiro): levantar o calcanhar muda o TORNOZELO
+  desenhado contra o pé da simulação (o G1 da 3a: o tornozelo do apoio = o do jogo, ≤ 1 mm), pede a continuação no começo do
+  balanço (o tornozelo que a rolagem levantou ~8 cm voltaria ao do jogo num passo) e uma régua própria — fica proposta ("Depende do
+  dono" 39, P4).
+
+### 5. Lições
+
+- **O clipe que a cena deixa de pedir não pode sumir num passo**: a saída é uma rampa no relógio do próprio clipe.
+- **Um peso pela velocidade precisa de teto de mudança**: a velocidade da simulação muda num passo na freada.
+- **Pontos de orientação que um gesto de código não sabe mover se refazem depois dele** pelos ângulos guardados.
+- **Um estado por gesto**: dois gestos que se cruzam numa janela da cena não podem dividir o mesmo relógio.
+- **Para comparar a foto de frente, a frente é a da pose DESENHADA** (os ombros): o manequim de pele escura e sem traços no rosto
+  parecia de costas — a folha do corpo humano mostrou que não.
+
+### 6. Fontes
+
+- T. Pozzo, A. Berthoz e L. Lefort, "Head stabilization during various locomotor tasks in humans. I. Normal subjects",
+  Experimental Brain Research 82, 1990.
+- E. G. Freedman, "Coordination of the eyes and head during visual orienting", Experimental Brain Research 190(4), 2008.
+- K. Ruhland, C. E. Peters, S. Andrist, J. B. Badler, N. I. Badler, M. Gleicher, B. Mutlu e R. McDonnell, "A Review of Eye Gaze in
+  Virtual Agents, Social Robotics and HCI", Computer Graphics Forum 34(6), 2015.
+- M. Gonzalez-Franco e outros, "The Rocketbox Library and the Utility of Freely Available Rigged Avatars", Frontiers in Virtual
+  Reality 1, 2020; github.com/microsoft/Microsoft-Rocketbox (MIT), commit 0943055d.
+- D. Bollo, "Inertialization: High-Performance Animation Transitions in Gears of War", GDC 2018.
+- J. Gregory, Game Engine Architecture, 3ª ed., CRC Press, 2018, cap. 12 (a mistura por partes do esqueleto e a aditiva).
+- J. Perry e J. M. Burnfield, Gait Analysis: Normal and Pathological Function, 2ª ed., 2010 (os "rockers" do pé).
+- CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu (os sujeitos 18/19 e 141 olhados para o aperto de mão).
