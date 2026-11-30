@@ -84,14 +84,20 @@
 //   C32 o suor: no rosto ao sol, o suor 1 × 0 sobe o realce ≥ 1,5 (o lóbulo fino da oleosidade); na sombra (sem luz direta) o
 //      L* mediano muda ≤ 1;
 //   C33 as chamadas das malhas do corpo novo (com a sombra) iguais com e sem a pele, no mesmo quadro da TV.
+// O v5 dos rostos reais (30/11; dono: "nas faces dos jogadores, tem algumas manchas ... as cores e rostos tem que ser iguais"):
+//   C34 as MANCHAS v2 no retângulo do rosto de cada rosto do índice (tools/lib/manchas-rosto.mjs manchasRosto2: a pele lisa sem
+//      olhos, sobrancelhas, boca e nariz; mancha = ΔE*ab > 8 da pele em volta em pedaço ≥ 4 mm; o salpicado = o grão do L*): a
+//      mediana ≤ 3% e o p90 ≤ 8% (na base 3,11% e 9,38%: reprova);
+//   C35 a COR da pele do rosto (a mediana da pele de cima no retângulo) = a do corpo (o `pele` do índice, o kit(11)) em ΔE00: a
+//      mediana ≤ 1 e o pior ≤ 2 (na base 2,91 e 8,64: reprova).
 //   C22 desde a Etapa 5.4: a ROUPA (os pixels do corpo fora da pele) igual com e sem o piso — o piso vale agora na pele toda.
 // Na versão sem o corpo humano reprova (C0); na base dos itens 62 e 63 (7cb052ad) reprovam o C9, o C9b, o C10 e o C11b; na
 // base do cabelo 3D e da forma (71c3035c) reprovam o C4 (sem formas), o C12a–C14, o C16 e o C17; na do v3 (73c85c01), o C20
 // (9 rostos com mancha), o C21 e o C22; na do rosto vivo (3c230e3e), o C23–C27 (não há estadio.vivo); na da pele dos closes
 // (9bc23b0e), o C28–C33 (não há a pele no material) — o C30 com o pescoço ~38 L* abaixo do rosto pela luz.
-//   node tools/teste-corpo-tela.mjs [--so-pro] [--so-cabelo] [--so-vivo] [--so-pele] [--prints <pasta>]   (--so-pro: só o pedido pro — C4,
+//   node tools/teste-corpo-tela.mjs [--so-pro] [--so-cabelo] [--so-vivo] [--so-pele] [--so-manchas] [--prints <pasta>]   (--so-pro: só o pedido pro — C4,
 //   C6, C8–C14, C17–C27; --so-cabelo: só o cabelo — C1, C3, C8, C12–C16; --so-vivo: só o rosto vivo — C4, C8, C23–C27;
-//   --so-pele: só a pele dos closes — C4, C8, C22, C28–C33; --prints: grava os closes do C9, do C13, da forma, do C21/C22, do rosto
+//   --so-pele: só a pele dos closes — C4, C8, C22, C28–C33; --so-manchas: só as manchas e a cor das texturas — C20, C34, C35; --prints: grava os closes do C9, do C13, da forma, do C21/C22, do rosto
 //   vivo e da pele)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -106,7 +112,8 @@ const CEL = { largura: 844, altura: 390, dpr: 1, toque: true };
 const URL0 = '?demo=1&semente=4&hora=dia&replay=0&comemoracao=0';
 const SO_VIVO = process.argv.includes('--so-vivo');    // só o rosto vivo (C4, C8, C23–C27)
 const SO_PELE = process.argv.includes('--so-pele');    // só a pele dos closes (C4, C8, C22, C28–C33)
-const SO_PRO = process.argv.includes('--so-pro') || SO_VIVO || SO_PELE;
+const SO_MANCHAS = process.argv.includes('--so-manchas');   // só as manchas e a cor das texturas dos rostos (C20, C34, C35)
+const SO_PRO = process.argv.includes('--so-pro') || SO_VIVO || SO_PELE || SO_MANCHAS;
 const SO_CABELO = process.argv.includes('--so-cabelo');   // só o cabelo 3D (C1, C3, C8, C12–C16)
 const PRINTS = process.argv.includes('--prints') ? process.argv[process.argv.indexOf('--prints') + 1] : null; // os closes do C9 (conferência)
 
@@ -596,20 +603,28 @@ async function formaNoRosto(pg) {
  */
 async function manchasNosRostos(pg) {
   return pg.evaluate(async () => {
-    const { manchasRosto } = await import(new URL('tools/lib/manchas-rosto.mjs', location.href).href);
+    const { manchasRosto, manchasRosto2, marcosNoRetangulo, corDaPele, deltaE00, hexLab } = await import(new URL('tools/lib/manchas-rosto.mjs', location.href).href);
     const base = new URL('assets/rostos-reais/', location.href);
     const [ind, molde] = await Promise.all(['br.json', 'forma-molde.json'].map(a => fetch(new URL(a, base)).then(r => r.json())));
     if (!molde.rosto?.testa) return { erro: 'o molde sem as regiões do rosto (rosto.testa, rosto.macas)' };
     const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
     const com = []; let n = 0;
+    // C34/C35 (v5): as manchas v2 e a cor da pele no RETÂNGULO DO ROSTO (o que o close mostra), com os marcos do molde
+    const v2 = molde.rosto.marcos ? [] : null, marcos = molde.rosto.marcos ? marcosNoRetangulo(molde.rosto.marcos, molde.rosto.ret, 512) : null;
     for (const k of Object.keys(ind)) {
       const im = new Image(); im.src = new URL('br/' + k + '.webp', base).href; await im.decode();
       cv.width = im.width; cv.height = im.height; g.drawImage(im, 0, 0);
       const r = manchasRosto(g.getImageData(0, 0, cv.width, cv.height).data, cv.width, molde.rosto);
       n++;
       if (r.pior > 0) com.push(`${k.slice(3)} (${r.regioes.filter(x => x.manchas.length).map(x => x.nome + ' ' + x.manchas.map(m => (100 * m.frac).toFixed(1) + '%/' + m.prof).join(',')).join('; ')})`);
+      if (v2) {
+        const id = new Image(); id.src = new URL('br/' + k + '.rosto.webp', base).href; await id.decode();
+        cv.width = 512; cv.height = 512; g.drawImage(id, 0, 0, 512, 512);
+        const px = g.getImageData(0, 0, 512, 512).data, m2 = manchasRosto2(px, 512, marcos), cor = corDaPele(px, 512, marcos);
+        v2.push({ k: k.slice(3), frac: m2.frac, n: m2.n, salp: m2.salpicado, de: deltaE00(cor, hexLab(ind[k].pele)), cor: cor.map(x => +x.toFixed(1)), pele: ind[k].pele });
+      }
     }
-    return { n, com };
+    return { n, com, v2 };
   });
 }
 /**
@@ -1255,6 +1270,8 @@ async function rostosNoPedido(edicao) {
   let decais = null;
   let cabelos = null, forma = null, manchas = null, copia = null, vivo = null, pele = null;
   if (edicao === 'pro') {
+    if (SO_MANCHAS) { try { manchas = await manchasNosRostos(nav.pagina); } catch (e) { manchas = { erro: e.message }; } }
+    else {
     if (!SO_VIVO && !SO_PELE) try { cabelos = await cabelosNaTela(nav.pagina); } catch (e) { cabelos = { erro: e.message }; }
     await semCabelo(nav.pagina);   // (a forma, a nuca e os decalques medem a PELE e a camisa: sem o cabelo 3D por cima)
     if (!SO_CABELO && !SO_VIVO && !SO_PELE) {
@@ -1275,6 +1292,7 @@ async function rostosNoPedido(edicao) {
       }
       try { pele = await peleNaTela(nav.pagina); } catch (e) { pele = { erro: e.message }; }
       await rostoParado(nav.pagina, false);
+    }
     }
   }
   const err = nav.erros.slice();
@@ -1306,6 +1324,28 @@ meta('C4 rostos reais na edição pro: cada jogador com rosto pede a textura e t
   const m = rPro?.manchas;
   meta('C20 nenhuma mancha escura na pele lisa do rosto (a testa e as maçãs) em nenhum rosto do índice',
     m?.n ? `${m.com.length} de ${m.n} com mancha${m.com.length ? ' (ex.: ' + m.com.slice(0, 3).join(' | ') + ')' : ''}` : (m?.erro ?? 'não mediu'), '0', m?.n >= 120 && m.com.length === 0);
+  // C34/C35 (v5 dos rostos reais, 30/11: "nas faces dos jogadores, tem algumas manchas ... as cores e rostos tem que ser iguais")
+  const v2 = m?.v2;
+  if (!v2) {
+    meta('C34 as manchas v2 (a órbita escura, o reflexo, a cor da foto, o salpicado) no retângulo do rosto de cada um', m?.erro ?? 'o molde sem rosto.marcos (versão de antes)', 'existe', false);
+    meta('C35 a cor da pele do rosto = a do corpo (o pele do índice)', 'não mediu', 'existe', false);
+  } else {
+    const ord = (a, f) => a.map(f).sort((x, y) => x - y), pct = (a, p) => a[Math.min(a.length - 1, Math.floor(p * (a.length - 1)))];
+    const fr = ord(v2, x => x.frac), sp = ord(v2, x => x.salp), de = ord(v2, x => x.de);
+    const piores = v2.slice().sort((a, b) => b.frac - a.frac).slice(0, 3).map(x => `${x.k} ${(100 * x.frac).toFixed(1)}%`);
+    // a pele de verdade: testa × bochecha ΔE 1–4 (Xiao 2017); mancha = ΔE > 8 em ≥ 4 mm. A meta é a do v5 (o que sai sem custar a
+    // semelhança: a cor, o espelho e o extremo — o brilho com mancha que sobra é da FOTO; README dos rostos reais, 4c): a mediana
+    // ≤ 3% e o p90 ≤ 8% (a base, o v4: 3,11% e 9,38%; o v5: 2,74% e 7,39%). O pior e o salpicado são informativos (o Pablo Maia:
+    // a foto pequena com a luz dura; o grão do brilho não sai — sair custava o SFace)
+    meta('C34 as manchas v2 no retângulo do rosto de cada um: a fração da pele com mancha (ΔE*ab > 8 da pele em volta, em ≥ 4 mm) e o salpicado',
+      `${v2.length} rostos: mancha mediana ${(100 * pct(fr, 0.5)).toFixed(2)}%, p90 ${(100 * pct(fr, 0.9)).toFixed(2)}%, máx ${(100 * fr[fr.length - 1]).toFixed(2)}% (${piores.join(', ')}); salpicado mediana ${pct(sp, 0.5).toFixed(2)}, máx ${sp[sp.length - 1].toFixed(2)} L*`,
+      'mediana ≤ 3%; p90 ≤ 8%', v2.length >= 120 && pct(fr, 0.5) <= 0.03 && pct(fr, 0.9) <= 0.08);
+    const piorDe = v2.slice().sort((a, b) => b.de - a.de).slice(0, 3).map(x => `${x.k} ${x.de.toFixed(1)}`);
+    // o corpo (pescoço, braços, pernas, mãos: o kit(11) = o pele do índice) e o rosto na mesma cor: ΔE00 ≤ 2 (a diferença que
+    // mal se vê lado a lado; a base: mediana 2,9, máx 8,6 — o rosto até 10 L* mais claro que o corpo)
+    meta('C35 a cor da pele do rosto (a mediana da pele de cima no retângulo) = a do corpo (o pele do índice): ΔE00',
+      `mediana ${pct(de, 0.5).toFixed(2)}, p90 ${pct(de, 0.9).toFixed(2)}, máx ${de[de.length - 1].toFixed(2)} (${piorDe.join(', ')})`, 'mediana ≤ 1; máx ≤ 2', pct(de, 0.5) <= 1 && de[de.length - 1] <= 2);
+  }
   const c = rPro?.copia, r = rPro?.r;
   // a VRAM dos rostos (as 40 camadas sem os mips): antes 40 × 256² × 4 na Média (a página do teste)
   const antes = 40 * 256 * 256 * 4;
@@ -1452,7 +1492,8 @@ meta('C2 triângulos dos jogadores ≤ o teto (Média 60 mil no celular, Alta 12
   `celular ${h?.maxTri ?? '-'}; PC ${pc?.maxTri ?? '-'}`, '≤ 60000; ≤ 120000', h && pc && h.maxTri <= 6e4 && pc.maxTri <= 1.2e5 && pc.corpo?.pronto);
 meta('C8 sem erro no console', erros.length ? erros.slice(0, 3).join(' | ').slice(0, 300) : '0', '0', erros.length === 0);
 
-if (SO_PRO) for (let i = res.length - 1; i >= 0; i--) if (!/^C([4689]|9b|10|11[ab]|12[ab]|13|14|1[789]|2[0-9]|3[0-3]) /.test(res[i].nome)) res.splice(i, 1);
+if (SO_PRO) for (let i = res.length - 1; i >= 0; i--) if (!/^C([4689]|9b|10|11[ab]|12[ab]|13|14|1[789]|2[0-9]|3[0-5]) /.test(res[i].nome)) res.splice(i, 1);
+if (SO_MANCHAS) for (let i = res.length - 1; i >= 0; i--) if (!/^C(20|34|35) /.test(res[i].nome)) res.splice(i, 1);
 if (SO_PELE) for (let i = res.length - 1; i >= 0; i--) if (!/^C([48]|22|2[89]|3[0-3]) /.test(res[i].nome)) res.splice(i, 1);
 if (SO_VIVO) for (let i = res.length - 1; i >= 0; i--) if (!/^C([48]|2[3-7]) /.test(res[i].nome)) res.splice(i, 1);
 if (SO_CABELO) for (let i = res.length - 1; i >= 0; i--) if (!/^C(1|3|8|12[ab]|13|14|16) /.test(res[i].nome)) res.splice(i, 1);

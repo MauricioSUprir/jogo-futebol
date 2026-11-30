@@ -9,7 +9,7 @@
 #   <liga>/<chave>.webp        a textura da cabeça (512²) com o rosto; <chave> = o nome da foto do TM sem a extensão
 #   <liga>/<chave>.rosto.webp  v4: o retângulo do rosto (forma-molde.json rosto.ret) em 512², da textura de trabalho 2048²
 #   <liga>/<chave>.forma.bin   a forma (forma.py quantiza: 'FRM1', n0, n1, Δp e Δn em int8 por vértice que mexe)
-#   <liga>.json                {chave: {nome, pele '#rrggbb' (o tom da foto, para o corpo), foto {titulo, data, autor,
+#   <liga>.json                {chave: {nome, pele '#rrggbb' (v5: o tom da pele do rosto na textura, para o corpo), foto {titulo, data, autor,
 #                               licenca, pagina, av, id, fonte}, forma {res, olhos}}}
 #   CREDITOS-<liga>.md         autor, licença e página de cada foto (a textura é obra derivada da foto)
 # Uso: python -I processar_liga.py <manifesto.json> <liga> <molde.npz> <golaco> <canonical_face_model.obj>
@@ -72,6 +72,18 @@ def qualidade(arq, L):
     return {'nitidez': round(float(lap[m > 0].var()), 1), 'io': round(io, 1)}
 feitos = 0
 rejeitadas = {}
+# v5: as texturas em paralelo (ROSTO_PAR processos; ~30 s por jogador em 1 núcleo): o rosto_na_cabeca.py de cada um roda
+# antes, aqui; o laço de baixo só lê o resultado (a ordem e o índice iguais aos de 1 processo)
+PAR = int(os.environ.get('ROSTO_PAR', 1))
+_pre = {}
+if PAR > 1 and not SO_FORMA:
+    from concurrent.futures import ThreadPoolExecutor
+    def _roda(kv):
+        k, v = kv; foto = v['escolhida']['arquivo']; chave = k.rsplit('.', 1)[0]
+        if not MK.get(foto) or residuo(MK[foto]['L']) > RESID or abs(MK[foto]['yaw']) > YAW: return k, None
+        return k, subprocess.run([PY, '-I', os.path.join(AQUI, 'rosto_na_cabeca.py'), marcos, foto, moldef, G, obj, os.path.join(rasc, chave), seg,
+                                  *([tm_de[k]] if k in tm_de else [])], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    with ThreadPoolExecutor(PAR) as ex: _pre = dict(ex.map(_roda, itens))
 for n, (k, v) in enumerate(itens):
     chave = k.rsplit('.', 1)[0]
     foto = v['escolhida']['arquivo']
@@ -85,6 +97,8 @@ for n, (k, v) in enumerate(itens):
     cab = os.path.join(pasta, 'cabeca_cor.png')
     if SO_FORMA and os.path.exists(cab) and os.path.exists(os.path.join(pasta, 'rosto.json')):
         r = None  # ROSTO_SO_FORMA=1: a textura da rodada anterior (no rascunho) fica; só a forma é refeita
+    elif k in _pre:
+        r = _pre[k]
     else:
         r = subprocess.run([PY, '-I', os.path.join(AQUI, 'rosto_na_cabeca.py'), marcos, foto, moldef, G, obj, pasta, seg, *([tm_de[k]] if k in tm_de else [])],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -103,7 +117,8 @@ for n, (k, v) in enumerate(itens):
     open(os.path.join(saida, liga, chave + '.forma.bin'), 'wb').write(quantiza(out, MO))
     tom = json.load(open(os.path.join(pasta, 'rosto.json')))
     e = v['escolhida']
-    tab[chave] = {'nome': v['jogador'], 'pele': lab_hex(tom['tom_lab_foto']),
+    # v5: o 'pele' (o corpo) é o tom da pele do ROSTO na textura (tom_lab_pele: rosto_na_cabeca.py, a cor); antes, o da foto
+    tab[chave] = {'nome': v['jogador'], 'pele': lab_hex(tom.get('tom_lab_pele', tom['tom_lab_foto'])),
                   'foto': {'titulo': e['titulo'], 'data': e['data'], 'autor': e.get('autor', ''), 'licenca': e.get('licenca', ''), 'pagina': e.get('pagina', ''),
                            # a pose e a expressão da foto (MediaPipe; o teste-rostos-reais confere)
                            'av': {x: e.get('av', {}).get(x) for x in ('yaw', 'pitch', 'roll', 'sorriso', 'boca', 'bico', 'piscada', 'io')},
