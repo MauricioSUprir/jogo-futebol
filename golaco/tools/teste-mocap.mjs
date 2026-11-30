@@ -49,6 +49,9 @@ const { PASSO } = C;
 const P = await imp('partida.js');
 const MC = await imp('mocap.js');
 const MA = await imp('marcha.js');
+// a pose estendida (5.3d): o olhar e a palma (a pasta de antes dela: sem a seção O)
+const PE = fs.existsSync(path.join(pastaJs, 'pose-estendida.js')) ? await imp('pose-estendida.js') : null;
+const NJP = PE ? PE.NJX : NJ;
 const _bp = new Float64Array(12);
 const L = (await import(pathToFileURL(path.join(RAIZ, 'assets/mocap/locomocao.js')).href)).LOCOMOCAO;
 const D = MC.decodificar(L);
@@ -131,7 +134,63 @@ function dentro(o) {
   return false;
 }
 
-const Pb = new Float32Array(NJ * 3), Pm = new Float32Array(NJ * 3), P2 = new Float32Array(NJ * 3), OP = { t: 0 };
+const Pb = new Float32Array(NJ * 3), Pm = new Float32Array(NJP * 3), P2 = new Float32Array(NJ * 3), OP = { t: 0 };
+// O: o olhar e a palma (5.3d)
+const ol = { err: [], errB: [], aMax: 0, vel: [], junta: 0, msOl: 0, nOl: 0, nanPalma: 0, wPalma: [], angPalma: [], saltoPalma: 0, nPalma: 0 };
+const _ang = new Float64Array(3), _R = new Float64Array(9), _pn = new Float64Array(3);
+const olAnt = new Map(); // id → {tick, yaw (da cabeça no mundo), yb (da bola vista da cabeça), pe: [n E, n D]}
+const difA = (a, b) => { let d = b - a; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); return d; };
+/**
+ * O1–O3 e O5: a cabeça (os pontos da pose estendida de Pm) contra a bola; a base, a frente de sempre (o pescoço da pose do jogo,
+ * Pb). Conta: a bola de 1,5 a 40 m da cabeça, a até 60° do peito (na horizontal), mexendo a < 60°/s vista da cabeça.
+ */
+function medirOlhar(j, m, tick) {
+  const c = J.cabeca * 3, b = m.bola.p, hx = b.x - Pm[c], hz = b.z - Pm[c + 2], dist = Math.hypot(hx, b.y - Pm[c + 1], hz);
+  const yb = Math.atan2(hz, hx);
+  const f = PE.JX.cabecaFrente * 3, yh = Math.atan2(Pm[f + 2] - Pm[c + 2], Pm[f] - Pm[c]);
+  PE.pescocoDe(Pb, _R);
+  const y0 = Math.atan2(_R[8], _R[6]);
+  const rx = Pm[J.ombroD * 3] - Pm[J.ombroE * 3], rz = Pm[J.ombroD * 3 + 2] - Pm[J.ombroE * 3 + 2], yp = Math.atan2(-rx, rz);
+  const a0 = olAnt.get(j.id);
+  const vb = a0 && a0.tick === tick - 1 ? Math.abs(difA(a0.yb, yb)) / PASSO : Infinity;
+  if (a0 && a0.tick === tick - 1 && Number.isFinite(a0.yh) && Math.hypot(j.x - a0.x, j.z - a0.z) < 0.5) {
+    // (com o peito calmo — < 100°/s —: virando depressa, a cabeça presa no limite do pescoço vai com ele)
+    const vv = Math.abs(difA(a0.yh, yh)) / PASSO;
+    if (Math.abs(difA(a0.yp, yp)) / PASSO * GRAU < 100) ol.vel.push(vv);
+    if (DETALHE && vv * GRAU > 400 && ol.vel.filter(x => x * GRAU > 400).length <= 8) console.log('cabeça', j.id, j.posicao, (vv * GRAU).toFixed(0) + '°/s', 'peito', (Math.abs(difA(a0.yp, yp)) / PASSO * GRAU).toFixed(0) + '°/s', 'tick', tick, 'v', Math.hypot(j.vx, j.vz).toFixed(2), j.cab ? 'cab' : '', j.carrinho ? 'carrinho' : '', j.mergulho ? 'merg' : '');
+  }
+  if (dist >= 1.5 && dist <= 40 && Math.abs(difA(yp, yb)) <= 60 * Math.PI / 180 && vb < 60 * Math.PI / 180 && m.partida?.estado === 'jogo') {
+    ol.err.push(Math.abs(difA(yh, yb)) * GRAU); ol.errB.push(Math.abs(difA(y0, yb)) * GRAU);
+  }
+  if (PE.angulosCabeca(Pm, _ang)) ol.aMax = Math.max(ol.aMax, Math.abs(_ang[0]));
+  // a palma: o peso, o ângulo com o antebraço e o salto da normal num passo
+  const pe = [null, null];
+  for (let l = 0; l < 2; l++) {
+    const i = (l ? PE.JX.palmaD : PE.JX.palmaE) * 3;
+    if (Pm[i] !== Pm[i]) { ol.nanPalma++; continue; }
+    const w = PE.pesoPalma(Pm, l, _pn);
+    ol.nPalma++; ol.wPalma.push(w);
+    if (w > 0.5) {
+      const iC = (l ? J.cotoveloD : J.cotoveloE) * 3, iM = (l ? J.maoD : J.maoE) * 3;
+      const ax = Pm[iC] - Pm[iM], ay = Pm[iC + 1] - Pm[iM + 1], az = Pm[iC + 2] - Pm[iM + 2], la = Math.hypot(ax, ay, az) || 1;
+      ol.angPalma.push(Math.acos(Math.max(-1, Math.min(1, (ax * _pn[0] + ay * _pn[1] + az * _pn[2]) / la))) * GRAU);
+      pe[l] = [_pn[0], _pn[1], _pn[2]];
+      const q = a0 && a0.tick === tick - 1 ? a0.pe[l] : null;
+      const sp = q ? Math.acos(Math.max(-1, Math.min(1, q[0] * _pn[0] + q[1] * _pn[1] + q[2] * _pn[2]))) * GRAU : 0;
+      // (com o antebraço e o braço da pose calmos — < 10° neste passo —: a pose que salta, a montagem, leva a mão junto)
+      const pa = ant.get(j.id);
+      const calmo = pa && pa.tick === tick - 1 && angOsso(Pm, pa.m, l ? J.cotoveloD : J.cotoveloE, l ? J.maoD : J.maoE) < 10 && angOsso(Pm, pa.m, l ? J.ombroD : J.ombroE, l ? J.cotoveloD : J.cotoveloE) < 10;
+      if (sp > 25 && calmo) {
+        ol.saltoPalma++;
+        if (DETALHE && ol.saltoPalma <= 12) {
+          const fa = pa ? angOsso(Pm, pa.m, l ? J.cotoveloD : J.cotoveloE, l ? J.maoD : J.maoE) : NaN, ba = pa ? angOsso(Pm, pa.m, l ? J.ombroD : J.ombroE, l ? J.cotoveloD : J.cotoveloE) : NaN;
+          console.log('palma', j.id, j.posicao, l ? 'D' : 'E', sp.toFixed(1), 'antebraço', fa.toFixed(1), 'braço', ba.toFixed(1), 'w', w.toFixed(2), 'v', Math.hypot(j.vx, j.vz).toFixed(2), 'tick', tick, j.cond?.toque?.tipo ?? '');
+        }
+      }
+    }
+  }
+  olAnt.set(j.id, { tick, yb, yh, pe, yp, x: j.x, z: j.z });
+}
 const ant = new Map(); // id → {b, m}: as poses do passo anterior
 for (let sem = 1; sem <= NSEM; sem++) {
   const m = P.criarPartida({ semente: 7100 + sem, minutosPorTempo: MIN });
@@ -153,6 +212,13 @@ for (let sem = 1; sem <= NSEM; sem++) {
       const w = MC.estadoJogo(j, m, Pb, es);
       MC.aplicarMocap(D, Pm, j, w, es);
       g.ms += performance.now() - t0; g.chamadas++;
+      if (PE && MC.olharJogo) {
+        const c0 = [Pm[J.cabeca * 3], Pm[J.cabeca * 3 + 1], Pm[J.cabeca * 3 + 2]], t1 = performance.now();
+        MC.olharJogo(j, m, Pm, es);
+        ol.msOl += performance.now() - t1; ol.nOl++;
+        ol.junta = Math.max(ol.junta, Math.hypot(Pm[J.cabeca * 3] - c0[0], Pm[J.cabeca * 3 + 1] - c0[1], Pm[J.cabeca * 3 + 2] - c0[2]));
+        medirOlhar(j, m, tick);
+      }
       // G6: a mesma entrada, a mesma saída; sem os dados ou com peso 0, igual
       if (i % 97 === 0) {
         P2.set(Pb); MC.aplicarMocap(D, P2, j, w, es);
@@ -272,6 +338,18 @@ reg('G7 custo por passo para 22 jogadores (Node): a camada ÷ a pose do jogo', `
 }
 reg('G8 a mão/antebraço dentro do tronco ou da coxa (% dos instantes)', `${f2(100 * g.dentroB / g.n)} → ${f2(100 * g.dentroM / g.n)}%`, '≤ base + 1 ponto', 100 * (g.dentroM - g.dentroB) / g.n <= 1);
 
+if (PE && MC.olharJogo) {
+  const pe = (xs, q) => pct(xs, q);
+  reg('O1 a cabeça olha a bola: erro da guinada p50; p90 (a bola a ≤ 60° do peito, 1,5–40 m, < 60°/s) — antes → depois',
+    `${f1(pe(ol.errB, 0.5))}; ${f1(pe(ol.errB, 0.9))} → ${f1(pe(ol.err, 0.5))}; ${f1(pe(ol.err, 0.9))}° (${ol.err.length} instantes)`, 'p90 ≤ 10°', ol.err.length > 1000 && pe(ol.err, 0.9) <= 10);
+  reg('O2 a guinada da cabeça sobre o pescoço (máxima)', `${f1(ol.aMax * GRAU)}°`, '≤ 70°', ol.aMax * GRAU <= 70 + 1e-6);
+  reg('O3 a velocidade da cabeça no mundo (o peito a < 100°/s): p99; máxima', `${f1(pe(ol.vel, 0.99) * GRAU)}; ${f1(ol.vel.reduce((a, b) => (b > a ? b : a), 0) * GRAU)}°/s`, 'p99 ≤ 300°/s', pe(ol.vel, 0.99) * GRAU <= 300);
+  reg('O4 a junta da cabeça não sai do lugar (o olhar só gira)', `${f3(ol.junta * 1000)} mm`, '0', ol.junta === 0);
+  reg('O5 a palma: pontos sem NaN; o peso p50; o ângulo com o antebraço p5–p95; saltos > 25° num passo (a pose calma)',
+    `${ol.nanPalma} NaN; w ${f2(pe(ol.wPalma, 0.5))}; ${f1(pe(ol.angPalma, 0.05))}–${f1(pe(ol.angPalma, 0.95))}°; ${ol.saltoPalma} de ${ol.angPalma.length}`,
+    '0 NaN; ⟂ (60–120°); 0', ol.nanPalma === 0 && pe(ol.angPalma, 0.05) >= 60 && pe(ol.angPalma, 0.95) <= 120 && ol.saltoPalma === 0);
+  reg('O6 custo do olhar por passo para 22 jogadores (Node)', `${f3(ol.msOl * 22 / ol.nOl)} ms (${f1(ol.msOl * 1000 / ol.nOl)} µs cada)`, '≤ 0,1 ms (o plano)', ol.msOl * 22 / ol.nOl <= 0.1);
+}
 console.log(tabelaTexto(linhas));
 console.log(falhas ? `\nREPROVOU (${falhas})` : '\nPASSOU');
 process.exit(falhas ? 1 : 0);

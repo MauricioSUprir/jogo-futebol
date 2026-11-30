@@ -193,6 +193,7 @@ import {
 // a passada natural na comemoração (item 61; marcha.js, fora do fecho do hash): o braço e o tronco de quem anda, depois de
 // cada passo da cena (comemoracao.js é do fecho: a camada vem por fora, só no desenho)
 import { avancarComMarcha, ligarMocap } from './marcha.js';
+import { NJX, semExtras } from './pose-estendida.js';
 import {
   planejarSubstituicao, criarCenaSubst, avancarCenaSubst, planoCameraSubst, criarPlanoCameraSubst, tempoCenaSubst,
   duracaoCenaSubst, infoAtoresSubst, consumirEventosSubst, paresDaPlaca, placaNasMaos, planoEm,
@@ -479,7 +480,7 @@ const estJ = new Map();   // id → {ant, atu, des, x0, z0, x1, z1, r0, r1}
 // Replay: o anel (alocado uma vez; grava desde o 1º passo) e o diretor (render/replay.js sob demanda: carregarSobDemanda;
 // câmeras three.js; null até chegar). replayAuto: o ajuste da pausa (?replay=0|1 força; senão o salvo; senão
 // REPLAY.automatico).
-const anel = criarAnel({ ticks: Math.round(CFG.REPLAY.segundos / PASSO), vagas: CFG.REPLAY.vagas, nj: NJ });
+const anel = criarAnel({ ticks: Math.round(CFG.REPLAY.segundos / PASSO), vagas: CFG.REPLAY.vagas, nj: NJX });
 let diretor = null;
 let golSemDiretor = null;      // o gol que espera o replay baixar (dados do aoGol), até a saída de bola
 const REPLAY_ATRASO_MAX = 45;  // passos: o replay do impedimento que chegou depois do apito ainda entra até aqui
@@ -493,12 +494,22 @@ let MOD_CAD = null;   // render/cadeiras3d.js (sob demanda: SOB.cadeiras)
 let MOC = null, MOC_D = null;
 const MOCAP_ON = params.get('mocap') !== '0';
 function camadaMocap(j, e, inicio) {
-  if (!MOC_D) return;
+  if (!MOC_D) { semExtras(e.atu); return; }
   const novo = !e.mc;
   if (novo) e.mc = {};
   const w = MOC.estadoJogo(j, mundo, e.atu, e.mc, inicio || novo);
-  if (novo && !inicio) { e.mc.w = e.mc.wb = 0; return; } // (os dados chegaram agora: do zero)
+  if (novo && !inicio) { e.mc.w = e.mc.wb = 0; semExtras(e.atu); return; } // (os dados chegaram agora: do zero)
   MOC.aplicarMocap(MOC_D, e.atu, j, w, e.mc);
+}
+// o olhar da pose estendida (5.3d: mocap.js olharJogo) — DEPOIS de tudo o que mexe na pose (os gestos da disputa): os pontos
+// da cabeça são lidos como direção a partir da junta da cabeça desenhada
+function palmasNaMao(P) {
+  if (P[NJ * 3 + 6] !== P[NJ * 3 + 6]) return; // (sem a camada: NaN, o desenho de sempre)
+  for (let q = 0; q < 2; q++) { const m = (q ? JUNTA.maoD : JUNTA.maoE) * 3, o = (NJ + 2 + q) * 3; P[o] = P[m]; P[o + 1] = P[m + 1]; P[o + 2] = P[m + 2]; }
+}
+function olharMocap(j, e, inicio) {
+  if (!MOC_D || !e.mc) return;
+  MOC.olharJogo(j, mundo, e.atu, e.mc, inicio || e.mc.ol == null);
 }
 const SOB = {
   replay: {
@@ -707,7 +718,7 @@ let ultimaAmarelo = null, ultimaVermelho = null;       // a variação anterior 
 const forcarVariante = { amarelo: null, vermelho: null }; // testes: a variação do próximo cartão
 let planoCamCartao = null, telaCenas = null, cartao3d = null, vaoCenas = null;
 const custoCartao = { n: 0, ms: 0 };
-const _evCartao = [], _maoCartao = {}, _poseArb = new Float32Array(NJ * 3);
+const _evCartao = [], _maoCartao = {}, _poseArb = new Float32Array(NJX * 3);
 // a faixa "Você foi expulso" (TM, travado) espera a cena do cartão E o replay de parada daquela bola morta (R11)
 let expulsoPendente = false;
 // Cena do intervalo (js/cena-fim.js, sob demanda: SOB.cenas; PLANO-CENAS.md §4): cenaFim = a cena em andamento ({c (o estado
@@ -819,9 +830,10 @@ function entradaDoTime(e) {
 function estadoDe(j) {
   let e = estJ.get(j.id);
   if (!e) {
-    e = { ant: new Float32Array(NJ * 3), atu: new Float32Array(NJ * 3), des: new Float32Array(NJ * 3), x0: j.x, z0: j.z, x1: j.x, z1: j.z, r0: j.rumo, r1: j.rumo, mc: null };
+    e = { ant: new Float32Array(NJX * 3), atu: new Float32Array(NJX * 3), des: new Float32Array(NJX * 3), x0: j.x, z0: j.z, x1: j.x, z1: j.z, r0: j.rumo, r1: j.rumo, mc: null };
     pose(j, mundo, e.atu);
     camadaMocap(j, e, true);
+    olharMocap(j, e, true);
     e.ant.set(e.atu);
     estJ.set(j.id, e);
   }
@@ -890,8 +902,9 @@ function rodarPasso(entrada, acoes) {
     const e = estadoDe(j);
     pose(j, mundo, e.atu);
     camadaMocap(j, e, false);
-    // disputa de pênaltis: os gestos da reação e do fim por cima da pose (só desenho)
-    if (mundo.disputa) MOD_DISP.poseDisputa(mundo, j, e.atu);
+    // disputa de pênaltis: os gestos da reação e do fim por cima da pose (só desenho); a palma da camada volta à mão (peso 0)
+    if (mundo.disputa) { MOD_DISP.poseDisputa(mundo, j, e.atu); palmasNaMao(e.atu); }
+    olharMocap(j, e, false);
     e.x1 = j.x; e.z1 = j.z; e.r1 = j.rumo; e.visto = contPassos;
     if (Math.hypot(e.x1 - e.x0, e.z1 - e.z0) > 2) {
       e.ant.set(e.atu); e.x0 = e.x1; e.z0 = e.z1; e.r0 = e.r1;
@@ -1448,8 +1461,8 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
     const c = cenaCartao ? cenaCartao.c : cenaFim.c, al = c.alfa;
     for (const a of c.atores) {
       if (a.ativo === false) continue;
-      const des = a.des ?? (a.des = new Float32Array(NJ * 3));
-      interpolarPose(a.ant, a.atu, al, des);
+      const des = a.des ?? (a.des = new Float32Array(NJX * 3));
+      poseDesenho(a, al, des);
       const it = lista[n] ?? (lista[n] = {});
       it.id = a.id; it.time = a.time; it.pose = des; it.controlado = false; it.goleiro = a.goleiro; it.proximo = false;
       it.pressiona = false; it.relogio = -1; it.tecnico = a.tipo === 'tecnico'; it.ocultar = 0; it.grito = 0;
@@ -1463,8 +1476,8 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
     // substituição: os atores da cena (os 22 parados, quem sai, quem entra e o quarto árbitro), sem anel do controlado
     const al = cenaSub.alfa;
     for (const a of cenaSub.atores) {
-      const des = a.des ?? (a.des = new Float32Array(NJ * 3));
-      interpolarPose(a.ant, a.atu, al, des);
+      const des = a.des ?? (a.des = new Float32Array(NJX * 3));
+      poseDesenho(a, al, des);
       const it = lista[n] ?? (lista[n] = {});
       it.id = a.id; it.time = a.time; it.pose = des; it.controlado = false; it.goleiro = a.goleiro; it.proximo = false;
       it.pressiona = false; it.relogio = -1; it.tecnico = false; it.ocultar = 0; it.grito = 0; // (a vaga da lista pode ter sido de um treinador)
@@ -1477,8 +1490,8 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
     // comemoração: os atores da cena (cópias andando no relógio dela) no lugar dos da simulação; sem anel do controlado
     const al = cenaGol.alfa;
     for (const a of cenaGol.atores) {
-      const des = a.des ?? (a.des = new Float32Array(NJ * 3));
-      interpolarPose(a.ant, a.atu, al, des);
+      const des = a.des ?? (a.des = new Float32Array(NJX * 3));
+      poseDesenho(a, al, des);
       const it = lista[n] ?? (lista[n] = {});
       it.id = a.id; it.time = a.time; it.pose = des; it.controlado = false; it.goleiro = a.goleiro; it.proximo = false;
       it.tecnico = false; it.ocultar = 0;
@@ -1655,6 +1668,19 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   mq.aSim = 0; mq.aPose = 0; mq.aPassos = 0; mq.aCena = 0;
 }
 /**
+ * A pose desenhada de um ator de cena ou de um treinador (as 19 juntas de a.ant/a.atu interpoladas por al) com os pontos da
+ * pose estendida (js/pose-estendida.js) de a.extAnt/a.ext — a camada B do mocap, mocap.js — ou NaN sem eles (o desenho de
+ * sempre).
+ */
+function poseDesenho(a, al, des) {
+  const n = NJ * 3, A = a.ant, B = a.atu;
+  for (let i = 0; i < n; i++) des[i] = A[i] + (B[i] - A[i]) * al;
+  const xa = a.extAnt, xb = a.ext;
+  if (xb && xa) for (let i = n, k = 0; i < des.length; i++, k++) des[i] = xa[k] + (xb[k] - xa[k]) * al;
+  else semExtras(des);
+  return des;
+}
+/**
  * Acrescenta os 2 treinadores à lista do desenho a partir de n (interpolados por al; o kit deles e o estilo de treinador):
  * os ramos do jogo, da comemoração e do pré-jogo usam esta mesma função. Devolve o novo n.
  */
@@ -1662,8 +1688,8 @@ function anexarTecnicos(L, n, al, T = tecnicos) {
   if (!T || !tecVisiveis) return n;
   for (const tc of T.tecs) {
     const it = L[n] ?? (L[n] = {});
-    const des = tc.des ?? (tc.des = new Float32Array(NJ * 3));
-    interpolarPose(tc.ant, tc.atu, al, des);
+    const des = tc.des ?? (tc.des = new Float32Array(NJX * 3));
+    poseDesenho(tc, al, des);
     it.id = tc.id; it.time = tc.time; it.pose = des; it.controlado = false; it.proximo = false; it.goleiro = false;
     it.pressiona = false; it.relogio = -1; // a vaga da lista pode ter sido de um jogador (marcas do PRESSÃO e dos 8 s)
     it.tecnico = true; it.ocultar = 0; it.kit = kitTecnico(tc.time);
@@ -5817,7 +5843,7 @@ const api = {
     get cartao3d() { return cartao3d && cartao3d.visivel ? { visivel: true, cor: cartao3d.cor, x: cartao3d.mesh.position.x, y: cartao3d.mesh.position.y, z: cartao3d.mesh.position.z } : null; },
     get maoArbitro() {
       if (!cenaCartao || !jog3d) return null;
-      const o = jog3d.poseDesenhada(cenaCartao.c.arbitro.id, new Float32Array(NJ * 3));
+      const o = jog3d.poseDesenhada(cenaCartao.c.arbitro.id, new Float32Array(NJX * 3));
       if (!o) return null;
       const i = JUNTA.maoD * 3;
       return { x: o[i], y: o[i + 1], z: o[i + 2] };
@@ -5973,7 +5999,7 @@ const api = {
     /** O cabelo do corpo humano: lista() = o penteado de cada desenhado; forcar({id: {estilo, cor}}) (testes e folhas);
      *  pose(id) = a pose DESENHADA (com a postura do corpo humano: a cabeça onde ela aparece); ocultar({id: bits de OCULTA}). */
     cabelos: { lista: () => jog3d?.cabelosDaLista?.() ?? null, forcar: m => jog3d?.forcarCabelos?.(m),
-      pose: id => jog3d?.poseDesenhada?.(id, new Float32Array(NJ * 3)) ?? null, ocultar: m => jog3d?.forcarOculta?.(m), OCULTA },
+      pose: id => jog3d?.poseDesenhada?.(id, new Float32Array(NJX * 3)) ?? null, ocultar: m => jog3d?.forcarOculta?.(m), OCULTA },
     /** O rosto vivo (render/humano3d.js vivo, vivoDe, forcarVivo). */
     vivo: { estado: () => jog3d?.humano?.vivo ?? null, de: id => jog3d?.vivoDe?.(id) ?? null, forcar: m => jog3d?.forcarVivo?.(m) },
     /** As cores do manequim de um jogador desenhado no último quadro (render/jogador3d.js coresDe; o kit misto da troca). */

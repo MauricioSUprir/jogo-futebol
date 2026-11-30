@@ -24,8 +24,14 @@
 // ulna) e no punho fica a dobra (extensão) e o resto: girar a mão sozinha ~90° em volta do antebraço fazia o "embrulho de
 // bala" da pele linear no punho (Kavan et al. 2007), e a pronação inteira no antebraço murchava o cotovelo (o ajudante
 // dele leva metade: a seção a 86%; com 70%, cotovelo 92% e punho 95% — teste-carrinho P6).
+// A POSE ESTENDIDA (Etapa 5.3d; js/pose-estendida.js): com os pontos da cabeça, o osso da cabeça gira sobre o pescoço pela
+// guinada, a arfagem e a rolagem deles (os ângulos lidos da pose do JOGO e postos no pescoço do desenho, que a postura
+// endireita) e o do pescoço leva a metade da guinada (a torção do pescoço dividida, sem o "papel de bala" na nuca); com os
+// pontos das palmas, a mão gira em volta do antebraço até a normal da palma de lá, pelo peso deles (a distância à mão) — 70%
+// da torção no osso do antebraço (a pronação, como na mão de apoio do carrinho). Sem os pontos (NaN), o desenho de sempre.
 // Coordenadas do jogo: x = comprimento, z = largura, y para cima (as mesmas da pose).
 import { pesoApoio, maoNoChao } from './apoio-mao.js';
+import { angulosCabeca, cabecaEm, pesoPalma } from '../pose-estendida.js';
 
 export const JUNTAS_ESQ = [
   'pelve', 'lombar', 'peito', 'pescoco', 'cabeca',
@@ -246,8 +252,65 @@ export function criarEsqueleto(repouso) {
     P(JE.pelve, JE.lombar, XQ, 0, JE.pelve);
     P(JE.lombar, JE.peito, XM, 12, JE.lombar);
     P(JE.peito, JE.pescoco, XS, 24, JE.peito);
-    P(JE.pescoco, JE.cabeca, XS, 36, JE.pescoco);
-    P(JE.pescoco, JE.cabeca, XS, 48, JE.cabeca);
+    if (!OLHAR.ok) {
+      P(JE.pescoco, JE.cabeca, XS, 36, JE.pescoco);
+      P(JE.pescoco, JE.cabeca, XS, 48, JE.cabeca);
+      return;
+    }
+    // o olhar (a pose estendida): o referencial do pescoço do desenho (X = os ombros sem a parte de Y; F = Y × X), a cabeça
+    // pelos ângulos da pose do jogo (cabecaEm + a rolagem em volta da frente) e o pescoço com a metade da direita da cabeça
+    d3(po, JE.pescoco, JE.cabeca, v);
+    let l = sq(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1e-9; v[0] /= l; v[1] /= l; v[2] /= l;
+    let xx = XS[0], xy = XS[1], xz = XS[2];
+    const d = xx * v[0] + xy * v[1] + xz * v[2]; xx -= d * v[0]; xy -= d * v[1]; xz -= d * v[2];
+    l = sq(xx * xx + xy * xy + xz * xz) || 1e-9; xx /= l; xy /= l; xz /= l;
+    const fx = v[1] * xz - v[2] * xy, fy = v[2] * xx - v[0] * xz, fz = v[0] * xy - v[1] * xx;
+    cabecaEm(OLHAR.a, OLHAR.e, xx, xy, xz, v[0], v[1], v[2], fx, fy, fz, CF, CU);
+    if (OLHAR.r !== 0) {
+      const c = Math.cos(OLHAR.r), s = Math.sin(OLHAR.r);
+      const kx = CF[1] * CU[2] - CF[2] * CU[1], ky = CF[2] * CU[0] - CF[0] * CU[2], kz = CF[0] * CU[1] - CF[1] * CU[0];
+      CU[0] = CU[0] * c + kx * s; CU[1] = CU[1] * c + ky * s; CU[2] = CU[2] * c + kz * s;
+    }
+    // a direita da cabeça: F × U
+    const hx = CF[1] * CU[2] - CF[2] * CU[1], hy = CF[2] * CU[0] - CF[0] * CU[2], hz = CF[0] * CU[1] - CF[1] * CU[0];
+    const ci = JE.cabeca * 3;
+    baseYX(CU[0], CU[1], CU[2], hx, hy, hz, o, 48, po[ci], po[ci + 1], po[ci + 2]);
+    P(JE.pescoco, JE.cabeca, XH(xx + hx, xy + hy, xz + hz), 36, JE.pescoco);
+  }
+  const CF = new Float64Array(3), CU = new Float64Array(3), XH3 = new Float64Array(3);
+  const XH = (x, y, z) => { XH3[0] = x; XH3[1] = y; XH3[2] = z; return XH3; };
+  /** O olhar da pose do jogo de agora (pele: angulosCabeca) e as palmas (pesoPalma). */
+  const OLHAR = { ok: false, a: 0, e: 0, r: 0 }, _ang = new Float64Array(3);
+  const PALMA_W = new Float64Array(2), PALMA_N = [new Float64Array(3), new Float64Array(3)];
+  function lerExtras(po) {
+    OLHAR.ok = angulosCabeca(po, _ang);
+    if (OLHAR.ok) { OLHAR.a = _ang[0]; OLHAR.e = _ang[1]; OLHAR.r = _ang[2]; }
+    PALMA_W[0] = pesoPalma(po, 0, PALMA_N[0]); PALMA_W[1] = pesoPalma(po, 1, PALMA_N[1]);
+  }
+  /**
+   * A palma da mão `l` para a normal PALMA_N[l] (no mundo) com o peso PALMA_W[l]: a mão (a cópia do antebraço) gira em volta
+   * do eixo do antebraço o ângulo que leva a normal da palma do descanso (PALMA_L, no osso da mão) à de lá (as duas sem a
+   * parte ao longo do eixo); APOIO_PUNHO.torcao dele vai também no osso do antebraço (a pronação; o punho fica com o resto).
+   */
+  function torcerPalma(o, l) {
+    const w = PALMA_W[l], n = PALMA_N[l], nl = PALMA_L[l];
+    if (!(w > 0) || !nl) return;
+    const b = (l ? 12 : 8) * 12, fa = (l ? 11 : 7) * 12;
+    const yx = o[fa + 1], yy = o[fa + 5], yz = o[fa + 9];
+    // a palma de agora (a do descanso no osso da mão) e a de lá, sem a parte do eixo
+    let ax = o[b] * nl[0] + o[b + 1] * nl[1] + o[b + 2] * nl[2], ay = o[b + 4] * nl[0] + o[b + 5] * nl[1] + o[b + 6] * nl[2], az = o[b + 8] * nl[0] + o[b + 9] * nl[1] + o[b + 10] * nl[2];
+    let d = ax * yx + ay * yy + az * yz; ax -= d * yx; ay -= d * yy; az -= d * yz;
+    let bx = n[0], by = n[1], bz = n[2];
+    d = bx * yx + by * yy + bz * yz; bx -= d * yx; by -= d * yy; bz -= d * yz;
+    if (ax * ax + ay * ay + az * az < 1e-8 || bx * bx + by * by + bz * bz < 1e-8) return;
+    const th = Math.atan2((ay * bz - az * by) * yx + (az * bx - ax * bz) * yy + (ax * by - ay * bx) * yz, ax * bx + ay * by + az * bz) * w;
+    for (const [ob, k] of [[b, th], [fa, th * APOIO_PUNHO.torcao]]) {
+      const c = Math.cos(k), s = Math.sin(k);
+      for (let r = 0; r < 3; r++) {
+        const X = o[ob + r * 4], Z = o[ob + r * 4 + 2];
+        o[ob + r * 4] = X * c - Z * s; o[ob + r * 4 + 2] = X * s + Z * c;
+      }
+    }
   }
   const perna = b => b === 13 || b === 16;
   /**
@@ -323,6 +386,8 @@ export function criarEsqueleto(repouso) {
       baseYX(BP[0], BP[1], BP[2], -BP[6], -BP[7], -BP[8], o, b * 12, po[t], po[t + 1], po[t + 2]);
     }
     copiarNaJunta(po, o, 8, 7); copiarNaJunta(po, o, 12, 11);
+    // a palma da pose estendida (antes da mão de apoio do carrinho, que manda quando age)
+    if (temBind) for (let l = 0; l < 2; l++) if (PALMA_W[l] > 0) torcerPalma(o, l);
     for (let l = 0; l < 2; l++) if (WAP[l] > 0 && PALMA_L[l]) palmaNoChao(po, o, l, WAP[l]);
     return o;
   }
@@ -614,6 +679,7 @@ export function criarEsqueleto(repouso) {
    * v: a velocidade do boneco (m/s; sem ela, 1,5 = andando); peso 0–1 da postura do desenho (0 = a pose do jogo).
    */
   function pele(po, out, off = 0, v = 1.5, peso = 1) {
+    lerExtras(po);
     postura(po, v, peso, PS);
     juntasDesenho(PS, D);
     mundoDesenho(D, W);

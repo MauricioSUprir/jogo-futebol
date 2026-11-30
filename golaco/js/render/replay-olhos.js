@@ -6,7 +6,7 @@
 //
 // 1ª PESSOA (cam 'primeira'; REPLAY.primeira; PESQUISA-ESTADIO.md §13):
 //  - olho bruto = a cabeça gravada + frente·0,085 + cima·0,03 (frente = horizontal, da linha dos ombros, como jogador3d
-//    frente());
+//    frente(); com a pose estendida — o olhar, Etapa 5.3d —, a frente horizontal da cabeça gravada);
 //  - x/z por gaussiana σ 0,08 s, presa a ≤ 2 cm do olho bruto na horizontal (≤ 6 cm depois da esfera, abaixo); y por
 //    média móvel de 0,33 s (um passo) e gaussiana σ 0,26 s (15/10: era 0,22 — a postura que desce antes do chute deixava
 //    1 cm de balanço; 0,26 deixa 0,8): a cabeça do manequim sobe e desce até ±9 cm correndo e o
@@ -41,6 +41,7 @@
 //    sólidos (estadio-forma.js solidoEm) e a ≥ 0,6 m de qualquer corpo.
 import { REPLAY, CAMPO, PASSO } from '../config.js';
 import { J, RAIO_CABECA, SEGMENTOS } from '../anim.js';
+import { JX } from '../pose-estendida.js';
 import { juntaNoTick, bolaNoTick, jogadorNoTick, poseNoTick } from './replay-anel.js';
 import { solidoEm } from '../estadio-forma.js';
 import { afastarDeTecnicos } from '../tecnicos.js';
@@ -158,12 +159,18 @@ export function projetar(cx, cy, cz, lx, ly, lz, fov, a, px, py, pz, out = { x: 
 const dentroQuadro = (p, m = 1) => p.z > 0.05 && Math.abs(p.x) <= m && Math.abs(p.y) <= m;
 
 // cabeça e ombros do jogador `id` no passo (null se não está no anel)
-const _c = { x: 0, y: 0, z: 0 }, _oe = { x: 0, y: 0, z: 0 }, _od = { x: 0, y: 0, z: 0 };
+const _c = { x: 0, y: 0, z: 0 }, _oe = { x: 0, y: 0, z: 0 }, _od = { x: 0, y: 0, z: 0 }, _cf = { x: 0, y: 0, z: 0 };
 /** Olho bruto (a cabeça gravada + frente·`frente` + cima·`cima`) em out; null se o jogador não está no passo. */
 function olhoBruto(anel, tick, id, frente, cima, out) {
   if (!juntaNoTick(anel, tick, id, J.cabeca, _c) || !juntaNoTick(anel, tick, id, J.ombroE, _oe) || !juntaNoTick(anel, tick, id, J.ombroD, _od)) return null;
   const rx = _od.x - _oe.x, rz = _od.z - _oe.z, l = Math.hypot(rx, rz) || 1;
-  const fx = rz / l, fz = -rx / l;
+  let fx = rz / l, fz = -rx / l;
+  // com a pose estendida (js/pose-estendida.js, o olhar), a frente horizontal da CABEÇA gravada: o olho fica na frente do rosto
+  // que virou para a bola (a direção do olhar continua a do roteiro, abaixo)
+  if (anel.nj > JX.cabecaFrente && juntaNoTick(anel, tick, id, JX.cabecaFrente, _cf) && _cf.x === _cf.x) {
+    const hx = _cf.x - _c.x, hz = _cf.z - _c.z, lh = Math.hypot(hx, hz);
+    if (lh > 0.02) { fx = hx / lh; fz = hz / lh; }
+  }
   out.x = _c.x + fx * frente; out.y = _c.y + cima; out.z = _c.z + fz * frente; out.cx = _c.x; out.cy = _c.y; out.cz = _c.z;
   return out;
 }

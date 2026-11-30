@@ -40,6 +40,7 @@ import { carrinhoAtivo } from './carrinho.js';
 import { puloAtivo } from './cabeceio.js';
 import { alturaSalto } from './bolas-paradas.js';
 import { conferencia, sorteioMarcha, MARCHA } from './marcha.js';
+import { NJ0, NJX, JX, L_CABECA, L_PALMA, cabecaEm } from './pose-estendida.js';
 
 export const OSSOS = ['pelve', 'lombar', 'torax', 'peito', 'cabeca', 'clavE', 'bracoE', 'anteE', 'maoE', 'clavD', 'bracoD', 'anteD', 'maoD'];
 export const NOSSOS = OSSOS.length;
@@ -87,6 +88,21 @@ export const MOCAP = {
   rampa: 0.25,                // s — o peso vai de 0 a 1 (e de volta) em no mínimo tanto (o mergulho, o carrinho e o pulo zeram já)
   salto2: 2,                  // m — o corpo levado mais longe que isto num passo (a montagem de uma bola parada) ou a fase da
                               // passada recomeçada pela simulação (o recomeço): o estado recomeça do de agora
+  // ---- a pose estendida (5.3d; js/pose-estendida.js): o OLHAR — a cabeça vira para a bola sobre o pescoço (só a orientação:
+  // a junta da cabeça fica a da pose) — e a PALMA da captura (a torção da mão)
+  olhar: {
+    yaw: 1.22,                // rad — a cabeça vira até 70° do pescoço (a do treinador: TECNICOS.olhar.cabecaMax); o resto é dos
+                              // olhos (render/rosto-vivo.js: ±28° na cabeça)
+    atras: [1.75, 2.1],       // rad — a bola de 100° a 120° do peito: o alvo volta à frente (ninguém olha para trás girando o
+                              // pescoço; o olhar segue no corpo, que vira pela simulação)
+    cima: 0.26, baixo: 0.52,  // rad — a arfagem da cabeça sobre o pescoço (15° para cima, 30° para baixo; o resto, os olhos)
+    w: 10,                    // rad/s — a mola do olhar NO MUNDO (amortecimento crítico): a direção fica parada no mundo quando o
+                              // peito oscila com a passada (o reflexo vestíbulo-cólico: Pozzo, Berthoz e Lefort 1990)
+    vMax: 4.4,                // rad/s — o teto da velocidade da cabeça (~250°/s; Freedman 2008: o pico da cabeça nas trocas
+                              // grandes do olhar, 200–400°/s)
+    perto: [0.35, 0.6],       // m — a bola a menos disso da cabeça (nas mãos, no peito, no cabeceio): o alvo vai à frente
+    deitado: [0.35, 0.6],     // o "cima" do pescoço (y) abaixo disso: o olhar sai (o mergulho, o carrinho, deitado)
+  },
 };
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -363,8 +379,8 @@ export function amostrar(D, u, v, vf, vl, id, t, Q, giro = 0, parado = true, cor
   return Q;
 }
 const _ac = new Float64Array(NOSSOS * 4);
-/** Os ossos que o aplicarMocap lê do Q (sem as mãos: o Q delas fica com o de antes). */
-const USADOS = OSSOS.map((n, i) => i).filter(i => OSSOS[i] !== 'maoE' && OSSOS[i] !== 'maoD');
+/** Os ossos que o aplicarMocap lê do Q (todos: as mãos dão a palma da pose estendida, 5.3d). */
+const USADOS = OSSOS.map((n, i) => i);
 
 // ------------------------------------------------------------------------------------------------------ a camada na pose
 const Q = new Float64Array(NOSSOS * 4);
@@ -404,7 +420,12 @@ function ikDois(P, iO, iC, iM, hx, hy, hz, px, py, pz, L1, L2) {
  */
 export function aplicarMocap(D, P, j, w, op = null) {
   let wb = op && op.wb != null ? op.wb : w;
-  if (!D || !MOCAP.ligado || !(w > 0 || wb > 0)) return 0;
+  // a palma da pose estendida (5.3d): no fim de P (a pose do desenho com NJX juntas) ou em op.ext (as cenas: os 4 pontos)
+  const X = op && op.ext ? op.ext : P.length >= NJX * 3 ? P : null, xb = op && op.ext ? 0 : NJ0 * 3;
+  if (!D || !MOCAP.ligado || !(w > 0 || wb > 0)) {
+    if (X && D && MOCAP.ligado) for (let q = 0; q < 2; q++) palmaNaMao(P, q, X, xb + (2 + q) * 3);
+    return 0;
+  }
   if (w > 1) w = 1;
   if (wb > 1) wb = 1;
   const h = j.rumo, fx = Math.cos(h), fz = Math.sin(h), rx = -fz, rz = fx;
@@ -557,7 +578,42 @@ export function aplicarMocap(D, P, j, w, op = null) {
   const st = sd, tSt = tq;
   if (wb > 0 && !semBraco) for (let q = 0; q < 2; q++) foraDaCoxa(ALVO, q, fx, fz, wb, st, tSt);
   for (let c = 0; c < 57; c++) P[c] = ALVO[c];
+  // ---- a palma (5.3d): a torção da mão capturada (o osso da mão no antebraço) no antebraço DESENHADO, pelo peso dos braços
+  if (X) for (let q = 0; q < 2; q++) {
+    if (wb > 0 && !semBraco) palmaCapturada(P, q, Q, _peito, wb, X, xb + (2 + q) * 3);
+    else palmaNaMao(P, q, X, xb + (2 + q) * 3);
+  }
   return Math.max(w, wb);
+}
+
+/** O ponto da palma `q` (0 = E) com o peso 0: na própria mão (o desenho de sempre; render/esqueleto.js não torce). */
+function palmaNaMao(P, q, X, o) {
+  const i = (q ? J.maoD : J.maoE) * 3;
+  X[o] = P[i]; X[o + 1] = P[i + 1]; X[o + 2] = P[i + 2];
+}
+/**
+ * O ponto da palma `q` pela rotação da mão no antebraço do Q (a convenção do gerador, tools/mocap/gerar.mjs referenciais: o
+ * antebraço com Y da mão ao cotovelo e Z a direita do peito sem a parte de Y; a mão com Z o eixo dela mais perto da normal
+ * do plano do braço, a média do ciclo — a palma para dentro, para o meio do corpo, é −lado·Z) sobre o antebraço desenhado de P
+ * e o peito `peito` (quaternion): a mão + a normal da palma × L_PALMA × w.
+ */
+function palmaCapturada(P, q, Q, peito, w, X, o) {
+  const iC = (q ? J.cotoveloD : J.cotoveloE) * 3, iM = (q ? J.maoD : J.maoE) * 3, lado = q ? 1 : -1, bm = q ? 12 : 8;
+  const mx = P[iM], my = P[iM + 1], mz = P[iM + 2];
+  let yx = P[iC] - mx, yy = P[iC + 1] - my, yz = P[iC + 2] - mz;
+  let l = len3(yx, yy, yz);
+  if (!(l > 1e-6)) { X[o] = mx; X[o + 1] = my; X[o + 2] = mz; return; }
+  yx /= l; yy /= l; yz /= l;
+  qRot(peito, 0, 0, 1, _v);
+  const d = _v[0] * yx + _v[1] * yy + _v[2] * yz;
+  let zx = _v[0] - d * yx, zy = _v[1] - d * yy, zz = _v[2] - d * yz;
+  l = len3(zx, zy, zz) || 1; zx /= l; zy /= l; zz /= l;
+  const xx = yy * zz - yz * zy, xy = yz * zx - yx * zz, xz = yx * zy - yy * zx;
+  qDe9(xx, xy, xz, yx, yy, yz, zx, zy, zz, _qa);
+  qMul(_qa, Q, _qb, 0, 0, bm * 4);
+  qRot(_qb, 0, 0, 1, _w);
+  const k = -lado * L_PALMA * w;
+  X[o] = mx + _w[0] * k; X[o + 1] = my + _w[1] * k; X[o + 2] = mz + _w[2] * k;
 }
 
 /**
@@ -912,3 +968,79 @@ export function estadoJogo(j, m, P, est, inicio = false) {
   est.w = tudo || tronco ? 0 : clamp(alvo, est.w - dw, est.w + dw);
   return est.w;
 }
+
+// ================================================================================== 5.3d: o OLHAR (a pose estendida)
+/**
+ * O OLHAR de um jogador no jogo (o estado em est.ol — o do estadoJogo; um passo por passo da simulação): a cabeça vira para a
+ * bola SOBRE O PESCOÇO (a junta da cabeça é a da pose: só a orientação muda) e escreve os pontos cabecaFrente e cabecaCima no
+ * fim de P (js/pose-estendida.js; P com NJX juntas). A direção do olhar anda NO MUNDO por uma mola de amortecimento crítico
+ * (MOCAP.olhar.w; teto vMax): o peito oscila com a passada e a cabeça fica no alvo (o reflexo vestíbulo-cólico); depois ela é
+ * levada ao referencial do pescoço da pose e presa (a guinada a ±yaw; a arfagem de −baixo a +cima; o resto do olhar é dos
+ * olhos, render/rosto-vivo.js, que guardam a direção no mundo e se limitam na cabeça: os dois nunca brigam). O alvo volta à
+ * frente com a bola atrás do peito (atras), perto da cabeça (perto: nas mãos, no peito) e com o corpo deitado (deitado).
+ * Sem `m.bola`: a frente. `inicio` (o 1º passo, um corte) recomeça no alvo. Devolve o ângulo de guinada aplicado (rad).
+ */
+export function olharJogo(j, m, P, est, inicio = false) {
+  if (P.length < NJX * 3) return 0;
+  if (!MOCAP.ligado) { for (let i = JX.cabecaFrente * 3; i < (JX.cabecaCima + 1) * 3; i++) P[i] = NaN; return 0; }
+  const O = MOCAP.olhar, ic = J.cabeca * 3, ip = J.pescoco * 3, iE = J.ombroE * 3, iD = J.ombroD * 3;
+  // o referencial do pescoço (o do desenho de sempre, render/esqueleto.js tronco): Y = pescoço → cabeça; X = a linha dos
+  // ombros sem a parte de Y (a direita); F = Y × X (a frente)
+  let yx = P[ic] - P[ip], yy = P[ic + 1] - P[ip + 1], yz = P[ic + 2] - P[ip + 2];
+  let l = len3(yx, yy, yz) || 1e-9; yx /= l; yy /= l; yz /= l;
+  let xx = P[iD] - P[iE], xy = P[iD + 1] - P[iE + 1], xz = P[iD + 2] - P[iE + 2];
+  const dd = xx * yx + xy * yy + xz * yz; xx -= dd * yx; xy -= dd * yy; xz -= dd * yz;
+  l = len3(xx, xy, xz) || 1e-9; xx /= l; xy /= l; xz /= l;
+  const fx = yy * xz - yz * xy, fy = yz * xx - yx * xz, fz = yx * xy - yy * xx;
+  let s = est.ol;
+  if (!s) s = est.ol = { t: -1, yw: 0, pw: 0, vy: 0, vp: 0, a: 0, e: 0 };
+  const tick = m.tick ?? 0;
+  if (s.t !== tick || inicio) {
+    const novo = inicio || s.t < 0 || tick - s.t !== 1;
+    s.t = tick;
+    // o alvo no mundo: a bola (a direção da cabeça a ela) ou a frente da cabeça de agora
+    let gx = fx, gy = fy, gz = fz, liga = 0;
+    const b = m.bola && m.bola.p;
+    if (b) {
+      const dx = b.x - P[ic], dy = b.y - P[ic + 1], dz = b.z - P[ic + 2], dist = len3(dx, dy, dz);
+      // a bola em relação ao peito (horizontal: a frente pela linha dos ombros)
+      const rx = P[iD] - P[iE], rz = P[iD + 2] - P[iE + 2], rl = Math.sqrt(rx * rx + rz * rz) || 1;
+      const aRel = Math.atan2((dx * rx + dz * rz) / rl, (dx * rz - dz * rx) / rl);
+      liga = (1 - suave(O.atras[0], O.atras[1], Math.abs(aRel))) * suave(O.perto[0], O.perto[1], dist) * suave(O.deitado[0], O.deitado[1], yy);
+      if (liga > 0 && dist > 1e-6) { gx = dx / dist; gy = dy / dist; gz = dz / dist; }
+    }
+    // o alvo PRESO no pescoço antes da mola (a mola anda no mundo: com o alvo solto além do limite, a cabeça corria até ele e
+    // a trava cortava a velocidade de uma vez); com liga < 1, o alvo vai do da bola à frente pela guinada e pela arfagem
+    let a = Math.atan2(gx * xx + gy * xy + gz * xz, gx * fx + gy * fy + gz * fz);
+    let e = Math.atan2(gx * yx + gy * yy + gz * yz, Math.sqrt((gx * xx + gy * xy + gz * xz) ** 2 + (gx * fx + gy * fy + gz * fz) ** 2));
+    a = clamp(a, -O.yaw, O.yaw) * liga; e = clamp(e, -O.baixo, O.cima) * liga;
+    cabecaEm(a, e, xx, xy, xz, yx, yy, yz, fx, fy, fz, _olF, _olU);
+    const yT = Math.atan2(_olF[2], _olF[0]), pT = Math.asin(clamp(_olF[1], -1, 1));
+    if (novo) { s.yw = yT; s.pw = pT; s.vy = 0; s.vp = 0; }
+    else {
+      const w = O.w, dt = PASSO;
+      let ey = yT - s.yw; ey -= 2 * Math.PI * Math.round(ey / (2 * Math.PI));
+      s.vy += (w * w * ey - 2 * w * s.vy) * dt; s.vp += (w * w * (pT - s.pw) - 2 * w * s.vp) * dt;
+      const v = Math.sqrt(s.vy * s.vy + s.vp * s.vp);
+      if (v > O.vMax) { s.vy *= O.vMax / v; s.vp *= O.vMax / v; }
+      s.yw += s.vy * dt; s.pw += s.vp * dt;
+    }
+    // a direção da mola no referencial do pescoço (presa de novo: o pescoço pode ter virado além dela neste passo)
+    const cp = Math.cos(s.pw), qx = cp * Math.cos(s.yw), qy = Math.sin(s.pw), qz = cp * Math.sin(s.yw);
+    const a0 = Math.atan2(qx * xx + qy * xy + qz * xz, qx * fx + qy * fy + qz * fz);
+    const e0 = Math.atan2(qx * yx + qy * yy + qz * yz, Math.sqrt((qx * xx + qy * xy + qz * xz) ** 2 + (qx * fx + qy * fy + qz * fz) ** 2));
+    s.a = clamp(a0, -O.yaw, O.yaw); s.e = clamp(e0, -O.baixo, O.cima);
+    // presa: a cabeça é LEVADA pelo pescoço — a mola volta para dentro do limite, parada no mundo (o corpo que vira mais depressa
+    // que a mola deixava a direção dela para trás; passando de 180° do pescoço, a guinada presa trocava de lado num passo)
+    if (s.a !== a0 || s.e !== e0) {
+      cabecaEm(s.a, s.e, xx, xy, xz, yx, yy, yz, fx, fy, fz, _olF, _olU);
+      s.yw = Math.atan2(_olF[2], _olF[0]); s.pw = Math.asin(clamp(_olF[1], -1, 1)); s.vy = 0; s.vp = 0;
+    }
+  }
+  cabecaEm(s.a, s.e, xx, xy, xz, yx, yy, yz, fx, fy, fz, _olF, _olU);
+  const o = JX.cabecaFrente * 3, u = JX.cabecaCima * 3;
+  P[o] = P[ic] + _olF[0] * L_CABECA; P[o + 1] = P[ic + 1] + _olF[1] * L_CABECA; P[o + 2] = P[ic + 2] + _olF[2] * L_CABECA;
+  P[u] = P[ic] + _olU[0] * L_CABECA; P[u + 1] = P[ic + 1] + _olU[1] * L_CABECA; P[u + 2] = P[ic + 2] + _olU[2] * L_CABECA;
+  return s.a;
+}
+const _olF = new Float64Array(3), _olU = new Float64Array(3);

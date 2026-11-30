@@ -10,6 +10,7 @@
 // comprida e luvas.
 import * as THREE from 'three';
 import { SEGMENTOS, RAIO_CABECA, J, NJ, FORMA_SEG, FORMA_SEG_GOL, CABECA_ESCALA, CABELO_ESCALA, CABELO_DESLOCA } from '../anim.js';
+import { NJX, JX, temCabeca } from '../pose-estendida.js';
 import { texMancha, texIndicador, texIndicadorPressao } from './texturas.js';
 import { poseManequim } from './apoio-mao.js';
 import { comSombraEstadio } from './sombra-estadio-gpu.js';
@@ -102,8 +103,14 @@ const estilosDe = jg => (jg.tecnico ? ESTILOS_TECNICO : jg.goleiro ? ESTILOS_GOL
 // desce até o raio da cápsula da mão e o cotovelo sai da IK com os mesmos comprimentos. Só no desenho (a pose da lista não
 // muda); fora do carrinho deitado (o peso 0) a pose é a de sempre, sem cópia
 const S_ANTEBRACO = [[J.cotoveloE, J.maoE], [J.cotoveloD, J.maoD]].map(([a, b]) => SEGMENTOS.findIndex(s => s[0] === a && s[1] === b));
-const _poseApoio = new Float32Array(NJ * 3);
-const poseDoManequim = (pose, est, out = _poseApoio) => poseManequim(pose, est[S_ANTEBRACO[0]].r[1], est[S_ANTEBRACO[1]].r[1], out);
+const _poseApoio = new Float32Array(NJX * 3);
+// (a pose mais curta que `out` — as 19 juntas de uma cena num `out` com a pose estendida — deixa os pontos que faltam em NaN: o
+// desenho de sempre, nunca os de outro boneco)
+const poseDoManequim = (pose, est, out = _poseApoio) => {
+  const r = poseManequim(pose, est[S_ANTEBRACO[0]].r[1], est[S_ANTEBRACO[1]].r[1], out);
+  if (r === out && pose.length < out.length) out.fill(NaN, pose.length);
+  return r;
+};
 // `ocultar` (1ª pessoa do replay: o autor não pode se ver por dentro): bit1 (2) = cabeça e cabelo com escala 0; bit2 (4) =
 // as cápsulas do pescoço, do peito, da lombar, dos ombros e dos braços com raio e comprimento 0. Ficam a pelve e as pernas.
 export const OCULTA = { cabeca: 2, tronco: 4 };
@@ -622,7 +629,8 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
     /**
      * A pose DESENHADA do jogador `id` no último quadro (cenas das paradas: o cartão 3D vai na mão desenhada do árbitro):
      * a pose da lista e, com o corpo humano (?corpo=humano), a postura do desenho por cima (esqueleto.js postura: o
-     * quadril sobe, o tronco e a cabeça endireitam e o braço vai junto) — a mesma conta da pele. out: Float32Array(NJ·3).
+     * quadril sobe, o tronco e a cabeça endireitam e o braço vai junto) — a mesma conta da pele. out: Float32Array(NJX·3)
+     * (os pontos da pose estendida, js/pose-estendida.js, vêm como estão).
      * Devolve out ou null (o id não foi desenhado).
      */
     poseDesenhada(id, out) {
@@ -633,7 +641,7 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
         if (jg.id !== id || !jg.pose) continue;
         if (humano) return humano.postura(jg.pose, Number.isFinite(jg.v) ? jg.v : 1.5, jg.goleiro ? 0.4 : 1, out);
         const pd = poseDoManequim(jg.pose, estilosDe(jg), out);
-        if (pd !== out) out.set(pd);
+        if (pd !== out) { out.set(pd.length > out.length ? pd.subarray(0, out.length) : pd); if (pd.length < out.length) out.fill(NaN, pd.length); }
         return out;
       }
       return null;
@@ -754,11 +762,18 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
           dim[i * 4] = e.r ? e.r[0] : sg[2]; dim[i * 4 + 1] = e.r ? e.r[1] : sg[3]; dim[i * 4 + 2] = len; dim[i * 4 + 3] = e.achata;
           if ((ocu & 4) && OCULTA_TRONCO[s]) { dim[i * 4] = 0; dim[i * 4 + 1] = 0; dim[i * 4 + 2] = 0; }
         }
-        // cabeça: "cima" pelo pescoço, "frente" média de ombros e quadris
+        // cabeça: "cima" pelo pescoço, "frente" média de ombros e quadris; com a pose estendida (js/pose-estendida.js: o olhar),
+        // o cima e a frente dos pontos da cabeça
         const ic = J.cabeca * 3, ip = J.pescoco * 3;
         A.set(pose[ic], pose[ic + 1], pose[ic + 2]);
-        Y.set(pose[ic] - pose[ip], pose[ic + 1] - pose[ip + 1], pose[ic + 2] - pose[ip + 2]).normalize();
-        fCab.copy(fSup).add(fInf);
+        if (temCabeca(pose)) {
+          const f = JX.cabecaFrente * 3, u = JX.cabecaCima * 3;
+          Y.set(pose[u] - pose[ic], pose[u + 1] - pose[ic + 1], pose[u + 2] - pose[ic + 2]).normalize();
+          fCab.set(pose[f] - pose[ic], pose[f + 1] - pose[ic + 1], pose[f + 2] - pose[ic + 2]);
+        } else {
+          Y.set(pose[ic] - pose[ip], pose[ic + 1] - pose[ip + 1], pose[ic + 2] - pose[ip + 2]).normalize();
+          fCab.copy(fSup).add(fInf);
+        }
         Z.copy(fCab).addScaledVector(Y, -fCab.dot(Y)).normalize();
         X.crossVectors(Y, Z);
         const R = RAIO_CABECA;
