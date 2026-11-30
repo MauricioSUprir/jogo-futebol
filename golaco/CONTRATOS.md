@@ -5587,6 +5587,7 @@ Os gestos de quem está parado nas cenas pela CAPTURA, por cima da pose que a ce
     `parado(a, P, j, t, w)`, `sairParado(a, P, j)` (quem volta a andar: o parado sai em `MOCAP.clipe.sai` 0,4 s por cima do
     andar), `depois(a)` (depois dos gestos de código: o gesto capturado que a cena deixou de pedir sai na rampa; os pontos da
     cabeça refeitos no pescoço de agora e a palma que o gesto de código levou some em `COMEMORA.palmaSai` 1–6 cm), `refazer(a)`,
+    `recriar(a)` (a elipse, `cena-atores.js recriarAtor`: os pontos na pose nova, sem interpolar do lugar velho, e o parado encerrado),
     `paradoEm(id, P, rumo, t, w, X)` (sem estado: a fila), `maos(uso, id, t, out)` (as mãos do clipe no modo 'o' dos treinadores:
     do ombro, no referencial do tronco, com o polo), `comemoracao(c)`, `noClipe(a)`, `ultimaFesta`.
   - `COMEMORA` (as constantes da festa): `resto` 1,0 s, `cadeia` (o V, o soco, os socos: as que começam e terminam com os braços
@@ -5615,7 +5616,8 @@ Os gestos de quem está parado nas cenas pela CAPTURA, por cima da pose que a ce
   festa do fim de jogo (os pulos do grupo, de código) e a respiração dos 20 parados da substituição.
 - **Testes**: `teste-mocap-cenas` (Node, padrão; A o asset, C a comemoração, S o intervalo, o fim e o cartão, T os treinadores, U a
   substituição, F a fila, K o custo, I informativo — o que toca, os tornozelos com × sem ≤ 1 mm, o tranco da mão nos passos com
-  clipe p99 ≤ sem + 0,5 cm/passo² e o máximo ≤ sem + 2,5, a cabeça ≤ 25° por passo com o pescoço calmo, a palma ≤ 25°);
+  clipe p99 ≤ sem + 0,5 cm/passo² e o máximo ≤ sem + 2,5, a cabeça ≤ 25° por passo com o pescoço calmo, a palma ≤ 25°, S6 na
+  elipse os pontos da cabeça no pescoço da pose nova — sem o `recriar`, 167° e 103 m fora);
   `teste-carga` (o `cenas.js` sob demanda).
 - **Antes → depois** (com × sem os clipes, as mesmas cenas): a comemoração, o tranco da mão nos passos com clipe p99 3,01 → 3,00 e o
   máximo 17,67 → 12,97 cm/passo²; o intervalo, o fim e o cartão 0,92 → 1,08 e 101,96 → 77,39 (o máximo é das elipses, igual nos
@@ -5627,7 +5629,9 @@ Os gestos de quem está parado nas cenas pela CAPTURA, por cima da pose que a ce
   - **o peso do tronco pela velocidade tem teto de mudança** (a freada do trote para o grupo cai 2,8 → 1,4 m/s num passo e o tronco
     do clipe entrava inteiro: 20° no pescoço);
   - **os pontos da pose estendida que um gesto de código não sabe mover** (a cabeça baixa, a mão na cintura) se refazem DEPOIS dele
-    pelos ângulos guardados; misturados com os de antes do gesto, a direção ficava 8 cm fora e o olhar subia 70° no fim da rampa.
+    pelos ângulos guardados; misturados com os de antes do gesto, a direção ficava 8 cm fora e o olhar subia 70° no fim da rampa;
+  - **quem leva a pose para outro lugar leva os pontos junto** (a elipse refaz a pose e zera a interpolação dela; os pontos ficavam no
+    lugar velho por um passo).
 
 ## Patrocínios nas camisas reais — SÓ a versão de teste (22/10; contrato)
 
