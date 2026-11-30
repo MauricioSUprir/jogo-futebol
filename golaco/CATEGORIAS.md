@@ -171,7 +171,7 @@
 
 ---
 
-## 🎨 I. Visual, corpo e estádios — ~41 h a fazer + lotes
+## 🎨 I. Visual, corpo e estádios — ~28 h a fazer + lotes
 
 | nº | o que é | horas |
 |---|---|---|
@@ -190,7 +190,7 @@
 | 131 | ✅ **Cabelo 3D de cada jogador**: 14 penteados (do raspado ao black power e aos dreads) com o formato de verdade em volta da cabeça, a cor e o penteado de cada jogador real tirados da foto e conferidos um a um, e os outros pelo visual do Total Match (#656) | — |
 | 48 | Fotógrafos atrás do gol | 10 |
 | 50–51 | ✅ **O mocap da corrida**: os jogadores correm com o movimento capturado de corredores de verdade — o quadril que cai e sobe a cada passo, o tronco que balança, o cotovelo dobrado e o braço que vai e volta como na corrida real, de frente, de costas e de lado, cada um com o seu jeito; os pés, a bola e o ritmo continuam os do jogo; no jogo, no túnel e nas cenas, no boneco simples e no corpo novo (#662) | — |
-| 52–53 | Mocap: os clipes nas cenas (comemoração, cartão, intervalo) e a pose estendida (o olhar, a palma, a rolagem do pé) | ~13 |
+| 52–53 | ✅ **O mocap nas cenas e o olhar**: na comemoração quem chega de longe festeja com movimentos capturados (o V, o soco, os socos), o autor ergue os braços com uma festa de verdade; quem espera parado nas cenas, na fila do pré-jogo e na substituição se mexe como gente parada (o peso de um pé para o outro, os braços soltos); as palmas, o aceno do melhor em campo e as palmas e o "o que foi?" do treinador capturados; na partida a cabeça de cada jogador vira para a bola e a mão gira como a da captura; nos dois corpos (#663). A rolagem do pé ficou para você decidir | — |
 | 54 | Rostos reais das outras ligas (uma por PR) | ~5 por liga |
 | 55 | Os 418 estádios sem forma própria, em lotes | ~10 por lote |
 
@@ -299,11 +299,23 @@
     - todos usam o movimento capturado, também os pequenos lá longe (o replay mostra de perto);
     - andando no túnel e nas cenas, o movimento ficou mais calmo que o de antes (é o dos andares capturados; dá para exagerar);
     - custa ~0,13 ms por quadro para os 22 (dá para cortar com os de longe sem a captura).
+38. 🎉 O mocap nas cenas e o olhar (#663): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - o braço dos gestos capturados vem inteiro do movimento capturado (dá para somar por cima do gesto de antes, mas o braço já
+      erguido passa do alto da cabeça);
+    - na comemoração, quem vem de longe festeja com 3 movimentos (o V, o soco, os socos) sem repetir; o autor festeja na
+      finalização de braços para cima, alternando entre dois movimentos;
+    - quem espera parado se mexe como gente parada nas cenas, na fila e em quem entra na substituição (os 20 parados da
+      substituição continuam como estavam);
+    - o pé que rola do calcanhar para a ponta NÃO entrou (mexe no pé desenhado contra o do jogo; dá para fazer, ~3–4 h);
+    - o aperto de mão continua o de antes (a captura de uma pessoa só não encontra a mão da outra);
+    - a cabeça vira até 70° para a bola só na partida (dá para mais ou menos, ou também nas cenas);
+    - no treinador, só as mãos dos movimentos capturados; o melhor em campo acena para a torcida no lugar do soco no ar.
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🎉 O mocap nas cenas e o olhar: na comemoração quem chega de longe festeja com movimentos de gente de verdade (o V, o soco, os socos) e o autor ergue os braços numa festa capturada; quem espera parado nas cenas, na fila do pré-jogo e na substituição troca o peso de um pé para o outro e solta os braços; as palmas e o aceno do melhor em campo, as palmas para a torcida e as do treinador, e o "o que foi?" dele, capturados; na partida a cabeça de cada jogador vira para a bola (os olhos fazem o resto) e a mão gira como a da captura; os pés e o jogo não mudam; nos dois corpos (#663)
 - 🏃 O mocap da corrida: os jogadores correm com o movimento de corredores de verdade (o quadril que cai e sobe a cada passo, o tronco que balança, o cotovelo dobrado e o braço que vai e volta como na corrida real), de frente, de costas e de lado, cada um com o seu jeito; os pés, a bola e o ritmo do jogo não mudam; no jogo, no túnel e nas cenas, nos dois corpos (#662)
 - 🙂 A pele dos closes: a pele com a luz de pele de verdade, os poros e as linhas finas, o olho molhado, o suor que traz o brilho da testa e do nariz com o jogo e o esforço, o rosto e o pescoço no mesmo tom na sombra; no cabeceio a cabeça encosta na bola e o joelho não murcha na dobra forte; a semelhança com a foto igual no apito, sem pesar no celular; só desenho, o jogo continua igual (#661)
 - 🙂 O rosto vivo: as bochechas, a papada e os lábios balançam na corrida e no pouso; eles piscam (cada um no seu ritmo, mais quando cansados), os olhos seguem a bola, a boca abre ofegante na corrida forte e grita no gol, e o cabelo comprido balança — tudo pelos números de verdade (a piscada de 0,34 s, a respiração de 15 a 47 por minuto), sem atravessar nada e sem pesar no celular; só desenho, o jogo continua igual (#659)
