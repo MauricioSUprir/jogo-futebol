@@ -225,7 +225,7 @@ export function decodificar(L) {
 }
 /**
  * Do fim do andar ao começo da corrida (m/s; o andar e o trote da 1ª família — as três vão de 1,8 a 2,4): o alvo do estado da
- * troca (corridaAlvo; o estado do jogo e o das cenas — marcha.js MOC_FILTRO copia estes números). Preenchido no decodificar.
+ * troca (corridaAlvo; o estado do jogo — estadoJogo — e o das cenas — filtrarCena). Preenchido no decodificar.
  */
 export const ANDAR_CORRER = [0, 0];
 /** O alvo do estado da troca (0 = andando, 1 = correndo) na velocidade v. */
