@@ -186,9 +186,9 @@
 | F1 | ✅ **Rostos certos de cada jogador do Brasileirão** (a versão de teste): o formato da cabeça e do rosto de cada um tirado da foto (o queixo, o nariz, a largura do rosto), o rosto refeito sem a sombra dura e com a cor dos olhos, e 127 jogadores com rosto (eram 112); a semelhança com a foto subiu e a confusão com outro jogador caiu de 33% para 22% (#656) | — |
 | F1 | ✅ **O rosto "copia e cola"**: o rosto na sombra deixa de ficar escuro e sujo (fica na cor da foto), o rosto em resolução maior, a luz da foto tirada sem apagar o sombreado do nariz e das maçãs, o cabelo fora da testa (o "V" do Gustavo Gómez) e a foto nova do Emiliano Martínez; a semelhança com a foto (SFace no jogo) 0,36 → 0,46 e a confusão com outro jogador 39% → 20% (#658) | — |
 | F1 | ✅ **O rosto vivo**: o tecido mole do rosto com mola (bochechas, papada, lábios), o piscar, o olhar que segue a bola, a boca na corrida forte e no grito do gol, e o cabelo comprido que balança; tudo medido contra os dados reais e sem atravessar nada (#659) | — |
+| F1 | ✅ **A pele dos closes**: a pele com a luz de pele de verdade (a luz que entra e sai macia), os poros e as linhas finas da testa, dos olhos e do sorriso, o olho molhado, o suor que traz o brilho da testa e do nariz com o jogo e o esforço, o rosto e o pescoço no mesmo tom na sombra; e o item 49: a cabeça encosta na bola no cabeceio e o joelho não murcha na dobra forte (#661) | — |
 | 131 | ✅ **Cabelo 3D de cada jogador**: 14 penteados (do raspado ao black power e aos dreads) com o formato de verdade em volta da cabeça, a cor e o penteado de cada jogador real tirados da foto e conferidos um a um, e os outros pelo visual do Total Match (#656) | — |
 | 48 | Fotógrafos atrás do gol | 10 |
-| 49 | Acabamento do corpo nos closes | 6 |
 | 50–53 | Mocap: movimento capturado na corrida, nas cenas e nos detalhes | 25 |
 | 54 | Rostos reais das outras ligas (uma por PR) | ~5 por liga |
 | 55 | Os 418 estádios sem forma própria, em lotes | ~10 por lote |
@@ -278,11 +278,22 @@
     - As orelhas não mexem. Dá para uma mola própria (~2 h).
     Para conferir no seu celular: pausa → Replay depois de uma corrida, de um cabeceio e de um gol. Detalhes na FILA ("Depende do
     dono" 36).
+36. 🙂 A pele dos closes (#661): feita com as escolhas recomendadas. Cada uma tem alternativa:
+    - No apito a pele está seca (o brilho de antes) e o brilho da testa e do nariz vem com o suor. Brilho desde o apito ficava
+      mais realista ao sol, mas os rostos ficavam menos parecidos com as fotos. Dá para mais ou menos suor.
+    - As linhas finas (a testa, os olhos, o sulco do sorriso) são iguais para todos. Dá para pela idade de cada jogador (~2 h).
+    - O suor sobe com o tempo de jogo e com o esforço. Dá para só pelo esforço, ou mais forte no 2º tempo.
+    - O rosto e o pescoço com a mesma luz na sombra (os braços também). Dá para só a frente do pescoço.
+    - No cabeceio a cabeça encosta na bola (até 6 cm de ajuste). Dá para menos.
+    - Na defesa do goleiro a bola ainda cobre a luva no quadro do toque (a meta já passava). Dá para corrigir (~3 h).
+    Para conferir no seu celular: pausa → Replay depois de um gol e de um cabeceio, com o close. Detalhes na FILA ("Depende do
+    dono" 37).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🙂 A pele dos closes: a pele com a luz de pele de verdade, os poros e as linhas finas, o olho molhado, o suor que traz o brilho da testa e do nariz com o jogo e o esforço, o rosto e o pescoço no mesmo tom na sombra; no cabeceio a cabeça encosta na bola e o joelho não murcha na dobra forte; a semelhança com a foto igual no apito, sem pesar no celular; só desenho, o jogo continua igual (#661)
 - 🙂 O rosto vivo: as bochechas, a papada e os lábios balançam na corrida e no pouso; eles piscam (cada um no seu ritmo, mais quando cansados), os olhos seguem a bola, a boca abre ofegante na corrida forte e grita no gol, e o cabelo comprido balança — tudo pelos números de verdade (a piscada de 0,34 s, a respiração de 15 a 47 por minuto), sem atravessar nada e sem pesar no celular; só desenho, o jogo continua igual (#659)
 - 🙂 O rosto "copia e cola": em close, o rosto ficou mais parecido com a foto do jogador — na sombra não fica mais escuro e sujo, o rosto em resolução maior, o sombreado do nariz e das maçãs da própria foto, sem a mancha na testa do Gustavo Gómez e com a foto nova do Emiliano Martínez; a confusão com outro jogador caiu de 39% para 20% (#658)
 - 🙂 Os rostos certos de cada jogador do Brasileirão (a versão de teste): o formato da cabeça e do rosto de cada um tirado da foto, o rosto refeito (sem a sombra dura, com a cor dos olhos e o tom de pele certos) e 127 jogadores com rosto (eram 112); a confusão com outro jogador caiu de 33% para 22% (#656)

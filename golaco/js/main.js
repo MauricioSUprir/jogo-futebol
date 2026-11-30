@@ -1510,6 +1510,7 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   // o rosto vivo (render/rosto-vivo.js)
   ctxVivo.dt = pausado() || pausaTeste ? 0 : dt; ctxVivo.corte = corteCamera;
   ctxVivo.bola = cenaGol || cenaSub || cenaCartao || cenaFim ? null : _bp;
+  ctxVivo.minuto = mundo.partida ? minutoDeJogo(mundo) : null; // (o suor da pele: render/pele.js)
   corteCamera = false;
   // a câmera deste quadro para a mira (a TV, a da bola parada, as do Livre, a da disputa: a que desenha) e o ponto de onde
   // a ação sai: a bola perto do controlado (no pé, na cobrança, nas mãos), senão ele (a bola chegando: o 1º toque é dele).

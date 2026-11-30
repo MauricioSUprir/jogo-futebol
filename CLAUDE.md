@@ -110,7 +110,9 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   estádio de dia, e 47, a torcida que reage em onda no gol e na chance) ENTREGUE no PR #654 (26/11); F1 (a forma da cabeça e o
   rosto v3 dos rostos reais) e o item 131 (o cabelo 3D) ENTREGUES no PR #656 (28/11); o rosto "copia e cola" (F1, v4) no PR
   #658 (29/11); o rosto vivo (Etapa 5.3, fase 1 do "100% mais realismo": o tecido mole, o piscar, o olhar, a boca e a mola do
-  cabelo) no PR #659 (29/11); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33, 34, 35 e 36.
+  cabelo) no PR #659 (29/11); a pele dos closes (Etapa 5.4, fase 2: a luz da pele, o relevo da cabeça, o suor e o item 49) no PR
+  #661 (30/11); a fase 3, o mocap (itens 50–53), em seguida; as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31,
+  32, 33, 34, 35, 36 e 37.
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -1222,6 +1224,47 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     - **A mandíbula não gira no côndilo**: o centro de rotação fica no ramo (Grant 1973); girando na ATM, o ângulo da mandíbula
       ia 3 cm para trás no grito e virava a pele.
     - **Filtro e corte**: depois do corte o filtro começa no regime da rampa e só guia depois de 2 quadros (sem o tranco).
+- **A pele dos closes** (Etapa 5.4, fase 2, PR #661; dono, 29/11: "aumente em 100% a taxa de realismo dos jogadores ... de uma forma
+  equilibrada e realista"; contrato "A pele dos closes — Etapa 5.4", `PESQUISA-ETAPA5.md` "Etapa 5.4 — a pele dos closes"; as
+  escolhas no "Depende do dono" 37): só desenho (fecho 0, hashes IGUAIS, nada no `config.js`), só no corpo humano (`?corpo=humano` e
+  a edição pro; também a cabeça do Rocketbox da pública); `?pele=0` desliga a luz e o relevo.
+  - `js/render/pele.js` (PURO, sob demanda; as texturas montadas na página em fatias pequenas do tempo ocioso e as contas do shader
+    em JS para os testes):
+    - **a luz difusa pré-integrada** (Penner e Borshukov, GPU Pro 2, 2011): uma LUT 64 × 32 (N·L × curvatura) integrada com o perfil
+      de difusão da pele em 6 gaussianas (d'Eon e Luebke, GPU Gems 3, 2007); a curvatura pelas derivadas no topo do shader; a normal
+      de cada canal entre a de detalhe e a borrada (o vermelho 77%, o verde 55%, o azul 35%: a energia do perfil mais larga que o
+      poro): o poro e a linha fina mais macios no vermelho;
+    - **o especular em dois lóbulos** (o "dual specular" do Unreal): o LARGO é a pele seca, o especular de sempre (a luz com que
+      os rostos do #658 foram calibrados); o FINO é a oleosidade e o suor (√m × 0,75 pela região de Weyrich et al. 2006 — a testa e
+      o nariz mais oleosos —, F0 0,028) e só entra com o suor: peso 1,5 × s, s = 0,66 × suave(0 → 75') + 0,34 × o esforço lento
+      do rosto vivo (Seo et al. 2012: +34% depois de 5 min de corrida; aqui +32% na metade do 1º tempo). O olho molhado (um lóbulo
+      fino, F0 0,025). O anti-serrilhado do especular pela tela (Tokuyoshi e Kaplanyan 2019) e o Toksvig dos poros;
+    - **o relevo da cabeça**: os poros (um pedaço de 16 mm de pele feito aqui, CC0, repetido pela UV; ~75 por cm²) e as linhas finas
+      (a testa, a glabela, os pés de galinha, a pálpebra de baixo, o sulco nasolabial e o mentolabial) pelos marcos do molde;
+    - **o piso de luz em toda a pele** (a cabeça inteira fora do cabelo do couro e a pele do corpo): a costura de tom do pescoço some.
+  - `js/render/contato-cabeca.js` (PURO; item 49): no toque do cabeceio a cabeça desenhada anda até a pele encostar na bola (≤ 6 cm;
+    a forma da cabeça pela tabela do raio da LOD0); nunca o `RAIO_CABECA`. `esqueleto.js VOLUME_DOBRA`: o ajudante de meio giro do
+    joelho e do cotovelo cresce em volta da junta na dobra forte.
+  - Antes → depois (os 127 do Brasileirão no jogo, Alta, dia, a medida determinística): no apito (a pele seca) SFace pareado −0,0004
+    (62 de 127 sobem; ≥ 0,40 72,4% = 72,4%), SSIM −0,003, ΔE da pele igual; no meio do jogo (o suor 0,6) o realce ao sol 13,7 →
+    17,9 e o brilho 0,0% → 1,7% (as fotos de jogadores em jogo: 22,0 e 1,8%), SFace −0,006 (ao sol −0,013); a costura do pescoço na
+    sombra (a luz) 37,6 → 0 L* (o rosto e o pescoço com a mesma luz); a folga da cabeça no cabeceio p95 5,8 → 0,4 cm; o joelho a 120° 77% → 85%; a cintilação de longe
+    igual (5 m 1,46 → 1,47; 12 m 2,37 → 2,37); +0 chamadas; +0,67 MB de memória de vídeo na Média e na Baixa e +1,67 MB na Alta; o download inicial +0,1 KB (a linha
+    do minuto no `main.js`); o custo no SwiftShader (Média, a mediana de 3 rodadas) a TV +3% e o close +7% por quadro, a pele ligada × desligada na mesma página +0,4% e +2,5%; a CPU uma vez ~130 ms em fatias de ≤ 10 ms no tempo ocioso.
+  - Testes: `teste-pele` (Node, padrão), `teste-ossos` O10–O12, `teste-corpo-tela` C28–C33 (`--so-pele`) e o C22 pela roupa; folhas
+    `tools/prints-pele.mjs`; a medida `tools/rostos-reais/closes-jogo.mjs` (desde esta etapa com `?prints=1`).
+  - Lições:
+    - **Medida de imagem com a página de verdade começa com o relógio manual desde a carga** (`?prints=1`): sem ele a pose e o
+      ângulo do sol de cada jogador mudavam com a carga da máquina e as diferenças de ±0,01 no SFace eram sorteio. Rodar a mesma
+      versão duas vezes e conferir que dá o mesmo antes de comparar duas versões.
+    - **Brilho calibrado pela foto em jogo e semelhança medida pela foto de coletiva pedem coisas opostas**: todo brilho a mais no
+      rosto ao sol com a pele seca baixava a semelhança (os dois lóbulos de Weyrich desde o apito: SFace −0,012, a confusão de 3
+      para 6 em 35); o suor separa os dois (o rosto seco no apito, o brilho com o jogo).
+    - **Medir cada parte desligando uma por vez** contra a mesma base: a 1ª leitura culpava a força das linhas e era o especular.
+    - **Uma comparação de luz entre duas partes da pele mede a LUZ, não o albedo** (o albedo cinza no mesmo quadro, uma variante do
+      shader).
+    - **Um módulo puro do rosto vivo não importa nada** (o V9 cobra): o suor sai como o esforço e a conta mora no `humano3d.js`.
+    - **Teste de tela que compara variantes do shader precisa da página PARADA** (o goleiro ao fundo andava entre as capturas).
 - **Cabelos 3D** (Etapa 5, 28/11; dono: "faz os rostos certos de cada jogador, mas faz ficar boa, o formato da cabeça,
   cabelo etc."; PR #656; contrato "Cabelos 3D — Etapa 5", `PESQUISA-ETAPA5.md` "Cabelo 3D dos jogadores"; item 131 da FILA,
   as escolhas no "Depende do dono" 34): só com o corpo humano (`?corpo=humano` e a edição pro). Só desenho (fecho 0, hashes

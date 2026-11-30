@@ -33,6 +33,16 @@
 //      carrinho): os vértices de PELE (a região 0 do assets/jogador/regioes.png, lida pela UV) do braço (o peso do braço, do
 //      antebraço e do ajudante do cotovelo > 0,5; fora da mão, que é a luva) com o peso da manga — a conta do vMembro.x do
 //      render/humano3d.js, LIDA do texto do shader — > 0,5, em todos os LODs. Na base (7cb052ad): 92 de fora no LOD0.
+//   O10 o volume na DOBRA FORTE (item 49 da FILA; Etapa 5.4: esqueleto.js VOLUME_DOBRA, o ajudante de meio giro cresce em
+//      volta da junta pela dobra): o joelho e o cotovelo a 120° (o joelho do chute) guardam ≥ 80% da área do descanso. Na base
+//      (9bc23b0e): o joelho 77%.
+//   O11 a folga da CABEÇA desenhada à bola no toque do cabeceio (item 49; render/contato-cabeca.js, só desenho — nunca o
+//      RAIO_CABECA): o canhão de cruzamentos do teste-cabeceio (60 cenas), a pose logo depois do toque × a bola de antes do
+//      passo, a pele da cabeça da LOD0 na CPU (com o contato, como a página): p95 da folga ≤ 2,5 cm (a bola dentro da cabeça,
+//      informativa). Na base: p95 5,8 cm (a mediana −2,8 cm: a bola entrando na testa).
+//   O12 a folga da LUVA à bola no toque da defesa (item 49): a grade de chutes do teste-mergulho (2 goleiros, 480 chutes), a
+//      pele da mão (os vértices com o peso da mão > 0,5) no passo da defesa (a pose de antes e a de depois, a menor): ≤ 6 cm em
+//      ≥ 90% (a bola dentro da mão, informativa).
 // Na versão sem o corpo humano (main antes da 5.1a) reprova: o esqueleto e os assets não existem.
 //   node tools/teste-ossos.mjs [--sementes 8] [--detalhe]
 import fs from 'node:fs';
@@ -498,6 +508,117 @@ function lerPngCinza(arq) {
     ok = fora.every(o2 => o2.f === 0) && fora[0].n >= 50;
   } catch (e) { medido = e.message; }
   reg('O9 a manga comprida do goleiro cobre o braço inteiro (a pele do braço com o peso da manga do shader > 0,5)', medido, '0 em cada LOD (≥ 50 vértices no LOD0)', ok);
+}
+// ------------------------------------------------------------------------------------------------ O10–O12 o item 49
+{
+  const a120 = (120 * Math.PI) / 180;
+  const v120 = [
+    volume('joelho E', JE.joelhoE, [JE.tornozeloE, JE.pontaE], [0, 0, 1], -a120, [13, 14, 19]),
+    volume('joelho D', JE.joelhoD, [JE.tornozeloD, JE.pontaD], [0, 0, 1], -a120, [16, 17, 20]),
+    volume('cotovelo E', JE.cotoveloE, [JE.maoE], [1, 0, 0], -a120, [6, 7, 21]),
+    volume('cotovelo D', JE.cotoveloD, [JE.maoD], [1, 0, 0], a120, [10, 11, 22]),
+  ];
+  reg('O10 volume na dobra FORTE a 120° (o joelho do chute; esqueleto.js VOLUME_DOBRA)',
+    v120.map(v => `${v.nome} ${fmt(v.area * 100, 0)}%`).join('; '), '≥ 80% em cada', v120.every(v => v.area >= 0.8 && v.n >= 8));
+  let CCm = null;
+  try { CCm = await imp('render/contato-cabeca.js'); } catch { CCm = null; }
+  const H0 = corpo.lods[0].partes.cabeca, CT = CCm ? CCm.criarContatoCabeca(H0) : null, JC = { cabeca: J.cabeca, maoE: J.maoE, maoD: J.maoD };
+  const pvq = new Float64Array(3), wq = new Float64Array(4);
+  const folgaParte = (parte, lista, b) => {
+    let mn = Infinity;
+    for (const i of lista) {
+      for (let k = 0; k < 4; k++) wq[k] = parte.pesos[i * 4 + k] / 255;
+      peleVertice(S, 0, parte.ossos.subarray(i * 4, i * 4 + 4), wq, parte.pos[i * 3], parte.pos[i * 3 + 1], parte.pos[i * 3 + 2], pvq);
+      const d = Math.hypot(pvq[0] - b.x, pvq[1] - b.y, pvq[2] - b.z);
+      if (d < mn) mn = d;
+    }
+    return mn - 0.11;
+  };
+  const todosH = Array.from({ length: H0.nv }, (_, i) => i);
+  const qtl = (a, p) => { const o = [...a].sort((x, y) => x - y); return o[Math.min(o.length - 1, Math.floor(p * (o.length - 1)))]; };
+  // O11: o canhão de cruzamentos do teste-cabeceio (A), as mesmas sementes
+  const AC = await imp('acoes.js'), { uniforme } = await imp('rng.js');
+  const fc = [];
+  for (let k = 0; k < 60; k++) {
+    const m = P.criarPartida({ semente: 3000 + k, minutosPorTempo: 4 });
+    for (let i = 0; i < 400 && !(m.partida.estado === 'jogo' && (!m.parada || m.parada.rolou)); i++) P.passoPartida(m, P.entradaDemoPartida(m));
+    for (let i = 0; i < 30; i++) P.passoPartida(m, P.entradaDemoPartida(m));
+    const T = 1, lado = m.ataca[T], sz = k % 2 ? 1 : -1;
+    const meu = m.jogadores.filter(j => j.time === T && j.posicao !== 'GOL'), deles = m.jogadores.filter(j => j.time !== T && j.posicao !== 'GOL');
+    const ata = meu.filter(j => j.posicao === 'ATA'), zag = deles.filter(j => j.posicao === 'ZAG' || j.posDetalhe === 'ZAG');
+    const cruz = meu.find(j => !ata.includes(j)), a1 = ata[0] ?? meu[1], a2 = ata[1] ?? meu.find(j => j !== cruz && j !== a1);
+    const d1 = zag[0] ?? deles[0], d2 = zag[1] ?? deles[1], jit = () => uniforme(m.rng) - 0.5, gx = lado * 52.5;
+    P.teleportar(cruz, gx - lado * (14 + 2 * jit()), sz * (27 + 2 * jit()), Math.atan2(-sz, lado));
+    P.teleportar(a1, gx - lado * (11 + 2 * jit()), sz * 1.5 * jit(), lado > 0 ? 0 : Math.PI);
+    P.teleportar(a2, gx - lado * (7 + jit()), -sz * (3 + jit()), lado > 0 ? 0 : Math.PI);
+    P.teleportar(d1, a1.x + lado * (0.9 + 0.3 * jit()), a1.z + 0.4 * jit(), lado > 0 ? Math.PI : 0);
+    P.teleportar(d2, a2.x + lado * (0.9 + 0.3 * jit()), a2.z + 0.4 * jit(), lado > 0 ? Math.PI : 0);
+    let q = 0;
+    for (const j of m.jogadores) { if ([cruz, a1, a2, d1, d2].includes(j) || j.posicao === 'GOL') continue; P.teleportar(j, -lado * (5 + 3 * (q % 4)), -30 + 6 * (q % 11), j.rumo); q++; }
+    P.teleportar(m.jogadores.find(j => j.time !== T && j.posicao === 'GOL'), gx - lado * 1.5, 0, lado > 0 ? Math.PI : 0);
+    const b = m.bola;
+    b.p.x = cruz.x + Math.cos(cruz.rumo) * 0.35; b.p.z = cruz.z + Math.sin(cruz.rumo) * 0.35; b.p.y = 0.11;
+    b.v.x = b.v.y = b.v.z = 0; b.w.x = b.w.y = b.w.z = 0; b.rolando = true;
+    m.posse = cruz.id; m.naMao = null; m.voo = null; m.parada = null; m.partida.estado = 'jogo'; m.golTick = null; m.foraDesde = null;
+    m.ultimoToque = { id: cruz.id, time: T, tick: m.tick };
+    cruz.pedido = { tipo: 'lancamento', forca: 0.7, tick: m.tick };
+    AC.executarAcao(m, cruz, cruz.par.attr.pePreferido ?? 1, false);
+    if (!m.voo || m.voo.tipo !== 'cruzamento') continue;
+    for (let i = 0; i < 240; i++) {
+      const ant = { ...m.bola.p };
+      const ev = P.passoPartida(m, P.entradaDemoPartida(m));
+      for (const e of ev) if (e.tipo === 'passe' && e.modo === 'cabeceio') {
+        const j = m.jogadores.find(o => o.id === e.id); if (!j) continue;
+        const po = A.pose(j, m);
+        E.pele(po, S, 0, Math.hypot(j.vx, j.vz), j.posicao === 'GOL' ? 0.4 : 1);
+        if (CT) CT.aplicar(S, 0, po, ant, JC);
+        fc.push(folgaParte(H0, todosH, ant));
+      }
+    }
+  }
+  const p95c = fc.length ? qtl(fc, 0.95) : NaN, p05c = fc.length ? qtl(fc, 0.05) : NaN;
+  reg('O11 folga da CABEÇA desenhada à bola no toque do cabeceio (o canhão do teste-cabeceio; render/contato-cabeca.js)',
+    `${fc.length} toques; p95 ${fmt(p95c * 100, 1)} cm, mediana ${fmt(qtl(fc, 0.5) * 100, 1)} cm; a bola dentro da cabeça (p5, informativo) ${fmt(p05c * 100, 1)} cm${CT ? '' : '; sem o contato'}`,
+    'p95 ≤ 2,5 cm (≥ 40 toques)', fc.length >= 40 && p95c <= 0.025);
+  // O12: a grade de chutes do teste-mergulho, a luva no passo da defesa
+  const { criarMundo, passo, jogadorPorId } = await imp('sim.js');
+  const { CAMPO } = await imp('config.js');
+  const GX = CAMPO.meioX, MEIO = CAMPO.gol.largura / 2, GRAU = Math.PI / 180;
+  const MAO = [];
+  for (let i = 0; i < L0.nv; i++) { let w = 0; for (let k = 0; k < 4; k++) if (L0.ossos[i * 4 + k] === 8 || L0.ossos[i * 4 + k] === 12) w += L0.pesos[i * 4 + k] / 255; if (w > 0.5) MAO.push(i); }
+  const fl = [];
+  let sm = 1;
+  for (const attr of [{ reflexo: 60, posicionamento: 60, mergulho: 60 }, { reflexo: 85, posicionamento: 85, mergulho: 85 }])
+    for (const lat of [0.5, 1.0, 1.6, 2.2, 2.8, 3.4]) for (const y of [0.2, 0.6, 1.0, 1.5, 2.0]) for (const lado of [1, -1]) for (const vv of [18, 24]) for (const ang0 of [0, 20]) {
+      const jog = [{ id: 0, x: 0, z: 30, rumo: 0, time: 0, papel: 'parado', posicao: 'ATA' }, { id: 20, x: GX - 1, z: 0, rumo: Math.PI, time: 1, papel: 'ia', posicao: 'GOL', attr }];
+      const ang = ang0 * lado * GRAU, bx = GX - Math.cos(ang) * 14, bz = Math.sin(ang) * 14;
+      const m = criarMundo({ semente: sm++, jogadores: jog, bola: { x: bx, z: bz }, posse: null });
+      for (let i = 0; i < 120; i++) passo(m, {});
+      const g = jogadorPorId(m, 20);
+      const pz = g.z + lado * lat, zL = bz + (pz - bz) * ((GX - bx) / (g.x - bx));
+      if (Math.abs(zL) > MEIO - 0.2) continue;
+      const D = Math.hypot(GX - bx, zL - bz), ux = (GX - bx) / D, uz = (zL - bz) / D, Dg = Math.hypot(g.x - bx, pz - bz);
+      let lo = -0.2, hi = 0.6;
+      for (let k = 0; k < 30; k++) { const el = (lo + hi) / 2, t = Dg / (vv * Math.cos(el)); if (0.11 + vv * Math.sin(el) * t - 4.905 * t * t < y) lo = el; else hi = el; }
+      const el = (lo + hi) / 2, b = m.bola;
+      b.v.x = ux * vv * Math.cos(el); b.v.y = vv * Math.sin(el); b.v.z = uz * vv * Math.cos(el); b.rolando = false;
+      m.voo = { tipo: 'chute', de: 0, time: 0, tick0: m.tick, tickChave: m.tick };
+      for (let i = 0; i < 120; i++) {
+        const preB = { ...b.p }, P0 = A.pose(g, m);
+        passo(m, {});
+        if (m.eventos.some(e => e.tipo === 'defesa' && e.id === 20)) {
+          const v = Math.hypot(g.vx, g.vz);
+          E.pele(P0, S, 0, v, 0.4); const f0 = folgaParte(L0, MAO, preB);
+          E.pele(A.pose(g, m), S, 0, v, 0.4); const f1 = folgaParte(L0, MAO, preB);
+          fl.push(Math.min(f0, f1));
+          break;
+        }
+        if (m.eventos.some(e => e.tipo === 'gol') || b.p.x > GX + 0.3) break;
+      }
+    }
+  const ok6 = fl.filter(x => x <= 0.06).length / Math.max(1, fl.length);
+  reg('O12 folga da LUVA à bola no toque da defesa (a grade do teste-mergulho)',
+    `${fl.length} defesas; ≤ 6 cm em ${fmt(ok6 * 100, 1)}%; a bola dentro da mão (mediana, informativo) ${fmt(qtl(fl, 0.5) * 100, 1)} cm`, '≥ 90% (≥ 100 defesas)', fl.length >= 100 && ok6 >= 0.9);
 }
 reg('O5 volume na dobra a 90° (área da seção perto da junta ÷ a do descanso)',
   vols.map(v => `${v.nome} ${fmt(v.area * 100, 0)}% (${v.n} v)`).join('; '), '≥ 85% em cada', vols.every(v => v.area >= 0.85 && v.n >= 8));

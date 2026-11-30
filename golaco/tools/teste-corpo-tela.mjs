@@ -69,12 +69,30 @@
 //      vertex shader (variantes), no mesmo quadro.
 //   As medidas de antes do rosto vivo no pedido pro (C9–C11, C17–C22) rodam com o rosto PARADO (rostoParado: o repouso forçado),
 //   como foram desenhadas.
+//   A PELE DOS CLOSES (Etapa 5.4; contrato "A pele dos closes — Etapa 5.4"), no mesmo pedido pro (o rosto parado, sem o cabelo
+//   3D; a pele ligada e desligada pelo material — mat.userData.pele —, no MESMO quadro):
+//   C28 a pele pronta: a LUT, os poros e o mapa montados nas fatias do tempo ocioso (a maior fatia, informativa) e a memória de
+//      vídeo deles na Média (a página do teste) ≤ 0,8 MB (a Alta, com o mapa em 512², ~1,8 MB);
+//   C29 o rosto ao sol (o jogador de fora no começo, de frente para o sol) com a pele SECA (o suor forçado em 0): o brilho como
+//      sem a pele — o realce (L* p99 − p50 no meio do rosto) muda ≤ 1,5 e o L* mediano ≤ 2 (o lóbulo largo é o de sempre e o
+//      fino só vem com o suor: todo brilho a mais com a pele seca baixava a semelhança com as fotos, PESQUISA-ETAPA5.md §4);
+//   C30 a costura de tom cabeça–pescoço na sombra (o jogador da casa: o piso de luz em toda a pele), pela LUZ (o albedo cinza
+//      no mesmo quadro): |L* do meio do rosto − L* do pescoço (a malha da cabeça nos 18% de baixo, até a gola)| ≤ 7 e o maior
+//      degrau entre faixas de 3% do pescoço ≤ 4; na base o piso parava no queixo (o pescoço ~38 L* abaixo do rosto);
+//   C31 a cintilação do relevo de longe: a câmera a 5 m e a 12 m de um jogador ao sol andando 1/4 de pixel por quadro (12
+//      quadros): a variação no tempo do L* nos pixels da cabeça com a pele ≤ 1,25× a sem ela + 0,3;
+//   C32 o suor: no rosto ao sol, o suor 1 × 0 sobe o realce ≥ 1,5 (o lóbulo fino da oleosidade); na sombra (sem luz direta) o
+//      L* mediano muda ≤ 1;
+//   C33 as chamadas das malhas do corpo novo (com a sombra) iguais com e sem a pele, no mesmo quadro da TV.
+//   C22 desde a Etapa 5.4: a ROUPA (os pixels do corpo fora da pele) igual com e sem o piso — o piso vale agora na pele toda.
 // Na versão sem o corpo humano reprova (C0); na base dos itens 62 e 63 (7cb052ad) reprovam o C9, o C9b, o C10 e o C11b; na
 // base do cabelo 3D e da forma (71c3035c) reprovam o C4 (sem formas), o C12a–C14, o C16 e o C17; na do v3 (73c85c01), o C20
-// (9 rostos com mancha), o C21 e o C22; na do rosto vivo (3c230e3e), o C23–C27 (não há estadio.vivo).
-//   node tools/teste-corpo-tela.mjs [--so-pro] [--so-cabelo] [--so-vivo] [--prints <pasta>]   (--so-pro: só o pedido pro — C4,
+// (9 rostos com mancha), o C21 e o C22; na do rosto vivo (3c230e3e), o C23–C27 (não há estadio.vivo); na da pele dos closes
+// (9bc23b0e), o C28–C33 (não há a pele no material) — o C30 com o pescoço ~38 L* abaixo do rosto pela luz.
+//   node tools/teste-corpo-tela.mjs [--so-pro] [--so-cabelo] [--so-vivo] [--so-pele] [--prints <pasta>]   (--so-pro: só o pedido pro — C4,
 //   C6, C8–C14, C17–C27; --so-cabelo: só o cabelo — C1, C3, C8, C12–C16; --so-vivo: só o rosto vivo — C4, C8, C23–C27;
-//   --prints: grava os closes do C9, do C13, da forma, do C21/C22 e do rosto vivo)
+//   --so-pele: só a pele dos closes — C4, C8, C22, C28–C33; --prints: grava os closes do C9, do C13, da forma, do C21/C22, do rosto
+//   vivo e da pele)
 import fs from 'node:fs';
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
@@ -87,7 +105,8 @@ const srv = await servidor(0, RAIZ);
 const CEL = { largura: 844, altura: 390, dpr: 1, toque: true };
 const URL0 = '?demo=1&semente=4&hora=dia&replay=0&comemoracao=0';
 const SO_VIVO = process.argv.includes('--so-vivo');    // só o rosto vivo (C4, C8, C23–C27)
-const SO_PRO = process.argv.includes('--so-pro') || SO_VIVO;
+const SO_PELE = process.argv.includes('--so-pele');    // só a pele dos closes (C4, C8, C22, C28–C33)
+const SO_PRO = process.argv.includes('--so-pro') || SO_VIVO || SO_PELE;
 const SO_CABELO = process.argv.includes('--so-cabelo');   // só o cabelo 3D (C1, C3, C8, C12–C16)
 const PRINTS = process.argv.includes('--prints') ? process.argv[process.argv.indexOf('--prints') + 1] : null; // os closes do C9 (conferência)
 
@@ -618,7 +637,8 @@ async function rostoCopiaECola(pg) {
           obc(sh, r);
           if (nome === 'semDetalhe') sh.fragmentShader = sh.fragmentShader.replace('if (wd > 0.0) cor = mix(', 'if (false) cor = mix(');
           if (nome === 'semPiso') sh.fragmentShader = sh.fragmentShader.replace('if (gPiso > 0.0) {', 'if (false) {');
-          if (nome === 'parte') sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n\tgl_FragColor = vec4(vParte, 1.0 - vParte, 0.0, 1.0);');
+          // a parte (a cabeça em vermelho, o corpo em verde) e, em azul, a pele com o piso (Etapa 5.4: o piso vale na pele toda)
+          if (nome === 'parte') sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n\tgl_FragColor = vec4(vParte, 1.0 - vParte, step(0.001, gPiso), 1.0);');
         };
         mat.customProgramCacheKey = () => 'teste-copia-' + nome;
       }
@@ -651,8 +671,8 @@ async function rostoCopiaECola(pg) {
     let x0 = W, x1 = 0, y0 = H, y1 = 0;
     for (let i = 0; i < W * H; i++) {
       const r = M.d[i * 4], g = M.d[i * 4 + 1], b = M.d[i * 4 + 2];
-      if (r > 200 && g < 60 && b < 60) { cab[i] = 1; const x = i % W, y = (i / W) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-      else if (g > 200 && r < 60 && b < 60) corpo[i] = 1;
+      if (r > 200 && g < 60) { cab[i] = 1; const x = i % W, y = (i / W) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      else if (g > 200 && r < 60 && b < 60) corpo[i] = 1; // (o corpo fora da pele: a roupa — a pele do corpo tem o piso)
     }
     // o meio do rosto: a caixa de 40% no meio da caixa da cabeça (sem o cabelo do couro, as orelhas e o pescoço)
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hx = 0.2 * (x1 - x0), hy = 0.2 * (y1 - y0);
@@ -1030,6 +1050,187 @@ async function rostoVivoNaTela(pg) {
   });
   return out;
 }
+/**
+ * C28–C33: A PELE DOS CLOSES (Etapa 5.4) no pedido pro (o rosto parado e sem o cabelo 3D). A pele liga e desliga pelo material
+ * das malhas humano-lod (mat.userData.pele.definir: a luz e o relevo da pele de agora × a luz e a normal da malha de antes), no
+ * MESMO quadro; a máscara (a cabeça em vermelho, o corpo em verde, a pele com o piso em azul) é uma variante do shader. Os
+ * jogadores: o da casa (de costas para o sol no começo: o rosto na sombra) e o de fora (de frente para o sol).
+ */
+async function peleNaTela(pg) {
+  const out = {};
+  await pg.evaluate(() => { const g = window.__golaco; g.pausar(true); g.relogio.avancar(0.01); g.desenhar(); });
+  const pronta = await pg.waitForFunction(() => {
+    let o = window.__golaco.estadio.torcidaObj?.mesh ?? null; while (o && o.parent) o = o.parent;
+    let p = null; o?.traverse(x => { if (!p && /^humano-lod/.test(x.name)) p = x.material?.userData?.pele; });
+    window.__golaco.relogio.avancar(0.01); window.__golaco.desenhar();
+    return !p ? 'sem' : p.estado().relevo ? 'pronta' : false;
+  }, null, { timeout: 30000, polling: 200 }).then(h => h.jsonValue()).catch(() => 'tempo');
+  // sem a pele (a base): só o close da sombra, para a costura do pescoço (C30)
+  const temPele = pronta === 'pronta';
+  if (!temPele) out.erro = pronta === 'sem' ? 'sem a pele no material (mat.userData.pele)' : 'a pele não ficou pronta em 30 s';
+  if (temPele) out.estado = await pg.evaluate(() => {
+    let o = window.__golaco.estadio.torcidaObj?.mesh ?? null; while (o && o.parent) o = o.parent;
+    let p = null; o?.traverse(x => { if (!p && /^humano-lod/.test(x.name)) p = x.material.userData.pele; });
+    return p.estado();
+  });
+  // liga/desliga a pele; o suor de todos; a máscara
+  const pele = lig => !temPele ? null : pg.evaluate(lig => {
+    const g = window.__golaco; let o = g.estadio.torcidaObj?.mesh ?? null; while (o && o.parent) o = o.parent;
+    const ps = new Set(); o?.traverse(x => { if (/^humano-lod/.test(x.name)) ps.add(x.material.userData.pele); });
+    for (const p of ps) p.definir(lig);
+    g.relogio.avancar(0.01); g.desenhar();
+  }, lig);
+  const suor = sv => pg.evaluate(sv => {
+    const g = window.__golaco, z = { piscar: 0, boca: 0, olhar: [0, 0], tecido: [0, 0, 0], labio: [0, 0, 0], cabelo: [0, 0, 0], suor: sv };
+    const ids = new Set([...g.mundo.jogadores.map(j => j.id), ...(g.estadio.cabelos.lista() ?? []).map(x => x.id)]);
+    g.estadio.vivo.forcar(Object.fromEntries([...ids].map(id => [id, z]))); g.relogio.avancar(0.01); g.desenhar();
+  }, sv);
+  // a máscara (on = true) ou o ALBEDO CINZA (on = 'cinza': a cor de tudo 0,45 — o L* é só a luz: a costura da LUZ no pescoço)
+  const mascara = on => pg.evaluate(on => {
+    const g = window.__golaco; let o = g.estadio.torcidaObj?.mesh ?? null; while (o && o.parent) o = o.parent;
+    const mats = []; o?.traverse(x => { if (/^humano-lod/.test(x.name) && x.material && !mats.includes(x.material)) mats.push(x.material); });
+    for (const mat of mats) {
+      mat.__origP ??= { obc: mat.onBeforeCompile, chave: mat.customProgramCacheKey };
+      const { obc, chave } = mat.__origP;
+      if (!on) { mat.onBeforeCompile = obc; mat.customProgramCacheKey = chave; }
+      else {
+        mat.onBeforeCompile = (sh, r) => {
+          obc(sh, r);
+          if (on === 'cinza') sh.fragmentShader = sh.fragmentShader.replace('diffuseColor.rgb = cor;', 'diffuseColor.rgb = vec3(0.45);');
+          else sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n\tgl_FragColor = vec4(vParte, 1.0 - vParte, step(0.001, gPiso), 1.0);');
+        };
+        mat.customProgramCacheKey = () => 'teste-pele-' + on;
+      }
+      mat.needsUpdate = true;
+    }
+    g.relogio.avancar(0.01); g.desenhar();
+  }, on);
+  const alvoDe = time => pg.evaluate(async time => {
+    const g = window.__golaco, A = await import(new URL('js/anim.js', location.href).href);
+    const js = g.mundo.jogadores.filter(j => j.time === time && !j.goleiro && j.posicao !== 'GOL');
+    const j = js[Math.min(2, js.length - 1)];
+    const po = g.estadio.cabelos.pose(j.id) ?? A.pose(j, g.mundo, new Float32Array(A.NJ * 3)), c = A.J.cabeca * 3;
+    return { id: j.id, x: po[c], y: po[c + 1], z: po[c + 2], rumo: j.rumo };
+  }, time);
+  // (dy: a altura do ponto mirado em relação à junta da cabeça — o close do rosto e do pescoço mira 8 cm abaixo dela)
+  const camera = (al, d, fov, lado = 0, el = 0.06, dy = 0.02) => pg.evaluate(([al, d, fov, lado, el, dy]) => {
+    const g = window.__golaco, a = al.rumo, px = -Math.sin(a), pz = Math.cos(a);
+    g.cameraLivre({ de: [al.x + Math.cos(a) * d + px * lado, al.y + dy + el, al.z + Math.sin(a) * d + pz * lado], para: [al.x + px * lado, al.y + dy, al.z + pz * lado], fov });
+    g.relogio.avancar(0.01); g.desenhar();
+  }, [al, d, fov, lado, el, dy]);
+  const foto = async () => (await pg.screenshot({ type: 'png', timeout: 180000 })).toString('base64');
+  // as contas na página (o L* de cada imagem; as máscaras pela variante)
+  const contas = (imgs, tipo) => pg.evaluate(async ([imgs, tipo]) => {
+    const ler = async s => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const cv = document.createElement('canvas'); cv.width = i.width; cv.height = i.height; const g2 = cv.getContext('2d'); g2.drawImage(i, 0, 0); return { d: g2.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, h: cv.height }; };
+    const lin = x => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+    const Lm = d => { const o = new Float32Array(d.length / 4); for (let i = 0; i < o.length; i++) { const Y = 0.2126 * lin(d[i * 4]) + 0.7152 * lin(d[i * 4 + 1]) + 0.0722 * lin(d[i * 4 + 2]); o[i] = Y > 0.008856 ? 116 * Math.cbrt(Y) - 16 : 903.3 * Y; } return o; };
+    const q = (a, p) => { const o = [...a].sort((x, y) => x - y); return o.length ? o[Math.min(o.length - 1, Math.floor(p * (o.length - 1)))] : NaN; };
+    const M = await ler(imgs.mascara), W = M.w, H = M.h;
+    const cab = new Uint8Array(W * H), pc = new Uint8Array(W * H);
+    let x0 = W, x1 = 0, y0 = H, y1 = 0;
+    for (let i = 0; i < W * H; i++) {
+      const r = M.d[i * 4], g = M.d[i * 4 + 1], b = M.d[i * 4 + 2];
+      if (r > 200 && g < 60) { cab[i] = b > 200 ? 2 : 1; const x = i % W, y = (i / W) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      else if (g > 200 && r < 60) pc[i] = b > 200 ? 2 : 1; // o corpo: 2 = a pele
+    }
+    // o meio do rosto (a caixa de 40% no meio da cabeça, só a pele)
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hx = 0.2 * (x1 - x0), hy = 0.2 * (y1 - y0), meio = [];
+    for (let y = Math.ceil(cy - hy); y <= cy + hy; y++) for (let x = Math.ceil(cx - hx); x <= cx + hx; x++) { const i = y * W + x; if (cab[i] === 2 && cab[i - 1] && cab[i + 1] && cab[i - W] && cab[i + W]) meio.push(i); }
+    const res = { n: meio.length };
+    if (tipo === 'rosto') {
+      for (const [k, s] of Object.entries(imgs)) {
+        if (k === 'mascara' || k === 'cinza') continue;
+        const L = Lm((await ler(s)).d), v = meio.map(i => L[i]);
+        res[k] = { p50: q(v, 0.5), realce: q(v, 0.99) - q(v, 0.5) };
+      }
+      // o PESCOÇO: a malha da cabeça desce até a gola — os pixels de pele dela entre a gola (a borda de baixo da máscara em
+      // cada coluna, menos 3 px) e 18% da altura da cabeça acima dela, no meio (± 15% da largura); e o perfil do L* do queixo à
+      // gola (o degrau: a maior diferença entre faixas vizinhas de 3% da altura da cabeça)
+      const L = Lm((await ler(imgs.cinza ?? imgs.com)).d), pesc = [], hh = y1 - y0, faixas = [];
+      for (let x = Math.ceil(cx - 0.15 * (x1 - x0)); x <= cx + 0.15 * (x1 - x0); x++) {
+        let yb = -1;
+        for (let y = y1; y > cy; y--) if (cab[y * W + x]) { yb = y - 3; break; }
+        if (yb < 0) continue;
+        for (let y = Math.round(yb - 0.18 * hh); y <= yb; y++) {
+          const i = y * W + x;
+          if (!cab[i]) continue; // (toda a cabeça: na base o piso some no pescoço e a máscara da pele não o marca)
+          pesc.push(L[i]);
+          const k = Math.floor((yb - y) / (0.03 * hh)); (faixas[k] ??= []).push(L[i]);
+        }
+      }
+      const fm = faixas.map(v => (v && v.length >= 20 ? q(v, 0.5) : NaN)).filter(Number.isFinite);
+      let degrau = 0; for (let k = 1; k < fm.length; k++) degrau = Math.max(degrau, Math.abs(fm[k] - fm[k - 1]));
+      res.pescoco = { n: pesc.length, p50: q(pesc, 0.5), degrau, nDeg: fm.length, perfil: fm.map(v => +v.toFixed(1)) };
+      res.rostoCom = q(meio.map(i => L[i]), 0.5); // (no albedo cinza: só a luz)
+    } else if (tipo === 'tempo') {
+      // a variação no tempo do L* nos pixels da cabeça (erodidos 1 px): a média do desvio-padrão por pixel
+      const Ls = [];
+      for (const s of imgs.quadros) Ls.push(Lm((await ler(s)).d));
+      let soma = 0, n = 0;
+      for (let i = W + 1; i < W * H - W - 1; i++) {
+        if (!cab[i] || !cab[i - 1] || !cab[i + 1] || !cab[i - W] || !cab[i + W]) continue;
+        let m = 0; for (const L of Ls) m += L[i]; m /= Ls.length;
+        let v = 0; for (const L of Ls) v += (L[i] - m) ** 2;
+        soma += Math.sqrt(v / Ls.length); n++;
+      }
+      res.cintila = n ? soma / n : NaN; res.nCab = n;
+    }
+    return res;
+  }, [imgs, tipo]);
+  const fora = await alvoDe(1), casa = await alvoDe(0);
+  out.rosto = {};
+  for (const [nome, al] of [['sol', fora], ['sombra', casa]]) {
+    await camera(al, 1.1, 22, 0, 0.04, -0.08);
+    const I = {};
+    await suor(0); await pele(true); I.com = await foto();
+    if (temPele) {
+      await pele(false); I.sem = await foto();
+      await pele(true); await suor(1); I.suor1 = await foto(); await suor(0);
+    }
+    await mascara('cinza'); I.cinza = await foto();
+    await mascara(true); I.mascara = await foto(); await mascara(false);
+    if (PRINTS) { fs.mkdirSync(PRINTS, { recursive: true }); for (const [n, b] of Object.entries(I)) fs.writeFileSync(path.join(PRINTS, `pele-${nome}-${n}.png`), Buffer.from(b, 'base64')); }
+    out.rosto[nome] = { id: al.id, ...(await contas(I, 'rosto')) };
+  }
+  if (!temPele) { await pg.evaluate(() => { const g = window.__golaco; g.estadio.vivo.forcar(null); g.cameraLivre(null); }); return out; }
+  // C31: a cintilação de longe (o jogador ao sol; a câmera anda 1/4 de pixel por quadro, de lado)
+  out.cintila = {};
+  for (const d of [5, 12]) {
+    const fov = 22, px = (2 * d * Math.tan((fov * Math.PI) / 360)) / 720;
+    await camera(fora, d, fov, 0, 0.3);
+    await mascara(true); const masc = await foto(); await mascara(false);
+    const r = {};
+    for (const lig of [true, false]) {
+      await pele(lig);
+      const quadros = [];
+      for (let k = 0; k < 12; k++) { await camera(fora, d, fov, (k * px) / 4, 0.3); quadros.push(await foto()); }
+      r[lig ? 'com' : 'sem'] = (await contas({ mascara: masc, quadros }, 'tempo'));
+    }
+    await pele(true);
+    out.cintila[d] = { com: r.com.cintila, sem: r.sem.cintila, n: r.com.nCab };
+  }
+  // C33: as chamadas do corpo novo (com a sombra) num quadro da TV, com e sem a pele
+  out.chamadas = await pg.evaluate(() => {
+    const g = window.__golaco; g.cameraLivre(null);
+    let o = g.estadio.torcidaObj?.mesh ?? null; while (o && o.parent) o = o.parent;
+    const malhas = []; o?.traverse(x => { if (/^humano-lod/.test(x.name)) malhas.push(x); });
+    const ps = new Set(malhas.map(m => m.material.userData.pele));
+    const conta = lig => {
+      for (const p of ps) p.definir(lig);
+      g.desenhar(); g.desenhar();
+      let n = 0;
+      for (const m of malhas) { m.__oarP ??= m.onAfterRender; m.onAfterRender = (...a) => { n++; m.__oarP?.(...a); }; }
+      g.desenhar();
+      for (const m of malhas) m.onAfterRender = m.__oarP;
+      return n;
+    };
+    const com = conta(true), sem = conta(false); conta(true);
+    return { com, sem, malhas: malhas.length };
+  });
+  await suor(null).catch(() => {});
+  await pg.evaluate(() => { const g = window.__golaco; g.estadio.vivo.forcar(null); g.cameraLivre(null); });
+  return out;
+}
 async function rostosNoPedido(edicao) {
   const ped = pedidoRostos(edicao);
   const nav = await abrir({ largura: 1280, altura: 720 });
@@ -1046,11 +1247,11 @@ async function rostosNoPedido(edicao) {
   const lg = await nav.pagina.evaluate(() => window.__golaco.estadio.corpo?.logos ?? null);
   let nuca = null;
   let decais = null;
-  let cabelos = null, forma = null, manchas = null, copia = null, vivo = null;
+  let cabelos = null, forma = null, manchas = null, copia = null, vivo = null, pele = null;
   if (edicao === 'pro') {
-    if (!SO_VIVO) try { cabelos = await cabelosNaTela(nav.pagina); } catch (e) { cabelos = { erro: e.message }; }
+    if (!SO_VIVO && !SO_PELE) try { cabelos = await cabelosNaTela(nav.pagina); } catch (e) { cabelos = { erro: e.message }; }
     await semCabelo(nav.pagina);   // (a forma, a nuca e os decalques medem a PELE e a camisa: sem o cabelo 3D por cima)
-    if (!SO_CABELO && !SO_VIVO) {
+    if (!SO_CABELO && !SO_VIVO && !SO_PELE) {
       await rostoParado(nav.pagina);
       try { forma = await formaNoRosto(nav.pagina); } catch (e) { forma = { erro: e.message }; }
       try { copia = await rostoCopiaECola(nav.pagina); } catch (e) { copia = { erro: e.message }; }
@@ -1059,11 +1260,20 @@ async function rostosNoPedido(edicao) {
       try { decais = await bordasDecalques(nav.pagina); } catch (e) { decais = { erro: e.message }; }
       await rostoParado(nav.pagina, false);
     }
-    if (!SO_CABELO) try { vivo = await rostoVivoNaTela(nav.pagina); } catch (e) { vivo = { erro: e.message }; }
+    if (!SO_CABELO && !SO_PELE) try { vivo = await rostoVivoNaTela(nav.pagina); } catch (e) { vivo = { erro: e.message }; }
+    if (!SO_CABELO && !SO_VIVO) {
+      await semCabelo(nav.pagina); await rostoParado(nav.pagina);
+      if (SO_PELE) {
+        await nav.pagina.evaluate(() => { const g = window.__golaco; g.pausar(true); g.relogio.avancar(0.01); g.desenhar(); });
+        try { copia = await rostoCopiaECola(nav.pagina); } catch (e) { copia = { erro: e.message }; }
+      }
+      try { pele = await peleNaTela(nav.pagina); } catch (e) { pele = { erro: e.message }; }
+      await rostoParado(nav.pagina, false);
+    }
   }
   const err = nav.erros.slice();
   await nav.navegador.close();
-  return { r, lg, nuca, decais, forma, cabelos, manchas, copia, vivo, err, baixou: pedidos.filter(u => /assets\/rostos-reais\//.test(u)), baixouPat: pedidos.filter(u => /assets\/tm\/patrocinios/.test(u)) };
+  return { r, lg, nuca, decais, forma, cabelos, manchas, copia, vivo, pele, err, baixou: pedidos.filter(u => /assets\/rostos-reais\//.test(u)), baixouPat: pedidos.filter(u => /assets\/tm\/patrocinios/.test(u)) };
 }
 let rPro = null, rPub = null;
 try { rPro = await rostosNoPedido('pro'); erros.push(...rPro.err.map(e => 'rostos pro: ' + e)); } catch (e) { erros.push('rostos pro: ' + e.message); }
@@ -1096,9 +1306,9 @@ meta('C4 rostos reais na edição pro: cada jogador com rosto pede a textura e t
   meta('C21 o retângulo do rosto em resolução maior: detalhes = carregados, o retângulo no molde, o rosto ≥ 1,15× mais nítido com ele (Laplaciano do L*) e a VRAM dos rostos ≤ 1,5× a de antes',
     r && c && !c.erro ? `${r.detalhes ?? '-'} de ${r.carregados} com o retângulo (${(r.retangulo ?? []).join(', ')}); nitidez ${c.nitidez.toFixed(2)}× (${c.n} px no meio do rosto); VRAM ${((r.bytesRostos ?? 0) / 1048576).toFixed(1)} MB (antes ${(antes / 1048576).toFixed(1)}; cabeça ${r.ladoCabeca}², rosto ${r.ladoRosto}²)` : (c?.erro ?? 'não mediu'),
     '= carregados; ≥ 1,15×; ≤ 1,5×', r && c && !c.erro && r.detalhes === r.carregados && r.carregados >= 3 && r.retangulo?.[2] > 0 && c.n > 500 && c.nitidez >= 1.15 && r.bytesRostos > 0 && r.bytesRostos <= 1.5 * antes);
-  meta('C22 o piso de luz da cabeça: o rosto na sombra (o jogador da casa no começo) com L* mediano ≥ 30 e ≥ o sem o piso + 8; o corpo igual com e sem (|ΔL*| p99 ≤ 1)',
-    c && !c.erro ? `jogador ${c.id}: L* ${c.Lcom.toFixed(1)} (sem o piso ${c.LsemPiso.toFixed(1)}); o corpo p99 ${c.corpoP99.toFixed(2)} (${c.corpoN} px); piso ${r?.piso}` : (c?.erro ?? 'não mediu'),
-    '≥ 30 e ≥ sem + 8; ≤ 1', c && !c.erro && c.Lcom >= 30 && c.Lcom >= c.LsemPiso + 8 && c.corpoN > 2000 && c.corpoP99 <= 1 && r?.piso > 0);
+  meta('C22 o piso de luz da cabeça: o rosto na sombra (o jogador da casa no começo) com L* mediano ≥ 30 e ≥ o sem o piso + 8; a roupa (o corpo fora da pele) igual com e sem (|ΔL*| p99 ≤ 1)',
+    c && !c.erro ? `jogador ${c.id}: L* ${c.Lcom.toFixed(1)} (sem o piso ${c.LsemPiso.toFixed(1)}); a roupa p99 ${c.corpoP99.toFixed(2)} (${c.corpoN} px); piso ${r?.piso}` : (c?.erro ?? 'não mediu'),
+    '≥ 30 e ≥ sem + 8; ≤ 1', c && !c.erro && c.Lcom >= 30 && c.Lcom >= c.LsemPiso + 8 && c.corpoN > 300 && c.corpoP99 <= 1 && r?.piso > 0);
 }
 {
   const v = rPro?.vivo, c = v?.custo, R = v?.rosto, H = v?.cabelo, ch = v?.chamadas;
@@ -1122,6 +1332,27 @@ meta('C4 rostos reais na edição pro: cada jogador com rosto pede a textura e t
     '≥ 300; ≤ +3; ≤ 20', H && H.tras.rgb >= 300 && H.lado.rgb >= 300 && H.dentro.burB <= H.dentro.burA + 3 && H.semLado.rgb <= 20);
   meta('C27 as chamadas das malhas do corpo novo e do cabelo (com a sombra) iguais com e sem a conta do rosto vivo e da mola no vertex shader, no mesmo quadro da TV',
     ch ? `${ch.com} com, ${ch.sem} sem (${ch.malhas} malhas)` : (v?.erro ?? 'não mediu'), 'iguais', ch && ch.malhas >= 2 && ch.com > 0 && ch.com === ch.sem);
+}
+{
+  const pe = rPro?.pele, e = pe?.estado, so = pe?.rosto?.sol, sb = pe?.rosto?.sombra, ci = pe?.cintila, ch = pe?.chamadas;
+  const n1 = x => (Number.isFinite(x) ? x.toFixed(1) : '-'), n2 = x => (Number.isFinite(x) ? x.toFixed(2) : '-');
+  meta('C28 a pele pronta (a LUT, os poros e o mapa do rosto nas fatias do tempo ocioso) e a memória de vídeo dela na Média ≤ 0,8 MB',
+    e ? `ligada ${e.ligada}, LUT ${e.lut}, relevo ${e.relevo}; ${(e.bytes / 1048576).toFixed(2)} MB (poros ${e.ladoPoros}², mapa ${e.ladoMapa}²); ${e.fatias} fatias, a maior ${n1(e.maior)} ms, ${n1(e.ms)} ms no total` : (pe?.erro ?? 'não mediu'),
+    'pronta; ≤ 0,8 MB', e && e.ligada && e.lut && e.relevo && e.ativa && e.relevoAtivo && e.bytes > 0 && e.bytes <= 0.8 * 1048576);
+  meta('C29 o rosto ao sol (o jogador de fora) com a pele SECA (o suor 0): o brilho como sem a pele — o realce (L* p99 − p50 no meio do rosto) muda ≤ 1,5 e o L* mediano ≤ 2 (um brilho a mais com a pele seca baixava a semelhança com as fotos: o brilho vem do suor, C32)',
+    so?.sem ? `jogador ${so.id}: realce ${n1(so.sem.realce)} → ${n1(so.com.realce)}; L* ${n1(so.sem.p50)} → ${n1(so.com.p50)} (${so.n} px)` : (pe?.erro ?? 'não mediu'),
+    '≤ 1,5; ≤ 2', so?.sem && so.n > 1500 && Math.abs(so.com.realce - so.sem.realce) <= 1.5 && Math.abs(so.com.p50 - so.sem.p50) <= 2);
+  meta('C30 a costura de tom cabeça–pescoço na sombra (o jogador da casa; a LUZ: o albedo cinza no mesmo quadro): |L* do meio do rosto − L* do pescoço (do queixo à gola)| ≤ 7 e o maior degrau entre faixas de 3% do pescoço ≤ 4 (ao sol, informativo)',
+    sb?.pescoco ? `jogador ${sb.id}: rosto ${n1(sb.rostoCom)}, pescoço ${n1(sb.pescoco.p50)} (${sb.pescoco.n} px), degrau ${n1(sb.pescoco.degrau)} (perfil da gola ao queixo ${sb.pescoco.perfil.join(' ')}); ao sol: rosto ${n1(so?.rostoCom)}, pescoço ${n1(so?.pescoco?.p50)}, degrau ${n1(so?.pescoco?.degrau)}` : (pe?.erro ?? 'não mediu'),
+    '≤ 7; ≤ 4', sb?.pescoco && sb.pescoco.n > 300 && sb.pescoco.nDeg >= 4 && Math.abs(sb.rostoCom - sb.pescoco.p50) <= 7 && sb.pescoco.degrau <= 4 && !pe?.erro);
+  meta('C31 a cintilação do relevo de longe (a câmera a 5 e a 12 m de um jogador ao sol, 1/4 de pixel por quadro): a variação do L* na cabeça com a pele ≤ 1,25× a sem ela + 0,3',
+    ci?.[5] ? [5, 12].map(d => `${d} m: ${n2(ci[d].sem)} → ${n2(ci[d].com)} (${ci[d].n} px)`).join('; ') : (pe?.erro ?? 'não mediu'),
+    '≤ 1,25× + 0,3', ci?.[5] && [5, 12].every(d => ci[d].n > 30 && ci[d].com <= 1.25 * ci[d].sem + 0.3));
+  meta('C32 o suor: no rosto ao sol o suor 1 × 0 sobe o realce ≥ 1,5; na sombra o L* mediano muda ≤ 1',
+    so?.suor1 && sb?.suor1 ? `sol: realce ${n1(so.com.realce)} → ${n1(so.suor1.realce)}; sombra: L* ${n1(sb.com.p50)} → ${n1(sb.suor1.p50)}` : (pe?.erro ?? 'não mediu'),
+    '≥ +1,5; ≤ 1', so?.suor1 && sb?.suor1 && so.suor1.realce >= so.com.realce + 1.5 && Math.abs(sb.suor1.p50 - sb.com.p50) <= 1);
+  meta('C33 as chamadas das malhas do corpo novo (com a sombra) iguais com e sem a pele, no mesmo quadro da TV',
+    ch ? `${ch.com} com, ${ch.sem} sem (${ch.malhas} malhas)` : (pe?.erro ?? 'não mediu'), 'iguais', ch && ch.malhas >= 1 && ch.com > 0 && ch.com === ch.sem);
 }
 meta('C5 na edição pública nada de rosto real é pedido (e o piso de luz da cabeça fica desligado)',
   rPub ? `${rPub.baixou.length} pedidos a assets/rostos-reais; rostos ${JSON.stringify(rPub.r)}` : 'não abriu', '0; piso 0', rPub && rPub.baixou.length === 0 && !(rPub.r?.pedidos > 0) && !(rPub.r?.piso > 0));
@@ -1215,7 +1446,8 @@ meta('C2 triângulos dos jogadores ≤ o teto (Média 60 mil no celular, Alta 12
   `celular ${h?.maxTri ?? '-'}; PC ${pc?.maxTri ?? '-'}`, '≤ 60000; ≤ 120000', h && pc && h.maxTri <= 6e4 && pc.maxTri <= 1.2e5 && pc.corpo?.pronto);
 meta('C8 sem erro no console', erros.length ? erros.slice(0, 3).join(' | ').slice(0, 300) : '0', '0', erros.length === 0);
 
-if (SO_PRO) for (let i = res.length - 1; i >= 0; i--) if (!/^C([4689]|9b|10|11[ab]|12[ab]|13|14|1[789]|2[0-7]) /.test(res[i].nome)) res.splice(i, 1);
+if (SO_PRO) for (let i = res.length - 1; i >= 0; i--) if (!/^C([4689]|9b|10|11[ab]|12[ab]|13|14|1[789]|2[0-9]|3[0-3]) /.test(res[i].nome)) res.splice(i, 1);
+if (SO_PELE) for (let i = res.length - 1; i >= 0; i--) if (!/^C([48]|22|2[89]|3[0-3]) /.test(res[i].nome)) res.splice(i, 1);
 if (SO_VIVO) for (let i = res.length - 1; i >= 0; i--) if (!/^C([48]|2[3-7]) /.test(res[i].nome)) res.splice(i, 1);
 if (SO_CABELO) for (let i = res.length - 1; i >= 0; i--) if (!/^C(1|3|8|12[ab]|13|14|16) /.test(res[i].nome)) res.splice(i, 1);
 const L = Math.max(...res.map(r => r.nome.length));

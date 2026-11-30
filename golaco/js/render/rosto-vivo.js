@@ -1045,6 +1045,8 @@ export function criarRostoVivo(anat, opc = {}) {
         saida[o16 + 3] = fade > 0 ? E[o + I.maxila] : 0;
         saida[o16 + 7] = fade > 0 ? pis : 0;
         saida[o16 + 15] = fade;
+        // a pele dos closes (Etapa 5.4): o esforço lento (0–1) sai em T2.w para o suor (render/pele.js suorDe, no humano3d.js)
+        saida[o16 + 11] = E[o + I.efL];
         // testes e folhas: os valores forçados por cima
         const fz = forcado?.get(id);
         if (fz) {

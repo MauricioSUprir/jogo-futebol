@@ -8,7 +8,12 @@
 //   <chave>-tres4.png   a 3/4 (35° para o lado do rosto), a 0,9 m.
 // A ordem das páginas e quem vai em cada lado é fixa (os clubes em ordem alfabética, de dois em dois): antes e depois
 // medem os mesmos jogadores com a mesma luz (o mandante e o visitante olham para lados opostos do sol).
+// A página abre com o relógio manual (?prints=1): a partida só anda os 30 passos do script, e cada jogador fica no mesmo
+// lugar e com o mesmo rumo em toda rodada (sem ele, o laço corria o tempo de verdade da carga — a pose e o ângulo do sol mudavam
+// de uma rodada para outra com a máquina carregada: Etapa 5.4).
 //   node tools/rostos-reais/closes-jogo.mjs <pasta> [--q alta] [--hora dia] [--chaves a,b] [--vistas frente,foto,tres4] [--lado 720]
+//     [--suor 0–1] (a pele dos closes, Etapa 5.4: o suor de todos forçado pelo rosto vivo — a calibração contra as fotos em jogo)
+//     [--sem-pele] (a página com ?pele=0: a luz e o relevo da pele de antes)
 import fs from 'node:fs';
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from '../lib/navegador.mjs';
@@ -19,6 +24,7 @@ const opc = (n, pad) => (args.includes(n) ? args[args.indexOf(n) + 1] : pad);
 const saida = path.resolve(args[0] ?? 'closes-jogo');
 const Q = opc('--q', 'alta'), HORA = opc('--hora', 'dia'), LADO = +opc('--lado', 720);
 const VISTAS = opc('--vistas', 'frente,foto,tres4').split(',');
+const SUOR = opc('--suor', null), SEM_PELE = args.includes('--sem-pele');
 // os sinais da pose da foto na câmera (conferidos pelo medir_jogo.py: a pose medida no render × a da foto)
 const SY = +opc('--sinal-yaw', 1), SP = +opc('--sinal-pitch', 1);
 fs.mkdirSync(saida, { recursive: true });
@@ -52,11 +58,19 @@ for (const [np, pg] of paginas.entries()) {
   const ped = { v: 2, id, titulo: 'R', origem: 'teste', userSide: 'home', controle: null, edicao: 'pro',
     partida: { neutro: true, publico: 0.8, classico: false, nomeClassico: null, competicao: 'Teste' }, home: times[0], away: times[1] };
   await nav.contexto.addInitScript(([id, j]) => { localStorage.setItem('tm3d:pedido:' + id, j); }, [id, JSON.stringify(ped)]);
-  await nav.pagina.goto(srv.url + `index.html?tm=${id}&q=${Q}&replay=0&comemoracao=0&prejogo=0&hora=${HORA}&corpo=humano`, { waitUntil: 'load' });
+  await nav.pagina.goto(srv.url + `index.html?tm=${id}&q=${Q}&replay=0&comemoracao=0&prejogo=0&prints=1&hora=${HORA}&corpo=humano${SEM_PELE ? '&pele=0' : ''}`, { waitUntil: 'load' });
   await nav.pagina.waitForFunction(() => window.__golaco && window.__golaco.pronto, null, { timeout: 240000 });
   await nav.pagina.waitForFunction(() => window.__golaco.estadio.corpo?.cabelos?.pronto || window.__golaco.estadio.corpo?.cabelos?.erro, null, { timeout: 120000 });
   await nav.pagina.evaluate(() => { const g = window.__golaco; g.relogio.usarManual(true); for (let i = 0; i < 30; i++) g.relogio.avancar(1000 / 60); g.pausar(true); document.documentElement.classList.add('sem-hud'); });
   await nav.pagina.waitForFunction(() => { const r = window.__golaco.estadio.corpo?.rostos; window.__golaco.relogio.avancar(0.01); window.__golaco.desenhar(); return r && r.pedidos > 0 && r.carregados >= r.pedidos; }, null, { timeout: 60000, polling: 250 }).catch(() => {});
+  // a pele: as texturas prontas (as fatias do tempo ocioso) e o suor forçado (--suor)
+  await nav.pagina.waitForFunction(() => {
+    let o = window.__golaco.estadio.torcidaObj?.mesh ?? null; while (o && o.parent) o = o.parent;
+    let p = null; o?.traverse(x => { if (!p && /^humano-lod/.test(x.name)) p = x.material?.userData?.pele; });
+    window.__golaco.relogio.avancar(0.01); window.__golaco.desenhar();
+    return !p || !p.estado().ligada || p.estado().relevo;
+  }, null, { timeout: 60000, polling: 250 }).catch(() => {});
+  if (SUOR != null) await nav.pagina.evaluate(s => { const g = window.__golaco; g.estadio.vivo.forcar(Object.fromEntries(g.mundo.jogadores.map(j => [j.id, { suor: s }]))); g.relogio.avancar(0.01); g.desenhar(); }, +SUOR);
   const rostos = await nav.pagina.evaluate(() => window.__golaco.estadio.corpo.rostos);
   const alvos = await nav.pagina.evaluate(() => {
     const g = window.__golaco, ls = g.estadio.cabelos.lista() ?? [];

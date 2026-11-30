@@ -15,15 +15,20 @@
 // O ROSTO VIVO (Etapa 5.3, render/rosto-vivo.js): o tecido mole (bochechas, papadas, lábios) com mola, o piscar e o olhar, a
 // mandíbula (a respiração ofegante e o grito) e a mola do cabelo — o estado de cada boneco em kit(32)–kit(35), escrito a
 // cada quadro, e os pesos de cada vértice da cabeça nos atributos aVivo e aOlho (LOD0–1). Ver "O rosto vivo" no DECL_V.
+// A PELE DOS CLOSES (Etapa 5.4, render/pele.js): a luz da pele (a difusa pré-integrada por canal; o especular em dois
+// lóbulos: o da pele seca de sempre e o fino da oleosidade, por região, que sobe com o suor), o relevo da cabeça (os poros e as
+// linhas finas) e o olho molhado. Ver "A pele" no DECL_F.
 // Carregado sob demanda pela fachada render/jogador3d.js (com ?corpo=humano).
 import * as THREE from 'three';
-import { criarEsqueleto, NOSSOS } from './esqueleto.js';
+import { criarEsqueleto, NOSSOS, JUNTAS_ESQ } from './esqueleto.js';
 import { lerCorpo } from './corpo-dados.js';
 import { escolherLods, criarEstadoLod } from './lod-humano.js';
 import { comSombraEstadio } from './sombra-estadio-gpu.js';
 import { carregarCabelos, criarCabelos3D } from './cabelos3d.js';
 import { cabeloDoJogador, IDX_ESTILO } from './cabelos-dados.js';
 import { anatomiaRosto, pesosRostoVivo, criarRostoVivo, ajustarEsfera, VIVO } from './rosto-vivo.js';
+import { PELE, gerarLutPele, gerarTexturaPoros, gerarMapaRosto, suorDe } from './pele.js';
+import { criarContatoCabeca } from './contato-cabeca.js';
 
 const BASE = new URL('../../assets/jogador/', import.meta.url);
 const TEXELS_KIT = 36; // 0–31 a linha do uniforme (jogador3d.js linhaKit), 32–35 o rosto vivo (escrito aqui a cada quadro)
@@ -95,6 +100,7 @@ uniform vec4 uOlhoA, uOlhoB; // o centro de cada globo (repouso) e o raio
 uniform vec4 uVivoK;         // o fechamento total da pálpebra (rad), a ATM (x, y), o texel do centro do olho na forma (−1: sem)
 uniform vec4 uVivoP;         // o piscar: a soma das duas pálpebras, quanto é da de cima; o olhar: quanto a de cima e a de baixo seguem
 uniform float uVivoT;        // a mandíbula: o côndilo desliza para a frente (m/rad)
+varying float vOlho;         // a pele dos closes: o globo do olho (a córnea molhada)
 mat4 ossoPele(float b) {
   int x = int(b + 0.5) * 3, y = int(iSlot + 0.5);
   vec4 r0 = texelFetch(tOssos, ivec2(x, y), 0), r1 = texelFetch(tOssos, ivec2(x + 1, y), 0), r2 = texelFetch(tOssos, ivec2(x + 2, y), 0);
@@ -175,7 +181,7 @@ vec3 objectNormal = normalize(mat3(_S) * _nR);
 `;
 const POS_V = `
 vec3 transformed = (_S * vec4(_pR, 1.0)).xyz;
-vRest = position; vParte = aParte; vSlot = iSlot;
+vRest = position; vParte = aParte; vSlot = iSlot; vOlho = aOlho.z;
 // x: o braço abaixo da clavícula (braço, antebraço e o ajudante do cotovelo) — a manga comprida do goleiro e do técnico cobre o
 // braço inteiro, como no manequim (R2 da revisão do item 77: só com o antebraço sobrava uma faixa de pele entre o punho da
 // manga curta e o cotovelo, que abria quando a IK da mão de apoio dobrava o braço no carrinho)
@@ -331,6 +337,48 @@ vec3 decais(vec3 cor, int reg) {
   }
   return cor;
 }
+// ---------------------------------------------------------------------------------------- A PELE (Etapa 5.4, render/pele.js)
+// O que é pele (gPele: a cabeça fora do cabelo do couro e do globo do olho; no corpo, a região 0 sem manga comprida, luva nem
+// calça), o globo do olho (gOlho), a região (gRho, gM: a refletância e a rugosidade de Beckmann de Weyrich et al. 2006), o suor
+// (gSuor: o rosto vivo, kit(34).w), o α² somado (gA2: o anti-serrilhado do especular pela tela e o Toksvig dos poros) e a
+// curvatura (gCurv, 1/mm) saem no COR_F (as derivadas no topo); a normal de detalhe (gNDet: as rugas + os poros, no espaço da
+// tangente da UV da cabeça) entra no lugar do mapa de normais do pano na cabeça (NORMAL_MAPS_F) e a "borrada" (gNBorra: só as
+// rugas, sem os poros) é a do vermelho do difuso. A luz direta da pele em peleDireta (o RE_Direct do three trocado: LUZ_F).
+varying float vOlho;
+uniform sampler2D tPeleLut;  // a LUT pré-integrada (RGB = a raiz da difusa de cada canal; x = N·L, y = √(κ/kMax))
+uniform sampler2D tPoros;    // os poros (RGB = a normal NÃO unitária depois do mip, A = a cavidade), repetidos pela UV
+uniform sampler2D tMapaPele; // o mapa do rosto sobre uPeleRet (R ρs, G m, B o peso dos poros, A = 1 − a linha fina)
+uniform vec4 uPeleRet;       // o retângulo do mapa na UV da cabeça (u0, v0, largura, altura)
+uniform vec4 uPeleTam;       // o lado dos poros, a repetição deles pela UV, o lado do mapa, o relevo ligado (as texturas prontas)
+uniform vec4 uPeleK;         // a força dos poros, a das rugas, o fundo da linha ÷ o mm por UV, kMax (1/mm)
+uniform vec4 uPeleLobo;      // o lóbulo fino: × a rugosidade (√m), o ρs de referência (o largo é o do material: a pele seca)
+uniform vec4 uPeleSuor;      // o suor: o peso do lóbulo fino por s, × menos rugosidade do fino, a fração no corpo
+uniform vec4 uPeleF0;        // F0 da pele, F0 do olho, a rugosidade do olho, a luz da pele ligada (a LUT pronta)
+uniform vec3 uPeleBorra;     // a normal do difuso de cada canal (0 = a com os poros, 1 = a borrada)
+uniform vec2 uPeleAA;        // o anti-serrilhado do especular: a variância na tela e o teto do α² somado
+float gPele = 0.0, gOlho = 0.0, gCorpoPele = 0.0, gRho = 0.23, gM = 0.28, gSuor = 0.0, gA2 = 0.0, gCurv = 0.0, gCav = 1.0;
+vec3 gNDet = vec3(0.0, 0.0, 1.0), gNRug = vec3(0.0, 0.0, 1.0), gNBorra = vec3(0.0, 0.0, 1.0);
+// o relevo da cabeça (no COR_F, dentro do desvio da cabeça: textureLod com o nível da derivada do topo, lodUv, item 63)
+void peleRelevo(vec2 uv) {
+  float poroW = 0.45;
+  vec2 q = (uv - uPeleRet.xy) / uPeleRet.zw;
+  if (q.x > 0.0 && q.y > 0.0 && q.x < 1.0 && q.y < 1.0) {
+    float lm = lodUv(vec2(uPeleTam.z) * uPeleRet.zw), tx = exp2(max(lm, 0.0)) / uPeleTam.z;
+    vec4 mp = textureLod(tMapaPele, q, lm);
+    float ha = textureLod(tMapaPele, q + vec2(tx, 0.0), lm).a, hb = textureLod(tMapaPele, q + vec2(0.0, tx), lm).a;
+    gRho = 0.15 + 0.25 * mp.r; gM = 0.18 + 0.2 * mp.g; poroW = mp.b;
+    // a linha fina: a altura (A − 1) × o fundo; o gradiente em mm por mm pela UV (uPeleK.z = o fundo ÷ o mm por UV)
+    vec2 gr = vec2((ha - mp.a) / (tx * uPeleRet.z), (hb - mp.a) / (tx * uPeleRet.w)) * uPeleK.z * uPeleK.y;
+    gNRug = normalize(vec3(-gr, 1.0));
+  }
+  vec4 po = textureLod(tPoros, uv * uPeleTam.y, lodUv(vec2(uPeleTam.x * uPeleTam.y)));
+  vec3 np = po.xyz * 2.0 - 1.0;
+  float len = max(length(np), 1e-3), k = uPeleK.x * poroW;
+  // Toksvig (2005): o que o mip apagou dos poros vira rugosidade (α² + 2(1 − |n|)/|n|, × k² pela força)
+  gA2 += k * k * 2.0 * (1.0 - min(len, 1.0)) / len;
+  gNDet = normalize(vec3(gNRug.xy + (np.xy / len) * k, gNRug.z));
+  gCav = mix(1.0, po.a, min(1.0, k * 1.5));
+}
 `;
 // O PISO DE LUZ DA CABEÇA (v4, dono 29/11: "pega uma foto do jogador, tenta fazer um copia e cola"): de dia, com o rosto na
 // sombra (o time que joga de costas para o sol, ~metade dos closes), a cabeça só recebia o céu (o hemisfério: ~0,2 da cor, e
@@ -353,6 +401,14 @@ if (gPiso > 0.0) {
 const COR_F = `
 {
   gRx = dFdx(vRest); gRy = dFdy(vRest); gUx = dFdx(vUv); gUy = dFdy(vUv); // no fluxo uniforme (item 63)
+  // a pele (no fluxo uniforme): a curvatura |dN|/|dP| (1/mm, a LUT) e o anti-serrilhado do especular (Tokuyoshi e Kaplanyan
+  // 2019, como o Filament: α² + min(2 σ² |dN|², teto))
+  {
+    vec3 nx = dFdx(vNormal), ny = dFdy(vNormal), px = dFdx(vViewPosition), py = dFdy(vViewPosition);
+    float dn = dot(nx, nx) + dot(ny, ny);
+    gCurv = sqrt(dn / max(dot(px, px) + dot(py, py), 1e-14)) * 0.001;
+    gA2 = min(2.0 * uPeleAA.x * dn, uPeleAA.y);
+  }
   vec3 cor;
   if (vParte > 0.5) {
     float camada = kit(13).w;
@@ -386,18 +442,27 @@ const COR_F = `
     }
     vec4 kc = kit(29);
     if (kc.w > 0.5) cor = couroCabelo(cor, kc, vUv, peleRef);
-    // o piso de luz: da frente da orelha para a frente (x de −3 a +3 cm), do queixo para cima (some no pescoço até a costura
-    // com o corpo, y 1,505 → 1,55 m) e fora do cabelo do couro
-    gPiso = uPisoRosto * smoothstep(-0.03, 0.03, vRest.x) * smoothstep(1.505, 1.55, vRest.y) * (1.0 - gCobCabelo);
+    // a pele dos closes: a cabeça é pele fora do cabelo do couro e do globo do olho (o olho: a córnea molhada)
+    gOlho = step(0.5, vOlho) * uPeleF0.w;
+    gPele = (1.0 - gCobCabelo) * (1.0 - step(0.5, vOlho)) * uPeleF0.w;
+    gSuor = kit(34).w;
+    if (uPeleTam.w > 0.5 && gPele > 0.0) peleRelevo(vUv);
+    // o piso de luz em TODA a pele (Etapa 5.4: antes, só da frente da orelha para a frente e sumindo no pescoço — o rosto na
+    // sombra ficava mais claro que o pescoço; agora a cabeça inteira fora do cabelo e a pele do corpo, a mesma conta)
+    gPiso = uPisoRosto * (1.0 - gCobCabelo);
   } else {
     int r = int(texture(tReg, vUv).r * 255.0 + 0.5);
     vec4 k0 = kit(0), k1 = kit(1), pad = kit(12), est = kit(13);
     bool goleiro = est.x > 0.5, tecnico = est.y > 0.5;
     if (r == 0) {
       cor = kit(11).rgb;                                  // pele
-      if ((goleiro || tecnico) && vMembro.x > 0.5) cor = kit(2).rgb; // manga comprida
-      if (goleiro && vMembro.y > 0.5) cor = kit(10).rgb;  // luva
-      if (tecnico && (vMembro.z > 0.3 || vMembro.w > 0.3)) cor = kit(5).rgb; // calça
+      float pc = 1.0;
+      if ((goleiro || tecnico) && vMembro.x > 0.5) { cor = kit(2).rgb; pc = 0.0; } // manga comprida
+      if (goleiro && vMembro.y > 0.5) { cor = kit(10).rgb; pc = 0.0; }  // luva
+      if (tecnico && (vMembro.z > 0.3 || vMembro.w > 0.3)) { cor = kit(5).rgb; pc = 0.0; } // calça
+      // a pele do corpo (Etapa 5.4): a mesma luz da pele da cabeça (a região base de Weyrich) e o mesmo piso de luz
+      gPele = pc * uPeleF0.w; gCorpoPele = 1.0; gRho = 0.23; gM = 0.30; gSuor = kit(34).w;
+      gPiso = uPisoRosto * pc;
     } else if (r == 1 || r == 10) {
       cor = mix(k0.rgb, k1.rgb, padrao(pad.x, pad.y, pad.z));
       if (r == 10) cor = kit(9).rgb;
@@ -437,8 +502,55 @@ const COR_F = `
 // WebGLProgram os abre depois: a troca de 'mapN.xy *= normalScale;' no texto do material não achava nada e passava calada),
 // então o include inteiro sai pelo trecho aberto, com a normal da malha na cabeça (mapN = (0, 0, 1): normal = tbn[2] = N).
 // (fórum do three.js, "How to change size of normalMap": a mesma troca do include pelo trecho expandido)
+// Etapa 5.4: na cabeça a normal de DETALHE da pele (gNDet: as linhas finas + os poros; (0, 0, 1) sem o relevo = a da malha) e
+// a "borrada" do difuso (gNBorra: só as linhas finas; no corpo, a da malha — o pano/pele do Rocketbox fica no verde e no azul)
 const NORMAL_MAPS_F = trocar(THREE.ShaderChunk.normal_fragment_maps, 'mapN.xy *= normalScale;',
-  'mapN.xy *= normalScale;\n\tmapN = mix(mapN, vec3(0.0, 0.0, 1.0), vParte); // a cabeça: a normal da malha', 'normal_fragment_maps');
+  'mapN.xy *= normalScale;\n\tvec3 _nRug = vec3(0.0, 0.0, 1.0);\n\tif (vParte > 0.5) { mapN = gNDet; _nRug = gNRug; } // a cabeça: a normal da malha + o relevo da pele\n\tgNBorra = normalize(tbn * _nRug);', 'normal_fragment_maps');
+// A LUZ DIRETA DA PELE (Etapa 5.4): o RE_Direct_Physical do three com a pele (e o olho) no lugar do Lambert + GGX de sempre.
+//  - o DIFUSO pela pele pré-integrada (Penner e Borshukov, GPU Pro 2, 2011): cada canal com a sua normal — entre a de detalhe
+//    e a borrada pela fração do perfil de difusão de d'Eon e Luebke (2007) mais larga que o poro (PELE.borra) — e a curvatura
+//    da superfície (gCurv) numa LUT integrada com o mesmo perfil: o vermelho espalha mais, o terminador fica macio e quente;
+//  - o ESPECULAR em dois lóbulos (o "dual specular" do Unreal): o LARGO é a pele seca — o GGX de sempre do material
+//    (rugosidade 0,78, F0 0,04: a luz da calibração dos rostos do #658; um brilho a mais com a pele seca baixava a semelhança
+//    com as fotos) — e o FINO é a oleosidade e o suor: √m × 0,75 da região de Weyrich et al. 2006, F0 0,028, × ρs da região,
+//    × a cavidade dos poros, com o α² somado (o anti-serrilhado e o Toksvig), com o peso 1,5 × o suor (Seo et al. 2012);
+//  - o OLHO: a córnea molhada, um lóbulo fino (F0 0,025);
+//  - fora da pele, a conta de sempre (o pano, a chuteira, o cabelo do couro). A luz que não acende (o "extra" de dia) não
+//    gasta.
+const LUZ_F = trocar(THREE.ShaderChunk.lights_physical_pars_fragment,
+  '\treflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );\n\treflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
+  '\tpeleDireta( directLight, irradiance, dotNL, geometryNormal, geometryViewDir, material, reflectedLight );', 'lights_physical_pars_fragment');
+const LUZ_F2 = trocar(LUZ_F, 'void RE_Direct_Physical(', `vec3 peleGGX(vec3 L, vec3 V, vec3 N, float f0, float r) {
+  float alpha = sqrt(min(1.0, pow2(pow2(r)) + gA2));
+  vec3 H = normalize(L + V);
+  float nl = saturate(dot(N, L)), nv = saturate(dot(N, V)), nh = saturate(dot(N, H)), vh = saturate(dot(V, H));
+  return F_Schlick(vec3(f0), 1.0, vh) * (V_GGX_SmithCorrelated(alpha, nl, nv) * D_GGX(alpha, nh));
+}
+void peleDireta(const in IncidentLight dl, const in vec3 irradiance, const in float dotNL, const in vec3 N, const in vec3 V, const in PhysicalMaterial material, inout ReflectedLight reflectedLight) {
+  if (gPele <= 0.0 && gOlho <= 0.0) {
+    reflectedLight.directSpecular += irradiance * BRDF_GGX(dl.direction, V, N, material);
+    reflectedLight.directDiffuse += irradiance * BRDF_Lambert(material.diffuseColor);
+    return;
+  }
+  if (dl.color.r + dl.color.g + dl.color.b <= 0.0) return;
+  vec3 L = dl.direction, dif = vec3(dotNL);
+  if (gPele > 0.0) {
+    vec3 c = mix(vec3(dot(N, L)), vec3(dot(gNBorra, L)), uPeleBorra) * 0.5 + 0.5;
+    float y = sqrt(clamp(gCurv / uPeleK.w, 0.0, 1.0));
+    vec3 lr = vec3(textureLod(tPeleLut, vec2(c.r, y), 0.0).r, textureLod(tPeleLut, vec2(c.g, y), 0.0).g, textureLod(tPeleLut, vec2(c.b, y), 0.0).b);
+    dif = mix(dif, lr * lr, gPele);
+  }
+  reflectedLight.directDiffuse += dl.color * dif * BRDF_Lambert(material.diffuseColor);
+  vec3 esp;
+  if (gOlho > 0.5) esp = peleGGX(L, V, N, uPeleF0.y, uPeleF0.z);
+  else {
+    esp = BRDF_GGX(dl.direction, V, N, material); // o lóbulo largo: a pele seca (o de sempre)
+    float s = gSuor * (gCorpoPele > 0.5 ? uPeleSuor.z : 1.0), w = gPele * uPeleSuor.x * s;
+    if (w > 0.0) esp += w * peleGGX(L, V, N, uPeleF0.x, uPeleLobo.x * sqrt(gM) * (1.0 - uPeleSuor.y * s)) * (gRho / uPeleLobo.y) * gCav;
+  }
+  reflectedLight.directSpecular += irradiance * esp;
+}
+void RE_Direct_Physical(`, 'lights_physical_pars_fragment (a pele)');
 
 /** texto.replace(de, para) que AVISA no console quando `de` não está no texto (a troca que falha calada: item 62). */
 function trocar(texto, de, para, onde) {
@@ -460,6 +572,7 @@ function remendo(sh, uniforms, cor) {
     f = trocar(f, '#include <color_fragment>', '#include <color_fragment>\n' + COR_F, 'fragment');
     f = trocar(f, '#include <normal_fragment_maps>', NORMAL_MAPS_F, 'fragment');
     f = trocar(f, '#include <lights_fragment_end>', PISO_F, 'fragment');
+    f = trocar(f, '#include <lights_physical_pars_fragment>', LUZ_F2, 'fragment');
     sh.fragmentShader = f;
   }
 }
@@ -482,7 +595,14 @@ export function criarHumano3D(cena, dados, opc = {}) {
   const anat = anatomiaRosto(corpo.lods[0].partes.cabeca);
   if (!anat) console.warn('rosto vivo: a anatomia não bate com a cabeça (o rosto fica parado)');
   const vivo = anat && opc.vivo !== false ? criarRostoVivo(anat, { nossos: NOSSOS }) : null;
+  // o contato da cabeça com a bola no desenho (Etapa 5.4, item 49: render/contato-cabeca.js; a forma pela cabeça da LOD0)
+  const contato = criarContatoCabeca(corpo.lods[0].partes.cabeca);
+  const JC = { cabeca: JUNTAS_ESQ.indexOf('cabeca'), maoE: JUNTAS_ESQ.indexOf('maoE'), maoD: JUNTAS_ESQ.indexOf('maoD') };
   const _bolaV = { x: 0, y: 0, z: 0 };
+  // a pele dos closes: os poros em 256² (16 mm de pele: 0,0625 mm por texel) e o mapa do rosto em 512² na Alta (~0,5 mm por
+  // texel no rosto) e 256² nas outras; ?pele=0 desliga (as folhas e os testes do antes)
+  const LADO_POROS = 256, LADO_MAPA = opc.qualidade === 'alta' ? 512 : 256;
+  const peleLigada = opc.pele !== false && !(typeof location !== 'undefined' && /[?&]pele=0(&|$)/.test(location.search ?? ''));
   const uniforms = {
     tOssos: { value: null }, tKits: { value: null }, tReg: { value: texReg },
     tCabeca: { value: opc.cabeca ?? null }, tDigitos: { value: atlasDigitos() }, tRostos: { value: null }, tLogos: { value: null },
@@ -493,6 +613,16 @@ export function criarHumano3D(cena, dados, opc = {}) {
     uCabLodMax: { value: 0 },
     uOlhoA: { value: new THREE.Vector4() }, uOlhoB: { value: new THREE.Vector4() },
     uVivoK: { value: new THREE.Vector4(0, 0, 0, -1) }, uVivoP: { value: new THREE.Vector4() }, uVivoT: { value: VIVO.boca.translada },
+    // a pele dos closes (Etapa 5.4; render/pele.js PELE): as texturas chegam das fatias do tempo ocioso (gerarPele)
+    tPeleLut: { value: null }, tPoros: { value: null }, tMapaPele: { value: null },
+    uPeleRet: { value: new THREE.Vector4(...PELE.ret) },
+    uPeleTam: { value: new THREE.Vector4(LADO_POROS, PELE.mPorUv / PELE.ladoPoros, LADO_MAPA, 0) },
+    uPeleK: { value: new THREE.Vector4(PELE.forca.poros, PELE.forca.rugas, PELE.rugaMm / (PELE.mPorUv * 1000), PELE.lut.kMax) },
+    uPeleLobo: { value: new THREE.Vector4(PELE.lobo.fino, PELE.rhoRef, 0, 0) },
+    uPeleSuor: { value: new THREE.Vector4(PELE.suor.fino, PELE.suor.liso, PELE.suor.corpo, 0) },
+    uPeleF0: { value: new THREE.Vector4(PELE.f0, PELE.olho.f0, PELE.olho.rug, 0) },
+    uPeleBorra: { value: new THREE.Vector3(...PELE.borra) },
+    uPeleAA: { value: new THREE.Vector2(PELE.aaVar, PELE.aaTeto) },
   };
   if (anat) {
     const [a, b] = anat.olhos;
@@ -523,7 +653,51 @@ export function criarHumano3D(cena, dados, opc = {}) {
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0, normalMap: texNormal, normalScale: new THREE.Vector2(0.8, 0.8) });
   mat.defines = { USE_UV: '' }; // o vUv (máscara de regiões, cabeça, número) sem um mapa de cor
   mat.onBeforeCompile = sh => remendo(sh, uniforms, true);
-  mat.customProgramCacheKey = () => 'humano-v6';
+  mat.customProgramCacheKey = () => 'humano-v7';
+  // A PELE: a LUT (64 × 32), os poros (256², repetidos) e o mapa do rosto, montados UMA vez em fatias de ~6 ms do tempo ocioso
+  // (render/pele.js: os geradores rendem a cada bloco de linhas); até lá, a luz e o relevo de antes (uPeleF0.w e uPeleTam.w 0).
+  // VRAM (com os mips): LUT 8 KB + poros 341 KB + mapa 1,33 MB na Alta / 341 KB nas outras = 1,67 MB na Alta, 0,67 MB na Média e na
+  // Baixa
+  const pele = { ligada: peleLigada, lut: false, relevo: false, ms: 0, fatias: 0, maior: 0, bytes: 0, texs: [] };
+  function texPele(dados, w, h, rep, mips) {
+    const t = new THREE.DataTexture(dados, w, h, THREE.RGBAFormat, THREE.UnsignedByteType);
+    t.colorSpace = THREE.NoColorSpace;
+    t.wrapS = t.wrapT = rep ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+    t.generateMipmaps = mips;
+    t.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
+    t.needsUpdate = true;
+    pele.bytes += dados.byteLength * (mips ? 4 / 3 : 1);
+    pele.texs.push(t);
+    return t;
+  }
+  // (os testes e as folhas chegam pela cena: o material das malhas humano-lod* leva a pele no userData — sem mexer na página)
+  const estadoPele = () => ({ ligada: pele.ligada, lut: pele.lut, relevo: pele.relevo, ms: pele.ms, fatias: pele.fatias, maior: pele.maior,
+    bytes: pele.bytes, ladoPoros: LADO_POROS, ladoMapa: LADO_MAPA, ativa: uniforms.uPeleF0.value.w > 0, relevoAtivo: uniforms.uPeleTam.value.w > 0 });
+  const definirPele = lig => { uniforms.uPeleF0.value.w = lig && pele.lut ? 1 : 0; uniforms.uPeleTam.value.w = lig && pele.relevo ? 1 : 0; };
+  mat.userData.pele = { estado: estadoPele, definir: definirPele, uniforms };
+  if (peleLigada) {
+    const fila = [['lut', gerarLutPele()], ['poros', gerarTexturaPoros(LADO_POROS)], ['mapa', gerarMapaRosto(LADO_MAPA)]];
+    const prontas = {};
+    const fatia = () => {
+      if (pele.morta) return;
+      const t0 = performance.now();
+      while (fila.length && performance.now() - t0 < 6) {
+        const ti = performance.now(), [nome, g] = fila[0], r = g.next();
+        pele.maior = Math.max(pele.maior, performance.now() - ti);
+        if (!r.done) continue;
+        fila.shift(); prontas[nome] = r.value;
+        if (nome === 'lut') { uniforms.tPeleLut.value = texPele(r.value.dados, r.value.w, r.value.h, false, false); uniforms.uPeleF0.value.w = 1; pele.lut = true; }
+        if (prontas.poros && prontas.mapa && !pele.relevo) {
+          uniforms.tPoros.value = texPele(prontas.poros, LADO_POROS, LADO_POROS, true, true);
+          uniforms.tMapaPele.value = texPele(prontas.mapa, LADO_MAPA, LADO_MAPA, false, true);
+          uniforms.uPeleTam.value.w = 1; pele.relevo = true;
+        }
+      }
+      pele.ms += performance.now() - t0; pele.fatias++;
+      if (fila.length) setTimeout(fatia, 0);
+    };
+    setTimeout(fatia, 0);
+  }
   // a sombra do estádio (item 46: render/sombra-estadio-gpu.js), como no manequim
   comSombraEstadio(mat);
   const matSombra = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
@@ -722,6 +896,7 @@ export function criarHumano3D(cena, dados, opc = {}) {
     rost.versao++;
   }
   const estLod = criarEstadoLod();
+  let suorForcado = null; // (testes e folhas: forcarVivo({id: {suor}}))
   let msVivo = 0, quadrosVivo = 0;
   const centro = new THREE.Vector3(), _cor = new THREE.Color();
   const OCULTA_OSSOS_TRONCO = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 21, 22];
@@ -749,6 +924,8 @@ export function criarHumano3D(cena, dados, opc = {}) {
         estLod.alturas[p] = (1.8 * k) / d;
         const off = p * NOSSOS * 12;
         E.pele(po, ossosF, off, it.v, it.postura);
+        // a cabeça desenhada encosta na bola no toque (o cabeceio; antes do rosto vivo e do cabelo, que seguem a cabeça)
+        if (ctx?.bola) contato.aplicar(ossosF, off, po, ctx.bola, JC);
         const ocu = it.ocultar | 0;
         if (ocu) {
           const D = E.desenho;
@@ -783,7 +960,12 @@ export function criarHumano3D(cena, dados, opc = {}) {
         const b = ctx?.bola;
         if (b) { _bolaV.x = b.x; _bolaV.y = b.y; _bolaV.z = b.z; }
         const sv = vivo.quadro(ctx?.dt ?? 0, n, itens, ossosF, esc, estLod.alturas, b ? _bolaV : null, !!ctx?.corte);
-        for (let p = 0; p < n; p++) kitsF.set(sv.subarray(p * 16, p * 16 + 16), p * TEXELS_KIT * 4 + 128);
+        for (let p = 0; p < n; p++) {
+          const o = p * TEXELS_KIT * 4 + 128;
+          kitsF.set(sv.subarray(p * 16, p * 16 + 16), o);
+          // a pele dos closes: T2.w = o SUOR (render/pele.js suorDe: o minuto do jogo e o esforço lento que o rosto vivo deu ali)
+          kitsF[o + 11] = suorForcado?.get(itens[p].chave) ?? suorDe(ctx?.minuto, sv[p * 16 + 11]);
+        }
         msVivo += performance.now() - t0; quadrosVivo++;
       } else for (let p = 0; p < n; p++) kitsF.fill(0, p * TEXELS_KIT * 4 + 128, p * TEXELS_KIT * 4 + 144);
       const cont = [0, 0, 0, 0];
@@ -889,11 +1071,21 @@ export function criarHumano3D(cena, dados, opc = {}) {
       const p = itens ? itens.findIndex(it => it.chave === id) : -1;
       return { estado: vivo.estadoDe(id), saida: p >= 0 ? Array.from(kitsF.subarray(p * TEXELS_KIT * 4 + 128, p * TEXELS_KIT * 4 + 144)) : null };
     },
+    /** O contato da cabeça com a bola no desenho (item 49): {aplicados, maior (m)}. */
+    get contato() { return { ...contato.estado }; },
+    /** A pele dos closes (Etapa 5.4): {ligada, lut, relevo (as texturas prontas), ms e fatias da montagem, a maior fatia, bytes}. */
+    get pele() { return estadoPele(); },
+    /** Testes e folhas: liga ou desliga a luz e o relevo da pele no mesmo quadro (as texturas ficam). */
+    definirPele,
     /** Testes e folhas: {id: {piscar, boca, olhar: [yaw, pitch], cabelo: [x, y, z], tecido, labio}} por cima da física; null tira. */
-    forcarVivo(mapa) { vivo?.forcar(mapa); },
+    forcarVivo(mapa) {
+      vivo?.forcar(mapa);
+      suorForcado = mapa ? new Map(Object.entries(mapa).filter(([, v]) => v && v.suor != null).map(([k, v]) => [+k, v.suor])) : null;
+    },
     dispose() {
       for (const nv of niveis) { cena.remove(nv.mesh); nv.geo.dispose(); }
       mat.dispose(); matSombra.dispose(); texOssos?.dispose(); texKits?.dispose(); cab?.dispose();
+      pele.morta = true; for (const t of pele.texs) t.dispose();
     },
   };
 }
