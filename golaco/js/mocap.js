@@ -26,7 +26,7 @@
 //
 // Fontes (o que se aproveitou de cada uma): Holden, Komura e Saito 2017 (PFNN) e Starke et al. 2022 (100STYLE, Local Motion
 // Phases) — a FASE da passada como índice do ciclo, sem busca; Clavet 2016 (Motion Matching, GDC: "mostly the positions and
-// velocities of the feet") — aqui o pé é da simulação e a fase casa os pés de graça; Bollo 2016/2018 (Inertialization, GDC)
+// velocities of the feet") — aqui o pé é da simulação e a fase casa os pés de graça; Bollo 2018 (Inertialization, GDC)
 // — o salto da conta (o joelho da pose que salta e o braço encostado) vira um desvio que volta sozinho (foraDaCoxa); as trocas
 // (o andar e a corrida, a direção, a rampa do peso) com o teto de mudança e um filtro, num estado por jogador que anda uma vez
 // por passo (estadoJogo, camadaCena; o replay grava o desenho, não refaz); Rosen 2014 (GDC, animação procedural) — a captura só como camada por cima da física;
@@ -415,7 +415,8 @@ export function aplicarMocap(D, P, j, w, op = null) {
   const giro = op && op.giro != null ? op.giro : 0, tq = op && op.t != null ? op.t : 0;
   // (os pesos da direção com o estado andam no tempo como a troca do andar para a corrida: na meia-volta girando a 4 rad/s, o
   // de lado entrava em ~6 passos e a mão dava 2,7 cm/tick² por eles; uma vez por passo — de novo no mesmo passo, os mesmos)
-  const sd = op ? op.est || op : null;
+  // (o estado: o do jogo é o próprio op; o das cenas vem em op.est — null, sem estado)
+  const sd = op ? (op.est !== undefined ? op.est : op) : null;
   let pd = null;
   if (sd) {
     if (sd.kt !== tq) {
@@ -552,7 +553,7 @@ export function aplicarMocap(D, P, j, w, op = null) {
   // do jogo) — o braço inteiro gira para fora em volta do eixo da frente, no ombro, o quanto falta (contínuo na entrada)
   // (pelo peso dos braços: com o peso pequeno, o braço da pose quase inteiro — e a pose do jogo também encosta na coxa às vezes:
   // empurrado inteiro já no 1º passo da rampa, a mão saltava)
-  const st = op ? op.est || op : null, tSt = op && op.t != null ? op.t : 0;
+  const st = sd, tSt = tq;
   if (wb > 0 && !semBraco) for (let q = 0; q < 2; q++) foraDaCoxa(ALVO, q, fx, fz, wb, st, tSt);
   for (let c = 0; c < 57; c++) P[c] = ALVO[c];
   return Math.max(w, wb);
@@ -586,7 +587,7 @@ function foraDaCoxa(O, q, fx, fz, k, st, t) {
     total += ang;
   }
   if (!st) return;
-  // a INERCIALIZAÇÃO do giro (Bollo, GDC 2016; o estado st.pc some no recomeço do estado — o corte, a elipse —: o salto da conta
+  // a INERCIALIZAÇÃO do giro (Bollo, GDC 2018; o estado st.pc some no recomeço do estado — o corte, a elipse —: o salto da conta
   // ali é o do corpo levado, e inercializado deixava o braço dentro da coxa ~0,2 s depois de cada elipse): o giro aplicado = o da
   // conta + um desvio. Quando a conta acelera mais que
   // MOCAP.coxaTranco rad/passo² (o joelho que salta), o desvio recomeça do que faz o giro aplicado seguir com a velocidade de
@@ -872,6 +873,8 @@ export function seguirFase(est, fase, dt) {
  * aplicarMocap.
  */
 export function estadoJogo(j, m, P, est, inicio = false) {
+  // (uma vez por passo: o main.js chama na 1ª pose do jogador e de novo no mesmo passo — a 2ª, a mesma saída)
+  if (!inicio && est.v != null && est.t === m.tick * PASSO) return est.w;
   const alvo = pesoJogo(j, m, P);
   const h = j.rumo, ch = Math.cos(h), sh = Math.sin(h);
   const v = Math.sqrt(j.vx * j.vx + j.vz * j.vz), f = j.vx * ch + j.vz * sh, l = -j.vx * sh + j.vz * ch;

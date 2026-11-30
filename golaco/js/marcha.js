@@ -180,8 +180,7 @@ export function conferencia(P, j) {
   return 1 - suave(MARCHA.confere[0], MARCHA.confere[1], desvio);
 }
 
-// o mocap (Etapa 5.3; js/mocap.js camadaCena, ligada pelo main.js e pelos testes): no lugar da camada de baixo, com a rampa e a
-// conferência daqui
+// o mocap (js/mocap.js camadaCena): no lugar da camada daqui, com a rampa e a conferência
 let camadaMocap = null;
 export function ligarMocap(camada) { camadaMocap = camada || null; }
 export function mocapLigado() { return !!camadaMocap; }
@@ -332,7 +331,7 @@ export function filtrarMarcha(j, est, dt, inicio = false, P = null) {
   const M = MARCHA;
   const v = hyp(j.vx, j.vz), f = j.vx * Math.cos(j.rumo) + j.vz * Math.sin(j.rumo);
   const ct = P ? conferencia(P, j) : null;
-  est.t = (est.t ?? 0) + dt;   // (o relógio do ator: o mocap)
+  est.t = (est.t ?? 0) + dt; // (o relógio: o mocap)
   if (inicio || est.v == null) {
     est.v = v; est.f = f; est.k = misturaAlvo(v); est.g = ganhoAlvo(f); est.c = ct;
     return est;

@@ -489,20 +489,15 @@ const REPLAY_ATRASO_MAX = 45;  // passos: o replay do impedimento que chegou dep
 // na mesma posição da cascata de antes: antes do prejogo.css e do tm.css). Pré-carga no 1º gesto ou ociosa depois do 1º
 // quadro (agendarSobDemanda); quem precisa antes pede aqui e usa quando chega. Só desenho e tela: o hash não muda.
 let MOD_CAD = null;   // render/cadeiras3d.js (sob demanda: SOB.cadeiras)
-// o mocap (Etapa 5.3): o módulo e os ciclos decodificados (sob demanda: SOB.mocap); ?mocap=0 desliga
+// o mocap (Etapa 5.3; SOB.mocap; ?mocap=0 desliga): na pose desenhada, antes do anel; o estado em e.mc
 let MOC = null, MOC_D = null;
 const MOCAP_ON = params.get('mocap') !== '0';
-/**
- * A camada A do mocap na pose DESENHADA do jogador (e.atu, logo depois da pose do jogo e antes do anel do replay: o replay
- * grava o que foi desenhado). O estado dela (e.mc: a velocidade filtrada e o peso na rampa) anda um passo por passo; quando os
- * dados chegam no meio do jogo, o peso começa do zero (sem estalo). Só desenho: a simulação nunca vê isto.
- */
 function camadaMocap(j, e, inicio) {
   if (!MOC_D) return;
   const novo = !e.mc;
   if (novo) e.mc = {};
   const w = MOC.estadoJogo(j, mundo, e.atu, e.mc, inicio || novo);
-  if (novo && !inicio) { e.mc.w = 0; e.mc.wb = 0; return; }
+  if (novo && !inicio) { e.mc.w = e.mc.wb = 0; return; } // (os dados chegaram agora: do zero)
   MOC.aplicarMocap(MOC_D, e.atu, j, w, e.mc);
 }
 const SOB = {
@@ -540,8 +535,6 @@ const SOB = {
       if (hud.menuAberto) atualizarPausa(true);
     },
   },
-  // o MOCAP da locomoção (Etapa 5.3; js/mocap.js + os ciclos capturados, ~23 KB): até chegar, a pose do jogo de sempre; ao chegar,
-  // a camada entra em todos (numa rampa de MOCAP.rampa s) e nas cenas no lugar da camada do marcha.js (ligarMocap). ?mocap=0 desliga
   mocap: {
     carga: null, ok: false,
     baixar: () => (MOCAP_ON ? Promise.all([import('./mocap.js'), import('../assets/mocap/locomocao.js')]).then(([md, dd]) => ({ md, dd })) : Promise.resolve(null)),
@@ -896,7 +889,6 @@ function rodarPasso(entrada, acoes) {
   for (const j of mundo.jogadores) {
     const e = estadoDe(j);
     pose(j, mundo, e.atu);
-    // o mocap da locomoção (Etapa 5.3: só desenho, antes dos gestos da disputa e do anel)
     camadaMocap(j, e, false);
     // disputa de pênaltis: os gestos da reação e do fim por cima da pose (só desenho)
     if (mundo.disputa) MOD_DISP.poseDisputa(mundo, j, e.atu);
@@ -5109,9 +5101,9 @@ const api = {
    * chegaram — os testes de navegador esperam por ele depois do pronto (waitForFunction); estado = {replay, editor, cenas}.
    */
   sobDemanda: {
-    ja() { if (!SOB.replay.ok || !SOB.editor.ok || !SOB.cenas.ok || !SOB.cadeiras.ok || !SOB.pausa.ok) carregarSobDemanda().catch(() => {}); return SOB.replay.ok && SOB.editor.ok && SOB.cenas.ok && SOB.cadeiras.ok && SOB.pausa.ok; },
-    get carregado() { return SOB.replay.ok && SOB.editor.ok && SOB.cenas.ok && SOB.cadeiras.ok && SOB.pausa.ok; },
-    get estado() { return { replay: SOB.replay.ok, editor: SOB.editor.ok, cenas: SOB.cenas.ok, cadeiras: SOB.cadeiras.ok, pausa: SOB.pausa.ok, prepartida: !!MOD_PP }; },
+    ja() { if (!SOB.replay.ok || !SOB.editor.ok || !SOB.cenas.ok || !SOB.cadeiras.ok || !SOB.pausa.ok || !SOB.mocap.ok) carregarSobDemanda().catch(() => {}); return SOB.replay.ok && SOB.editor.ok && SOB.cenas.ok && SOB.cadeiras.ok && SOB.pausa.ok && SOB.mocap.ok; },
+    get carregado() { return SOB.replay.ok && SOB.editor.ok && SOB.cenas.ok && SOB.cadeiras.ok && SOB.pausa.ok && SOB.mocap.ok; },
+    get estado() { return { replay: SOB.replay.ok, editor: SOB.editor.ok, cenas: SOB.cenas.ok, cadeiras: SOB.cadeiras.ok, pausa: SOB.pausa.ok, mocap: SOB.mocap.ok && !!MOC_D, prepartida: !!MOD_PP }; },
   },
   /** A tela "Editar time" (aberto, abrir, voltar = PRONTO, esc, aba, rascunho). */
   editor: {

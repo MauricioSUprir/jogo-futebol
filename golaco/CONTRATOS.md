@@ -5491,7 +5491,7 @@ dono" 38. Os dados: `assets/mocap/CREDITOS.md` (Rocketbox MIT, CMU "free for all
     numa ação, o desvio por cima dele (misturando, a mão erguida passava pelo meio do caminho até a pendurada); o braço afastado do
     lado ao menos `abreMin`; as pernas pela IK com os tornozelos presos; o antebraço fora da coxa (`foraDaCoxa`: a falta suave de
     `margemCoxa`, e o salto da conta — o joelho da pose que salta 13 cm quando o pé sai do chão — vai para um desvio que volta por
-    uma mola, `coxaMola`/`coxaTranco`: Bollo, GDC 2016).
+    uma mola, `coxaMola`/`coxaTranco`: Bollo, GDC 2018).
 - **As cenas** (`js/marcha.js`): `ligarMocap(camada)` (o `main.js` e o `teste-marcha` chamam com `camadaCena(D)`), `mocapLigado()`,
   `bracosPassada(P, j, o)` (os dois braços da passada; a `conferencia` usa a mesma), `MOC_FILTRO` (as cópias das constantes do
   `MOCAP` e do `ANDAR_CORRER`: este módulo não importa o mocap). Com a camada ligada, o `marchar` chama ela no lugar da procedural
