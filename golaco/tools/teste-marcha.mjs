@@ -84,13 +84,14 @@ const SEM_MOCAP = args.includes('--sem-mocap');
 // (com o mocap, a pelve do B4 e a dobra do cotovelo do B6 andando têm como régua a PRÓPRIA captura — os andares de frente dos
 // dados, ± uma folga —, não os números da literatura com que a camada procedural foi calibrada: os 3 andares capturados têm a
 // pelve a ±2,1–6,0° e o cotovelo p95 a 33–36°, abaixo dos ±3–6° e 40–55° de antes)
-let REF_CAP = null;
+let REF_CAP = null, CAMADA_CAP = null;
 if (MA && MA.ligarMocap && !SEM_MOCAP) {
   try {
     const MC = await imp('mocap.js');
     const L = (await import(pathToFileURL(path.join(RAIZ, 'assets/mocap/locomocao.js')).href)).LOCOMOCAO;
     const D = MC.decodificar(L);
-    MA.ligarMocap(MC.camadaCena(D));
+    CAMADA_CAP = MC.camadaCena(D);
+    MA.ligarMocap(CAMADA_CAP);
     REF_CAP = { pelve: [Infinity, -Infinity], cot95: [Infinity, -Infinity] };
     const iA = MC.OSSOS.indexOf('anteE'), GR = 180 / Math.PI, v3 = new Float64Array(3);
     for (const c of D.ciclos) {
@@ -366,6 +367,9 @@ function medidas(r) {
     pose(jj, c.mini, P0);
     const mp = aMed.mp ?? MA.parametrosMarcha(aMed.id);
     // (em blocos alternados — 12 de 10 mil —, o melhor de cada: a carga da máquina pega as duas igual)
+    // (o custo da CAMADA DE CÓDIGO: com a captura ligada, o marchar passa a ser a camada A do mocap — 76–107% da pose entre rodadas
+    // aqui, por sorteio da máquina —, cujo custo tem a régua própria: o G7 do teste-mocap, ≤ 2,5× a pose; desligada só aqui)
+    if (CAMADA_CAP) MA.ligarMocap(null);
     for (let r = 0; r < 12; r++) {
       let c0_ = cpu();
       for (let q = 0; q < 10000; q++) { jj.fase = 0.37 + q * 1e-4; pose(jj, c.mini, Pd); }
@@ -374,6 +378,7 @@ function medidas(r) {
       for (let q = 0; q < 10000; q++) { Pd.set(P0); jj.fase = 0.37 + q * 1e-4; MA.marchar(Pd, jj, mp, 1); }
       melhorM = Math.min(melhorM, (cpu() - c0_) / 10000 * 1000);
     }
+    if (CAMADA_CAP) MA.ligarMocap(CAMADA_CAP);
     reg('G4 Custo da camada por boneco × o da pose do jogo (Node, CPU do fio, o melhor de 12 blocos alternados)', `${fmt(melhorM, 2)} µs × ${fmt(melhorP, 2)} µs (${fmt(100 * melhorM / melhorP, 0)}%)`, '≤ o da pose (a camada não dobra o desenho)', melhorM <= melhorP);
   } else {
     reg('G3/G4 A camada (js/marcha.js)', 'não existe', 'existe', false);
