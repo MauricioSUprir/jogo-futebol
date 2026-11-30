@@ -1,15 +1,24 @@
-# Créditos dos dados de captura de movimento (`locomocao.js`)
+# Créditos dos dados de captura de movimento (`locomocao.js` e `cenas.js`)
 
 `locomocao.js` guarda só ROTAÇÕES de 13 ossos (pelve, coluna, cabeça, clavículas, braços e antebraços), 32 amostras por
 passada, tiradas das capturas abaixo e modificadas (redirecionadas para o esqueleto do jogo, cortadas em passadas pelos
-contatos dos pés, com a média das passadas, espelhadas, com a postura média tirada e codificadas em 32 bits). Nenhum
-arquivo das fontes vai para o site. Como refazer: `golaco/tools/mocap/README.md`.
+contatos dos pés, com a média das passadas, espelhadas, com a postura média tirada e codificadas em 32 bits).
+
+`cenas.js` (os clipes das cenas, Etapa 5.3c) guarda as rotações dos mesmos 13 ossos e o deslocamento do meio dos quadris,
+quadro a quadro (10 ou 30 por segundo), de 9 capturas do Microsoft Rocketbox (abaixo), modificadas (redirecionadas para o
+esqueleto do jogo, com a postura do 1º quadro tirada, cortadas em trechos, com os laços emendados e codificadas em 32 bits).
+
+Nenhum arquivo das fontes vai para o site. Como refazer: `golaco/tools/mocap/README.md`.
 
 ## Microsoft Rocketbox (MIT)
 
 Andar, corrida rápida e parado respirando: `m_walk_neutral`, `m_run_fast_01` (pasta
 `Assets/Animations/all_animations_max_motextr_xy`) e `m_idle_breathe_01` (`all_animations_max_motextr_static`) do
 repositório <https://github.com/microsoft/Microsoft-Rocketbox>, commit `0943055db6ec570bcef9f2c8b41c9e5467c808f9`.
+
+Os clipes das cenas (`cenas.js`), da pasta `Assets/Animations/all_animations_max_motextr_static` do mesmo commit: o parado
+(`m_idle_neutral_01`, `m_idle_neutral_02`, `m_idle_breathe_02`), a festa (`m_cheer_01`, `m_cheer_03`, `m_cheer_04`,
+`m_cheer_05`), as palmas (`m_claphands_01`, `m_claphands_02`), o aceno (`m_wave_01`) e os ombros (`m_gestic_shrug_02`).
 
 ```
 MIT License

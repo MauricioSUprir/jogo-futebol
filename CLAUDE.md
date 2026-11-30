@@ -112,7 +112,7 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   #658 (29/11); o rosto vivo (Etapa 5.3, fase 1 do "100% mais realismo": o tecido mole, o piscar, o olhar, a boca e a mola do
   cabelo) no PR #659 (29/11); a pele dos closes (Etapa 5.4, fase 2: a luz da pele, o relevo da cabeça, o suor e o item 49) no PR
   #661 (30/11); o mocap da locomoção (fase 3a: os itens 50 e 51) no PR #662 (30/11); a fase 3b (os itens 52 e 53: os clipes nas cenas e a pose
-  estendida) em seguida; as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33, 34, 35, 36, 37 e 38.
+  estendida) no PR #663 (30/11); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38 e 39.
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -1304,6 +1304,53 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
       passava medindo a camada procedural.
     - **A régua de uma camada de captura é a captura**: os andares capturados giram a pelve ±2,1–6,0° e dobram o cotovelo até 33–36°,
       abaixo dos números da literatura com que a camada procedural foi calibrada.
+- **O mocap nas cenas e a pose estendida** (Etapa 5.3, fase 3b: itens 52 e 53, PR #663; contrato "Mocap — Etapa 5.3", partes "A
+  pose estendida" e "A camada B"; `PESQUISA-ETAPA5.md` "Etapa 5.3c/5.3d"; as escolhas no "Depende do dono" 39): só desenho (fecho 0,
+  hashes IGUAIS, nada no `config.js`, no `anim.js` nem na `comemoracao.js`), nos DOIS corpos; `?mocap=0` desliga tudo.
+  - **A pose estendida** (5.3d): 4 PONTOS no fim da pose desenhada (os índices `J` não mudam; NaN = o desenho de sempre) — 19 a
+    frente e 20 o "cima" da cabeça (× 0,1 m), 21 e 22 a normal de cada palma (× 0,05 m × o peso da torção). `js/pose-estendida.js`
+    (as constantes, no 1º quadro) e `js/pose-estendida-contas.js` (o pescoço, a cabeça por guinada e arfagem, os ângulos de volta,
+    a palma; sob demanda). O OLHAR (`mocap.js olharJogo`, `MOCAP.olhar`): na partida a cabeça vira para a bola por uma mola NO MUNDO
+    (10 rad/s, teto ~250°/s: Pozzo 1990, Freedman 2008), limitada no pescoço (±70° de guinada, 15° para cima, 30° para baixo; o
+    resto é dos olhos do rosto vivo, que não brigam com ela); preso no limite, o estado da mola é levado pelo pescoço. A PALMA: a
+    torção da mão da captura no antebraço desenhado. O `render/esqueleto.js` lê os ângulos sobre o pescoço DESENHADO (metade da
+    guinada no osso do pescoço) e gira a mão; o manequim põe a cabeça pelos pontos; a 1ª pessoa do replay olha pela cabeça
+    gravada. O anel do replay com 23 juntas (3,56 → 4,49 MB); o guardador de lances fica com 19. Os "dedos" do plano ficaram de
+    fora (o corpo novo não tem o osso dos dedos do pé), e a rolagem calcanhar–ponta também ("Depende do dono" 39, P4).
+  - **A camada B** (5.3c; `assets/mocap/cenas.js`, 111 KB, sob demanda com o mocap; `tools/mocap/gerar-cenas.mjs`, igual bit a bit
+    refeito): 13 clipes do Rocketbox (MIT) — o parado ×3, a festa ×5, as palmas ×2, as palmas por cima da cabeça, o aceno e os
+    ombros — pelo MESMO núcleo da camada A (o tronco pelo desvio do 1º quadro, a raiz pelos quadris com os TORNOZELOS DA CENA presos,
+    os braços do clipe inteiros pelo peso, a palma e a torção da cabeça nos pontos). `mocap.js camadaClipes(DC)` → a API que o
+    `marcha.js ligarClipes`/`clipes()` guarda: a escolha pelo id e por uma chave da cena (nunca o `m.rng`), a entrada em 0,35 s, a
+    SAÍDA em 0,4 s no relógio do próprio clipe (o fixo que volta a andar, a janela que acaba), o tronco e a raiz fora andando (com
+    teto de mudança) e um estado por gesto. Onde entra: a comemoração (a cadeia V → soco → socos do resto do time, sem repetir, e a
+    festa do autor na finalização "braços", o V ou as palmas, alternando entre os gols), as cenas do cartão e do fim (o PARADO de
+    quem fica fixo no lugar da respiração de código, as palmas e o ACENO do melhor em campo, as palmas por cima da cabeça do aplauso
+    e do expulso; os gestos de código continuam POR CIMA e os pontos se refazem depois deles), os treinadores (as palmas e o "o que
+    foi?" pelas mãos do clipe no modo do ombro), a fila do pré-jogo (o parado, sem estado) e a substituição (quem entra espera com
+    o parado; quem sai bate palmas para a torcida). Sem os clipes, tudo como antes, bit a bit. O aperto de mão continua de código
+    (a captura de um só não encontra a mão do outro).
+  - Antes → depois: o erro da guinada da cabeça para a bola p50/p90 7,5/46,5° → 1,9/7,4°; nas cenas, com × sem os clipes, o tranco
+    da mão p99 igual ou ≤ +0,16 cm/passo² e o máximo menor (comemoração 17,7 → 13,0, substituição 7,1 → 4,2), os tornozelos 0 mm,
+    nenhum salto novo da cabeça; quem espera parado mexe o peito 2,3 → 3,5 cm e a mão 1,2 → 1,6 cm/s. Custo: o olhar 0,021 ms e o
+    parado de 22 atores 0,08 ms por passo (Node); +0 chamadas; download inicial +3,6 KB (+1,6 KB com gzip).
+  - Testes: `teste-mocap` O1–O6 (o olhar, a palma, o custo), `teste-ossos` O13 (o desenho lê os pontos; 0 salto novo),
+    `teste-replay-anel` A13/G11 (23 juntas ≤ 4,8 MB), `teste-mocap-cenas` (Node, padrão: o asset, a comemoração, o intervalo, o
+    fim e o cartão, os treinadores, a substituição, a fila e o custo, com × sem os clipes), `teste-carga` (o `cenas.js` e as
+    contas sob demanda). Folhas: `tools/prints-mocap-cenas.mjs <pasta>` (antes | depois; o olhar, o treinador, a comemoração e a
+    substituição, nos dois corpos).
+  - Lições:
+    - **O clipe que a cena deixa de pedir não pode sumir num passo**: a saída é uma rampa no relógio do próprio clipe (o parado de
+      quem volta a andar torcia a cabeça 8,8° → 0 num passo).
+    - **Um peso pela velocidade precisa de teto de mudança**: na freada do trote (2,8 → 1,4 m/s num passo) o tronco do clipe entrava
+      inteiro (20° no pescoço).
+    - **Pontos de orientação que um gesto de código não sabe mover se refazem depois dele** pelos ângulos guardados; misturados com os
+      de antes do gesto, a cabeça baixa deixava a direção 8 cm fora e o olhar subia 70° no fim da rampa.
+    - **Um estado por gesto**: as palmas saindo e o aceno entrando no mesmo estado recomeçavam um ao outro a cada passo.
+    - **O olhar preso no limite leva a mola junto**: com o corpo girando mais depressa que a mola, a cabeça trocava de lado (±70° num
+      passo).
+    - **Quem leva a pose para outro lugar leva os pontos junto**: na elipse das cenas a pose é refeita e a interpolação zerada, e os
+      pontos ficavam no lugar velho por um passo (a cabeça a 167°, 103 m fora; `mocap.js recriar`, o S6).
 - **Cabelos 3D** (Etapa 5, 28/11; dono: "faz os rostos certos de cada jogador, mas faz ficar boa, o formato da cabeça,
   cabelo etc."; PR #656; contrato "Cabelos 3D — Etapa 5", `PESQUISA-ETAPA5.md` "Cabelo 3D dos jogadores"; item 131 da FILA,
   as escolhas no "Depende do dono" 34): só com o corpo humano (`?corpo=humano` e a edição pro). Só desenho (fecho 0, hashes

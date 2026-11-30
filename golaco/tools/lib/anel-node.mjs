@@ -7,7 +7,8 @@
 //   const G = await criarGravador(pastaJs);  const S = G.novaPartida(semente, {comoPagina});  G.passo(S) → eventos
 // comoPagina: a entrada da IA pelo humano chega como a página (?demo=1) entrega — x, z, botões e a marca `iaCobra` (lib/acha-gol.mjs).
 // Com js/mocap.js (Etapa 5.3), a camada A do mocap entra na pose como no main.js (camadaMocap: o estado por jogador, a 1ª pose
-// com o estado novo) — o anel grava o que é desenhado; {mocap: false} no novaPartida desliga (a pose do jogo pura).
+// com o estado novo) — o anel grava o que é desenhado; {mocap: false} no novaPartida desliga (a pose do jogo pura). Com a pose
+// estendida (5.3d), o anel tem as NJX juntas do main.js e o olhar entra depois da camada (os treinadores: NaN nos pontos).
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -42,12 +43,17 @@ export async function criarGravador(pastaJs) {
     MC = await imp('mocap.js');
     MD = MC.decodificar((await import(pathToFileURL(path.join(pastaJs, '../assets/mocap/locomocao.js')).href)).LOCOMOCAO);
   }
-  const P = NJ * 3;
+  // a pose estendida (Etapa 5.3d: js/pose-estendida.js) como no main.js: o anel com NJX juntas, a camada e depois o olhar (a
+  // pasta de antes dela: as 19)
+  let PE = null;
+  if (fs.existsSync(path.join(pastaJs, 'pose-estendida.js'))) PE = await imp('pose-estendida.js');
+  const NJA = PE ? PE.NJX : NJ;
+  const P = NJA * 3;
   const ent = { 0: { x: 0, z: 0, botoes: 0 } };
   Object.defineProperties(ent, { x: { value: 0, writable: true }, z: { value: 0, writable: true }, botoes: { value: 0, writable: true }, iaCobra: { value: false, writable: true } });
   function novaPartida(semente, opc = {}) {
     const m = PA.criarPartida({ semente, minutosPorTempo: opc.minutosPorTempo });
-    const a = RA.criarAnel({ ticks: Math.round(C.REPLAY.segundos / C.PASSO), vagas: C.REPLAY.vagas, nj: NJ });
+    const a = RA.criarAnel({ ticks: Math.round(C.REPLAY.segundos / C.PASSO), vagas: C.REPLAY.vagas, nj: NJA });
     const est = new Map();
     const bAnt = { x: m.bola.p.x, y: m.bola.p.y, z: m.bola.p.z };
     const T = TE && opc.tecnicos !== false ? TE.criarTecnicos(m.times, semente) : null;
@@ -77,7 +83,11 @@ export async function criarGravador(pastaJs) {
       if (!e) { e = { atu: new Float32Array(P), x: j.x, z: j.z, mc: null }; est.set(j.id, e); }
       pose(j, m, e.atu);
       // (o main.js camadaMocap: o estado nasce na 1ª pose do jogador — estadoDe — com o peso de agora)
-      if (S.mocap) { if (novo) e.mc = {}; MC.aplicarMocap(MD, e.atu, j, MC.estadoJogo(j, m, e.atu, e.mc, novo), e.mc); }
+      if (S.mocap) {
+        if (novo) e.mc = {};
+        MC.aplicarMocap(MD, e.atu, j, MC.estadoJogo(j, m, e.atu, e.mc, novo), e.mc);
+        if (MC.olharJogo) MC.olharJogo(j, m, e.atu, e.mc, novo);
+      } else if (PE) PE.semExtras(e.atu);
       if (Math.hypot(j.x - e.x, j.z - e.z) > 2) cortou = true;
       e.x = j.x; e.z = j.z;
     }
@@ -107,5 +117,5 @@ export async function criarGravador(pastaJs) {
     if (S.medir && S.n > S.aquece) { S.msLimpo += Math.max(0, dg - (esperaMs() - e0)); S.nLimpo++; }
     return ev;
   }
-  return { PA, RA, C, NJ, P, TE, novaPartida, passo };
+  return { PA, RA, C, NJ, NJA, P, TE, novaPartida, passo };
 }

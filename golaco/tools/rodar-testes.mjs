@@ -160,6 +160,7 @@ const LISTA = [
   // um no cortejo e nas cenas; o braço oposto à perna, o cotovelo e o tronco girando (manequim e corpo novo)
   ['passada natural (item 61): fases espalhadas, ritmo por jogador, saída do parado, braço × perna, cotovelo, pelve e tórax — cortejo e cenas', 'teste-marcha.mjs'],
   ['mocap da locomoção (Etapa 5.3): os ciclos capturados (codificação, emendas, espelho) e, na pose desenhada da partida, a pelve, o tronco, o cotovelo, o braço e a cabeça contra a captura, com os pés, a cabeça do cabeceio e os ossos da simulação', 'teste-mocap.mjs'],
+  ['mocap nas cenas (Etapa 5.3c): os clipes capturados na comemoração, no intervalo, no fim, no cartão, nos treinadores, na substituição e na fila do pré-jogo (o que toca, os pés, o tranco da mão, a cabeça e a palma com × sem os clipes) e o custo', 'teste-mocap-cenas.mjs'],
   ['pré-jogo no Maracanã (forma própria): os trilhos ajustados fora dos sólidos dele', 'teste-prejogo-roteiro.mjs', ['--forma', 'maracana']],
   // Item 29 (dono, 17/10: "o campinho da escalação do jogo EM PÉ (retrato), não deitado"): as contas puras da escalação em pé
   ['escalação do pré-jogo em pé (item 29): tamanho do campo e das cartas em 10 telas × 3 conjuntos de nomes, posições nas 6 formações, o campinho.js do editor e da pausa igual, a tabela da TM Cond num módulo só', 'teste-escalacao-campo.mjs'],

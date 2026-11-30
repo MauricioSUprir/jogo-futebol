@@ -55,7 +55,7 @@ import {
   criarBase, adicionarJogador, adicionarArbitro, adicionarNovo, poseInicial, recriarAtor, soltar, irPara, parar, para,
   desviar, passoAtores, tempoDe, planoNoTempo, hashGol, melhorCamera, definirPlano, definirPlanoGrupo, fugirDaLente,
   criarPlanoCena, clamp, suave, lerp, janela, s60, J, moverTudo, caberNoQuadro, marcarBola,
-  gApito, gAponta, gCintura, gJoelhos, gAperto, gCeu, gSoco, gCabeca, gTapinha, gPalmasAlto, gPalmas, gAbraco, posturaCabisbaixo,
+  gApito, gAponta, gCintura, gJoelhos, gAperto, gCeu, gSoco, gCabeca, gTapinha, gPalmasAlto, gPalmas, gAceno, gAbraco, posturaCabisbaixo,
   posturaAgachado,
 } from './cena-atores.js';
 import { cameraDoPlano } from './prejogo-roteiro.js';
@@ -508,8 +508,8 @@ function gestos(c, a, t) {
   // o melhor em campo (o fim): palmas na frente do peito e depois o braço erguido para a torcida
   if (c.noMelhor && a === c.melhorA) {
     const t0 = tPlano(c, 'melhor') ?? 0, P0 = K.melhor.palmas;
-    gPalmas(o, h, t, janela(t, t0 + 0.25, t0 + P0, 0.3, 0.35));
-    gSoco(o, h, 1, janela(t, t0 + P0 + 0.2, t0 + K.melhor.dura + 1, 0.4, 0.3));
+    gPalmas(o, h, t, janela(t, t0 + 0.25, t0 + P0, 0.3, 0.35), a);
+    gAceno(o, h, 1, t, janela(t, t0 + P0 + 0.2, t0 + K.melhor.dura + 1, 0.4, 0.3), a);
     return;
   }
   // o par da troca (o fim): abraçados (o braço de dentro nas costas do outro) enquanto andam juntos
@@ -526,7 +526,7 @@ function gestos(c, a, t) {
     else if (a.conversa != null) conversar(c, a);
     return;
   }
-  if (c.noAplauso && a.aplaude) { gPalmasAlto(o, h, t, suave((t - tApl - 0.2) / 0.35)); return; }
+  if (c.noAplauso && a.aplaude) { gPalmasAlto(o, h, t, suave((t - tApl - 0.2) / 0.35), a); return; }
   // o aperto com o árbitro (fim)
   if (a.vaiArbitro && c.parArbitro && c.parArbitro.t0 >= 0) {
     const p = c.parArbitro, w = janela(t, p.t0, p.t0 + 1.0, 0.25, 0.3);

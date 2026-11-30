@@ -5520,6 +5520,119 @@ dono" 38. Os dados: `assets/mocap/CREDITOS.md` (Rocketbox MIT, CMU "free for all
   - **o teste que importa o módulo dentro de um try sem conferir** media a camada procedural com o `mocap.js` quebrado (um `const`
     repetido): o módulo que existe e não carrega reprova.
 
+### A pose estendida (5.3d, item 53; 30/11)
+
+O OLHAR para a bola e a TORÇÃO DA PALMA capturada, só no desenho (o mesmo `fecho-hash --diff` 0 e os hashes IGUAIS).
+
+- **`js/pose-estendida.js`** (PURO, ~3 KB, no download inicial: o `main.js` aloca as poses com ele): `NJ0` 19, `EXTRAS`,
+  `NJX` 23, `JX`, `L_CABECA` 0,1 m, `L_PALMA` 0,05 m, `semExtras(P)`, `temCabeca(P)`, `pesoPalma(P, l, n)`, `cabecaEm(a, e, X, Y,
+  F, F', U')`, `pescocoDe(P, R)`, `angulosCabeca(P, o)`. A pose desenhada ganha 4 PONTOS no fim (os índices `J` não mudam):
+  19 `cabecaFrente` e 20 `cabecaCima` (a cabeça + a frente e o cima dela × 0,1 m), 21 `palmaE` e 22 `palmaD` (a mão + a normal da
+  palma × 0,05 m × o peso da torção capturada). Lidos como DIREÇÕES (o ponto − a junta) e interpolados como as juntas (lerp). NaN =
+  o desenho de sempre, bit a bit (o guardador de lances, as cenas sem a camada, `?mocap=0`). Os "dedos" do plano ficaram de fora:
+  o corpo humano não tem o osso dos dedos do pé (o `Toe0` do Rocketbox está somado no pé).
+- **O olhar** (`mocap.js olharJogo(j, m, P, est, inicio)`, `MOCAP.olhar`): na partida, depois da camada A, a cabeça de cada
+  jogador vira para a bola sobre o pescoço (só a orientação: a junta da cabeça fica a da pose). A mola é NO MUNDO (amortecimento
+  crítico `w` 10 rad/s, teto `vMax` 4,4 rad/s ~250°/s: Freedman 2008): o peito oscila com a passada e a cabeça fica no alvo (o
+  reflexo vestíbulo-cólico; Pozzo, Berthoz e Lefort 1990). Os limites são no pescoço: ±70° de guinada (a do treinador), 15° para
+  cima e 30° para baixo; o resto é dos olhos (`render/rosto-vivo.js`: ±28° na cabeça — os olhos e a cabeça não brigam, os dois
+  guardam o alvo no mundo e o olho mede contra a cabeça DESENHADA). Preso no limite, o estado da mola é LEVADO pelo pescoço (a
+  direção no mundo passa a ser a do limite, as velocidades zeram): com o corpo girando mais depressa que a mola, a cabeça trocava
+  de lado (±70° num passo). A bola atrás (100–120° do peito), perto da cabeça (0,35–0,6 m: nas mãos, no cabeceio) ou o corpo
+  deitado (o mergulho, o carrinho): o alvo vai à frente.
+- **A palma** (`mocap.js palmaCapturada`): a torção da mão capturada (o osso da mão no antebraço) no antebraço DESENHADO, pelo peso
+  dos braços da camada (A e B); sem peso, o ponto na própria mão (peso 0).
+- **O desenho** (`render/esqueleto.js`): o osso da cabeça pelos ângulos (guinada, arfagem, rolagem) lidos dos pontos sobre o
+  referencial do pescoço DESENHADO (o de depois da postura), metade da guinada no osso do pescoço; a palma gira a mão em volta do
+  antebraço (70% no antebraço, como o `palmaNoChao`). `render/jogador3d.js` (o manequim): a cabeça pelos pontos. `render/replay-olhos.js`:
+  a frente do olho (a 1ª pessoa do replay) pela horizontal do `cabecaFrente`.
+- **O anel do replay** (`render/replay-anel.js`): 19 → 23 juntas, 3,56 → 4,49 MB fixos (meta ≤ 4,8); poses curtas (sem os
+  pontos) gravam NaN no resto. O guardador de lances (`render/lances-guarda.js`) fica com 19 (os melhores momentos com a cabeça de
+  sempre). `tools/lib/anel-node.mjs` grava igual à página (com o olhar).
+- **Testes**: `teste-mocap` O1–O6 (o erro da guinada ≤ 10° no p90 com a bola no limite, a guinada ≤ 70°, a velocidade da cabeça
+  p99 ≤ 300°/s com o peito < 100°/s, a junta da cabeça intocada, nenhum NaN e o "cima" perpendicular, o custo ≤ 0,1 ms);
+  `teste-ossos` O13 (os ângulos da cabeça lidos de volta ≤ 0,5°, a fração do pescoço 0,3–0,7, a palma ≤ 1° no p99 e nenhum salto
+  NOVO > 25° num passo); `teste-replay-anel` A13/G11 (a memória com a pose estendida; o olho da 1ª pessoa ≤ 85°/s).
+- **Antes → depois** (a partida IA × IA, 4 sementes): o erro da guinada da cabeça para a bola, p50/p90, 8,1/47,2° → 1,9/7,3°; a
+  guinada máxima 69,9° (≤ 70); a cabeça p99 251,6°/s (máx 348,2) com o peito calmo; custo +0,025 ms por passo para 22
+  (~1,1 µs cada).
+- **A rolagem calcanhar–ponta ficou de fora** (medido: o pé apoiado é sempre chato no `anim.js`, `incl` 0): ela muda o TORNOZELO
+  desenhado contra o pé da simulação (o G1 do `teste-mocap`, a régua do pé plantado e o calçado no chão), pede a continuação no
+  começo do balanço (o tornozelo que a rolagem levantou 8 cm voltaria ao do jogo num passo) e uma validação própria — proposta no
+  "Depende do dono" 39 (P4).
+
+### A camada B: os clipes capturados nas cenas (5.3c, item 52; 30/11)
+
+Os gestos de quem está parado nas cenas pela CAPTURA, por cima da pose que a cena calcula (o mesmo `fecho-hash` 0: a
+`comemoracao.js` é do fecho — ela recebe os clipes de fora, pelo `marcha.js`).
+
+- **`assets/mocap/cenas.js`** (111,3 KB, ~67 KB com gzip; SOB DEMANDA, junto com o mocap): `CENAS_MOCAP = {versao, codificacao,
+  ossos (os 13), clipes: [{nome, uso, fonte, de, ate (s da captura), fps (10 ou 30), n, ini, iniRaiz, laco (true: o clipe inteiro;
+  [a, b]: o trecho que repete, s do clipe; false), T, emenda (°)}], dados (32 bits por rotação, como a locomoção), raiz (Int16, mm:
+  frente, cima, direita)}`. 13 clipes do Rocketbox (MIT): `parado` (3: dois neutros e um respirando, em laço), `festa` (5: o V, o
+  soco, os socos, as palmas e o punho), `palmas` (2), `palmasAlto`, `aceno` e `ombros`. No tronco, o DESVIO do 1º quadro neutro (a
+  postura é a da cena); as clavículas pelo arco do ombro; os braços locais; a raiz = o meio dos quadris contra o do 1º quadro.
+  Gerado por `tools/mocap/gerar-cenas.mjs` (os leitores e o redirecionamento do `gerar.mjs`); duas vezes, igual bit a bit.
+- **`js/mocap.js`**: `decodificarCenas(C)` → `{clipes, porNome, porUso}`, `tempoDoClipe`, `amostrarClipe(cl, t, Q, R, espelho)` (a
+  B-spline quadrática pelos quadros; o laço pelo período; a volta do trecho `[a, b]` misturada em `MOCAP.clipe.emenda` 0,15 s),
+  `aplicarClipe(P, j, cl, t, w, op)` (o MESMO núcleo da camada A: a pelve e a coluna pelo desvio, a raiz pelos quadris o quanto as
+  pernas alcançam, os joelhos pela IK com os TORNOZELOS DA CENA presos, os braços do clipe inteiros pelo peso — o braço de
+  referência é o da própria pose —, a palma e a torção da cabeça nos pontos da pose estendida; `op.mix` mistura um 2º clipe, a
+  emenda da cadeia), `extrasNeutros`, `camadaClipes(DC)` → a API:
+  - `passo(a)` (uma vez por passo do ator: os pontos de agora viram os de antes), `neutro(a)`, `gesto(a, P, j, uso, t, w, opc)`
+    (o clipe pelo id e por uma chave da cena — nunca o `m.rng` —, sem repetir o último do ator; o relógio desde o 1º peso; a rampa
+    `MOCAP.clipe.entra` 0,35 s; o tronco e a raiz saem andando, `COMEMORA.trote` 1,2–2,6 m/s com o teto de mudança `troteRampa`
+    0,5 s, e os braços ficam; `opc.canal 'p'` o parado, senão cada gesto tem o seu estado pelo uso — dois gestos que se cruzam na
+    janela não recomeçam um ao outro; `opc.sobre` o gesto por cima de outro clipe, com os pontos misturados pelo peso; `opc.fase`),
+    `parado(a, P, j, t, w)`, `sairParado(a, P, j)` (quem volta a andar: o parado sai em `MOCAP.clipe.sai` 0,4 s por cima do
+    andar), `depois(a)` (depois dos gestos de código: o gesto capturado que a cena deixou de pedir sai na rampa; os pontos da
+    cabeça refeitos no pescoço de agora e a palma que o gesto de código levou some em `COMEMORA.palmaSai` 1–6 cm), `refazer(a)`,
+    `recriar(a)` (a elipse, `cena-atores.js recriarAtor`: os pontos na pose nova, sem interpolar do lugar velho, e o parado encerrado),
+    `paradoEm(id, P, rumo, t, w, X)` (sem estado: a fila), `maos(uso, id, t, out)` (as mãos do clipe no modo 'o' dos treinadores:
+    do ombro, no referencial do tronco, com o polo), `comemoracao(c)`, `noClipe(a)`, `ultimaFesta`.
+  - `COMEMORA` (as constantes da festa): `resto` 1,0 s, `cadeia` (o V, o soco, os socos: as que começam e terminam com os braços
+    embaixo — emendas de 10° a 36°; as palmas e o punho começam no meio do gesto, 53–91°), `emenda` 0,4 s, `trote`, `troteRampa`,
+    `palmaSai`, `autor` ({nome, de, ate}: o V de 0,6 a 3,3 s e as palmas de 0,5 a 2,75 s do clipe, os braços em cima), `troncoAbraco`
+    0,35.
+- **Onde entra** (`marcha.js ligarClipes(api)` / `clipes()`; o `main.js SOB.mocap` baixa o `cenas.js` com o mocap e liga):
+  - a COMEMORAÇÃO (`marcha.js avancarComMarcha`, depois da camada A): o resto do time que marcou troca o punho no ar pela CADEIA
+    de festas (cada uma inteira, a próxima sem repetir, emendadas em 0,4 s) a partir de 1 s; o autor da finalização "braços" faz
+    uma festa de braços para cima (o V ou as palmas, sem repetir a do gol anterior) e devolve os braços ao V da cena na rampa; no
+    abraço o tronco dele leva só 35% do desvio (os colegas põem a mão nos ombros da pose da cena). Os golpes (o deslize, os
+    joelhos, o mergulho, o carrinho, o pulo do cabeceio, o agachado) ficam como a cena faz.
+  - as CENAS DO CARTÃO E DO FIM (`cena-atores.js passoAtores`): quem fica fixo ganha o PARADO capturado no lugar da respiração de
+    código (e o parado sai na rampa quando ele volta a andar); as palmas do melhor em campo (`gPalmas(o, h, t, w, a)`), o ACENO
+    dele para a torcida (`gAceno`, no lugar do soco no ar) e as palmas por cima da cabeça (o aplauso do fim e o expulso:
+    `gPalmasAlto(o, h, t, w, a)`) capturados por cima da pose; os gestos de código (as mãos na cintura, o aperto, a cabeça baixa)
+    continuam e vão POR CIMA do parado.
+  - os TREINADORES (`tecnicos.js maosCapturadas`): as palmas (o aplaude, o "vamos", o intervalo e o fim) e o "o que foi?" (os
+    ombros, o reclama) pelas mãos do clipe no modo do ombro de sempre (a foto e a mistura das trocas iguais).
+  - a FILA do pré-jogo (`render/prejogo.js`): o parado de cada um, sem estado, no relógio da página (a pose desenhada com os 23).
+  - a SUBSTITUIÇÃO (`substituicao.js`): quem sai bate as palmas capturadas por cima da cabeça para a torcida; quem entra espera com
+    o parado. Os 20 parados de campo ficam CONGELADOS como eram (a cena não gasta com eles).
+  - Sem os clipes (o mocap desligado, ainda não chegou, ou o Node dos outros testes), tudo como antes, bit a bit.
+- **Ficou de fora**: o APERTO DE MÃO capturado (o par precisa das mãos se encontrando: o `gAperto` de código põe a mão no meio dos
+  dois e a captura de um só não; as capturas de duas pessoas livres — CMU 18/19, 141_23 — pedem o encaixe dos dois corpos), a
+  festa do fim de jogo (os pulos do grupo, de código) e a respiração dos 20 parados da substituição.
+- **Testes**: `teste-mocap-cenas` (Node, padrão; A o asset, C a comemoração, S o intervalo, o fim e o cartão, T os treinadores, U a
+  substituição, F a fila, K o custo, I informativo — o que toca, os tornozelos com × sem ≤ 1 mm, o tranco da mão nos passos com
+  clipe p99 ≤ sem + 0,5 cm/passo² e o máximo ≤ sem + 2,5, a cabeça ≤ 25° por passo com o pescoço calmo, a palma ≤ 25°, S6 na
+  elipse os pontos da cabeça no pescoço da pose nova — sem o `recriar`, 167° e 103 m fora);
+  `teste-carga` (o `cenas.js` sob demanda).
+- **Antes → depois** (com × sem os clipes, as mesmas cenas): a comemoração, o tranco da mão nos passos com clipe p99 3,01 → 3,00 e o
+  máximo 17,67 → 12,97 cm/passo²; o intervalo, o fim e o cartão 0,81 → 0,97 e 101,96 → 69,85 (o máximo é das elipses, igual nos
+  dois); os treinadores 2,25 → 2,37 cm/passo², a mão 4,55 → 4,11 m/s no máximo; a substituição 2,30 → 2,07 e 7,10 → 4,15; quem espera
+  na fila, o peito 2,3 → 3,5 cm (p5–p95 em 8 s) e a mão 1,2 → 1,6 cm/s; custo 0,08 ms para o parado de 22 atores num passo.
+  Lições:
+  - **o clipe que a cena para de pedir de um passo para o outro** (o fixo que volta a andar, a janela do aplauso que acaba) saltava:
+    a saída na rampa pelo relógio do próprio clipe;
+  - **o peso do tronco pela velocidade tem teto de mudança** (a freada do trote para o grupo cai 2,8 → 1,4 m/s num passo e o tronco
+    do clipe entrava inteiro: 20° no pescoço);
+  - **os pontos da pose estendida que um gesto de código não sabe mover** (a cabeça baixa, a mão na cintura) se refazem DEPOIS dele
+    pelos ângulos guardados; misturados com os de antes do gesto, a direção ficava 8 cm fora e o olhar subia 70° no fim da rampa;
+  - **quem leva a pose para outro lugar leva os pontos junto** (a elipse refaz a pose e zera a interpolação dela; os pontos ficavam no
+    lugar velho por um passo).
+
 ## Patrocínios nas camisas reais — SÓ a versão de teste (22/10; contrato)
 
 Dono, 22/10: "pode botar os patrocinadores sim, lembra que é só aquele teste? vamos tirar dps". Só na edição **pro**,

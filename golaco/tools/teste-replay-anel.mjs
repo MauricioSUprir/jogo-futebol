@@ -40,7 +40,7 @@
 //       no gol; giro p95 ≤ 15°/s e máximo ≤ 30°/s;
 //   G10 treinador (parte 2): ele inteiro no quadro em 100%; centro em x ∈ [0,2; 0,45]; cabeça e peito livres ≥ 90%; câmera
 //       fora dos sólidos e a ≥ 0,6 m de qualquer corpo; nada a < 2 m dela no quadro;
-//   G11 anel com 26 vagas ≤ 4 MB; lerQuadro marca it.tecnico e zera it.ocultar; defensorDaLinha nunca devolve o treinador;
+//   G11 anel com 26 vagas ≤ 4 MB (com a pose estendida, 23 juntas: ≤ 4,8 MB); lerQuadro marca it.tecnico e zera it.ocultar; defensorDaLinha nunca devolve o treinador;
 //   G12 a pose do treinador gravada no passo = a ao vivo, bit a bit;
 //   G13 (14/10) a lente da 1ª pessoa e da parte 1 do treinador fora dos sólidos do estádio (solidoEm, 5 cm; acima do chão)
 //       em 100% dos quadros; o que se vê do próprio autor (o quadril e as pernas: o resto fica OCULTO) a ≥ 0,20 m da lente;
@@ -108,6 +108,10 @@ const limBase = (REPLAY, g) => (g.golaco ? REPLAY.gol.maximoGolaco : REPLAY.gol.
 let falhas = 0;
 function reg(nome, medido, meta, ok) { linhas.push([nome, medido, meta, ok ? 'PASSOU' : 'REPROVOU']); if (!ok) falhas++; }
 
+// as juntas do anel do main.js: com a pose estendida (Etapa 5.3d; js/pose-estendida.js), NJX (a orientação da cabeça e as
+// palmas) — a memória e o teto: o do plano, ≤ 4,8 MB; antes dela, as 19 e ≤ 4 MB (no topo: o A13 e o G11 usam)
+let NJA = 19, TETO_MB = 4;
+try { NJA = (await imp('pose-estendida.js')).NJX; TETO_MB = 4.8; } catch (_) { /* a pasta de antes: as 19 */ }
 let RA = null, RR = null;
 try { RA = await imp('render/replay-anel.js'); RR = await imp('render/replay-roteiro.js'); } catch (e) { RA = null; }
 if (!RA || !RR) {
@@ -182,8 +186,8 @@ if (!RA || !RR) {
     // mundo novo: o tick volta → recomeça
     gravar(a, 1, ordem);
     reg('A12 mundo novo (o tick volta): o anel recomeça', `primeiro ${a.primeiro}, último ${a.ultimo}, 1600 ${a.slot(1600)}`, '1, 1, −1', a.primeiro === 1 && a.ultimo === 1 && a.slot(1600) === -1);
-    const aCfg = criarAnel({ ticks: Math.round(REPLAY.segundos / PASSO), vagas: REPLAY.vagas, nj: NJ });
-    reg('A13 memória do anel (REPLAY: 10 s, 24 vagas)', `${fmt(aCfg.bytes / 1048576, 2)} MB`, '≤ 4 MB', aCfg.bytes <= 4 * 1048576);
+    const aCfg = criarAnel({ ticks: Math.round(REPLAY.segundos / PASSO), vagas: REPLAY.vagas, nj: NJA });
+    reg(`A13 memória do anel (REPLAY: 10 s, ${REPLAY.vagas} vagas, ${NJA} juntas)`, `${fmt(aCfg.bytes / 1048576, 2)} MB`, `≤ ${fmt(TETO_MB, 1)} MB`, aCfg.bytes <= TETO_MB * 1048576);
     // contraprova: expulsão (um jogador a menos a partir de 1650) — a última vaga do passo seguinte guarda o que foi
     // gravado 600 passos antes (o mesmo id na mesma vaga): a interpolação não pode ler esse resto
     const aEx = criarAnel({ ticks: 600, vagas: 24, nj: NJ });
@@ -518,7 +522,7 @@ async function itensG() {
   }
   // ---------------------------------------------------------------- G11 (anel sintético)
   {
-    const aCfg = RA.criarAnel({ ticks: Math.round(REPLAY.segundos / C.PASSO), vagas: REPLAY.vagas, nj: NJ });
+    const aCfg = RA.criarAnel({ ticks: Math.round(REPLAY.segundos / C.PASSO), vagas: REPLAY.vagas, nj: NJA });
     const a = RA.criarAnel({ ticks: 60, vagas: REPLAY.vagas, nj: NJ });
     const P0 = new Float32Array(NJ * 3);
     a.inicio(100, 1, false);
@@ -531,9 +535,9 @@ async function itensG() {
     RA.lerQuadro(a, 100, lista, {}, {}, null);
     const tec = lista.find(it => it.id === 211), jog = lista.find(it => it.id === 11);
     const def = RA.defensorDaLinha(a, 100, 1, 20, 1.5);
-    reg('G11 anel com 26 vagas ≤ 4 MB; lerQuadro marca it.tecnico e zera it.ocultar; defensorDaLinha nunca o treinador',
+    reg(`G11 anel com 26 vagas ≤ ${fmt(TETO_MB, 1)} MB; lerQuadro marca it.tecnico e zera it.ocultar; defensorDaLinha nunca o treinador`,
       `${REPLAY.vagas} vagas, ${fmt(aCfg.bytes / 1048576, 2)} MB; treinador tecnico ${tec?.tecnico}, ocultar ${tec?.ocultar}/${jog?.ocultar}; defensor da linha ${def ? def.id : 'nenhum'}`,
-      '26, ≤ 4 MB; true, 0/0; 11', REPLAY.vagas === 26 && aCfg.bytes <= 4 * 1048576 && tec?.tecnico === true && jog?.tecnico === false && tec?.ocultar === 0 && jog?.ocultar === 0 && def?.id === 11);
+      `26, ≤ ${fmt(TETO_MB, 1)} MB; true, 0/0; 11`, REPLAY.vagas === 26 && aCfg.bytes <= TETO_MB * 1048576 && tec?.tecnico === true && jog?.tecnico === false && tec?.ocultar === 0 && jog?.ocultar === 0 && def?.id === 11);
   }
   // ---------------------------------------------------------------- G5 (pênalti) e G1 com "reduzir movimento"
   await itemG5(RO);
