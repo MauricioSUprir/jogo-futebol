@@ -1243,7 +1243,10 @@ async function rostosNoPedido(edicao) {
   // (?mocap=0: os closes das variantes do shader no MESMO quadro medem o shader — com o mocap, que chega sob demanda a qualquer
   // hora, a pose do 6º jogador mudava de uma rodada para outra, e o braço da captura no close de lado pôs um ponto da faixa da
   // borda do logo da manga a 4,9 L* da camisa no C11b; o corpo com o mocap fica nos C0–C2 e no teste-mocap)
-  await nav.pagina.goto(srv.url + `index.html?tm=${ped.id}&q=media&replay=0&comemoracao=0&prejogo=0&hora=dia&corpo=humano&mocap=0`, { waitUntil: 'load' });
+  // (?fisico=0 pelo mesmo motivo: o físico de cada um também chega sob demanda e muda o corpo — a altura, a largura — entre as
+  // variantes do mesmo close (o C12b via 376 mil px mudarem com o cabelo, o C9 a camisa na nuca); o corpo com o físico fica nos
+  // C0–C2 e no teste-fisico)
+  await nav.pagina.goto(srv.url + `index.html?tm=${ped.id}&q=media&replay=0&comemoracao=0&prejogo=0&hora=dia&corpo=humano&mocap=0&fisico=0`, { waitUntil: 'load' });
   await nav.pagina.waitForFunction(() => window.__golaco && window.__golaco.pronto, null, { timeout: 180000 });
   await nav.pagina.waitForFunction(() => window.__golaco.estadio.corpo?.pronto || window.__golaco.estadio.corpo?.erro, null, { timeout: 120000 }).catch(() => {});
   await nav.pagina.evaluate(() => { const g = window.__golaco; g.relogio.usarManual(true); for (let i = 0; i < 60; i++) g.relogio.avancar(1000 / 60); });

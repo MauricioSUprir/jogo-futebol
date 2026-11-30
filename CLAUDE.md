@@ -112,7 +112,9 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   #658 (29/11); o rosto vivo (Etapa 5.3, fase 1 do "100% mais realismo": o tecido mole, o piscar, o olhar, a boca e a mola do
   cabelo) no PR #659 (29/11); a pele dos closes (Etapa 5.4, fase 2: a luz da pele, o relevo da cabeça, o suor e o item 49) no PR
   #661 (30/11); o mocap da locomoção (fase 3a: os itens 50 e 51) no PR #662 (30/11); a fase 3b (os itens 52 e 53: os clipes nas cenas e a pose
-  estendida) no PR #663 (30/11); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38 e 39.
+  estendida) no PR #663 (30/11); a altura e o peso reais (item 132, no TM) no PR #665 (30/11); a altura e o físico de cada
+  jogador no desenho (item 133) no PR #666 (30/11); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33,
+  34, 35, 36, 37, 38, 39, 40 e 41.
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -1351,6 +1353,31 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
       passo).
     - **Quem leva a pose para outro lugar leva os pontos junto**: na elipse das cenas a pose é refeita e a interpolação zerada, e os
       pontos ficavam no lugar velho por um passo (a cabeça a 167°, 103 m fora; `mocap.js recriar`, o S6).
+- **O físico de cada jogador** (dono, 30/11: "a altura. e o físico dos jogadores tem que ser mais real, e baseado na real e
+  parecido"; PR #666; contrato "O físico de cada jogador", `PESQUISA-ETAPA5.md` "O físico de cada jogador"; as escolhas no "Depende
+  do dono" 41): só desenho (fecho 0, hashes IGUAIS, nada no `config.js`, no `anim.js` nem na `comemoracao.js`), nos dois corpos e em
+  todo lugar com jogador (partida, cenas, replay, comemoração, pré-jogo, árbitros, treinadores).
+  - **Quem é:** o `look.height` e o `look.build` do pedido do TM (IMC = 20 + 6 × build); sem eles, a altura e o IMC sorteados FIXOS
+    pelo id na distribuição real da função (`render/fisico.js FISICO.dist`: goleiro 1,89, zagueiro 1,865, ... ponta 1,76).
+  - **A pose** (`render/fisico.js`, puro, sob demanda: `main.js SOB.fisico`, `?fisico=0`): do tornozelo ao pescoço × s, a cabeça do
+    tamanho de hoje (o rosto, a forma do F1 e o cabelo não mudam); os tornozelos e as pontas dos pés EXATAMENTE os do jogo; os
+    joelhos pela IK macia; a pelve desce só o que a perna curta não alcança (com taxa); a cabeça no cabeceio, as mãos do goleiro e o
+    pé perto da bola ficam nos do jogo pela aproximação da bola (a velocidade RELATIVA); deitado (carrinho, mergulho) o corpo volta
+    ao de hoje e a perna é a do jogo.
+  - **A largura:** √(IMC × altura) relativa, por região, em [0,86; 1,16] (`render/esqueleto.js` nas matrizes dos ossos; o manequim
+    nos raios); cabeça, pescoço, mãos e pés como hoje.
+  - Teste `teste-fisico` (padrão; reprova na main); folhas `tools/prints-fisico.mjs`; API `__golaco.estadio.fisico`.
+  - Lições:
+    - **Camada de desenho que segura um contato da simulação prevê a aproximação pela velocidade RELATIVA** (a bola menos o ponto
+      do corpo): pela da bola sozinha o peso subia tarde no cabeceio (o corpo vai ao encontro da bola).
+    - **Peso de contato pela distância de agora dá tranco**: a simulação leva a bola 0,7 m num passo (o domínio) ou põe a bola na
+      mão do goleiro; pesos com estado por jogador e taxa, e a mão que já está na bola andando junto do corpo vai na hora.
+    - **Duas mãos perto da bola não é segurar**: os braços abertos do pulo do cabeceio passam perto dela; segurar pede as mãos JUNTAS.
+    - **Corpo deitado não tem altura**: escalar a perna esticada do carrinho dobrava o joelho do alto 20 cm para fora da do jogo.
+    - **`Math.max(...lista)` estoura a pilha** com ~1 milhão de amostras (o laço `maior()` no teste).
+    - **`hash-igual` e `hash-partida` em paralelo dividem a base temporária**: um derruba o outro; rodar um de cada vez.
+    - **O que chega sob demanda e muda o corpo** (o mocap, o físico) muda as variantes de um close no mesmo quadro: o teste que
+      compara variantes abre sem ele (`?mocap=0&fisico=0`) e o corpo com ele fica num teste próprio.
 - **Cabelos 3D** (Etapa 5, 28/11; dono: "faz os rostos certos de cada jogador, mas faz ficar boa, o formato da cabeça,
   cabelo etc."; PR #656; contrato "Cabelos 3D — Etapa 5", `PESQUISA-ETAPA5.md` "Cabelo 3D dos jogadores"; item 131 da FILA,
   as escolhas no "Depende do dono" 34): só com o corpo humano (`?corpo=humano` e a edição pro). Só desenho (fecho 0, hashes

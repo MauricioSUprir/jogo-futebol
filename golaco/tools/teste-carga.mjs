@@ -42,7 +42,10 @@ const SOB_DEMANDA_ARQ = ['js/render/replay.js', 'js/render/replay-roteiro.js', '
   // o mocap da locomoção (Etapa 5.3: a camada e os ciclos capturados; até chegarem, a pose do jogo), os clipes das cenas (5.3c:
   // chegam juntos) e as contas da pose estendida (5.3d: com o mocap e o corpo humano; as constantes, js/pose-estendida.js, são do
   // 1º quadro — o main.js aloca as poses com elas)
-  'js/mocap.js', 'assets/mocap/locomocao.js', 'assets/mocap/cenas.js', 'js/pose-estendida-contas.js'];
+  'js/mocap.js', 'assets/mocap/locomocao.js', 'assets/mocap/cenas.js', 'js/pose-estendida-contas.js',
+  // o físico de cada jogador (a altura e a largura pelo look do TM ou pelo sorteio da posição; até chegar, o corpo de hoje, e
+  // chegando entra numa rampa)
+  'js/render/fisico.js'];
 // a fonte da cara do TM na pausa sem ?tm (item 58): só com a pausa na tela ou pela pré-carga dela (main.js SOB.pausa) — nunca no
 // download inicial sem ?tm (com ?tm o tm.css a usa desde o 1º quadro)
 const FONTES_PAUSA = ['assets/tm/fontes/inter-400.woff2', 'assets/tm/fontes/inter-600.woff2', 'assets/tm/fontes/inter-800.woff2'];

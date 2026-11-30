@@ -289,7 +289,7 @@ const HUD_COBRANCA = () => {
 if (!SO || SO.split(',').some(x => x !== '7')) for (const tela of TELAS) {
   const s = await abrir({ largura: tela.largura, altura: tela.altura, toque: tela.toque });
   const pg = s.pagina;
-  await pg.goto(`${srv.url}?semente=5&q=${tela.q}&replay=0&comemoracao=0${tela.entalhe ? '&entalhe=1' : ''}`, { waitUntil: 'load' });
+  await pg.goto(`${srv.url}?semente=5&q=${tela.q}&replay=0&comemoracao=0&fisico=0${tela.entalhe ? '&entalhe=1' : ''}`, { waitUntil: 'load' });
   await pg.waitForFunction(() => window.__golaco && window.__golaco.pronto, null, { timeout: 180000 });
   await pg.evaluate(() => window.__golaco.relogio.usarManual(true));
   // o módulo da bola parada é carregado sob demanda (fora do download inicial): antes, nada dele na página
@@ -673,7 +673,7 @@ const pct = (v, p) => { const o = [...v].sort((a, b) => a - b); return o.length 
 if (!SO || SO.split(',').includes('7')) for (const T of TELAS7) {
   const s = await abrir({ largura: T.largura, altura: T.altura, dpr: T.dpr, toque: T.toque });
   const pg = s.pagina;
-  await pg.goto(`${srv.url}?semente=5&q=media&replay=0&comemoracao=0${T.toque ? '&toque=1&entalhe=1' : ''}`, { waitUntil: 'load' });
+  await pg.goto(`${srv.url}?semente=5&q=media&replay=0&comemoracao=0&fisico=0${T.toque ? '&toque=1&entalhe=1' : ''}`, { waitUntil: 'load' });
   await pg.waitForFunction(() => window.__golaco && window.__golaco.pronto, null, { timeout: 240000 });
   await pg.evaluate(() => { const g = window.__golaco; g.relogio.usarManual(true); for (let i = 0; i < 240; i++) g.relogio.avancar(1000 / 60, { desenhar: false }); });
   // a 1ª cobrança mirada: os programas WebGL antes e depois de a mira aparecer (compilada na carga do módulo — main.js

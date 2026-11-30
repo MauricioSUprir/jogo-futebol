@@ -183,7 +183,7 @@ import { ELENCOS, elencoDoJogador, fichaDe } from './elenco.js';
 import { criarPrejogo } from './render/prejogo.js';
 import { criarVaoPlacas } from './render/vao-placas.js';
 import { PREJOGO } from './prejogo-roteiro.js';
-import { criarAnel, lerQuadro, tempoEstadio as tempoEstadioAnel, jogadorNoTick, marcasDoPasso } from './render/replay-anel.js';
+import { criarAnel, lerQuadro, tempoEstadio as tempoEstadioAnel, jogadorNoTick, marcasDoPasso, poseNoTick, bolaNoTick } from './render/replay-anel.js';
 import { criarTecnicos, criarLeitura, leituraDoMundo, passoTecnicos, afastarDeTecnicos, infoTecnicos, IDS_TECNICOS, kitTecnico, treinadorDoTime } from './tecnicos.js';
 import { OCULTA, KITS } from './render/jogador3d.js';
 import {
@@ -503,12 +503,43 @@ function camadaMocap(j, e, inicio) {
 }
 // (5.3d: o olhar depois de tudo o que mexe na pose)
 function olharMocap(j, e, inicio) { if (MOC_D && e.mc) MOC.olharJogo(j, mundo, e.atu, e.mc, inicio || e.mc.ol == null); }
+// o FÍSICO de cada jogador (dono, 30/11: "a altura. e o físico dos jogadores tem que ser mais real, e baseado na real e parecido"):
+// render/fisico.js sob demanda (SOB.fisico; ?fisico=0 nunca baixa) — o desenho de cada um no corpo dele (os dois corpos), pela
+// altura e pelo IMC do look do pedido do TM (tm3d.js aparencia) ou pelo sorteio fixo do id na distribuição real da posição
+let MOD_FIS = null;
+const FISICO_ON = params.get('fisico') !== '0';
+/** O look do TM de um id (o pedido v2: players[].look {height, build}) ou null. */
+function lookDoTM(id) {
+  const e = TM?.mapa?.[id];
+  if (!e) return null;
+  const t = e.lado === 1 ? PEDIDO_TM?.away : PEDIDO_TM?.home;
+  return t?.players?.find(q => q.tmId === e.tmId)?.look ?? null;
+}
+/** Quem é cada id para o físico (render/jogador3d.js definirCorpos): o look do TM e a posição natural da ficha. */
+const corpoDoJogador = id => ({ look: lookDoTM(id), pos: fichaDe(id)?.pos ?? null });
+// a 1ª pessoa do replay (render/replay-olhos.js): a cabeça DESENHADA do autor (a bola do passo e a velocidade pelos vizinhos)
+const _poseCab = new Float32Array(NJX * 3), _poseCabF = new Float32Array(NJX * 3);
+const _bCab0 = { x: 0, y: 0, z: 0 }, _bCab1 = { x: 0, y: 0, z: 0 }, _bCab = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 };
+function cabecaDesenhada(an, tick, id, c) {
+  if (!MOD_FIS || !jog3d || !poseNoTick(an, tick, id, _poseCab)) return c;
+  let bola = null;
+  if (bolaNoTick(an, tick, _bCab0)) {
+    const ant = bolaNoTick(an, tick - 1, _bCab1);
+    _bCab.x = _bCab0.x; _bCab.y = _bCab0.y; _bCab.z = _bCab0.z;
+    _bCab.vx = ant ? (_bCab0.x - ant.x) / PASSO : 0; _bCab.vy = ant ? (_bCab0.y - ant.y) / PASSO : 0; _bCab.vz = ant ? (_bCab0.z - ant.z) / PASSO : 0;
+    bola = _bCab;
+  }
+  jog3d.ajustarPoseDe(id, _poseCab, bola, _poseCabF);
+  c.x = _poseCabF[JUNTA.cabeca * 3]; c.y = _poseCabF[JUNTA.cabeca * 3 + 1]; c.z = _poseCabF[JUNTA.cabeca * 3 + 2];
+  return c;
+}
 const SOB = {
   replay: {
     carga: null, ok: false,
     baixar: () => import('./render/replay.js'),
     criar(md) {
       diretor = md.criarDiretor({ anel, aspecto: window.innerWidth / window.innerHeight });
+      diretor.definirCabeca?.(cabecaDesenhada);
       if (cam) diretor.redimensionar(window.innerWidth / window.innerHeight, Math.min(window.innerWidth, window.innerHeight) < 520);
     },
   },
@@ -537,6 +568,11 @@ const SOB = {
       pausaChave = null;
       if (hud.menuAberto) atualizarPausa(true);
     },
+  },
+  fisico: {
+    carga: null, ok: false,
+    baixar: () => (FISICO_ON ? import('./render/fisico.js') : Promise.resolve(null)),
+    criar(md) { MOD_FIS = md; if (md && jog3d) jog3d.ligarFisico(md); },
   },
   mocap: {
     carga: null, ok: false,
@@ -4770,6 +4806,9 @@ async function iniciar() {
   jog3d = criarJogadores3D(cena3d.cena, qAtual, { corpo: corpoPedido === 'humano' ? 'humano' : null, vivo: params.get('vivo') !== '0' });
   // uniformes do Total Match (resolvidos sem confusão: identidade.js) nas chaves que o elenco dele usa
   if (IDENT) jog3d.definirKits(IDENT.kits);
+  // o físico de cada um (render/fisico.js: o look do TM e a posição da ficha; chega sob demanda)
+  jog3d.definirCorpos(corpoDoJogador);
+  if (MOD_FIS) jog3d.ligarFisico(MOD_FIS);
   // a cena de substituição com o máximo de trocas numa parada (5 + 5) desenha 22 + 10 reservas + o quarto árbitro (+ os
   // 2 treinadores); mais 3 vagas para os árbitros das cenas das paradas (200–202: o árbitro e os assistentes)
   jog3d.reservar(22 + 2 * CFG.PARTIDA.subsMax + 1 + (TECNICOS_ON ? IDS_TECNICOS.length : 0) + 3);
@@ -5117,9 +5156,9 @@ const api = {
    * chegaram — os testes de navegador esperam por ele depois do pronto (waitForFunction); estado = {replay, editor, cenas}.
    */
   sobDemanda: {
-    ja() { if (!SOB.replay.ok || !SOB.editor.ok || !SOB.cenas.ok || !SOB.cadeiras.ok || !SOB.pausa.ok || !SOB.mocap.ok) carregarSobDemanda().catch(() => {}); return SOB.replay.ok && SOB.editor.ok && SOB.cenas.ok && SOB.cadeiras.ok && SOB.pausa.ok && SOB.mocap.ok; },
-    get carregado() { return SOB.replay.ok && SOB.editor.ok && SOB.cenas.ok && SOB.cadeiras.ok && SOB.pausa.ok && SOB.mocap.ok; },
-    get estado() { return { replay: SOB.replay.ok, editor: SOB.editor.ok, cenas: SOB.cenas.ok, cadeiras: SOB.cadeiras.ok, pausa: SOB.pausa.ok, mocap: SOB.mocap.ok && !!MOC_D, prepartida: !!MOD_PP }; },
+    ja() { if (!SOB.replay.ok || !SOB.editor.ok || !SOB.cenas.ok || !SOB.cadeiras.ok || !SOB.pausa.ok || !SOB.mocap.ok || !SOB.fisico.ok) carregarSobDemanda().catch(() => {}); return SOB.replay.ok && SOB.editor.ok && SOB.cenas.ok && SOB.cadeiras.ok && SOB.pausa.ok && SOB.mocap.ok && SOB.fisico.ok; },
+    get carregado() { return SOB.replay.ok && SOB.editor.ok && SOB.cenas.ok && SOB.cadeiras.ok && SOB.pausa.ok && SOB.mocap.ok && SOB.fisico.ok; },
+    get estado() { return { replay: SOB.replay.ok, editor: SOB.editor.ok, cenas: SOB.cenas.ok, cadeiras: SOB.cadeiras.ok, pausa: SOB.pausa.ok, mocap: SOB.mocap.ok && !!MOC_D, fisico: SOB.fisico.ok && !!MOD_FIS, prepartida: !!MOD_PP }; },
   },
   /** A tela "Editar time" (aberto, abrir, voltar = PRONTO, esc, aba, rascunho). */
   editor: {
@@ -5992,6 +6031,10 @@ const api = {
       pose: id => jog3d?.poseDesenhada?.(id, new Float32Array(NJX * 3)) ?? null, ocultar: m => jog3d?.forcarOculta?.(m), OCULTA },
     /** O rosto vivo (render/humano3d.js vivo, vivoDe, forcarVivo). */
     vivo: { estado: () => jog3d?.humano?.vivo ?? null, de: id => jog3d?.vivoDe?.(id) ?? null, forcar: m => jog3d?.forcarVivo?.(m) },
+    /** O físico de cada jogador (render/fisico.js): de(id) = {altura, imc, s, w, origem}; pose(id) = a pose no corpo dele (os dois
+     *  corpos; sem a postura do corpo humano); forcar({id: {altura, imc}}) (testes e folhas; null volta ao look/sorteio). */
+    fisico: { ligado: () => !!MOD_FIS, de: id => jog3d?.fisicoDe?.(id) ?? null, pose: id => jog3d?.poseFisico?.(id, new Float32Array(NJX * 3)) ?? null,
+      forcar: m => jog3d?.forcarFisico?.(m) },
     /** As cores do manequim de um jogador desenhado no último quadro (render/jogador3d.js coresDe; o kit misto da troca). */
     coresJogador(id) { return jog3d?.coresDe ? jog3d.coresDe(id) : null; },
     get bolaDesenhada() { return { ..._bpDes }; },

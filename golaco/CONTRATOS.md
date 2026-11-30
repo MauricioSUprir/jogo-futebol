@@ -7313,3 +7313,91 @@ roda só ele): 16a a função do shader na textura da página = o JS (4096 ponto
 força 1 ÷ 0: o gramado na sombra escurece e o ao sol fica, os jogadores também, a sombra do jogador dentro da do estádio não
 escurece de novo e aparece sem ela, de noite nada), 16f–16h no Golaço (o painel da torre, as fatias no tempo ocioso, as mesmas
 chamadas e triângulos que com `?sombra=0`, +1 textura).
+
+## O físico de cada jogador (30/11; PR #666; contrato)
+
+O dono (30/11): "a altura. e o físico dos jogadores tem que ser mais real, e baseado na real e parecido". SÓ DESENHO: o
+`fecho-hash --diff origin/main` 0, o `hash-igual` e o `hash-partida` IGUAIS; o `config.js`, o `anim.js` e a `comemoracao.js` não
+mudam. Pesquisa: `PESQUISA-ETAPA5.md` "O físico de cada jogador".
+
+### Quem é (`render/fisico.js fisicoDe(o)`)
+- `o = {id, goleiro, tecnico, arbitro, pos, look, forcado}` → `F = {altura, imc, s, w, ossos: Float32Array(25), segs:
+  Float32Array(16), origem}` (`origem`: 'look' | 'sorteio' | 'forcado').
+- **O look do TM** (o pedido v2, `players[k].look`): `height` em m (aceito de 1,3 a 2,4 e limitado a [1,58; 2,06]) e `build` em [0; 1]
+  com IMC = 20 + 6 × build (o inverso do `tm3d.js aparencia`; limitado a [19; 28]). A página lê pelo `tmId` do mapa do TM
+  (`main.js lookDoTM`); o resto do pedido não muda.
+- **Sem o look:** `sorteioFisico(id, grupo)`, uma normal FIXA pelo id (o hash inteiro do id, o mesmo em todo motor JS), truncada em ±2
+  desvios, pela tabela `FISICO.dist` (altura m e desvio, IMC e desvio):
+
+  | grupo | altura | IMC |
+  |---|---|---|
+  | GOL | 1,890 ± 0,045 | 24,3 ± 1,2 |
+  | ZAG | 1,865 ± 0,045 | 23,6 ± 1,1 |
+  | LAT (LD, LE, ADD, ADE) | 1,775 ± 0,050 | 23,2 ± 1,1 |
+  | VOL | 1,800 ± 0,050 | 23,5 ± 1,1 |
+  | MEI (MC, MEI) | 1,775 ± 0,055 | 23,0 ± 1,1 |
+  | PON (MD, ME, PD, PE) | 1,760 ± 0,055 | 23,0 ± 1,1 |
+  | ATA (SA, ATA) | 1,815 ± 0,060 | 23,6 ± 1,2 |
+  | árbitro (o kit 'arbitro' ou os ids 200–203) | 1,790 ± 0,050 | 23,4 ± 1,2 |
+  | treinador | 1,780 ± 0,060 | 25,0 ± 1,8 |
+  | outro (sem posição) | 1,810 ± 0,060 | 23,3 ± 1,3 |
+
+  A posição vem da ficha do elenco (`main.js fichaDe(id).pos`); sem ficha, `goleiro` → GOL, senão 'outro'.
+- **O fator da altura:** `s = (altura − 0,08 − (1,775 − 1,5258)) ÷ (1,5258 − 0,08)` (o corpo de hoje mede 1,775 m: o alto da cabeça
+  do `corpo.bin`; a junta do pescoço a 1,5258 m e o tornozelo a 0,08 m no repouso). `NEUTRO` = s 1, larguras 1.
+- **A largura:** `w = √((IMC ÷ 23,3) × (altura ÷ 1,775))`; por região `f = 1 + ganho × (w − 1)` limitado a [0,86; 1,16] com os
+  ganhos `FISICO.ganho`; os ossos do pescoço, da cabeça, das mãos e dos pés com 1; os ajudantes de meio giro pela média das duas
+  regiões; o segmento peito–pescoço do manequim com a metade.
+
+### A pose (`ajustarPose(P, F, B, out, info, est, dt)`; a pose do `anim.js` com a estendida — NJX juntas)
+1. **A escala:** as juntas do tronco, dos braços e dos quadris escalam por `s` em volta da coluna da pelve a partir do tornozelo
+   mais baixo (a pelve sobe `(s − 1) × (pelve.y − tornozelo mais baixo)`); a cabeça e os pontos dela (19–22 da pose estendida)
+   TRANSLADAM com o pescoço sem escalar.
+2. **Os pés:** os tornozelos e as pontas dos pés = os do jogo (bit a bit).
+3. **Os joelhos:** a IK de dois ossos com `s × ` o comprimento da coxa e da canela da pose, a IK macia acima de 0,96 do alcance (a
+   perna estica o resto), do lado da dobra do jogo, nunca abaixo de `min(joelho do jogo, 0,06 m)`.
+4. **A pelve que desce:** a perna APOIADA (o tornozelo até 0,10–0,16 m, a ponta até 0,035–0,08 m, ou o pé perto da bola) que não
+   alcança desce a pelve o que passaria de 3% de estiramento, no máximo 0,14 m e só com a pelve acima de 0,35–0,75 m; com o estado,
+   desce a ≤ 0,5 m/s e volta a ≤ 0,2 m/s.
+5. **Os contatos pela bola** (`seguirBola(est, bola, dt, corte)`: a bola desenhada, a velocidade por filtro de 1ª ordem de 0,08 s;
+   um salto > 60 m/s é corte): para a cabeça, o peito, as mãos e os pés, a aproximação mais perto em ±0,42 s pela velocidade
+   relativa (a gravidade pela altura da bola, de 0,12 a 0,25 m), o peso = o maior entre a rampa da distância de agora e a da
+   aproximação × a rampa do tempo (0,10–0,42 s). A cabeça e o peito puxam o tronco (`δc = (1 − s)(Q − pelve)`, Q entre o peito e
+   o pescoço pela altura da bola); as mãos vão à do jogo com o cotovelo pela IK; com as DUAS mãos perto da bola e juntas (até
+   0,30–0,45 m uma da outra: `segura`) o tronco não é puxado. Os pesos sobem no máximo 1 em 0,15 s e descem 1 em 0,25 s; a mão que
+   já está na bola com a bola andando junto da pelve (até 4,5–7 m/s relativos) vai na hora.
+6. **Deitado** (o tronco a 42–68° da vertical ou a pelve abaixo de 0,32–0,5 m): `s → 1` em 0,3 s (com o estado) e o joelho vai ao do
+   jogo com a bola a até 0,35–0,6 m da canela.
+- **O estado** é por jogador e pelo desenho (`jogador3d.js estFis`): zera no corte e em quem não foi desenhado no quadro de antes.
+  Sem estado (`est` null) a pose sai sem as taxas (a 1ª pessoa do replay).
+- **Garantias:** com `s` 1 e larguras 1, `out` = a cópia de `P` (G1); `FISICO.ligado` false = a cópia (G2); a mesma entrada dá a mesma
+  saída (G4).
+
+### O desenho
+- **Manequim:** as juntas da pose do físico; o raio de cada segmento × `F.segs`.
+- **Corpo humano** (`render/esqueleto.js`): `pele(po, out, off, v, peso, corpo)` e `postura(..., corpo)` com `corpo = F` e
+  `corpo.sPose` (o `s` efetivo do quadro, que deitado vai a 1): os comprimentos do desenho × s, o estiramento de cada osso limitado a
+  [0,9; 1,1] × s (o osso do pescoço fora), as colunas X/Z da matriz de cada osso × `F.ossos[b]` depois dos ajudantes. Sem `corpo` ou
+  com o NEUTRO: bit a bit o de hoje (G3 do `teste-fisico`).
+- **O rosto e o cabelo:** a cabeça não escala nem alarga: a forma do F1, o rosto vivo e o cabelo 3D (a folga de 3 mm medida contra a
+  cabeça do `corpo.bin`) continuam valendo. O pescoço não alarga.
+- **`jogador3d.js`:** `ligarFisico(md)`, `definirCorpos(fn)` (id → `{look, pos}`; o `main.js corpoDoJogador`), `forcarFisico(mapa)`
+  (id → `{altura, imc}`; sem a rampa), `fisicoDe(id)`, `ajustarPoseDe(id, pose, bola, out, info)`, `poseFisico(id, out)`. A
+  `poseDesenhada` e as marcas acima do controlado e do pressionador usam a pose do físico. Ao chegar o módulo, rampa de 0,6 s.
+- **Replay em 1ª pessoa:** `replay-olhos.js definirCabecaDesenhada(fn)` (o `main.js cabecaDesenhada`: a pose e a bola do anel no
+  tick pelo `ajustarPoseDe`, sem estado), ligado pelo `replay.js definirCabeca`.
+- **Página:** `?fisico=0` não baixa o módulo (o corpo de hoje); `__golaco.estadio.fisico = {ligado(), de(id), pose(id), forcar(mapa)}`.
+
+### Testes
+- `tools/teste-fisico.mjs` (padrão; `--js <pasta>`, `--sementes`, `--min`, `--detalhe`; reprova na main): A1 a altura desenhada de pé
+  = a do look ± 1,5 cm (manequim e corpo humano, 1,60–2,05 m); A2 o sorteio (média ± 0,6 cm, desvio ± 15%, o mesmo id = o mesmo
+  corpo); A3 a ordem (mais alto e mais largo) e os limites; P1 tornozelos e pontas ≤ 1 mm; P2 o joelho; P3 a cabeça no cabeceio (no
+  ar p95 ≤ 5 mm, máximo ≤ 8 mm); P4 as mãos do goleiro (p95 ≤ 5 mm, máximo ≤ 15 mm); P5 a perna do carrinho (p95 ≤ 1 cm, máximo ≤ 2
+  cm, ≥ 20 instantes); P6 os saltos novos (≤ 1 em 100 mil acima de s × o do jogo + o maior de 2,5 cm e 25%, nunca 5 cm); P7 a pelve
+  (a 2ª diferença p99 e p99,9 ≤ a do jogo × s × 1,15); P8 o estiramento (p99 ≤ 5%, máximo ≤ 9%); P9 o esqueleto do corpo humano (os
+  saltos ≤ os de hoje; as juntas = as da pose ≤ 1 mm); E1 o rosto (≤ 0,5 mm); E2 o cabelo a ≥ 10 mm do corpo nos físicos extremos;
+  E3 a coxa e o braço da malha (± 25%); K1 ≤ 2× a pose do jogo dos mesmos jogadores no mesmo laço (~0,1 ms por 22); G1–G4.
+- `teste-corpo-tela`: a página dos closes da edição pro com `?fisico=0` (como o `?mocap=0`: o que chega sob demanda muda o corpo
+  entre as variantes do mesmo close).
+- `teste-carga`: o `js/render/fisico.js` no `SOB_DEMANDA_ARQ`.
+- Folhas: `tools/prints-fisico.mjs <pasta> [--corpos manequim,humano] [--so fila,extremos,cabeceio,carrinho]`.
