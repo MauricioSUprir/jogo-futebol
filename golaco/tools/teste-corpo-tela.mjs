@@ -169,6 +169,9 @@ if (!SO_PRO) try {
   const A = await abrirPagina(CEL, URL0 + '&q=media&toque=1&corpo=humano');
   await A.pagina.waitForFunction(() => window.__golaco.estadio.corpo?.pronto || window.__golaco.estadio.corpo?.erro, null, { timeout: 120000 }).catch(() => {});
   humanoCel = await medir(A, SO_CABELO ? 300 : 600);
+  // (o cabelo 3D chega sob demanda DEPOIS do corpo: com o runner cheio, a medida do C16 saía antes dele — "0 visíveis, multiDraw
+  // undefined" no CI do #664; espera a biblioteca dele pronta, ou o erro, andando o relógio manual do medir, como o rostoVivoNaTela)
+  await A.pagina.waitForFunction(() => { const g = window.__golaco; g.relogio.avancar(1000 / 60); const c = g.estadio.corpo?.cabelos; return c?.pronto || c?.erro; }, null, { timeout: 60000, polling: 200 }).catch(() => {});
   cabCel = await chamadasCabelo(A.pagina);
   erros.push(...A.erros.map(e => 'celular humano: ' + e));
   await A.navegador.close();
