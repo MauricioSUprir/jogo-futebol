@@ -5473,12 +5473,14 @@ dono" 38. Os dados: `assets/mocap/CREDITOS.md` (Rocketbox MIT, CMU "free for all
   `familiaMin`), `pesosDirecao`, `amostrar(D, u, v, vf, vl, id, t, Q, giro, parado, corre, pd)` (a B-spline quadrática pelas 32
   amostras; a velocidade pela curva suave entre as faixas; `corre` 0–1 separa o andar da corrida; `pd` os pesos da direção
   prontos), `aplicarMocap(D, P, j, w, op)` → o peso aplicado, `pesoJogo`, `estadoJogo(j, m, P, est, inicio)`, `seguirFase`,
-  `corridaAlvo`, `ANDAR_CORRER`, `camadaCena(D)` (o que o `marcha.js` chama nas cenas).
+  `corridaAlvo`, `ANDAR_CORRER`, `bracosPassada(P, j, o)` (os dois braços da passada: a conta do `anim.js` copiada — o G9 do
+  `teste-mocap` confere contra a pose do jogo), `camadaCena(D)` (o que o `marcha.js` chama nas cenas; o estado delas pelo
+  `filtrarCena`).
   - **o peso** (`pesoJogo`, função pura do estado): zero no mergulho, no carrinho e no pulo do cabeceio (sai `pulo` ticks antes;
     volta do contato ao fim), no salto da barreira, no meio da pedalada; × a conferência do braço do `marcha.js` (o goleiro com as
     mãos prontas, a bola nas mãos, a lateral, o arremesso: o braço fora da passada tira tudo); de 6 a 8 m/s passa à pose do jogo.
-  - **o estado** (um por jogador; `estadoJogo` no jogo — o `main.js` guarda em `e.mc` —, o `filtrarMarcha` + `camadaCena` nas
-    cenas): a velocidade e as componentes filtradas (`filtroV`, `filtroDir`; teto `acel` 8 m/s²), a TROCA do andar para a corrida
+  - **o estado** (um por jogador; `estadoJogo` no jogo — o `main.js` guarda em `e.mc` —; nas cenas o objeto do `filtrarMarcha` do
+    ator, que dá o relógio `est.t`, com o `filtrarCena` daqui por cima): a velocidade e as componentes filtradas (`filtroV`, `filtroDir`; teto `acel` 8 m/s²), a TROCA do andar para a corrida
     em no mínimo `troca` 0,35 s (pela velocidade, a freada atravessava a faixa de 1,8 a 2,4 m/s em 4–5 passos), os pesos da
     direção (de lado para cada lado, de costas) em no mínimo `direcao` 0,35 s, a fase do DESENHO por um rastreador de 2ª ordem
     (`faseW`: o ritmo da passada muda de uma vez no pouso, a fase do desenho muda a aceleração), o peso numa rampa de `rampa` 0,25 s
@@ -5487,24 +5489,26 @@ dono" 38. Os dados: `assets/mocap/CREDITOS.md` (Rocketbox MIT, CMU "free for all
   - **a pose**: a pelve gira em volta do quadril do pé no apoio (o peso pelo sin² da fração do apoio do jogo; o meio sem pé) e só
     o que cabe (os quadris girados alcançam os tornozelos); a coluna, o pescoço e a cabeça pelo desvio no referencial de cada
     segmento; as clavículas no peito da camada; o BRAÇO = o da pose + o peso × o desvio da captura em relação ao braço da passada
-    (`marcha.js bracosPassada`, a conta do `anim.js`): a mão pela soma e o cotovelo pela IK de dois ossos — num gesto da cena ou
+    (`bracosPassada`, a conta do `anim.js`): a mão pela soma e o cotovelo pela IK de dois ossos — num gesto da cena ou
     numa ação, o desvio por cima dele (misturando, a mão erguida passava pelo meio do caminho até a pendurada); o braço afastado do
     lado ao menos `abreMin`; as pernas pela IK com os tornozelos presos; o antebraço fora da coxa (`foraDaCoxa`: a falta suave de
     `margemCoxa`, e o salto da conta — o joelho da pose que salta 13 cm quando o pé sai do chão — vai para um desvio que volta por
     uma mola, `coxaMola`/`coxaTranco`: Bollo, GDC 2018).
-- **As cenas** (`js/marcha.js`): `ligarMocap(camada)` (o `main.js` e o `teste-marcha` chamam com `camadaCena(D)`), `mocapLigado()`,
-  `bracosPassada(P, j, o)` (os dois braços da passada; a `conferencia` usa a mesma), `MOC_FILTRO` (as cópias das constantes do
-  `MOCAP` e do `ANDAR_CORRER`: este módulo não importa o mocap). Com a camada ligada, o `marchar` chama ela no lugar da procedural
-  (a fase espalhada, o ritmo de cada um, a rampa e a conferência ficam); nas cenas SEM o ciclo parado: o peso pela velocidade de
+- **As cenas** (`js/marcha.js`, no download inicial: só o gancho, +0,5 KB): `ligarMocap(camada)` (o `main.js` e o `teste-marcha`
+  chamam com `camadaCena(D)`), `mocapLigado()` e o relógio do ator no `filtrarMarcha` (`est.t`; o resto do estado mora no
+  `mocap.js`). Com a camada ligada, o `marchar` chama ela no lugar da procedural (a fase espalhada, o ritmo de cada um, a rampa e a
+  conferência ficam); nas cenas SEM o ciclo parado: o peso pela velocidade de
   agora numa rampa (`entra` 0,6 s, `sai` 0,2 s) — quem para fica FIXO com a pose de base, a respiração e os gestos (que entram num
   passo) por cima; a fila e os treinadores parados ficam como eram.
 - **A página** (`js/main.js`): `SOB.mocap` (o módulo e o asset sob demanda; com `?mocap=0` nada baixa); `camadaMocap(j, e, inicio)`
   logo depois da pose do jogo e ANTES dos gestos da disputa e do anel do replay (o replay grava o que foi desenhado); os dados que
   chegam no meio do jogo entram com o peso do zero. `tools/lib/anel-node.mjs` grava o anel igual (com `{mocap: false}`, sem).
 - **Testes**: `teste-mocap` (Node, padrão: D1–D4 os dados, M1–M5 as metas na pose desenhada da partida IA × IA de 2,4 a 5,5 m/s
-  contra a captura, G1–G8 as garantias; `--sem-camada` reprova M1–M3); `teste-marcha` com a camada (G1, G2 por boneco e tick nas 6
+  contra a captura, G1–G9 as garantias; `--sem-camada` reprova M1–M3); `teste-marcha` com a camada (G1, G2 por boneco e tick nas 6
   cenas, G3, G5, G8, S3, S4; B4 e B6 com a régua da captura; `--sem-mocap` mede a procedural; o mocap que existe e não carrega
-  reprova); `teste-carga` (`SOB_DEMANDA_ARQ`: o `mocap.js` e o `locomocao.js` fora do download inicial). Lições:
+  reprova); `teste-carga` (`SOB_DEMANDA_ARQ`: o `mocap.js` e o `locomocao.js` fora do download inicial; o `sobDemanda.ja()` da
+  página espera o mocap também). Folhas: `tools/prints-mocap.mjs <pasta>` (antes | depois, de lado e de frente, uma passada).
+  Lições:
   - **um tranco da mão sai de toda mistura cujo peso anda depressa** (a velocidade filtrada atravessando uma faixa, a direção, o
     giro, a rampa da velocidade): o peso por uma curva suave e o estado com teto de mudança + um filtro depois dele;
   - **o salto da pose de baixo vira salto da camada** quando a camada reage a ela (o joelho que salta e o braço encostado): inercializar
