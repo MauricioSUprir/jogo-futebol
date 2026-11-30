@@ -160,6 +160,21 @@ const misturaAlvo = v => suave(MARCHA.vSai[0], MARCHA.vSai[1], v);
  * amp·sen(π·fase) e a dobra fixa `flex`, dos ombros da pose; a camada inteira até MARCHA.confere[0], nada além de [1].
  */
 export function conferencia(P, j) {
+  let desvio = 0;
+  for (let q = 0; q < 2; q++) {
+    const iC = q ? J.cotoveloD : J.cotoveloE, iM = q ? J.maoD : J.maoE;
+    bracoPassada(P, j, q, _C, _H);
+    desvio = Math.max(desvio,
+      hyp(P[iC * 3] - _C[0], P[iC * 3 + 1] - _C[1], P[iC * 3 + 2] - _C[2]),
+      hyp(P[iM * 3] - _H[0], P[iM * 3 + 1] - _H[1], P[iM * 3 + 2] - _H[2]));
+  }
+  return 1 - suave(MARCHA.confere[0], MARCHA.confere[1], desvio);
+}
+/**
+ * O braço da passada do braço q (0 = E) da pose P — a conta do anim.js, a mesma da conferência: o balanço amp·sen(π·fase) e a
+ * dobra `flex`, dos ombros da pose — com o cotovelo em C e a mão em H (o js/mocap.js soma a ele o desvio da captura).
+ */
+export function bracoPassada(P, j, q, C, H) {
   const s = hyp(j.vx, j.vz), fase = j.fase;
   const iE = J.ombroE * 3, iD = J.ombroD * 3;
   let orx = P[iD] - P[iE], orz = P[iD + 2] - P[iE + 2];
@@ -168,16 +183,10 @@ export function conferencia(P, j) {
   const ofx = orz, ofz = -orx;
   const amp = lerp(0.25, 0.95, clamp(s / 7, 0, 1)), flex = lerp(0.35, 1.45, clamp(s / 5, 0, 1));
   const abre = MARCHA.abre + (j.cond && j.cond.pedalada ? 0.35 : 0);
-  let desvio = 0;
-  for (let q = 0; q < 2; q++) {
-    const lado = q ? 1 : -1, iO = q ? J.ombroD : J.ombroE, iC = q ? J.cotoveloD : J.cotoveloE, iM = q ? J.maoD : J.maoE;
-    const bal = amp * Math.sin(Math.PI * fase) * (lado < 0 ? 1 : -1);
-    braco(P[iO * 3], P[iO * 3 + 1], P[iO * 3 + 2], ofx, ofz, orx, orz, lado, bal, bal + flex, abre);
-    desvio = Math.max(desvio,
-      hyp(P[iC * 3] - _C[0], P[iC * 3 + 1] - _C[1], P[iC * 3 + 2] - _C[2]),
-      hyp(P[iM * 3] - _H[0], P[iM * 3 + 1] - _H[1], P[iM * 3 + 2] - _H[2]));
-  }
-  return 1 - suave(MARCHA.confere[0], MARCHA.confere[1], desvio);
+  const lado = q ? 1 : -1, iO = q ? J.ombroD : J.ombroE;
+  const bal = amp * Math.sin(Math.PI * fase) * (lado < 0 ? 1 : -1);
+  braco(P[iO * 3], P[iO * 3 + 1], P[iO * 3 + 2], ofx, ofz, orx, orz, lado, bal, bal + flex, abre);
+  if (C !== _C) { C[0] = _C[0]; C[1] = _C[1]; C[2] = _C[2]; H[0] = _H[0]; H[1] = _H[1]; H[2] = _H[2]; }
 }
 
 // A CAMADA A DO MOCAP (Etapa 5.3b; js/mocap.js): com os dados carregados (main.js SOB.mocap; os testes chamam ligarMocap),
@@ -342,7 +351,7 @@ export function filtrarMarcha(j, est, dt, inicio = false, P = null) {
   est.t = (est.t ?? 0) + dt;
   if (inicio || est.v == null) {
     est.v = v; est.f = f; est.l = l; est.k = misturaAlvo(v); est.g = ganhoAlvo(f); est.c = ct;
-    est.vm = v; est.fm = f; est.lm = l; est.gm = j.giro || 0;
+    iniciarMocap(est, v, f, l, j.giro || 0);
     return est;
   }
   const a = 1 - Math.exp(-dt / M.filtroV);
@@ -356,13 +365,26 @@ export function filtrarMarcha(j, est, dt, inicio = false, P = null) {
   return est;
 }
 
-/** O estado do mocap nas cenas (as constantes do js/mocap.js MOCAP, copiadas: este módulo não importa o mocap). */
-const MOC_FILTRO = { v: 0.12, dir: 0.25, acel: 3 };
+/**
+ * O estado do mocap nas cenas (as constantes do js/mocap.js MOCAP — acel, filtroV, filtroDir, troca e filtroTroca — e do
+ * ANDAR_CORRER dos dados, copiadas: este módulo não importa o mocap; o teste-mocap confere as cópias): a velocidade e as
+ * componentes filtradas com o teto da freada mais forte e a troca do andar para a corrida (est.cm, 0–1) em no mínimo
+ * `troca` s, pela velocidade filtrada.
+ */
+export const MOC_FILTRO = { v: 0.12, dir: 0.25, acel: 8, troca: 0.35, filtroTroca: 0.06, andar: 1.8, correr: 2.4 };
+const corridaAlvo = v => suave(MOC_FILTRO.andar, MOC_FILTRO.correr, v);
+function iniciarMocap(est, v, f, l, g) {
+  est.vm = v; est.fm = f; est.lm = l; est.gm = g; est.cmR = est.cm = corridaAlvo(v);
+}
 function filtrarMocap(est, v, f, l, g, dt) {
-  if (est.vm == null) { est.vm = v; est.fm = f; est.lm = l; est.gm = g; return; }
-  const a = 1 - Math.exp(-dt / MOC_FILTRO.v), ad = 1 - Math.exp(-dt / MOC_FILTRO.dir), dv = MOC_FILTRO.acel * dt;
+  if (est.vm == null) { iniciarMocap(est, v, f, l, g); return; }
+  const F = MOC_FILTRO, a = 1 - Math.exp(-dt / F.v), ad = 1 - Math.exp(-dt / F.dir), dv = F.acel * dt;
   est.vm += clamp((v - est.vm) * a, -dv, dv); est.fm += clamp((f - est.fm) * ad, -dv, dv); est.lm += clamp((l - est.lm) * ad, -dv, dv);
   est.gm += (g - est.gm) * a;
+  if (est.cm == null) est.cmR = est.cm = corridaAlvo(est.vm);
+  const dc = dt / F.troca;
+  est.cmR += clamp(corridaAlvo(est.vm) - est.cmR, -dc, dc);
+  est.cm += (est.cmR - est.cm) * (1 - Math.exp(-dt / F.filtroTroca));
 }
 
 /** A rampa de entrada da camada pelo tempo (s) desde o começo da cena. */

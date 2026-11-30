@@ -37,7 +37,7 @@ import { mergulhoAtivo } from './goleiro.js';
 import { carrinhoAtivo } from './carrinho.js';
 import { puloAtivo } from './cabeceio.js';
 import { alturaSalto } from './bolas-paradas.js';
-import { conferencia, sorteioMarcha } from './marcha.js';
+import { conferencia, sorteioMarcha, bracoPassada } from './marcha.js';
 
 export const OSSOS = ['pelve', 'lombar', 'torax', 'peito', 'cabeca', 'clavE', 'bracoE', 'anteE', 'maoE', 'clavD', 'bracoD', 'anteD', 'maoD'];
 export const NOSSOS = OSSOS.length;
@@ -53,7 +53,16 @@ export const MOCAP = {
                               // passa por trás do rumo por um instante e o de costas entrava e saía em ~5 passos
   vLado: [1.6, 2.6],          // m/s — o ciclo de lado sai, a corrida de frente entra
   filtroDir: 0.25,            // s — a constante do filtro das componentes para a frente e para o lado (o estado do jogo)
-  acel: 3,                    // m/s² — o teto da mudança da velocidade da mistura (o estado do jogo)
+  acel: 8,                    // m/s² — o teto da mudança da velocidade da mistura (o estado do jogo; a freada mais forte da
+                              // locomoção: com 3, o filtro ficava até 3 m/s atrás — o braço da corrida em quem já andava)
+  troca: 0.35,                // s — do andar para a corrida (e de volta) em no mínimo tanto: o cotovelo dobra ~60° na troca e,
+                              // pela velocidade, a freada atravessava a faixa (1,8–2,4 m/s) em 4–5 passos
+  direcao: 0.35,              // s — com o estado, cada peso da direção (de lado, de costas) vai de 0 a 1 em no mínimo tanto
+  entra: 0.6,                 // s — nas cenas, o peso pela velocidade (vLoco) vai de 0 a 1 em no mínimo tanto (camadaCena)
+  filtroTroca: 0.06,          // s — o filtro depois do teto da troca (a mão sem o tranco no começo e no fim dela)
+  faseW: 8,                   // rad/s — a fase do desenho segue a da passada por um rastreador de 2ª ordem (seguirFase): o ritmo
+                              // da passada muda de uma vez quando o pé pousa (de 5 para 2 passos/s na meia-volta) e o braço
+                              // da captura, que anda muito mais que o do jogo, dava o tranco junto
   vSai: [6, 8],               // m/s — de um ao outro a camada vira a pose do jogo (nenhuma captura livre acima de ~6 m/s)
   familia: 0.15,              // a personalidade: o peso de cada família ∝ (isto + sorteio pelo id)² (2–3 corredores misturados)
   abreMin: 0.10,              // rad — o braço (úmero) afastado do lado ao menos isto no peito (a captura é de corpos mais
@@ -62,6 +71,10 @@ export const MOCAP = {
   pulo: 12,                   // ticks — antes do pulo do cabeceio a camada sai (no pulo, peso zero: a cabeça é a da simulação)
   salto: 0.04,                // m — o salto da barreira: a camada sai até aqui de altura
   folgaCoxa: 0.005,           // m — a folga do antebraço para a coxa (os raios do manequim; foraDaCoxa)
+  coxaMola: 20,               // rad/s — a mola do desvio da inercialização do giro que tira o braço da coxa (foraDaCoxa)
+  coxaTranco: 0.02,           // rad/passo² — a aceleração do giro acima disto vai para o desvio (≈ 1 cm/passo² na mão)
+  margemCoxa: 0.03,           // m — o empurrão começa antes do contato, numa curva suave (sem ela, a coxa que vem de encontro
+                              // ao braço — o passo de lado — dava à mão a velocidade dela num passo: o tranco a 12 cm/tick²)
   // o estado no jogo (estadoJogo: main.js guarda um por jogador): a velocidade que escolhe os ciclos é filtrada (a da simulação
   // pula 0,5 m/s num passo numa trombada ou na parede de uma bola parada: o ciclo de costas andando virava o de costas correndo
   // num tick e o cotovelo pulava 40°) e o peso anda numa rampa (a conferência do braço, a velocidade de saída, a pedalada)
@@ -201,8 +214,16 @@ export function decodificar(L) {
     else D[c.tipo].push(c);
   }
   for (const l of [...D.frente, D.costas, D.lado]) l.sort((a, b) => a.v - b.v);
+  if (D.frente[0].length >= 2) { ANDAR_CORRER[0] = D.frente[0][0].vFim; ANDAR_CORRER[1] = D.frente[0][1].v; }
   return D;
 }
+/**
+ * Do fim do andar ao começo da corrida (m/s; o andar e o trote da 1ª família — as três vão de 1,8 a 2,4): o alvo do estado da
+ * troca (corridaAlvo; o estado do jogo e o das cenas — marcha.js MOC_FILTRO copia estes números). Preenchido no decodificar.
+ */
+export const ANDAR_CORRER = [0, 0];
+/** O alvo do estado da troca (0 = andando, 1 = correndo) na velocidade v. */
+export function corridaAlvo(v) { return suave(ANDAR_CORRER[0], ANDAR_CORRER[1], v); }
 
 // ------------------------------------------------------------------------------------------------- amostragem pela fase
 const _fam = new Map();
@@ -236,14 +257,19 @@ function contribuir(c, u, w, esp) {
     CONT.c[k] = c; CONT.a[k] = (k0 - 1 + r + A) % A; CONT.w[k] = w * p; CONT.e[k] = esp ? 1 : 0;
   }
 }
-/** Os dois ciclos de uma lista que cercam a velocidade v (cada um vale inteiro de c.v a c.vFim) e o peso do de cima. */
-function porVelocidade(lista, v, w, u, esp) {
-  if (!lista.length || !(w > 2e-3)) return;
-  if (v <= lista[0].vFim) { contribuir(lista[0], u, w, esp); return; }
-  for (let i = 1; i < lista.length; i++) {
+/**
+ * Os dois ciclos de uma lista que cercam a velocidade v (cada um vale inteiro de c.v a c.vFim) e o peso do de cima — pela
+ * curva suave (smoothstep), com a derivada zero nas pontas: pela reta, a velocidade da mão mudava de uma vez na entrada e na
+ * saída de cada faixa quando a velocidade filtrada muda depressa (a freada da cena a 3 m/s²: o peso do andar ia de 0 a 8% por
+ * passo e o tranco da mão a 3,4 cm/tick²).
+ */
+function porVelocidade(lista, v, w, u, esp, i0 = 0) {
+  if (lista.length <= i0 || !(w > 2e-3)) return;
+  if (v <= lista[i0].vFim) { contribuir(lista[i0], u, w, esp); return; }
+  for (let i = i0 + 1; i < lista.length; i++) {
     const a = lista[i - 1], b = lista[i];
     if (v < b.v) {
-      const t = (v - a.vFim) / ((b.v - a.vFim) || 1);
+      const t = suave(a.vFim, b.v, v);
       contribuir(a, u, w * (1 - t), esp); contribuir(b, u, w * t, esp);
       return;
     }
@@ -256,9 +282,11 @@ function porVelocidade(lista, v, w, u, esp) {
  * O quaternion de cada osso (Q: Float64Array(13×4)) para a fase u (0–1: u = (j.fase mod 2)/2), a velocidade v, a direção da
  * velocidade em relação ao rumo (vf para a frente, vl para a direita), o id (a personalidade) e o tempo t (s: o ciclo parado).
  */
-export function amostrar(D, u, v, vf, vl, id, t, Q, giro = 0) {
-  CONT.n = 0;
-  const wl = suave(MOCAP.vLoco[0], MOCAP.vLoco[1], v), wi = 1 - wl;
+/**
+ * Os pesos da direção (0–1, antes do peso da locomoção): o de lado para a direita (o[0]) e para a esquerda (o[1]) e o de costas
+ * (o[2]) — pela direção da velocidade em relação ao rumo (vf para a frente, vl para a direita), a velocidade v e o giro.
+ */
+export function pesosDirecao(v, vf, vl, giro, o) {
   // (a direção da velocidade vale aos poucos de MOCAP.vDir[0] a [1]: devagar ela vira de uma vez — a parede de uma bola parada,
   // uma trombada — e o ciclo de costas ou de lado entrava num tick: o antebraço pulava 25–31°)
   // (o peso da direção pelo tamanho do próprio vetor (vf, vl): na meia-volta o vetor filtrado passa perto do zero e a direção
@@ -267,12 +295,37 @@ export function amostrar(D, u, v, vf, vl, id, t, Q, giro = 0) {
   const c = m > 1e-9 ? vf / m : 1, s = m > 1e-9 ? vl / m : 0;
   // (o de lado é o passo lateral da marcação, devagar: a 100STYLE vai até ~1,3 m/s com os braços soltos — acima de
   // MOCAP.vLado[0] ele dá lugar à corrida de frente, que é como se corre de lado mais rápido)
-  const kl = 1 - suave(MOCAP.vLado[0], MOCAP.vLado[1], v);
-  const wS = wl * kd * s * s * kl, wB = wl * kd * (c < 0 ? c * c : 0), wF = wl - wS - wB;
-  if (wF > 0) { const fw = familias(id); for (let f = 0; f < 3; f++) porVelocidade(D.frente[f], v, wF * fw[f], u, false); }
+  const kl = kd * s * s * (1 - suave(MOCAP.vLado[0], MOCAP.vLado[1], v));
+  o[0] = s > 0 ? kl : 0; o[1] = s < 0 ? kl : 0; o[2] = kd * (c < 0 ? c * c : 0);
+  return o;
+}
+const _pd = new Float64Array(3), _pdE = new Float64Array(3);
+
+/**
+ * O quaternion de cada osso (Q: Float64Array(13×4)) para a fase u (0–1: u = (j.fase mod 2)/2), a velocidade v, a direção da
+ * velocidade em relação ao rumo (vf para a frente, vl para a direita), o id (a personalidade) e o tempo t (s: o ciclo parado).
+ * `pd` (opcional): os pesos da direção já prontos (pesosDirecao filtrado no tempo: o estado do aplicarMocap).
+ */
+export function amostrar(D, u, v, vf, vl, id, t, Q, giro = 0, parado = true, corre = null, pd = null) {
+  CONT.n = 0;
+  // (parado = false: só a locomoção — nas cenas quem para fica com a pose dela, a respiração e os gestos: camadaCena)
+  const wl = parado ? suave(MOCAP.vLoco[0], MOCAP.vLoco[1], v) : 1, wi = 1 - wl;
+  if (!pd) pd = pesosDirecao(v, vf, vl, giro, _pd);
+  const wSd = wl * pd[0], wSe = wl * pd[1], wB = wl * pd[2], wF = wl - wSd - wSe - wB;
+  // (de frente, com `corre` (0–1, o estado: corridaAlvo filtrada no tempo), o andar e a corrida pesam por ele e a corrida segue
+  // pela velocidade; sem ele, tudo pela velocidade)
+  if (wF > 0) {
+    const fw = familias(id);
+    for (let f = 0; f < 3; f++) {
+      const L = D.frente[f];
+      if (corre == null || L.length < 2) porVelocidade(L, v, wF * fw[f], u, false);
+      else { contribuir(L[0], u, wF * fw[f] * (1 - corre), false); porVelocidade(L, v > L[1].v ? v : L[1].v, wF * fw[f] * corre, u, false, 1); }
+    }
+  }
   if (wB > 0) porVelocidade(D.costas, v, wB, u, false);
   // de lado para a esquerda: o espelho do ciclo para a direita, meia passada depois (E ↔ D)
-  if (wS > 0) porVelocidade(D.lado, v, wS, s >= 0 ? u : u + 0.5, s < 0);
+  if (wSd > 0) porVelocidade(D.lado, v, wSd, u, false);
+  if (wSe > 0) porVelocidade(D.lado, v, wSe, u + 0.5, true);
   if (wi > 0 && D.parado) contribuir(D.parado, t / D.parado.T + sorteioMarcha(id, 50), wi, false);
   // a soma pesada, contribuição por contribuição
   const n = CONT.n, ac = _ac;
@@ -344,8 +397,24 @@ export function aplicarMocap(D, P, j, w, op = null) {
   const vx = j.vx, vz = j.vz;
   const v = op && op.v != null ? op.v : Math.sqrt(vx * vx + vz * vz);
   const vf = op && op.f != null ? op.f : vx * fx + vz * fz, vl = op && op.l != null ? op.l : vx * rx + vz * rz;
-  const u = ((((j.fase || 0) / 2) % 1) + 1) % 1;
-  amostrar(D, u, v, vf, vl, j.id | 0, op && op.t != null ? op.t : 0, Q, op && op.giro != null ? op.giro : 0);
+  const fd = op && op.fq != null ? op.fq : j.fase || 0;
+  const u = (((fd / 2) % 1) + 1) % 1;
+  const giro = op && op.giro != null ? op.giro : 0, tq = op && op.t != null ? op.t : 0;
+  // (os pesos da direção com o estado andam no tempo como a troca do andar para a corrida: na meia-volta girando a 4 rad/s, o
+  // de lado entrava em ~6 passos e a mão dava 2,7 cm/tick² por eles; uma vez por passo — de novo no mesmo passo, os mesmos)
+  const sd = op ? op.est || op : null;
+  let pd = null;
+  if (sd) {
+    if (sd.kt !== tq) {
+      if (!(tq - sd.kt < 1.5 * PASSO)) sd.kSd = sd.kSe = sd.kB = null;
+      pesosDirecao(v, vf, vl, giro, _pd);
+      rampaSuave(sd, 'kSdR', 'kSd', _pd[0], MOCAP.direcao, PASSO); rampaSuave(sd, 'kSeR', 'kSe', _pd[1], MOCAP.direcao, PASSO);
+      rampaSuave(sd, 'kBR', 'kB', _pd[2], MOCAP.direcao, PASSO);
+      sd.kt = tq;
+    }
+    pd = _pdE; pd[0] = sd.kSd; pd[1] = sd.kSe; pd[2] = sd.kB;
+  }
+  amostrar(D, u, v, vf, vl, j.id | 0, tq, Q, giro, !(op && op.semParado), op && op.cr != null ? op.cr : null, pd);
 
   // ---- pelve: o referencial do jogo (a linha dos quadris, a vertical) → o do rumo com o desvio da captura
   const iE = J.quadrilE * 3, iD = J.quadrilD * 3, iP = J.pelve * 3;
@@ -436,10 +505,22 @@ export function aplicarMocap(D, P, j, w, op = null) {
     }
     qMul(_peito, _g, _qa);                                // o braço no mundo
     qRot(_qa, 0, -L1, 0, _v);
-    misturarSeg(ALVO, iO, iC, P[iC * 3] - P[iO * 3], P[iC * 3 + 1] - P[iO * 3 + 1], P[iC * 3 + 2] - P[iO * 3 + 2], _v, wb);
     qMul(_qa, Q, _qb, 0, 0, (bb + 1) * 4);                // o antebraço no mundo
-    qRot(_qb, 0, -L2, 0, _v);
-    misturarSeg(ALVO, iC, iM, P[iM * 3] - P[iC * 3], P[iM * 3 + 1] - P[iC * 3 + 1], P[iM * 3 + 2] - P[iC * 3 + 2], _v, wb);
+    qRot(_qb, 0, -L2, 0, _w);
+    // o braço da pose + o peso × o DESVIO da captura em relação ao braço da passada (a conta do anim.js: marcha.js
+    // bracoPassada): na passada, a captura inteira; num gesto da cena (a comemoração aplica a camada DEPOIS dos gestos, com o
+    // peso da conferência caindo) ou numa ação do jogo (a rampa do peso), o desvio por cima do gesto — misturando com o braço da
+    // captura, a mão erguida passava pelo meio do caminho até a pendurada e dava o tranco junto (6,5 cm/tick² com a mão subindo).
+    // A mão pela soma; o cotovelo pela IK de dois ossos, com o polo pela mesma soma (o comprimento é o da pose)
+    bracoPassada(P, j, q, _pc, _ph);
+    const ox0 = P[iO * 3], oy0 = P[iO * 3 + 1], oz0 = P[iO * 3 + 2];
+    const mx = P[iM * 3] - ox0 + wb * (_v[0] + _w[0] - (_ph[0] - ox0));
+    const my = P[iM * 3 + 1] - oy0 + wb * (_v[1] + _w[1] - (_ph[1] - oy0));
+    const mz = P[iM * 3 + 2] - oz0 + wb * (_v[2] + _w[2] - (_ph[2] - oz0));
+    const ex = P[iC * 3] - ox0 + wb * (_v[0] - (_pc[0] - ox0));
+    const ey = P[iC * 3 + 1] - oy0 + wb * (_v[1] - (_pc[1] - oy0));
+    const ez = P[iC * 3 + 2] - oz0 + wb * (_v[2] - (_pc[2] - oz0));
+    ikDois(ALVO, iO, iC, iM, ALVO[iO * 3] + mx, ALVO[iO * 3 + 1] + my, ALVO[iO * 3 + 2] + mz, ex, ey, ez, L1, L2);
   }
   // ---- pernas: os joelhos pela IK com os tornozelos presos (o pé é da simulação)
   for (let p = 0; p < 2; p++) {
@@ -455,30 +536,77 @@ export function aplicarMocap(D, P, j, w, op = null) {
   // do jogo) — o braço inteiro gira para fora em volta do eixo da frente, no ombro, o quanto falta (contínuo na entrada)
   // (pelo peso dos braços: com o peso pequeno, o braço da pose quase inteiro — e a pose do jogo também encosta na coxa às vezes:
   // empurrado inteiro já no 1º passo da rampa, a mão saltava)
-  if (wb > 0 && !semBraco) for (let q = 0; q < 2; q++) foraDaCoxa(ALVO, q, fx, fz, wb);
+  const st = op ? op.est || op : null, tSt = op && op.t != null ? op.t : 0;
+  if (wb > 0 && !semBraco) for (let q = 0; q < 2; q++) foraDaCoxa(ALVO, q, fx, fz, wb, st, tSt);
   P.set(ALVO);
   return Math.max(w, wb);
 }
 
-/** O braço q (0 = E) fora da coxa do mesmo lado em O (até 3 giros em volta da frente (fx, fz), no ombro; × o peso k). */
-function foraDaCoxa(O, q, fx, fz, k) {
+/**
+ * O braço q (0 = E) fora da coxa do mesmo lado em O: o giro em volta da frente (fx, fz), no ombro, que tira a falta (até 3
+ * passos da conta), × o peso k. Com o estado `st` (o do jogo ou o da cena, no mesmo tempo `t`), o salto da conta é inercializado:
+ * o joelho da pose do jogo salta até 13 cm num passo quando o pé sai do chão (o passo de lado) e o braço encostado saltava junto
+ * (o tranco da mão a 12 cm/tick²; com um teto de mudança, o empurrão virava um triângulo e o tranco ficava nos vértices; seguindo
+ * a conta só por uma mola, o braço entrava na coxa em todo passo do cortejo).
+ */
+function foraDaCoxa(O, q, fx, fz, k, st, t) {
   const iO = q ? J.ombroD : J.ombroE, iC = q ? J.cotoveloD : J.cotoveloE, iM = q ? J.maoD : J.maoE;
   const iQ = q ? J.quadrilD : J.quadrilE, iK = q ? J.joelhoD : J.joelhoE, lado = q ? 1 : -1;
+  for (let c = 0; c < 3; c++) { _bc[c] = O[iC * 3 + c]; _bm[c] = O[iM * 3 + c]; }
+  let total = 0;
   for (let it = 0; it < 3; it++) {
     const r = segSeg(O, iC, iM, iQ, iK);
-    const folga = r.d - (0.04 - 0.005 * r.s) - (0.085 - 0.023 * r.t) - MOCAP.folgaCoxa;
-    if (folga >= 0) return;
+    const folga = r.d - (0.04 - 0.005 * r.s) - (0.085 - 0.023 * r.t) - MOCAP.folgaCoxa, mg = MOCAP.margemCoxa;
+    if (folga >= mg) break;
+    // (a falta suave: (mg − folga)²/(4 mg) de −mg a mg — a derivada contínua — e a falta inteira abaixo; nunca menos que ela)
+    const falta = folga > -mg ? (mg - folga) * (mg - folga) / (4 * mg) : -folga;
     // a distância do ombro ao ponto mais perto do antebraço: o giro que tira a falta
     const px = O[iC * 3] + (O[iM * 3] - O[iC * 3]) * r.s - O[iO * 3], py = O[iC * 3 + 1] + (O[iM * 3 + 1] - O[iC * 3 + 1]) * r.s - O[iO * 3 + 1];
     const pz = O[iC * 3 + 2] + (O[iM * 3 + 2] - O[iC * 3 + 2]) * r.s - O[iO * 3 + 2];
     const raio = Math.max(0.1, len3(px - (px * fx + pz * fz) * fx, py, pz - (px * fx + pz * fz) * fz));
-    const ang = -lado * Math.min(0.35, -folga / raio * 1.05) * k;
-    _g[0] = fx * Math.sin(ang / 2); _g[1] = 0; _g[2] = fz * Math.sin(ang / 2); _g[3] = Math.cos(ang / 2);
-    for (let k = 0; k < 2; k++) {
-      const i = k ? iM : iC;
-      qRot(_g, O[i * 3] - O[iO * 3], O[i * 3 + 1] - O[iO * 3 + 1], O[i * 3 + 2] - O[iO * 3 + 2], _w);
-      O[i * 3] = O[iO * 3] + _w[0]; O[i * 3 + 1] = O[iO * 3 + 1] + _w[1]; O[i * 3 + 2] = O[iO * 3 + 2] + _w[2];
+    const ang = -lado * Math.min(0.35, falta / raio * 1.05) * k;
+    girarBraco(O, iO, iC, iM, fx, fz, ang);
+    total += ang;
+  }
+  if (!st) return;
+  // a INERCIALIZAÇÃO do giro (Bollo, GDC 2016): o giro aplicado = o da conta + um desvio. Quando a conta acelera mais que
+  // MOCAP.coxaTranco rad/passo² (o joelho que salta), o desvio recomeça do que faz o giro aplicado seguir com a velocidade de
+  // antes; nos outros passos ele volta a zero por uma mola de amortecimento crítico (MOCAP.coxaMola)
+  let e = st.pc;
+  if (!e) e = st.pc = [{ t: -1, n1: 0, n2: 0, a1: 0, a2: 0, x: 0, v: 0, ok: 0 }, { t: -1, n1: 0, n2: 0, a1: 0, a2: 0, x: 0, v: 0, ok: 0 }];
+  const o = e[q ? 1 : 0];
+  // (de novo no mesmo passo: o desvio dele, sem andar o estado)
+  if (t === o.t && o.ok > 0) { aplicarGiro(O, iO, iC, iM, fx, fz, total, total + o.x); return; }
+  if (!(t - o.t < 1.5 * PASSO)) { o.ok = 0; o.x = 0; o.v = 0; }
+  o.t = t;
+  if (o.ok >= 2) {
+    const a = total - 2 * o.n1 + o.n2;
+    if (a > MOCAP.coxaTranco || a < -MOCAP.coxaTranco) {
+      o.x = 2 * o.a1 - o.a2 - total; o.v = (o.a1 - o.a2) - (total - o.n1);
+    } else {
+      const kk = MOCAP.coxaMola * PASSO;
+      o.v = o.v * (1 - 2 * kk) - kk * kk * o.x; o.x += o.v;
     }
+  }
+  const apl = total + o.x;
+  o.n2 = o.n1; o.n1 = total; o.a2 = o.a1; o.a1 = apl; o.ok = Math.min(2, o.ok + 1);
+  aplicarGiro(O, iO, iC, iM, fx, fz, total, apl);
+}
+/** O braço com o giro `apl` no lugar do `total` da conta (de volta à cópia de antes da conta e girado de uma vez). */
+function aplicarGiro(O, iO, iC, iM, fx, fz, total, apl) {
+  if (apl === total) return;
+  for (let c = 0; c < 3; c++) { O[iC * 3 + c] = _bc[c]; O[iM * 3 + c] = _bm[c]; }
+  girarBraco(O, iO, iC, iM, fx, fz, apl);
+}
+const _bc = new Float64Array(3), _bm = new Float64Array(3);
+/** Gira o cotovelo e a mão (iC, iM) de O em volta do eixo da frente (fx, 0, fz) que passa pelo ombro iO, de ang rad. */
+function girarBraco(O, iO, iC, iM, fx, fz, ang) {
+  if (ang === 0) return;
+  _g[0] = fx * Math.sin(ang / 2); _g[1] = 0; _g[2] = fz * Math.sin(ang / 2); _g[3] = Math.cos(ang / 2);
+  for (let k = 0; k < 2; k++) {
+    const i = k ? iM : iC;
+    qRot(_g, O[i * 3] - O[iO * 3], O[i * 3 + 1] - O[iO * 3 + 1], O[i * 3 + 2] - O[iO * 3 + 2], _w);
+    O[i * 3] = O[iO * 3] + _w[0]; O[i * 3 + 1] = O[iO * 3 + 1] + _w[1]; O[i * 3 + 2] = O[iO * 3 + 2] + _w[2];
   }
 }
 const _ss = { d: 0, s: 0, t: 0 };
@@ -496,7 +624,7 @@ function segSeg(O, a0, a1, b0, b1) {
   _ss.d = len3(dx, dy, dz); _ss.s = s; _ss.t = t;
   return _ss;
 }
-const _peito = new Float64Array(4);
+const _peito = new Float64Array(4), _pc = new Float64Array(3), _ph = new Float64Array(3);
 const SEN_ABRE = Math.sin(MOCAP.abreMin);
 
 /**
@@ -596,18 +724,67 @@ export function pesoJogo(j, m, P) {
  * estado filtrado dá a velocidade, as componentes e o tempo do ciclo parado.
  */
 export function camadaCena(D) {
-  const op = { t: 0, v: 0, f: 0, l: 0, giro: 0, semBraco: false };
+  const op = { t: 0, v: 0, f: 0, l: 0, giro: 0, semBraco: false, semParado: true };
   return (P, j, w, est, semBraco) => {
     // (o estado filtrado do marcha.js filtrarMarcha: vm/fm/lm/gm, a mistura com o teto de mudança — as cenas freiam e dão
     // meia-volta de uma vez)
     const v = est && est.vm != null ? est.vm : Math.sqrt(j.vx * j.vx + j.vz * j.vz);
-    w *= 1 - suave(MOCAP.vSai[0], MOCAP.vSai[1], v);
+    // (parado, a pose da cena: sem o ciclo parado da captura — quem para fica FIXO com a pose de base, a respiração do
+    // cena-atores.js e os gestos por cima; com o ciclo parado, a base congelada levava o braço da captura e o gesto que entra
+    // num tick saltava ~7–10 cm a mais; a fila e os treinadores parados ficam como eram — o G3 do teste-marcha)
+    // (a fase do desenho: o rastreador com o estado do ator — antes do peso, para seguir também com o peso zero; sem estado, ou
+    // com o estado parado há mais de um passo, recomeça da fase da passada, sem o ritmo de antes)
+    // (o peso pela velocidade anda no tempo como a troca do andar para a corrida: quem sai do parado girando no lugar passava
+    // de 0 a 1 em ~10 passos e a mão da captura, a ~16 cm da da pose, dava o tranco junto)
+    const wv = suave(MOCAP.vLoco[0], MOCAP.vLoco[1], v) * (1 - suave(MOCAP.vSai[0], MOCAP.vSai[1], v));
+    // (o estado anda uma vez por passo: chamada de novo no mesmo passo — o teste que confere o braço livre —, a mesma saída)
+    if (est && est.ft !== est.t) {
+      if (est.ft == null || !(est.t - est.ft < 1.5 * PASSO)) { est.fq = null; est.fa = null; est.wv = null; }
+      seguirFase(est, j.fase || 0, PASSO); rampaSuave(est, 'wvR', 'wv', wv, MOCAP.entra, PASSO); est.ft = est.t;
+    }
+    op.fq = est ? est.fq : null;
+    w *= est ? est.wv : wv;
     if (!(w > 0)) return 0;
     op.t = est && est.t != null ? est.t : 0; op.v = v;
     op.f = est && est.fm != null ? est.fm : null; op.l = est && est.lm != null ? est.lm : null;
     op.giro = est && est.gm != null ? est.gm : 0; op.semBraco = !!semBraco;
+    // (o andar ou a corrida: o estado do marcha.js filtrarMocap — est.cm —, com a conta daqui por cima — corridaAlvo)
+    op.cr = est && est.cm != null ? est.cm : null;
+    op.est = est || null;
     return aplicarMocap(D, P, j, w, op);
   };
+}
+
+/**
+ * Um valor 0–1 do estado que segue o alvo com o teto de mudança de 1 a cada `tempo` s e, depois, o filtro de MOCAP.filtroTroca
+ * (a derivada contínua: sem o tranco na entrada e na saída da rampa). est[r] é o valor com o teto; est[k], o filtrado; a 1ª
+ * vez (ou o estado parado: est.ft) recomeça do alvo. Devolve est[k].
+ */
+function rampaSuave(est, r, k, alvo, tempo, dt) {
+  if (est[k] == null || est[r] == null) { est[r] = est[k] = alvo; return alvo; }
+  const d = dt / tempo;
+  est[r] += clamp(alvo - est[r], -d, d);
+  est[k] += (est[r] - est[k]) * (1 - Math.exp(-dt / MOCAP.filtroTroca));
+  return est[k];
+}
+
+/**
+ * A fase do desenho (est.fq, em passos como j.fase): a da passada seguida por um rastreador de 2ª ordem (proporcional e
+ * integral, amortecimento crítico em MOCAP.faseW; sem atraso no ritmo constante) — o ritmo pode mudar de uma vez, a fase do
+ * desenho muda a aceleração, não a velocidade. est.fq = null (ou a fase a mais de meio passo) recomeça da de agora, com o
+ * ritmo da passada visto no passo anterior (est.fa). Devolve est.fq.
+ */
+export function seguirFase(est, fase, dt) {
+  const e = est.fq == null ? Infinity : fase - est.fq;
+  if (!(Math.abs(e) < 0.5)) {
+    est.fq = fase; est.fr = est.fa != null && Math.abs(fase - est.fa) < 0.5 ? (fase - est.fa) / dt : 0;
+  } else {
+    const w = MOCAP.faseW;
+    est.fr += w * w * e * dt;
+    est.fq += (est.fr + 2 * w * e) * dt;
+  }
+  est.fa = fase;
+  return est.fq;
 }
 
 /**
@@ -634,14 +811,23 @@ export function estadoJogo(j, m, P, est, inicio = false) {
   const tronco = j.cab && puloAtivo(j, m.tick) && m.tick <= j.cab.tc;
   if (inicio || longe || est.v == null) {
     est.v = v; est.f = f; est.l = l; est.giro = gi; est.w = tronco ? 0 : alvo; est.wb = alvo;
+    est.crR = est.cr = ANDAR_CORRER[1] > 0 ? corridaAlvo(v) : null;
+    est.fq = null; seguirFase(est, j.fase || 0, PASSO);
     return est.w;
   }
+  seguirFase(est, j.fase || 0, PASSO);
   const a = 1 - Math.exp(-PASSO / MOCAP.filtroV), ad = 1 - Math.exp(-PASSO / MOCAP.filtroDir);
-  // (e a velocidade da mistura muda no máximo MOCAP.acel m/s por segundo: na freada brusca — 8 m/s² — o filtro atravessava a troca
-  // do andar para a corrida em ~5 passos e o cotovelo ia de 61° a 152°; o ciclo atrasa um pouco, a fase é a do jogo)
+  // (e a velocidade da mistura muda no máximo MOCAP.acel m/s por segundo — uma trombada não vira um degrau —; a troca do andar
+  // para a corrida anda à parte, no mínimo em MOCAP.troca s: na freada brusca o filtro atravessava a faixa em ~5 passos e o
+  // cotovelo ia de 61° a 152°)
   const dv = MOCAP.acel * PASSO;
   est.v += clamp((v - est.v) * a, -dv, dv); est.f += clamp((f - est.f) * ad, -dv, dv); est.l += clamp((l - est.l) * ad, -dv, dv);
   est.giro += (gi - est.giro) * a;
+  if (est.cr != null) {
+    const dc = PASSO / MOCAP.troca;
+    est.crR += clamp(corridaAlvo(est.v) - est.crR, -dc, dc);
+    est.cr += (est.crR - est.cr) * (1 - Math.exp(-PASSO / MOCAP.filtroTroca));
+  }
   const dw = PASSO / MOCAP.rampa;
   est.wb = tudo ? 0 : clamp(alvo, (est.wb ?? est.w) - dw, (est.wb ?? est.w) + dw);
   est.w = tudo || tronco ? 0 : clamp(alvo, est.w - dw, est.w + dw);

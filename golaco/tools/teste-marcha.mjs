@@ -86,7 +86,10 @@ if (MA && MA.ligarMocap && !SEM_MOCAP) {
     const MC = await imp('mocap.js');
     const L = (await import(pathToFileURL(path.join(RAIZ, 'assets/mocap/locomocao.js')).href)).LOCOMOCAO;
     MA.ligarMocap(MC.camadaCena(MC.decodificar(L)));
-  } catch (e) { /* sem o mocap: a camada procedural */ }
+  } catch (e) {
+    // (sem o mocap — a pasta medida é de antes dele —: a camada procedural; o módulo que existe e não carrega é um defeito)
+    if (fs.existsSync(path.join(pastaJs, 'mocap.js'))) throw e;
+  }
 }
 const ES = await imp('render/esqueleto.js');
 const CD = await imp('render/corpo-dados.js');
