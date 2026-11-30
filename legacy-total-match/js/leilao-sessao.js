@@ -572,7 +572,8 @@
     // o Overall é o gravado com os lotes no Começar (`ov`, PR 6; os lotes de antes, sem ele, são de salas à mostra): com as
     // notas escondidas, os robôs pela nota percebida
     var ovLotes = lt.ov === "escondido";
-    S.ctx = L.contexto({ T: T, lotes: lt.l, fora: lt.f || [], semente: s.meta.semente, tempo: s.cfg && s.cfg.tempo, notasOcultas: ovLotes });
+    // os robôs pelas regras da sala (as de 1 a 5, os de antes; as de 6, os inteligentes: leilao.js robosDe)
+    S.ctx = L.contexto({ T: T, lotes: lt.l, fora: lt.f || [], semente: s.meta.semente, tempo: s.cfg && s.cfg.tempo, notasOcultas: ovLotes, regras: s.meta.regras });
     S._lotesJson = S.online ? JSON.stringify(lt) : null;
     S.bots = [];
     ordem.forEach(function (uid, t) {
