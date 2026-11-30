@@ -189,7 +189,8 @@
 | F1 | ✅ **A pele dos closes**: a pele com a luz de pele de verdade (a luz que entra e sai macia), os poros e as linhas finas da testa, dos olhos e do sorriso, o olho molhado, o suor que traz o brilho da testa e do nariz com o jogo e o esforço, o rosto e o pescoço no mesmo tom na sombra; e o item 49: a cabeça encosta na bola no cabeceio e o joelho não murcha na dobra forte (#661) | — |
 | 131 | ✅ **Cabelo 3D de cada jogador**: 14 penteados (do raspado ao black power e aos dreads) com o formato de verdade em volta da cabeça, a cor e o penteado de cada jogador real tirados da foto e conferidos um a um, e os outros pelo visual do Total Match (#656) | — |
 | 48 | Fotógrafos atrás do gol | 10 |
-| 50–53 | Mocap: movimento capturado na corrida, nas cenas e nos detalhes | 25 |
+| 50–51 | ✅ **O mocap da corrida**: os jogadores correm com o movimento capturado de corredores de verdade — o quadril que cai e sobe a cada passo, o tronco que balança, o cotovelo dobrado e o braço que vai e volta como na corrida real, de frente, de costas e de lado, cada um com o seu jeito; os pés, a bola e o ritmo continuam os do jogo; no jogo, no túnel e nas cenas, no boneco simples e no corpo novo (#662) | — |
+| 52–53 | Mocap: os clipes nas cenas (comemoração, cartão, intervalo) e a pose estendida (o olhar, a palma, a rolagem do pé) | ~13 |
 | 54 | Rostos reais das outras ligas (uma por PR) | ~5 por liga |
 | 55 | Os 418 estádios sem forma própria, em lotes | ~10 por lote |
 
@@ -288,11 +289,22 @@
     - Na defesa do goleiro a bola ainda cobre a luva no quadro do toque (a meta já passava). Dá para corrigir (~3 h).
     Para conferir no seu celular: pausa → Replay depois de um gol e de um cabeceio, com o close. Detalhes na FILA ("Depende do
     dono" 37).
+37. 🏃 O mocap da corrida (#662): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - as corridas vêm de corredores da CMU e a corrida rápida do Rocketbox (dá para usar também as corridas do Rocketbox, mais
+      "limpas", mas o quadril delas cai para o lado errado);
+    - cada jogador mistura 2 ou 3 corredores (dá para ter um corredor por jogador, com mais diferença entre eles);
+    - acima de 6 m/s o corpo volta aos poucos para o movimento de antes (não há captura livre mais rápida);
+    - parado no jogo, o jogador respira; nas cenas, ficam a pose e a respiração das cenas;
+    - no chute e no passe, o braço do chute com o jeito da captura por cima;
+    - todos usam o movimento capturado, também os pequenos lá longe (o replay mostra de perto);
+    - andando no túnel e nas cenas, o movimento ficou mais calmo que o de antes (é o dos andares capturados; dá para exagerar);
+    - custa ~0,13 ms por quadro para os 22 (dá para cortar com os de longe sem a captura).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🏃 O mocap da corrida: os jogadores correm com o movimento de corredores de verdade (o quadril que cai e sobe a cada passo, o tronco que balança, o cotovelo dobrado e o braço que vai e volta como na corrida real), de frente, de costas e de lado, cada um com o seu jeito; os pés, a bola e o ritmo do jogo não mudam; no jogo, no túnel e nas cenas, nos dois corpos (#662)
 - 🙂 A pele dos closes: a pele com a luz de pele de verdade, os poros e as linhas finas, o olho molhado, o suor que traz o brilho da testa e do nariz com o jogo e o esforço, o rosto e o pescoço no mesmo tom na sombra; no cabeceio a cabeça encosta na bola e o joelho não murcha na dobra forte; a semelhança com a foto igual no apito, sem pesar no celular; só desenho, o jogo continua igual (#661)
 - 🙂 O rosto vivo: as bochechas, a papada e os lábios balançam na corrida e no pouso; eles piscam (cada um no seu ritmo, mais quando cansados), os olhos seguem a bola, a boca abre ofegante na corrida forte e grita no gol, e o cabelo comprido balança — tudo pelos números de verdade (a piscada de 0,34 s, a respiração de 15 a 47 por minuto), sem atravessar nada e sem pesar no celular; só desenho, o jogo continua igual (#659)
 - 🙂 O rosto "copia e cola": em close, o rosto ficou mais parecido com a foto do jogador — na sombra não fica mais escuro e sujo, o rosto em resolução maior, o sombreado do nariz e das maçãs da própria foto, sem a mancha na testa do Gustavo Gómez e com a foto nova do Emiliano Martínez; a confusão com outro jogador caiu de 39% para 20% (#658)
