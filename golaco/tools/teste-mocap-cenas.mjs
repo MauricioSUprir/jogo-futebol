@@ -10,7 +10,8 @@
 //      C4 o tranco da mão nos passos com clipe: p99 com ≤ sem + 0,5 cm/passo² e o máximo com ≤ sem + 2,5; C5 a cabeça desenhada
 //      (os pontos da pose estendida) não gira > 25° num passo em que o pescoço sem o clipe gira < 8°.
 //  S — as CENAS do intervalo, do fim (com o melhor em campo) e do cartão (9): S1 tocam o parado, as palmas, o aceno e as palmas
-//      por cima da cabeça; S2–S4 as guardas C3–C5; S5 a palma (o vetor da pose estendida) ≤ 25° por passo.
+//      por cima da cabeça; S2–S4 as guardas C3–C5; S5 a palma (o vetor da pose estendida) ≤ 25° por passo; S6 na elipse (o ator
+//      recriado longe) os pontos da cabeça no pescoço da pose nova.
 //  T — os TREINADORES (3 partidas de 2 min): T1 as palmas e os ombros capturados aparecem; T2 o tranco da mão nesses gestos
 //      p99 com ≤ sem + 0,5 e a velocidade máxima com ≤ sem + 1 m/s.
 //  U — a SUBSTITUIÇÃO (3): U1 quem sai com as palmas capturadas e quem entra com o parado; U2–U4 as guardas C3–C5.
@@ -76,7 +77,16 @@ function medir(com, sem, M) {
     const n = Math.min(r.poses.length, s.poses.length);
     for (let k = 2; k < n; k++) {
       const P0 = r.poses[k - 2], P1 = r.poses[k - 1], P2 = r.poses[k], Q0 = s.poses[k - 2], Q1 = s.poses[k - 1], Q2 = s.poses[k];
-      if (Math.hypot(P2[0] - P1[0], P2[2] - P1[2]) > 0.25 || Math.hypot(P1[0] - P0[0], P1[2] - P0[2]) > 0.25) continue;
+      if (Math.hypot(P2[0] - P1[0], P2[2] - P1[2]) > 0.25 || Math.hypot(P1[0] - P0[0], P1[2] - P0[2]) > 0.25) {
+        // (a elipse: o ator recriado longe) — os pontos da cabeça no pescoço da pose NOVA (nunca no lugar velho)
+        const X = r.ext[k];
+        if (X) {
+          PE.pescocoDe(P2, _r9a);
+          const u = [X[0] - P2[12], X[1] - P2[13], X[2] - P2[14]], l = Math.hypot(...u);
+          M.tele = Math.max(M.tele, ang(u, [_r9a[6], _r9a[7], _r9a[8]])); M.teleL = Math.max(M.teleL, Math.abs(l - PE.L_CABECA)); M.nTele++;
+        }
+        continue;
+      }
       for (const it of [J.tornozeloE, J.tornozeloD]) M.pes = Math.max(M.pes, Math.hypot(P2[it * 3] - Q2[it * 3], P2[it * 3 + 1] - Q2[it * 3 + 1], P2[it * 3 + 2] - Q2[it * 3 + 2]));
       for (let i = 0; i < 57; i++) if (P2[i] !== P2[i]) M.nan++;
       if (r.clipe[k] || r.clipe[k - 1] || r.clipe[k - 2]) for (const im of [J.maoE, J.maoD]) { M.tr.push(tranco(P0, P1, P2, im)); M.trS.push(tranco(Q0, Q1, Q2, im)); }
@@ -90,7 +100,7 @@ function medir(com, sem, M) {
     }
   }
 }
-const novaMedida = () => ({ nomes: new Map(), pes: 0, nan: 0, tr: [], trS: [], cab: 0, ondeCab: null, palma: 0 });
+const novaMedida = () => ({ nomes: new Map(), pes: 0, nan: 0, tr: [], trS: [], cab: 0, ondeCab: null, palma: 0, tele: 0, teleL: 0, nTele: 0 });
 /** Grava os atores de uma cena a cada passo: a pose, os pontos, se há clipe e os nomes que tocaram. */
 function gravar(reg, atores, clipeDe) {
   for (const a of atores) {
@@ -212,6 +222,8 @@ function guardas(pre, M) {
   reg(`S1 o intervalo, o fim e o cartão (${cenas.length} cenas): os clipes que tocam (atores)`, JSON.stringify(Object.fromEntries(usos)), 'parado, palmas, palmasAlto e aceno', !falta.length);
   guardas('S2', M);
   reg('S5 a palma desenhada (o vetor da pose estendida): o maior giro num passo', `${f1(M.palma)}°`, '≤ 25°', M.palma <= 25);
+  // (sem o recriar dos clipes na elipse, os pontos ficavam no lugar velho: 167° e 103 m fora)
+  reg('S6 a elipse (o ator recriado longe): os pontos da cabeça no pescoço da pose nova (o ângulo; o comprimento fora de 0,1 m)', `${f1(M.tele)}°; ${(M.teleL * 1000).toFixed(1)} mm (${M.nTele} elipses)`, '≤ 75°; ≤ 1 mm; ≥ 1 elipse', M.tele <= 75 && M.teleL <= 0.001 && M.nTele > 0);
 }
 
 // ================================================================================================ T: os treinadores

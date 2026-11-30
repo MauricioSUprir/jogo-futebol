@@ -271,6 +271,9 @@ export function recriarAtor(c, a, x, z, rumo, anda = null) {
   marcharAtor(c, a, 2);
   a.ant.set(a.atu);
   a.x0 = a.x1 = j.x; a.z0 = a.z1 = j.z; a.r0 = a.r1 = j.rumo;
+  // (os pontos dos clipes no lugar novo, sem interpolar do de antes; o parado recomeça quando ele parar de novo)
+  const CL = clipes();
+  if (CL) CL.recriar(a);
   return a;
 }
 

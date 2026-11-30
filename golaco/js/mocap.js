@@ -1369,6 +1369,16 @@ export function camadaClipes(DC) {
       const G = a.mcG;
       if (G) for (const u in G) { const s = G[u]; if (s.uso && s.k !== (a.mcBk | 0)) sair(a, a.atu, a.j, s, true); }
     },
+    /**
+     * O ator RECRIADO num lugar novo (a elipse das cenas: cena-atores.js recriarAtor, no corte): os pontos neutros na pose nova, os
+     * de antes iguais (o desenho não interpola do lugar velho) e o parado acaba sem a rampa (ele recomeça quando o ator parar).
+     */
+    recriar(a) {
+      if (a.mcP) { a.mcP.uso = null; a.mcP.ws = null; a.mcP.w = 0; }
+      if (!a.ext) return;
+      extrasNeutros(a.atu, a.ext, 0); a.extAnt.set(a.ext); a.extNovo = false;
+      guardar(a);
+    },
     /** Os pontos da cabeça no pescoço de agora e a palma pela mão (o fim do depois). */
     refazer(a) {
     /**
