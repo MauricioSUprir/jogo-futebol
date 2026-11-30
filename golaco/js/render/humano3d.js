@@ -906,7 +906,8 @@ export function criarHumano3D(cena, dados, opc = {}) {
     niveis,
     get triangulos() { return tri; },
     /**
-     * itens: [{pose, kit: Float32Array(32 × 4) já linear, ocultar, chave, v (m/s), postura (0–1), grito (0–1)}] — o slot é a
+     * itens: [{pose, kit: Float32Array(32 × 4) já linear, ocultar, chave, v (m/s), postura (0–1), grito (0–1), fis (o físico:
+     * render/fisico.js; a pose já no corpo dele)}] — o slot é a
      * posição na lista (v e postura: a postura do desenho, esqueleto.js pele; grito: a comemoração). alturaPx: a altura da
      * tela em px reais; teto: o teto de triângulos da qualidade. ctx (o rosto vivo): {dt (s do desenho: 0 na pausa; × a
      * velocidade do replay), bola ({x, y, z} ou null: o olhar), corte (assenta as molas)}.
@@ -923,7 +924,7 @@ export function criarHumano3D(cena, dados, opc = {}) {
         const d = Math.max(0.5, camera.position.distanceTo(centro));
         estLod.alturas[p] = (1.8 * k) / d;
         const off = p * NOSSOS * 12;
-        E.pele(po, ossosF, off, it.v, it.postura);
+        E.pele(po, ossosF, off, it.v, it.postura, it.fis);
         // a cabeça desenhada encosta na bola no toque (o cabeceio; antes do rosto vivo e do cabelo, que seguem a cabeça)
         if (ctx?.bola) contato.aplicar(ossosF, off, po, ctx.bola, JC);
         const ocu = it.ocultar | 0;
@@ -1014,7 +1015,7 @@ export function criarHumano3D(cena, dados, opc = {}) {
     /** A malha dos cabelos (testes). */
     get malhaCabelos() { return cab?.malha ?? null; },
     /** As juntas DESENHADAS da pose po (a postura do desenho por cima: esqueleto.js postura), em out (NJ·3). */
-    postura(po, v, peso, out) { return E.postura(po, v, peso, out); },
+    postura(po, v, peso, out, fis = null) { return E.postura(po, v, peso, out, fis); },
     /** O índice dos rostos reais ({chave: {nome, pele, foto}}) e a pasta das texturas (edição pro). */
     definirRostos(indice, base) {
       rost.indice = indice; rost.base = base;

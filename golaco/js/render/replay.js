@@ -34,7 +34,7 @@ import { CAMPO, REPLAY } from '../config.js';
 import { REPLAY_PARADA } from '../lances.js';
 import { criarCamera } from './camera.js';
 import { jogadorNoTick, defensorDaLinha, bolaNoTick } from './replay-anel.js';
-import { cameraPrimeira, cameraTreinador, fovVerticalDe, cameraLateral, tecnicosNoTick, zLateralDoPlano } from './replay-olhos.js';
+import { cameraPrimeira, cameraTreinador, fovVerticalDe, cameraLateral, tecnicosNoTick, zLateralDoPlano, definirCabecaDesenhada } from './replay-olhos.js';
 import {
   roteiroGol, roteiroImpedimento, roteiroMenu, roteiroParada, roteiroLance, duracao, criarRelogio, iniciarRelogio, pararRelogio, avancarRelogio,
   planoAtual, velocidadeAgora, linhaDoReplay, tempoSaot, roteiroLegalTeste,
@@ -254,6 +254,8 @@ export function criarDiretor({ anel, aspecto }) {
         duracoes: ro ? ro.planos.map(q => +(q.congela ? 0 : (q.ate - q.de) / 60 / q.vel).toFixed(3)) : [],
       };
     },
+    /** A cabeça DESENHADA de cada jogador (o físico: render/fisico.js; main.js): fn(anel, tick, id, c) ajusta c {x, y, z}. */
+    definirCabeca(fn) { definirCabecaDesenhada(fn); },
     redimensionar(a, peq) {
       aspectoAtual = a; pequena = !!peq; tv.redimensionar(a, peq); camera.aspect = a; camera.updateProjectionMatrix();
       // o quadro final da análise depende do aspecto da tela
