@@ -739,7 +739,8 @@ function cenariosRobos(tabela) {
   const N = tabela ? N_LEILOES : Math.min(N_LEILOES, 300), NP = tabela ? N_LEILOES : Math.min(N_LEILOES, 120);
   const c = [
     { nome: "robôs", n: N }, { nome: "escondidas", n: NP, ocultas: true },
-    { nome: "esperto", n: NP, pessoa: "esperto" }, { nome: "espera", n: NP, pessoa: "espera" }, { nome: "bomba", n: NP, pessoa: "bomba" }
+    { nome: "esperto", n: NP, pessoa: "esperto" }, { nome: "espera", n: NP, pessoa: "espera" }, { nome: "bomba", n: NP, pessoa: "bomba" },
+    { nome: "treino com 1 bot", n: NP, T: 2, pessoa: "esperto" }
   ];
   if (tabela) c.push({ nome: "T=2", n: N, T: 2 }, { nome: "T=4", n: N, T: 4 }, { nome: "T=8", n: N, T: 8 },
     { nome: "estrelas", n: NP, pessoa: "estrelas" }, { nome: "passivo", n: NP, pessoa: "passivo" }, { nome: "oráculo", n: NP, pessoa: "oraculo" });
@@ -780,7 +781,10 @@ bloco("LB", "os robôs inteligentes (regras 6) contra os de antes: o time inteir
     ["escondidas: sobra ≤ R$ 8 e o time inteiro comprado", X => ({ v: "R$ " + f1(X["escondidas"].saldo), passa: X["escondidas"].saldo <= 8 && X["escondidas"].gratis === 0 })],
     ["a pessoa esperta não leva vantagem (≤ +0,3 de força média)", X => ({ v: f2(X["esperto"].vantagem), passa: X["esperto"].vantagem <= 0.3 })],
     ["quem espera as estrelas do fim não leva vantagem (≤ 0) e as estrelas baratas com ela ≤ 12%", X => ({ v: f2(X["espera"].vantagem) + " · " + f1(X["espera"].estrelaBarata) + "%", passa: X["espera"].vantagem <= 0 && X["espera"].estrelaBarata <= 12 })],
-    ["quem sobe o preço e larga não leva vantagem (≤ 0) e os robôs não ficam com dinheiro parado (≤ R$ 8)", X => ({ v: f2(X["bomba"].vantagem) + " · R$ " + f1(X["bomba"].saldo), passa: X["bomba"].vantagem <= 0 && X["bomba"].saldo <= 8 })]
+    ["quem sobe o preço e larga não leva vantagem (≤ 0) e os robôs não ficam com dinheiro parado (≤ R$ 8)", X => ({ v: f2(X["bomba"].vantagem) + " · R$ " + f1(X["bomba"].saldo), passa: X["bomba"].vantagem <= 0 && X["bomba"].saldo <= 8 })],
+    // o treino com 1 bot contra a pessoa esperta: sem outro rival, o que sobra é o que ninguém disputou (sem em que gastar); a
+    // meta é o bot não ficar com mais da metade do dinheiro parado nem com o time pior que o da pessoa
+    ["treino com 1 bot: a pessoa esperta não leva vantagem (≤ +0,2) e o bot não fica com mais de R$ 35 parados", X => ({ v: f2(X["treino com 1 bot"].vantagem) + " · R$ " + f1(X["treino com 1 bot"].saldo), passa: X["treino com 1 bot"].vantagem <= 0.2 && X["treino com 1 bot"].saldo <= 35 })]
   ];
   let antesFalha = 0;
   const linhas = [];
@@ -5118,8 +5122,8 @@ async function testeTela() {
     await ate(p, () => TM.ui.current() === "leilao-lote" && !!TM.leilaoSessao.atual() && !!document.querySelector(".lei-lote-card .lei-nota"), null, 30000);
     await p.evaluate(() => TM.leilaoSessao.acelerar(0.02));
     let V = await ver(p);
-    confere("T15 a sala do treino com o Overall escondido (regras 5): a vista com as notas escondidas e o selo '?'",
-      V.overall === "escondido" && V.notasOcultas && (await p.evaluate(() => TM.leilaoSessao.atual().sala.meta.regras)) === 5 && (await p.evaluate(() => document.querySelector(".lei-lote-card .lei-nota b").textContent)) === "?", { overall: V.overall, oc: V.notasOcultas });
+    confere("T15 a sala do treino com o Overall escondido (as regras desta versão, ≥ 5): a vista com as notas escondidas e o selo '?'",
+      V.overall === "escondido" && V.notasOcultas && (await p.evaluate(() => TM.leilaoSessao.atual().sala.meta.regras === TM.leilao.REGRAS && TM.leilao.REGRAS >= TM.leilao.REGRAS_OCULTAS)) && (await p.evaluate(() => document.querySelector(".lei-lote-card .lei-nota b").textContent)) === "?", { overall: V.overall, oc: V.notasOcultas });
     // a aba Leilão nos 8 tamanhos, escuro e claro (com os Próximos lotes abertos)
     await p.evaluate(() => { const b = document.querySelector(".lei-bloco-bt"); if (b && b.getAttribute("aria-expanded") !== "true") b.click(); });
     await nadaSobreNadaTemas(p, "oculto-lote", comVaza("lote"), TAM_OCULTO);

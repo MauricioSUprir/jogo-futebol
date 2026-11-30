@@ -450,6 +450,18 @@ lidera e valor + passo ≤ L, dá o lance; senão aborta"). Valores do zer2 e da
 8. **Notas escondidas:** a nota percebida.
 9. **Abaixo do nível de reposição** (15/11, com os 20 lotes por técnico): na fase dos lotes, o lote fora dos D_p melhores
    que restam no grupo → passa (fica para a repescagem e o fim de jogo).
+10. **Os robôs de regras 6** (30/11, o pedido do dono: "a inteligência dos bots, a quantidade de jogadores no time deles e o
+    dinheiro"; `leilao.js limiteRobo2`, só nas salas de regras ≥ 6 — as de antes seguem com 1 a 9 bit a bit; o porquê e as
+    medidas no §8, "Os robôs inteligentes (30/11)"): (a) D_p pela formação de cada técnico (a do perfil do lugar; a que cabe e
+    mais se parece), não um 4-4-2 para todos; (b) o valor do lote pela nota efetiva na vaga do time do PRÓPRIO robô (o −1/−2 de
+    fora da função pelo húngaro da escalação) e a reposição do grupo dessa vaga; (c) o lote no nível da reposição (valor 0) só da
+    reta final (60% da fila) em diante e só se o robô vai precisar dele; (d) L × R^0,75 (R = o dinheiro do robô por vaga contra
+    o da sala) × (1 + 0,5 × andamento da fila) × (1 + 0,9 × (4 − rivais ainda comprando)/3 com 3 ou menos) × ruído ±15%;
+    (e) do meio da fila em diante (35% → 85%), L ≥ 1 + a parte do lote no plano das vagas que faltam (as melhores que restam e
+    cabem para cada vaga, pelo peso (nota − a pior do grupo + 1)^1,5) × o que pode gastar × 1,3; (f) o teto do perfil vale até
+    max(teto, o que pode gastar × 2/vagas) (com 2 vagas, tudo); (g) L ≤ o maior máximo legal entre os rivais que podem comprar
+    o lote + 1; (h) o salto de lance pelo que falta até L (60% das vezes, +2 a +7), nunca o limite no 1º lance; (i) o lote que
+    tira o robô da formação dele × 0,55 (a estrela, × 0,85).
 
 ### 3.6 Simulação e 3D
 
@@ -1854,6 +1866,108 @@ coordenação):
   `conferir-estilos.py` sem controle sem estilo; golaco `teste-prepartida-tela --so ajustes` 5/5, `teste-ponte-tm`,
   `hash-partida` IGUAL (400 hashes), `hash-igual --ref origin/main` IGUAL e `fecho-hash --diff origin/main` 0. As provas da
   revisão (`hungaro-ordem` 87,1% → 49,6%, `fila-faixas` 89,2% → 23,8%, `cfg-depois`, `bitabit` 200/200 com a escalação) também.
+
+**Os robôs inteligentes (30/11)** (pedido do dono: "o leilão tem que melhorar, principalmente a inteligência dos bots, a quantidade
+de jogadores no time deles e o dinheiro"; `js/leilao.js` `limiteRobo2`, `js/leilao-sessao.js`, `ferramentas/lib/robos-leilao.mjs`,
+`ferramentas/testar-leilao.mjs` L7 e LB, `ferramentas/dados/robos-ref.json`):
+- **Em resumo** (para o dono): nas salas novas os bots gastam o dinheiro (sobravam R$ 16,7 em média por bot e 61% ficavam com
+  R$ 10 ou mais; agora R$ 4,2 e 13%; no treino com 1 bot contra quem joga bem, R$ 59 → R$ 22), compram para a formação deles
+  (o −1/−2 de fora da função por time 8,1 → 6,2), quase não compram mais "qualquer um a R$ 1" (27% das compras → 12%), deixam
+  menos estrela sair barata (5,0% → 3,4%; com quem espera as estrelas do fim, 18,5% → 9,6%) e ninguém do teste — nem quem
+  conhece o limite de cada bot — monta time melhor que o deles: no treino com 1 bot, quem jogava bem levava +0,53 de nota média no
+  time; agora −0,16. O time deles continua inteiro comprado (os 11, nenhum de graça) e o leilão dura o mesmo (12,8 → 12,8 min só de
+  robôs). As salas de antes continuam com os bots de antes.
+- **A medida de antes** (`testar-leilao.mjs --so LB --robos`: 300 leilões por cenário, as duas edições, as 30 ligas, T de 2 a 8,
+  as mesmas sementes nos dois lados; as "pessoas" de teste em `ferramentas/lib/robos-leilao.mjs`; nas salas de 13 por técnico, as
+  de regras 1 e 2, os bots de antes medidos no mesmo instrumento deram o mesmo quadro: sobra R$ 16,4, 0 de graça):
+  - **(b) a quantidade de jogadores**: os bots já compravam os 11 em todas as salas (0 completado de graça, também com a pessoa
+    parada, a esperta ou a que sobe o preço; o completar só serve a quem não compra: a pessoa parada fica com um time 3,4 pontos
+    pior que o dos bots). O que estava errado era QUEM eles compravam: 27% das compras a R$ 1 (o "nível da reposição": com 20 lotes
+    por técnico, ~45% dos lotes terminam sem dono, e esse jogador sai a R$ 1 na repescagem de qualquer jeito), a vaga cheia cedo
+    (o time completo aos 89% da fila, 2,8 compras por quarto) e fora da função (8,1 pontos de −1/−2 por time; 23% terminavam fora
+    da formação do perfil).
+  - **(c) o dinheiro**: sobravam R$ 16,7 por bot (p90 R$ 37; 61% com R$ 10 ou mais), R$ 21,4 nas salas de 2 e 3 técnicos e R$ 59
+    no treino com 1 bot contra a pessoa esperta; o gasto ia 32/29/26/12% pelos quartos da fila. O "equilibrado" era o pior (R$ 26,1
+    de sobra; o "estrelas" R$ 6,8; o "paciente" R$ 19,9): o teto de 35% do saldo num lote valia até a última vaga, e o preço de
+    mercado (G·v/V, o "auction calculator") não sobe quando quase não há disputa — com poucos rivais o lote sai pelo limite do 2º.
+  - **(a) a inteligência**: a demanda de cada posição era um 4-4-2 para todos (o 3º atacante de quem joga no 4-3-3 não contava;
+    a estrela de ataque além de 2 por técnico ficava fora da "demanda" e ia para a repescagem a R$ 1 — 20% dos 10% de cima pela
+    nota, contados com os empates no corte, saíam a R$ 2 ou sem dono); o valor do lote não olhava a vaga que ele ocupava no time
+    do bot; 5,4% dos lances de R$ 5 ou mais pagavam por alguém pior que um do mesmo grupo vendido a R$ 1 depois.
+  - **A exploração**: nenhuma das pessoas de teste ganhava dos bots de antes por mais que +0,2 de nota média no time — a esperta
+    (orçamento por vaga), a das estrelas e o resto a R$ 1, a que espera até 65% da fila, a que sobe o preço e larga (Benoit e Krishna
+    2001: "raise a rival's costs") e o oráculo (sabe o limite de cada bot no lote) —, menos no treino com 1 bot (+0,53, com o bot
+    sobrando R$ 59). As notas da liga são apertadas (no Brasileirão pro, 77 a 83): a diferença entre os times de uma sala é de
+    ~1 ponto, e a força sozinha separa pouco — por isso as medidas do dinheiro, da função e das estrelas.
+- **O que mudou** (`limiteRobo2`; o §3.5 item 10 tem as contas; as constantes em `ROBO2`, congeladas): a demanda pela formação de
+  cada técnico; o valor pela nota efetiva na vaga do time do PRÓPRIO bot (o −1/−2 pelo mesmo húngaro da escalação); o jogador no
+  nível da reposição só da reta final (60% da fila) em diante e só se o bot vai precisar dele; o orçamento por vaga (o dinheiro do
+  bot por vaga contra o da sala, a inflação da fila, mais lance com 3 ou menos rivais ainda comprando e, dos 35% aos 85% da fila,
+  a parte do lote no plano das vagas que faltam); o teto do perfil só enquanto há muitas vagas; nunca acima do maior máximo legal
+  dos rivais que podem comprar o lote + 1; o ruído de ±15% e os saltos de lance pelo que falta até o limite. Os perfis seguem dando
+  a personalidade (sobra, força e estrelas compradas por perfil depois: estrelas R$ 2,5 · 1,65 estrela · 3,1 na repescagem,
+  paciente R$ 4,7 · 1,26, equilibrado R$ 6,4 · 1,03); com as notas escondidas, tudo pela nota percebida (o `ctx.ov`).
+- **As fontes**: o valor acima da reposição e o preço inflacionado (dinheiro que resta contra valor que resta) já eram os do zer2 e
+  da Rotowire (§3.5); o que entrou agora: o orçamento por vaga e o dinheiro parado como sinal de má gestão (Todd Zola, "The Z
+  Files: Money Management and Auction Strategy", Rotowire: "those who leave money on the table, or who overpay just to spend their
+  budget, did so because of poor money management"; o plano "realista" que move o dinheiro de uma vaga para outra quando o
+  jogador da vaga acaba); a inflação como a razão dinheiro/valor restantes (FanGraphs, "More Discussion of Auction Price
+  Inflation"); o máximo de cada rival (saldo − vagas + 1) e o lote que ninguém mais pode cobrir (FantasyPros, "Fantasy Football
+  Auction Draft Advice: Spending Strategy" e "Auction Draft Advice: Nomination Strategy"; ESPN, "Strategies and tips for fantasy
+  baseball auction drafts"); a reserva para a 2ª metade e o teto de ~1/3 do orçamento num jogador só no começo (FantasyPros, a
+  "50/20"); não ser previsível (os guias de leilão: "mix it up, hide your agenda"); o "raise a rival's costs" — subir o preço do
+  rival para esvaziar o caixa dele — de Benoit e Krishna, "Multiple-Object Auctions with Budget Constrained Bidders", Review of
+  Economic Studies 68 (2001), medido com a pessoa "bomba" e o oráculo (o bot nunca paga acima do próprio valor, e o dinheiro que
+  sobra no fim não vale nada para ele).
+- **As medidas, antes → depois** (300 leilões por linha; "pessoa" = o técnico 0 com a política de teste, os outros bots):
+
+  | | antes (regras 1 a 5) | depois (regras 6) |
+  |---|---|---|
+  | Comprados × de graça por bot | 11 × 0 | 11 × 0 |
+  | Sobra por bot (média · p90 · com ≥ R$ 10) | R$ 16,7 · 37 · 61% | R$ 4,2 · 11 · 13% |
+  | Sobra com 2 técnicos · 4 · 8 | R$ 25,6 · 17,2 · 15,1 | R$ 10,4 · 3,6 · 3,5 |
+  | Treino com 1 bot e a pessoa esperta: sobra do bot · vantagem da pessoa | R$ 59,4 · +0,53 | R$ 22,5 · −0,16 |
+  | Gasto pelos quartos da fila (o 4º com a repescagem) | 32 / 29 / 26 / 12% | 29 / 27 / 25 / 19% |
+  | Compras por quarto (e na repescagem) | 2,8 / 2,8 / 2,8 / 2,3 (0,4) | 2,1 / 2,1 / 2,6 / 2,5 (1,8) |
+  | Compras a R$ 1 · preço médio | 27% · R$ 7,57 | 12% · R$ 8,71 |
+  | −1/−2 de fora da função por time · fora da formação do perfil | 8,1 · 23% | 6,2 · 15% |
+  | Estrelas (acima do 10º percentil) a R$ 2 ou sem dono | 5,0% | 3,4% |
+  | R$ 5+ por alguém pior que um do grupo vendido a R$ 1 depois | 5,4% | 1,9% |
+  | Preço × nota (Spearman) · força média do time dos bots | 0,72 · 74,55 | 0,73 · 74,72 |
+  | Notas escondidas: sobra · Spearman (pela nota de verdade) | R$ 16,3 · 0,39 | R$ 4,4 · 0,43 |
+  | Pessoa esperta: vantagem · tem o melhor time | −0,08 · 22% | −0,41 · 10% |
+  | A que espera as estrelas: vantagem · estrelas baratas | −0,08 · 18,5% | −0,54 · 9,6% |
+  | A que sobe o preço e larga: vantagem · sobra dos bots | −0,24 · R$ 17,9 | −0,34 · R$ 4,4 |
+  | O oráculo (sabe o limite de cada bot): vantagem | −0,13 | −0,64 |
+  | Estrelas e o resto a R$ 1: vantagem | −0,02 | −0,82 |
+  | A pessoa parada (o time todo de graça): vantagem | −3,35 | −3,85 |
+  | Duração só de bots | 12,8 min | 12,8 min |
+
+  A "vantagem" é a nota média (menos o −1/−2) do time da pessoa, na melhor formação que cabe, menos a média dos times dos bots da
+  mesma sala, cada um na formação dele (a chance justa de ter o melhor time é 24%).
+- **O que piorou ou ficou** (medido, sem conserto ainda): o bot compra um pouco mais tarde (4,1 jogadores na metade da fila; antes
+  5,6) e 1,8 dos 11 na repescagem (antes 0,4) — é o jogador do nível da reposição, que sai a R$ 1 lá de qualquer jeito; comprá-lo
+  cedo era o que enchia a vaga e deixava o dinheiro parado (com o "enche" a 0 a sobra volta a R$ 9,1 e as estrelas baratas a 8,1%).
+  Com 2 técnicos só de bots as estrelas baratas ficam iguais (6,4% → 8,5% nesta amostra, ~5% noutra: só um pode comprar o lote com
+  frequência) e o preço segue menos a nota (0,62 → 0,57): com um rival só, o dinheiro vai mais cedo. No treino com 1 bot contra a
+  pessoa esperta o bot ainda fica com ~R$ 22: sem outro rival, o que ele não gastou é o que ninguém disputou (mais inflação só
+  adiantava o gasto — 39% no 1º quarto — sem melhorar o time dele: medido com 2× e 3×).
+- **As salas de antes**: `REGRAS` 6 (aceitas 1 a 6, `REGRAS_ROBOS` 6); o `contexto({ regras })` escolhe os robôs
+  (`robosDe`: 1 nas salas de regras 1 a 5, 2 nas de 6; sem regras, os deste aparelho) e a sessão passa as regras da sala
+  (`_montaCtx`). Os de antes (`limiteRobo1`) não mudaram uma linha: os 1 000 leilões do L7 com as regras 5 dão o mesmo sha256 das
+  vendas e do fim que a main (929e1bd4), à mostra e escondidos — conferido contra a origin/main pelo git e gravado em
+  `ferramentas/dados/robos-ref.json` (o CI não tem a main: confere contra a referência; `--gravar-robos` a regrava, `--com-main`
+  compara de novo pelo git). O treino guardado no aparelho antes da v392 reabre com os bots de antes. O aparelho de antes (v391)
+  só olha as salas de regras 6 (os bots dele dariam outros lances: a regra é uma por versão). O `vivo`, a conferência e o
+  `.validate` opcional não mudaram (os robôs só escolhem lances legais; o L7 confere cada lance contra o máximo e a conferência em
+  60 leilões honestos).
+- **Testes**: `testar-leilao.mjs` LB (17 metas com os bots de regras 6; os de antes reprovam em 13 — sobra média, p90, R$ 10+
+  parados, salas de 2 e 3, o último quarto do gasto, a função, as compras a R$ 1, as estrelas baratas, o caro por ruim, as notas
+  escondidas, a que espera, a bomba e o treino com 1 bot — e passam nas 4 guardas: o time inteiro comprado, nenhum quarto acima de
+  35%, o preço segue a nota e a pessoa esperta sem vantagem; mais a força dos bots que não cai, a duração ≤ +10% e os novos não
+  mais fáceis de explorar; ~75 s), L7 (os de regras 6 com as metas de sempre e os de antes bit a bit; ~70 s no CI), L10 (o
+  "lance que não sobe" num lance que cobre outro: com os saltos, o 1º lance do lote já pode valer 3), NO1, TD10, PAR4 e o T15 do
+  `--tela` (as regras 6); `--robos` imprime a tabela acima.
 
 ---
 
