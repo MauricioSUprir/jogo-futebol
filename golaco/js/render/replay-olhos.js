@@ -160,15 +160,23 @@ const dentroQuadro = (p, m = 1) => p.z > 0.05 && Math.abs(p.x) <= m && Math.abs(
 
 // cabeça e ombros do jogador `id` no passo (null se não está no anel)
 const _c = { x: 0, y: 0, z: 0 }, _oe = { x: 0, y: 0, z: 0 }, _od = { x: 0, y: 0, z: 0 }, _cf = { x: 0, y: 0, z: 0 };
+// a cabeça DESENHADA (o físico de cada jogador, render/fisico.js: a cabeça do alto fica mais alta que a gravada, a do baixo mais
+// baixa; o main.js liga): fn(anel, tick, id, c) ajusta c {x, y, z}; sem ela, a gravada
+let cabecaDesenhada = null;
+/** Liga (ou desliga, null) a cabeça desenhada da 1ª pessoa e do treinador. */
+export function definirCabecaDesenhada(fn) { cabecaDesenhada = typeof fn === 'function' ? fn : null; }
 /** Olho bruto (a cabeça gravada + frente·`frente` + cima·`cima`) em out; null se o jogador não está no passo. */
 function olhoBruto(anel, tick, id, frente, cima, out) {
   if (!juntaNoTick(anel, tick, id, J.cabeca, _c) || !juntaNoTick(anel, tick, id, J.ombroE, _oe) || !juntaNoTick(anel, tick, id, J.ombroD, _od)) return null;
+  // (os ombros só dão a frente: a direção não muda com o físico; a cabeça, sim)
+  const gx = _c.x, gz = _c.z;
+  if (cabecaDesenhada) cabecaDesenhada(anel, tick, id, _c);
   const rx = _od.x - _oe.x, rz = _od.z - _oe.z, l = Math.hypot(rx, rz) || 1;
   let fx = rz / l, fz = -rx / l;
   // com a pose estendida (js/pose-estendida.js, o olhar), a frente horizontal da CABEÇA gravada: o olho fica na frente do rosto
   // que virou para a bola (a direção do olhar continua a do roteiro, abaixo)
   if (anel.nj > JX.cabecaFrente && juntaNoTick(anel, tick, id, JX.cabecaFrente, _cf) && _cf.x === _cf.x) {
-    const hx = _cf.x - _c.x, hz = _cf.z - _c.z, lh = Math.hypot(hx, hz);
+    const hx = _cf.x - gx, hz = _cf.z - gz, lh = Math.hypot(hx, hz);
     if (lh > 0.02) { fx = hx / lh; fz = hz / lh; }
   }
   out.x = _c.x + fx * frente; out.y = _c.y + cima; out.z = _c.z + fz * frente; out.cx = _c.x; out.cy = _c.y; out.cz = _c.z;
