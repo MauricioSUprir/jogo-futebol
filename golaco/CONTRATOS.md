@@ -5445,6 +5445,81 @@ antes).
   relógio manual desde a carga, a mesma pose e a mesma luz em toda rodada) + `medir_jogo.py`. Folhas: `tools/prints-pele.mjs
   <pasta> [--hora] [--q] [--lado] [--suor] [--sem-pele]`.
 
+## Mocap — Etapa 5.3 (30/11; contrato)
+
+Dono, 29/11: "aumente em 100% a taxa de realismo dos jogadores ... de uma forma equilibrada e realista" — a fase 3 (a 1 é o rosto
+vivo, a 2 a pele dos closes): a CAPTURA DE MOVIMENTO na locomoção (itens 50, os dados, e 51, a camada A, da FILA). SÓ DESENHO:
+nada entra na simulação (`fecho-hash --diff` 0; `hash-igual` e `hash-partida --ref origin/main` IGUAIS), nenhuma constante no
+`config.js`, no `anim.js` nem na `comemoracao.js` (as do mocap moram em `js/mocap.js MOCAP`), nada de `Math.random` nem do `m.rng`.
+Os pés, a bola, o ritmo e a condução são os do jogo: a camada mexe na pelve (só a rotação), na coluna, na cabeça, nas clavículas e
+nos braços; as pernas pela IK com os tornozelos da simulação. Vale nos DOIS corpos (o manequim e o `?corpo=humano`). `?mocap=0`
+desliga. Pesquisa, fontes e números: `PESQUISA-ETAPA5.md`, "Etapa 5.3a/5.3b — o mocap da locomoção"; as escolhas no "Depende do
+dono" 38. Os dados: `assets/mocap/CREDITOS.md` (Rocketbox MIT, CMU "free for all uses", 100STYLE CC BY 4.0); refazer:
+`tools/mocap/README.md`.
+
+- **`assets/mocap/locomocao.js`** (~23 KB; dados 14,6 KB; SOB DEMANDA): `LOCOMOCAO = {versao, amostras: 32, codificacao: {medio,
+  max, n} (o erro guardado pelo gerador), ossos (os 13), ciclos: [{nome, tipo: frente|costas|lado|parado, fam (0–2 ou −1; a
+  rápida nas 3), v, vFim (a faixa em que o ciclo vale inteiro), vCaptura, meio (meia passada guardada: a outra é o espelho), ini,
+  passadas, cadencia | T, fontes}], dados (base64, 32 bits por rotação "smallest three": 2 bits do índice + 3 × 10)}`. 15 ciclos:
+  3 famílias de frente (andar, trote e corrida; a rápida do Rocketbox nas 3 com a pelve e a coluna das corridas da CMU), de costas e
+  de lado (andar e correr, 100STYLE) e o parado (a respiração do Rocketbox). O pé E pousa em u = 0 e o D em u = 0,5 (u = (j.fase / 2)
+  mod 1, a fase do jogo). Na pelve, na coluna, na cabeça e nas clavículas, o DESVIO da média do ciclo (a postura é a do jogo); nos
+  braços, a rotação local (o braço no peito e o antebraço no braço). Gerado por `tools/mocap/gerar.mjs` (leitores próprios em
+  `tools/mocap/fontes.mjs`; sem bibliotecas de fora).
+- **`js/mocap.js`** (PURO: sem three nem DOM; importa `anim.js`, `config.js`, `jogador.js`, `goleiro.js`, `carrinho.js`,
+  `cabeceio.js`, `bolas-paradas.js` e `marcha.js`; FORA do fecho): `MOCAP` (as constantes), os quaternions (`qMul`, `qConj`,
+  `qRot`, `qDeColunas`, `qNorm`, `qAngulo`, `qEspelho`), `codificarQ`/`decodificarQ`, `decodificar(L)` → `{ciclos, frente: [3
+  listas por velocidade], costas, lado, parado}`, `familias(id)` (a personalidade: 2 ou 3 corredores misturados pelo id;
+  `familiaMin`), `pesosDirecao`, `amostrar(D, u, v, vf, vl, id, t, Q, giro, parado, corre, pd)` (a B-spline quadrática pelas 32
+  amostras; a velocidade pela curva suave entre as faixas; `corre` 0–1 separa o andar da corrida; `pd` os pesos da direção
+  prontos), `aplicarMocap(D, P, j, w, op)` → o peso aplicado, `pesoJogo`, `estadoJogo(j, m, P, est, inicio)`, `seguirFase`,
+  `corridaAlvo`, `ANDAR_CORRER`, `bracosPassada(P, j, o)` (os dois braços da passada: a conta do `anim.js` copiada — o G9 do
+  `teste-mocap` confere contra a pose do jogo), `camadaCena(D)` (o que o `marcha.js` chama nas cenas; o estado delas pelo
+  `filtrarCena`).
+  - **o peso** (`pesoJogo`, função pura do estado): zero no mergulho, no carrinho e no pulo do cabeceio (sai `pulo` ticks antes;
+    volta do contato ao fim), no salto da barreira, no meio da pedalada; × a conferência do braço do `marcha.js` (o goleiro com as
+    mãos prontas, a bola nas mãos, a lateral, o arremesso: o braço fora da passada tira tudo); de 6 a 8 m/s passa à pose do jogo.
+  - **o estado** (um por jogador; `estadoJogo` no jogo — o `main.js` guarda em `e.mc` —; nas cenas o objeto do `filtrarMarcha` do
+    ator, que dá o relógio `est.t`, com o `filtrarCena` daqui por cima): a velocidade e as componentes filtradas (`filtroV`, `filtroDir`; teto `acel` 8 m/s²), a TROCA do andar para a corrida
+    em no mínimo `troca` 0,35 s (pela velocidade, a freada atravessava a faixa de 1,8 a 2,4 m/s em 4–5 passos), os pesos da
+    direção (de lado para cada lado, de costas) em no mínimo `direcao` 0,35 s, a fase do DESENHO por um rastreador de 2ª ordem
+    (`faseW`: o ritmo da passada muda de uma vez no pouso, a fase do desenho muda a aceleração), o peso numa rampa de `rampa` 0,25 s
+    (o mergulho, o carrinho e o pulo zeram na hora; o braço sai na rampa), o empurrão da coxa INERCIALIZADO (abaixo). O estado anda
+    UMA vez por passo: chamada de novo no mesmo passo, a mesma saída. Corpo levado > `salto2` m ou a fase recomeçada: recomeça.
+  - **a pose**: a pelve gira em volta do quadril do pé no apoio (o peso pelo sin² da fração do apoio do jogo; o meio sem pé) e só
+    o que cabe (os quadris girados alcançam os tornozelos); a coluna, o pescoço e a cabeça pelo desvio no referencial de cada
+    segmento; as clavículas no peito da camada; o BRAÇO = o da pose + o peso × o desvio da captura em relação ao braço da passada
+    (`bracosPassada`, a conta do `anim.js`): a mão pela soma e o cotovelo pela IK de dois ossos — num gesto da cena ou
+    numa ação, o desvio por cima dele (misturando, a mão erguida passava pelo meio do caminho até a pendurada); o braço afastado do
+    lado ao menos `abreMin`; as pernas pela IK com os tornozelos presos; o antebraço fora da coxa (`foraDaCoxa`: a falta suave de
+    `margemCoxa`, e o salto da conta — o joelho da pose que salta 13 cm quando o pé sai do chão — vai para um desvio que volta por
+    uma mola, `coxaMola`/`coxaTranco`: Bollo, GDC 2018).
+- **As cenas** (`js/marcha.js`, no download inicial: só o gancho, +0,5 KB): `ligarMocap(camada)` (o `main.js` e o `teste-marcha`
+  chamam com `camadaCena(D)`), `mocapLigado()` e o relógio do ator no `filtrarMarcha` (`est.t`; o resto do estado mora no
+  `mocap.js`). Com a camada ligada, o `marchar` chama ela no lugar da procedural (a fase espalhada, o ritmo de cada um, a rampa e a
+  conferência ficam); nas cenas SEM o ciclo parado: o peso pela velocidade de
+  agora numa rampa (`entra` 0,6 s, `sai` 0,2 s) — quem para fica FIXO com a pose de base, a respiração e os gestos (que entram num
+  passo) por cima; a fila e os treinadores parados ficam como eram.
+- **A página** (`js/main.js`): `SOB.mocap` (o módulo e o asset sob demanda; com `?mocap=0` nada baixa); `camadaMocap(j, e, inicio)`
+  logo depois da pose do jogo e ANTES dos gestos da disputa e do anel do replay (o replay grava o que foi desenhado); os dados que
+  chegam no meio do jogo entram com o peso do zero. `tools/lib/anel-node.mjs` grava o anel igual (com `{mocap: false}`, sem).
+- **Testes**: `teste-mocap` (Node, padrão: D1–D4 os dados, M1–M5 as metas na pose desenhada da partida IA × IA de 2,4 a 5,5 m/s
+  contra a captura, G1–G9 as garantias; `--sem-camada` reprova M1–M3); `teste-marcha` com a camada (G1, G2 por boneco e tick nas 6
+  cenas, G3, G5, G8, S3, S4; B4 e B6 com a régua da captura; `--sem-mocap` mede a procedural; o mocap que existe e não carrega
+  reprova); `teste-carga` (`SOB_DEMANDA_ARQ`: o `mocap.js` e o `locomocao.js` fora do download inicial; o `sobDemanda.ja()` da
+  página espera o mocap também); `teste-corpo-tela`: os closes do pedido pro (as variantes do shader no mesmo quadro) com a pose do
+  jogo (`?mocap=0`; o corpo com o mocap nos C0–C2). Folhas: `tools/prints-mocap.mjs <pasta>` (antes | depois, de lado e de frente,
+  uma passada).
+  Lições:
+  - **um tranco da mão sai de toda mistura cujo peso anda depressa** (a velocidade filtrada atravessando uma faixa, a direção, o
+    giro, a rampa da velocidade): o peso por uma curva suave e o estado com teto de mudança + um filtro depois dele;
+  - **o salto da pose de baixo vira salto da camada** quando a camada reage a ela (o joelho que salta e o braço encostado): inercializar
+    o salto da conta, não segui-la por uma mola (o braço entrava na coxa em todo passo);
+  - **misturar dois braços quase opostos passa pelo meio** (a mão erguida e a pendurada): somar o desvio da captura ao braço da
+    pose, não misturar as direções;
+  - **o teste que importa o módulo dentro de um try sem conferir** media a camada procedural com o `mocap.js` quebrado (um `const`
+    repetido): o módulo que existe e não carrega reprova.
+
 ## Patrocínios nas camisas reais — SÓ a versão de teste (22/10; contrato)
 
 Dono, 22/10: "pode botar os patrocinadores sim, lembra que é só aquele teste? vamos tirar dps". Só na edição **pro**,

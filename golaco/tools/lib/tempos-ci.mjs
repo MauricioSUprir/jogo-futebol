@@ -87,6 +87,7 @@ export const TEMPOS_NODE = {
   'teste-bolas-paradas.mjs': 237,
   'teste-botoes.mjs': 95,
   'teste-cortejo.mjs': 4,
+  'teste-mocap.mjs': 45, // Etapa 5.3 (medido: ~32 s aqui sozinho, 4 sementes × 3 min)
   'teste-marcha.mjs': 30, // item 61 (medido: ~24 s aqui sozinho; a revisão juntou a comemoração, os treinadores e as guardas)
   'teste-prejogo-roteiro.mjs': 0.3,
   'teste-prejogo-roteiro.mjs --forma maracana': 0.3,

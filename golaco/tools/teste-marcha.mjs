@@ -77,6 +77,39 @@ const CJ = await imp('cortejo.js');
 const JG = await imp('jogador.js');
 let MA = null;
 try { MA = await imp('marcha.js'); } catch (e) { MA = null; }
+// a camada A do MOCAP (Etapa 5.3; js/mocap.js): com os dados, ela entra no LUGAR da camada procedural do marchar — como na
+// página (main.js SOB.mocap → ligarMocap). As guardas (G1, G2 por boneco e tick, G8, S3) valem para ela; --sem-mocap mede a
+// camada procedural do item 61 (a base de antes do mocap)
+const SEM_MOCAP = args.includes('--sem-mocap');
+// (com o mocap, a pelve do B4 e a dobra do cotovelo do B6 andando têm como régua a PRÓPRIA captura — os andares de frente dos
+// dados, ± uma folga —, não os números da literatura com que a camada procedural foi calibrada: os 3 andares capturados têm a
+// pelve a ±2,1–6,0° e o cotovelo p95 a 33–36°, abaixo dos ±3–6° e 40–55° de antes)
+let REF_CAP = null;
+if (MA && MA.ligarMocap && !SEM_MOCAP) {
+  try {
+    const MC = await imp('mocap.js');
+    const L = (await import(pathToFileURL(path.join(RAIZ, 'assets/mocap/locomocao.js')).href)).LOCOMOCAO;
+    const D = MC.decodificar(L);
+    MA.ligarMocap(MC.camadaCena(D));
+    REF_CAP = { pelve: [Infinity, -Infinity], cot95: [Infinity, -Infinity] };
+    const iA = MC.OSSOS.indexOf('anteE'), GR = 180 / Math.PI, v3 = new Float64Array(3);
+    for (const c of D.ciclos) {
+      if (c.tipo !== 'frente' || !(c.vFim <= 1.8)) continue;
+      const yaw = [], fl = [];
+      for (let a = 0; a < D.amostras; a++) {
+        const i0 = (a * MC.NOSSOS) * 4, iq = (a * MC.NOSSOS + iA) * 4;
+        MC.qRot(c.q.subarray(i0, i0 + 4), 1, 0, 0, v3); yaw.push(Math.atan2(-v3[2], v3[0]) * GR);
+        MC.qRot(c.q.subarray(iq, iq + 4), 0, 1, 0, v3); fl.push(Math.acos(Math.max(-1, Math.min(1, v3[1]))) * GR);
+      }
+      const amp = (Math.max(...yaw) - Math.min(...yaw)) / 2, p95 = pct(fl, 0.95);
+      REF_CAP.pelve = [Math.min(REF_CAP.pelve[0], amp), Math.max(REF_CAP.pelve[1], amp)];
+      REF_CAP.cot95 = [Math.min(REF_CAP.cot95[0], p95), Math.max(REF_CAP.cot95[1], p95)];
+    }
+  } catch (e) {
+    // (sem o mocap — a pasta medida é de antes dele —: a camada procedural; o módulo que existe e não carrega é um defeito)
+    if (fs.existsSync(path.join(pastaJs, 'mocap.js'))) throw e;
+  }
+}
 const ES = await imp('render/esqueleto.js');
 const CD = await imp('render/corpo-dados.js');
 const indice = JSON.parse(fs.readFileSync(path.join(RAIZ, 'assets/jogador/corpo.json'), 'utf8'));
@@ -295,10 +328,14 @@ function medidas(r) {
     braco >= 8 && braco <= 18 && nbraco >= 8 && nbraco <= 18 && cvBraco >= 10);
   reg('B3 Cotovelo: excursão (manequim / corpo novo) e mais dobrado à frente (manequim)', `${f1(md('cot'))}° / ${f1(md('ncot'))}°; correlação ${f2(md('dobra'))}`, '≥ 12° nos dois; ≥ +0,5',
     md('cot') >= 12 && md('ncot') >= 12 && md('dobra') >= 0.5);
-  reg('B4 Pelve: rotação com a perna da frente', `±${f1(md('pelve'))}°; correlação com a coxa D ${f2(md('pelveCoxa'))}`, '±3–6°; ≤ −0,6', md('pelve') >= 3 && md('pelve') <= 6 && md('pelveCoxa') <= -0.6);
+  // (com o mocap: a faixa dos andares da captura ± 0,5°; sem ele, a da literatura)
+  const pv = REF_CAP ? [REF_CAP.pelve[0] - 0.5, REF_CAP.pelve[1] + 0.5] : [3, 6];
+  reg('B4 Pelve: rotação com a perna da frente', `±${f1(md('pelve'))}°; correlação com a coxa D ${f2(md('pelveCoxa'))}`, `±${f1(pv[0])}–${f1(pv[1])}°${REF_CAP ? ' (a captura)' : ''}; ≤ −0,6`, md('pelve') >= pv[0] && md('pelve') <= pv[1] && md('pelveCoxa') <= -0.6);
   reg('B5 Tórax: rotação ao contrário da pelve', `±${f1(md('torax'))}°; correlação com a pelve ${f2(md('toraxPelve'))}`, '±2–5°; ≤ −0,6', md('torax') >= 2 && md('torax') <= 5 && md('toraxPelve') <= -0.6);
+  // (com o mocap: o p95 dos andares da captura ± 3°; sem ele, a literatura)
+  const c95 = REF_CAP ? [REF_CAP.cot95[0] - 3, REF_CAP.cot95[1] + 3] : [40, 55];
   reg('B6 Cotovelo do corpo novo: a dobra p5 e p95 (mediana dos jogadores; o manequim p5/p50/p95 ao lado)', `${f1(md('ncot5'))}° / ${f1(md('ncot95'))}° (manequim ${f1(md('cot5'))}/${f1(md('cot50'))}/${f1(md('cot95'))}°)`,
-    'p5 ≤ 20°; p95 40–55°', md('ncot5') <= 20 && md('ncot95') >= 40 && md('ncot95') <= 55);
+    `p5 ≤ 20°; p95 ${f1(c95[0])}–${f1(c95[1])}°${REF_CAP ? ' (a captura)' : ''}`, md('ncot5') <= 20 && md('ncot95') >= c95[0] && md('ncot95') <= c95[1]);
 
   // ---- G
   reg('G1 Camada: tornozelos, ossos, NaN e o pé plantado desenhado (cortejo, 25 × 50 s)', `tornozelo ${fmt(maxTorn * 1000, 2)} mm; osso ${fmt(maxOsso * 1000, 2)} mm; ${nan} NaN; pé ${fmt(maxPlant, 4)} m/s`,

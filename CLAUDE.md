@@ -111,8 +111,8 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   rosto v3 dos rostos reais) e o item 131 (o cabelo 3D) ENTREGUES no PR #656 (28/11); o rosto "copia e cola" (F1, v4) no PR
   #658 (29/11); o rosto vivo (Etapa 5.3, fase 1 do "100% mais realismo": o tecido mole, o piscar, o olhar, a boca e a mola do
   cabelo) no PR #659 (29/11); a pele dos closes (Etapa 5.4, fase 2: a luz da pele, o relevo da cabeça, o suor e o item 49) no PR
-  #661 (30/11); a fase 3, o mocap (itens 50–53), em seguida; as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31,
-  32, 33, 34, 35, 36 e 37.
+  #661 (30/11); o mocap da locomoção (fase 3a: os itens 50 e 51) no PR #662 (30/11); a fase 3b (os itens 52 e 53: os clipes nas cenas e a pose
+  estendida) em seguida; as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33, 34, 35, 36, 37 e 38.
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -1265,6 +1265,45 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
       shader).
     - **Um módulo puro do rosto vivo não importa nada** (o V9 cobra): o suor sai como o esforço e a conta mora no `humano3d.js`.
     - **Teste de tela que compara variantes do shader precisa da página PARADA** (o goleiro ao fundo andava entre as capturas).
+- **O mocap da locomoção** (Etapa 5.3, fase 3a: itens 50 e 51, PR #662; dono, 29/11: "aumente em 100% a taxa de realismo dos
+  jogadores ... de uma forma equilibrada e realista"; contrato "Mocap — Etapa 5.3", `PESQUISA-ETAPA5.md` "Etapa 5.3a/5.3b — o mocap
+  da locomoção"; as escolhas no "Depende do dono" 38): só desenho (fecho 0, hashes IGUAIS, nada no `config.js`, no `anim.js` nem na
+  `comemoracao.js`), nos DOIS corpos (o manequim e o `?corpo=humano`); `?mocap=0` desliga.
+  - **Os dados** (`assets/mocap/locomocao.js`, ~23 KB, sob demanda; `assets/mocap/CREDITOS.md`): 15 ciclos de uma passada × 32
+    amostras × 13 ossos (pelve, coluna, cabeça, clavículas, braços) em 32 bits ("smallest three"; erro médio 0,08°, máximo 0,15°):
+    3 famílias de frente (andar, trote, corrida; Rocketbox MIT e CMU), a rápida do Rocketbox (~5,8 m/s) com a pelve e a coluna da
+    CMU, de costas e de lado (100STYLE CC BY 4.0) e o parado. Gerados por `tools/mocap/gerar.mjs` (leitores próprios de FBX, ASF/AMC
+    e BVH; os pousos por Zeni 2008; a média e o espelho das passadas); refazer: `tools/mocap/README.md`.
+  - **A camada** (`js/mocap.js`, PURO, fora do fecho): lida pela FASE da passada do jogo (o pé E pousa em u = 0); a pelve só gira em
+    volta do quadril do apoio, a coluna, a cabeça e as clavículas pelo desvio da captura, o braço = o da pose + o desvio da captura
+    sobre o braço da passada (num gesto ou numa ação, por cima dele), as pernas pela IK com os tornozelos do jogo (os pés, a bola e o
+    ritmo são da simulação). Personalidade: 2 ou 3 corredores misturados pelo id. Peso zero no mergulho, no carrinho, no pulo do
+    cabeceio e com o braço fora da passada (a conferência do `marcha.js`); de 6 a 8 m/s passa à pose do jogo. O estado por jogador
+    (`main.js e.mc`; nas cenas, o do `filtrarMarcha`) anda uma vez por passo: a troca do andar para a corrida em ≥ 0,35 s, os pesos
+    da direção em ≥ 0,35 s, a fase do desenho por um rastreador de 2ª ordem, o empurrão da coxa inercializado (Bollo, GDC 2018).
+    Nas cenas entra no lugar da camada do item 61 (`marcha.js ligarMocap`), sem o ciclo parado.
+  - Antes → depois (a pose desenhada da partida IA × IA, 2,4–5,5 m/s; a captura ao lado): a obliquidade da pelve 0 → 8,0° (CMU
+    7–14), a rolagem do tronco 2,7 → 6,9° (CMU 5,5–12), o cotovelo 127 → 74° (CMU 64–78), o braço 57 → 41° (a 5,5–6,5 m/s 95 → 53°),
+    a mão dentro do tronco ou da coxa 4,24 → 0,17%; o custo 0,13 ms por passo para 22 no Node (~1,9× a pose do jogo); +0 chamadas;
+    o download inicial +1,5 KB (o `main.js` e o `marcha.js`; sob demanda o `mocap.js` 59 KB e os dados 23 KB). Nas cenas o tranco
+    da mão com × sem a camada ≤ +1,9 cm/tick² (≤ 2,5).
+  - Testes: `teste-mocap` (Node, padrão: D os dados, M as metas contra a captura, G as garantias; `--sem-camada` reprova M1–M3) e o
+    `teste-marcha` com a camada (o mocap que existe e não carrega reprova; B4 e B6 com a régua da captura); `tools/lib/anel-node.mjs`
+    grava o anel com o mocap, como a página; o `sobDemanda.ja()` espera o mocap; os closes do pedido pro do `teste-corpo-tela`
+    (as variantes do shader no mesmo quadro) com a pose do jogo (`?mocap=0`). Folhas: `tools/prints-mocap.mjs <pasta>` (antes |
+    depois, de lado e de frente).
+  - Lições:
+    - **Toda mistura cujo peso anda depressa vira tranco da mão** (a faixa do andar para a corrida, a direção na meia-volta, a rampa
+      de quem sai do parado): o peso por uma curva suave e o estado com teto de mudança + um filtro depois; o teto sozinho deixa o
+      tranco nos vértices.
+    - **O salto da pose de baixo vira salto da camada quando ela reage a ela** (o joelho do jogo salta 13 cm quando o pé sai do chão e o
+      braço encostado ia junto): inercializar o salto da conta; e a elipse zera o estado (senão o corpo levado parece um salto da coxa).
+    - **Misturar dois braços quase opostos passa pelo meio** (a mão erguida da comemoração e a pendurada da captura): somar o desvio da
+      captura ao braço da pose.
+    - **Teste que importa um módulo num `try` sem conferir mede outra coisa**: com um `const` repetido no `mocap.js`, o `teste-marcha`
+      passava medindo a camada procedural.
+    - **A régua de uma camada de captura é a captura**: os andares capturados giram a pelve ±2,1–6,0° e dobram o cotovelo até 33–36°,
+      abaixo dos números da literatura com que a camada procedural foi calibrada.
 - **Cabelos 3D** (Etapa 5, 28/11; dono: "faz os rostos certos de cada jogador, mas faz ficar boa, o formato da cabeça,
   cabelo etc."; PR #656; contrato "Cabelos 3D — Etapa 5", `PESQUISA-ETAPA5.md` "Cabelo 3D dos jogadores"; item 131 da FILA,
   as escolhas no "Depende do dono" 34): só com o corpo humano (`?corpo=humano` e a edição pro). Só desenho (fecho 0, hashes

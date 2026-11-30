@@ -180,9 +180,18 @@ export function conferencia(P, j) {
   return 1 - suave(MARCHA.confere[0], MARCHA.confere[1], desvio);
 }
 
+// o mocap (js/mocap.js camadaCena): no lugar da camada daqui, com a rampa e a conferência
+let camadaMocap = null;
+export function ligarMocap(camada) { camadaMocap = camada || null; }
+export function mocapLigado() { return !!camadaMocap; }
+
 export function marchar(P, j, mp, w = 1, est = null, semBraco = false) {
   const M = MARCHA;
   if (!M.ligada || !(w > 0) || j.posicao === 'GOL') return 0;
+  if (camadaMocap) {
+    const c = est && est.c != null ? suave(0, 1, est.c) : conferencia(P, j);
+    return w * c > 0 ? camadaMocap(P, j, w * c, est, semBraco) : 0;
+  }
   const s = hyp(j.vx, j.vz), h = j.rumo, fase = j.fase;
   const vf = est ? est.f : j.vx * Math.cos(h) + j.vz * Math.sin(h);
   // k: 0 = a camada, 1 = a pose do jogo (a corrida). Com o estado, as misturas filtradas (rampas de taxa fixa) passam por um
@@ -322,6 +331,7 @@ export function filtrarMarcha(j, est, dt, inicio = false, P = null) {
   const M = MARCHA;
   const v = hyp(j.vx, j.vz), f = j.vx * Math.cos(j.rumo) + j.vz * Math.sin(j.rumo);
   const ct = P ? conferencia(P, j) : null;
+  est.t = (est.t ?? 0) + dt; // (o relógio: o mocap)
   if (inicio || est.v == null) {
     est.v = v; est.f = f; est.k = misturaAlvo(v); est.g = ganhoAlvo(f); est.c = ct;
     return est;

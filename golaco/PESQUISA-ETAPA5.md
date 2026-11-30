@@ -2891,3 +2891,126 @@ rodada). A Alta não coube no tempo do teste no SwiftShader (~1,5 s por quadro).
 - O. G. Cula, K. J. Dana, F. P. Murphy e B. K. Rao, "Skin Texture Modeling", International Journal of Computer Vision 62(1–2), 2005.
 - F. Flament et al., "Facial skin pores: a multiethnic study", Clinical, Cosmetic and Investigational Dermatology 8, 2015; Y. Kim et
   al., "Analysis of the number of enlarged pores according to site, age, and sex", 2018 (PubMed 29393550).
+
+## Etapa 5.3a/5.3b — o mocap da locomoção (30/11)
+
+Dono, 29/11: "aumente em 100% a taxa de realismo dos jogadores ... de uma forma equilibrada e realista" — a fase 3 (itens 50 e 51 da
+FILA): os DADOS (5.3a) e a CAMADA A (5.3b). Contrato: `CONTRATOS.md`, "Mocap — Etapa 5.3"; créditos: `assets/mocap/CREDITOS.md`;
+refazer os dados: `tools/mocap/README.md`. As escolhas no "Depende do dono" 38. A camada B (os clipes nas cenas, 5.3c) e a pose
+estendida (5.3d) ficaram para a fase 3b: o `js/mocap.js` já decodifica qualquer ciclo do asset (`decodificar` → `D.ciclos`) e o
+`aplicarMocap` recebe o estado e o peso de fora (a cena pode dar o seu).
+
+### 1. O que entrou
+
+- **As fontes** (só as livres; o plano de 22/10 tinha mais e algumas saíram pela medida):
+  - Rocketbox (MIT): `m_walk_neutral` (o andar da família 0), `m_run_fast_01` (a rápida, ~5,8 m/s, nas 3 famílias) e
+    `m_idle_breathe_01` (o parado). SAÍRAM: `m_run_slow_01/02` e `m_run_neutral*` (a pelve cai do lado do APOIO, logo no pouso — na
+    CMU e em Perry e Burnfield 2010 a do balanço cai, no meio do apoio; misturadas às da CMU pela personalidade, apagavam a
+    obliquidade: 5,2° contra a meta de 7–15°), `m_run_fast_02` (117° de braço, fora de qualquer captura de corrida).
+  - CMU ("free for all uses"): o trote e a corrida da família 0 (sujeitos 02, 143 e 127), a família 1 (sujeito 16: andar, trote e
+    corrida) e a 2 (sujeito 35 e o 09). Achado: o 143 é capturado a 60 qps, não a 120 (com 120, a passada media 0,54 m e o "143_01
+    a 6 m/s" da pesquisa de 22/10 era um trote de 3,0 m/s) — `FPS_CMU`. Não há captura livre conferida acima de ~6 m/s: a camada
+    passa à pose do jogo de 6 a 8 m/s.
+  - 100STYLE (CC BY 4.0): `Neutral_BW/BR` (de costas) e `Neutral_SW/SR` (de lado), com os cortes do `Frame_Cuts.csv`. O andar de
+    frente da 100STYLE saiu (0,82 m/s e o braço quase reto: 6° de dobra).
+  - Na rápida do Rocketbox, a PELVE e a COLUNA vêm da média das corridas da CMU (no Rocketbox a pelve cai do lado do apoio e, a 5
+    m/s, a obliquidade ia a 1,1°); os braços, as clavículas e a cabeça ficam (o braço de 55° e o cotovelo de 105° da corrida rápida).
+- **O pipeline** (`tools/mocap/`, em JavaScript, sem o Blender e sem bibliotecas de fora — o FBXLoader do three baixado não roda
+  aqui): leitores próprios de FBX binário (a árvore de nós, `Properties70`, as curvas, T·Rpre·R·Rpost⁻¹), ASF/AMC e BVH; os marcos
+  do corpo por quadro → os 13 ossos do desenho; os pousos pelo método de Zeni e outros 2008 (o pé mais à frente da pelve no sentido
+  da marcha) refinado pelo pé no chão; as passadas E→D→E e D→E→D, a média, o ESPELHO (o ciclo simétrico, meia passada depois), o
+  desvio da média nos ossos do tronco e a rotação local nos braços; a suavização circular [1 2 1]/4 duas vezes; 32 amostras; o
+  "smallest three" de 32 bits (Fiedler, "Snapshot Compression", 2015: os 3 menores com 10 bits e o índice do maior com 2) com a
+  busca nos 27 vizinhos da grade (o erro máximo 0,238 → 0,145°). O asset sai igual bit a bit quando refeito.
+- **A camada** (`js/mocap.js`): a B-spline quadrática pelas amostras (a derivada contínua: pela reta, a velocidade da mão mudava
+  em cada amostra); 3 famílias de corredores pelo id (2 ou 3 misturados); o peso pela velocidade numa curva suave; a pelve só gira
+  em volta do quadril do APOIO (o pivô pelo sin² do apoio do jogo); as pernas pela IK com os tornozelos do jogo; o braço = o da pose
+  + o desvio da captura sobre o braço da passada; o estado por jogador uma vez por passo (as rampas, a troca do andar para a
+  corrida, a fase do desenho por um rastreador de 2ª ordem, o empurrão da coxa inercializado — Bollo 2018).
+
+### 2. Medido (a captura × o jogo; as mesmas contas: `tools/lib/mocap-medidas.mjs`)
+
+A captura (`node tools/mocap/gerar.mjs <downloads> --medir`; o braço e o cotovelo em graus, p5–p95 e o ângulo interno médio; a
+obliquidade e a rolagem p5–p95):
+
+| ciclo | v (m/s) | braço | cotovelo | obliquidade | rolagem |
+|---|---|---|---|---|---|
+| CMU 02/143 trote | 3,03 | 53,1 | 73,4 | 14,3 | 9,2 |
+| CMU 16 trote | 2,73 | 28,1 | 69,9 | 9,1 | 6,3 |
+| CMU 35 trote | 3,14 | 35,0 | 73,8 | 7,0 | 5,5 |
+| CMU 127 corrida | 3,64 | 56,5 | 77,6 | 11,1 | 12,0 |
+| CMU 16 corrida | 4,10 | 41,7 | 64,4 | 11,7 | 7,0 |
+| CMU 09/35 corrida | 3,55 | 39,9 | 75,9 | 9,3 | 7,5 |
+| Rocketbox rápida | 5,84 | 55,6 | 105,5 | 8,8 | 14,4 |
+
+O jogo, a pose DESENHADA da partida IA × IA (`teste-mocap`, 4 sementes × 1,5 min, trechos de corrida firme), a camada desligada →
+ligada:
+
+| medida (2,4–5,5 m/s) | antes | depois | meta |
+|---|---|---|---|
+| M1 obliquidade da pelve p5–p95 | 0,0° | 8,0° | 7–15° |
+| M2 rolagem do tronco p5–p95 | 2,7° | 6,9° | 5–14° |
+| M3 cotovelo, ângulo interno médio | 127,3° | 73,9° | 65–90° |
+| M4 braço p5–p95 (2,4–5,5 / 5,5–6,5 m/s) | 57,1 / 94,6° | 41,3 / 53,1° | ≤ 75 / ≤ 96° |
+| M5 a cabeça oscila menos que o tronco | 0,82 | 0,97 | ≥ 0,70 |
+| G8 a mão ou o antebraço dentro do tronco ou da coxa | 4,24% | 0,17% | ≤ base + 1 ponto |
+| G7 custo, 22 jogadores (Node) | — | 0,13–0,14 ms (1,9–2,0× a pose) | ≤ 2,5× a pose |
+
+As cenas (`teste-marcha`, a camada procedural do item 61 → a da captura; o cortejo a ~1,4 m/s): o braço ±12,6 → ±10,1°, o cotovelo
+37,9 → 13,5° de excursão, a pelve ±4,2 → ±2,7° — os 3 andares capturados andam mais calmos que os números da literatura com que a
+procedural foi calibrada (a pelve ±2,1–6,0° e o cotovelo p95 33–36° na captura); o tranco da mão por ator e tick (a maior diferença
+com × sem a camada, ≤ +2,5 cm/tick²): cortejo +1,35, intervalo +1,31, fim +1,59, substituição +1,02, cartão +1,90, comemoração
++1,07; a mão na coxa andando: com ≤ sem em todas.
+
+### 3. O que mudou do plano de 22/10 (e por quê)
+
+- **13 ossos, não 22**: a pose do jogo tem 19 juntas; a camada só precisa da pelve, da coluna (3), da cabeça, das clavículas e dos
+  braços. O asset: 22,8 KB (dados 14,6 KB) contra os ~14 KB estimados (15 ciclos e o JS em volta).
+- **O custo**: 0,13–0,14 ms por passo para 22 no Node (~1,9× a pose do jogo) contra os ~63 µs do protótipo: o protótipo não tinha o
+  estado (as rampas, a fase, a inercialização), a IK das pernas e dos braços nem o empurrão da coxa.
+- **Sem a pose pura na LOD3 < 40 px**: o anel do replay grava o que é desenhado (a câmera do replay chega perto de quem estava longe),
+  e o custo inteiro já é pequeno.
+- **Sem o peso zero no gesto do passe e do chute**: planejado em cima da hora pela simulação, o peso que zerava antes do toque puxava
+  o braço num passo; o braço do chute entra pela conferência (o desvio por cima dele).
+- **Nas cenas, sem o ciclo parado**: quem para numa cena fica FIXO com a pose de base e a respiração do `cena-atores.js`; com o ciclo
+  parado, o gesto que entra num passo (um defeito da cena, que já existia) saltava ~7–10 cm a mais. No jogo, o parado respira.
+- **B4 e B6 do `teste-marcha` com a régua da captura** (a pelve ±1,6–6,5° e o cotovelo p95 29,6–38,8°: os andares dos dados ± uma
+  folga) com o mocap ligado; sem ele, os números de antes.
+
+### 4. Lições
+
+- **Toda mistura cujo peso anda depressa vira tranco da mão**: a velocidade filtrada atravessando a faixa do andar para a corrida (o
+  cotovelo dobra ~60°), os pesos da direção na meia-volta, a rampa do peso de quem sai do parado girando. O peso por uma curva suave
+  (a derivada zero nas pontas) e o estado com teto de mudança + um filtro depois dele; nunca o teto sozinho (o triângulo deixa o
+  tranco nos vértices).
+- **O ritmo da passada muda de uma vez no pouso** (de 5 para 2 passos/s na meia-volta): a fase do desenho por um rastreador
+  proporcional e integral (sem atraso no ritmo constante) muda a aceleração, não a velocidade.
+- **O salto da pose de baixo vira salto da camada quando a camada reage a ela**: o joelho do jogo salta até 13 cm num passo quando o
+  pé sai do chão, e o braço encostado saltava junto (12 cm/tick²). Inercializar o salto da conta; seguir a conta por uma mola deixava
+  o braço dentro da coxa em todo passo, e a elipse (o ator levado) tem de zerar o estado — senão o salto do corpo levado é tomado por
+  um salto da coxa.
+- **Misturar dois braços quase opostos passa pelo meio**: a mão erguida da comemoração e a pendurada da captura; somar o desvio da
+  captura ao braço da pose (o braço da passada como referência) resolve também a ação do jogo.
+- **O teste que importa o módulo num `try` sem conferir media outra coisa**: com um `const` repetido no `mocap.js`, o `teste-marcha`
+  passava medindo a camada procedural. O módulo que existe e não carrega agora reprova.
+- **A meta tirada da literatura pode não ser a da captura**: os andares capturados (CMU 16 e 35) giram a pelve ±2,1–2,5°; a régua de
+  uma camada de captura é a própria captura.
+
+### 5. Fontes
+
+- Microsoft Rocketbox Avatar Library (MIT), github.com/microsoft/Microsoft-Rocketbox, commit 0943055d; M. Gonzalez-Franco et al.,
+  "The Rocketbox Library and the Utility of Freely Available Rigged Avatars", Frontiers in Virtual Reality 1, 2020.
+- CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu (NSF EIA-0196217).
+- I. Mason, S. Starke e T. Komura, "Real-Time Style Modelling of Human Locomotion via Feature-Wise Transformations and Local Motion
+  Phases", PACMCGIT 5(1), 2022 (o 100STYLE, Zenodo 8127870, CC BY 4.0) — a fase local de cada membro como índice.
+- D. Holden, T. Komura e J. Saito, "Phase-Functioned Neural Networks for Character Control", SIGGRAPH 2017 — a fase da passada como
+  índice do ciclo.
+- S. Clavet, "Motion Matching and The Road to Next-Gen Animation", GDC 2016 — os pés mandam; aqui a fase do jogo casa os pés.
+- D. Bollo, "Inertialization: High-Performance Animation Transitions in Gears of War", GDC 2018 — o salto absorvido num desvio que
+  volta sozinho (`foraDaCoxa`).
+- J. A. Zeni, J. G. Richards e J. S. Higginson, "Two simple methods for determining gait events during treadmill and overground
+  walking using kinematic data", Gait & Posture 27(4), 2008 — os pousos.
+- J. Perry e J. M. Burnfield, Gait Analysis: Normal and Pathological Function, 2ª ed., 2010; T. F. Novacheck, "The biomechanics of
+  running", Gait & Posture 7(1), 1998 — a pelve do balanço cai no apoio, o braço em oposição à perna.
+- G. Fiedler, "Snapshot Compression" (Gaffer On Games, 2015) — o "smallest three".
+- K. Shoemake, "Uniform Random Rotations", Graphics Gems III, 1992 — as rotações ao acaso do D1.
