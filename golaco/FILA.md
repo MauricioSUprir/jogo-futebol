@@ -235,6 +235,7 @@ IA × IA e o 25 (a corrida dos lances rápidos) com o dono ("Depende do dono" 9a
 | 131 | cabelos-3d | Cabelo 3D de cada jogador (dono, 28/11: "faz os rostos certos de cada jogador, mas faz ficar boa, o formato da cabeça, cabelo etc."; a parte do cabelo) | **FEITO** (28/11, PR #656; contrato "Cabelos 3D — Etapa 5", `PESQUISA-ETAPA5.md` "Cabelo 3D dos jogadores"; as escolhas recomendadas no "Depende do dono" 34). Só desenho (fecho 0, hash-igual e hash-partida IGUAIS). 14 penteados do Rocketbox (MIT) em cards + casco + couro, encaixados no crânio do jogo com 3 mm de folga, 4 LODs, uma `BatchedMesh` (+1 chamada e +1 na sombra), alfa para cobertura com MSAA. O penteado e a cor dos 278 do Brasileirão pela foto do TM (MediaPipe) com todas as fotos conferidas (163 mudaram na curadoria); sem foto, o `look` do TM; os fictícios pelo id. Antes → depois ("antes" = o penteado 'nenhum' em todos, a cabeça como na main): SFace (o close de frente contra a foto do TM, 30 jogadores com rosto real de Santos, Palmeiras e Atlético-MG) mediana 0,380 → 0,379, p10 0,222 → 0,235, a diferença pareada +0,008 (sobe em 21 de 30); chamadas na TV do celular Média 25 → 26 e no close do PC 20 → 21 (+1 no mapa de sombra, fora da conta do `renderer.info`); triângulos do corpo na TV do celular +769 (24.273 → 25.042) e no close Alta +8.001 (94.989 → 102.990, teto 120 mil); pré-jogo com o corpo humano no celular Média, o pior plano 38 → 38 chamadas (116 → 112 mil triângulos: o teto da LOD passou a contar o cabelo); CPU pareada +0,00 ms; download inicial +3,8 KB (folga 377,6 → 373,8 KB); com o corpo humano, +518 KB na Média e +921 KB na Alta, +61 KB do `br-cabelo.json` na pro. Testes novos: `teste-cabelos` (Node) e `teste-corpo-tela` C12a, C12b, C13, C14, C16 (reprovam na base) | — | — | ~14 | não |
 | 132 | fisico-real-dados | O físico dos jogadores real (dono, 30/11: "o físico dos jogadores tem que ser mais real, e baseado na real e parecido"; a parte dos DADOS, no TM) | **FEITO** (30/11, PR #665, base 5016ddb2 — o #664; `legacy-total-match/ferramentas/fisico/README.md`; as escolhas recomendadas no "Depende do dono" 40). A altura e o peso REAIS do Wikidata (CC0) nos jogadores reais da edição pro (`assets/fisico.js`: altura em 54,2% dos 15 884, peso em 14,8%) e, para quem não tem, a distribuição real da posição + o desvio da liga (`data.js FISICO_POS`/`FISICO_LIGA`), com os MESMOS dois sorteios do rng de antes (o mundo igual fora a altura e o peso, nas duas edições). Antes → depois, média do mundo pro: GOL 181,9 → 189,2 cm, ZAG 181,9 → 186,4, LD/LE 182,5 → 178,7, VOL 182,2 → 180,7, MC 182,1 → 178,9, MEI 181,7 → 177,1, PE/PD 181,9 → 175,8, CA 181,7 → 183,0; dp 8,4 → 4,7–6,3; IMC 23,4 ± 3,5 → 22,7 ± 1,4. O 3D recebe `look.height` e `look.build` como antes (o desenho do corpo por eles é a outra frente). Testes: `testar-fisico` F1–F7 (CI), `testar-leilao` (L7 igual), `teste-ponte-tm` | — | Refazer o arquivo quando o PRO_SQUADS mudar (F2) | 6 | não |
 | 133 | fisico-jogadores | A altura e o físico de cada jogador (dono, 30/11: "a altura. e o físico dos jogadores tem que ser mais real, e baseado na real e parecido") | **FEITO** (30/11, PR #666; contrato "O físico de cada jogador", `PESQUISA-ETAPA5.md` "O físico de cada jogador"; as escolhas recomendadas no "Depende do dono" 41). Só desenho (fecho 0, hashes IGUAIS), nos dois corpos. A altura e o IMC do look do TM; sem ele, o sorteio fixo do id na distribuição real da função (Petri 2024, Silva Júnior 2021, CIES MR79). Do tornozelo ao pescoço × s, a cabeça do tamanho de hoje (Burton 2013), os pés EXATOS, os joelhos pela IK macia, a pelve que desce com taxa, os contatos (cabeça no cabeceio, mãos do goleiro, perna do carrinho) nos do jogo; a largura por região pelo √(IMC × altura) em [0,86; 1,16]. Antes → depois: a altura desenhada × o look, erro 27 cm → 0,5 cm; pés 0 mm; a cabeça no cabeceio p95 3,9 mm; as mãos do goleiro máximo 4,7 mm; o carrinho 0,4 mm; o cabelo a ≥ 15,9 mm do corpo; 0,093 ms por passo; 0 chamada a mais. `teste-fisico` (reprova na main) | — | — | ~10 | não |
+| 134 | rostos-manchas | As manchas nos rostos reais e as cores iguais (dono, 30/11: "nas faces dos jogadores, tem algumas manchas ... as cores e rostos tem que ser iguais, capriche") | **FEITO, menos o brilho da foto** (30/11, PR #668; contrato "Rostos reais — Etapa 5.2", parte "O v5"; as escolhas no "Depende do dono" 42). O processo v5 das texturas (o espelho pela validade da pele, que tira a grama e a linha do nariz; a pele à referência local robusta pelo joelho no claro e na COR; o escuro e a barba ficam), o corpo e o pescoço da cabeça no tom do rosto, as cores das fotos do TM (a pele e o cabelo) para quem não tem rosto real (TM v393). Manchas v2 (C34) mediana 3,11 → 2,76%, p90 9,38 → 7,81%; nos closes do jogo 8,35 → 7,38%; cor rosto × corpo (C35) ΔE00 2,91 → 0,57; pescoço 5,18 → 0,47; SFace pareado −0,001 no render e no jogo (IC95 com o zero; confusão 36 → 33 no render, 21 → 22 no jogo). O BRILHO com mancha que sobra é da foto (limpar custava 0,02–0,07 de SFace): "Depende do dono" 42 (E1, E4). `teste-corpo-tela` C34–C35, `teste-ponte-tm` P16, `teste-cabelos` A4; `fecho-hash` 0, hashes IGUAIS | — | — | 8 | não |
 | 56 | online-rollback | Rollback no online | pendente e fora da fila ativa. `CONTRATOS.md:2448`: foi medido e não cabe no celular | Só se houver reclamação medida | Antes do rollback: previsão só visual do controlado (render puro) | 40 | não |
 
 **Total:** itens 1–55 somam ~426 h, mais ~12 h da frente atual (F1 e F2). O item 56 fica fora. Os itens de 29/10 (68–70) somam ~82 h e esperam o aval do dono. Os itens de 02/11 (71–80, achados no item 34) somam ~38,5 h; o 81 (achado nos itens 59 e 60), ~2 h; os 88–92 (achados no item 65), ~7,75 h.
@@ -1332,6 +1333,39 @@ IA × IA e o 25 (a corrida dos lances rápidos) com o dono ("Depende do dono" 9a
       corpo de hoje; os pés exatos, a cabeça e os joelhos a poucos cm). Alternativa: no replay do impedimento, o corpo de hoje.
     - **F8, o TM** (aplicada: o `look.height`/`look.build` que o TM manda — desde o #665, a altura e o peso REAIS do Wikidata
       ou, sem eles, os da posição e da liga no `data.js`; o sorteio da posição do `render/fisico.js` só para quem chega sem look).
+
+42. **As manchas e as cores dos rostos (v5, item 134): FEITO com as escolhas recomendadas; o dono pode trocar qualquer uma** (PR
+    #668; contrato "Rostos reais — Etapa 5.2", parte "O v5"). Só desenho (hashes IGUAIS), só na edição pro.
+    - **E1, limpar o BRILHO da pele.**
+      - Recomendado (FEITO): só a cor, o espelho e o reflexo (o teto do claro em +7 L*); o brilho e o escuro com mancha ficam. São
+        da foto, e limpá-los custava a semelhança.
+      - Alternativa 1: o teto do escuro de volta (`ROSTO_V5_JOELHOS=10,7,99,99,99,2.5` e refazer a liga): menos manchas escuras
+        (nos 8 que mais perdiam, 7,0 → 6,6%), SFace −0,003 nos 127 e −0,03 nos 8.
+      - Alternativa 2: os joelhos do brilho em 7–10 L* (`ROSTO_V5_JOELHOS=10,7,10,7,4,2.5`): as manchas caem mais (nos 26, 2,5 →
+        1,4%), SFace −0,02 a −0,04 nos de barba e de pele escura; desde o zero, todas somem e o SFace vai de 0,46 a 0,34 no jogo.
+    - **E2, o tom do corpo.**
+      - Recomendado (FEITO): o CORPO vai ao tom do ROSTO (a textura); o rosto não muda de tom.
+      - Alternativa: o rosto ao tom da foto (a mediana das duas bochechas e da testa, o tom de antes do corpo). O rosto escurece até
+        13 L* nos que tinham luz de lado (o Kerwin Vargas); SFace −0,027 nos 8 piores.
+    - **E3, a cabeça fora do rosto (as têmporas, as orelhas, o alto da cabeça do careca).**
+      - Recomendado (FEITO): fica no tom da foto (o contraste do rosto com a testa é dele: levar a cabeça ao tom do rosto custava
+        −0,019); só o pescoço vai ao corpo. Fica visível no careca com luz de lado na foto (o Patrick: o alto da cabeça mais
+        alaranjado que o rosto).
+      - Alternativa: a cabeça toda no tom do rosto.
+    - **E4, as fotos ruins.** O brilho com mancha que sobra é da FOTO: o Pablo Maia (foto pequena e tremida com luz dura: 19–20% da
+      pele com mancha), o Felipe Jonatan (15–17%), o Martin Braithwaite (12%), o João Paulo (11%), o Bruno Melo (9%); o flash do
+      Lucas Ramon e do Neto Moura.
+      - Recomendado: uma busca nova de fotos no Commons para esses (o Commons dá 429 daqui: as páginas pela WebFetch, as
+        miniaturas por thumb.wikimedia.org), escolhidas pela medida v2 e pelo SFace.
+      - Alternativa: tirar o rosto real dos piores (a cabeça genérica com a pele da foto do TM).
+    - **E5, o matiz do rosto com luz fria.** O rosto continua no matiz da foto (o Jhon Arias segue rosado-acinzentado: a foto tem
+      b* −1); o tom da cabeça fora do rosto vai a ~55° de matiz.
+      - Alternativa: o rosto também (por ganho no linear), com o custo da E2.
+    - **E6, os sem rosto real.**
+      - Recomendado (FEITO): a pele e a COR do cabelo da foto do TM; o PENTEADO continua sorteado (a regra do `cabelos_fotos.py`
+        sem a curadoria erra muito: 163 de 278 mudaram olhando). Sem a pele da foto (o sorteio de antes): 735 fotos com |yaw| >
+        35°, 256 sem rosto achado, 9 com pouca pele vista.
+      - Alternativa: a regra do penteado nos 5076 sem olhar.
 
 ## Obsoleto
 

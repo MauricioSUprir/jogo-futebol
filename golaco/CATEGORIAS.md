@@ -193,6 +193,7 @@
 | 52–53 | ✅ **O mocap nas cenas e o olhar**: na comemoração quem chega de longe festeja com movimentos capturados (o V, o soco, os socos), o autor ergue os braços com uma festa de verdade; quem espera parado nas cenas, na fila do pré-jogo e na substituição se mexe como gente parada (o peso de um pé para o outro, os braços soltos); as palmas, o aceno do melhor em campo e as palmas e o "o que foi?" do treinador capturados; na partida a cabeça de cada jogador vira para a bola e a mão gira como a da captura; nos dois corpos (#663). A rolagem do pé ficou para você decidir | — |
 | 132 | ✅ **O físico de cada jogador como o de verdade**: os jogadores reais da versão de teste com a altura e o peso reais (do Wikidata: a altura de mais da metade, 94% na Premier League), e os outros com a altura e o peso de verdade da posição deles (goleiro ~1,89 m, zagueiro ~1,87, centroavante ~1,83, ponta ~1,76) e da liga (a italiana mais alta, a mexicana mais baixa) — antes todo mundo tinha de 1,68 a 1,96 m por sorteio, igual em qualquer posição (#665) | 6 |
 | 133 | ✅ **A altura e o físico de cada jogador**: cada um com a altura e o porte de verdade — o goleiro e o zagueiro altos, o ponta mais baixo, o forte mais largo e o magro mais fino —, pelos dados do TM ou, nos fictícios, pela posição; os pés, a cabeça no cabeceio, as mãos do goleiro e a perna do carrinho continuam exatos (#666) | ~10 |
+| 134 | ✅ **Os rostos sem manchas e com as cores certas**: a bochecha verde, a linha escura ao lado do nariz e o salpicado saíram; a pele do corpo e do pescoço no tom do rosto; quem não tem rosto real ganhou a cor da pele e do cabelo da foto dele no TM (#668). O brilho que vem da própria foto ficou nos piores (precisa de foto nova) | 8 |
 | 54 | Rostos reais das outras ligas (uma por PR) | ~5 por liga |
 | 55 | Os 418 estádios sem forma própria, em lotes | ~10 por lote |
 
@@ -324,11 +325,18 @@
     - a largura vai de 14% mais fino a 16% mais largo (dá para mais; os ombros só pela altura);
     - no cabeceio de pé o mais baixo leva a cabeça à bola pelo tronco (o pé não sai do chão);
     - o replay do impedimento mostra o corpo de cada um (a decisão continua a do jogo).
+41. 🙂 Os rostos sem manchas e com as cores certas (#668): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - o brilho e o escuro que vêm da própria foto ficaram (limpar deixava o rosto menos parecido); dá para limpar mais, perdendo
+      semelhança, ou buscar fotos novas para os piores (Pablo Maia, Felipe Jonatan, Braithwaite, Lucas Ramon, Neto Moura);
+    - o corpo vai ao tom do rosto (o rosto não muda);
+    - nos carecas, o alto da cabeça fica no tom da foto (dá para levar ao do rosto);
+    - nos sem rosto real, a cor da pele e do cabelo vêm da foto do TM; o penteado continua sorteado.
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🙂 Os rostos sem manchas e com as cores certas: saíram a bochecha verde, a linha escura do nariz e o salpicado; o corpo e o pescoço no tom do rosto; quem não tem rosto real ganhou a cor da pele e do cabelo da foto dele (#668)
 - 📏 A altura e o físico de cada jogador: cada um desenhado com a altura e o porte dele (o goleiro e o zagueiro altos, o ponta mais baixo, o forte mais largo, o magro mais fino), pelos dados reais do TM; os pés, a cabeça no cabeceio e as mãos do goleiro continuam exatos e o jogo é o mesmo (#666)
 - 📏 O físico de verdade: os jogadores reais da versão de teste com a altura e o peso reais (do Wikidata) e os outros com os da posição e da liga deles (goleiro ~1,89 m, ponta ~1,76); antes todo mundo tinha de 1,68 a 1,96 m por sorteio (#665)
 - 🎉 O mocap nas cenas e o olhar: na comemoração quem chega de longe festeja com movimentos de gente de verdade (o V, o soco, os socos) e o autor ergue os braços numa festa capturada; quem espera parado nas cenas, na fila do pré-jogo e na substituição troca o peso de um pé para o outro e solta os braços; as palmas e o aceno do melhor em campo, as palmas para a torcida e as do treinador, e o "o que foi?" dele, capturados; na partida a cabeça de cada jogador vira para a bola (os olhos fazem o resto) e a mão gira como a da captura; os pés e o jogo não mudam; nos dois corpos (#663)

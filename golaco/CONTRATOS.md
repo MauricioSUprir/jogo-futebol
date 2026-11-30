@@ -7401,3 +7401,13 @@ mudam. Pesquisa: `PESQUISA-ETAPA5.md` "O físico de cada jogador".
   entre as variantes do mesmo close).
 - `teste-carga`: o `js/render/fisico.js` no `SOB_DEMANDA_ARQ`.
 - Folhas: `tools/prints-fisico.mjs <pasta> [--corpos manequim,humano] [--so fila,extremos,cabeceio,carrinho]`.
+
+## Rostos reais — o v5: as manchas e as cores (30/11; PR #668; complementa "Rostos reais — Etapa 5.2")
+
+- O `pele` do índice é o tom da pele do ROSTO na textura pronta (`rosto.json tom_lab_pele`; antes, o tom da foto). O corpo (o
+  kit(11)) e o pescoço da cabeça (`pescoco.py`) vão a ele; a região: `tom_pele.regiao_cor` = `manchas-rosto.mjs corDaPele`.
+- `forma-molde.json rosto.marcos`: os 162 marcos do molde (UV) que a medida das manchas v2 usa (gravados pelo `molde.py`).
+- O `look` do pedido do TM (edição pro) pode trazer `skinFoto: true` (a pele da foto) e `hairFoto: true` (a cor do cabelo da foto).
+  Sem `skinFoto`, o `look.skin` é o sorteio e o 3D não o usa (`peleDoLook`).
+- As texturas da liga saem de UMA rodada do `processar_liga.py` da árvore (sem passes à parte): o mesmo código dá os mesmos
+  arquivos.
