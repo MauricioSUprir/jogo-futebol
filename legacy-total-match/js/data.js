@@ -19320,6 +19320,78 @@
     ]
   };
 
+  /* ---------- Altura e peso (dono, 30/11: "o físico dos jogadores tem que ser mais real, e baseado na real") ----------
+     Os jogadores REAIS da edição pro levam a altura e o peso do Wikidata (assets/fisico.js → window.TM_FISICO, gerado por
+     ferramentas/fisico/; a chave é a da foto: "<liga>-<clube>" + o nome, pelo slug). Quem não tem o dado real (os
+     fictícios da edição pública, os elencos gerados, o peso que falta a quem só tem a altura) sorteia pela distribuição
+     REAL da posição: a altura normal (média ± dp, sem o desvio da liga) e o IMC normal, medidos nos 8,6 mil jogadores reais
+     do arquivo — as médias batem com o CIES Football Observatory (goleiros 188,8 cm em 2009–16 e 189,95 em 2022; meias
+     ofensivos 177,75 em 2022) e com Bongiovanni et al. 2023 (J Funct Morphol Kinesiol 8:80; Serie A e B), e o IMC com
+     Bloomfield et al. 2005 (J Sports Med Phys Fitness 45:58; 22,8–23,2 ± 1,1 nas 4 ligas grandes) —, mais o desvio de cada
+     liga (FISICO_LIGA: a Serie A 2,5 cm acima, a Liga MX 3,1 abaixo). A conta usa os MESMOS dois sorteios do rng de antes
+     (eram R.int(rng, 168, 196) e R.int(rng, 62, 92), sempre os dois): o resto do mundo sai igual, número por número
+     (ferramentas/testar-fisico.mjs). */
+  // altura (cm): média, dp; IMC: média, dp — por posição (FISICO_POS) e o desvio da altura por liga (FISICO_LIGA, cm)
+  var FISICO_POS = {
+    GOL: [189.4, 4.5, 23.0, 1.5], ZAG: [186.8, 4.5, 22.8, 1.4], LD: [178.7, 5.1, 22.6, 1.3], LE: [178.7, 5.1, 22.6, 1.3],
+    VOL: [181.0, 5.7, 22.5, 1.4], MC: [179.0, 5.6, 22.5, 1.3], MEI: [177.4, 5.9, 22.5, 1.5], ME: [177.0, 5.3, 22.4, 1.3],
+    MD: [177.0, 5.3, 22.4, 1.3], PE: [176.5, 5.7, 22.6, 1.4], PD: [176.5, 5.7, 22.6, 1.4], SA: [178.0, 5.6, 22.4, 1.3],
+    CA: [183.5, 6.0, 22.8, 1.5]
+  };
+  var FISICO_LIGA = {
+    ar: -2.1, be: 0.8, br: -1.2, br2: -1.3, br3: -1.2, ch: 0.2, co: -2.2, de: 1.8, de2: 1.8, ec: -1.5, en: 1.7, en2: 1.0,
+    es: 0, es2: 0, fr: -0.1, fr2: -0.2, it: 2.5, it2: 1.0, jp: -2.5, ma: -0.3, mx: -3.1, nl: 0.8, pt: 0.9, py: -2.1,
+    ru: -0.2, rus: 0.6, sa: -1.0, tr: 0.8, us: -0.6, uy: -1.9
+  };
+  // a inversa da normal padrão (Acklam: erro relativo < 1,2e-9); p em (0, 1)
+  function quantilNormal(p) {
+    var a0 = -3.969683028665376e+01, a1 = 2.209460984245205e+02, a2 = -2.759285104469687e+02, a3 = 1.383577518672690e+02,
+        a4 = -3.066479806614716e+01, a5 = 2.506628277459239e+00, b0 = -5.447609879822406e+01, b1 = 1.615858368580409e+02,
+        b2 = -1.556989798598866e+02, b3 = 6.680131188771011e+01, b4 = -1.328068155288572e+01, c0 = -7.784894002430293e-03,
+        c1 = -3.223964580411365e-01, c2 = -2.400758277161838e+00, c3 = -2.549732539343734e+00, c4 = 4.374664141464968e+00,
+        c5 = 2.938163982698783e+00, d0 = 7.784695709041462e-03, d1 = 3.224671290700398e-01, d2 = 2.445134137142996e+00,
+        d3 = 3.754408661907416e+00, q, r;
+    if (p < 0.02425 || p > 0.97575) {
+      q = Math.sqrt(-2 * Math.log(p < 0.5 ? p : 1 - p));
+      r = (((((c0 * q + c1) * q + c2) * q + c3) * q + c4) * q + c5) / ((((d0 * q + d1) * q + d2) * q + d3) * q + 1);
+      return p < 0.5 ? r : -r;
+    }
+    q = p - 0.5; r = q * q;
+    return (((((a0 * r + a1) * r + a2) * r + a3) * r + a4) * r + a5) * q / (((((b0 * r + b1) * r + b2) * r + b3) * r + b4) * r + 1);
+  }
+  // o mesmo slug das fotos (placeholders.js stadSlug)
+  function slugFisico(s) {
+    return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase();
+  }
+  // [cm, kg] REAIS do jogador (0 = sem esse dado) ou null; cada clube do arquivo é lido uma vez
+  var _fisicoClubes = Object.create(null);
+  function fisicoReal(clube, nome) {
+    var F = global.TM_FISICO, c = F && F.c;
+    if (!c || !Object.prototype.hasOwnProperty.call(c, clube)) return null;
+    var m = _fisicoClubes[clube];
+    if (!m) {
+      m = _fisicoClubes[clube] = Object.create(null);
+      String(c[clube] || "").split(",").forEach(function (e) {
+        var p = e.split(":"); if (p[0]) m[p[0]] = [+p[1] || 0, +p[2] || 0];
+      });
+    }
+    return m[slugFisico(nome)] || null;
+  }
+  function limita(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  // a altura e o peso de p (que já tem pos/pos2): os DOIS sorteios de sempre do rng, nesta ordem, com ou sem o dado real;
+  // chave = [clube, nome] do arquivo (só nos elencos reais da edição pro)
+  function fisicoEm(p, rng, liga, chave) {
+    var u1 = rng(), u2 = rng();
+    var real = chave ? fisicoReal(chave[0], chave[1]) : null;
+    var d = FISICO_POS[p.pos2] || FISICO_POS[POS_FALLBACK[p.pos]] || FISICO_POS.MC;
+    var h = real && real[0];
+    if (!h) h = limita(Math.round(d[0] + (FISICO_LIGA[liga] || 0) + d[1] * quantilNormal(limita(u1, 0.0005, 0.9995))), 160, 205);
+    var w = real && real[1];
+    if (w && !real[0]) { var imcR = w / (h * h / 10000); if (imcR < 18 || imcR > 30) w = 0; }   // só o peso real: com a altura sorteada
+    if (!w) w = limita(Math.round(limita(d[2] + d[3] * quantilNormal(limita(u2, 0.0005, 0.9995)), 18.5, 28) * h * h / 10000), 52, 105);
+    p.height = h; p.weight = w;
+  }
+
   // Números de camisa: mantém o oficial (number>0) e completa os demais com números
   // únicos por clube, preferindo a faixa clássica de cada posição.
   var NUM_PREF = { GK: [1, 12, 23, 31, 40, 99], DF: [2, 3, 4, 5, 6, 13, 14, 15, 16, 22, 24, 26, 33], MF: [5, 6, 8, 10, 7, 18, 20, 21, 25, 28, 29, 30], FW: [9, 11, 7, 10, 17, 19, 27, 32, 37, 39, 45, 77] };
@@ -19381,6 +19453,8 @@
         };
         // elenco: na edição Atualizado usa o elenco REAL do clube (se houver); senão o padrão
         var realSquad = (pro && proc) ? (PRO_SQUADS[ld.id + "/" + cname] || PRO_SQUADS[cname]) : null;
+        // o físico REAL (assets/fisico.js) só nos elencos reais da edição pro; a chave do clube é a da foto
+        var fisClube = realSquad ? ld.id + "-" + slugFisico(cname) : null;
         if (!realSquad) realSquad = REAL_SQUADS[rc[0]];
         if (realSquad) {
           for (var rp = 0; rp < realSquad.length; rp++) {
@@ -19392,9 +19466,10 @@
               number: rpl.num || 0,   // número oficial da camisa (0 = atribuir)
               attrs: makeAttrs(rng, rpl.o, rpl.p),
               nationId: rnat.id, nationName: rnat.name,
-              height: R.int(rng, 168, 196), weight: R.int(rng, 62, 92),
+              height: 0, weight: 0,
               valueEur: rpl.v, ph: rpl.ph, form: 0, goals: 0
             };
+            fisicoEm(rplayer, rng, ld.id, fisClube ? [fisClube, rpl.n] : null);
             playersById[rplayer.id] = rplayer;
             club.playerIds.push(rplayer.id);
             rnat.players.push(rplayer.id);
@@ -19418,9 +19493,10 @@
             id: "p" + (pid++), name: fullName(rng, nation.culture), clubId: clubId,
             pos: pos, pos2: specificPos(rng, pos), age: age, overall: ov, potential: potential, attrs: attrs,
             nationId: nation.id, nationName: nation.name,
-            height: R.int(rng, 168, 196), weight: R.int(rng, 62, 92),
+            height: 0, weight: 0,
             form: 0, goals: 0
           };
+          fisicoEm(player, rng, ld.id, null);
           playersById[player.id] = player;
           club.playerIds.push(player.id);
           nation.players.push(player.id);
@@ -19515,9 +19591,10 @@
           id: npid, name: rp.n, clubId: null, pos: rp.p, pos2: rp.q, age: rp.a,
           overall: rp.o, potential: rp.t, attrs: makeAttrs(rng, rp.o, rp.p),
           nationId: n.id, nationName: n.name,
-          height: R.int(rng, 168, 196), weight: R.int(rng, 62, 92),
+          height: 0, weight: 0,
           valueEur: rp.v || null, ph: rp.ph, form: 0, goals: 0
         };
+        fisicoEm(np, rng, null, null);
         playersById[npid] = np;
         used[npid] = true;
         n.players.push(npid);
@@ -19532,9 +19609,10 @@
       var rfp = {
         id: rfid, name: fpl.n, clubId: "free", pos: fpl.p, pos2: fpl.q, age: fpl.a,
         overall: fpl.o, potential: fpl.t, attrs: makeAttrs(rng, fpl.o, fpl.p),
-        nationId: rfnat.id, nationName: rfnat.name, height: R.int(rng, 168, 196), weight: R.int(rng, 62, 92),
+        nationId: rfnat.id, nationName: rfnat.name, height: 0, weight: 0,
         valueEur: fpl.v, ph: fpl.ph, form: 0, goals: 0, freeAgent: true
       };
+      fisicoEm(rfp, rng, null, null);
       playersById[rfid] = rfp;
       freeAgents.push(rfid);
     });
@@ -19621,8 +19699,9 @@
         pos: pos, pos2: cp.pos2 || specificPos(rng, pos), age: cp.age || 22, overall: ov,
         potential: Math.min(99, ov + (cp.growth || 4)), attrs: attrs,
         nationId: NATIONS[0].id, nationName: NATIONS[0].name,
-        height: R.int(rng, 168, 196), weight: R.int(rng, 62, 92), form: 0, goals: 0
+        height: 0, weight: 0, form: 0, goals: 0
       };
+      fisicoEm(np, rng, dest.leagueId, null);
       playersById[np.id] = np; dest.playerIds.push(np.id);
     });
   }
@@ -19664,8 +19743,9 @@
         id: id, name: fullName(rng, nation.culture), clubId: club.id,
         pos: pos, pos2: specificPos(rng, pos), age: age, overall: ov, potential: Math.min(99, ov + growth),
         attrs: attrs, nationId: nation.id, nationName: nation.name,
-        height: R.int(rng, 168, 196), weight: R.int(rng, 62, 92), form: 0, goals: 0
+        height: 0, weight: 0, form: 0, goals: 0
       };
+      fisicoEm(pl, rng, club.leagueId, null);
       playersById[id] = pl;
       newIds.push(id);
     }
@@ -20424,6 +20504,13 @@
       }
     },
     resetWorld: function () { _world = null; _rivalCache = null; },
+    // o físico (altura/peso): as tabelas por posição e por liga (cópias) e o dado real de um jogador ([cm, kg] ou null)
+    fisico: {
+      porPosicao: function () { return JSON.parse(JSON.stringify(FISICO_POS)); },
+      porLiga: function () { return JSON.parse(JSON.stringify(FISICO_LIGA)); },
+      real: function (clube, nome) { var r = fisicoReal(clube, nome); return r ? r.slice() : null; },
+      slug: slugFisico
+    },
     rivalsOf: function (clubId) { return (rivalMap()[clubId] || []).slice(); },
     areRivals: function (aId, bId) { return !!aId && !!bId && (rivalMap()[aId] || []).indexOf(bId) >= 0; },
     derbyName: derbyName,
