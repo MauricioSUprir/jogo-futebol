@@ -2652,3 +2652,242 @@ Nada pago, nenhum serviço externo com o rosto de ninguém, nenhum modelo de ros
   "The normal range of maximum mouth opening ... in the young adult Chinese population", 2016; P. W. Grant, "Biomechanical
   significance of the instantaneous center of rotation: the human temporomandibular joint", J Biomech 6, 1973.
 - D. Holden, "Spring-It-On: The Game Developer's Spring-Roll-Call" (theorangeduck.com).
+
+## Etapa 5.4 — a pele dos closes (29/11)
+
+Dono, 29/11: "aumente em 100% a taxa de realismo dos jogadores, também, colocando física nos elementos do rosto, de uma forma
+equilibrada e realista". Esta é a fase 2 (a fase 1 foi o rosto vivo, a 3 será o mocap): a LUZ e o RELEVO da pele nos closes e o
+acabamento do corpo (o item 49 da FILA). Só no corpo humano (`?corpo=humano` e a edição pro) e SÓ DESENHO (fecho 0, hashes
+IGUAIS). Contrato: "A pele dos closes — Etapa 5.4" no `CONTRATOS.md`; o código: `js/render/pele.js` (puro: as texturas e as
+contas), o fragment shader do `humano3d.js` (`peleRelevo`, `peleDireta`), `js/render/contato-cabeca.js` (puro) e o `esqueleto.js`
+(`VOLUME_DOBRA`).
+
+### 1. O que estava (antes)
+
+Na base (9bc23b0e) a pele era o `MeshStandardMaterial` do corpo: um lóbulo GGX com rugosidade 0,78 (fosca, como o pano) e F0
+0,04, o difuso de Lambert e, na cabeça, a normal LISA da malha (o mapa de normais do pano saiu dela no item 62 e nada entrou no
+lugar). Nos closes o rosto ficava pintado e sem brilho (o realce da pele, L* p99 − p50, 13,8 no rosto ao sol contra 22,0 das
+fotos de jogadores em jogo; a fração de brilho especular 0,0% contra 1,8%). O piso de luz da cabeça (v4, PR #658) parava no queixo:
+na sombra o pescoço ficava ~38 L* abaixo do rosto pela luz (o albedo cinza no mesmo quadro: rosto 71,1, pescoço 33,5). E o item
+49: no toque do cabeceio a bola ficava de −9 a +6 cm da pele desenhada (p95 da folga 5,8 cm; a mediana −2,8 cm, a bola entrando na
+testa) e o joelho a 120° guardava 77% da área.
+
+### 2. Pesquisa (o que foi aproveitado de cada fonte)
+
+**A difusão na pele.**
+- **E. d'Eon e D. Luebke, "Advanced Techniques for Realistic Real-Time Skin Rendering"** (GPU Gems 3, cap. 14, 2007) e **d'Eon,
+  Luebke e Enderton, "Efficient Rendering of Human Skin"** (EGSR 2007): o perfil de difusão da pele de três camadas em SOMA DE 6
+  GAUSSIANAS com as mesmas variâncias nos três canais (0,0064 / 0,0484 / 0,187 / 0,567 / 1,99 / 7,41 mm²) e os pesos RGB (cada canal
+  soma 1; o vermelho com 0,358 + 0,078 nas duas mais largas, o azul 0,649 na mais estreita); o F0 da pele 0,028 (n ≈ 1,4); o
+  especular de Kelemen e Szirmay-Kalos com ρs e m variando pelo rosto pelos dados de Weyrich et al. Aproveitado: o perfil inteiro
+  (a LUT e a fração de cada canal mais larga que um poro) e o F0. Não aproveitado: a difusão no espaço da textura (passadas e
+  render targets por personagem: fora do orçamento do celular).
+- **E. Penner e G. Borshukov, "Pre-Integrated Skin Shading"** (GPU Pro 2, 2011; o curso "Advances in Real-Time Rendering",
+  SIGGRAPH 2011) e a nota de S. Yeung ("pre integrated skin shading", 2015: a integral vai de −π a π, não de −π/2 a π/2 como no
+  código de exemplo): a difusão integrada UMA vez num anel de raio r para cada N·L — uma LUT (N·L × 1/r) lida no shader com a
+  curvatura da superfície pelas derivadas (|dN|/|dP|); a normal do difuso por canal entre a de detalhe e a "borrada". Aproveitado:
+  a LUT (64 × 32, o eixo y = √(κ/0,5 mm⁻¹), a raiz no 8 bits) feita em JS na carga, a curvatura pelas derivadas no topo do shader,
+  a normal por canal (o vermelho 77% na borrada, o verde 55%, o azul 35%: a energia do perfil nas gaussianas mais largas que o
+  poro, σ ≥ 0,2 mm). Medido (P1): na pele plana a LUT é o Lambert (≤ 0,003), a energia de cada canal a ±2% do Lambert, e na sombra
+  o vermelho passa do Lambert; na escala de uma cabeça (r ≈ 50–80 mm) a faixa do terminador é estreita (~2 mm de pele) — o que se
+  vê da difusão nos closes é sobretudo o poro e a linha fina mais macios no vermelho que no azul (a normal por canal).
+- **J. Jimenez et al., "Separable Subsurface Scattering"** (Computer Graphics Forum 34(6), 2015; Activision): o especular sai da
+  superfície com o detalhe inteiro e só o difuso é borrado. Aproveitado: o especular lê a normal de detalhe (os poros e as
+  linhas), o difuso a de cada canal. Não aproveitado: o borrão em espaço de tela (2 passadas: um render target a mais).
+
+**O especular da pele.**
+- **T. Weyrich et al., "Analysis of Human Faces using a Measurement-Based Skin Reflectance Model"** (ACM TOG 25(3), SIGGRAPH 2006;
+  149 rostos): o Torrance-Sparrow por região (fig. 15: m de Beckmann 0,24–0,32 e ρs 0,20–0,34); o nariz e a testa com o ρs mais
+  alto (a oleosidade: as glândulas sebáceas), o nariz com o m mais baixo (sem as rugas finas), o queixo, a barba e o bigode os mais
+  ásperos e os de ρs mais baixo; "o tipo de pele é o único preditor confiável" (a idade e o sexo pouco); o suor, o calor e a loção
+  mudam o especular. Aproveitado: o MAPA DO ROSTO (10 regiões com os valores da fig. 15, misturados por gaussianas na UV dos marcos
+  do MediaPipe) e o ρs relativo (ρs 0,25 ≡ o BRDF de microfacetas de sempre com o mesmo F0) — no lóbulo FINO (a oleosidade e o
+  suor: a testa e o nariz brilham mais quando suam).
+- **O "dual specular" do perfil de subsuperfície do Unreal** (a documentação do Subsurface Profile e o exemplo da API do UE5:
+  Roughness 0 = 0,75, Roughness 1 = 1,30, Lobe Mix 0,85): dois lóbulos com a rugosidade × 0,75 e × 1,30 — o brilho fino da
+  oleosidade em cima do largo da pele. Aproveitado: os DOIS lóbulos — o LARGO é o especular de sempre do material (rugosidade
+  0,78: o × 1,30 numa pele com m ≈ 0,36; F0 0,04), a pele seca com que os rostos do #658 foram calibrados; o FINO, o × 0,75 sobre
+  a rugosidade da região (r = √m), F0 0,028, com o peso que vem do suor. Medido (§4): os dois lóbulos de Weyrich desde o apito
+  (a mistura 0,5) e qualquer brilho a mais na pele seca baixavam a semelhança com as fotos.
+- **C. Kelemen e L. Szirmay-Kalos** (Eurographics 2001, o especular acoplado ao difuso) — a referência do especular da pele de
+  d'Eon; aproveitado só o ρs × F0 (o acoplamento de energia muda ≤ 3% no difuso da pele: deixado de fora).
+- **M. Toksvig, "Mipmapping Normal Maps"** (JGT 10(3), 2005): o comprimento da normal filtrada pelo mip mede a variância dela e
+  alarga o lóbulo. Aproveitado: a textura dos poros guarda a normal SEM normalizar e o shader soma 2(1 − |n|)/|n| ao α² (o
+  detalhe que o mip apagou vira rugosidade: de longe nada cintila).
+- **Y. Tokuyoshi e A. Kaplanyan, "Improved Geometric Specular Antialiasing"** (I3D 2019) e o "specular anti-aliasing" do
+  Filament (Google, Apache 2.0): α² + min(2σ²|dN|², teto) com σ² 0,25 e o teto 0,18. Aproveitado igual (as derivadas no topo do
+  shader). Medido (C31): a 5 m e a 12 m de um jogador ao sol, com a câmera andando 1/4 de pixel por quadro, a variação do L* na
+  cabeça 1,46 → 1,47 e 2,37 → 2,37 (≤ 1,25× + 0,3; com os dois lóbulos de Weyrich desde o apito, 1,43 → 1,54 e 2,59 → 2,76).
+
+**O suor.**
+- **M. K. Seo et al., "Rendering of human skin during physical exercise"** (SIGGRAPH 2012, pôster): a refletância especular do
+  rosto sobe de 0,18 para 0,24 (+34%) depois de 5 min de corrida; o suor e a oleosidade mudam o brilho e a rugosidade do
+  Torrance-Sparrow. Aproveitado: o suor s (0–1) pelo minuto do jogo (até 75') e pelo esforço lento do rosto vivo (60 s); o peso
+  do lóbulo fino = 1,5 × s e o fino mais liso (× (1 − 0,25 s)): na metade do 1º tempo com esforço médio (s ≈ 0,31) o especular
+  sobe +32% (P5, pela refletância de incidência normal de cada lóbulo), como os +34% de Seo; no fim do jogo, ~+100%.
+
+**A calibração contra fotos de jogadores em jogo.** As 127 fotos de origem dos rostos reais (Wikimedia Commons, licenças livres;
+o manifesto do processo v4) separadas pelo título em "em jogo" (27: uma partida no título) e as outras (99: coletivas, retratos,
+treinos). Na pele lisa (as maçãs, a testa e o dorso do nariz pelos marcos do MediaPipe na foto, alinhada ao close do jogo na pose
+dela: o `-alinhado.png` do `medir_jogo.py`) o realce (L* p99 − p50) e a fração de brilho especular (L* acima da mediana + 12 com o
+croma abaixo de 70% do mediano). As fotos em jogo: realce 22,0, brilho 1,8% (p75 5,3%); as outras: 15,9 e 0,14%. O jogo antes, o
+rosto ao sol: 13,8 e 0,0%. O alvo era: no meio do jogo (o suor 0,5) perto das fotos em jogo; no começo (seco), entre as duas. O
+que ficou (§4): no começo, o de antes (a semelhança manda); o suor leva ao brilho das fotos em jogo.
+
+**As linhas finas e os poros.** A microrrede da pele (os sulcos que formam células de ~0,2–0,5 mm: Cula, Dana, Murphy e Rao, IJCV
+2005, "Skin texture modeling") e os poros do rosto (F. Flament et al., "Facial skin pores: a multiethnic study", Clin Cosmet
+Investig Dermatol 8, 2015: os poros distribuídos pelo rosto a 200–300 por cm², os VISÍVEIS (≥ 0,25 mm) a ~10–90 por cm² nas
+bochechas; Y. Kim et al. 2018, "Analysis of the number of enlarged pores according to site, age, and sex", 434 imagens polarizadas:
+os do nariz e da testa mais marcados que os das bochechas, e mais com a idade): a textura dos poros é um pedaço de 16 × 16 mm feito aqui (CC0): ~75 poros por cm² de 0,05–0,11 mm de
+raio e 0,02–0,06 mm de fundo, a rede de Voronoi de 0,45 mm com 0,012 mm de fundo e a ondulação larga em 3 oitavas; repetido pela
+UV da cabeça (0,587 m por unidade da UV no rosto, medido na malha). As linhas: a testa (3, que ondulam e somem nos lados), a
+glabela, os pés de galinha (3 raios), a pálpebra de baixo, o sulco nasolabial (o mais fundo, da asa do nariz ao lado da boca) e o
+mentolabial, na UV dos marcos do molde (`tools/rostos-reais/molde.py`), 0,45 mm de fundo × a força.
+
+Nada pago, nenhum serviço externo com o rosto de ninguém; as fotos só foram MEDIDAS (nada delas entra no jogo além do que já
+entrava).
+
+### 3. Decisões (as recomendadas; as alternativas no "Depende do dono" 37)
+
+- **A LUT pré-integrada + a normal por canal**, não o borrão em espaço de tela (Jimenez): uma textura de 8 KB e 3 leituras por luz
+  acesa na pele, nenhuma passada a mais.
+- **Os dois lóbulos: a pele seca de antes e o fino do suor** — o largo é o especular de sempre (a calibração dos rostos do #658) e
+  o fino (Weyrich por região, F0 0,028) só entra com o suor (o peso 1,5 × s). Os dois lóbulos de Weyrich desde o apito (a 1ª
+  versão, a mistura 0,5 calibrada pelo realce das fotos em jogo) baixavam a semelhança com as fotos (SFace −0,012, SSIM −0,010,
+  confusão 3 → 6 de 35); toda versão com mais brilho na pele seca também (§4).
+- **O relevo gerado na página** (a LUT, a textura dos poros e o mapa do rosto em fatias pequenas do tempo ocioso: ~0,13 s de CPU no
+  total, uma vez, a maior fatia ~10 ms — C28) em vez de um arquivo baixado: nada no download.
+- **O piso de luz na pele toda** (a cabeça inteira fora do cabelo do couro e a pele do corpo): a costura do pescoço some (a luz do
+  rosto = a do pescoço na sombra); a roupa fica com a luz do jogo.
+- **O contato da cabeça no desenho**: a cabeça desenhada anda até a pele encostar na bola (≤ 6 cm, a rampa de 0,30 a 0,38 m da
+  junta da cabeça do jogo); nunca o `RAIO_CABECA`.
+- **O volume na dobra forte** pelo ajudante de meio giro (× 1 + 0,10 × suave(70°, 140°) em volta da junta).
+
+### 4. Medidas (antes → depois)
+
+**A semelhança no jogo** (`closes-jogo.mjs` + `medir_jogo.py`; Alta, dia; os 127, a mesma página e o mesmo lado do sol para cada um;
+a base é a 9bc23b0e; as duas com a MESMA ferramenta, desde esta etapa com o relógio manual desde a carga — `?prints=1`, §5). SFace =
+o close de frente × a galeria das 278 fotos do TM; SSIM e ΔE = o close na pose da foto contra ela; "pareado" = a média da diferença
+de cada jogador (quantos sobem):
+
+| | SFace mediana | ≥ 0,40 | confusão | SSIM | ΔE pele | SFace pareado | SSIM pareado |
+|---|---|---|---|---|---|---|---|
+| antes | 0,468 | 72,4% | 15,0% (19) | 0,680 | 4,50 | — | — |
+| **depois: o apito (a pele seca)** | **0,462** | **72,4%** | **16,5% (21)** | **0,670** | **4,58** | **−0,0004 (62 de 127)** | **−0,0032 (42 de 126)** |
+| depois: o suor 0,6 (o meio do jogo) | 0,459 | 69,3% | 18,1% (23) | 0,665 | 4,57 | −0,0062 (48); ao sol −0,013 | −0,011 (16) |
+| a 1ª versão (os dois lóbulos de Weyrich desde o apito), 35 jogadores | 0,448 → 0,435 | 77,1% → 71,4% | 3 → 6 | 0,686 → 0,670 | 3,91 → 3,84 | −0,012; ao sol −0,020 | −0,010 |
+
+- Por partes, no apito (os 127, cada variante contra a base): sem o relevo SFace +0,0006 e SSIM −0,0019; o piso só da frente da
+  orelha para a frente SFace −0,0001 e SSIM −0,0026; com o lóbulo fino já no apito (o suor da base 0,06, a versão de antes desta)
+  −0,0028 e −0,0040 (52 de 127 subiam) — o suor da base foi a 0. O SSIM −0,003 que fica é do relevo (~−0,001) e da luz da pele
+  (o terminador macio da LUT e o olho molhado: ~−0,002); o ΔE não muda.
+- A confusão 19 → 21: dois jogadores que estavam no limite (a diferença para o 2º mais parecido da galeria < 0,01) trocam de lugar —
+  num o SFace cai 0,010, no outro sobe 0,010 (e o da galeria sobe mais).
+
+**O brilho da pele contra as fotos** (`brilho.py`: a pele lisa — as maçãs, a testa e o dorso do nariz — de cada close na pose da foto;
+o realce = L* p99 − p50; o brilho = a fração de pixels de brilho especular; as medianas):
+
+| | realce ao sol | brilho ao sol | realce na sombra |
+|---|---|---|---|
+| fotos de jogadores em jogo (27) | 22,0 | 1,8% | — |
+| fotos de coletiva e treino (99) | 15,9 | 0,14% | — |
+| antes (o jogo) | 13,7 | 0,0% | 9,3 |
+| depois, o apito (a pele seca) | 13,6 | 0,0% | 9,4 |
+| depois, o suor 0,6 (o meio do jogo) | 17,9 | 1,7% | 10,8 |
+| a 1ª versão, no apito (35; a base nos mesmos: 13,9, 0,0%, 10,3) | 17,7 | 1,0% | 11,3 |
+
+**A página do teste** (`teste-corpo-tela --so-pele`, Média, a mesma página com a pele ligada e desligada no mesmo quadro):
+- C28: a pele pronta em 18 fatias do tempo ocioso, a maior 9,7 ms, 129 ms no total (uma vez); 0,67 MB de memória de vídeo.
+- C29: o rosto ao sol com a pele seca: o realce 21,2 → 21,2 e o L* 48,2 → 48,2 (a pele seca = a de antes, como mede a semelhança).
+- C30: a costura do pescoço na sombra pela LUZ (o albedo cinza): o rosto 71,5 e o pescoço 71,5, o maior degrau 0,4; na base 71,1 ×
+  33,5 (o pescoço 37,6 L* abaixo).
+- C31: a cintilação de longe (a câmera andando 1/4 de pixel por quadro): 5 m 1,46 → 1,47 e 12 m 2,37 → 2,37.
+- C32: o suor 1 ao sol: o realce 21,2 → 29,3; na sombra o L* 62,6 → 62,8.
+- C33 e C22: as chamadas 3 = 3 (com a sombra); a roupa igual com e sem o piso (p99 0,00).
+
+**O item 49** (`teste-ossos` O10–O12, a pele da LOD0 na CPU): a folga da cabeça no toque do cabeceio (o canhão de 60 cruzamentos do
+teste-cabeceio, 55 toques) p95 5,8 → 0,4 cm, a mediana −2,8 → +0,2 cm (a bola não entra mais na testa); a luva no toque da defesa (a
+grade de 480 chutes do teste-mergulho, 204 defesas) ≤ 6 cm em 100% antes e depois (a mediana −9 cm: a bola cobre a luva, P10 do
+"Depende do dono" 37); o volume a 120° o joelho 77% → 85% e o cotovelo 89% → 95%; a 90° 86% → 89% (O5).
+
+**O custo**: +0 chamadas (C33, também na sombra); a memória de vídeo +0,67 MB na Média e na Baixa e +1,67 MB na Alta (o mapa do
+rosto em 512²); a CPU uma vez ~130 ms em fatias de no máximo ~10 ms no tempo ocioso (C28) e, por quadro, só o suor e o contato de cada
+boneco; o download inicial +0,1 KB (a folga 372,6 → 372,5 KB). O desenho no SwiftShader (o rasterizador na CPU do teste, um
+substituto do tempo de GPU; Média 844 × 390; a mediana de 3 rodadas, que variam ±3% entre si): a TV 440 → 455 ms por quadro
+(+3%) e o close 629 → 673 (+7%); na mesma página, a pele ligada × desligada: a TV +0,4% e o close +2,5%; na Baixa, +3% e +2,5% (1
+rodada). A Alta não coube no tempo do teste no SwiftShader (~1,5 s por quadro). Falta o tempo numa GPU de celular de verdade.
+
+### 5. O que não deu certo (e o que entrou no lugar)
+
+- **Os dois lóbulos de Weyrich desde o apito** (a 1ª versão: o largo × 1,30 e o fino × 0,75 da rugosidade da região, a mistura 0,5,
+  calibrada pelo realce das fotos de jogadores em jogo): no subconjunto de 35 jogadores (a medida determinística), SFace −0,012
+  (ao sol −0,020), SSIM −0,010, a confusão de 3 para 6 — o brilho largo e claro na testa e no nariz ao sol, que nas peles
+  escuras virava um véu acinzentado. Medido por partes (cada variante contra a base, os mesmos 35): a pele desligada (o piso de
+  luz novo) +0,001 / −0,002; a LUT e o relevo com o especular de antes −0,000 / −0,003; o especular novo sem a LUT o mesmo que com
+  ela; o especular novo sem o relevo −0,006 / −0,008. Menos brilho não resolvia: × 0,5 −0,005 / −0,008, × 0,36 −0,005 / −0,006,
+  só o lóbulo largo −0,006 / −0,005 (× 0,71: −0,004 / −0,005), o de antes + um fino fraco desde o apito −0,006 a −0,013. Todo
+  brilho a mais no rosto ao sol com a pele seca tira semelhança, quase na proporção do realce (13,9 → 15: −0,005 a −0,015; → 17,7:
+  −0,020): as fotos são quase todas de coletiva e treino (luz macia). Entrou: o lóbulo largo de sempre (a pele seca) e o fino só
+  com o suor.
+- **A medida que não se repetia**: o `closes-jogo.mjs` deixava o laço da página correr o tempo de verdade da carga antes do relógio
+  manual; com a máquina carregada a pose e o ângulo do sol de cada jogador mudavam de uma rodada para outra (até 50 níveis de
+  diferença média no quadro do mesmo jogador) e as diferenças de ±0,01 no SFace eram sorteio. As conclusões das primeiras rodadas
+  (a força das linhas, o realce) foram refeitas com a página em `?prints=1` (o relógio manual desde a carga). Fica a torcida ao
+  fundo (o relógio do estádio anda na pausa), que muda o SFace de um jogador em até ±0,007 entre duas rodadas — sem lado.
+- **A difusão física sozinha quase não aparece**: com o perfil real na escala de uma cabeça (r ≈ 50–80 mm), a LUT dá no terminador
+  ~0,007 de vermelho a mais (a faixa tem ~2 mm de pele). Exagerar o raio (o "1/r em cm" de algumas implementações) deixaria o
+  terminador laranja, sem fonte. Ficou a física e a normal por canal (o que se vê é o poro e a linha mais macios no vermelho).
+- **As linhas finas fortes demais e iguais** (a força 1,0, três traços paralelos de régua na testa) pareciam desenhadas: a linha
+  ondula, a força varia ao longo dela e some nos lados; e a da pálpebra de baixo (0,35) virava "olheira" (0,08).
+- **A força das linhas**: 0,6 e 0,85 ficaram dentro do sorteio da medida que não se repetia (o SSIM do subconjunto 0,648 × 0,667:
+  acima); ficou 0,85 (as linhas das fotos aparecem de perto) e, na medida determinística, o relevo com o especular de antes
+  empata com a base.
+- **O suor como saída do rosto vivo** (a conta do suor no `rosto-vivo.js` com o `suorDe` importado): o V9 do `teste-rosto-vivo` cobra
+  o módulo sem import; o rosto vivo devolve o esforço lento e a conta do suor mora no `humano3d.js`.
+- **A medida da costura do pescoço pelo L* da imagem** dava o rosto com barba mais escuro que o pescoço liso (39 × 61): a costura
+  de LUZ se mede com o albedo cinza no mesmo quadro (uma variante do shader).
+- **A folga da cabeça com a rampa a partir de 0,225 m** (o raio da física): no quadro do toque a bola fica a até 0,30 m da junta da
+  pose (a cabeça anda no passo) e o p95 ficava em 4,6 cm; a rampa começa em 0,30 m.
+- **O C22 no `--so-pele` sem a página parada**: o goleiro ao fundo andava entre as capturas das variantes; a página para antes.
+
+### 6. Lições
+
+- **Medida de imagem com a página de verdade começa com o relógio manual desde a carga** (`?prints=1`): sem ele a pose e a luz de
+  cada jogador mudavam com a carga da máquina e as diferenças pequenas eram sorteio. Rodar a MESMA versão duas vezes e conferir
+  que dá o mesmo antes de comparar duas versões.
+- **Brilho calibrado pela foto em jogo e semelhança medida pela foto de coletiva pedem coisas opostas**: as fotos de jogo (o sol, os
+  refletores) têm 13× mais pixels de brilho que as de coletiva (a luz macia), e a semelhança cai com todo brilho a mais. O suor
+  separa os dois: o rosto seco no apito (como a foto) e o brilho que vem com o jogo.
+- **Medir cada parte desligando uma por vez** (contra a MESMA base, na mesma amostra): a 1ª leitura culpava a força das linhas e era o
+  especular.
+- **Uma comparação de luz entre duas partes da pele mede a LUZ, não o albedo** (o albedo cinza no mesmo quadro).
+- **Decidir pela diferença de cada jogador (pareada), não pela mediana**: a mediana dos 127 muda quando os jogadores perto dela trocam
+  de lugar.
+- **Textura de detalhe que se repete precisa do Toksvig e do anti-serrilhado da tela juntos**: o mip apaga o poro mas a normal média
+  encurta; sem somar essa variância ao lóbulo, o brilho de longe pisca.
+- **Gerador fatiado precisa de fatias pequenas no PRIMEIRO passo** (o JIT frio): a 1ª fatia do ruído dos poros levava ~58 ms com a
+  máquina cheia; rendendo a cada 32 linhas por oitava, ≤ ~10 ms.
+
+### 7. Fontes
+
+- E. d'Eon e D. Luebke, "Advanced Techniques for Realistic Real-Time Skin Rendering", GPU Gems 3, cap. 14, Addison-Wesley, 2007
+  (developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-14); E. d'Eon, D. Luebke e E. Enderton, "Efficient Rendering of
+  Human Skin", Eurographics Symposium on Rendering 2007.
+- E. Penner e G. Borshukov, "Pre-Integrated Skin Shading", GPU Pro 2, A K Peters, 2011; E. Penner, "Pre-Integrated Skin Rendering",
+  SIGGRAPH 2011, Advances in Real-Time Rendering in Games; S. Yeung, "pre integrated skin shading" (simonstechblog, 2015: os limites
+  da integral).
+- J. Jimenez, K. Zsolnai, A. Jarabo, C. Freude, T. Auzinger, X.-C. Wu, J. von der Pahlen, M. Wimmer e D. Gutierrez, "Separable
+  Subsurface Scattering", Computer Graphics Forum 34(6), 2015.
+- T. Weyrich, W. Matusik, H. Pfister, B. Bickel, C. Donner, C. Tu, J. McAndless, J. Lee, A. Ngan, H. W. Jensen e M. Gross, "Analysis of
+  Human Faces using a Measurement-Based Skin Reflectance Model", ACM TOG 25(3), 2006 (SIGGRAPH 2006).
+- Epic Games, "Subsurface Profile Shading Model" (documentação do Unreal Engine) e a API Python do UE5 (`SubsurfaceProfileStruct`:
+  roughness0 0,75, roughness1 1,30, lobe_mix 0,85).
+- C. Kelemen e L. Szirmay-Kalos, "A Microfacet Based Coupled Specular-Matte BRDF Model with Importance Sampling", Eurographics 2001
+  (short papers).
+- M. Toksvig, "Mipmapping Normal Maps", Journal of Graphics Tools 10(3), 2005.
+- Y. Tokuyoshi e A. S. Kaplanyan, "Improved Geometric Specular Antialiasing", I3D 2019; Google Filament, "Physically Based Rendering in
+  Filament" (o anti-serrilhado do especular; Apache 2.0).
+- M. K. Seo, H. J. Kwon, B. Ahmed, Y. Y. Lee et al., "Rendering of human skin during physical exercise", SIGGRAPH 2012 (pôster).
+- O. G. Cula, K. J. Dana, F. P. Murphy e B. K. Rao, "Skin Texture Modeling", International Journal of Computer Vision 62(1–2), 2005.
+- F. Flament et al., "Facial skin pores: a multiethnic study", Clinical, Cosmetic and Investigational Dermatology 8, 2015; Y. Kim et
+  al., "Analysis of the number of enlarged pores according to site, age, and sex", 2018 (PubMed 29393550).

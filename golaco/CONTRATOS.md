@@ -5184,7 +5184,9 @@ por PR (a 1ª: o Brasileirão, `br`).
     abaixo de `uPisoRosto` × o brilho do céu (a luminância do `hemisphereLights[0].skyColor`) × a cor (luz branca). `PISO_ROSTO`
     0,75 (a irradiância ~0,83 é a que o ACES do three devolve a cor da textura); `uPisoRosto` = 0 até o `definirRostos` (a
     edição pro): fora dela nada muda. À noite o céu é ~0,09 e o piso quase some. O corpo, os outros materiais e o estádio não
-    mudam (C22 confere o corpo no mesmo quadro).
+    mudam (C22 confere o corpo no mesmo quadro). **Desde a Etapa 5.4** (contrato "A pele dos closes"): o piso vale em TODA a pele —
+    a cabeça inteira fora do cabelo do couro e a pele do corpo (o pescoço ficava ~38 L* de luz abaixo do rosto na sombra); o C22
+    confere a ROUPA igual com e sem ele.
   - `__golaco.estadio.corpo.rostos` ganhou `detalhes` (os rostos com o `.rosto.webp`), `ladoCabeca`, `ladoRosto`,
     `bytesRostos` (as duas texturas sem os mips), `piso` e `retangulo`.
   - **Custo**: as mesmas chamadas; +1 `textureLod` nos pixels do rosto; VRAM com as 40 camadas e os mips: Alta 55,9 → 87,4 MB
@@ -5366,6 +5368,82 @@ rosto vivo"; as escolhas no "Depende do dono" 36.
   pureza, V10 o replay); `teste-cabelos` A6 (as poses do jogo COM a mola) e A7 (os pesos e a mola no máximo a ≥ 2 mm da pele);
   `teste-corpo-tela` C23–C27 (`--so-vivo`); `teste-carga` (`SO_CORPO_HUMANO`: o `rosto-vivo.js` fora do download inicial).
   Folhas: `tools/prints-rosto-vivo.mjs <pasta> [--cenas corrida,cabeceio,comemoracao,forcado]` (em cima o antes, `?vivo=0`).
+
+## A pele dos closes — Etapa 5.4 (29/11; contrato)
+
+Dono, 29/11: "aumente em 100% a taxa de realismo dos jogadores, também, colocando física nos elementos do rosto, de uma forma
+equilibrada e realista" — a fase 2 (a fase 1 é o rosto vivo; a 3, o mocap): a LUZ e o RELEVO da pele nos closes e o acabamento do
+corpo (o item 49 da FILA). SÓ no corpo humano (`?corpo=humano` e a edição pro; nas duas edições — a cabeça do Rocketbox da pública
+também) e SÓ DESENHO: nada entra na simulação (`fecho-hash --diff` 0; `hash-igual` e `hash-partida --ref origin/main` IGUAIS), nada
+no `config.js` nem na `comemoracao.js`, nada de `Math.random`. O manequim não muda. Pesquisa, números e decisões: `PESQUISA-ETAPA5.md`,
+"Etapa 5.4 — a pele dos closes"; as escolhas no "Depende do dono" 37. `?pele=0` desliga a luz e o relevo da pele (as folhas do
+antes).
+
+- **`js/render/pele.js`** (PURO, sob demanda com o corpo humano; o mesmo código na página e em Node): `PELE` (todas as constantes:
+  o perfil de difusão de d'Eon e Luebke 2007, a LUT, a normal do difuso por canal `borra`, o F0 0,028, a pele seca `seca` (a
+  rugosidade 0,78 e o F0 0,04 do material), o lóbulo fino `lobo.fino`, o ρs de referência, o olho, o suor, o tamanho do pedaço de
+  pele dos poros `ladoPoros` 16 mm, `mPorUv` 0,587, o retângulo `ret` = o `rosto.ret` do `forma-molde.json`, a força dos poros e
+  das rugas, o anti-serrilhado do especular), os GERADORES (rendem a cada bloco de linhas; `terminar(g)` os roda inteiros):
+  `gerarLutPele` (64 × 32 RGBA8: RGB = √ da difusa pré-integrada de Penner e Borshukov 2011 de cada canal; x = N·L de −1 a 1, y =
+  √(κ/kMax), κ = 1/r em 1/mm, kMax 0,5), `gerarTexturaPoros(lado)` (lado² RGBA8 periódica: RGB = a normal pela altura dos poros, da
+  rede de sulcos e da ondulação, NÃO unitária depois do mip — o Toksvig —, A = a cavidade) e `gerarMapaRosto(lado)` (lado² RGBA8
+  sobre o `ret`: R = ρs (0,15 + 0,25 R), G = m de Beckmann (0,18 + 0,2 G), B = o peso dos poros, A = 1 − a linha fina);
+  `regiaoPele(u, v)` (as 10 regiões de Weyrich et al. 2006 misturadas por gaussianas na UV dos marcos), `rugaEm(u, v)` (as linhas:
+  a testa, a glabela, os pés de galinha, a pálpebra de baixo, o nasolabial e o mentolabial), `MARCOS`, `suorDe(minuto, esforço)`
+  (0–1: 0,66 × suave(0 → 75') + 0,34 × o esforço lento; sem minuto, só o esforço: no apito, parado, a pele seca), `lobosPele(ρs, m,
+  suor, corpo)` (o largo, o fino com o peso 1,5 × o suor e a energia ÷ a da pele seca), `difusaPreIntegrada`, `lerLut` (o gêmeo da
+  leitura do shader), `perfil`, `alfa2Toksvig`.
+- **`js/render/humano3d.js`**: o material `humano-v7`; os uniforms `tPeleLut`, `tPoros`, `tMapaPele`, `uPeleRet`, `uPeleTam` (o
+  lado dos poros, a repetição pela UV = mPorUv ÷ ladoPoros, o lado do mapa, o relevo ligado), `uPeleK`, `uPeleLobo` (o lóbulo fino:
+  × √m, o ρs de referência), `uPeleSuor` (o peso do fino por suor, o fino mais liso, a fração no corpo), `uPeleF0` (… e a luz da
+  pele ligada), `uPeleBorra`, `uPeleAA`; o varying `vOlho` (o globo do olho: `aOlho.z`). As texturas saem em fatias de ~6 ms do
+  tempo ocioso (`setTimeout`; cada passo de gerador ≤ ~10 ms medido, C28) depois do corpo; até lá a luz e a normal de antes
+  (`uPeleF0.w`, `uPeleTam.w` 0). Os poros em 256² (0,0625 mm por texel), o mapa em 512² na Alta e 256² na Média e na Baixa; a
+  memória de vídeo com os mips: 1,67 MB na Alta, 0,67 MB na Média e na Baixa. No fragment shader:
+  - **no topo do `COR_F`** (fluxo uniforme, a regra do item 63): a curvatura `gCurv` = |dN|/|dP| (1/mm) e o α² do anti-serrilhado
+    do especular `gA2` = min(2 × 0,25 × |dN|², 0,18) (Tokuyoshi e Kaplanyan 2019; o Filament);
+  - **a cabeça**: `gPele` = (1 − o cabelo do couro) × (1 − o globo) × a luz ligada; `gOlho` = o globo; `gSuor` = `kit(34).w`;
+    `peleRelevo(vUv)` (dentro do desvio da cabeça: tudo por `textureLod` com o nível da derivada do topo, `lodUv`): dentro do `ret`
+    o mapa (ρs, m, o peso dos poros) e o gradiente da linha fina por diferença de um texel do nível lido (`gNRug`); os poros pela
+    UV × a repetição (`gNDet` = as linhas + os poros × a força × o peso; o Toksvig soma k² × 2(1 − |n|)/|n| ao `gA2`; `gCav` = a
+    cavidade);
+  - **o corpo**: a região 0 fora da manga comprida, da luva e da calça é pele (`gPele`, `gCorpoPele`; ρs 0,23, m 0,30, o suor ×
+    0,6); o mapa de normais do pano do Rocketbox continua nela;
+  - **`NORMAL_MAPS_F`**: na cabeça `mapN` = `gNDet` (sem o relevo: (0, 0, 1), a normal da malha como antes) e `gNBorra` = a normal
+    só com as linhas finas (no corpo, a da malha);
+  - **`LUZ_F`** (o `lights_physical_pars_fragment` do three com o `RE_Direct_Physical` chamando `peleDireta`, as duas trocas por
+    `trocar()`): fora da pele e do olho, a conta de sempre; a luz apagada (o "extra" de dia) não gasta; na pele, o DIFUSO pela LUT
+    com a normal de cada canal entre a de detalhe e a borrada (`uPeleBorra` 0,767 / 0,545 / 0,351) e o ESPECULAR em dois lóbulos:
+    o LARGO é a pele seca, o GGX de sempre do material (rugosidade 0,78, F0 0,04 — a luz da calibração dos rostos do #658: todo
+    brilho a mais com a pele seca baixava a semelhança com as fotos), e o FINO, a oleosidade e o suor (GGX com F0 0,028, a
+    rugosidade √m × 0,75 × (1 − 0,25 × suor), × ρs ÷ 0,25 × a cavidade, o α² + `gA2`), com o peso 1,5 × o suor (0 sem suor: nada
+    gasta); no olho, um lóbulo (F0 0,025, rugosidade 0,12);
+  - **o piso de luz** (`PISO_F`, o mesmo de antes) agora em TODA a pele: a cabeça inteira fora do cabelo do couro e a pele do corpo
+    (`gPiso` = `uPisoRosto` × …); a roupa fica com a luz do jogo (o C22 a confere).
+  O suor de cada boneco: o rosto vivo devolve o esforço lento em T2.w (`rosto-vivo.js`, sem import: o puro de sempre) e o
+  `atualizar` grava ali `suorDe(ctx.minuto, esforço)` (`forcarVivo({id: {suor}})` por cima, testes e folhas). `pele` = {ligada, lut,
+  relevo, ms, fatias, maior, bytes, ladoPoros, ladoMapa, ativa, relevoAtivo}; `definirPele(lig)`; `contato` = {aplicados, maior}. Os
+  testes e as folhas chegam pela cena: `material.userData.pele = {estado(), definir(lig), uniforms}` (nada a mais na página).
+- **`js/main.js`**: `ctxVivo.minuto` = o minuto do jogo (`minutoDeJogo`; sem partida, null) — a única linha no download inicial.
+- **O contato da cabeça com a bola** (`js/render/contato-cabeca.js`, PURO; item 49): `criarContatoCabeca(cabeça da LOD0)` → o centro do
+  crânio (a caixa acima de 1,55 m no repouso) e o raio da pele por direção (24 × 48 em latitude e longitude, as células vazias pelas
+  vizinhas); `aplicar(S, off, pose, bola, J)`: com a bola a ≤ `toque` 0,30 m da junta da cabeça do JOGO (o peso 1; 0 a 0,38 m), fora
+  das duas mãos (< 0,30 m: segurando a bola) e acima do queixo (a direção com y ≥ −0,55), a cabeça desenhada anda até a pele encostar
+  na bola (no máximo 6 cm para cada lado: a matriz de pele do osso da cabeça e metade no do pescoço). No `humano3d.js atualizar`, logo
+  depois da pele de cada boneco e antes do rosto vivo e do cabelo (que seguem a cabeça), com a bola desenhada (`ctx.bola`; nas cenas,
+  nada). Nunca o `RAIO_CABECA`.
+- **O volume na dobra forte** (`js/render/esqueleto.js VOLUME_DOBRA` {de 70°, até 140°, ganho 0,10}; item 49): o ajudante de meio
+  giro do joelho e do cotovelo (os ossos 19–22) cresce em volta da junta × (1 + 0,10 × suave(70°, 140°, a dobra)); a junta não sai do
+  lugar; abaixo de 70° (o andar, a corrida) nada muda.
+- **Testes**: `teste-pele` (Node, padrão: P1 a LUT, P2 os poros, P3 o mapa, P4 o retângulo e a UV, P5 o suor e os lóbulos, P6 os
+  geradores em fatias, P7 o contato da cabeça, P8 a pureza); `teste-ossos` O10 (o volume a 120° ≥ 80%), O11 (a folga da cabeça no
+  toque do cabeceio, o canhão do teste-cabeceio: p95 ≤ 2,5 cm), O12 (a folga da luva no toque da defesa, a grade do teste-mergulho:
+  ≤ 6 cm em ≥ 90%); `teste-corpo-tela` C28–C33 (`--so-pele`: a pele pronta e a VRAM, a pele seca com o brilho de antes ao sol, a
+  costura do pescoço pela LUZ — o albedo cinza no mesmo quadro —, a cintilação de longe, o suor, as chamadas) e o C22 (a roupa
+  igual com e sem o piso); `teste-carga` (`SO_CORPO_HUMANO`: o `pele.js` e o `contato-cabeca.js` fora do download inicial). A
+  medida dos rostos no jogo: `tools/rostos-reais/closes-jogo.mjs` (`--suor s`, `--sem-pele`; desde a Etapa 5.4 com `?prints=1`: o
+  relógio manual desde a carga, a mesma pose e a mesma luz em toda rodada) + `medir_jogo.py`. Folhas: `tools/prints-pele.mjs
+  <pasta> [--hora] [--q] [--lado] [--suor] [--sem-pele]`.
 
 ## Patrocínios nas camisas reais — SÓ a versão de teste (22/10; contrato)
 
