@@ -9,6 +9,9 @@ Fotos de jogadores e estádios obtidas do **Wikimedia Commons**, sob licenças l
 - Cartas do Total Ultimate: bandeiras das seleções (`assets/bandeiras/`) do **flag-icons** 7.5.0 (https://github.com/lipis/flag-icons), licença **MIT** — Panayiotis Lipiridis (`assets/bandeiras/LICENCA-flag-icons-MIT.txt`), convertidas para PNG por `ferramentas/gerar-bandeiras.mjs`; fonte **Barlow Condensed** (`assets/fontes/barlow-condensed-*`) — The Barlow Project Authors (https://github.com/jpt/barlow), **SIL Open Font License 1.1** (`assets/fontes/LICENCA-BarlowCondensed-OFL.txt`); marca "TM" vetorizada da capa da Copa Online (arte do dono) e fundo de triângulos gerados por `ferramentas/gerar-cartas.py` (`assets/cartas/`).
 - Cenas (`assets/cenas/m-*.jpg` nos atalhos e `b-*.jpg` no topo das telas) — recortes dessas mesmas capas do dono, feitos por `ferramentas/gerar-cenas.py` (originais em `ferramentas/capas-originais/`). Nenhuma imagem de fora.
 
+## Dados
+- Altura e peso REAIS dos jogadores reais da edição pro (`assets/fisico.js`) — **Wikidata** (https://www.wikidata.org), **CC0 1.0** (propriedades P2048 e P2067), consultado em 30/11/2026 por `ferramentas/fisico/` (como cada jogador foi achado, a cobertura e as fontes das distribuições por posição: `ferramentas/fisico/README.md`).
+
 ## Jogadores
 - `ar-argentinos-juniors__brayan-cortes.jpg` (Brayan Cortés, ar/Argentinos Juniors) — Carlos Figueroa Rojas — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Uni%C3%B3n_La_Calera_-_Colo-Colo_20190506_35.jpg — identidade: https://www.wikidata.org/wiki/Q5733453
 - `ar-argentinos-juniors__claudio-bravo.jpg` (Claudio Bravo, ar/Argentinos Juniors) — Voltmetro — CC0 — https://commons.wikimedia.org/wiki/File%3A2017_Confederations_Cup_-_Final_-_Claudio_Bravo_wins_the_Golden_Glove.jpg — identidade: https://www.wikidata.org/wiki/Q52418850 — artigo: https://en.wikipedia.org/wiki/Claudio_Bravo_(footballer,_born_1997)
