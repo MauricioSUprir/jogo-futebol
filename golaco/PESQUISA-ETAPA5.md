@@ -3090,13 +3090,13 @@ A camada B (`teste-mocap-cenas`, com × sem os clipes nas mesmas cenas; o tranco
 | cena | o que toca | tranco p99 (sem → com) | máximo (sem → com) | tornozelos | cabeça por passo |
 |---|---|---|---|---|---|
 | comemoração (6 gols + 4 "braços") | a cadeia (V, soco, socos) em 54 atores; o autor alterna o V e as palmas | 3,01 → 3,00 | 17,67 → 12,97 | 0,00 mm | ≤ 14,9° |
-| intervalo, fim e cartão (9) | parado 199, palmas por cima da cabeça 34, palmas 3, aceno 3 | 0,92 → 1,08 | 101,96 → 77,39 (elipses) | 0,00 mm | ≤ 9,2° |
+| intervalo, fim e cartão (9) | parado 199, palmas por cima da cabeça 34, palmas 3, aceno 3 | 0,81 → 0,97 | 101,96 → 69,85 (elipses) | 0,00 mm | ≤ 9,2° |
 | treinadores (3 × 2 min) | palmas, ombros | 2,25 → 2,37 | a mão 4,55 → 4,11 m/s | — | — |
 | substituição (3) | palmas por cima da cabeça, parado | 2,30 → 2,07 | 7,10 → 4,15 | 0,00 mm | ≤ 7,8° |
 | fila do pré-jogo (22 × 10 s) | parado | — → 0,02 cm/quadro² | — | 0,00 mm | — |
 
 Quem espera parado (a fila, a mediana dos 22 em 8 s): o peito anda 2,3 → 3,5 cm (p5–p95) e a mão 1,2 → 1,6 cm/s — o peso que passa
-de um pé para o outro e o braço que se mexe, no lugar do seno de ±1 cm. Custo: o parado de 22 atores num passo 0,079 ms (Node).
+de um pé para o outro e o braço que se mexe, no lugar do seno de ±1 cm. Custo: o parado de 22 atores num passo 0,08 ms (Node).
 Download: inicial +3,6 KB (+1,6 KB com gzip; a folga do `teste-carga` 366,9 KB); sob demanda o `cenas.js` 111 KB (~67 KB com gzip),
 o `mocap.js` 59 → 99 KB e as contas 5 KB. Chamadas de desenho: +0.
 

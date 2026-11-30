@@ -5620,9 +5620,9 @@ Os gestos de quem está parado nas cenas pela CAPTURA, por cima da pose que a ce
   elipse os pontos da cabeça no pescoço da pose nova — sem o `recriar`, 167° e 103 m fora);
   `teste-carga` (o `cenas.js` sob demanda).
 - **Antes → depois** (com × sem os clipes, as mesmas cenas): a comemoração, o tranco da mão nos passos com clipe p99 3,01 → 3,00 e o
-  máximo 17,67 → 12,97 cm/passo²; o intervalo, o fim e o cartão 0,92 → 1,08 e 101,96 → 77,39 (o máximo é das elipses, igual nos
+  máximo 17,67 → 12,97 cm/passo²; o intervalo, o fim e o cartão 0,81 → 0,97 e 101,96 → 69,85 (o máximo é das elipses, igual nos
   dois); os treinadores 2,25 → 2,37 cm/passo², a mão 4,55 → 4,11 m/s no máximo; a substituição 2,30 → 2,07 e 7,10 → 4,15; quem espera
-  na fila, o peito 2,3 → 3,5 cm (p5–p95 em 8 s) e a mão 1,2 → 1,6 cm/s; custo 0,079 ms para o parado de 22 atores num passo.
+  na fila, o peito 2,3 → 3,5 cm (p5–p95 em 8 s) e a mão 1,2 → 1,6 cm/s; custo 0,08 ms para o parado de 22 atores num passo.
   Lições:
   - **o clipe que a cena para de pedir de um passo para o outro** (o fixo que volta a andar, a janela do aplauso que acaba) saltava:
     a saída na rampa pelo relógio do próprio clipe;
