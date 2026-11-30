@@ -5507,7 +5507,9 @@ dono" 38. Os dados: `assets/mocap/CREDITOS.md` (Rocketbox MIT, CMU "free for all
   contra a captura, G1–G9 as garantias; `--sem-camada` reprova M1–M3); `teste-marcha` com a camada (G1, G2 por boneco e tick nas 6
   cenas, G3, G5, G8, S3, S4; B4 e B6 com a régua da captura; `--sem-mocap` mede a procedural; o mocap que existe e não carrega
   reprova); `teste-carga` (`SOB_DEMANDA_ARQ`: o `mocap.js` e o `locomocao.js` fora do download inicial; o `sobDemanda.ja()` da
-  página espera o mocap também). Folhas: `tools/prints-mocap.mjs <pasta>` (antes | depois, de lado e de frente, uma passada).
+  página espera o mocap também); `teste-corpo-tela`: os closes do pedido pro (as variantes do shader no mesmo quadro) com a pose do
+  jogo (`?mocap=0`; o corpo com o mocap nos C0–C2). Folhas: `tools/prints-mocap.mjs <pasta>` (antes | depois, de lado e de frente,
+  uma passada).
   Lições:
   - **um tranco da mão sai de toda mistura cujo peso anda depressa** (a velocidade filtrada atravessando uma faixa, a direção, o
     giro, a rampa da velocidade): o peso por uma curva suave e o estado com teto de mudança + um filtro depois dele;
