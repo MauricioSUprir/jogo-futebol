@@ -3111,6 +3111,9 @@ o `mocap.js` 59 → 99 KB e as contas 5 KB. Chamadas de desenho: +0.
   inteiro de uma vez (20° no pescoço). O peso com teto de mudança (0,5 s de 0 a 1).
 - **Os pontos misturados com os de antes do gesto de código**: a cabeça baixa do gesto deixava a direção de antes 8 cm fora do
   lugar e, no fim da rampa de saída, o olhar subia 70°. Os pontos se refazem DEPOIS dos gestos de código, pelos ângulos guardados.
+- **Os pontos na elipse das cenas**: o ator recriado longe (`cena-atores.js recriarAtor`, no corte) tem a pose refeita e a
+  interpolação zerada, mas os pontos da pose estendida ficavam no lugar velho por um passo (a cabeça a 167° do pescoço, 103 m fora).
+  O `recriar` dos clipes refaz os pontos na pose nova (o S6 do `teste-mocap-cenas`: ≤ 6°, 0 mm).
 - **Dois gestos capturados que se cruzam na janela** (as palmas saindo e o aceno entrando, no melhor em campo) num estado só
   recomeçavam um ao outro a cada passo (o peso dos dois em 0). Um estado por gesto.
 - **O download inicial**: a 1ª versão punha 10,6 KB no 1º quadro (as contas da pose estendida inteiras e os comentários). As contas
@@ -3127,6 +3130,7 @@ o `mocap.js` 59 → 99 KB e as contas 5 KB. Chamadas de desenho: +0.
 - **Um peso pela velocidade precisa de teto de mudança**: a velocidade da simulação muda num passo na freada.
 - **Pontos de orientação que um gesto de código não sabe mover se refazem depois dele** pelos ângulos guardados.
 - **Um estado por gesto**: dois gestos que se cruzam numa janela da cena não podem dividir o mesmo relógio.
+- **Quem leva a pose para outro lugar leva os pontos junto** (a elipse).
 - **Para comparar a foto de frente, a frente é a da pose DESENHADA** (os ombros): o manequim de pele escura e sem traços no rosto
   parecia de costas — a folha do corpo humano mostrou que não.
 
