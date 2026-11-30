@@ -8,8 +8,7 @@
 // Gaffer on Games). Gravar o ESTADO desenhado (e não as entradas para re-simular) custa memória fixa e nunca diverge;
 // re-simular custaria a simulação inteira por passo durante o replay (PESQUISA-ESTADIO.md §Replay).
 //
-// Memória fixa, alocada uma vez: ticks × vagas × (nj×3 + 3) Float32 (10 s, 26 vagas: com as 23 juntas da pose estendida do
-// main.js — js/pose-estendida.js, a orientação da cabeça e as palmas — ~4,5 MB; com as 19 do anim.js, ~3,6 MB). Nada é
+// Memória fixa, alocada uma vez: ticks × vagas × (nj×3 + 3) Float32 (10 s, 26 vagas, as 23 da pose estendida: ~4,5 MB). Nada é
 // alocado por passo.
 //
 // Treinadores (12/10): gravados depois dos jogadores, com o bit2 de `info` (técnico). A pose deles depende do caminho
@@ -70,8 +69,7 @@ export function criarAnel({ ticks = 600, vagas = 26, nj = 19 } = {}) {
       if (slotAtual < 0 || v >= vagas) return;
       const s = slotAtual, i = s * vagas + v, o = i * K;
       ids[i] = id; info[i] = (time === 1 ? 1 : 0) | (goleiro ? 2 : 0) | (tecnico ? 4 : 0);
-      // (a pose mais curta que o anel — os 19 de um treinador ou de uma cena num anel com a pose estendida, js/pose-estendida.js —
-      // deixa os pontos que faltam em NaN: o desenho de sempre)
+      // (a pose curta, as 19 de uma cena: os pontos em NaN)
       if (pose.length >= P) dados.set(pose.length === P ? pose : pose.subarray(0, P), o);
       else { dados.set(pose, o); dados.fill(NaN, o + pose.length, o + P); }
       dados[o + P] = x; dados[o + P + 1] = z; dados[o + P + 2] = rumo;

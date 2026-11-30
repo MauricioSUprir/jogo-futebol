@@ -184,8 +184,7 @@ export function conferencia(P, j) {
 let camadaMocap = null;
 export function ligarMocap(camada) { camadaMocap = camada || null; }
 export function mocapLigado() { return !!camadaMocap; }
-// os CLIPES das cenas (a camada B: js/mocap.js camadaClipes, sob demanda com o mocap): a comemoração por aqui, as outras cenas
-// pelo `clipes()` (cena-atores.js, tecnicos.js, render/prejogo.js)
+// os clipes das cenas (mocap.js camadaClipes)
 let camadaClipes = null;
 export function ligarClipes(api) { camadaClipes = api || null; }
 export function clipes() { return camadaClipes; }
@@ -375,18 +374,13 @@ export function marcharAtores(atores, dt = PASSO) {
 /**
  * O avancarCena da comemoração (a mesma conta de comemoracao.js avancarCena: os ticks inteiros de dt e a sobra em c.alfa)
  * com a camada depois de cada passo: passoCena = comemoracao.js passoCena (a página o passa: este módulo não importa a cena).
- * O passo seguinte copia a pose com a camada para a.ant (o desenho interpola as duas); os clipes (ligarClipes) por cima da
- * locomoção, com os pontos da pose estendida em a.ext/a.extAnt. Devolve quantos ticks rodou.
+ * O passo seguinte copia a pose com a camada para a.ant (o desenho interpola as duas); os clipes por cima. Devolve quantos ticks rodou.
  */
 export function avancarComMarcha(c, dt, passoCena) {
   if (c.acabou) { c.alfa = 1; return 0; }
   c.acum += Math.max(0, dt);
   let n = 0;
-  while (c.acum >= PASSO - 1e-9 && !c.acabou) {
-    passoCena(c); marcharAtores(c.atores);
-    if (camadaClipes) camadaClipes.comemoracao(c);
-    c.acum -= PASSO; n++;
-  }
+  while (c.acum >= PASSO - 1e-9 && !c.acabou) { passoCena(c); marcharAtores(c.atores); if (camadaClipes) camadaClipes.comemoracao(c); c.acum -= PASSO; n++; }
   if (c.acum < 0) c.acum = 0;
   c.alfa = c.acabou ? 1 : Math.min(1, c.acum / PASSO);
   return n;

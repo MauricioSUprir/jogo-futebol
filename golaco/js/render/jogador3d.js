@@ -104,8 +104,7 @@ const estilosDe = jg => (jg.tecnico ? ESTILOS_TECNICO : jg.goleiro ? ESTILOS_GOL
 // muda); fora do carrinho deitado (o peso 0) a pose é a de sempre, sem cópia
 const S_ANTEBRACO = [[J.cotoveloE, J.maoE], [J.cotoveloD, J.maoD]].map(([a, b]) => SEGMENTOS.findIndex(s => s[0] === a && s[1] === b));
 const _poseApoio = new Float32Array(NJX * 3);
-// (a pose mais curta que `out` — as 19 juntas de uma cena num `out` com a pose estendida — deixa os pontos que faltam em NaN: o
-// desenho de sempre, nunca os de outro boneco)
+// (a pose curta, as 19 de uma cena: os pontos em NaN)
 const poseDoManequim = (pose, est, out = _poseApoio) => {
   const r = poseManequim(pose, est[S_ANTEBRACO[0]].r[1], est[S_ANTEBRACO[1]].r[1], out);
   if (r === out && pose.length < out.length) out.fill(NaN, pose.length);
@@ -629,8 +628,7 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
     /**
      * A pose DESENHADA do jogador `id` no último quadro (cenas das paradas: o cartão 3D vai na mão desenhada do árbitro):
      * a pose da lista e, com o corpo humano (?corpo=humano), a postura do desenho por cima (esqueleto.js postura: o
-     * quadril sobe, o tronco e a cabeça endireitam e o braço vai junto) — a mesma conta da pele. out: Float32Array(NJX·3)
-     * (os pontos da pose estendida, js/pose-estendida.js, vêm como estão).
+     * quadril sobe, o tronco e a cabeça endireitam e o braço vai junto) — a mesma conta da pele. out: Float32Array(NJX·3).
      * Devolve out ou null (o id não foi desenhado).
      */
     poseDesenhada(id, out) {
@@ -762,8 +760,7 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
           dim[i * 4] = e.r ? e.r[0] : sg[2]; dim[i * 4 + 1] = e.r ? e.r[1] : sg[3]; dim[i * 4 + 2] = len; dim[i * 4 + 3] = e.achata;
           if ((ocu & 4) && OCULTA_TRONCO[s]) { dim[i * 4] = 0; dim[i * 4 + 1] = 0; dim[i * 4 + 2] = 0; }
         }
-        // cabeça: "cima" pelo pescoço, "frente" média de ombros e quadris; com a pose estendida (js/pose-estendida.js: o olhar),
-        // o cima e a frente dos pontos da cabeça
+        // cabeça: "cima" pelo pescoço, "frente" média de ombros e quadris (com a pose estendida, os pontos da cabeça)
         const ic = J.cabeca * 3, ip = J.pescoco * 3;
         A.set(pose[ic], pose[ic + 1], pose[ic + 2]);
         if (temCabeca(pose)) {

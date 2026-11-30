@@ -36,15 +36,25 @@ async function abrirJogo(corpo, mocap, extra) {
   await nav.pagina.evaluate(() => { const g = window.__golaco; g.relogio.usarManual(true); document.documentElement.classList.add('sem-hud'); });
   return nav;
 }
-/** A foto da frente do ator (x, z, rumo; a altura da cabeça y), a d m, com o fov. */
-async function foto(pg, p, d = 2.6, fov = 26, y = 1.25) {
-  await pg.evaluate(([p, d, fov, y]) => {
-    const g = window.__golaco, fx = Math.cos(p.rumo), fz = Math.sin(p.rumo);
-    // (um pouco de lado: 25° para a direita do ator, para o braço não tapar o tronco)
-    const a = 0.45, dx = fx * Math.cos(a) - fz * Math.sin(a), dz = fz * Math.cos(a) + fx * Math.sin(a);
-    g.cameraLivre({ de: [p.x + dx * d, y + 0.15, p.z + dz * d], para: [p.x, y, p.z], fov });
+/**
+ * A foto da frente do ator `id` pela pose DESENHADA dele (a cabeça e a linha dos ombros: a frente = a do peito desenhado), a d m,
+ * 25° para a direita dele (o braço não tapa o tronco), olhando dy m abaixo da cabeça, com o fov.
+ */
+async function foto(pg, id, d = 2.6, fov = 26, dy = 0.35) {
+  const ok = await pg.evaluate(([id, d, fov, dy]) => {
+    const g = window.__golaco;
     g.desenhar();
-  }, [p, d, fov, y]);
+    const P = g.estadio.cabelos.pose(id);
+    if (!P) return false;
+    let xx = P[24] - P[15], xz = P[26] - P[17];
+    const l = Math.hypot(xx, xz) || 1; xx /= l; xz /= l;
+    const fx = xz, fz = -xx, a = 0.45, dx = fx * Math.cos(a) - fz * Math.sin(a), dz = fz * Math.cos(a) + fx * Math.sin(a);
+    const hx = P[12], hy = P[13], hz = P[14];
+    g.cameraLivre({ de: [hx + dx * d, hy + 0.05, hz + dz * d], para: [hx, hy - dy, hz], fov });
+    g.desenhar();
+    return true;
+  }, [id, d, fov, dy]);
+  if (!ok) return null;
   return pg.screenshot({ clip: { x: (W - CLIP.w) / 2, y: (H - CLIP.h) / 2, width: CLIP.w, height: CLIP.h }, timeout: 180000 });
 }
 
@@ -66,15 +76,18 @@ const CENA = {
           for (const j of m.jogadores) {
             if (j.posicao === 'GOL' || m.posse === j.id || Math.hypot(j.vx, j.vz) > 2.2) continue;
             const d = Math.hypot(b.x - j.x, b.z - j.z), a = Math.abs(Math.atan2(Math.sin(Math.atan2(b.z - j.z, b.x - j.x) - j.rumo), Math.cos(Math.atan2(b.z - j.z, b.x - j.x) - j.rumo)));
-            if (d > 6 && d < 25 && a > 0.6 && a < 1.3) return { tick: m.tick, id: j.id };
+            // (ninguém a < 4 m dele nem da câmera, 2,4 m à frente: o close sem outro corpo na frente)
+            const cx = j.x + Math.cos(j.rumo) * 2.4, cz = j.z + Math.sin(j.rumo) * 2.4;
+            const livre = m.jogadores.every(o => o === j || (Math.hypot(o.x - j.x, o.z - j.z) > 4 && Math.hypot(o.x - cx, o.z - cz) > 4));
+            if (livre && d > 6 && d < 25 && a > 0.6 && a < 1.3) return { tick: m.tick, id: j.id };
           }
         }
         return null;
       }, alvo);
     },
     quadros: 6, cada: 12,
-    async ator(pg, alvo) { return pg.evaluate(id => { const j = window.__golaco.mundo.jogadores.find(x => x.id === id); return j ? { x: j.x, z: j.z, rumo: j.rumo } : null; }, alvo.id); },
-    camera: { d: 1.9, fov: 22, y: 1.55 },
+    ator: (pg, alvo) => ({ id: alvo.id }),
+    camera: { d: 2.4, fov: 20, dy: 0.12 },
   },
   /** O treinador da casa nas palmas (o aplaude, variante 0) ou no "o que foi?" (o reclama, variante 0). */
   tecnico: {
@@ -93,8 +106,8 @@ const CENA = {
       }, alvo);
     },
     quadros: 6, cada: 10,
-    async ator(pg, alvo) { return pg.evaluate(id => { const t = (window.__golaco.estadio.tecnicos?.lista ?? []).find(x => x.id === id); return t ? { x: t.x, z: t.z, rumo: t.rumo } : null; }, alvo.id); },
-    camera: { d: 2.8, fov: 28, y: 1.2 },
+    ator: (pg, alvo) => ({ id: alvo.id }),
+    camera: { d: 2.8, fov: 28, dy: 0.45 },
   },
   /** O gol roteirizado e, na comemoração, um do resto do time (o mais perto da câmera de TV) a partir de 1,8 s. */
   comemoracao: {
@@ -111,9 +124,8 @@ const CENA = {
       });
     },
     quadros: 6, cada: 20,
-    async ator(pg, alvo) { return pg.evaluate(id => { const a = window.__golaco.comemoracao.atores()?.find(x => x.id === id); return a ? { x: a.x, z: a.z, rumo: a.rumo } : null; }, alvo.id); },
-    camera: { d: 3.0, fov: 30, y: 1.15 },
-    porQuadro: true,
+    ator: (pg, alvo) => ({ id: alvo.id }),
+    camera: { d: 3.2, fov: 30, dy: 0.5 },
   },
   /** A troca na lateral: quem entra esperando com o parado (3 quadros) e quem sai batendo palmas (3 quadros). */
   substituicao: {
@@ -139,10 +151,10 @@ const CENA = {
         for (let i = 0; i < 900 && g.cenaSubst.ativo && !ok(); i++) g.relogio.avancar(1000 / 60);
         for (let i = 0; i < (k % 3 === 0 ? 30 : 24); i++) g.relogio.avancar(1000 / 60);
         const a = g.cenaSubst.atores()?.find(x => x.id === quer);
-        return a ? { x: a.x, z: a.z, rumo: a.rumo, rot: k < 3 ? 'entra' : 'sai' } : null;
+        return a ? { id: quer, rot: k < 3 ? 'entra' : 'sai' } : null;
       }, [alvo, k]);
     },
-    camera: { d: 3.0, fov: 30, y: 1.15 },
+    camera: { d: 3.2, fov: 30, dy: 0.5 },
   },
 };
 
@@ -160,11 +172,13 @@ async function folha(cena, corpo) {
         let p;
         if (C.passo) p = await C.passo(pg, alvo, k);
         else {
-          if (k) await pg.evaluate(n => { for (let i = 0; i < n; i++) window.__golaco.relogio.avancar(1000 / 60, { desenhar: !!window.__porQuadro }); }, C.cada);
+          // (a comemoração e as cenas andam no laço do desenho: os quadros desenhados)
+          if (k) await pg.evaluate(n => { for (let i = 0; i < n; i++) window.__golaco.relogio.avancar(1000 / 60); }, C.cada);
           p = await C.ator(pg, alvo);
         }
         if (!p) { qs.push(null); continue; }
-        qs.push({ img: await foto(pg, p, C.camera.d, C.camera.fov, C.camera.y), rot: p.rot ?? `${k + 1}/${C.quadros}` });
+        const img = await foto(pg, p.id, C.camera.d, C.camera.fov, C.camera.dy);
+        qs.push(img ? { img, rot: p.rot ?? `${k + 1}/${C.quadros}` } : null);
       }
       linhas[mocap ? 'depois' : 'antes'] = qs;
       for (const e of nav.erros) console.log('      erro no console:', e);

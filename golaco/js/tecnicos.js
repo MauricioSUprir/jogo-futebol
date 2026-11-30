@@ -710,11 +710,7 @@ function palmas(p, t, f, y, frente) {
   mao(p.e, 'o', frente, l - 0.19, y, 0.2, 1, -0.5, 1);
   mao(p.d, 'o', frente, l - 0.19, y, 0.2, 1, -0.5, 1);
 }
-/**
- * As mãos de um clipe CAPTURADO (a camada B do mocap: marcha.js clipes; o `uso`, o id e o tempo do gesto) no lugar das de
- * código, no mesmo modo 'o' (do ombro, no referencial do tronco, com o polo do cotovelo): a troca de gesto e a foto misturam
- * como sempre. Sem os clipes (o mocap desligado ou ainda não chegou), false: o gesto de código.
- */
+/** As mãos de um clipe capturado (mocap.js maos, no modo 'o'); sem os clipes, false: o gesto de código. */
 function maosCapturadas(p, uso, id, t) {
   const CL = clipes();
   if (!CL || !CL.maos(uso, id, t, p)) return false;
@@ -772,7 +768,6 @@ function gestoEm(T, tc, estado, v, postura, t, out) {
       else { mao(out.d, 'o', 0.42, 0.06, -0.08, 0, 1, -0.6, 1); maoG(out.e, G_CINTURA, 0.7); }
       break;
     case 'reclama':
-      // ("o que foi isso?": os ombros erguidos com as palmas para cima, capturado)
       if (v === 0 && maosCapturadas(out, 'ombros', tc.id, t)) break;
       if (v === 0 || (v === 1 && t > 0.9)) { // braços abertos, palmas para cima
         mao(out.e, 'o', 0.22, 0.42, -0.28, -0.2, 1, -0.5, 1); mao(out.d, 'o', 0.22, 0.42, -0.28, -0.2, 1, -0.5, 1);

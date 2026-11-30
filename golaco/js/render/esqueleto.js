@@ -31,7 +31,7 @@
 // da torção no osso do antebraço (a pronação, como na mão de apoio do carrinho). Sem os pontos (NaN), o desenho de sempre.
 // Coordenadas do jogo: x = comprimento, z = largura, y para cima (as mesmas da pose).
 import { pesoApoio, maoNoChao } from './apoio-mao.js';
-import { angulosCabeca, cabecaEm, pesoPalma } from '../pose-estendida.js';
+import { angulosCabeca, cabecaEm, pesoPalma } from '../pose-estendida-contas.js';
 
 export const JUNTAS_ESQ = [
   'pelve', 'lombar', 'peito', 'pescoco', 'cabeca',

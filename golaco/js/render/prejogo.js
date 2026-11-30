@@ -167,8 +167,7 @@ export function criarPrejogo(ctx) {
     if (comCortejo) c.andantes.forEach((a, k) => {
       const e = estadoDe(k);
       interpolarPose(e.ant, e.atu, alfa, e.des);
-      // (a fila parada: o parado CAPTURADO de cada um — a camada B do mocap, com os pontos da pose estendida —; sem ele, a
-      // respiração de código)
+      // (a fila: o parado capturado — mocap.js paradoEm —; sem ele, a respiração de código)
       const CL = respira ? clipes() : null;
       if (CL) CL.paradoEm(a.id, e.des, e.r1, tempo, 1, e.ext ?? (e.ext = e.des.subarray(NJ0 * 3)));
       else { semExtras(e.des); if (respira) respirar(e.des, a.id, tempo); }

@@ -108,6 +108,10 @@ const limBase = (REPLAY, g) => (g.golaco ? REPLAY.gol.maximoGolaco : REPLAY.gol.
 let falhas = 0;
 function reg(nome, medido, meta, ok) { linhas.push([nome, medido, meta, ok ? 'PASSOU' : 'REPROVOU']); if (!ok) falhas++; }
 
+// as juntas do anel do main.js: com a pose estendida (Etapa 5.3d; js/pose-estendida.js), NJX (a orientação da cabeça e as
+// palmas) — a memória e o teto: o do plano, ≤ 4,8 MB; antes dela, as 19 e ≤ 4 MB (no topo: o A13 e o G11 usam)
+let NJA = 19, TETO_MB = 4;
+try { NJA = (await imp('pose-estendida.js')).NJX; TETO_MB = 4.8; } catch (_) { /* a pasta de antes: as 19 */ }
 let RA = null, RR = null;
 try { RA = await imp('render/replay-anel.js'); RR = await imp('render/replay-roteiro.js'); } catch (e) { RA = null; }
 if (!RA || !RR) {
@@ -119,10 +123,6 @@ if (!RA || !RR) {
   const { NJ, pose } = await imp('anim.js');
   const { REPLAY, CAMPO, PASSO, BOLA } = C;
   const P = NJ * 3;
-  // as juntas do anel do main.js: com a pose estendida (Etapa 5.3d; js/pose-estendida.js), NJX (a orientação da cabeça e as
-  // palmas) — a memória e o teto: o do plano, ≤ 4,8 MB; antes dela, as 19 e ≤ 4 MB
-  let NJA = NJ, TETO_MB = 4;
-  try { NJA = (await imp('pose-estendida.js')).NJX; TETO_MB = 4.8; } catch (_) { /* a pasta de antes: as 19 */ }
 
   // ---------------------------------------------------------------- A) o anel (mundo sintético: tudo função do tick)
   const val = (t, id, k) => Math.sin(t * 0.013 + id * 0.7 + k * 0.11) * 3 + id;

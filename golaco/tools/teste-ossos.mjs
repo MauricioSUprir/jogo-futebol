@@ -631,8 +631,8 @@ if (detalhe) ES.NOMES_OSSOS.forEach((n, b) => st.saltosPorOsso[b] && console.log
 // desenho tem a guinada e a arfagem dos pontos SOBRE o pescoço do desenho (a postura endireita o pescoço; a conta é a mesma);
 // a palma do desenho (a normal do descanso na mão, PALMA_L) vai à dos pontos em volta do antebraço; nenhum salto novo da cabeça,
 // do pescoço, das mãos e dos antebraços (o critério do O2); o pescoço leva a metade da guinada (a torção dividida).
-if (fs.existsSync(path.join(RAIZ, 'js/pose-estendida.js')) && fs.existsSync(path.join(RAIZ, 'js/mocap.js'))) {
-  const PE = await imp('pose-estendida.js'), MC = await imp('mocap.js');
+if (fs.existsSync(path.join(RAIZ, 'js/pose-estendida-contas.js')) && fs.existsSync(path.join(RAIZ, 'js/mocap.js'))) {
+  const PE = await imp('pose-estendida-contas.js'), MC = await imp('mocap.js');
   const MD = MC.decodificar((await import(pathToFileURL(path.join(RAIZ, 'assets/mocap/locomocao.js')).href)).LOCOMOCAO);
   const poX = new Float32Array(PE.NJX * 3), poS = new Float32Array(PE.NJX * 3), ang = new Float64Array(3), Rn = new Float64Array(9), nP = new Float64Array(3);
   const o13 = { n: 0, errA: 0, errE: 0, pesc: [], nPal: 0, errPal: [], saltos: 0, nSaltos: 0, giroMax: 0 };

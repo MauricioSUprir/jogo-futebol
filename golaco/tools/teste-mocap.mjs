@@ -50,7 +50,7 @@ const P = await imp('partida.js');
 const MC = await imp('mocap.js');
 const MA = await imp('marcha.js');
 // a pose estendida (5.3d): o olhar e a palma (a pasta de antes dela: sem a seção O)
-const PE = fs.existsSync(path.join(pastaJs, 'pose-estendida.js')) ? await imp('pose-estendida.js') : null;
+const PE = fs.existsSync(path.join(pastaJs, 'pose-estendida-contas.js')) ? await imp('pose-estendida-contas.js') : null;
 const NJP = PE ? PE.NJX : NJ;
 const _bp = new Float64Array(12);
 const L = (await import(pathToFileURL(path.join(RAIZ, 'assets/mocap/locomocao.js')).href)).LOCOMOCAO;

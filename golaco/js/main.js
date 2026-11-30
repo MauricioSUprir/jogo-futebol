@@ -501,16 +501,8 @@ function camadaMocap(j, e, inicio) {
   if (novo && !inicio) { e.mc.w = e.mc.wb = 0; semExtras(e.atu); return; } // (os dados chegaram agora: do zero)
   MOC.aplicarMocap(MOC_D, e.atu, j, w, e.mc);
 }
-// o olhar da pose estendida (5.3d: mocap.js olharJogo) — DEPOIS de tudo o que mexe na pose (os gestos da disputa): os pontos
-// da cabeça são lidos como direção a partir da junta da cabeça desenhada
-function palmasNaMao(P) {
-  if (P[NJ * 3 + 6] !== P[NJ * 3 + 6]) return; // (sem a camada: NaN, o desenho de sempre)
-  for (let q = 0; q < 2; q++) { const m = (q ? JUNTA.maoD : JUNTA.maoE) * 3, o = (NJ + 2 + q) * 3; P[o] = P[m]; P[o + 1] = P[m + 1]; P[o + 2] = P[m + 2]; }
-}
-function olharMocap(j, e, inicio) {
-  if (!MOC_D || !e.mc) return;
-  MOC.olharJogo(j, mundo, e.atu, e.mc, inicio || e.mc.ol == null);
-}
+// (5.3d: o olhar depois de tudo o que mexe na pose)
+function olharMocap(j, e, inicio) { if (MOC_D && e.mc) MOC.olharJogo(j, mundo, e.atu, e.mc, inicio || e.mc.ol == null); }
 const SOB = {
   replay: {
     carga: null, ok: false,
@@ -554,7 +546,6 @@ const SOB = {
       if (!x) return;
       MOC = x.md; MOC_D = MOC.decodificar(x.dd.LOCOMOCAO);
       ligarMocap(MOC.camadaCena(MOC_D));
-      // a camada B (5.3c): os clipes das cenas
       ligarClipes(MOC.camadaClipes(MOC.decodificarCenas(x.dc.CENAS_MOCAP)));
     },
   },
@@ -905,8 +896,8 @@ function rodarPasso(entrada, acoes) {
     const e = estadoDe(j);
     pose(j, mundo, e.atu);
     camadaMocap(j, e, false);
-    // disputa de pênaltis: os gestos da reação e do fim por cima da pose (só desenho); a palma da camada volta à mão (peso 0)
-    if (mundo.disputa) { MOD_DISP.poseDisputa(mundo, j, e.atu); palmasNaMao(e.atu); }
+    // disputa de pênaltis: os gestos da reação e do fim por cima da pose (só desenho)
+    if (mundo.disputa) { MOD_DISP.poseDisputa(mundo, j, e.atu); if (MOC_D) MOC.palmasNaMao(e.atu); }
     olharMocap(j, e, false);
     e.x1 = j.x; e.z1 = j.z; e.r1 = j.rumo; e.visto = contPassos;
     if (Math.hypot(e.x1 - e.x0, e.z1 - e.z0) > 2) {
@@ -1670,11 +1661,7 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   mq.i = (i + 1) % MQ; mq.n = Math.min(MQ, mq.n + 1);
   mq.aSim = 0; mq.aPose = 0; mq.aPassos = 0; mq.aCena = 0;
 }
-/**
- * A pose desenhada de um ator de cena ou de um treinador (as 19 juntas de a.ant/a.atu interpoladas por al) com os pontos da
- * pose estendida (js/pose-estendida.js) de a.extAnt/a.ext — a camada B do mocap, mocap.js — ou NaN sem eles (o desenho de
- * sempre).
- */
+/** A pose desenhada de um ator de cena (a.ant → a.atu por al) com os pontos dos clipes (a.extAnt → a.ext) ou NaN. */
 function poseDesenho(a, al, des) {
   const n = NJ * 3, A = a.ant, B = a.atu;
   for (let i = 0; i < n; i++) des[i] = A[i] + (B[i] - A[i]) * al;

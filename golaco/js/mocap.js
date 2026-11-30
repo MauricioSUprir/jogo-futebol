@@ -40,7 +40,7 @@ import { carrinhoAtivo } from './carrinho.js';
 import { puloAtivo } from './cabeceio.js';
 import { alturaSalto } from './bolas-paradas.js';
 import { conferencia, sorteioMarcha, MARCHA } from './marcha.js';
-import { NJ0, NJX, JX, L_CABECA, L_PALMA, cabecaEm, pescocoDe } from './pose-estendida.js';
+import { NJ0, NJX, JX, L_CABECA, L_PALMA, cabecaEm, pescocoDe } from './pose-estendida-contas.js';
 
 export const OSSOS = ['pelve', 'lombar', 'torax', 'peito', 'cabeca', 'clavE', 'bracoE', 'anteE', 'maoE', 'clavD', 'bracoD', 'anteD', 'maoD'];
 export const NOSSOS = OSSOS.length;
@@ -604,6 +604,10 @@ function nucleo(P, j, w, wb, op, sd, tq, X, xb, fx, fz, rx, rz, v, clipe) {
   return Math.max(w, wb);
 }
 
+/** As palmas de volta às mãos (o peso 0) depois de um gesto por cima da camada (os da disputa de pênaltis: main.js). */
+export function palmasNaMao(P) {
+  if (P.length >= NJX * 3 && P[JX.palmaE * 3] === P[JX.palmaE * 3]) { palmaNaMao(P, 0, P, JX.palmaE * 3); palmaNaMao(P, 1, P, JX.palmaD * 3); }
+}
 /** O ponto da palma `q` (0 = E) com o peso 0: na própria mão (o desenho de sempre; render/esqueleto.js não torce). */
 function palmaNaMao(P, q, X, o) {
   const i = (q ? J.maoD : J.maoE) * 3;

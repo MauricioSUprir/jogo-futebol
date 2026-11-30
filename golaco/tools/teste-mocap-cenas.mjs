@@ -40,7 +40,7 @@ const pct = (a, p) => { if (!a.length) return NaN; const b = Float64Array.from(a
 
 const ARQ = path.join(RAIZ, 'assets/mocap/cenas.js');
 if (!fs.existsSync(ARQ)) { console.log('sem assets/mocap/cenas.js: nada a testar (a base de antes da 5.3c)'); process.exit(0); }
-const C = await imp('config.js'), A = await imp('anim.js'), PE = await imp('pose-estendida.js');
+const C = await imp('config.js'), A = await imp('anim.js'), PE = await imp('pose-estendida-contas.js');
 const MC = await imp('mocap.js'), MA = await imp('marcha.js'), P = await imp('partida.js');
 const CM = await imp('comemoracao.js'), CF = await imp('cena-fim.js'), CC = await imp('cena-cartao.js'), TEC = await imp('tecnicos.js');
 const SU = await imp('substituicao.js'), EL = await imp('elenco.js'), JG = await imp('jogador.js');
