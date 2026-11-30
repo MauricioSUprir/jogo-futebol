@@ -194,13 +194,14 @@ function bytesDe(b64) {
 
 /**
  * Os dados decodificados (uma vez; ~60 KB de Float32): {ciclos: [{nome, tipo, fam: [..], v, q: Float32Array(32×13×4), T?}],
- * frente: [família → ciclos pela velocidade], costas, lado, parado}. Os de meia passada voltam inteiros pelo espelho.
+ * porNome (Map), frente: [família → ciclos pela velocidade], costas, lado, parado}. Os de meia passada voltam inteiros pelo
+ * espelho. Um tipo que a camada A não usa (os clipes das cenas da fase 3b, por exemplo) fica só em `ciclos` e `porNome`.
  */
 export function decodificar(L) {
   const by = bytesDe(L.dados), n = by.length / 4, pal = new Uint32Array(n);
   for (let i = 0; i < n; i++) pal[i] = (by[i * 4] | (by[i * 4 + 1] << 8) | (by[i * 4 + 2] << 16) | (by[i * 4 + 3] << 24)) >>> 0;
   const A = L.amostras, tmp = new Float64Array(4), um = new Float64Array(4);
-  const D = { ciclos: [], frente: [[], [], []], costas: [], lado: [], parado: null, amostras: A };
+  const D = { ciclos: [], porNome: new Map(), frente: [[], [], []], costas: [], lado: [], parado: null, amostras: A };
   for (const m of L.ciclos) {
     const q = new Float32Array(A * NOSSOS * 4), nA = m.meio ? A / 2 : A;
     for (let a = 0; a < nA; a++) for (let b = 0; b < NOSSOS; b++) {
@@ -213,10 +214,10 @@ export function decodificar(L) {
       q.set(tmp, (a * NOSSOS + b) * 4);
     }
     const c = { nome: m.nome, tipo: m.tipo, fam: [].concat(m.fam), v: m.v, vFim: m.vFim ?? m.v, T: m.T ?? 0, q };
-    D.ciclos.push(c);
+    D.ciclos.push(c); D.porNome.set(c.nome, c);
     if (c.tipo === 'frente') for (const f of c.fam) D.frente[f].push(c);
     else if (c.tipo === 'parado') D.parado = c;
-    else D[c.tipo].push(c);
+    else if (c.tipo === 'costas' || c.tipo === 'lado') D[c.tipo].push(c);
   }
   for (const l of [...D.frente, D.costas, D.lado]) l.sort((a, b) => a.v - b.v);
   if (D.frente[0].length >= 2) { ANDAR_CORRER[0] = D.frente[0][0].vFim; ANDAR_CORRER[1] = D.frente[0][1].v; }
