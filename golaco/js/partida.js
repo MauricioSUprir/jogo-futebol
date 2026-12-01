@@ -503,10 +503,10 @@ function montarBarreiraLinha(m, c) {
     teleportar(mel, p.x, p.z, MD.atan2(pr.z - p.z, pr.x - p.x));
     mel.papel = 'parado';
   }
-  // quem recebe o toque curto: o companheiro de linha mais perto da bola
+  // quem recebe o toque curto: o companheiro de linha mais perto da bola (de pé: o deitado no carrinho não)
   let rol = null, dr = Infinity;
   for (const o of m.jogadores) {
-    if (o.time !== pr.time || o === c || o.posicao === 'GOL') continue;
+    if (o.time !== pr.time || o === c || o.posicao === 'GOL' || o.carrinho) continue;
     const d = MD.hypot(o.x - pr.x, o.z - pr.z);
     if (d < dr || (d === dr && o.id < rol.id)) { dr = d; rol = o; }
   }
