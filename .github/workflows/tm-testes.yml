@@ -5,7 +5,8 @@ name: Total Match — testes
 #               falso, o leilão online pela sessão e o campeonato — C, K e KO —; ~60 s, sem navegador e sem rede) e o
 #               conferir-estilos.py (controle sem estilo no css/styles.css = visual padrão do navegador); o físico dos
 #               jogadores (testar-fisico.mjs: a altura e o peso reais do assets/fisico.js, as distribuições por posição e o
-#               mundo que só muda na altura e no peso; ~10 s)
+#               mundo que só muda na altura e no peso; ~10 s); a auditoria do jogo jogável (auditar-jogavel.mjs: toda chamada de
+#               partida do usuário com caminho 3D — item 41 da FILA do GOLAÇO; < 1 s)
 #   navegador   (a partir do PR 2 do Leilão) os de navegador, em partes ao mesmo tempo, com o Playwright e o Chromium como no
 #               golaco-testes.yml: o treino num aparelho até o campeão e, desde o PR 4, o jogo contra um bot em 3D pela
 #               página de ensaio do 3D (testar-leilao.mjs --tela, ~7 min com o T14), o leilão online e o campeonato em várias
@@ -46,6 +47,9 @@ jobs:
       - name: O físico dos jogadores (testar-fisico.mjs)
         working-directory: legacy-total-match
         run: node ferramentas/testar-fisico.mjs
+      - name: O jogo jogável — toda partida do usuário com caminho 3D (auditar-jogavel.mjs)
+        working-directory: legacy-total-match
+        run: node ferramentas/auditar-jogavel.mjs
   navegador:
     name: navegador (${{ matrix.parte }})
     # (fixo no Ubuntu 24.04, como o golaco-testes.yml: o Playwright 1.56 não instala o Chromium no 26.04)
