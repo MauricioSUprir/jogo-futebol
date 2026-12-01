@@ -114,8 +114,8 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   #661 (30/11); o mocap da locomoção (fase 3a: os itens 50 e 51) no PR #662 (30/11); a fase 3b (os itens 52 e 53: os clipes nas cenas e a pose
   estendida) no PR #663 (30/11); a altura e o peso reais (item 132, no TM) no PR #665 (30/11); a altura e o físico de cada
   jogador no desenho (item 133) no PR #666 (30/11); as manchas e as cores dos rostos (item
-  134) no PR #668 (30/11); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33,
-  34, 35, 36, 37, 38, 39, 40, 41 e 42.
+  134) no PR #668 (30/11); as fotos melhores dos rostos (item 135) no PR #669 (01/12); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33,
+  34, 35, 36, 37, 38, 39, 40, 41, 42 e 43.
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -1113,7 +1113,8 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   mais recentes do Commons pelas PÁGINAS (a API dá 429 para o IP desta máquina; miniaturas por thumb.wikimedia.org) e
   as camisas 2026 dos 20 clubes do Brasileirão pesquisadas (cores estimadas por foto; goleiros são o mais incerto).
   **Rostos reais 5.2** (`tools/rostos-reais/README.md`, contrato "Rostos reais — Etapa 5.2"): 127 do Brasileirão desde o
-  F1 (#656; eram 112; de 273; quem não tem foto livre, neutra e conferida fica com a cabeça genérica). Lições:
+  F1 (#656; eram 112; de 273; 5 com a foto trocada pela medida no item 135, #669;
+  quem não tem foto livre, neutra e conferida fica com a cabeça genérica). Lições:
   - **A foto manda mais que o processo:** sorriso, boné, língua e cabeça inclinada ficam gravados na pele. Por isso o
     filtro de expressão pelos blendshapes e mais candidatas pela busca de imagens do Commons (a página
     Special:MediaSearch).
@@ -1321,6 +1322,46 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     - **Correção "só na pele" com limiar contra o alvo trava nos grandes desvios** (o pescoço do Kerwin Vargas, 13 L* abaixo,
       corrigido pela metade): o limiar é contra o que já está lá.
     - **8 processos de 2048² estouram a memória** (o kernel mata os do meio): 4 por vez na máquina, e conferir os FALHOU no fim.
+- **As fotos melhores dos rostos reais** (item 135, PR #669; dono, 01/12: "faça" — a busca de fotos melhores para os rostos com o
+  brilho estourado da própria foto; contrato "Rostos reais — as fotos melhores", `tools/rostos-reais/README.md` 4d; as escolhas
+  no "Depende do dono" 43): só desenho (fecho 0, `hash-igual` e `hash-partida` IGUAIS), só na edição pro.
+  - **A foto pela MEDIDA, não pela data**: `fotos_candidatas.py` junta TODAS as candidatas boas (as regras de sempre: de frente,
+    neutra, a pessoa certa pelo SFace ≥ 0,40, licença livre na página, documento nunca) e `avaliar_candidatas.py` passa cada uma
+    pelo `processar_liga.py` e a mede como o jogo: troca só com as manchas v2 MENORES, o SFace (render × foto do TM) ≥ o de hoje
+    − 0,005, a nitidez da foto ≥ 60 e o C20 em zero; rosto novo com nitidez ≥ 60, manchas ≤ 8% e SFace ≥ 0,25.
+  - **Trocadas (5)**: Anthony Valencia (manchas 9,7 → 2,0%; SFace 0,358 → 0,447; no jogo 0,396 → 0,527) e Weverton (9,4 → 2,1%;
+    0,313 → 0,355; no jogo 0,376 → 0,369, dentro da variação do close do goleiro) com fotos de jun/2026; Jhon Arias, Luiz Gustavo
+    e Adson com a MESMA foto do TM em resolução maior (a miniatura de 1280 do mesmo arquivo: os olhos de 39–50 px a 165–240 px).
+  - **Ficaram (13 dos 15 piores)**: Pablo Maia (o Commons só tem a mesma foto sem o corte: SFace pior), Felipe Jonatan, João
+    Paulo, Bruno Melo, Paulo Henrique, Patrick, Cristian Medina e Neto Moura (nenhuma candidata passa: fotos de jogo com o rosto
+    pequeno, de lado ou com a boca aberta; a mais perto do Felipe Jonatan com a identidade 0,398), Martin Braithwaite, Maicon,
+    Hulk e Lucas Ramon (as candidatas descem o SFace ou sobem as manchas) e Thomazella (a foto de 2019 tirava as manchas e subia
+    o SFace, mas a barba alta na bochecha virava mancha no C20).
+  - **Antes → depois (os 127)**: C34 mediana 2,76 → 2,57%, p90 7,81 → 7,40%; C20 0 de 127 (igual); C35 mediana 0,57 → 0,55, máx
+    1,13 (igual); SFace pareado +0,0017 (IC95 +0,0003 a +0,0036; mediana 0,402 → 0,405; confusão 33 → 32).
+  - **Rostos novos: nenhum** (127 de 273). Dos 148 sem rosto, 11 com a busca inteira (os de mais fotos: João Schmidt, Andreas
+    Pereira, Alex Telles, Jorginho, Fagner, Luiz Gustavo do Athletico, Memphis Depay, Artur, Lucas Paquetá, Saúl Ñíguez, Allan) e
+    os 148 com a própria foto do TM pela miniatura de 1280 (os limites da foto do TM, a identidade ≥ 0,6). Passaram nos filtros
+    4: o Fagner (as órbitas pretas da cabeça baixa), o Luiz Gustavo (o 9º da galeria: o grão da foto pequena), o Matheus
+    Henrique (os olhos borrados do JPEG antigo) e o Lucas Silva (nitidez 34), recusados. As fotos de jogo saem de lado, de cima
+    ou com a boca aberta (nas 148 fotos do TM grandes: yaw 71, pitch 48, sorriso 28, boca 22). Faltam 137 com a busca inteira.
+  - **A busca**: o Commons responde pelas PÁGINAS e pelas miniaturas de 1280; o `Special:EntityData` do Wikidata passou a dar 429
+    (a página da entidade responde: `commons_paginas.py`); as miniaturas fora das larguras prontas (2560, 1920) dão 429 da
+    geração; com o cache em disco e as esperas curtas, ~3–5 min por jogador de categoria grande (1.062 pedidos, 238 respostas 429).
+    Nenhuma chamada ao Firecrawl.
+  - Créditos: o Vitinho e o Vitor Bueno tinham o CSS do modelo Creator no lugar do autor (corrigido; a mesma falha está em 67
+    linhas do `legacy-total-match/assets/CREDITOS-imagens.md`, fora deste item).
+  - Lições:
+    - **A foto borrada "tira" as manchas da medida junto com o rosto**: a mancha v2 cai com o borrão (o Braithwaite de 2020,
+      nitidez 31: 12,5 → 3,0% com os olhos sem forma). A escolha olha a nitidez junto.
+    - **Uma medida nova não pode quebrar uma antiga**: a barba alta na bochecha é mancha para o C20; a escolha passou a medir
+      o C20 também.
+    - **O close do goleiro muda de um processo para outro** (o Weverton: 0,317 e 0,376 com a mesma textura): antes e depois no
+      jogo na MESMA rodada; a escolha fica com o render (determinístico) e o jogo confere.
+    - **O detector de rosto do Face Landmarker é o de perto**: na foto de jogo de 1280 ele não acha o rosto de ~60 px; o YuNet
+      acha e o recorte vai ao MediaPipe (e a identidade sai desse recorte, não do maior rosto da foto).
+    - **O 429 do Commons tem duas origens**: a geração de miniatura (a largura que não está pronta; alguns segundos depois ela
+      está) e as páginas (esperar mais); a página do arquivo só da candidata que passa nos filtros.
 - **O mocap da locomoção** (Etapa 5.3, fase 3a: itens 50 e 51, PR #662; dono, 29/11: "aumente em 100% a taxa de realismo dos
   jogadores ... de uma forma equilibrada e realista"; contrato "Mocap — Etapa 5.3", `PESQUISA-ETAPA5.md` "Etapa 5.3a/5.3b — o mocap
   da locomoção"; as escolhas no "Depende do dono" 38): só desenho (fecho 0, hashes IGUAIS, nada no `config.js`, no `anim.js` nem na

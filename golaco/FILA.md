@@ -236,6 +236,7 @@ IA × IA e o 25 (a corrida dos lances rápidos) com o dono ("Depende do dono" 9a
 | 132 | fisico-real-dados | O físico dos jogadores real (dono, 30/11: "o físico dos jogadores tem que ser mais real, e baseado na real e parecido"; a parte dos DADOS, no TM) | **FEITO** (30/11, PR #665, base 5016ddb2 — o #664; `legacy-total-match/ferramentas/fisico/README.md`; as escolhas recomendadas no "Depende do dono" 40). A altura e o peso REAIS do Wikidata (CC0) nos jogadores reais da edição pro (`assets/fisico.js`: altura em 54,2% dos 15 884, peso em 14,8%) e, para quem não tem, a distribuição real da posição + o desvio da liga (`data.js FISICO_POS`/`FISICO_LIGA`), com os MESMOS dois sorteios do rng de antes (o mundo igual fora a altura e o peso, nas duas edições). Antes → depois, média do mundo pro: GOL 181,9 → 189,2 cm, ZAG 181,9 → 186,4, LD/LE 182,5 → 178,7, VOL 182,2 → 180,7, MC 182,1 → 178,9, MEI 181,7 → 177,1, PE/PD 181,9 → 175,8, CA 181,7 → 183,0; dp 8,4 → 4,7–6,3; IMC 23,4 ± 3,5 → 22,7 ± 1,4. O 3D recebe `look.height` e `look.build` como antes (o desenho do corpo por eles é a outra frente). Testes: `testar-fisico` F1–F7 (CI), `testar-leilao` (L7 igual), `teste-ponte-tm` | — | Refazer o arquivo quando o PRO_SQUADS mudar (F2) | 6 | não |
 | 133 | fisico-jogadores | A altura e o físico de cada jogador (dono, 30/11: "a altura. e o físico dos jogadores tem que ser mais real, e baseado na real e parecido") | **FEITO** (30/11, PR #666; contrato "O físico de cada jogador", `PESQUISA-ETAPA5.md` "O físico de cada jogador"; as escolhas recomendadas no "Depende do dono" 41). Só desenho (fecho 0, hashes IGUAIS), nos dois corpos. A altura e o IMC do look do TM; sem ele, o sorteio fixo do id na distribuição real da função (Petri 2024, Silva Júnior 2021, CIES MR79). Do tornozelo ao pescoço × s, a cabeça do tamanho de hoje (Burton 2013), os pés EXATOS, os joelhos pela IK macia, a pelve que desce com taxa, os contatos (cabeça no cabeceio, mãos do goleiro, perna do carrinho) nos do jogo; a largura por região pelo √(IMC × altura) em [0,86; 1,16]. Antes → depois: a altura desenhada × o look, erro 27 cm → 0,5 cm; pés 0 mm; a cabeça no cabeceio p95 3,9 mm; as mãos do goleiro máximo 4,7 mm; o carrinho 0,4 mm; o cabelo a ≥ 15,9 mm do corpo; 0,093 ms por passo; 0 chamada a mais. `teste-fisico` (reprova na main) | — | — | ~10 | não |
 | 134 | rostos-manchas | As manchas nos rostos reais e as cores iguais (dono, 30/11: "nas faces dos jogadores, tem algumas manchas ... as cores e rostos tem que ser iguais, capriche") | **FEITO, menos o brilho da foto** (30/11, PR #668; contrato "Rostos reais — Etapa 5.2", parte "O v5"; as escolhas no "Depende do dono" 42). O processo v5 das texturas (o espelho pela validade da pele, que tira a grama e a linha do nariz; a pele à referência local robusta pelo joelho no claro e na COR; o escuro e a barba ficam), o corpo e o pescoço da cabeça no tom do rosto, as cores das fotos do TM (a pele e o cabelo) para quem não tem rosto real (TM v393). Manchas v2 (C34) mediana 3,11 → 2,76%, p90 9,38 → 7,81%; nos closes do jogo 8,35 → 7,38%; cor rosto × corpo (C35) ΔE00 2,91 → 0,57; pescoço 5,18 → 0,47; SFace pareado −0,001 no render e no jogo (IC95 com o zero; confusão 36 → 33 no render, 21 → 22 no jogo). O BRILHO com mancha que sobra é da foto (limpar custava 0,02–0,07 de SFace): "Depende do dono" 42 (E1, E4). `teste-corpo-tela` C34–C35, `teste-ponte-tm` P16, `teste-cabelos` A4; `fecho-hash` 0, hashes IGUAIS | — | — | 8 | não |
+| 135 | rostos-fotos | Fotos melhores para os rostos com o brilho estourado da própria foto e mais rostos reais (dono, 01/12: "faça", sobre a busca de fotos novas do Pablo Maia, do Felipe Jonatan, do Braithwaite, do Lucas Ramon e do Neto Moura) | **FEITO EM PARTE** (01/12, PR #669; contrato "Rostos reais — as fotos melhores"; README dos rostos reais 4d; as escolhas no "Depende do dono" 43). A foto escolhida PELA MEDIDA entre todas as candidatas livres (`fotos_candidatas.py` + `avaliar_candidatas.py`: manchas v2 menores, SFace ≥ o de hoje − 0,005, nitidez ≥ 60, C20 em zero). Trocadas 5 (Anthony Valencia 9,7 → 2,0% e SFace 0,358 → 0,447; Weverton 9,4 → 2,1% e 0,313 → 0,355; Jhon Arias, Luiz Gustavo e Adson com a mesma foto do TM em resolução maior). Dos 15 piores, 13 ficaram: sem candidata que passe nas regras (Pablo Maia, Felipe Jonatan, João Paulo, Bruno Melo, Paulo Henrique, Patrick, Cristian Medina, Neto Moura) ou com a candidata pior na medida (Braithwaite, Maicon, Hulk, Lucas Ramon, Thomazella pelo C20). C34 mediana 2,76 → 2,57%, p90 7,81 → 7,40%; C20 0; C35 igual; SFace pareado +0,0017 (IC95 com o zero fora). Rostos novos: nenhum (127 de 273; dos 148 sem rosto, 11 com a busca inteira e todos com a própria foto do TM grande: as 4 candidatas que passaram nos filtros ficaram de fora pela medida ou olhando; faltam 137 com a busca inteira). `teste-rostos-reais`, `teste-corpo-tela` (C20, C34, C35), `teste-cabelos`, `teste-ponte-tm`, `teste-carga`; `fecho-hash` 0, hashes IGUAIS | — | — | ~6 | não |
 | 56 | online-rollback | Rollback no online | pendente e fora da fila ativa. `CONTRATOS.md:2448`: foi medido e não cabe no celular | Só se houver reclamação medida | Antes do rollback: previsão só visual do controlado (render puro) | 40 | não |
 
 **Total:** itens 1–55 somam ~426 h, mais ~12 h da frente atual (F1 e F2). O item 56 fica fora. Os itens de 29/10 (68–70) somam ~82 h e esperam o aval do dono. Os itens de 02/11 (71–80, achados no item 34) somam ~38,5 h; o 81 (achado nos itens 59 e 60), ~2 h; os 88–92 (achados no item 65), ~7,75 h.
@@ -1366,6 +1367,38 @@ IA × IA e o 25 (a corrida dos lances rápidos) com o dono ("Depende do dono" 9a
         sem a curadoria erra muito: 163 de 278 mudaram olhando). Sem a pele da foto (o sorteio de antes): 735 fotos com |yaw| >
         35°, 256 sem rosto achado, 9 com pouca pele vista.
       - Alternativa: a regra do penteado nos 5076 sem olhar.
+
+43. **As fotos melhores dos rostos reais (item 135): FEITO com as escolhas recomendadas; o dono pode trocar qualquer uma** (PR
+    #669; contrato "Rostos reais — as fotos melhores"). Só desenho (hashes IGUAIS), só na edição pro.
+    - **F1, a régua da troca.**
+      - Recomendado (FEITO): manchas v2 MENORES, SFace ≥ o de hoje − 0,005 (o "igual": a variação entre texturas da mesma
+        foto), nitidez da foto ≥ 60 e o C20 em zero; e conferido no jogo (antes e depois na mesma rodada).
+      - Alternativa: aceitar SFace até −0,03 quando as manchas caem muito — entrariam o Hulk (8,3 → 4,7%, SFace 0,378 → 0,347).
+    - **F2, os que ficaram com a foto de hoje (13 dos 15 piores).**
+      - Recomendado: a cabeça genérica com a pele da foto do TM (a de quem não tem rosto real: `cores-jogadores.json`) para os
+        que estão MUITO longe da pessoa — o Pablo Maia (manchas 20,2%; SFace −0,017, o 252º da galeria de 278: o render não se
+        parece com ele) —, e os outros como estão (o rosto é o dele: SFace 0,24–0,61, no 1º–14º lugar). NÃO FEITO: espera o aval.
+      - Alternativa 1: a cabeça genérica também para o Felipe Jonatan (17,1%; SFace 0,341, 2º) e o Braithwaite (12,5%; 0,258,
+        10º).
+      - Alternativa 2: deixar todos (hoje).
+    - **F3, o Thomazella.** A foto de 2019 tira as manchas v2 (10,1 → 3,6%) e sobe o SFace (0,237 → 0,331; no jogo 0,326 → 0,404),
+      mas a barba alta na bochecha conta como mancha escura no C20 (2,9% na maçã direita).
+      - Recomendado (FEITO): fica a de hoje (o C20 é a régua aprovada).
+      - Alternativa: aceitar a barba (a troca e o C20 passa a ignorar o que fica abaixo da linha da orelha à base do nariz na
+        maçã).
+    - **F4, a mesma foto do TM em resolução maior.** Os rostos que vinham da foto do TM (220²) e são a mesma foto do Commons.
+      - Recomendado (FEITO): só quando passa na régua (3 de 16: Jhon Arias, Luiz Gustavo e Adson); o Arrascaeta ficou (no jogo
+        0,527 → 0,508); o De la Cruz (1,3 → 1,8%; SFace 0,489 → 0,512), o Freytes (0,7 → 1,1%; 0,408 → 0,431) e o Thiago Maia
+        (3,2 → 3,4%; 0,518 → 0,534) ficam mais parecidos com as manchas um pouco maiores (o detalhe a mais), o Thiago Silva ao
+        contrário (2,8 → 1,9%; 0,430 → 0,413); o Lucas Ramon e o Neto Moura têm o bico acima de 0,45 medido na foto grande (o R7
+        do teste); o Warleson, o Fábio, o Danilo Pereira, o Carlos Miguel, o Lucas Evangelista e o Eduardo Sasha saem de lado,
+        sorrindo ou de cabeça erguida na foto grande (os limites da foto do TM).
+      - Alternativa: a resolução maior também para os que só sobem as manchas um pouco e ficam mais parecidos (+3: De la Cruz,
+        Freytes, Thiago Maia).
+    - **F5, as candidatas com o rosto pequeno** (o João Paulo, o Bruno Melo, o Paulo Henrique: a identidade 0,89–0,90, os olhos a
+      23–32 px na miniatura de 1280; a de 2560 não existe ou dá 429).
+      - Recomendado: ficam de fora (o processo pede os olhos a ≥ 45 px).
+      - Alternativa: baixar o mínimo a 30 px só para elas (a textura sai borrada; medir a nitidez).
 
 ## Obsoleto
 
