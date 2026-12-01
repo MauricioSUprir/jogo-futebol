@@ -258,7 +258,11 @@ for arq in ALVOS:
         if idv is None or idv < IDENT: continue
         if idv < 0.6 and (av.get('rostos', 1) > 1 or cita_outro(cnd['titulo'], nome)): continue
         inf = cnd.get('info') or info_arquivo(cnd['titulo'])
-        if not inf: continue
+        if not inf:
+            # a página não veio (429): a candidata fica PENDENTE com o recorte (a licença conferida depois, na página)
+            X0, Y0, X1, Y1 = recorte(img, av['caixa']); dp = os.path.join(saida, arq[:-4], 'pendente-%02d.jpg' % len(ent.setdefault('pendentes', [])))
+            cv2.imwrite(dp, img[Y0:Y1, X0:X1], [cv2.IMWRITE_JPEG_QUALITY, 92])
+            ent['pendentes'].append({'titulo': cnd['titulo'], 'data': list(cnd['data']), 'id': idv, 'av': av, 'arquivo': dp}); continue
         if inf.get('data') and inf.get('fonte_data') == 'Date': cnd['data'] = inf['data']
         if not LIVRES.match(inf.get('licenca', '')): ent['vistos'][-1]['licenca'] = inf.get('licenca'); continue
         X0, Y0, X1, Y1 = recorte(img, av['caixa'])
