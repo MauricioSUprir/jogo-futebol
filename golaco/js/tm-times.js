@@ -250,31 +250,35 @@ export function timeDoTM(tm, lado, titular = null) {
 
 /**
  * O minuto em que o jogador da trava entra do BANCO (o Rumo ao Estrelato no banco, item 38): `controle.entraMin` (o roteiro do
- * técnico do TM, 1–89; arredondado) com um `tmId`; null sem ele (o de sempre: o travado começa jogando).
+ * técnico do TM, 1–89; arredondado) com um `tmId`; null sem ele (o de sempre: o travado começa jogando) e no "assistir".
  */
 export function bancoDoPedido(pedido) {
   const c = pedido?.controle;
-  if (!c || c.tmId == null) return null;
+  if (!c || c.tmId == null || c.assistir === true) return null;
   const n = Number(c.entraMin);
   if (!Number.isFinite(n)) return null;
   const r = Math.round(n);
   return r >= 1 && r <= 89 ? r : null;
 }
+/** O pedido é só para ASSISTIR (o Palpite da Arena, item 39: quem aposta não joga — a IA joga pelos dois times)? */
+export function assistirDoPedido(pedido) { return pedido?.controle?.assistir === true; }
 
 /**
  * Pedido do TM → elencos, times, lado do humano, trava ("só o meu jogador") e o mapa id → {tmId, nome, lado}. Só com o
  * pedido pedindo: `banco` ({id, minuto}: o jogador da trava começa no banco e entra no minuto do roteiro — item 38; a
- * trava fica null aqui e a página liga a dele, banco-tm.js). Sem ele, o campo NÃO existe (o objeto de sempre).
+ * trava fica null aqui e a página liga a dele, banco-tm.js) e `assistir` (true: ninguém joga — item 39). Sem eles, os
+ * campos NÃO existem (o objeto de sempre).
  */
 export function timesDoPedido(pedido) {
   const humano = pedido?.userSide === 'away' ? 1 : 0;
+  const assistir = assistirDoPedido(pedido);
   const entraMin = bancoDoPedido(pedido);
   // (no banco, o travado NÃO é posto no lugar de um titular: ele entra pela substituição, no minuto do roteiro)
-  const tmTrava = entraMin != null ? null : pedido?.controle?.tmId ?? null;
+  const tmTrava = assistir || entraMin != null ? null : pedido?.controle?.tmId ?? null;
   const casa = timeDoTM(pedido?.home, 0, humano === 0 ? tmTrava : null), fora = timeDoTM(pedido?.away, 1, humano === 1 ? tmTrava : null);
   const mapa = { ...casa.mapa, ...fora.mapa };
   let trava = null, banco = null;
-  const tmId = pedido?.controle?.tmId;
+  const tmId = assistir ? null : pedido?.controle?.tmId;
   if (tmId != null) {
     const t = humano ? fora : casa;
     const emCampo = new Set(Object.values(t.time.vagas));
@@ -288,5 +292,6 @@ export function timesDoPedido(pedido) {
   }
   const T = { elencos: [casa.elenco, fora.elenco], times: { 0: casa.time, 1: fora.time }, humano, trava, mapa };
   if (banco) T.banco = banco;
+  if (assistir) T.assistir = true;
   return T;
 }

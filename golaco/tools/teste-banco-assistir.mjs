@@ -16,8 +16,13 @@
 //      entrada (≥ o do roteiro). Medidas: entradas / partidas, o atraso da entrada (minutos de jogo) médio e máximo.
 //  B4  ele não entra (o jogo acaba antes, a troca recusada): resultadoComBanco tira o `jogador` (a nota de quem não jogou) e
 //      põe banco {entrou: false}; quem saía expulso antes da parada (a troca desfeita) → ele volta a esperar e entra por outro.
+//  A1  o "assistir" (o Palpite da Arena: quem aposta não joga): assistirDoPedido true só com controle.assistir === true;
+//      timesDoPedido com ele → assistir true, trava null, sem banco (também com tmId e entraMin no pedido).
+//  A2  a partida assistida como a página (a entrada da demo pelos dois: main.js entradaDemoDoMundo): IA × IA em todo passo
+//      (iaNaEntrada), nenhum nível jogado (nivelDoPasso null: a dificuldade é a da IA contra a pessoa) e o placar = o da mesma
+//      semente com a demo (o mesmo hash a cada 600 passos).
 //
-// Na versão sem js/banco-tm.js e sem o bancoDoPedido do tm-times.js (a main de 01/12) REPROVA.
+// Na versão sem js/banco-tm.js e sem o bancoDoPedido/assistirDoPedido do tm-times.js (a main de 01/12) REPROVA.
 //   node tools/teste-banco-assistir.mjs [--js <pasta>] [--sementes 6] [--min 1]
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -49,8 +54,8 @@ const SU = await imp('sumula.js');
 const AJ = await imp('ajustes-partida.js');
 let B = null;
 try { B = await imp('banco-tm.js'); } catch (e) { reg('o módulo do banco (js/banco-tm.js)', 'falta', 'existe', false); }
-if (typeof TT.bancoDoPedido !== 'function') reg('tm-times.js: bancoDoPedido', 'falta', 'existe', false);
-if (!B || typeof TT.bancoDoPedido !== 'function') fim();
+if (typeof TT.bancoDoPedido !== 'function' || typeof TT.assistirDoPedido !== 'function') reg('tm-times.js: bancoDoPedido e assistirDoPedido', 'faltam', 'existem', false);
+if (!B || typeof TT.bancoDoPedido !== 'function' || typeof TT.assistirDoPedido !== 'function') fim();
 
 const { VERDE, AZUL, PED_A, PED_B } = await import(pathToFileURL(path.join(AQUI, 'lib/pedidos-tm.mjs')).href);
 const { BOTAO } = C;
@@ -69,10 +74,11 @@ const TMID_BANCO = VERDE.players[17].tmId;     // o centroavante reserva (índic
     [TT.bancoDoPedido(comControle(PED_B, { tmId: TMID_BANCO, entraMin: 'x' })), null],
     [TT.bancoDoPedido(comControle(PED_B, { entraMin: 63 })), null],
     [TT.bancoDoPedido(comControle(PED_B, { tmId: TMID_BANCO })), null],
+    [TT.bancoDoPedido(comControle(PED_B, { tmId: TMID_BANCO, entraMin: 63, assistir: true })), null],
     [TT.bancoDoPedido(PED_A), null],
   ];
   const ruins = ok.filter(([a, b]) => a !== b);
-  reg('B1 entraMin → o minuto do banco (1–89; sem tmId, fora, texto → null)', `${ok.length - ruins.length}/${ok.length}`, 'todos', !ruins.length);
+  reg('B1 entraMin → o minuto do banco (1–89; sem tmId, fora, texto, assistir → null)', `${ok.length - ruins.length}/${ok.length}`, 'todos', !ruins.length);
 }
 
 // ------------------------------------------------------------------ B2 timesDoPedido
@@ -203,6 +209,37 @@ function partidaComBanco(sem, minuto) {
   const ed2 = B.acaoBanco(m, bq);
   reg('B4 a troca desfeita (quem saía expulso): ele volta a esperar e a próxima volta monta a troca de novo',
     JSON.stringify({ pend, voltou, de2: !!ed2, sai1, sai2: bq.sai }), 'de novo', !!ed && pend && voltou && !!ed2);
+}
+
+// ------------------------------------------------------------------ A1 o pedido do "assistir"
+{
+  const pa = comControle(PED_A, { assistir: true });
+  const pa2 = comControle(PED_B, { assistir: true, tmId: TMID_BANCO, entraMin: 60 });
+  const ok = TT.assistirDoPedido(pa) === true && TT.assistirDoPedido(PED_A) === false && TT.assistirDoPedido(comControle(PED_A, { assistir: 'true' })) === false
+    && TT.assistirDoPedido(comControle(PED_A, { assistir: 1 })) === false;
+  reg('A1 assistirDoPedido: só controle.assistir === true', ok ? 'certo' : 'errado', 'certo', ok);
+  const T = TT.timesDoPedido(pa), T2 = TT.timesDoPedido(pa2);
+  const ok2 = T.assistir === true && T.trava === null && !('banco' in T) && T2.assistir === true && T2.trava === null && !('banco' in T2);
+  reg('A1 timesDoPedido com o assistir: assistir true, trava null e sem banco (também com tmId e entraMin)', JSON.stringify({ a: T.assistir, t: T.trava, t2: T2.trava, b2: T2.banco ?? null }), 'sem trava nem banco', ok2);
+}
+
+// ------------------------------------------------------------------ A2 a partida assistida
+{
+  const T = TT.timesDoPedido(comControle(PED_A, { assistir: true }));
+  registrar(T);
+  const ma = P.criarPartida({ semente: 777, minutosPorTempo: MIN, times: T.times, elencos: TT.ELENCOS_TM, humano: T.humano, trava: null });
+  const md = P.criarPartida({ semente: 777, minutosPorTempo: MIN, times: T.times, elencos: TT.ELENCOS_TM, humano: T.humano, trava: null });
+  let passos = 0, ia = 0, nivel = 0, iguais = 0, conta = 0;
+  while (ma.partida.estado !== 'fim' && ma.tick < 400000) {
+    P.passoPartida(ma, P.entradaDemoPartida(ma));
+    P.passoPartida(md, P.entradaDemoPartida(md));
+    passos++;
+    if (ma.iaNaEntrada?.[T.humano] || (ma.parada && !ma.parada.rolou)) ia++;
+    if (AJ.nivelDoPasso(ma)) nivel++;
+    if (passos % 600 === 0) { conta++; if (SIM.hashMundo(ma) === SIM.hashMundo(md)) iguais++; }
+  }
+  reg('A2 assistida: IA × IA em todo passo (iaNaEntrada) e nenhum nível jogado', `${ia}/${passos}, nível ${nivel}`, 'todos; 0', ia === passos && nivel === 0);
+  reg('A2 assistida = a demo da mesma semente (o hash a cada 600 passos)', `${iguais}/${conta}`, 'todos', conta > 0 && iguais === conta);
 }
 
 fim();

@@ -45,6 +45,8 @@
    mostra a tela antes do jogo, o Editar time e a pausa sem nota (o pedido do treino à mostra, seção 7, sem o campo).
    O Rumo ao Estrelato no BANCO (item 38 da FILA do GOLAÇO; seção 9): "Você começa no banco" abre o 3D com controle {tmId, entraMin};
    a faixa e a pausa com o "Avançar até entrar"; ele entra na parada depois do minuto e o Estrelato conta os minutos desde a entrada.
+   O Palpite ASSISTIDO (item 39; seção 10): o "Apostar e ver o jogo" abre o 3D com controle {assistir: true}; a tela com o "Assistir
+   partida", sem Personalizar; ninguém é da pessoa no jogo; o placar do 3D é o que o Palpite paga.
    O Chromium headless não passa pelo proxy: o three.js (jsdelivr) vem do cache de golaco/tools/lib/navegador.mjs. */
 import fs from "fs";
 import path from "path";
@@ -985,6 +987,58 @@ if (fr) {
     confere("Estrelato no banco: a súmula do Estrelato diz \"Partida jogada em 3D\" e os minutos = 90 − o minuto da entrada", rr.sub.includes("Partida jogada em 3D") && mins != null && rr.tiles.some(t => t === mins + "' Minutos"), { ...rr, mins });
     await print("09b-estrelato-banco-resultado");
   }
+}
+
+// 10) o Palpite da Arena ASSISTIDO em 3D (item 39 da FILA do GOLAÇO; contrato "Ponte com o Total Match", "O Palpite assistido"):
+// quem aposta não joga a partida — o "Apostar e ver o jogo" abre o 3D com o pedido controle {assistir: true}; a tela antes do jogo
+// com "Assistir partida · Visão tática · Simular partida" (sem Personalizar) e nenhum time com o ícone do controle; no jogo ninguém
+// é da pessoa (IA × IA, sem os controles de toque nem o anel do controlado), a pausa sem Editar time; o placar do 3D é o que o
+// Palpite paga. Na main o Palpite fica no 2D (sem quadro)
+{
+  await p.evaluate(() => {
+    // (a conta das Total Coins é do Firebase: aqui, uma de mentira que sempre paga)
+    window.__coinsOrig = TM.coins;
+    TM.coins = { hasAccount: () => true, pay: (v, por, cb) => cb && cb(), earn: () => {}, badge: () => document.createElement("span") };
+    window.__msgs3d.length = 0;
+    TM.ui.go("arena-bet");
+  });
+  await p.waitForTimeout(600);
+  await p.evaluate(() => { const b = document.querySelector(".bet-side"); if (b) b.click(); });
+  await p.waitForTimeout(400);
+  await p.evaluate(() => { const b = [...document.querySelectorAll("button")].find(x => /Apostar .* e ver o jogo/.test(x.textContent)); if (b) b.click(); });
+  await p.waitForTimeout(600);
+  const jp = await janelaOuQuadro();
+  confere("Palpite (item 39): o \"Apostar e ver o jogo\" abre o 3D para assistir (na main, o 2D)", jp.quadro && !jp.janela, jp);
+  const fp = jp.quadro ? await espera3d() : null;
+  if (fp) {
+    const a0 = await fp.evaluate(() => {
+      const g = window.__golaco, pp = g.prepartida, j = document.querySelector('#prepartida [data-aba="jogar"] .pp-aba-txt');
+      return { abas: pp && pp.estado ? pp.estado.abas : null, jogar: j ? j.textContent.trim() : null, ctl: g.tm.pedido.controle, assistir: g.tm.assistir, trava: g.tm.trava,
+        controles: document.querySelectorAll("#prepartida .pp-ctl:not(.vazio)").length, dif: (document.getElementById("prepartida").innerText.match(/Fácil|Normal|Difícil|Lenda/) || [null])[0] };
+    });
+    confere("Palpite: o pedido com controle {assistir: true}; a tela antes do jogo \"Assistir partida · Visão tática · Simular partida\" (sem Personalizar), sem time com o controle e sem a dificuldade",
+      !!a0.ctl && a0.ctl.assistir === true && a0.assistir === true && a0.trava == null && (a0.abas || []).join() === "jogar,visao,simular" && a0.jogar === "Assistir partida" && a0.controles === 0 && !a0.dif, a0);
+    await abaDaTela(fp, "jogar");
+    await fp.waitForFunction(() => !window.__golaco.prepartida.aberta && window.__golaco.mundo.tick > 120, null, { timeout: 60000 }).catch(() => {});
+    const a1 = await fp.evaluate(() => {
+      const g = window.__golaco, h = g.tm.humano;
+      const toque = document.getElementById("toque"), vis = toque ? getComputedStyle(toque).display !== "none" : false;
+      g.abrirMenu();
+      const v = [...document.querySelectorAll("#menu-acoes button")].filter(x => !x.hidden && x.offsetParent !== null).map(x => x.textContent.trim().replace(/\s+/g, " "));
+      const c = document.querySelector('#menu [data-cmd="continuar"]'); if (c) c.click();
+      return { ia: !!(g.mundo.iaNaEntrada && g.mundo.iaNaEntrada[h]), toque: vis, classe: document.documentElement.classList.contains("assistir-tm"), pausa: v, tick: g.mundo.tick, dif: g.mundo.dificuldade || null };
+    });
+    confere("Palpite: no jogo ninguém é da pessoa (IA × IA pela entrada da demo, sem dificuldade), sem os controles de toque; a pausa sem Editar time, com o Simular o resto",
+      a1.ia && !a1.toque && a1.classe && !a1.dif && !a1.pausa.some(x => /Editar time/.test(x)) && a1.pausa.some(x => /^Simular o resto/.test(x)), a1);
+    await print("10-palpite-3d");
+    const rp = await simulaEVolta(fp);
+    await ate(() => [...document.querySelectorAll(".sheet-title")].some(x => /ACERTOU|Errou/i.test(x.textContent)), "^(Ver resultado|Pular|Avançar)", 120);
+    const fimP = await p.evaluate(() => ({ titulo: ([...document.querySelectorAll(".sheet-title")].pop() || {}).textContent || null, texto: ([...document.querySelectorAll(".sheet-msg")].pop() || {}).textContent || "" }));
+    const pl = rp.res ? rp.res.homeGoals + " × " + rp.res.awayGoals : null;
+    confere("Palpite: o placar do 3D é o que o Palpite paga (a folha do fim com o mesmo placar)", !!pl && fimP.texto.indexOf(pl) >= 0, { pl, fimP });
+    await p.evaluate(() => { document.querySelectorAll(".sheet-overlay").forEach(x => x.remove()); });
+  }
+  await p.evaluate(() => { TM.coins = window.__coinsOrig; TM.ui.go("modes"); });
 }
 
 confere("nenhum erro de página (TM e 3D)", erros.length === 0, erros);

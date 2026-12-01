@@ -253,8 +253,13 @@ const TIME_HUMANO = ONLINE ? LADO_ONLINE : TM ? TM.humano : 0;
 // substituição (banco-tm.js, só por import dinâmico: fora do download sem ele); a trava é a dele desde o começo (a pausa sem o
 // Editar time, sem TROCAR nem GOLEIRO, a ficha VOCÊ)
 const BANCO_TM = TM && !PENALTIS_TM && !LIVRE_TM && !ONLINE_TM ? TM.banco ?? null : null;
+// o Palpite da Arena assistido (item 39; pedido com controle.assistir): ninguém joga — a IA joga pelos dois times (a entrada da
+// demo, IA × IA), sem os controles de toque, sem o Editar time nem o Personalizar; o "Jogar partida" vira "Assistir partida"
+const ASSISTIR_TM = !!TM && !PENALTIS_TM && !LIVRE_TM && !ONLINE_TM && TM.assistir === true;
 const TRAVA_TM = TM && !PENALTIS_TM && !LIVRE_TM && !ONLINE_TM ? TM.trava ?? BANCO_TM?.id ?? null : null;
 const MOD_BANCO = BANCO_TM ? await import('./banco-tm.js') : null;
+// (assistindo: a página sem os controles de toque nem a dica de teclas — css/estilo.css html.assistir-tm)
+if (ASSISTIR_TM) document.documentElement.classList.add('assistir-tm');
 let bancoMinHud = null; // (o minuto que a pausa mostra no "Avançar até entrar"; atualizarBancoHud)
 // online: a sessão (online.js, pura) e a página (online-pagina.js: transporte, avisos, pausa combinada) só por import dinâmico
 const [MOD_ON, MOD_PAG_ON] = ONLINE ? await Promise.all([import('./online.js'), import('./online-pagina.js')]) : [null, null];
@@ -393,7 +398,8 @@ function temWebGL2() {
 // (layoutToque: a geometria dos controles de toque para a faixa de baixo — o minimapa embaixo no meio e os nomes nos cantos,
 // itens 59 e 60; null sem toque ou antes de a entrada existir)
 // (aoAbrirMenu: a pausa abriu — o cartão do time e a competição são refeitos: atualizarPausa)
-const hud = criarHud({ aoComando: comando, tm: TM ? { trava: TRAVA_TM != null, timeHumano: TIME_HUMANO } : null, online: ONLINE,
+// (assistindo, item 39: a pausa sem o Editar time, como a do travado — ninguém do time é da pessoa)
+const hud = criarHud({ aoComando: comando, tm: TM ? { trava: TRAVA_TM != null || ASSISTIR_TM, timeHumano: TIME_HUMANO } : null, online: ONLINE,
   aoAbrirMenu: () => atualizarPausa(true),
   aoFaixaFinal: final => { if (!final) try { entrada?.reposicionar?.(); } catch (_) { /* antes de a entrada existir */ } },
   layoutToque: () => { try { return entrada?.layoutToque?.() ?? null; } catch (_) { return null; } } });
@@ -427,7 +433,8 @@ function criarMundoTreino(opc = {}) {
   if (o.modo === 'partida') {
     // (a escalação escolhida no Personalizar da tela antes do jogo — item 64 — vale nesta página: timesAntes)
     // (o tempo e a dificuldade: os da página — ajustes, item 33; a partida nova começa sem nenhum nível jogado: rodarPasso)
-    const dif = ONLINE ? undefined : o.dificuldade ?? ajustes.dificuldade;
+    // (assistindo, item 39: ninguém joga — a dificuldade, que é a da IA contra a pessoa, não existe)
+    const dif = ONLINE || ASSISTIR_TM ? undefined : o.dificuldade ?? ajustes.dificuldade;
     const m = criarPartida({
       semente: o.semente, minutosPorTempo: o.minutosPorTempo ?? ajustes.minutosPorTempo, saida: o.saida, times: o.times ?? timesAntes ?? TM?.times,
       elencos: o.elencos ?? (TM ? ELENCOS_TM : undefined), humano: o.humano ?? TIME_HUMANO, trava: o.trava !== undefined ? o.trava : TRAVA_TM,
@@ -1501,12 +1508,13 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   if (cenaFim) bola3d.mesh.visible = cenaFim.c.bolaVisivel;
   uniformsRede(ondas, redeLigada ? tEst : -1e9, campo.rede.a, campo.rede.b);
   // jogadores interpolados (quantos houver, dos dois times)
-  const idC = idControlado();
-  const idProx = fase.atual === 'defesa' && TRAVA_TM == null ? (mundo.proximaTroca?.[TIME_HUMANO] ?? null) : null;
+  // (assistindo — item 39 —: ninguém é da pessoa, sem o anel e a seta do controlado, o próximo da troca e o chamado da PRESSÃO)
+  const idC = ASSISTIR_TM ? -1 : idControlado();
+  const idProx = fase.atual === 'defesa' && TRAVA_TM == null && !ASSISTIR_TM ? (mundo.proximaTroca?.[TIME_HUMANO] ?? null) : null;
   // companheiro chamado pelo PRESSÃO no último passo (só lê o mundo: o desenho nunca muda a simulação)
-  const idPress = mundo.partida ? pressionadorVisivel(mundo, TIME_HUMANO) : -1;
+  const idPress = mundo.partida && !ASSISTIR_TM ? pressionadorVisivel(mundo, TIME_HUMANO) : -1;
   // Regra 12.3: o anel dos últimos 5 s sob o goleiro do humano com a bola nas mãos (só lê o mundo)
-  const rel = mundo.partida ? relogioMao(mundo, TIME_HUMANO) : null;
+  const rel = mundo.partida && !ASSISTIR_TM ? relogioMao(mundo, TIME_HUMANO) : null;
   let n = 0;
   let hx = 0, hz = 0, achou = false;
   if (cenaCartao || cenaFim) {
@@ -1593,7 +1601,8 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   // disputa de pênaltis: os planos dela (atrás do cobrador, a reação, o círculo) pela câmera de cinema (corte na troca)
   else if (mundo.disputa) cam.definirCinema(MOD_DISP.planoCameraDisputa(mundo, planoDisputa, posDesenhada));
   if (!bp.carga && mundo.partida && /^(esc|tiro|pen)/.test(mundo.parada?.tipo)) carregarBP();
-  bp.plano = bp.tela && !cenaSub && !cenaGol && !cenaCartao && !cenaFim ? bp.tela.camera(mundo, TIME_HUMANO) : null;
+  // (assistindo, item 39: nenhuma cobrança é da pessoa — a TV de sempre, sem a câmera atrás do cobrador)
+  bp.plano = bp.tela && !cenaSub && !cenaGol && !cenaCartao && !cenaFim && !ASSISTIR_TM ? bp.tela.camera(mundo, TIME_HUMANO) : null;
   bp.yaw = bp.plano?.yaw ?? null;
   cam.bolaParada(bp.plano?.plano);
   cam.atualizar(dt, alvoCam, corteCamera);
@@ -1647,7 +1656,7 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
     marcasLat.atualizar(mundo, posDesenhada, agoraMs / 1000, dt);
   }
   if (bp.tela) {
-    const cena = cenaGol || cenaSub || cenaCartao || cenaFim, v = bp.tela.desenhar(cena ? null : mundo, cam.camera, dt, bp.linha);
+    const cena = cenaGol || cenaSub || cenaCartao || cenaFim || ASSISTIR_TM, v = bp.tela.desenhar(cena ? null : mundo, cam.camera, dt, bp.linha);
     // a curva por arrasto no toque (item 65): a cobrança mirada da PESSOA esperando — fora do tiro de meta (sem curva), da
     // corrida do item 70 (a mira e a curva congeladas) e das cenas
     if (entrada?.definirCurva) {
@@ -3110,7 +3119,8 @@ function quadroCorpo(agoraMs, desenhar = true) {
       // pulou no passo anterior ainda não acabou de ser lido)
       ent.repete = i > 0;
       // (o travado do TM expulso: ninguém do time é dele — a entrada não vai para o mundo)
-      const e = DEMO_ON ? (entradaDemoDoMundo(mundo) ?? ent) : cenaGol || cenaFim || expulsoAvisado || golNeutroAgora() ? ENTRADA_NEUTRA : ent;
+      // (assistindo — o Palpite do TM, item 39 —: a IA joga pelos dois times, como na demo)
+      const e = DEMO_ON || ASSISTIR_TM ? (entradaDemoDoMundo(mundo) ?? ent) : cenaGol || cenaFim || expulsoAvisado || golNeutroAgora() ? ENTRADA_NEUTRA : ent;
       let ac = filaAcoes.length ? filaAcoes.splice(0) : null;
       // a edição do time entra ANTES das outras ações, no 1º passo depois da pausa (e a mudança de jogadores do Livre)
       if (edicaoNaFila) { ac = ac ? [edicaoNaFila, ...ac] : [edicaoNaFila]; edicaoNaFila = null; }
@@ -3821,6 +3831,7 @@ function modoTela() {
   if (mundo.online) return 'online';
   if (mundo.disputa) return 'penaltis';
   if (mundo.livre) return 'livre';
+  if (ASSISTIR_TM) return 'assistir';
   if (TRAVA_TM != null) return 'rae';
   return TM ? 'tm' : 'partida';
 }
@@ -3834,6 +3845,8 @@ function abasDoModo(modo) {
   switch (modo) {
     case 'tm': return [J, V, P, S];
     case 'rae': return [J, V, S];
+    // (o Palpite do TM, item 39: quem aposta não joga — "Assistir partida", sem o Personalizar)
+    case 'assistir': return [{ ...J, texto: 'Assistir partida', icone: 'jogar' }, V, S];
     case 'livre': return [{ ...J, texto: 'Jogar' }, { id: 'jogadores', texto: 'Jogadores', icone: 'jogadores', espera3d: true }, { id: 'camera', texto: 'Câmera', icone: 'camera', espera3d: true }];
     case 'penaltis': return [{ ...J, texto: 'Bater pênaltis' }, { id: 'adversario', texto: 'Cobradores do adversário', icone: 'lista' }];
     // (o par do Modo Leilão: o "Simular partida" ao lado do "Pronto" — qualquer um escolhe e os dois saem; o Online 3D da sala, sem)
@@ -3872,7 +3885,8 @@ function dadosPrepartida() {
   });
   const pt = PEDIDO_TM?.partida ?? null;
   return PP_PURO.dadosDaPartida(m, {
-    humano: TIME_HUMANO, humanos: m.online ? [0, 1] : [TIME_HUMANO], modo: modoTela(), competicao: textoCompeticao(),
+    // (assistindo, item 39: nenhum time é da pessoa — sem o ícone do controle na barra)
+    humano: TIME_HUMANO, humanos: m.online ? [0, 1] : ASSISTIR_TM ? [] : [TIME_HUMANO], modo: modoTela(), competicao: textoCompeticao(),
     // (o clássico do TM: partida.classico + o nome dele, se vier; fora do TM, o da partida pegada pelo ?classico=1 — item 35)
     classico: TM && pt?.classico ? String(pt.nomeClassico || 'Clássico') : mundo?.modo === 'partida' && mundo.classico ? 'Clássico' : null,
     hora, estadio: IDENT?.estadio?.nome ?? 'Estádio Golaço', data: TM ? (pt?.data ?? null) : new Date(), trava: TRAVA_TM, times,
@@ -3884,7 +3898,7 @@ function dadosPrepartida() {
 }
 /** O nível que a tela antes do jogo mostra: o do mundo (o Normal sem o campo); null no online e fora da partida. */
 function dificuldadeNaTela() {
-  if (ONLINE || mundo?.modo !== 'partida') return null;
+  if (ONLINE || ASSISTIR_TM || mundo?.modo !== 'partida') return null;
   return mundo.dificuldade ?? 'normal';
 }
 /** O HUD, os botões de toque, as cenas, o canvas e o pré-jogo ficam inert atrás da tela (o online-aviso não: ele mora no body). */
@@ -5223,6 +5237,8 @@ const api = {
     get banco() { const b = mundo.bancoTM; return b ? { id: b.id, minuto: b.minuto, fase: b.fase, sai: b.sai, entrouMin: b.entrouMin, entrouTick: b.entrouTick } : null; },
     /** "Avançar até entrar" (Promise: true = chegou ao minuto). */
     avancarBanco() { return avancarBanco(); },
+    /** O Palpite assistido (item 39): ninguém joga. */
+    get assistir() { return ASSISTIR_TM; },
     get mensagens() { return MENSAGENS_TM.map(m => ({ ...m })); },
     sumula() { return sumula ? structuredClone({ ...sumula, autor: undefined }) : null; },
     resultado() { return resultadoAtualTM(); },

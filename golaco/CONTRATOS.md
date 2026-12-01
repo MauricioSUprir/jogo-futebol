@@ -3390,6 +3390,23 @@ Pedido do dono (15/10): o GOLAÇO novo vira o motor 3D das partidas do Total Mat
     (70' e 84', a 1 min por tempo) sem parada até o apito: ele não entrou. Na página (testar-3d): o roteiro dos 53', a entrada aos
     64'–66'.
 
+- **O Palpite assistido (item 39, categoria G; 01/12)**. O Palpite da Arena apostava no resultado e mostrava a simulação no 2D:
+  quem aposta não pode jogar a partida. Agora o "Apostar e ver o jogo" abre o 3D para ASSISTIR. As escolhas no "Depende do dono"
+  46.
+  - **O TM**: o cfg do `TM.matchview.play` com `assistir3d: true` (sem `pauseSide`: o 2D sem pausa — a pausa simularia o resto de
+    novo, uma 2ª chance na aposta); o `ofereceEm` do `tm3d.js` aceita o `assistir3d` e o `jogarCfg` manda `controle: {assistir:
+    true}`. "Sempre simular" e sem WebGL 2: o 2D de sempre. O "Simular partida" da tela antes do jogo (sem nada visto do jogo)
+    mostra o resultado já calculado.
+  - **O 3D**: `tm-times.js assistirDoPedido` (só `=== true`) e `timesDoPedido` → `assistir: true`, trava null, sem banco. A página
+    (`ASSISTIR_TM`): a entrada da demo pelos dois times (IA × IA, a mesma da `?demo=1`), nenhuma dificuldade (`m.dificuldade` não
+    existe; a tela sem ela); a tela antes do jogo do modo 'assistir' (**Assistir partida** · Visão tática · Simular partida; sem o
+    Personalizar e sem o ícone do controle em nenhum time); sem os controles de toque nem a dica de teclas (`html.assistir-tm`), sem
+    o anel e a seta do controlado, o próximo da troca, o chamado da PRESSÃO e o relógio da mão do goleiro; nenhuma cobrança é da
+    pessoa (a TV de sempre, sem a câmera atrás do cobrador nem a mira); a pausa sem o Editar time (com o Simular o resto, que a IA
+    joga). O resultado é o do 3D (o Palpite paga por ele).
+  - **Testes**: `teste-banco-assistir` A1–A2 e o `testar-3d.mjs` seção 10 (o GOLAÇO de verdade: o pedido, a tela, o jogo sem a
+    pessoa, a pausa e o placar pago; reprova na main: o Palpite ficava no 2D).
+
 ## Identidade visual de cada time (Total Match, 15/10)
 Pedido do dono: "a logo dos times, torcida, e estádio adaptáveis a cada time". Só DESENHO (render/DOM): nada entra no mundo
 nem no hash; a geometria (placas, arquibancadas) não muda.
