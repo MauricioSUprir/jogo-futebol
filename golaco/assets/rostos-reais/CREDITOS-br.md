@@ -78,7 +78,7 @@ CREDITOS-imagens.md).
 - `br-mirassol__chico-kim` (Chico Kim) — SOCCER DIGITAL — Public domain — https://commons.wikimedia.org/wiki/File%3ABrasileir%C3%A3o_A-_Corinthians_2_x_0_Juventude_-_52139779294.jpg — 2022
 - `br-mirassol__neto-moura` (Neto Moura) — Raul Ramos — Public domain — https://commons.wikimedia.org/wiki/File%3A08-05-2023_-_Botafogo_SP_v_Mirassol_-_Neto_Moura_%28cropped%29.jpg — 2023 — foto do TM
 - `br-mirassol__reinaldo` (Reinaldo) — SOCCER DIGITAL — Public domain — https://commons.wikimedia.org/wiki/File%3AReinaldo-Sao-Paulo-Juventude-jun-2022.jpg — 2022
-- `br-mirassol__thomazella` (Thomazella) — SOCCER DIGITAL — Public domain — https://commons.wikimedia.org/wiki/File%3ACopa_Paulista_2019-_EC_S%C3%A3o_Bernardo_1_x_1_%C3%81gua_Santa.jpg — 2019
+- `br-mirassol__thomazella` (Thomazella) — SOCCER DIGITAL — Public domain — https://commons.wikimedia.org/wiki/File%3ADRAFT_FUTEBOL_2019-_Express%C3%A3o_Paulista_0_%282%29_x_%283%29_0_%C3%81gua_Santa_-_49191182773_-_Thomazella.jpg — 2019
 - `br-palmeiras__agustin-giay` (Agustín Giay) — Equipos de fútbol — CC0 — https://commons.wikimedia.org/wiki/File%3AAgustin_Giay_Palmeiras_2025_07_05_Chelsea.jpg — 2025
 - `br-palmeiras__arthur-gabriel` (Arthur Gabriel) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AArthur-Palmeiras-Jacuipense-abr26.jpg — 2026
 - `br-palmeiras__bruno-fuchs` (Bruno Fuchs) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ABruno-fuchs-palmeiras-juventude-out2025-4.jpg — 2025

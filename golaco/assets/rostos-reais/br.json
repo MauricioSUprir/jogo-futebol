@@ -2775,36 +2775,36 @@
 },
 "br-mirassol__thomazella": {
 "nome": "Thomazella",
-"pele": "#eba58c",
+"pele": "#dcae8e",
 "foto": {
-"titulo": "File:Copa Paulista 2019- EC São Bernardo 1 x 1 Água Santa.jpg",
+"titulo": "File:DRAFT FUTEBOL 2019- Expressão Paulista 0 (2) x (3) 0 Água Santa - 49191182773 - Thomazella.jpg",
 "data": [
 2019,
-7,
-27
+12,
+8
 ],
 "autor": "SOCCER DIGITAL",
 "licenca": "Public domain",
-"pagina": "https://commons.wikimedia.org/wiki/File%3ACopa_Paulista_2019-_EC_S%C3%A3o_Bernardo_1_x_1_%C3%81gua_Santa.jpg",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ADRAFT_FUTEBOL_2019-_Express%C3%A3o_Paulista_0_%282%29_x_%283%29_0_%C3%81gua_Santa_-_49191182773_-_Thomazella.jpg",
 "av": {
-"yaw": 10.9,
-"pitch": 11.2,
-"roll": 9.5,
-"sorriso": 0.47,
-"boca": 0.08,
-"bico": 0.0,
-"piscada": 0.35,
-"io": 74.7
+"yaw": -0.6,
+"pitch": -0.3,
+"roll": 2.8,
+"sorriso": 0.01,
+"boca": 0.0,
+"bico": 0.08,
+"piscada": 0.3,
+"io": 219.0
 },
-"id": 0.615,
+"id": 0.587,
 "fonte": "commons",
 "qualidade": {
-"nitidez": 453.0,
-"io": 75.8
+"nitidez": 138.6,
+"io": 221.0
 }
 },
 "forma": {
-"res": 0.0061,
+"res": 0.0049,
 "olhos": [
 0.92,
 0.92

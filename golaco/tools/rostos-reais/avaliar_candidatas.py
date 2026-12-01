@@ -4,7 +4,9 @@
 #   - as MANCHAS v2 no retângulo do rosto (tools/lib/manchas-rosto.mjs manchasRosto2: a conta do teste-corpo-tela C34, no Node;
 #     a textura decodificada aqui) e a cor rosto × corpo (corDaPele × o pele do índice, o C35);
 #   - o SFace do render de frente × a foto do TM e o lugar na galeria (avaliar_sface.py);
-#   - a NITIDEZ da foto (processar_liga.py qualidade: a variância do Laplaciano com os olhos a 64 px).
+#   - a NITIDEZ da foto (processar_liga.py qualidade: a variância do Laplaciano com os olhos a 64 px);
+#   - o C20 (manchasRosto: a mancha escura na testa e nas maçãs da textura da cabeça): a escolhida não pode ter (a barba alta do
+#     Thomazella de 2019 contava na maçã: 2,9%).
 # A regra:
 #   - TROCA (o jogador já tem rosto): manchas v2 MENORES, SFace ≥ o de hoje − 0,005 (igual: a variação de uma textura para outra
 #     da mesma foto) e nitidez ≥ 60 (a foto borrada "tira" as manchas da medida junto com o rosto: o Braithwaite de 2020,
@@ -27,20 +29,25 @@ B = json.load(open(busca)); idx = json.load(open(os.path.join(pub, 'br.json')))
 os.makedirs(trab, exist_ok=True)
 MEDE = r'''
 import fs from 'node:fs'; import path from 'node:path';
-const [G, raw, pele] = process.argv.slice(1);
+const [G, raw, rawCab, pele] = process.argv.slice(1);
 const L = await import(path.resolve(G, 'tools/lib/manchas-rosto.mjs'));
 const molde = JSON.parse(fs.readFileSync(path.join(G, 'assets/rostos-reais/forma-molde.json')));
 const mk = L.marcosNoRetangulo(molde.rosto.marcos, molde.rosto.ret, 512), px = new Uint8ClampedArray(fs.readFileSync(raw));
 const m = L.manchasRosto2(px, 512, mk), cor = L.corDaPele(px, 512, mk);
-console.log(JSON.stringify({ frac: m.frac, salp: m.salpicado, de: L.deltaE00(cor, L.hexLab(pele)) }));
+// o C20 (as manchas escuras na testa e nas maçãs, na textura da cabeça): a troca não pode criar uma
+const v1 = L.manchasRosto(new Uint8ClampedArray(fs.readFileSync(rawCab)), 512, molde.rosto);
+console.log(JSON.stringify({ frac: m.frac, salp: m.salpicado, de: L.deltaE00(cor, L.hexLab(pele)), c20: v1.pior }));
 '''
 
 
 def manchas(webp, pele):
-    im = cv2.imread(webp, cv2.IMREAD_COLOR)
-    raw = webp + '.rgba'; open(raw, 'wb').write(cv2.cvtColor(im, cv2.COLOR_BGR2RGBA).tobytes())
-    r = subprocess.run(['node', '--input-type=module', '-e', MEDE, G, raw, pele], capture_output=True, text=True, check=True)
-    os.remove(raw)
+    """webp = o <chave>.rosto.webp; a textura da cabeça (<chave>.webp) ao lado dele dá o C20."""
+    raws = []
+    for f in (webp, webp.replace('.rosto.webp', '.webp')):
+        im = cv2.resize(cv2.imread(f, cv2.IMREAD_COLOR), (512, 512)); raws.append(f + '.rgba')
+        open(raws[-1], 'wb').write(cv2.cvtColor(im, cv2.COLOR_BGR2RGBA).tobytes())
+    r = subprocess.run(['node', '--input-type=module', '-e', MEDE, G, *raws, pele], capture_output=True, text=True, check=True)
+    for f in raws: os.remove(f)
     return json.loads(r.stdout)
 
 
@@ -84,6 +91,7 @@ for (arq, n, c), m in zip(tarefas, medidas):
 for arq, e in res.items():
     b = base(arq[:-4]); e['base'] = b
     boas = [m for m in e['candidatas'] if 'erro' not in m and m['s'] is not None and m['qualidade']['nitidez'] >= NITIDEZ]
+    boas = [m for m in boas if m['c20'] == 0]  # o C20 do teste-corpo-tela: nenhuma mancha escura na testa e nas maçãs (a barba alta na bochecha conta)
     if b: ok = sorted((m for m in boas if m['frac'] < b['frac'] and m['s'] >= b['s'] - TOL_SFACE), key=lambda m: m['frac'])
     else: ok = sorted((m for m in boas if m['frac'] <= MANCHA_NOVO and m['s'] >= SFACE_NOVO), key=lambda m: -m['s'])
     e['escolha'] = ok[0]['n'] if ok else None
