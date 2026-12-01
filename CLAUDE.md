@@ -118,7 +118,8 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   34, 35, 36, 37, 38, 39, 40, 41, 42 e 43.
   **Dono, 01/12: "B e E, depois G, e o resto"** (o Amigo Oculto e o Hub da Família saíram: "não são usados", PRs #655 e #108
   fechados) — a ordem em vigor: as categorias B (correções e regras) e E (equilíbrio) em paralelo, depois a G (o 3D no lugar
-  da simulação), depois A, F, H e I. Feito: as REGRAS da B (itens 57, 11, 74, 127, 73 e 78) no PR #670 (01/12).
+  da simulação), depois A, F, H e I. Feito: as REGRAS da B (itens 57, 11, 74, 127, 73 e 78) no PR #670 (01/12); as correções curtas e os testes da B (itens 8,
+  9, 10, 71, 72, 108, 81, 101, 113, 115 e 128) no PR #671 (01/12); o que espera o dono no "Depende do dono" 44.
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -201,7 +202,7 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   exceção pedida à "sem narração"; desde os itens 59 e 60 (23/10; #598) no `#hud`, nos CANTOS de baixo pelo time do placar — contrato
   "Faixa de baixo") e (2) os overalls da tela iguais aos do TM (`elenco.js
   notaExibida`: a ficha do TM leva `ovrTM`; o jogo continua com o nível comprimido e os atributos). **FILA (dono: "o 3 e 4
-  fica pra dps"):** (3) o campinho da escalação do jogo EM PÉ (retrato), não deitado (`escalacao-tela.js`); (4) a cena de
+  fica pra dps"):** (3) o campinho da escalação do jogo EM PÉ (retrato), não deitado (`escalacao-tela.js`) — ENTREGUE (item 29, PR #614); (4) a cena de
   substituição no online — ENTREGUE (item 30, PR #622; contrato "Online 1×1"): vale a opção do ANFITRIÃO nos dois aparelhos
   (pelo controle 'opcoes', não pelo pedido: o TM não mudou), cada aparelho segura só a SUA simulação na cena e o "Pular"
   pula só a sua; quem acaba antes espera com "{nome} ainda está vendo a cena" (sem o selo e sem W.O.); a troca do outro abre
@@ -469,7 +470,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   `hash-igual` contra a base nova usa `--ref <commit do merge>`.
 - **IA intensa** (pedido de 10/10: "MAIS INTENSO, a ia não corre para trás"; `PESQUISA-ETAPA3.md` §16): na perda, quem
   ficou à frente da bola volta CORRENDO para trás dela pelo lado do gol (`TATICA.recomp`; sprint só com urgência), os
-  mais perto fazem contrapressão (`IA_DEFESA.contrapressao.s` 0/4/7 s), o meio fica atrás da bola no próprio campo
+  mais perto fazem contrapressão (`IA_DEFESA.contrapressao.s`; hoje 0/3/5 s), o meio fica atrás da bola no próprio campo
   (`TATICA.meioAtras`), toda bola solta é disputada em disparada (`IA_DEFESA.livre.disputa` null), contra-ataque na
   retomada com a defesa deles desarrumada (`IA_ATAQUE.contra`), finalização de primeira (`IA_ATAQUE.primeira`). Vale
   para os companheiros do humano. Teste: `teste-transicao` (padrão; `--humano` contra o roteiro). Lição: a triagem
@@ -593,17 +594,6 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   na base), `teste-rede` reescrito para o véu, `teste-rede-tela` (navegador, CI: forma, branca — fio de perto L* ≥ 85 de dia
   e ≥ 80 à noite —, clareia o gol na TV e na câmera do gol, mexe ≥ 4% na câmera do gol e ≥ 1% na TV; reprova 21 na base);
   prints do gol pelo gol roteirizado (`prints.mjs --so pc-gol-rede,...`: câmera do gol, perto, TV, atrás, perfil).
-- **Comemoração do gol** (pedido de 11/10: "não tem cena de comemoração!!!"; `PESQUISA-ESTADIO.md` §10, contrato em
-  `CONTRATOS.md`): `js/comemoracao.js` (PURO) copia os 22 no tick do gol e anda com a MESMA locomoção (passoCorpo/
-  passoPassada/passoPeDesenhado/alturaQuadril; o goleiro termina o mergulho) + gestos e golpes por IK (`anim.js` exporta
-  `ik`/`ikBraco`): corrida para o alvo (bandeirinha, fundo diante da torcida, lateral da TV), finalização por hash do lance
-  sem repetir (joelhos, pulo, céu, braços, giro), abraço de até 4 colegas, quem sofreu cabisbaixo, gol contra, cena curta
-  no gol da IA contra o humano. `main.js` SEGURA o laço no passo antes da saída (gol + 149) enquanto a cena roda — a saída
-  sai no mesmo tick, hash igual; a entrada do humano não vai para a simulação durante a cena. Ordem: gol → comemoração →
-  replay → saída; pular a comemoração não pula o replay (pulada antes da hora, os passos que faltam rodam a 40 por quadro
-  na cortina). Câmera por cortes (`camera.js definirCinema`: rede → steadicam → contraplano → reação). `?comemoracao=0`
-  desliga (sem opção na pausa: não cabe em 844×390). Testes: `teste-comemoracao` (Node, padrão) e
-  `teste-comemoracao-tela` (navegador, CI e deploy); os de navegador que não são dela abrem com `?comemoracao=0`.
 - **Placar de TV** (12/10, com imagem de referência: "menor e mais com a nossa cara"; 17/10, POSTERIOR e o que vale, item 32,
   #599: "o placar com mais a cara do Total Match, um pouco MAIOR e o relógio com os SEGUNDOS além dos minutos";
   `PESQUISA-ESTADIO.md` §7.1 e §7.3, contrato "Placar (17/10)" no `CONTRATOS.md`): uma barra no canto de cima à esquerda —
@@ -920,7 +910,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   a automática do goleiro adiantado. Medido: o chute sai 50 ms depois de soltar, então o 1º toque RÁPIDO (< 0,18 s)
   espera a janela de 0,15 s (contato +117 ms parado; correndo, no 1º apoio depois dela, até +267 ms) — só o aperto NOVO
   (`carga.novo`; o botão segurado de antes da troca de controle chuta na hora); o chute carregado sai no mesmo tick de
-  antes. Bola parada: o CHUTE só cobra pênalti (Panenka: 2 gols/12, 9 fora — erro da cavadinha × pressão do pênalti;
+  antes. Bola parada: o CHUTE só cobra pênalti (Panenka, #475: contra o goleiro que mergulha 97% de gols, contra o que fica no meio 100% defendidas — teste-cavadinha H4;
   calibrar é decisão do dono) e tiro livre direto; no resto dois toques não fazem nada; a cobrança da demo leva `iaCobra`
   (a IA repete o botão na cobrança — sem a marca virava cavadinha; a página `?demo=1` passa a mesma marca em toda a
   entrada da demo — `main.js entradaDoTime` — e os achadores `comoPagina` também). Entrada: soltar e apertar de novo
@@ -981,7 +971,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   `render/estadio-real.js` (o desenho, sob demanda, com o entorno próprio do Maracanã: Maracanãzinho, trilhos, Mangueira,
   Cristo); 4 rodadas com fotos de referência. Teste `teste-estadio-forma` (padrão). **Plano dos lotes (dono, 21/10:
   "em lotes")**: (1) publicar o Maracanã; (2) as outras famílias — 4 arquibancadas à inglesa (cantos abertos/fechados),
-  arena moderna fechada, com pista de atletismo, pequeno —; (3) lote 1 de estádios: os 56 do Brasil + os 58 com ≥ 50 mil
+  arena moderna fechada, com pista de atletismo, pequeno —; (3) lote 1 de estádios: os 56 do Brasil (e o Centenário de Caxias do Sul, homônimo: item 8, PR #671) + os 58 com ≥ 50 mil
   lugares (pesquisa de cada um: forma, medidas, anéis, cobertura, fachada, marcas próprias e entorno; detalhes próprios
   nos famosos); depois os outros 409 em lotes, um PR por lote. **Planta genérica** (lote 1, 21/10; contrato "Estádios de
   forma genérica" no `CONTRATOS.md`): `js/estadio-generico.js` (puro; a mesma interface da do Maracanã) + `render/estadio-generico.js`
@@ -1119,6 +1109,14 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   derruba os pênaltis: medir também o que a regra removida produzia; teste de "descanso" com janela absoluta engana (o defensor
   se afasta sozinho): comparar pareado, com e sem a ação, no mesmo estado; cobrança nova em dois toques pede a IA esperando o
   recebedor e o chute de primeira aceitando o toque curto.
+- **Correções curtas e testes da categoria B** (itens 8, 9, 10, 71, 72, 108, 81, 101, 113, 115 e 128; PR #671): o mergulho e o
+  pulo param no apito (`congela` no `j.mergulho`/`j.cab` pelo `fimDoTempo`, `tickMergulho`/`tickPulo`; `teste-congela-apito`);
+  o nome de camisa longo do TM vira outra parte do nome com ≤ 10 letras ou o sobrenome inteiro com "…" (`tm-times.js camisaDe`);
+  o homônimo de outra cidade tem forma própria (`gerar-formas.mjs`: `cidade` na pesquisa, o ajuste por `"<chave>|<cidade>"`).
+  Hashes IGUAIS. Lições: teste de "o jogo anda" ou "parou" em navegador conta por quadro do rAF de cada aba, não pelo relógio;
+  um aviso que dura pouco se vê por MutationObserver instalado ANTES da ação; mutação que tira uma trava pode não reprovar
+  quando a trava é dupla (a tela antes do jogo segura o laço no `quadroPrepartida` e no `pausado()`): tirar as duas; um
+  `pkill -f` com caminho genérico alcança as worktrees das outras frentes: matar pelo PID.
 - **Etapa 5 — corpo humano realista** (dono, 22/10: "vamos trabalhar intensivamente no corpo e face dos jogadores"; plano e
   pesquisa em `golaco/PESQUISA-ETAPA5.md`, contrato "Corpo humano realista — Etapa 5.1" no `CONTRATOS.md`): o Rocketbox
   `Sports_Male_02` (MIT) encaixado nas medidas do jogo (`tools/humano/`, README), 25 ossos do desenho pelas juntas
