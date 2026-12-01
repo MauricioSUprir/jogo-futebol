@@ -27,6 +27,7 @@ const CSS = `
 .disputa-mais { font-size: 11px; color: var(--texto-2); }
 .disputa-vez { display: flex; align-items: center; gap: 5px; margin-top: 2px; height: 15px; font-size: 13px; font-weight: 600; color: var(--texto-2); }
 .disputa-vez b { font-weight: 800; color: var(--texto); }
+.disputa-vez-nome { min-width: 0; max-width: 11em; overflow: hidden; text-overflow: ellipsis; }
 .disputa-vez i { display: block; width: 3px; height: 11px; border-radius: 1px; background: var(--cor-time, var(--verde)); }
 .disputa-vez[hidden] { display: none; }
 @media (min-width: 1001px) { .disputa { font-size: 14px; } .disputa-bola { width: 12px; height: 12px; } .disputa-linha { height: 14px; } }

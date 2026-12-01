@@ -140,7 +140,7 @@ export async function medirPressaoPareada(JS, { sementes = [1, 2], min = 4, T = 
       if (segura < N3) continue;
       if (i >= 2 && id >= 0) { if (escAnt >= 0 && id !== escAnt) r.tr++; escAnt = id; }
       const d = condutorAdv(m), q = id >= 0 ? S.jogadorPorId(m, id) : null;
-      if (!d || !q || (q.descansoBote ?? 0) > 0) continue;
+      if (!d || !q || (q.descansoBote ?? 0) > 0 || q.semBoteAte > m.tick) continue;
       if (Math.hypot(m.bola.p.x - q.x, m.bola.p.z - q.z) > CFG.ACOES.boteIA.alcance) continue;
       if (FA.chegada(q, d) === 'tras' || FA.forcaContato(m, q, d) > CFG.FALTAS.forca.min) continue;
       r.alc++;

@@ -100,13 +100,14 @@ if (!CM) {
 }
 
 // ------------------------------------------------------------------------------------------------ gols
-const CONHECIDAS = [3, 35, 19, 22, 21, 40];
+const CONHECIDAS = [13, 34, 46, 52, 98]; // as da partida depois das regras da B (#670); a procura segue até a semente 200
 const gols = [];
 {
   const usadas = new Set();
-  const tentar = s => { if (usadas.has(s)) return; usadas.add(s); const g = golNaturalNode(L, s, 4000); if (g) gols.push({ ...g, nome: `natural (semente ${s})` }); };
+  const tentar = s => { if (usadas.has(s)) return; usadas.add(s); const g = golNaturalNode(L, s, 4000); if (g && !g.gol.contra) gols.push({ ...g, nome: `natural (semente ${s})` }); };
+  // o gol contra natural fica de fora (a semente passa): o contra é o roteirizado, e as metas por autor contam os 5 naturais
   for (const s of CONHECIDAS) { if (gols.length >= 5) break; tentar(s); }
-  for (let s = 1; s <= 80 && gols.length < 5; s++) tentar(s);
+  for (let s = 1; s <= 200 && gols.length < 5; s++) tentar(s);
   reg('gols naturais (IA × IA) achados', gols.map(g => `s${g.semente}@${g.golTick} t${g.gol.time}`).join(', '), '5', gols.length === 5);
   const r0 = golRoteirizadoNode(L, { semente: 5, time: 0 });
   if (r0) gols.push({ ...r0, nome: 'roteirizado time 0' });

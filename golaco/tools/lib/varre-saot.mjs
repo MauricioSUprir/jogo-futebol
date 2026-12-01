@@ -2,7 +2,8 @@
 // em cada IMPEDIMENTO e em cada GOL, a cena semiautomática do replay (render/replay-saot.js, replay-roteiro.js). Usado
 // pelo teste-saot (S2, S4, S6–S8 com lances de verdade) e pelo medir-saot (frequência da posição legal).
 //   varrerSaot({pastaJs, sementes, maxTicks, threads, limites}) → [{semente, ticks, imped: [...], gols: [...]}]
-// Cada impedimento: {tick, foto, apito, id, def, por, lado, margem, distDef (|x do defensor − linhaX| no anel), dur, p1,
+// Cada impedimento: {tick, foto, apito, id, def, por, lado, margem, distDef (|x da parte do defensor do evento − linhaX|; sem
+// as partes, |x do defensor − linhaX| no anel), distDefDesenho (|x da parte da pose gravada − linhaX|), dur, p1,
 // p2, planos, enq: {tv, cel} (quadro final e a órbita a 60 qps), pose: {minY, peAtac, peDef}, partes}. Cada gol:
 // {tick, time, lado, golaco, dur, checagem, planos, passe?, tvDe, tvAte, margem?, igualHoje (sem checagem: o roteiro
 // de antes), legais: {limite: margem | null}}.
@@ -133,7 +134,8 @@ if (!isMainThread && workerData?.varreSaot) {
     for (const e of evs) if (e.tipo === 'chute' || e.tipo === 'cabeceio') chute = S.m.tick;
     for (const ei of evs.filter(e => e.tipo === 'impedimento')) {
       const lado = S.m.ataca[ei.time];
-      const ro = RR.roteiroImpedimento(S.a, { fotoTick: ei.tickFoto, apitoTick: S.m.tick, linhaX: ei.linhaX, idImpedido: ei.id, time: ei.time, lado, defensor: ei.defensor, por: ei.por });
+      const ro = RR.roteiroImpedimento(S.a, { fotoTick: ei.tickFoto, apitoTick: S.m.tick, linhaX: ei.linhaX, idImpedido: ei.id, time: ei.time, lado, defensor: ei.defensor, por: ei.por,
+        parteAtac: ei.parteAtac ?? null, parteDef: ei.parteDef ?? null });
       const it = { tick: S.m.tick, foto: ei.tickFoto, apito: S.m.tick, id: ei.id, def: ei.defensor, por: ei.por, lado, linhaX: ei.linhaX };
       if (ro) {
         it.planos = ro.planos.map(p => p.cam); it.dur = RR.duracao(ro);
@@ -141,8 +143,12 @@ if (!isMainThread && workerData?.varreSaot) {
         const c = ro.planos[1]?.saot;
         if (c) {
           it.margem = c.margem; it.cena = { atac: c.atac, def: c.def, zMin: c.zMin, zMax: c.zMax };
+          // o defensor faz a linha: desde o item 57, a PARTE dele que conta (a do evento, da regra) está na linhaX; e a da pose
+          // gravada (a do desenho: o mocap e o físico mexem nela) perto dela. Sem as partes no evento (antes do item 57), o x
+          // do centro dele no anel
           const dd = ei.defensor != null ? RA.jogadorNoTick(S.a, ei.tickFoto, ei.defensor) : null;
-          it.distDef = dd ? Math.abs(dd.x - ei.linhaX) : null;
+          it.distDef = ei.parteDef ? Math.abs(ei.parteDef[0] - ei.linhaX) : dd ? Math.abs(dd.x - ei.linhaX) : null;
+          if (ei.parteDef && RA.parteMaisAvancada && RA.poseNoTick(S.a, ei.tickFoto, ei.defensor, pose)) it.distDefDesenho = Math.abs(RA.parteMaisAvancada(pose, lado, {}).x - ei.linhaX);
           it.enq = {};
           for (const [nome, asp] of [['tv', 16 / 9], ['cel', 844 / 390]]) {
             const e = SA.enquadrarSaot(S.a, c, asp);

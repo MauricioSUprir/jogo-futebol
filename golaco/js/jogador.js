@@ -69,7 +69,7 @@ export function criarJogador(id, x, z, rumo, attr = {}, time = 0) {
     defesa: undefined, mergulho: undefined, segura: undefined, saindo: undefined, ia: undefined,
     botoesTime: undefined, giroParado: undefined, quadril: undefined, iaA: undefined,
     pedidoPedalada: undefined, ladoOlha: undefined, ritmo: undefined, ultLanc: undefined,
-    ultMod: undefined, descansoBote: undefined, defH: undefined, conter: undefined, descanso: undefined,
+    ultMod: undefined, descansoBote: undefined, semBoteAte: undefined, defH: undefined, conter: undefined, descanso: undefined,
     contorno: undefined, recep: undefined,
     // cabeceio na bola rolando (cabeceio.js): o pulo, a disputa marcada, o tick da disputa ganha e o da perdida
     cab: undefined, disputaAlta: undefined, disputa: undefined, perdeuAlto: undefined,

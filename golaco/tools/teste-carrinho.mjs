@@ -64,7 +64,9 @@
 //     depois do fim dispara); E4 o TROCAR no meio não muda o carrinho (bit a bit); E5 sai parado (impulso vMin), com a
 //     bola livre e no passe rasteiro deles; E7 o aperto zera o pulo no chão, o toque aéreo e a disputa pelo alto; E8 a IA
 //     não o escolhe (1º/2º homem, marcação, bola livre, PRESSÃO, alvo de passe) e a forma continua contando com ele; E9 quem
-//     chega antes à bola livre não conta o deitado (a recepção assistida do controlado, o goleiro com o pé fora da área).
+//     chega antes à bola livre não conta o deitado (a recepção assistida do controlado, o goleiro com o pé fora da área);
+//     E10 (item 78) nem as outras listas: o goleiro que varre a bola solta e o que sai no 1×1, as opções do lateral, o alvo da
+//     cobrança da IA e quem ataca a bola do escanteio (cada uma reproduzida: deitado = de pé ≠ ausente na base).
 //     E6 a bola morta (lateral, falta de outro, gol): o carrinho segue sem efeito — 0 eventos e o tempo no chão de erro
 //     (a mesma bola na perna com a bola viva toca: o controle).
 //  B. o contato da perna desenhada com a bola (defesa.js contatosCarrinho), no mundo mínimo do contato (sim.js passo 5:
@@ -99,7 +101,7 @@
 //  D. a Regra 12 em contatos MONTADOS (a partida em jogo com os outros longe; o carrinho em andamento e o adversário sobre a
 //     perna da bola; o contato do fim do passo chamado direto, com o gerador numa semente achada): D1 chanceFaltaCarrinho =
 //     a tabela C.1 (exato); D2 DOGSO fora da área vermelho, na área tentando a bola pênalti + amarelo, sem intenção pênalti +
-//     vermelho; D3 SPA na área tentando a bola pênalti SEM cartão só no carrinho (a DIVIDIDA e o bote como hoje); D4 a
+//     vermelho; D3 SPA na área tentando a bola pênalti SEM cartão (o carrinho, a DIVIDIDA e o bote: item 74); D4 a
 //     vantagem (e nenhuma na força excessiva); D5 Modo Livre sem falta; D6 o carrinho por trás com os corpos se tocando: uma
 //     falta só, nunca 'carga' (na partida, 40 sementes); D7 o vermelho direto (fExc ≥ 6 antes da bola, o gerador achado por
 //     busca) e nunca com o mesmo gerador com fExc < 6 ou depois da bola; D8 o goleiro deitado (num mergulho de verdade) pelo
@@ -1218,8 +1220,8 @@ else {
 const B = CFG.BOTAO;
 const porId = (w, id) => w.jogadores.find(o => o.id === id) ?? null;
 const ESTADOS = {};
-{
-  const mm = P.criarPartida({ semente: 3102, minutosPorTempo: 4 });
+for (let sem = 3102; sem < 3106 && Object.keys(ESTADOS).length < 9; sem++) {
+  const mm = P.criarPartida({ semente: sem, minutosPorTempo: 4 });
   const preds = {
     posse1: (w, jogo, d) => jogo && d && d.time === 1 && d.posicao !== 'GOL' && w.naMao == null,
     posse0: (w, jogo, d) => jogo && d && d.time === 0 && w.naMao == null,
@@ -1231,14 +1233,16 @@ const ESTADOS = {};
     alta1: (w, jogo) => jogo && w.voo && w.voo.time === 1 && w.posse == null && K.bolaAlta(w),
     cab0: (w, jogo) => jogo && w.jogadores.some(o => o.time === 0 && o.posicao !== 'GOL' && o.cab && o.cab.saiu && w.tick <= o.cab.tf),
   };
-  for (let i = 0; i < 9000 && Object.keys(ESTADOS).length < Object.keys(preds).length; i++) {
+  // (a partida inteira e, se preciso, a semente seguinte: a bola nas mãos do goleiro do time 1 depende do sorteio dos lances —
+  // com as regras dos itens 74 e 127 a partida 3102 inteira não tinha nenhuma; a busca para quando acha as 9 situações)
+  for (let i = 0; i < 2 * 4 * 3600 + 4000 && Object.keys(ESTADOS).length < Object.keys(preds).length; i++) {
     P.passoPartida(mm, P.entradaDemoPartida(mm));
     if (mm.tick < 600) continue;
     const jogo = mm.partida.estado === 'jogo' && !(mm.parada && !mm.parada.rolou) && mm.golTick == null;
     const d = mm.posse != null ? porId(mm, mm.posse) : null;
     for (const k in preds) if (!ESTADOS[k] && preds[k](mm, jogo, d)) ESTADOS[k] = SIM.copiarMundo(mm);
   }
-  info('E estados de partida achados (semente 3102)', Object.keys(ESTADOS).map(k => `${k}@${ESTADOS[k].tick}`).join(' '), '9 situações');
+  info(`E estados de partida achados (semente ${sem})`, Object.keys(ESTADOS).map(k => `${k}@${ESTADOS[k].tick}`).join(' '), '9 situações');
 }
 /** O jogador de linha do time 0 mais perto de (x, z) (sem `fora`). */
 function linhaPerto(w, x, z, fora = -1) {
@@ -1615,6 +1619,102 @@ const igualEstado = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   reg('E9 o companheiro deitado no carrinho não "chega antes": a recepção assistida do controlado e o goleiro com o pé seguem como sem ele',
     `recepção assistida: deitado ${sn(r.recep_deitado)}, ausente ${sn(r.recep_ausente)}, de pé ${sn(r.recep_dePe)}; goleiro vai com o pé: deitado ${sn(r.gk_deitado)}, ausente ${sn(r.gk_ausente)}, de pé ${sn(r.gk_dePe)}`,
     'deitado = ausente (sim); de pé: não', r.ativo1 && r.ativo2 && r.recep_deitado && r.recep_ausente && !r.recep_dePe && r.gk_deitado && r.gk_ausente && !r.gk_dePe);
+}
+
+// E10 (item 78): as outras listas em que o deitado no carrinho ainda contava como quem joga a bola — cada uma REPRODUZIDA
+// (deitado × ausente × de pé no mesmo ponto: deitado tem de dar o que dá ausente; de pé, o controle, muda a escolha) antes da
+// guarda `o.carrinho`: (a) o goleiro que varre a bola solta (goleiro.js varrer: o adversário deitado perto dela o segurava);
+// (b) a saída do goleiro no 1×1 (goleiro.js semCobertura: o companheiro deitado na linha "cobria"); (c) as opções do lateral
+// (lateral.js opcoesLateral); (d) o alvo da cobrança da IA (partida.js alvoCobranca, o tiro livre indireto); (e) quem ataca a
+// bola do escanteio cruzado (bolas-paradas.js atacaABola). A marcação na área e a zona da IA (ia-tatica.js marcarNaArea e a
+// zona) não foram reproduzidas aqui (ficam como estão: FILA, item 78).
+{
+  const GKM = await imp('goleiro.js'), LT = await imp('lateral.js'), BP = await imp('bolas-paradas.js');
+  /** A partida em jogo com todos longe (no campo de lá: x 38–48) e os goleiros nos gols. */
+  const mundoE10 = () => {
+    const w = P.criarPartida({ semente: 3207, minutosPorTempo: 4 });
+    w.partida.estado = 'jogo'; w.parada = null; w.golTick = null; w.voo = null; w.naMao = null; w.posse = null; w.faltaPendente = null; w.eventos = [];
+    w.ataca = { 0: 1, 1: -1 }; w.tick = 1000;
+    let n = 0;
+    for (const o of w.jogadores) {
+      if (o.posicao === 'GOL') P.teleportar(o, o.time === 0 ? -51 : 51, 0, o.time === 0 ? 0 : Math.PI);
+      else { P.teleportar(o, 38 + (n % 5) * 2.5, -30 + Math.floor(n / 5) * 12 + (o.time ? 3 : 0), 0); n++; }
+    }
+    return w;
+  };
+  /** j deitado no carrinho (aperto 50 ticks antes, a 5 m/s no rumo `ang`) com o centro do quadro de agora em (x, z). */
+  const deitar = (w, j, x, z, ang) => {
+    P.teleportar(j, x, z, ang); j.vx = 5 * Math.cos(ang); j.vz = 5 * Math.sin(ang); j.quadril = CC.hPe;
+    const c = K.montarCarrinho(j, w.tick - 50, { bola: null, prever: null });
+    let q = K.quadroCarrinho(c, K.tempoCarrinho(c, w.tick), K.novoQuadroCarrinho());
+    const dx = x - q.x, dz = z - q.z;
+    c.x0 += dx; c.z0 += dz; c.levX += dx; c.levZ += dz;
+    for (const p of c.p0) { p.x += dx; p.z += dz; }
+    j.carrinho = c;
+    q = K.quadroCarrinho(c, K.tempoCarrinho(c, w.tick), K.novoQuadroCarrinho());
+    j.x = q.x; j.z = q.z; j.vx = q.vx; j.vz = q.vz; j.rumo = q.yaw;
+    return K.carrinhoAtivo(j, w.tick);
+  };
+  const por = (w, caso, j, x, z, ang) => { if (caso === 'deitado') return deitar(w, j, x, z, ang); if (caso === 'dePe') P.teleportar(j, x, z, ang); return true; };
+  const linha = (w, t) => w.jogadores.filter(o => o.time === t && o.posicao !== 'GOL');
+  const r = { ativo: true };
+  for (const caso of ['deitado', 'ausente', 'dePe']) {
+    // (a) varrer: a bola solta rolando para a área do time 0; o adversário ao lado do caminho dela
+    {
+      const w = mundoE10(), g = w.jogadores.find(o => o.time === 0 && o.posicao === 'GOL');
+      P.teleportar(g, -50.5, 0, 0);
+      Object.assign(w.bola, BL.criarBola(-41, 2)); w.bola.v.x = -3; w.bola.rolando = true;
+      r.ativo &&= por(w, caso, linha(w, 1)[0], -43, 2.6, Math.PI);
+      GKM.movimentoGoleiro(w, g, false);
+      r['a_' + caso] = !!g.varre?.ok;
+    }
+    // (b) 1×1: o adversário dono da bola a 12,5 m do gol do time 0, indo para ele, com a bola 8 m à frente (o toque longo:
+    // o goleiro chega antes); o companheiro do goleiro na linha dele ao gol
+    {
+      const w = mundoE10(), g = w.jogadores.find(o => o.time === 0 && o.posicao === 'GOL'), a = linha(w, 1)[0];
+      P.teleportar(g, -51, 0, 0);
+      P.teleportar(a, -40, 0, Math.PI); a.vx = -5;
+      Object.assign(w.bola, BL.criarBola(-48, 0)); w.posse = a.id;
+      r.ativo &&= por(w, caso, linha(w, 0)[0], -43.5, 0.3, Math.PI);
+      w.eventos = [];
+      GKM.movimentoGoleiro(w, g, false);
+      r['b_' + caso] = w.eventos.some(e => e.tipo === 'saidaGoleiro' && e.modo === '1x1');
+    }
+    // (c) as opções do lateral: o cobrador na linha (z = 33,9) com a bola; o companheiro a ~11 m (dIdeal)
+    {
+      const w = mundoE10(), c = linha(w, 0)[0], o = linha(w, 0)[1];
+      P.teleportar(c, 0, 33.9, -Math.PI / 2); Object.assign(w.bola, BL.criarBola(0, 33.5)); w.posse = c.id;
+      r.ativo &&= por(w, caso, o, 4, 23.5, -Math.PI / 2);
+      r['c_' + caso] = LT.opcoesLateral(w, c, []).some(q => q.id === o.id);
+    }
+    // (d) o alvo da cobrança da IA (tiro livre indireto no meio-campo): o companheiro a 12 m é o único ao alcance
+    {
+      const w = mundoE10(), c = linha(w, 0)[0], o = linha(w, 0)[1];
+      P.teleportar(c, -5, 0, 0); Object.assign(w.bola, BL.criarBola(-4.6, 0)); w.posse = c.id;
+      w.parada = { tipo: 'tiroLivre', direto: false, time: 0, x: -4.6, z: 0, cobrador: c.id, rolou: false, inicio: w.tick, raio: 9.15 };
+      r.ativo &&= por(w, caso, o, 6, 5, 0);
+      r['d_' + caso] = P.alvoCobranca(w, c, 'tiroLivre')?.para === o.id;
+    }
+    // (e) o escanteio cruzado do time 1: quem do time 0 ataca a bola (o mais perto do ponto dela); o companheiro dele perto
+    {
+      const w = mundoE10(), j = linha(w, 0)[0], o = linha(w, 0)[1], cob = linha(w, 1)[0];
+      const alvo = { x: -46, z: 1 };
+      P.teleportar(j, -46, 4, Math.PI / 2);
+      Object.assign(w.bola, BL.criarBola(-52, 33)); w.bola.p.y = 3;
+      w.voo = { tipo: 'lancamento', de: cob.id, time: 1, para: null, alvo, tick0: w.tick - 10, tickChave: w.tick - 10, tickChegada: w.tick + 30, alto: true };
+      w.partida.bp = { tipo: 'escanteio', time: 1, sz: 1, tick: w.tick - 10, papeis: [{ id: j.id, papel: 'zona', zona: 'meio', u: 6, w: 0, su: 0, sw: 0, marca: -1 }] };
+      r.ativo &&= por(w, caso, o, -46.2, 1.8, Math.PI / 2);
+      const out = BP.alvoBolaParada(w, j, { x: 0, z: 0, correr: false });
+      r['e_' + caso] = !!out && Math.abs(out.x - alvo.x) < 1e-9 && Math.abs(out.z - alvo.z) < 1e-9;
+    }
+  }
+  const sn = b => (b ? 'sim' : 'não');
+  const nomes = { a: 'goleiro varre', b: 'goleiro sai no 1×1', c: 'opção do lateral', d: 'alvo da cobrança', e: 'ataca a bola do escanteio' };
+  const ruins = [];
+  for (const k of 'abcde') if (r[`${k}_deitado`] !== r[`${k}_ausente`] || r[`${k}_dePe`] === r[`${k}_ausente`]) ruins.push(k);
+  reg('E10 o deitado no carrinho não conta nas outras listas (item 78): deitado = ausente; de pé muda a escolha',
+    `${'abcde'.split('').map(k => `${nomes[k]}: deitado ${sn(r[k + '_deitado'])}, ausente ${sn(r[k + '_ausente'])}, de pé ${sn(r[k + '_dePe'])}`).join('; ')}`,
+    'deitado = ausente ≠ de pé, nas 5', r.ativo && ruins.length === 0);
 }
 
 // ------------------------------------------------------------------ B: o contato da perna desenhada com a bola
@@ -2314,8 +2414,8 @@ else {
     reg('D2 DOGSO: fora da área vermelho; na área tentando a bola pênalti + amarelo; sem intenção pênalti + vermelho', r.map(x => `${x[0]}: ${x[2]}`).join('; '), 'a Regra 12.4', r.every(x => x[1]));
   }
 
-  // ---- D3: SPA na própria área tentando a bola → pênalti SEM cartão (só no carrinho); fora da área → amarelo 'spa'; a DIVIDIDA
-  // e o bote da IA no mesmo lance continuam como hoje (amarelo)
+  // ---- D3: SPA na própria área tentando a bola → pênalti SEM cartão (o carrinho, e desde o item 74 também a DIVIDIDA e o bote
+  // da IA); sem tentar a bola (o carrinho sem a intenção, a carga) e fora da área → amarelo 'spa'
   {
     // o condutor na área correndo para a frente e para fora (não é DOGSO: o ângulo do gol; contra a perna que vem de −z), com
     // 2 defensores à frente (o do carrinho e mais um)
@@ -2330,8 +2430,9 @@ else {
       ['carrinho na área, tentando', 42, 'carrinho', true, 'pênalti sem cartão'],
       ['carrinho na área, sem tentar', 42, 'carrinho', false, "pênalti + amarelo 'spa'"],
       ['carrinho fora da área', 28, 'carrinho', true, "tiro livre + amarelo 'spa'"],
-      ['DIVIDIDA na área (como hoje)', 42, 'dividida', true, "pênalti + amarelo 'spa'"],
-      ['bote da IA na área (como hoje)', 42, 'bote', true, "pênalti + amarelo 'spa'"],
+      ['DIVIDIDA na área (item 74)', 42, 'dividida', true, 'pênalti sem cartão'],
+      ['bote da IA na área (item 74)', 42, 'bote', true, 'pênalti sem cartão'],
+      ['carga na área (sem tentar a bola)', 42, 'carga', false, "pênalti + amarelo 'spa'"],
     ]) {
       const { w, j, a } = montar(x);
       const spa = FT.ataquePromissor(w, a) && !FT.chanceClara(w, a, j);
@@ -2349,7 +2450,7 @@ else {
       const ok = !!res?.f && res.f.origem === 'carrinho' && res.f.cartao == null && res.w.eventos.some(e => e.tipo === 'penaltiMarcado') && res.w.partida.cartoesPendentes.length === 0;
       r.push(['o contato montado na área (mirou)', ok, res?.f ? `${res.f.origem}, cartão ${res.f.cartao}, pênalti ${res.w.eventos.some(e => e.tipo === 'penaltiMarcado')}` : 'sem falta']);
     }
-    reg('D3 SPA na área tentando a bola: pênalti SEM cartão só no carrinho; fora da área e a DIVIDIDA/bote: amarelo', r.map(x => `${x[0]}: ${x[2]}`).join('; '), 'a Regra 12.4', r.every(x => x[1]));
+    reg('D3 SPA na área tentando a bola (carrinho, DIVIDIDA, bote): pênalti SEM cartão; sem tentar e fora da área: amarelo', r.map(x => `${x[0]}: ${x[2]}`).join('; '), 'a Regra 12.4', r.every(x => x[1]));
   }
 
   // ---- D4: a vantagem — o condutor segue com a bola indo para a frente (8 m/s; a falta tira metade) → evento vantagem; a falta

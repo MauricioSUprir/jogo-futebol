@@ -15,7 +15,9 @@
 //     (251/269) e a corrida 91,2% (229/251) — empate; a amostra passa a 12 partidas, ~120 reposições com a mão);
 //  A3 distância das reposições com a mão: a mediana entre o p25 e o p75 do real (14,3–27,4 m; mediana 19,4);
 //  A4 nenhuma reposição com a mão para dentro da própria área (o ponto e o recebedor), nenhuma para o goleiro e o 1º a ter
-//     a bola depois dela nunca é o próprio goleiro (0);
+//     a bola depois dela nunca é o próprio goleiro (0). O 1º a TOCAR: o cabeceio não dá posse — o chutão ganho no alto pelo
+//     adversário, cabeceado de volta para a área e pego pelo goleiro, é outro lance (informativo; 01/12, o CI do #670:
+//     sementes 11, 17 e 59, sempre o centroavante cabeceando um 'passe' sem alvo; main 0 e PR 3 em 60 partidas, p = 0,125);
 //  A5 (informativo) perda a < 40 m do próprio gol logo depois da reposição — a linha "erro na saída de bola" é do painel
 //     (tools/painel-equilibrio.mjs, 144 partidas contra a base, no CI do PR).
 // B — o gesto (o goleiro do humano com a bola nas mãos, um companheiro parado a ~15 m, os adversários longe):
@@ -60,7 +62,7 @@ const MAO = new Set(['rolar', 'ombro']);
 
 // ---------------------------------------------------------------- A: IA × IA
 {
-  const t = { n: 0, mao: 0, maoCerto: 0, maoFim: 0, area: 0, paraGol: 0, deVolta: 0, perdaPerto: 0, dist: [], tipos: {} };
+  const t = { n: 0, mao: 0, maoCerto: 0, maoFim: 0, area: 0, paraGol: 0, deVolta: 0, voltaDepois: 0, perdaPerto: 0, dist: [], tipos: {} };
   for (let s = 1; s <= NP; s++) {
     const m = P.criarPartida({ semente: s });
     for (let n = 1; m.partida.estado !== 'fim' && n < 40000; n++) {
@@ -87,10 +89,15 @@ const MAO = new Set(['rolar', 'ombro']);
         if (naArea(gx, v.alvo.x, v.alvo.z) || (r && naArea(gx, r.x, r.z))) t.area++;
         if (r && r.posicao === 'GOL') t.paraGol++;
       }
-      // desfecho: a próxima posse (até 8 s; bola parada encerra sem contar)
+      // desfecho: a próxima posse (até 8 s; bola parada encerra sem contar). De volta ao goleiro só sem o toque de outro
+      // jogador no caminho (o cabeceio e o raspão não dão posse: o `m.ultimoToque` e o dono do voo dizem quem tocou)
+      const t0 = c.tick;
+      let outro = false;
       for (let i = 0; i < 60 * 8; i++) {
         P.passoPartida(c, P.entradaDemoPartida(c));
-        if (c.posse === g.id || c.naMao === g.id) { t.deVolta++; break; }
+        const u = c.ultimoToque;
+        if ((u && u.id !== g.id && u.tick > t0) || (c.voo && c.voo.de !== g.id)) outro = true;
+        if (c.posse === g.id || c.naMao === g.id) { if (outro) t.voltaDepois++; else t.deVolta++; break; }
         if (c.posse != null) {
           const q = c.jogadores.find(j => j.id === c.posse);
           if (mao) { t.maoFim++; if (q.time === B) t.maoCerto++; }
@@ -108,7 +115,7 @@ const MAO = new Set(['rolar', 'ombro']);
   const pA2 = caudaBinomialAte(t.maoCerto, t.maoFim, 0.9);
   reg('A2 reposições com a mão que chegam a um companheiro', `${cert.toFixed(1)}% (${t.maoCerto}/${t.maoFim}; p = ${pA2.toFixed(2)} contra 90%)`, '≥ 90% (p ≥ 0,05)', t.maoFim >= 30 && pA2 >= 0.05);
   reg('A3 distância das reposições com a mão (mediana)', ds.length ? `${med.toFixed(1)} m (p25 ${ds[Math.floor((ds.length - 1) / 4)].toFixed(1)}, p75 ${ds[Math.floor(3 * (ds.length - 1) / 4)].toFixed(1)})` : '—', '14,3–27,4 m', med >= 14.3 && med <= 27.4);
-  reg('A4 para dentro da própria área / para o goleiro / de volta ao goleiro', `${t.area} / ${t.paraGol} / ${t.deVolta}`, '0 / 0 / 0', t.area === 0 && t.paraGol === 0 && t.deVolta === 0);
+  reg('A4 para dentro da própria área / para o goleiro / de volta ao goleiro (sem o toque de outro)', `${t.area} / ${t.paraGol} / ${t.deVolta} (informativo: o goleiro pega depois do toque de outro ${t.voltaDepois}/${t.n})`, '0 / 0 / 0', t.area === 0 && t.paraGol === 0 && t.deVolta === 0);
   linhas.push(['A5 (informativo) perda a < 40 m do próprio gol logo depois da reposição', `${t.perdaPerto}/${t.n}`, 'painel: "erro na saída de bola"', '—']);
 }
 

@@ -4,7 +4,9 @@
 //  A. Cenas montadas (faltas.js): chegada por trás/lado/frente; bote por trás a ≥ FALTAS.temerario → temerário +
 //     amarelo; de frente sem ataque promissor → sem cartão; chance clara de gol (DOGSO) fora da área → vermelho; na
 //     área tentando jogar a bola → amarelo + pênalti; carga na chance clara (sem tentar a bola) na área → vermelho;
-//     falta tática no ataque promissor → amarelo.
+//     falta tática no ataque promissor → amarelo; (item 127) nenhuma falta tática na PRÓPRIA área (a cena do K5 do
+//     teste-classico em 2000 sorteios; fora dela, faltas); (item 74) SPA na própria área com a tentativa de jogar a bola (o bote
+//     da IA e a DIVIDIDA) → pênalti SEM cartão (Regra 12.4); a carga e fora da área → amarelo 'spa'.
 //  B. Regras (partida.js): (1) sem vantagem → apito, tiro livre DIRETO de quem sofreu no ponto, o cartão sai; (2) com
 //     a bola indo para a frente no ataque → vantagem; o outro time pega a bola no prazo → volta à falta (tiro livre no
 //     ponto da falta); (3) na área → pênalti: na cobrança todos fora da área e da meia-lua e atrás da bola, menos o
@@ -27,6 +29,7 @@
 //   node tools/teste-faltas.mjs              (lógica do repositório)
 //   node tools/teste-faltas.mjs --js <pasta> (outra cópia da lógica; a publicada antes desta parte → REPROVA)
 //   node tools/teste-faltas.mjs --par 3      (no máximo 3 fatias da parte D ao mesmo tempo)
+//   node tools/teste-faltas.mjs --so-ab      (só as partes A e B: as cenas e as regras, sem o canhão nem as partidas)
 import { fork } from 'node:child_process';
 import os from 'node:os';
 import fs from 'node:fs';
@@ -87,7 +90,9 @@ if (args.includes('--filho-d')) {
   await new Promise(ok => process.send(r, ok));
   process.exit(0);
 }
-const filhosD = (async () => {
+// --so-ab: só as partes A e B (as cenas montadas e as regras; ~5 s), para conferir uma mudança no árbitro sem as partidas
+const SO_AB = args.includes('--so-ab');
+const filhosD = SO_AB ? Promise.resolve([]) : (async () => {
   const fatias = [];
   for (let s0 = D_SEM0; s0 < D_SEM0 + D_N; s0 += D_FATIA) fatias.push([s0, Math.min(D_FATIA, D_SEM0 + D_N - s0)]);
   const nPar = Math.max(1, Math.min(fatias.length, os.availableParallelism?.() ?? os.cpus().length, +arg('--par', 3)));
@@ -172,6 +177,65 @@ const caso = (nome, ok, det = '') => casos.push({ nome, ok: !!ok, det });
   const { m, A, D } = cena({ ax: 20, avx: 6, dx: 18.8, dvx: 6, outros: 'frente' });
   const f = F.montarFalta(m, D, A, 'tatica', false);
   caso('falta tática no ataque → amarelo (SPA), sem chance clara', !F.chanceClara(m, A, D) && f.cartao === 'amarelo', `${f.cartao}/${f.motivo}`);
+}
+// (item 127) a falta TÁTICA na PRÓPRIA área: nenhuma (o batido colado atrás do condutor num ataque promissor sem chance clara;
+// a cena do K5 do teste-classico). Antes o ramo SPA valia dentro da área: pênalti com amarelo por puxar a camisa. Fora da área
+// (o mesmo lance a x = 25) a falta tática continua.
+{
+  const R = await imp('rng.js');
+  const fT = {};
+  for (const [nome, u] of [['area', 44], ['fora', 25]]) {
+    const m = P.criarPartida({ semente: 3 });
+    m.partida.estado = 'jogo'; m.parada = null; m.golTick = null; m.foraDesde = null; m.voo = null; m.naMao = null;
+    const s = m.ataca[0];
+    const A = m.jogadores.find(j => j.time === 0 && j.posicao === 'ATA') ?? m.jogadores.find(j => j.time === 0 && j.posicao !== 'GOL');
+    const lin = m.jogadores.filter(j => j.time === 1 && j.posicao !== 'GOL');
+    const D = lin[0], B = lin[1];
+    for (const j of m.jogadores) {
+      if (j === A || j === D || j === B) continue;
+      if (j.posicao === 'GOL') P.teleportar(j, s * 51 * (j.time === 1 ? 1 : -1), 0, 0);
+      else P.teleportar(j, -s * (20 + (j.vagaIdx ?? 0)), ((j.vagaIdx ?? 0) - 5) * 3, 0);
+    }
+    P.teleportar(A, s * u, 2, s > 0 ? 0 : Math.PI); A.vx = s * 5; A.vz = 0;
+    P.teleportar(D, s * (u - 0.9), 2, s > 0 ? 0 : Math.PI); D.vx = s * 5; D.vz = 0;
+    P.teleportar(B, s * (u + 4), 2, s > 0 ? Math.PI : 0); B.vx = 0; B.vz = 0;
+    m.bola.p.x = s * (u + 0.35); m.bola.p.z = 2; m.bola.p.y = 0.11; m.posse = A.id; m.eventos = []; m.faltaPendente = null;
+    const spa = F.ataquePromissor(m, A) && !F.chanceClara(m, A, D);
+    let n = 0, pen = 0;
+    for (let k = 1; k <= 2000; k++) {
+      m.rng = R.criarRng(k);
+      const f = F.faltaTatica(m, D, A, 1);
+      if (f) { n++; if (f.area) pen++; }
+    }
+    fT[nome] = { n, pen, spa };
+  }
+  caso('falta tática na própria área: nenhuma em 2000 sorteios (fora da área, a mesma cena tem faltas)',
+    fT.area.spa && fT.fora.spa && fT.area.n === 0 && fT.fora.n > 0, `na área ${fT.area.n} (pênaltis ${fT.area.pen}) · fora ${fT.fora.n}`);
+}
+// (item 74) SPA na PRÓPRIA área com a tentativa de jogar a bola (o bote da IA e a DIVIDIDA, como já era no carrinho): pênalti
+// SEM cartão (Regra 12.4: "except where the referee awards a penalty kick for an offence which was an attempt to play the ball
+// or for a challenge for the ball"); sem tentar a bola (a carga) e fora da área, amarelo 'spa'
+{
+  const r = [];
+  for (const [nome, ax, origem, tentou, esperado] of [
+    ['bote da IA na área', 42, 'bote', true, 'pênalti sem cartão'],
+    ['DIVIDIDA na área', 42, 'dividida', true, 'pênalti sem cartão'],
+    ['carga na área (sem tentar a bola)', 42, 'carga', false, "pênalti + amarelo 'spa'"],
+    ['bote da IA fora da área', 28, 'bote', true, "tiro livre + amarelo 'spa'"],
+  ]) {
+    // o condutor no ataque promissor (correndo para a frente, 2 defensores à frente: o do lance e mais um no caminho
+    // dele — sem chance clara), o defensor chegando de lado devagar (imprudente)
+    const { m, A, D } = cena({ ax, az: 10, avx: 5, dx: ax - 0.6, dz: 10.9, dvx: 1 });
+    const B = m.jogadores.find(j => j.time === 1 && j !== D && j.posicao !== 'GOL');
+    const gx = m.ataca[0] * CAMPO.meioX, dg = Math.hypot(gx - ax, 10);
+    P.teleportar(B, ax + 4 * (gx - ax) / dg, 10 - 4 * 10 / dg, Math.PI); // no caminho até o gol: não é chance clara
+    const spa = F.ataquePromissor(m, A) && !F.chanceClara(m, A, D);
+    const f = F.montarFalta(m, D, A, origem, tentou);
+    const got = `${f.area ? 'pênalti' : 'tiro livre'}${f.cartao ? ` + ${f.cartao} '${f.motivo}'` : ' sem cartão'}`;
+    r.push({ nome, ok: spa && f.grau === 'imprudente' && got === esperado, det: `${got}${spa ? '' : ' (o lance não é SPA!)'}` });
+  }
+  caso('SPA na própria área tentando a bola (bote, DIVIDIDA): pênalti sem cartão; a carga e fora da área: amarelo',
+    r.every(x => x.ok), r.map(x => `${x.nome}: ${x.det}`).join('; '));
 }
 const okA = casos.filter(c => c.ok).length;
 reg('A. cenas da Regra 12', `${okA}/${casos.length}${casos.filter(c => !c.ok).map(c => ` · falhou: ${c.nome} (${c.det})`).join('')}`, 'todas', okA === casos.length);
@@ -290,6 +354,7 @@ function apitar(m, f) {
 }
 
 // ------------------------------------------------------------------ C. canhão de pênaltis
+if (SO_AB) fim();
 {
   const N = +(arg('--penaltis', 400));
   const res = { gol: 0, defesa: 0, fora: 0, nada: 0 };

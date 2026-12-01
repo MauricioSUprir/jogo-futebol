@@ -193,7 +193,9 @@ await p.evaluate(() => TM.ui.go("livre3d"));
 await espera(400);
 const antes = await armazenamentoTM();
 
-// 5) "Treinar em 3D": o GOLAÇO no quadro com o pedido modo "livre"
+// 5) "Treinar em 3D": o GOLAÇO no quadro com o pedido modo "livre" — com a tela antes do jogo (item 113 da FILA do golaco: as
+// fotos nas fichas; com o webdriver a tela fica desligada sem o parâmetro, como no testar-3d)
+await p.evaluate(() => { TM.tm3d.PARAMS = "&prepartida=1"; });
 await clicaTexto("^Treinar em 3D$");
 let fr = await espera3d();
 confere("5 o GOLAÇO abre no quadro e avisa o TM (pronto: o aviso e o X do TM somem)", !!fr && await p.evaluate(() => {
@@ -209,7 +211,31 @@ if (fr) {
   });
   confere("5 o pedido do Livre: modo 'livre', o humano no time 0 (Seu time em casa), sem trava nem controle",
     info.modo === "livre" && info.controle == null && info.humano === 0 && info.trava == null && info.casa === nomeSeu && info.userSide === "home" && info.livre == null, info);
-  // 6) o 3D no Modo Livre
+  // 5b) (item 113 da FILA do golaco) as fotos do Seu time (edição pro) nas fichas da tela antes do jogo do Livre
+  const fotos = await fr.evaluate(async () => {
+    // (item 113 da FILA do golaco) a edição pro: as fotos do pedido nas fichas da tela antes do jogo (a pré-carga ociosa
+    // depois do pronto; até 10 s), carregadas e por cima do busto
+    const g = window.__golaco, t0 = performance.now(), dorme = ms => new Promise(ok => setTimeout(ok, ms));
+    const vistas = () => [...document.querySelectorAll('#prepartida .pp-foto')].filter(im => im.complete && im.naturalWidth > 0 && im.getBoundingClientRect().width > 4).length;
+    while (performance.now() - t0 < 10000 && !(g.tm.fotos.n > 0 && vistas() > 0)) await dorme(200);
+    return { edicao: g.tm.pedido.edicao, n: g.tm.fotos.n, prontas: g.tm.fotos.prontas, erros: g.tm.fotos.erros, tela: !!g.prepartida?.aberta, vistas: vistas() };
+  });
+  confere("5b a tela antes do jogo do Livre na edição pro: as fotos do pedido nas fichas (≥ 1 carregada, nenhum erro)",
+    fotos.edicao === "pro" && fotos.tela && fotos.n > 0 && fotos.vistas >= 1 && fotos.erros === 0, fotos);
+  // e segue pela tela como a pessoa: o "Jogar" (a aba primária) começa o modo, como sem ela
+  // (pela ação da API de testes da tela — prepartida.jogar(), o mesmo jogarPrepartida da aba: o .click() do DOM não começa nada e
+  // o fr.click do Playwright não acha a aba "estável" no quadro)
+  const saiu = await fr.evaluate(async () => {
+    const g = window.__golaco, dorme = ms => new Promise(ok => setTimeout(ok, ms));
+    g.prepartida?.jogar?.();
+    for (let i = 0; i < 100 && g.prepartida?.aberta; i++) await dorme(100);
+    return !g.prepartida?.aberta;
+  });
+  if (!saiu) confere("a tela antes do jogo sai pelo Jogar", false);
+  await espera(600);
+  await p.evaluate(() => { TM.tm3d.PARAMS = ""; });
+  // 6) o 3D no Modo Livre (lido de novo depois do Jogar da tela)
+  info = { ...info, ...await fr.evaluate(() => ({ mundo: window.__golaco.mundo.modo ?? null, temLivre: !!window.__golaco.livre })) };
   confere("6 o 3D abre no Modo Livre (__golaco.livre e o mundo 'livre')", info.temLivre && info.mundo === "livre", { temLivre: info.temLivre, mundo: info.mundo });
   await espera(1500);
   await print("6-livre-3d");

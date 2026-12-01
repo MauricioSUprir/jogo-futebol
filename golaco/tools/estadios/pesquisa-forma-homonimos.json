@@ -1,0 +1,112 @@
+[
+ {
+  "chave": "estadio centenario",
+  "cidade": "Caxias do Sul",
+  "nome_oficial": "Estádio Centenário",
+  "capacidade": 22132,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 14
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Social e cadeiras (oeste)",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A arquibancada mais funda: o contorno do estádio (OSM 146183620) vai a 49 m da lateral desse lado contra 22 m do outro; a cobertura (OSM 643225224, building=roof) tem 105 m × 20 m e cobre a parte de trás, de ~29 a 49 m da lateral. Os 50 camarotes do clube (sercaxias.com.br) ficam nela. Cadeiras azuis com blocos grenás (foto aérea GZH, 2023). Altura estimada."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Arquibancada leste (geral)",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Degraus de concreto baixos ao longo da avenida, em blocos grenás e azuis alternados (foto aérea); o contorno do OSM a 22 m da lateral. Altura estimada."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva norte",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A ponta em meia-lua da tigela, longe do gol (grama ~14 m atrás da linha de fundo na foto aérea); grená com o setor do meio azul (foto do Commons, 2019). Estimado. Os 4 mastros das bandeiras atrás do gol (foto de 2019) são pequenos demais para a marca 'mastros' do jogo (a de sustentação da cobertura): ficam de fora."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva sul",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A outra meia-lua, igual à norte. Estimado."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#8a6a55",
+   "sustentacao": "pilares",
+   "altura_m": 20,
+   "notas": "Só a social tem cobertura: o telhado plano marrom sobre pilares (foto aérea), 105 m de comprimento × 20 m de fundo (OSM 643225224); as curvas e a leste descobertas."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#c9c6bf",
+   "cor2": "#8b1e2e",
+   "led": "",
+   "descricao": "Muro e estrutura de concreto aparente cinza (a obra de 1976, em sete meses), com o grená do Caxias nas grades e nas placas; o pórtico de entrada da cidade fica perto."
+  },
+  "cadeiras": {
+   "cores": [
+    "#8b1e2e",
+    "#1d4fa0"
+   ],
+   "padrao": "setores",
+   "texto": "Grená e azul (as cores do Caxias) em blocos alternados em volta da tigela (foto aérea e foto do Commons, 2019)."
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres",
+    "descricao": "4 torres de refletores finas, de metal, nos cantos e ao longo da lateral leste",
+    "posicao": "cantos"
+   }
+  ],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "marcos": [
+    "o bairro Marechal Floriano subindo o morro, com casas coloridas e prédios atrás da curva norte (foto do Commons, 2019)",
+    "a avenida ao lado da arquibancada leste",
+    "a RST-453, a saída para Porto Alegre"
+   ],
+   "descricao": "Estádio de bairro em Caxias do Sul, com a cidade no morro atrás de uma das curvas e casas em volta."
+  },
+  "orientacao_graus": 11,
+  "foto_confere": true,
+  "fontes": [
+   "https://pt.wikipedia.org/wiki/Estádio_Francisco_Stédile",
+   "https://sercaxias.com.br/o-clube/o-centenario/",
+   "https://www.openstreetmap.org/way/146183620",
+   "https://www.openstreetmap.org/way/643225224",
+   "https://www.openstreetmap.org/way/275861225",
+   "https://commons.wikimedia.org/wiki/File:Estádio_Francisco_Stédile_2019.jpg",
+   "https://gauchazh.clicrbs.com.br/pioneiro/esportes/noticia/2023/01/ruas-bloqueadas-e-portoes-de-acesso-ao-centenario-tudo-sobre-o-jogo-caxias-x-gremio-cld53ymhm00el01819akr2j9m.html",
+   "foto do TM (br3-caxias.jpg)"
+  ],
+  "confianca": "media"
+ }
+]

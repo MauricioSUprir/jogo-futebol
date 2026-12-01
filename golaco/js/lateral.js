@@ -82,7 +82,8 @@ export function opcoesLateral(m, c, out = []) {
   _cand.length = 0;
   const b = m.bola.p, lado = ataca(m, c.time);
   for (const o of m.jogadores) {
-    if (o.time !== c.time || o === c || o.posicao === 'GOL' || o.papel === 'parado') continue;
+    // (no carrinho — carrinho.js —, deitado: não é opção até ficar de pé; item 78)
+    if (o.time !== c.time || o === c || o.posicao === 'GOL' || o.papel === 'parado' || o.carrinho) continue;
     const d = MD.hypot(o.x - b.x, o.z - b.z);
     if (d < L.dMin || d > L.dMax) continue;
     const u = (o.x - b.x) * lado;

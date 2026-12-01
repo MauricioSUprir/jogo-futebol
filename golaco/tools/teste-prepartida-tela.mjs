@@ -40,7 +40,10 @@
 //       quadro preso 3,6 s (na base ele armava de novo); R4* a reserva (o módulo da tela bloqueado: a abertura de texto) tem o
 //       "Simular partida" no canto de baixo, sem encostar no texto da abertura → tm3d:sair 'simular', tick 0. Na base reprovam
 //   E15 desenho (celular Média): ≤ 40 chamadas e ≤ 130 mil triângulos com a tela; ≤ 31 desenhos 3D por segundo
-//   E16 download: os bytes até +2,5 s com a tela ≤ os sem ela + 140 KB; a TM Cond só com a tela
+//   E16 download: os bytes até +2,5 s com a tela ≤ os sem ela + 140 KB; a TM Cond só com a tela; E16b (item 101: a meta da
+//       especificação do item 64 que ficou fora) com ?tm e a tela, o download até o 3D PRONTO (nosso servidor + o CDN, crus, como o
+//       teste-carga), na edição pública e na pro (o PED_A) — INFORMATIVO: a meta da especificação (≤ 3,85 MB) já não cabe nem sem
+//       ?tm (3,85 MB em 01/12; pública 4,14, pro 4,96: a decisão vai ao dono)
 //   E17 contraste: a luminância (mediana) atrás da info e da barra ≤ 50/255, de dia e de noite, nos dois fundos
 //   E18 em pé: o #girar cobre, o fundo para; deitado de novo, o mesmo foco
 //   E19 voltas: "Jogar de novo" mostra a tela; "Reiniciar partida" no meio não; a troca de modo mostra a do modo novo; E19b o
@@ -2034,6 +2037,23 @@ if (faz('carga')) {
   meta('E16 download: o que a tela baixa a mais até +2,5 s ≤ 140 KB transferidos (js/css/svg com gzip, como o GitHub Pages; as fontes woff2 cruas); a TM Cond só com a tela',
     `+${gz.toFixed(1)} KB transferidos (+${cru.toFixed(1)} KB crus): ${extra.map(([k, v]) => `${k.split('/').pop()} ${(v.gz / 1024).toFixed(1)}`).join(', ')}; TM Cond sem a tela: ${condSem.join(', ') || '—'}`,
     '≤ 140 KB; a TM Cond só com a tela', gz <= 140 && cond.length >= 1 && condSem.length === 0);
+  // E16b (item 101) com ?tm: o download até o 3D pronto (o __golaco.pronto), como o teste-carga conta (crus: nosso servidor + CDN)
+  const ateOPronto = async ped => {
+    const s = await servidor(0, RAIZ);
+    const { navegador, contexto, pagina: pg, cdnBytes } = await abrir({ largura: 1280, altura: 720 });
+    await contexto.addInitScript(([id, json]) => { try { localStorage.setItem('tm3d:pedido:' + id, json); } catch (_) { /* */ } }, [ped.id, JSON.stringify(ped)]);
+    try {
+      await pg.goto(`${s.url}?tm=${ped.id}&${Q}&prepartida=1`);
+      await pg.waitForFunction(() => window.__golaco?.pronto, null, { timeout: 240000 });
+      const aberta = await pg.evaluate(() => !!window.__golaco.prepartida?.aberta);
+      return { mb: (s.bytes() + cdnBytes()) / 1048576, srv: s.bytes() / 1024, cdn: cdnBytes() / 1024, aberta };
+    } finally { await navegador.close(); await s.fechar(); }
+  };
+  const tmPub = await ateOPronto({ ...PED_A, id: 'tCargaPub' }), tmPro = await ateOPronto({ ...PED_A, id: 'tCargaPro', edicao: 'pro' });
+  const txt = (n, r) => `${n} ${r.mb.toFixed(2)} MB (nosso ${r.srv.toFixed(0)} KB + CDN ${r.cdn.toFixed(0)} KB; a tela ${r.aberta ? 'aberta' : 'FECHADA'})`;
+  // (informativo: a meta da especificação do item 64, ≤ 3,85 MB, já não cabe nem sem ?tm — 3,85 MB em 01/12 —; a tela aberta vale)
+  meta('E16b INFO download com ?tm e a tela até o 3D pronto (pública e pro; a especificação pedia ≤ 3,85 MB)', `${txt('pública', tmPub)} · ${txt('pro', tmPro)}`, 'informativo; a tela aberta nas duas',
+    tmPub.aberta && tmPro.aberta);
 }
 
 await srv.fechar();

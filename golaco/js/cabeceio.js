@@ -114,10 +114,22 @@ export function planejarPulo(m, j, tc, bx, by, bz, ux, uz, nx = 0, nz = 0, folga
   return j.cab;
 }
 
-/** O pulo/cabeceio de j está desenhado no tick t (de tA a tf)? */
+/** O pulo/cabeceio de j está desenhado no tick t (de tA a tf; com o relógio parado no apito, `congela`)? */
 export function puloAtivo(j, t) {
   const c = j.cab;
-  return !!c && t >= c.tA && t <= c.tf;
+  if (!c) return false;
+  const k = tickPulo(c, t);
+  return k >= c.tA && k <= c.tf;
+}
+
+/**
+ * O tick do QUADRO do pulo (item 72): o tick, ou o do apito (`congela`, gravado por partida.js fimDoTempo; no intervalo e
+ * no fim o passoPartida só anda o tick, e sem isto o desenho continuava o pulo com o corpo parado). O molde é o carrinho
+ * (carrinho.js tempoCarrinho). A simulação nunca vê o `congela` (só existe do apito à saída do 2º tempo, que zera o plano:
+ * teleportar); as cenas copiam o plano sem ele.
+ */
+export function tickPulo(c, t) {
+  return c.congela != null && c.congela < t ? c.congela : t;
 }
 
 /** j está no ar no tick t (estado do tick: de td + 1 a tp − 1; em tp os pés já estão plantados)? */

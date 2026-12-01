@@ -17,6 +17,9 @@
 //    efeito na partida ficam no tools/teste-pressao-humano.mjs). Quem faz o companheiro apertar é a IA tática lendo
 //    o contrato m.pedidoPressao[time]: se a lógica não lê o pedido (com e sem o botão, o mesmo jogo), as linhas saem
 //    "AGUARDANDO" e não reprovam (com --estrito, reprovam);
+//  - (item 73) a DIVIDIDA errada não guarda o descanso: o controle sai dele 3 s depois e o bote da IA dele sai em ≤ 0,7 s
+//    tanto quanto na mesma cena sem a DIVIDIDA (≥ 80% dela; o condutor parado, a bola ao alcance; antes, 0%: o contador
+//    ficava guardado);
 //  - sem recuo: o treino continua bit a bit igual (tools/hash-igual.mjs, à parte).
 //   node tools/teste-defesa-humano.mjs                 (lógica do repositório)
 //   node tools/teste-defesa-humano.mjs --antes         (a mesma partida com a IA de antes: iaClassica)
@@ -278,6 +281,47 @@ for (const tipo of ['certa', 'errada', 'longe']) {
   reg('DIVIDIDA errada (logo depois do toque): o condutor passa', pc(p, n2), '≥ 70%', n2 >= NS && p / n2 >= 0.7);
   const [g3, , n3] = div.longe;
   reg('DIVIDIDA de longe (bola a > 1,5 m): ganha', pc(g3, n3), '0%', n3 >= NS && g3 === 0);
+}
+
+// (item 73) o descanso da DIVIDIDA errada NÃO fica guardado: a pessoa erra a DIVIDIDA (de longe: motivo 'longe'), fica 3 s
+// com o controle no defensor e o controle sai dele; com o condutor parado e a bola ao alcance do pé, o bote da IA desse
+// jogador sai nos 0,7 s seguintes (< os 0,75 s do semReacao) tanto quanto na MESMA cena sem a DIVIDIDA errada (o controle).
+// Antes o contador `descansoBote` só descia no boteIA (que não roda com a pessoa no controle): os 45 ticks ficavam guardados e
+// tiravam o bote dos primeiros 0,75 s em que a IA voltava a guiá-lo, a qualquer hora depois (0% das cenas).
+{
+  const n = { com: 0, sem: 0 }, bote = { com: 0, sem: 0 };
+  let errou = 0;
+  for (let s = 0; s < 40; s++) {
+    for (const caso of ['com', 'sem']) {
+      const sem = BASE + 40000 + s;
+      const c = { modo: 'reta', x0: 6, z0: 0, dist: 2.4, lado: 0, mag: 0, correr: false, posCond: 'ATA', posDef: 'ZAG' };
+      const { m, cond, def } = cena(sem, c);
+      const parado = { x: 0, z: 0, botoes: 0 };
+      let motivo = null;
+      // (com) o aperto de longe (bola a ~2 m: 'longe'); nos dois, 3 s com a pessoa no controle
+      for (let i = 0; i < Math.round(3.2 / PASSO); i++) {
+        S.passo(m, { 0: { x: 0, z: 0, botoes: caso === 'com' && i < 2 ? BOTAO.DIVIDIDA : 0 }, 1: parado });
+        for (const e of m.eventos) if (e.tipo === 'dividida' && e.id === def.id) motivo = e.motivo;
+      }
+      if (caso === 'com' && motivo === 'longe') errou++;
+      if (m.posse !== cond.id) continue;
+      // o defensor ao alcance da bola parada, de frente para o condutor; o controle passa a outro do time 0
+      const b = m.bola.p;
+      P.teleportar(def, b.x - 0.45, b.z, 0);
+      m.controlado[0] = m.jogadores.find(j => j.time === 0 && j !== def && j.posicao !== 'GOL').id;
+      n[caso]++;
+      let deu = false;
+      for (let i = 0; i < Math.round(0.7 / PASSO) && !deu; i++) {
+        S.passo(m, { 0: parado, 1: parado });
+        for (const e of m.eventos) if (((e.tipo === 'roubada' || e.tipo === 'boteErrado') && e.id === def.id) || (e.tipo === 'falta' && e.def === def.id)) deu = true;
+      }
+      if (deu) bote[caso]++;
+    }
+  }
+  const fc = bote.com / Math.max(1, n.com), fs = bote.sem / Math.max(1, n.sem);
+  reg('DIVIDIDA errada, o controle sai dele 3 s depois: o bote da IA dele em ≤ 0,7 s como sem a DIVIDIDA (nenhum descanso guardado)',
+    `com a DIVIDIDA errada ${pc(bote.com, n.com)} × sem ${pc(bote.sem, n.sem)} das cenas (a errada 'longe' em ${errou}/40)`,
+    '≥ 80% do "sem" (o "sem" ≥ 30%)', n.com >= 30 && errou >= 30 && fs >= 0.3 && fc >= 0.8 * fs);
 }
 
 // ------------------------------------------------------------------------------------ PRESSÃO
