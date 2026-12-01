@@ -1090,3 +1090,243 @@ novo os dedos seguem o antebraço; baixar a junta os enterra: item 77). Entre o 
 rolar por dentro das pernas deitadas (item 79). Na transição (os primeiros 0,4 s) o tornozelo desenhado chega a 11,6 m/s e a
 bola parada tocada de frente sai a até 0,70·|vc| (a perna da conta limitada a 2 m/s do corpo). O travado do TM (Rumo ao
 Estrelato) vê e usa o botão.
+
+## 19. Volume de ataque e a precisão do chute (itens 26 e 27, categoria E; 01/12)
+
+Pedido (FILA, itens 26 e 27; o dono aprovou a categoria E em 01/12): "poucos chutes e precisos demais" e os gols de ~1,8 para
+a faixa 2,3–3,5. Na main de 01/12 antes do #670 (61c25be; painel de 144, sementes 1001–1144): 1,76 ± 0,21 gol, 8,8 chutes, 55,2%
+no alvo, 18,1% de conversão, goleiro 68,6% (61,6% de 6 a 16,5 m, fora da faixa 55–60%), 37,8% dos chutes de fora da área. Na main
+do #670 (2a4bc9d, a base das medidas finais): 1,70 ± 0,21 gol, 8,6 chutes, 54,7% no alvo, 17,7% de conversão, goleiro 68,4% (60,4%
+de 6 a 16,5 m).
+
+### 19.1 O que os dados reais dizem (StatsBomb Open Data, medido aqui: `tools/pesquisa/chutes_sb.py`)
+
+275 partidas: Copa do Mundo 2022 (64), Euro 2024 (51) e as primeiras 160 da Premier League 2015/16. Sem os pênaltis.
+
+| Medida | real | o que se aproveitou |
+|---|---|---|
+| chutes por partida (90 min) | 24,8 | a ordem de grandeza da meta do dono |
+| no alvo / bloqueados / fora | 32,9 / 28,7 / 38,4% | a meta de precisão (o painel pede 28–38% no alvo) |
+| conversão · xG por chute | 9,1% · 0,093 | — |
+| de fora da área · de 25 m ou mais | 40,9% · 17,5% | — |
+| no alvo dos que NÃO foram bloqueados, por faixa (0–6 · 6–11 · 11–16,5 · 16,5–20 · 20–25 · 25–30 m) | 57 · 45 · 52 · 48 · 45 · 40% | o chute real erra metade de qualquer distância: o erro da partida (`erroChutePartida`) |
+| adversário de linha mais perto de quem chuta (freeze frame) | mediana 2,09 m; ≤ 2 m em 47,5%; ≤ 1 m em 15,1% | no alvo com ≤ 2 m 32,0% × 33,7% sem: a pressão quase não muda o no alvo — o erro vem do chute de jogo em si |
+| fora do alvo com a altura: só por cima · só de lado · os dois | 29 · 44 · 27% | o erro do chute vale nas duas direções (o de sempre: o vertical 0,6 do lateral) |
+| o fim da ação com a bola por faixa: % de chutes (0–6 · 6–11 · 11–16,5 · 16,5–20 · 20–25 · 25–30 · 30–35 m) | 85 · 76 · 41 · 27 · 18 · 7 · 1% | a decisão do condutor do jogo já chuta mais que isso em toda faixa (abaixo) |
+| posses por partida · chegam ao último terço · chegam à zona de chute (bola no pé a ≤ 25 m do gol) · terminam em chute | 180 · 63,4% · 30,4% · 12,3% | — |
+| das que chegam à zona, terminam em chute | 35,8% | o jogo: 88% |
+| como a posse chega à zona (por partida) | passe recebido 32,1 · conduzindo 15,3 · cruzamento 7,8 · retomada lá 1,0 | — |
+| passes do último terço certos · passes de fora para a zona certos | 72,8% (210 por partida) · 39,8% (55) | o jogo: 53,7% e 25,0% |
+| rebote (outro chute do mesmo time em ≤ 5 s) | 5,6% dos chutes | o jogo já tem 11–13%: nada a ganhar ali |
+
+Stats Perform, "Shots, Pressure, Clarity and the Premier League" (2019; Premier League 2017/18, 9.328 chutes, 24,5 por jogo):
+com pouca visão do gol 42% bloqueados e 40% fora; com muita, 61% no alvo; a conversão com pressão alta ou moderada 8–9%, com
+pouca 15%. Aproveitado: o real chuta muito e erra muito — o no alvo de ~1/3 é o normal, não o chute sob pressão.
+
+Jordet et al. 2020 (*Frontiers in Psychology*, 9.574 posses da Premier League): o jogador olha em volta mais antes de passar do
+que antes de qualquer outra ação, e quem olha mais acerta mais o passe. Aproveitado: o passador da IA confere a linha no toque
+(`confereLinha`).
+
+Hunter et al. 2018 (*Journal of Biomechanics*, "Modeling the two-dimensional accuracy of soccer kicks"): a variância do erro do
+chute, na horizontal e na vertical, cresce como uma potência da velocidade da bola; Andersen & Dörge 2011 (*Scandinavian Journal
+of Medicine & Science in Sports*): a velocidade da corrida de aproximação e a exigência de precisão trocam entre si. Aproveitado:
+os termos `corpo` (bater cruzado embalado) e `corrida` do erro da partida, pequenos — o real quase não muda com a pressão do mais
+perto (acima).
+
+### 19.2 O diagnóstico (`tools/volume-ataque.mjs`, a mesma conta no jogo; main, 24 partidas, sementes 1001–1024)
+
+| faixa (distância ao centro do gol) | ações com a bola por partida (real por 90 min) | % de chutes no fim da ação (real) | chutes por partida | no alvo (real) | conversão (real) | o tempo do condutor |
+|---|---|---|---|---|---|---|
+| 0–6 m | 0,8 (1,3) | 90 (85) | 0,71 | 59 (52) | 47 (38) | chute 99% |
+| 6–11 m | 1,8 (6,5) | 91 (76) | 1,63 | 56 (37) | 23 (16) | chute 83%, conduz 14% |
+| 11–16,5 m | 2,9 (14,1) | 96 (41) | 2,79 | 66 (37) | 25 (11) | chute 85%, conduz 13% |
+| 16,5–20 m | 1,1 (13,4) | 67 (27) | 0,75 | 44 (30) | 0 (5) | conduz 77%, chute 17% |
+| 20–25 m | 3,1 (26,0) | 73 (18) | 2,29 | 46 (27) | 7 (3) | conduz 64%, chute 28% |
+| 25–30 m | 3,0 (39,5) | 8 (7) | 0,25 | — | — | conduz 65%, chute 15%, passe 14% |
+| 30–35 m | 8,0 (56,3) | 0 (1) | 0 | — | — | conduz 67%, passe 24% |
+
+- **A decisão do chute não é o gargalo.** Com a bola no pé a até 25 m, o condutor da IA chuta MAIS que o real em toda faixa (96%
+  de 11 a 16,5 m, real 41%; 73% de 20 a 25 m, real 18%), e das posses que chegam a essa zona 88% terminam em chute (real 36%). Mais
+  peso no chute não muda o volume: `utilidade.chute` 3 → 5 deu 8,6 chutes (8,4) e 1,50 gol; o chute de longe (`chuteLonge` 0,25 →
+  0,6, `chuteMax` 28 → 30) deu 9,5 chutes e 1,58 gol — o condutor chuta da entrada da área em vez de chegar mais perto (as posses
+  que chegam à zona caíram de 6,8 para 3,3 por partida). Volta a lição do D7 (`PESQUISA-CATEGORIA-D.md` §9): o que não muda QUEM
+  chuta e DE ONDE não move o volume — aqui, o que não muda QUANTAS VEZES a bola chega ao pé de alguém perto do gol.
+- **Por posse o jogo já cria mais que o real.** 45,8 posses por partida: 43% chegam ao último terço (o painel pede 35–45%), 14,8%
+  à zona de chute (6,8 por partida), 16,7% terminam em chute (real 12,3%). O tempo é o limite: em 2 × 4 min o jogo faz ~1,1 chute
+  por minuto de jogo, contra ~0,28 do real em 90 min (~0,45 por minuto de bola rolando, com ~55 de bola rolando por jogo) — o
+  painel pede os números de uma partida de 90 min em 8 minutos. Para crescer, o volume tem de vir de MAIS chegadas por minuto: mais
+  posses que chegam à zona e mais posses.
+- **Como a posse chega à zona** (por partida): conduzindo 4,25, recebendo um passe 1,04, retomada lá 0,92, o resto ~0,6. No real,
+  por posse, conduzindo é igual (0,085 × 0,093), mas recebendo um passe na zona é 8 vezes mais (0,178 × 0,023): o jogo quase não
+  completa o passe para quem está perto do gol (25% dos 6,2 passes por partida para a zona chegam; real 40%).
+- **O passe do último terço se perde porque a conta não o vê se perder.** Das posses que chegam ao último terço sem chegar à
+  zona (24,9% de todas), 55% acabam num passe perdido; os passes de lá chegam em 53,7% (real 72,8%). Numa cópia instrumentada
+  (16 partidas), a conta da decisão dava ~100% de chance a esses passes (P ≥ 0,95 em 166 de 231) e chegavam 69%. Metade dos que se
+  perdiam batia num adversário no MESMO instante do toque (em ≤ 0,08 s, ele a 0,4–2,5 m de quem passa e a menos de 0,9 m da linha):
+  o 1º homem que apertava entrou na linha durante a carga do botão e o pé de apoio (0,3–0,9 s entre a decisão e o toque). A outra
+  metade, cortada no caminho por quem estava a 2–9 m da linha. A leitura do adversário onde ele estará em 0,5 s (o `passeAntecipa`
+  do D3, só contra a pessoa) quase não muda a conta na IA × IA (64 → 68%).
+- **O chute armado quase sempre sai** (82–94% por faixa, ~0,4–0,7 s do aperto ao toque): o bote na carga do chute não é o vazamento.
+- **Os rebotes já passam do real** (11–13% dos chutes saem até 5 s depois de outro do mesmo time; real 5,6%).
+- **O chute é preciso demais de perto.** Dos que não são bloqueados, vão no alvo ~65–76% de 6 a 25 m (real 45–52%); a IA mira a
+  `miraPoste` 2,6 m do poste longe do goleiro (a 1,06 m do meio do gol), e o erro do treino (`base × (1 + d/25)`) espalha pouco. A
+  conversão de 11 a 16,5 m é 25% (real 11%).
+
+### 19.3 A triagem (24 partidas, sementes 1001–1024, chutes da bola rolando; base = main 8,4 chutes e 1,92 gol)
+
+24 partidas cada (o erro-padrão é ~0,5 chute e ~0,3 gol: só as mudanças grandes e repetidas contam; a decisão é no painel).
+
+| Variação | chutes | gols | chegam à zona por partida | posses | entrou? |
+|---|---|---|---|---|---|
+| main | 8,4 | 1,92 | 6,8 | 45,8 | — |
+| mais peso no chute (`utilidade.chute` 3 → 5) | 8,6 | 1,50 | 6,9 | 45,2 | não |
+| chute de longe (`chuteLonge` 0,6, `chuteMax` 30) | 9,5 | 1,58 | 3,3 | 44,8 | não: troca o chute de perto pelo de longe |
+| a defesa só aperta a até 22 m do gol (`IA_DEFESA.perigo` 30) | 8,3 | 2,13 | 6,8 | 44,7 | não: o aperto perto da área não é o gargalo |
+| o passador confere a linha no toque, só no último terço (`confereLinha`) | 9,6 | 2,38 | 7,3 | 45,8 | sim |
+| ... no campo todo | 9,1 | 2,17 | 7,4 | 37,6 | não: menos posses (§7.1 de novo) |
+| + a chance do passe do último terço × 0,75 (`passeTerco`) | 10,5 | 1,58 | 7,7 | 42,6 | sim (0,8, a calibração medida) |
+| + a defesa lê o passe mais devagar e faz menos sombra (`livre.le` 0,3, `sombra` −) | 10,8 | 2,04 | 7,1 | 38,2 | não: as posses ficam mais longas, os chutes iguais |
+| um jogador no bolso entre as linhas (rascunho) | 9,1 | 1,75 | 6,9 | 44,2 | não: o passe para ele quase nunca valia (risco ≥ 0,8 em 62% das decisões, xT ~0,02) |
+| o condutor da categoria D (contra a pessoa) também na IA × IA | 6,5 | 1,04 | 4,2 | 34,4 | não: o condutor mais lento chega menos |
+| + CORRER com 6 m livres em qualquer lugar (`correrLivre` 10 → 6, `correrAte` 25 → 52) | 11,3 | 2,46 | 8,9 | 44,2 | sim |
+| ... com 4 m | 10,6 | 1,75 | 8,4 | 41,9 | não |
+| + o condutor mais rápido (`magConduz` 1) | 11,8 | 2,00 | 9,4 | 46,3 | não: o CORRER faz o efeito (sem ele, 10,5) |
+| + o time sobe com a jogada (a subida firme da categoria D na IA × IA) | 11,6 | 2,42 | 9,2 | 44,7 | não (no ruído) |
+| corridas nas costas também no último terço (`corridas.campoMin` 15 → 6) | 10,7 | 1,88 | 8,9 | 42,0 | não: as enfiadas para a zona não aumentaram |
+| mais cruzamentos (`cruzamentoP` +) | 11,0 | 2,04 | — | — | não |
+| chute de média distância (`chuteLonge` 0,35, `chuteMax` 30) | 11,0 | 1,58 | — | — | não: troca de novo |
+| a IA mira perto do canto (`miraPoste` 2,6 → 1,2) | 10,5 | 2,25 | 7,5 | 42,1 | não: no alvo 44,6%, mas o goleiro cai a 54,5% |
+| a saída de bola direta (`posseMeuCampo` 0,025 → 0,01, `posseRetomada` 0) | 11,8 | 2,04 | 10,1 | 50,1 | sim, mais leve (`posseMeuCampo` 0,015) |
+| a Média sai do bloco mais alto na IA × IA (`IA_DEFESA.engaja` 66 → 72) | 11,6 | 2,00 | 9,3 | 48,0 | sim |
+
+Painel de 48 (sementes 1001–1048; base 9,0 chutes, 1,77 gol, 53,3% no alvo, goleiro 67,9 / 61,7 / 84,5%) com o erro da partida
+e o goleiro (`base` do erro; `GOLEIRO.realista.c0` e `erroLonge`):
+
+| Combinação | chutes | gols | no alvo | conversão | goleiro: total / 6–16,5 / ≥ 16,5 m |
+|---|---|---|---|---|---|
+| confere + passeTerco + CORRER, erro 1,4 | 11,5 | 1,94 | 48,1% | 15,4% | 68,6 / 62,3 / 83,5 |
+| ... erro 1,7 | 11,0 | 1,79 | 40,8% | 13,7% | 66,5 / 59,8 / 80,7 |
+| + saída direta (0,01; retomada 0), erro 1,7 | 12,1 | 2,25 | 42,9% | 17,3% | 60,1 / 56,8 / 73,7 |
+| + Média 72 e retomada 0, erro 1,7 | 11,9 | 1,83 | 43,1% | 14,1% | 67,6 / 61,4 / 85,4 |
+| + Média 72 e saída 0,015, erro 1,5 | 12,0 | 2,46 | 48,9% | 18,9% | 62,5 / 55,0 / 79,1 |
+| ... erro 1,6, `c0` −1,25 | 12,4 | 2,10 | 41,7% | 14,9% | 65,0 / 59,9 / 78,0 |
+| ... erro 1,5, `c0` −1,3, `erroLonge` 0,06 | 12,2 | 2,42 | 49,6% | 18,5% | 63,9 / 54,1 / 84,5 |
+| a IA mira o meio de longe (rascunho; erro 1,6, `c0` −1,25) | 11,7 | 2,10 | 45,3% | 16,5% | 64,5 / 58,7 / 78,8 — não: o goleiro de longe igual |
+
+- O erro mais espalhado tira gols por dois lados: menos no alvo e o goleiro defendendo menos (os chutes no alvo vão mais perto
+  das traves). O `c0` do goleiro realista volta a faixa de 6 a 16,5 m; o `erroLonge` a de fora da área, que os contra-ataques
+  (chute de longe com o goleiro ainda se arrumando) derrubam.
+- Mais gols e menos no alvo puxam para lados opostos: com ~12 chutes, cada 5 pontos a menos no alvo custam ~0,25 gol.
+
+### 19.4 Antes → depois (painel de 144; a base é a main do #670)
+
+O que entrou: `confereLinha`, `passeTerco` 0,8, o CORRER com 6 m livres, `posseMeuCampo` 0,015, a Média a 72 m na IA × IA, o erro
+da partida × 1,6, o goleiro (`c0` −1,15, `erroLonge` 0,065) e a bola solta ao alcance da mão do goleiro (§19.5). Na última coluna, a
+alternativa medida com o erro × 1,45 (a proposta (b) de §19.5; só na 1ª leva e antes da correção da bola solta, que mudou os gols
+da 1ª leva de 2,06 para 2,05).
+
+| medida | meta | main 1001–1144 | itens 26–27 | main 3001–3144 | itens 26–27 | × 1,45 (1001–1144) |
+|---|---|---|---|---|---|---|
+| gols por partida | 2,3–3,5 | 1,70 ± 0,21 | 2,05 ± 0,22 | 1,80 ± 0,20 | 2,05 ± 0,23 | 2,28 ± 0,21 |
+| chutes por partida | — | 8,6 | 12,2 | 9,0 | 12,0 | 12,2 |
+| chutes no alvo | 28–38% | 54,7% | 41,3% | 53,5% | 44,0% | 45,4% |
+| conversão | 9–14% | 17,7% | 14,5% | 17,4% | 15,6% | 17,1% |
+| chutes bloqueados | — | 20,4% | 20,1% | 23,1% | 21,2% | 20,4% |
+| chutes de fora da área | 35–40% | 38,5% | 38,8% | 38,1% | 38,7% | 38,5% |
+| chutes de 25 m ou mais | ≤ 15% | 6,2% | 6,9% | 6,8% | 5,9% | 6,6% |
+| gols de fora da área | 12–18% | 17,4% | 12,5% | 20,1% | 14,8% | 13,3% |
+| goleiro: no alvo | 66–72% | 68,4% (665) | 65,6% (716) | 67,9% (686) | 64,7% (760) | 62,6% (796) |
+| goleiro: 6 a 16,5 m | 55–60% | 60,4% (341) | 58,9% (411) | 60,1% (351) | 60,3% (458) | 54,2% (454) |
+| goleiro: 16,5 m ou mais | 80–90% | 82,2% (298) | 81,0% (263) | 82,3% (299) | 81,0% (253) | 81,2% (298) |
+| passe certo | 75–88% | 86,5% (269) | 84,9% (244) | 86,2% (266) | 84,5% (244) | 84,2% (245) |
+| interceptações por time | 8,5–14 | 10,84 | 10,70 | 10,64 | 10,93 | 11,21 |
+| posses · ao último terço | 35–45% | 44 · 43,7% | 48 · 42,3% | 44 · 42,8% | 49 · 41,6% | 49 · 42,2% |
+| impedimentos por partida | ≥ 1 | 0,89 | 1,07 | 1,12 | 1,27 | 1,15 |
+| faltas / amarelos | — | 1,8 / 0,42 | 2,4 / 0,68 | 1,8 / 0,45 | 2,1 / 0,63 | 2,1 / 0,57 |
+| gols de cabeça | 8–18% | 12,4% | 11,7% | 16,1% | 11,4% | 11,3% |
+| roubadas por partida | — | 3,76 | 4,40 | 3,92 | 4,44 | 4,52 |
+| gols de bola parada (por partida) | 20–30% | 20,0% (0,34) | 21,0% (0,43) | 22,0% (0,40) | 16,3% (0,33) | — |
+| goleiro no alvo com a mistura de distâncias da main | — | 68,4% | 67,9% | 67,9% | 67,3% | — |
+
+Por faixa de distância (1ª leva; chutes sem os pênaltis; real = StatsBomb, §19.1, no alvo de todos os chutes):
+
+| faixa | chutes por partida | no alvo (real) | conversão (real) |
+|---|---|---|---|
+| 0–6 m | 0,30 → 0,45 | 60 → 65% (52%) | 51 → 42% (38%) |
+| 6–11 m | 1,47 → 1,89 | 47 → 42% (37%) | 22 → 19% (16%) |
+| 11–16,5 m | 2,81 → 3,92 | 60 → 52% (37%) | 22 → 21% (11%) |
+| 16,5–20 m | 0,76 → 0,97 | 51 → 39% (30%) | 15 → 14% (5%) |
+| 20–25 m | 2,63 → 4,06 | 54 → 31% (27%) | 7 → 4% (3%) |
+| 25 m ou mais | 0,53 → 0,84 | 49 → 24% | 11 → 4% |
+
+Contra a pessoa (`teste-dificuldade`, 32 partidas por nível contra os 4 roteiros, sementes 1–8; e `teste-ia-corre --sementes 8`).
+O CORRER com 6 m e a Média a 72 m NÃO valem contra a pessoa (o `IA_PESSOA.utilidade` e o `IA_PESSOA.engaja` por cima); valem o
+`confereLinha`, o `passeTerco`, o `posseMeuCampo`, o erro do chute (também o da pessoa) e o goleiro:
+
+| medida (contra os roteiros) | main | itens 26–27 |
+|---|---|---|
+| `teste-dificuldade`: gols da IA × da pessoa por partida, Fácil | 0,66 × 0,63 | 0,59 × 0,56 |
+| ... Normal | 1,16 × 0,28 | 0,78 × 0,25 |
+| ... Difícil | 1,19 × 0,16 | 0,94 × 0,44 |
+| ... Lenda | 1,16 × 0,44 | 1,38 × 0,38 |
+| ... os 4 níveis juntos (128 partidas) | 133 × 48 gols | 118 × 52 gols |
+| ... xG da IA por partida (Fácil · Normal · Difícil · Lenda) | 0,54 · 0,97 · 0,84 · 0,74 | 0,60 · 0,84 · 0,94 · 0,84 |
+| ... chutes da pessoa por partida (os mesmos níveis) | 5,06 · 2,31 · 2,88 · 3,06 | 5,75 · 3,31 · 3,50 · 3,47 |
+| `teste-ia-corre`: chutes da IA por partida | 6,29 ± 0,48 | 6,21 ± 0,56 |
+| ... chutes da IA de dentro da área (meta ≥ 70%) | 80,1% | 72,5% |
+| ... conversão da IA | 19,9% | 16,1% |
+| ... gols da IA contra o roteiro (V4, meta ≥ 0,92) | 1,25 ± 0,21 | 1,00 ± 0,16 |
+| ... aproximação do 1º homem da IA a 4–12 m (km/h; meta ≥ 5) | 6,10 | 8,62 |
+| ... a IA nos 5 s depois de perder a bola (m/min; meta ≤ 238) | 231,5 | 236,8 |
+| ... vai e volta da IA (por jogador-minuto; meta ≤ 4,74) | 3,95 | 3,95 |
+
+Contra a pessoa a IA cria o mesmo (o xG dos 4 níveis +4%) e erra mais o chute: os gols dela caem ~11% (133 → 118 em 128
+partidas; não prova, z ≈ 0,9), os da pessoa ficam (48 → 52). A ordem dos níveis continua (o D9 não acha lado errado; a branch
+fica até mais limpa: 0,59 < 0,78 < 0,94 < 1,38). A IA × IA muda mais porque o CORRER e a Média a 72 m só valem nela.
+
+### 19.5 Limites e o que fica
+
+- **Os gols não chegam a 2,3.** O que entrou leva os chutes de 8,6–9,0 a 12,0–12,2 por partida (+38%), o no alvo de ~54% a 41–44% e
+  os gols de 1,70–1,80 a 2,05 (main do #670, duas levas). Mais gols e menos no alvo puxam para lados opostos, e o goleiro
+  junto: com o erro × 1,45 (no alvo 45,4%) os gols iam a 2,28 ± 0,21, mas o goleiro caía a 62,6% dos chutes no alvo (meta 66–72%)
+  e a 54,2% de 6 a 16,5 m (55–60%) — recuo numa faixa. O `c0` do goleiro realista quase não move isso (−1,3 → −1,15: +0,6 ponto): os
+  gols a mais são de chutes fora do alcance dele, contra o goleiro ainda se mexendo (os ataques ficaram mais rápidos; StatsBomb:
+  "set" defende 75,7%, "moving" 39,3%, §13).
+- **O goleiro no total (65,6 e 64,7%, a meta 66–72%) cai pela MISTURA, não pela defesa.** Com × 1,6 as faixas ficam nas metas
+  ou na linha delas (6–16,5 m 58,9 e 60,3%, a main 60,4 e 60,1%; 16,5 m ou mais 81,0 e 81,0%), mas os chutes no alvo de 6 a 16,5 m —
+  os que o goleiro defende menos — vão de 51% a 57–60% do total (o volume pedido: mais chegadas à zona). Com a mistura de
+  distâncias da main, o goleiro desta versão defenderia 67,9 e 67,3%; o da main, com a mistura nova, 65,8 e 65,2%. As duas levas
+  juntas: 65,2% de 1.476, a 0,8 ponto da faixa (não prova que está abaixo: p ≈ 0,26). Subir o goleiro de longe (`erroLonge`)
+  leva os gols de fora da área abaixo de 12% (12,5 e 14,8% hoje); a faixa de 6 a 16,5 m está no teto (60%). Uma meta de fração total muda com a mistura: a escolha da
+  régua vai ao dono (a proposta abaixo).
+- **Os gols de bola parada** (meta 20–30% dos gols) ficam iguais por partida (0,34–0,44 nas duas versões), mas a fração cai com os
+  gols de bola rolando a mais: 20,0 → 21,0% na 1ª leva e 22,0 → 16,3% na 2ª (0,34 → 0,43 e 0,40 → 0,33 por partida: o sorteio).
+- **A conta do dono** (2,3–3,5 gols com 9–14% de conversão e ~1/3 no alvo) pede ~20 chutes por partida: ~2,5 por minuto de
+  2 × 4 min, ~9× o real por minuto. Por posse o jogo já cria mais que o real (o que chega à zona chuta em ~88%; real 36%): o que
+  falta é tempo.
+- **Proposta ao dono** (decisão de produto; `FILA.md` "Depende do dono" 45): (a) ficar com ~2,1 gols e o goleiro nas faixas (o
+  que entra); (b) o erro × 1,45 — +0,2 gol (2,28) com o goleiro a ~63% no total e 54% de 6 a 16,5 m (`ACOES.chute.partida.base`,
+  uma linha); (c) o goleiro mais "set" no chute (a meta C1 do `teste-goleiro-realista`, PENDENTE: real 88,9%, hoje ~75%) devolveria
+  as defesas sem tirar gol de bola rolando, e aí o (b) cabe — uma frente da categoria C; (d) as metas de volume do painel por minuto
+  de jogo; (e) a meta do goleiro no total pelas faixas (ou com a mistura de distâncias fixa), como a do passo cruzado; (f)
+  contra a pessoa, se ele quiser a IA com os gols de antes (§19.4: ~11% a menos, sem prova), o chute da IA contra a pessoa com
+  uma base menor (uma linha).
+- **O chute da pessoa também erra mais na partida** (o mesmo `erroChutePartida`): o chute de jogo erra mais que o de treino
+  para todo mundo. Se o dono preferir o chute dele como antes, é uma linha (a base só para a IA, pelo `ehHumano`) — escolha
+  minha pela coerência (o mesmo chute para os dois lados; o canto da barra cheia, C2, não muda: o treino e a referência gravada
+  do `teste-chutes` ficam iguais).
+- **De perto o chute ainda é preciso demais**: de 11 a 16,5 m 52–57% no alvo (real 37%) e 21% de conversão (real 11%); de 20
+  a 25 m já está perto do real (31% no alvo, real 27%; 4–5% de conversão, real 3%). O erro do chute cresce com a distância
+  (`base × (1 + d/25)`) e o real erra metade de qualquer distância (§19.1); espalhar só de perto tira os gols que faltam.
+- **A bola solta que o goleiro empurrava para o próprio gol** (achado no `teste-goleiro-realista` B4 com os estados novos: 1 de
+  372 espalmadas, semente 1006): a espalmada para fora da trave bateu na trave e voltou rolando pela linha; um atacante a 4–5 m
+  MARCOU o domínio para dali a ~0,5 s, e a bola livre do `sim.js` parava nele a cada passo — o goleiro, a 0,3–1,0 m da bola e
+  dentro das regras da mão, nunca chegava à vez de pegar, e o corpo dele (indo na bola solta) a empurrou para dentro. Corrigido
+  na partida: o domínio só marcado para depois não segura a vez do goleiro com a bola ao alcance da mão agora. Defeito antigo
+  (a main tem o mesmo caminho); apareceu com o goleiro e os estados novos do canhão.
+- **O passo cruzado do goleiro**: com mais chutes e contra-ataques o goleiro corre de lado mais vezes, e a fração total de
+  ticks com o pé cruzado foi de 7,8% a 10,4% (o `teste-goleiro-realista` C3 pedia ≤ 10%) — por faixa de velocidade ela é a
+  mesma na main e na versão nova (de 1 a 2 m/s 4,6 × 4,5%; de 3 a 4 m/s 40,7 × 41,0%). A meta passou a valer no passo de lado
+  de 1 a 2 m/s; o total ficou informativo.
+- Ficam no repositório `tools/volume-ataque.mjs` (o diagnóstico) e `tools/pesquisa/chutes_sb.py` (a mesma conta na
+  StatsBomb). O `teste-volume` (padrão, CI) prova as metas com 64 partidas (sementes 5001–5064).

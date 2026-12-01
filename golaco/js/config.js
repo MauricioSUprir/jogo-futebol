@@ -732,7 +732,8 @@ export const GOLEIRO = {
     // 70–85%. Além do alcance a chance cai a zero em GOLEIRO.folgaAlcance (como antes).
     // (itens 26 e 27: c0 −1,4 → −1,15 e erroLonge 0,09 → 0,065 — com os ataques mais rápidos (o goleiro menos "set") e o chute
     // da partida mais espalhado, ACOES.chute.partida, o goleiro caía de 68,6% para 62% dos chutes no alvo, de 61,6% para 53% de
-    // 6 a 16,5 m e de 82% para 78% nos de fora da área — painel de 144; logística(−1,15) = 24%, a folga zero ~22% de cima)
+    // 6 a 16,5 m e de 82% para 78% nos de fora da área — painel de 144; com eles e o erro × 1,6 as faixas voltam às metas e o
+    // total fica em ~65% pela mistura de distâncias, PESQUISA-ETAPA4.md §19.5; logística(−1,15) = 24%, a folga zero ~22% de cima)
     c0: -1.15, cFolga: 2.0, cAlto: 0.6, yAlto: 1.6, altoLado: 1.2,
     // DE LONGE (a leitura da bola que "mexe" no ar): a chance perde `erroLonge` m de folga por m além de `dLonge` m dele,
     // inteira até `latErro[0]` m de lado e nada a partir de `latErro[1]` (StatsBomb: PESQUISA-ETAPA4.md §13.1)
@@ -1361,7 +1362,7 @@ export const IA_DEFESA = {
   contencao: [5.5, 2.75, 1.5], // m do condutor — 1º homem fora do gatilho, entre ele e o meu gol
   aperto: [1.5, 1.5, 0.6],    // m da bola — 1º homem no gatilho (e o boteIA do sim.js tenta tirar); na Alta, colado...
   apertoArranca: [6, 6, 2.5], // m — ...e aperta CORRER com o ponto além disto (IA.pressaoArranca = 6)
-  engaja: [42, 72, 105],      // m do meu gol: com a bola mais longe que isto o 1º homem não sai do bloco (FM: linha de engajamento); Média 66 (era 60): com a saída de bola guardando a bola, o marcador a ≤ 3 m caía abaixo de 40%; Média 72 (itens 26 e 27, IA × IA; contra a pessoa vale o IA_PESSOA.engaja): mais retomadas no campo de lá, mais posses por partida (44 → 50) e o PPDA da IA × IA indo para o alvo do item 20
+  engaja: [42, 72, 105],      // m do meu gol: com a bola mais longe que isto o 1º homem não sai do bloco (FM: linha de engajamento); Média 66 (era 60): com a saída de bola guardando a bola, o marcador a ≤ 3 m caía abaixo de 40%; Média 72 (itens 26 e 27, IA × IA; contra a pessoa vale o IA_PESSOA.engaja): mais retomadas no campo de lá e mais posses por partida (com a saída mais direta, 44 → 48 no painel de 144)
   perigo: 30,                 // m do meu gol: bola mais perto que isto, o 1º homem aperta (todos os níveis)
   apertaSempre: [false, false, true], // pressão Alta: o 1º homem aperta sempre que engajado...
   doisApertam: [false, false, true],  // ...e o 2º aperta junto (nas outras, o 2º só aperta com gatilho na Alta)...
@@ -1531,7 +1532,7 @@ export const IA_ATAQUE = {
   // transição: no campo de ataque o condutor nunca arrancava com espaço — o tempo até a zona de chute é o que limita o
   // volume: as posses que chegam a ela por partida ficavam ~7 com qualquer peso do chute; Metrica: 8,7% da condução acima de
   // 19,8 km/h). Contra a pessoa, os do IA_PESSOA (correrLivre 14, correrAte 35) por cima, como antes. posseMeuCampo
-  // 0,025 → 0,015: a saída de bola mais direta — com o tempo de 2 × 4 min, o volume vem de MAIS POSSES por partida (44 → 50),
+  // 0,025 → 0,015: a saída de bola mais direta — com o tempo de 2 × 4 min, o volume vem de MAIS POSSES por partida (44 → 48),
   // não do peso do chute (a posse que chega à zona já termina em chute em ~88%; real 36%)
   utilidade: {
     posse: 0, posseMeuCampo: 0.015, posseRetomada: [0.02, 2], vPasse: 12, vEnfiada: 15, vChute: 25, passeMax: 40, erroDist: 0.25, pressaoRecebe: 3.5, pressaoValor: 0.5,
