@@ -303,9 +303,11 @@ function resolverBote(m, j, h) {
     j.defH = null;
     return;
   }
-  // errou: sem reação (se o controle sair dele, a IA também não dá bote nesse tempo)
+  // errou: sem reação (se o controle sair dele, a IA também não dá bote nesse tempo). O descanso do bote da IA é pelo TICK
+  // (`semBoteAte`, como o `semReacaoAte`; item 73): o contador `descansoBote` só desce no boteIA, que não roda com a pessoa no
+  // controle — guardado, ele tirava o bote da IA desse jogador a qualquer hora depois, quando ela voltasse a guiá-lo
   j.defH = { bote: null, semReacaoAte: m.tick + seg(D.semReacao), tick: m.tick };
-  j.descansoBote = Math.max(j.descansoBote ?? 0, seg(D.semReacao));
+  j.semBoteAte = Math.max(j.semBoteAte ?? -1, m.tick + seg(D.semReacao));
 }
 
 // ------------------------------------------------------------------------------------ CARRINHO

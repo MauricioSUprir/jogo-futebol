@@ -503,6 +503,9 @@ function boteIA(m, j) {
   // no carrinho (deitado; o controle pode ter saído dele): nada de bote — sem gastar o descansoBote, que só desce aqui
   if (j.carrinho) return;
   if (j.descansoBote > 0) { j.descansoBote--; return; }
+  // a DIVIDIDA errada da pessoa (defesa.js resolverBote): sem bote até o tick `semBoteAte` — pelo relógio, não por um contador
+  // que só desceria aqui (item 73: com a pessoa no controle ele ficava guardado e valia quando a IA voltasse a guiá-lo)
+  if (j.semBoteAte > m.tick) return;
   if (m.posse == null || m.naMao != null) return;
   if (naParada(m)) return; // partida: ninguém dá bote na cobrança
   const dono = jogadorPorId(m, m.posse);
