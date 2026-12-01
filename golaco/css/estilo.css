@@ -399,6 +399,8 @@ html.com-toque .dica { display: none; }
 /* ------------------------------------------------------------------ toque */
 .toque { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
 .toque[hidden] { display: none; }
+/* o Palpite assistido do Total Match (item 39): ninguém joga — sem os controles de toque nem a dica das teclas */
+html.assistir-tm .toque, html.assistir-tm .dica { display: none !important; }
 .zona-analogico {
   position: absolute; left: 0; top: calc(var(--sa-t) + 70px); bottom: 0; width: 50%;
   pointer-events: auto; touch-action: none;

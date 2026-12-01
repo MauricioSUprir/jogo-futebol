@@ -24,6 +24,11 @@
    mostra (TM.img.clubImg/nationImg; Ultimate: o escudo desenhado), bandeira, liga, técnico e o
    estádio (nome, capacidade, foto). A partida leva mando neutro, público e clássico (simOpts).
    Cada jogador leva o tmId: o resultado volta com quem marcou de verdade.
+   controle (o lado do usuário): null (o time todo, a troca livre) | { tmId } (só o meu jogador: o Rumo ao Estrelato titular) |
+   { tmId, entraMin } (o Rumo ao Estrelato no BANCO, item 38 do GOLAÇO: a IA joga pelos dois até a parada depois do minuto
+   entraMin; ele entra pela substituição e só então é controlado — o resultado traz jogador.entrou, o minuto da entrada, ou, sem
+   ele entrar, banco: { entrou: false } e nenhum jogador) | { assistir: true } (o Palpite da Arena, item 39: ninguém joga; o
+   cfg do TM.matchview.play com assistir3d: true, sem pauseSide).
    O 3D cuida dos 90 minutos; a prorrogação e os pênaltis continuam com o Total Match — menos no modo que manda cfg.mataMata
    (itens 36 e 37 do GOLAÇO): o pedido leva partida.mataMata {diferenca, prorrogacao, fora?} e o 3D joga a prorrogação (2 × 15 min de
    jogo) e a disputa de pênaltis no MESMO jogo; o resultado volta com prorrogacao (true) e penaltis {vencedor, placar,
@@ -804,10 +809,11 @@
     p.then(mostra, function (e) { if (global.console) console.error(e); mostra(null); });
   }
   function jogarCfg(screen, cfg, playOrig) {
+    // (assistir3d — o Palpite da Arena, item 39 do GOLAÇO: quem aposta não joga — o pedido com controle {assistir: true})
     // (o gancho gravar — o Modo Leilão — não leva o mata-mata: o gol de ouro e os pênaltis dele são simulados com a semente, e o
     // resultado gravado é conferido por todos os aparelhos)
     var pedido = novoPedido({ teamA: cfg.teamA, teamB: cfg.teamB, formation: cfg.formation, formationB: cfg.formationB,
-      userSide: cfg.pauseSide === 1 ? 1 : 0, controle: cfg.controle, title: cfg.title, simOpts: cfg.simOpts, empateContinua: cfg.empateContinua,
+      userSide: cfg.pauseSide === 1 ? 1 : 0, controle: cfg.assistir3d ? { assistir: true } : cfg.controle, title: cfg.title, simOpts: cfg.simOpts, empateContinua: cfg.empateContinua,
       mataMata: typeof cfg.gravar === "function" ? null : cfg.mataMata });
     if (typeof cfg.gravar === "function") {
       abre3d(pedido, {
@@ -857,8 +863,10 @@
   // o 3D entra em toda partida que tem um lado do jogador (pauseSide) e não é online contra outra pessoa (o resultado
   // compartilhado do Online de salas e do Duelo do Ultimate: pauseSide null), nem só a disputa de pênaltis do TM (penaltyOnly),
   // nem a que o modo marca sem3d (a Partida de Base com menos de 11). O WebGL 2 é conferido à parte (o aviso)
+  // assistir3d (o Palpite da Arena, item 39 do GOLAÇO): sem lado do jogador (pauseSide null: o 2D sem pausa — a pausa simularia o
+  // resto de novo), mas o 3D abre para ASSISTIR: a IA joga pelos dois times, sem o "Jogar partida" (é o "Assistir partida")
   function ofereceEm(cfg) {
-    if (!cfg || cfg.ja3d || cfg.sem3d || cfg.pauseSide == null || !cfg.teamA || !cfg.teamB || !cfg.result) return false;
+    if (!cfg || cfg.ja3d || cfg.sem3d || (cfg.pauseSide == null && !cfg.assistir3d) || !cfg.teamA || !cfg.teamB || !cfg.result) return false;
     return !cfg.result.penaltyOnly;
   }
 

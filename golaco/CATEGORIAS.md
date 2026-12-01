@@ -147,16 +147,16 @@
 
 ---
 
-## 🔁 G. O 3D no lugar da simulação — ~47 h *(escolhida em 01/12: depois da B e da E)*
+## 🔁 G. O 3D no lugar da simulação — ~24 h a fazer *(escolhida em 01/12)*
 
 | nº | o que é | horas |
 |---|---|---|
 | 36 | Prorrogação na partida 3D | 12 |
 | 37 | Disputa de pênaltis no mesmo jogo, com o resultado indo ao TM | 12 |
-| 38 | Rumo ao Estrelato quando você começa no banco | 8 |
-| 39 | O Palpite da Arena em 3D, assistido (a Partida de Base entrou no item 124) | 3 |
-| 40 | Online antigo e o Duelo do Ultimate em 3D | 10 |
-| 41 | Checagem que reprova toda partida do usuário sem caminho em 3D | 2 |
+| 38 | ✅ Rumo ao Estrelato no banco em 3D: você vê do banco (ou avança) e entra no minuto do técnico, na parada seguinte (#671) | 8 |
+| 39 | ✅ O Palpite da Arena em 3D, para assistir: quem aposta não joga (#671) | 3 |
+| 40 | ✅ O Online de salas e o Duelo do Ultimate jogados em 3D, cada um no seu celular; sem ligação, simula como antes (#671) | 10 |
+| 41 | ✅ A checagem que reprova toda partida sua sem 3D, no CI (faltam a prorrogação e os pênaltis, itens 36 e 37) (#671) | 2 |
 
 ---
 
@@ -339,6 +339,7 @@
 
 ## ✅ Entregue nesta rodada
 
+- 🔁 Mais partidas em 3D: no Rumo ao Estrelato, quando você começa no banco, você vê o jogo do banco (ou avança) e entra no minuto que o técnico escolheu; o Palpite da Arena agora é em 3D, só para assistir; o Online de salas e o Duelo do Ultimate são jogados em 3D, cada um no seu celular (sem ligação, a partida é simulada como antes); e uma checagem nova reprova qualquer partida sua sem 3D (faltam só a prorrogação e os pênaltis) (itens 38–41, #671).
 - 🛠️ As correções curtas e os testes da categoria B: o Centenário de Caxias do Sul com forma própria, o mergulho do goleiro e o pulo do cabeceio param no apito, o nome de camisa longo do TM não sai mais cortado ("Lucas Evangelista" → "Lucas"), os textos que contradiziam o código e os testes que oscilavam ou não mediam nada; conferidos o online, o Livre e os Pênaltis do TM com as fotos e com o tempo de jogo e a dificuldade (itens 8, 9, 10, 71, 72, 108, 81, 101, 113, 115, 128, #670).
 - ⚖️ As regras da categoria B: o impedimento pela parte do corpo mais adiantada que conta (cabeça, tronco, pés; braços e mãos não), também no replay; no tiro livre indireto perto do gol o goleiro e a barreira na linha entre as traves; a tentativa de jogar a bola na área é pênalti sem cartão também no bote e na DIVIDIDA; nenhuma falta tática dentro da própria área; a DIVIDIDA errada não tira mais o bote depois; o jogador deitado no carrinho não conta mais como quem está de pé (itens 57, 11, 74, 127, 73, 78, #670).
 - 📷 Fotos melhores para 5 rostos reais (Anthony Valencia, Weverton, Jhon Arias, Luiz Gustavo, Adson), escolhidas pela medida; para os de brilho estourado (Pablo Maia, Felipe Jonatan, Braithwaite, Lucas Ramon, Neto Moura) não há foto livre melhor (#669)

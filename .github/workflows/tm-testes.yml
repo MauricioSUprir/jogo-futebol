@@ -5,7 +5,8 @@ name: Total Match — testes
 #               falso, o leilão online pela sessão e o campeonato — C, K e KO —; ~60 s, sem navegador e sem rede) e o
 #               conferir-estilos.py (controle sem estilo no css/styles.css = visual padrão do navegador); o físico dos
 #               jogadores (testar-fisico.mjs: a altura e o peso reais do assets/fisico.js, as distribuições por posição e o
-#               mundo que só muda na altura e no peso; ~10 s)
+#               mundo que só muda na altura e no peso; ~10 s); a auditoria do jogo jogável (auditar-jogavel.mjs: toda chamada de
+#               partida do usuário com caminho 3D — item 41 da FILA do GOLAÇO; < 1 s)
 #   navegador   (a partir do PR 2 do Leilão) os de navegador, em partes ao mesmo tempo, com o Playwright e o Chromium como no
 #               golaco-testes.yml: o treino num aparelho até o campeão e, desde o PR 4, o jogo contra um bot em 3D pela
 #               página de ensaio do 3D (testar-leilao.mjs --tela, ~7 min com o T14), o leilão online e o campeonato em várias
@@ -13,7 +14,9 @@ name: Total Match — testes
 #               ~3 min — o 3D contra um bot visto pela outra página e o W.O. gravado por ela, PR 4 —; dois ~1 min, o
 #               campeonato misto; quatro ~3 min, os pontos corridos pela tela; oito ~3 min, o mata-mata com 8 e os bytes; par3d,
 #               PR 5, o jogo contra um amigo no Online 3D do par com o WebRTC de verdade no loopback e o quadro de ensaio) e o
-#               Online 3D com o quadro de ensaio (testar-online3d.mjs; sem a senha do Viverde, o caso dele sai como "pulado").
+#               Online 3D com o quadro de ensaio (testar-online3d.mjs; sem a senha do Viverde, o caso dele sai como "pulado") e as
+#               salas antigas jogadas em 3D (testar-salas3d.mjs: o Online de salas e o Duelo do Ultimate pela sessão do Online 3D,
+#               com o WebRTC de verdade no loopback e o quadro de ensaio — item 40 da FILA do GOLAÇO; ~2 min).
 #               O testar-3d.mjs (o GOLAÇO de verdade) fica fora do CI: roda à mão nos PRs que mexem no pedido do 3D
 #   tm-testes   o nome que o PR mostra: só passa se todos passaram
 # Nenhum teste fala com o Firebase de verdade. O deploy (deploy-pages.yml) não muda.
@@ -44,6 +47,9 @@ jobs:
       - name: O físico dos jogadores (testar-fisico.mjs)
         working-directory: legacy-total-match
         run: node ferramentas/testar-fisico.mjs
+      - name: O jogo jogável — toda partida do usuário com caminho 3D (auditar-jogavel.mjs)
+        working-directory: legacy-total-match
+        run: node ferramentas/auditar-jogavel.mjs
   navegador:
     name: navegador (${{ matrix.parte }})
     # (fixo no Ubuntu 24.04, como o golaco-testes.yml: o Playwright 1.56 não instala o Chromium no 26.04)
@@ -71,6 +77,11 @@ jobs:
               python3 -m http.server 8283 --bind 127.0.0.1 > /dev/null 2>&1 &
               for i in $(seq 1 30); do curl -sf http://127.0.0.1:8283/index.html > /dev/null && break; sleep 0.5; done
               node ferramentas/testar-online3d.mjs http://127.0.0.1:8283 "$RUNNER_TEMP/prints"
+          - parte: salas antigas em 3D (o Online de salas e o Duelo)
+            cmd: |
+              python3 -m http.server 8284 --bind 127.0.0.1 > /dev/null 2>&1 &
+              for i in $(seq 1 30); do curl -sf http://127.0.0.1:8284/index.html > /dev/null && break; sleep 0.5; done
+              node ferramentas/testar-salas3d.mjs http://127.0.0.1:8284 "$RUNNER_TEMP/prints"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -101,6 +112,6 @@ jobs:
     steps:
       - name: Todas as partes passaram
         run: |
-          echo "node: ${{ needs.node.result }} · navegador (7 partes): ${{ needs.navegador.result }}"
+          echo "node: ${{ needs.node.result }} · navegador (8 partes): ${{ needs.navegador.result }}"
           test "${{ needs.node.result }}" = success
           test "${{ needs.navegador.result }}" = success
