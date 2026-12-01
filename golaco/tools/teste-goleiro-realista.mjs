@@ -30,7 +30,8 @@
 //        rodada: 88,9 − 2 erros-padrão ≈ 80). Guarda (reprova sempre): os ticks com o CHUTE do adversário armado a até 30 m
 //        do gol, parado e com os dois pés no chão, em ≥ 55% (a main: 29–34%);
 //    C2. sem saltos de posição (> 0,13 m num tick) nem de rumo (> 20° num tick);
-//    C3. pés cruzados no passo lateral ≤ 10% dos passos de lado;
+//    C3. pés cruzados no passo lateral de 1 a 2 m/s ≤ 10% dos passos de lado (o total, com o passo cruzado de quem corre de
+//        lado, é informativo);
 //    C4. pose (anim.js): o quadril não pula mais de 3 cm no passo em que a bola entra ou sai da mão dele (a base de
 //        goleiro ia de ~1 a 0 num passo: 7–8 cm; na main, 0).
 //  D. 1×1 e bola solta:
@@ -168,7 +169,11 @@ function avaliar(res, extraPose = []) {
     `${p1(pct(soma('armadoSet'), soma('armado')))} (${soma('armado')} ticks)`, '≥ 55%',
     soma('armado') >= 300 && pct(soma('armadoSet'), soma('armado')) >= 55);
   reg('C2. saltos de posição (> 0,13 m num tick) e de rumo (> 20°)', `${soma('saltoPos')} · ${soma('saltoRumo')} (${fmt(soma('ticks') / 3600, 0)} min)`, '0 · 0', soma('ticks') > 3600 * 30 && soma('saltoPos') === 0 && soma('saltoRumo') === 0);
-  reg('C3. pés cruzados no passo lateral', `${p1(pct(soma('cruz'), soma('lateral')))} (${soma('lateral')} ticks de lado)`, '≤ 10%', soma('lateral') > 3000 && pct(soma('cruz'), soma('lateral')) <= 10);
+  // (itens 26 e 27, 01/12: a meta vale no passo de lado de 1 a 2 m/s — o deslocamento curto, em que o pé não cruza. Acima de
+  // 2 m/s o goleiro cruza o pé em ~35–42% dos ticks na main e na versão nova IGUAIS por faixa (4,6 × 4,5% de 1 a 2 m/s, 41 ×
+  // 41% de 3 a 4 m/s; 6 partidas): é o passo cruzado de quem corre de lado, e com mais chutes e contra-ataques o goleiro se
+  // desloca rápido de lado mais vezes — a fração total foi de 7,8% a 10,4% só pela mistura das velocidades)
+  reg('C3. pés cruzados no passo lateral de 1 a 2 m/s (o total: informativo)', `${p1(pct(soma('cruzLento'), soma('lateralLento')))} (${soma('lateralLento')} ticks; total ${p1(pct(soma('cruz'), soma('lateral')))} de ${soma('lateral')})`, '≤ 10%', soma('lateralLento') > 3000 && pct(soma('cruzLento'), soma('lateralLento')) <= 10);
   const po = [...res, ...extraPose].reduce((x, r) => ({ trocas: x.trocas + r.pose.trocas, saltos: x.saltos + r.pose.saltos, max: Math.max(x.max, r.pose.max) }), { trocas: 0, saltos: 0, max: 0 });
   reg('C4. pose: o quadril pula > 3 cm no passo em que a bola entra ou sai da mão dele', `${po.saltos} de ${po.trocas} (máx. ${fmt(100 * po.max, 1)} cm${extraPose.length ? `; +${extraPose.length} sementes` : ''})`, '0', po.trocas >= 10 && po.saltos === 0);
   // ---------------------------------------------------------------- D
