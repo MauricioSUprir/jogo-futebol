@@ -37,7 +37,7 @@ import { criarBola, passoBola } from './bola.js';
 import { profundidadeVeu } from './rede-forma.js';
 import { passo, jogadorPorId } from './sim.js';
 import { assumirControle } from './acoes.js';
-import { criarPartida, bolaMorta, prepararPenalti, cobrar, rolou, teleportar, entradaCobranca, apitoDaCobranca } from './partida.js';
+import { criarPartida, bolaMorta, prepararPenalti, cobrar, rolou, teleportar, entradaCobranca, apitoDaCobranca, ganchosDisputa } from './partida.js';
 import { planejarCorrida, sortearEstilo, perfilDoEstilo } from './corrida.js';
 import { gesto, cabeca, G_V, G_PUNHO, G_CABECA, G_CINTURA } from './comemoracao.js';
 
@@ -88,11 +88,15 @@ function goleiroDe(m, t) {
   return null;
 }
 
-/** Lugar de cada jogador de linha no círculo central: uma fila por time, de frente para o gol. */
+/**
+ * Lugar de cada jogador de linha no círculo central: uma fila por time, de frente para o gol (os excluídos para igualar o
+ * número — a disputa do mata-mata, Regra 10.3 — no fim da fila do time deles: ficam no círculo, mas não batem).
+ */
 function vagasCirculo(m, D) {
   const C = DISPUTA.circulo;
   for (const t of [0, 1]) {
-    const fila = D.ordem[t].filter(id => jogadorPorId(m, id)?.posicao !== 'GOL');
+    const fora = (D.excluidos ?? []).filter(id => jogadorPorId(m, id)?.time === t);
+    const fila = D.ordem[t].concat(fora).filter(id => jogadorPorId(m, id)?.posicao !== 'GOL');
     const x = D.gol * C.x[t === D.primeiro ? 0 : 1];
     fila.forEach((id, i) => { D.vagas[id] = { x, z: (i - (fila.length - 1) / 2) * C.passo }; });
   }
@@ -125,6 +129,59 @@ export function criarDisputa(opc = {}) {
   m.placar = { 0: 0, 1: 0 };
   iniciarCobranca(m);
   return m;
+}
+
+/**
+ * A disputa de pênaltis NO MESMO JOGO (item 37 da FILA; IFAB Regra 10.3; contrato "Prorrogação e pênaltis no jogo"): o
+ * partida.js a chama (ganchosDisputa.iniciar) no fim da pausa depois do empate do mata-mata — o fim da prorrogação, ou o do 2º
+ * tempo no modo que vai direto aos pênaltis. O mundo é o da partida (os times, o relógio no fim, o placar): m.disputa com
+ * noJogo; o placar do mundo continua o do JOGO (D.placarJogo) e o da disputa fica em D.placar. Pela Regra 10.3:
+ *  - só batem os que estão em campo no fim (m.jogadores: os expulsos e os substituídos já saíram), na fila do modo Pênaltis
+ *    (ordemCobradores: os de linha pela finalização, o goleiro por último);
+ *  - o time com mais jogadores reduz ao número do outro: saem da fila os últimos de linha (os piores cobradores, nunca o
+ *    goleiro) — ficam no círculo, mas não batem (D.excluidos; "it must reduce its numbers to the same number as its opponents");
+ *  - o que sobrou do jogo não passa: a vantagem, os cartões ainda não mostrados e o pênalti em aberto ("warnings and cautions
+ *    ... are not carried forward");
+ *  - a moeda do gol e a de quem começa pelo m.rng (como o criarDisputa).
+ * Todos são levados aos lugares (corte de câmera: o fim do jogo → o círculo central) e a 1ª cobrança começa (o cobrador
+ * andando para a marca). Eventos: inicioDisputa {gol, primeiro, excluidos} e o disputaCobrador da 1ª. Daí em diante o passo é
+ * o passoDisputa (o partida.js delega: passoPartida e entradaDemoPartida).
+ */
+export function iniciarDisputaNoJogo(m) {
+  const p = m.partida;
+  p.vantagem = null; p.cartoesPendentes.length = 0; p.penaltiAberto = null; p.imped = null; p.bp = null; p.barreira = null;
+  m.faltaPendente = null; m.infracaoMao = null;
+  const moedaGol = uniforme(m.rng), moedaPrimeiro = uniforme(m.rng);
+  const D = m.disputa = {
+    noJogo: true, estado: 'caminhada', desde: m.tick,
+    gol: moedaGol < 0.5 ? 1 : -1, primeiro: moedaPrimeiro < 0.5 ? 0 : 1,
+    ordem: { 0: [], 1: [] }, vagas: {}, excluidos: [],
+    cobrancas: [], placar: [0, 0], chutes: [0, 0], vencedor: null, placarJogo: [m.placar?.[0] ?? 0, m.placar?.[1] ?? 0],
+    vez: null, cobrador: null, goleiro: null, goleiroCobra: null,
+    chuteTick: -1, tocou: false, trave: false, cavadinha: false, ultima: null, alvo: { x: 0, z: 0, rumo: 0 },
+  };
+  for (const t of [0, 1]) D.ordem[t] = ordemCobradores(m, t);
+  // o mesmo número de cada lado: sai o último de linha da fila do time com mais jogadores
+  for (let guarda = 0; guarda < 22; guarda++) {
+    const a = D.ordem[0].length, b = D.ordem[1].length;
+    if (a === b) break;
+    const fila = D.ordem[a > b ? 0 : 1];
+    let k = fila.length - 1;
+    while (k >= 0 && jogadorPorId(m, fila[k])?.posicao === 'GOL') k--;
+    if (k < 0) break;
+    D.excluidos.push(fila[k]);
+    fila.splice(k, 1);
+  }
+  vagasCirculo(m, D);
+  // todos ao lugar (corte): os de linha no círculo; o cobrador e os goleiros, na iniciarCobranca (sempre levados)
+  const rumoGol = D.gol > 0 ? 0 : Math.PI;
+  for (const j of m.jogadores) {
+    j.papel = 'parado'; j.guia = null; j.palpite = null;
+    const v = D.vagas[j.id];
+    if (v) teleportar(j, v.x, v.z, rumoGol);
+  }
+  m.eventos.push({ tipo: 'inicioDisputa', gol: D.gol, primeiro: D.primeiro, excluidos: D.excluidos.slice() });
+  iniciarCobranca(m);
 }
 
 /**
@@ -277,6 +334,21 @@ export function passoDisputa(m, entrada) {
   return m.eventos;
 }
 
+/**
+ * O passo da disputa do mata-mata (item 37): o passoPartida delega para cá com m.disputa.noJogo (o online não tem mata-mata).
+ * A edição do time é recusada (Regra 10.3: depois do jogo ninguém entra nem sai) e o resto é o passoDisputa de sempre.
+ */
+function passoDisputaNoJogo(m, entrada, acoes) {
+  const ev = passoDisputa(m, entrada);
+  if (acoes) for (const a of acoes) {
+    if (a && typeof a === 'object' && a.tipo === 'editarTime') ev.push({ tipo: 'edicaoRecusada', time: a.time, motivo: 'O jogo acabou: só os pênaltis', codigo: 8 });
+  }
+  return ev;
+}
+ganchosDisputa.iniciar = iniciarDisputaNoJogo;
+ganchosDisputa.passo = passoDisputaNoJogo;
+ganchosDisputa.demo = m => entradaDemoDisputa(m);
+
 /** Depois do passo: a cobrança montada (apito, bola no ponto, rolou), o fim da cobrança, a reação e o fim. */
 function regrasDisputa(m) {
   const D = m.disputa;
@@ -315,7 +387,10 @@ function regrasDisputa(m) {
   } else if (D.estado === 'fim') {
     segurarBolaNaMao(m);
   }
-  m.placar[0] = D.placar[0]; m.placar[1] = D.placar[1];
+  // (no mata-mata — item 37 — o placar do mundo continua o do JOGO: o gol da cobrança que o sim.js somou volta; o da disputa
+  // fica em D.placar)
+  const P = D.noJogo ? D.placarJogo : D.placar;
+  m.placar[0] = P[0]; m.placar[1] = P[1];
 }
 
 /** O goleiro com a bola nas mãos depois da cobrança não repõe (a IA reporia em 1,5 s): fica com ela até a próxima. */
@@ -405,8 +480,10 @@ function terminar(m) {
   D.estado = 'fim'; D.desde = m.tick;
   m.partida.estado = 'fim'; m.partida.desde = m.tick;
   for (const j of m.jogadores) { j.guia = null; j.papel = 'parado'; }
+  // (no mata-mata — item 37 — o fim de jogo traz o placar do JOGO e o da disputa à parte)
   m.eventos.push({ tipo: 'disputaFim', vencedor: D.vencedor, placar: [D.placar[0], D.placar[1]] },
-    { tipo: 'fimDeJogo', placar: { 0: D.placar[0], 1: D.placar[1] } });
+    D.noJogo ? { tipo: 'fimDeJogo', placar: { 0: D.placarJogo[0], 1: D.placarJogo[1] }, penaltis: [D.placar[0], D.placar[1]], vencedor: D.vencedor }
+      : { tipo: 'fimDeJogo', placar: { 0: D.placar[0], 1: D.placar[1] } });
 }
 
 /**
@@ -431,6 +508,8 @@ export function resumoDisputa(m) {
     estado: D.estado, gol: D.gol, primeiro: D.primeiro, vez: D.vez, cobrador: D.cobrador, goleiro: D.goleiro,
     placar: [D.placar[0], D.placar[1]], chutes: [D.chutes[0], D.chutes[1]], vencedor: D.vencedor,
     cobrancas: D.cobrancas.map(c => ({ ...c })), ordem: { 0: D.ordem[0].slice(), 1: D.ordem[1].slice() },
+    // (a disputa do mata-mata — item 37: o placar do jogo e os excluídos para igualar o número)
+    noJogo: !!D.noJogo, excluidos: (D.excluidos ?? []).slice(), placarJogo: D.placarJogo ? D.placarJogo.slice() : null,
   };
 }
 

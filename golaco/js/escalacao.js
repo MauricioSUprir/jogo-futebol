@@ -8,7 +8,8 @@
 //    partida aplica no início do tick (aplicarEdicao) e grava em m.log;
 //  - formação, tática e troca de vaga entre titulares valem no próximo passo; substituição e troca
 //    que mexe no goleiro ficam pendentes até a próxima parada (bola fora, gol, intervalo);
-//  - IFAB, Regra 3: 5 substituições em 3 paradas (o intervalo não conta), quem sai não volta.
+//  - IFAB, Regra 3: 5 substituições em 3 paradas (o intervalo não conta), quem sai não volta; na prorrogação do mata-mata
+//    (item 36), 6 em 4 (limitesSubs; as pausas dela não contam).
 
 import { ELENCOS, FUNCAO, fichaDe, atributosDe } from './elenco.js';
 import { FORMACOES, ORDEM_FORMACOES, encaixar } from './formacoes.js';
@@ -142,10 +143,20 @@ export function reservasDe(rasc) {
   return ELENCOS[rasc.elenco].jogadores.map(j => j.id).filter(id => situacao(rasc, id).tipo === 'reserva');
 }
 
+/**
+ * Os limites da Regra 3 do time (subs = {feitas, paradas, extra?}): 5 substituições em 3 paradas e, na prorrogação do mata-mata
+ * (item 36: partida.js põe subs.extra = 1 no apito do 2º tempo empatado), mais uma substituição e mais uma parada.
+ */
+export function limitesSubs(subs) {
+  const x = subs?.extra ?? 0;
+  return { subs: PARTIDA.subsMax + x, paradas: PARTIDA.paradasMax + x };
+}
+
 /** Motivo de não poder fazer mais uma substituição no rascunho (ou null). */
 function limiteSubs(rasc) {
-  if (rasc.subs.paradas >= PARTIDA.paradasMax) return { motivo: 'paradas', texto: `Sem paradas para substituir (${rasc.subs.paradas}/${PARTIDA.paradasMax})` };
-  if (rasc.subs.feitas + rasc.substituicoes.length >= PARTIDA.subsMax) return { motivo: 'limite', texto: `Limite de ${PARTIDA.subsMax} substituições` };
+  const L = limitesSubs(rasc.subs);
+  if (rasc.subs.paradas >= L.paradas) return { motivo: 'paradas', texto: `Sem paradas para substituir (${rasc.subs.paradas}/${L.paradas})` };
+  if (rasc.subs.feitas + rasc.substituicoes.length >= L.subs) return { motivo: 'limite', texto: `Limite de ${L.subs} substituições` };
   return null;
 }
 
@@ -355,9 +366,10 @@ export function validarEdicao(timeEstado, ed, elencoId = timeEstado?.elenco) {
   const esperado = new Set([...emCampo].filter(id => !sais.has(id)));
   for (const id of entras) esperado.add(id);
   if (esperado.size !== vistos.size || [...vistos].some(id => !esperado.has(id))) return recusa(5, 'A escalação não bate com as substituições');
-  // 6) limite IFAB
-  if (timeEstado.subs.feitas + subs.length > PARTIDA.subsMax) return recusa(6, `Limite de ${PARTIDA.subsMax} substituições`);
-  if (subs.length > 0 && timeEstado.subs.paradas >= PARTIDA.paradasMax) return recusa(6, `Sem paradas para substituir (${timeEstado.subs.paradas}/${PARTIDA.paradasMax})`);
+  // 6) limite IFAB (na prorrogação, +1 e +1: limitesSubs)
+  const L = limitesSubs(timeEstado.subs);
+  if (timeEstado.subs.feitas + subs.length > L.subs) return recusa(6, `Limite de ${L.subs} substituições`);
+  if (subs.length > 0 && timeEstado.subs.paradas >= L.paradas) return recusa(6, `Sem paradas para substituir (${timeEstado.subs.paradas}/${L.paradas})`);
   // 7) tática
   const t = ed.tatica;
   if (!t || typeof t !== 'object') return recusa(7, 'Tática inválida');
