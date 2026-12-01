@@ -1367,7 +1367,8 @@ quadro() ─ rodarPasso ──▶ passoPartida(m, entrada, acoes)
   → `entradaIA`; recebe/corrida/bola livre; condutor → `condutorTatico`; fase `'com'` → `apoioTatico`; sem bola → a IA
   sem bola), `estadoIA(m, j)` (prepara `j.ia` para usar o `para()` de fora do ia.js).
   - **Papéis sem a bola, nesta ordem** (`semBola`): PRESSÃO do humano → contrapressão (janela `IA_DEFESA.contrapressao.s`
-    depois da perda: 0 / 4 / 7 s por nível de pressão) → 1º homem (aperta/contém) → 2º homem (cobre; sendo da linha de
+    depois da perda: 0 / 3 / 5 s por nível de pressão — `config.js IA_DEFESA.contrapressao.s`; o 0 / 4 / 7 s do PR "IA
+    intensa" de 10/10 não vale mais) → 1º homem (aperta/contém) → 2º homem (cobre; sendo da linha de
     defesa, no máximo `IA_DEFESA.coberturaFundo` m atrás da própria referência) → marcação individual na área →
     **recomposição** (`recompor`, `ramo 'recompoe'`) → referência (linha/zona, ponto calmo).
   - **Recomposição em disparada** (PR "IA intensa"; `TATICA.recomp`): quem está mais de `liga` m (nos `janela` s depois
@@ -2888,8 +2889,9 @@ corrido só na partida.
   acaba com a bola perdida; nunca na cobrança. **Condutor no último terço** (`manter`, `utilidade.manterTerco` {u, peso,
   lado}): a partir de `u` m o peso dos marcadores no caminho é menor — ele encara e entra na área (no campo todo isso
   levava o condutor para cima da PRESSÃO do humano). Vale ~0,4 chute por partida no painel de 144 (7,3 com ele, 6,9 sem,
-  14/10) e faz o chamado da PRESSÃO correr menos (teste-pressao-humano M5 72%, meta 80% — PENDENTE: o condutor que encara
-  para perto do marcador e as aproximações do chamado ficam curtas, quase só a aceleração). `utilidade.cruzamentoV` 0,35 e `chuteLonge` 0,25;
+  14/10) e faz o chamado da PRESSÃO correr menos (teste-pressao-humano M5 72% em 14/10, meta 80%: o condutor que encara
+  para perto do marcador e as aproximações do chamado ficavam curtas, quase só a aceleração; com a chegada pelo perfil de
+  aceleração e o desvio dos corpos, 82,1% ± 0,8 em 23/10 — `config.js` utilidade). `utilidade.cruzamentoV` 0,35 e `chuteLonge` 0,25;
   `IA_DEFESA.corrida.v` 7,0; `GOLEIRO.logit.c0Partida` −0,3 e, de longe, `cLongePartida` −0,035 por m de chute além de
   `dLonge` 15 m do goleiro (15/10: gols de fora da área); o pênalti com o próprio `GOLEIRO.penalti.c0Partida` −0,1 (a
   calibração dele, canhão 77/18/5% e teste-botoes B6d, é a da main; com o −0,3 da bola rolando as defesas de pênalti iam a

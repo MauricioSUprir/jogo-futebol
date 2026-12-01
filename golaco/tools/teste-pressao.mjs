@@ -25,8 +25,8 @@
 //    retomada = qualquer toque de volta em ≤ 5 s), os eventos da Metrica dão 44,1% (555 perdas;
 //    tools/pesquisa/retomada_metrica.py) — os 36,5% da pesquisa são de outra definição (rastreamento, posse
 //    "assentada"). PR "IA intensa" (dono, 10/10: "o jogo tem que ser MAIS INTENSO"; contrapressão da Média
-//    3 → 4 s, Bauer & Anzer 2021): a meta passa a ser a da MESMA definição no jogo real, 44,1 ± 10 pontos
-//    (34–54%), como a agressão (68 ± 10). Era 25–40%.
+//    3 → 4 s naquele PR, Bauer & Anzer 2021 — hoje de volta a 3 s: config.js IA_DEFESA.contrapressao.s [0, 3, 5]): a meta
+//    passa a ser a da MESMA definição no jogo real, 44,1 ± 10 pontos (34–54%), como a agressão (68 ± 10). Era 25–40%.
 //   node tools/teste-pressao.mjs [--antes] [--js <pasta>] [--sementes N] [--base K]
 //
 // VARIANTE --humano (categoria D, D3: item 20, "pressão mais agressiva — PPDA da Média 11,0 × 8,4"; só contra a pessoa): a

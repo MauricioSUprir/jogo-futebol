@@ -1363,9 +1363,10 @@ export const IA_DEFESA = {
   // contrapressão: janela (s), quantos, a ≤ raio m da bola, e só com a perda fora do meu terço (u >
   // campo; ou perto da lateral) e sem estar em inferioridade a ≤ raio m (no máximo `inferioridade` a
   // menos que eles)
-  // (PR "IA intensa": janela da Média 3 → 4 s e da Alta 5 → 7 s — FIFA 23 "pressão após perda"; com 5 s na Média,
-  // como a regra dos 5 s de Bauer & Anzer 2021, o PPDA da Média caía para ~7, o dos times mais intensos da Europa,
-  // abaixo da faixa 8–16 da pressão Equilibrada)
+  // (a janela hoje: 0 / 3 / 5 s — pressão Baixa / Média / Alta; é a do Normal da dificuldade, CONTRATOS "Tempo de jogo e
+  // dificuldade". O PR "IA intensa" de 10/10 tinha posto a Média em 4 s e a Alta em 7 s — FIFA 23 "pressão após perda" —,
+  // e isso não vale mais. Com 5 s na Média, como a regra dos 5 s de Bauer & Anzer 2021, o PPDA da Média caía para ~7, o
+  // dos times mais intensos da Europa, abaixo da faixa 8–16 da pressão Equilibrada)
   contrapressao: { s: [0, 3, 5], max: [0, 2, 3], raio: 10, campo: -17.5, inferioridade: 1, dist: 1.6 }, // ...e vão a dist m da bola (1,6: a 0,8 m o desarme vinha em < 1 s e a retomada em ≤ 5 s ia a ~45%; Metrica 36,5%)
   zona: { raio: 7, peso: 0.6, frente: 1 }, // adversário a ≤ 7 m da referência, no máximo 1 m à frente dela, puxa 60% para o lado do gol dele
   marcaDist: 1.5,             // m do lado do gol do atacante marcado (individual e puxada da zona)
