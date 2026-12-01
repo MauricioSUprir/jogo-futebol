@@ -80,7 +80,7 @@ export const TEMPOS_NODE = {
   'teste-pressao.mjs --humano': 300, // (31/10: 96 sementes, eram 48)
   // (item 33: 4 níveis × 4 roteiros × 8 sementes = 128 partidas de 2 × 4 min + ~30 cenas de hash de 2 × 1 min; localmente 732 s
   // com 2 processos numa máquina de 4 vCPU; estimado com 3)
-  'teste-dificuldade.mjs': 792, // 791,9 s no log do 1º CI do #618 (item 114)
+  'teste-dificuldade.mjs': 1190, // 791,9 s no log do 1º CI do #618 (item 114) × 1,5: o D5 ganhou 64 partidas (Normal e Lenda até a semente 16; #670) — aqui 570 s com --par 2, 192 partidas
   'teste-classico.mjs': 600, // item 35 (revisão): 160 partidas de 2 × 4 min + 21 cenas de hash em 3 processos (463 s aqui com 2 e a máquina livre; 390–690 s antes, com ela dividida; estimado — corrigir pelo log do 1º CI, FILA 123)
   'teste-goleiro-regras.mjs': 160, // (item 11: o G5e, 8 cenas do indireto perto do gol)
   'teste-reposicao.mjs': 150, // C5: 12 partidas da demo (31/10: eram 6; o canhão de ~200 reposições) + 4 cenas do gesto; estimado
