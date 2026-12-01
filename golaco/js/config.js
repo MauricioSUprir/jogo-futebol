@@ -477,7 +477,12 @@ export const ACOES = {
   // (−2,2 ± 0,5; o meio igual, o canto −3,0 ± 0,6). y 2,1 / zFolga 0,7 ficam: as metas do pedido precisam da margem
   // (CONTRATOS.md, C2)
   chute: { v: [14, 31], yAlvo: [0.35, 1.7], erroBom: 0.016, erroRuim: 0.075, colocadoV: 0.85, colocadoErro: 0.6, giroColocado: 35, forcaMaxErro: 1.15, pressaoErro: 0.2, primeiraErro: 1.15, penaltiErro: 1.8, penaltiCanto: 2.5, yBarreiraMax: 2.1, faltaErro: 2.0, giroFalta: 18,
-    cheia: { de: 0.9, y: 2.1, zFolgaJogo: 0.5, zFolga: 0.7, zCanto: 0.9 } },
+    cheia: { de: 0.9, y: 2.1, zFolgaJogo: 0.5, zFolga: 0.7, zCanto: 0.9 },
+    // o chute da bola rolando na PARTIDA (itens 26 e 27; acoes.js erroChutePartida): o erro × base × (1 + pressao.k × a pressão
+    // de quem está a menos de pressao.r[1] m (cheia a pressao.r[0] m) + corpo.k × o corpo de lado (a direção do gol a mais de
+    // corpo.ang[0] rad da corrida, cheio em corpo.ang[1], embalado acima de corpo.v m/s) + corrida.k × a corrida (de corrida.v[0]
+    // a corrida.v[1] m/s)); null = o de antes
+    partida: { base: 1.45, pressao: { r: [1, 3.5], k: 0.3 }, corpo: { v: 3, ang: [0.5, 1.5], k: 0.3 }, corrida: { v: [5, 8], k: 0.2 } } },
   // cavadinha (StatsBomb: 20% de gols, 41,8% no alvo; só funciona com o goleiro adiantado). A da IA sai sozinha com o
   // goleiro adiantado (goleiroFora/distMax); a do humano, com DOIS TOQUES no CHUTE (pedido do dono, 12/10), de qualquer
   // lugar: o 2º aperto antes de o chute do 1º tocar na bola. toqueRapido: 1º toque mais curto que isso pode ser o 1º de
@@ -725,10 +730,13 @@ export const GOLEIRO = {
     // ~22%). Antes a chance subia com a DISTÂNCIA do
     // chute (sem olhar a velocidade): a bola no corpo de perto entrava 35% e a de 3 m de lado de 25–30 m era defendida
     // 70–85%. Além do alcance a chance cai a zero em GOLEIRO.folgaAlcance (como antes).
-    c0: -1.4, cFolga: 2.0, cAlto: 0.6, yAlto: 1.6, altoLado: 1.2,
+    // (itens 26 e 27: c0 −1,4 → −1,3 e erroLonge 0,09 → 0,065 — com o chute da partida mais espalhado, ACOES.chute.partida,
+    // e mais contra-ataques, o goleiro caía de 68% para ~63% dos chutes no alvo e de 84% para ~78% nos de fora da área;
+    // logística(−1,3) = 21%, mais perto dos ~22% da folga zero que o comentário de cima pede)
+    c0: -1.3, cFolga: 2.0, cAlto: 0.6, yAlto: 1.6, altoLado: 1.2,
     // DE LONGE (a leitura da bola que "mexe" no ar): a chance perde `erroLonge` m de folga por m além de `dLonge` m dele,
     // inteira até `latErro[0]` m de lado e nada a partir de `latErro[1]` (StatsBomb: PESQUISA-ETAPA4.md §13.1)
-    erroLonge: 0.09, dLonge: 14, latErro: [2, 3.5],
+    erroLonge: 0.065, dLonge: 14, latErro: [2, 3.5],
     // o alcance da mão (m) no tempo depois da reação (goleiro.js alcanceReal): em pé `emPe`; o braço/perna do reflexo
     // chega a `reflexo` em tReflexo s e o corpo esticado a `esticado` em tEsticar s (somam o deslocamento do mergulho)
     alcance: { emPe: 0.8, reflexo: 0.9, tReflexo: 0.4, esticado: 2.3, tEsticar: 0.6 },
@@ -1342,7 +1350,7 @@ export const IA_DEFESA = {
   contencao: [5.5, 2.75, 1.5], // m do condutor — 1º homem fora do gatilho, entre ele e o meu gol
   aperto: [1.5, 1.5, 0.6],    // m da bola — 1º homem no gatilho (e o boteIA do sim.js tenta tirar); na Alta, colado...
   apertoArranca: [6, 6, 2.5], // m — ...e aperta CORRER com o ponto além disto (IA.pressaoArranca = 6)
-  engaja: [42, 66, 105],      // m do meu gol: com a bola mais longe que isto o 1º homem não sai do bloco (FM: linha de engajamento); Média 66 (era 60): com a saída de bola guardando a bola, o marcador a ≤ 3 m caía abaixo de 40%
+  engaja: [42, 72, 105],      // m do meu gol: com a bola mais longe que isto o 1º homem não sai do bloco (FM: linha de engajamento); Média 66 (era 60): com a saída de bola guardando a bola, o marcador a ≤ 3 m caía abaixo de 40%; Média 72 (itens 26 e 27, IA × IA; contra a pessoa vale o IA_PESSOA.engaja): mais retomadas no campo de lá, mais posses por partida (44 → 50) e o PPDA da IA × IA indo para o alvo do item 20
   perigo: 30,                 // m do meu gol: bola mais perto que isto, o 1º homem aperta (todos os níveis)
   apertaSempre: [false, false, true], // pressão Alta: o 1º homem aperta sempre que engajado...
   doisApertam: [false, false, true],  // ...e o 2º aperta junto (nas outras, o 2º só aperta com gatilho na Alta)...
@@ -1504,18 +1512,32 @@ export const IA_ATAQUE = {
   //    perde valor (conduzSolta: de [0] s a [1] s, até [2]×); analógico magConduz; CORRER com
   //    correrLivre m livres à frente (transição ou antes de correrAte m), condução curta com < curtaPerto m;
   //  - proteger: adversário a < protegeDist m, chance protegeP, no máximo protegeMax s por posse.
+  // Itens 26 e 27 (categoria E, o volume de ataque; PESQUISA-ETAPA4.md §19): passeTerco = a chance do passe que sai do
+  // último terço (u ≥ TATICA.terco) × isto — a conta da linha (riscoCaminho) dava ~95% aos passes de lá e chegavam ~75%
+  // (cópia instrumentada, 16 partidas, já com o confereLinha); o condutor passa a conduzir ou chutar quando o passe era a
+  // perda. CORRER com correrLivre m livres à frente em qualquer lugar até correrAte (era 10 m e só antes de 25 m, fora da
+  // transição: no campo de ataque o condutor nunca arrancava com espaço — o tempo até a zona de chute é o que limita o
+  // volume: as posses que chegam a ela por partida ficavam ~7 com qualquer peso do chute; Metrica: 8,7% da condução acima de
+  // 19,8 km/h). Contra a pessoa, os do IA_PESSOA (correrLivre 14, correrAte 35) por cima, como antes. posseMeuCampo
+  // 0,025 → 0,015: a saída de bola mais direta — com o tempo de 2 × 4 min, o volume vem de MAIS POSSES por partida (44 → 50),
+  // não do peso do chute (a posse que chega à zona já termina em chute em ~88%; real 36%)
   utilidade: {
-    posse: 0, posseMeuCampo: 0.025, posseRetomada: [0.02, 2], vPasse: 12, vEnfiada: 15, vChute: 25, passeMax: 40, erroDist: 0.25, pressaoRecebe: 3.5, pressaoValor: 0.5,
+    posse: 0, posseMeuCampo: 0.015, posseRetomada: [0.02, 2], vPasse: 12, vEnfiada: 15, vChute: 25, passeMax: 40, erroDist: 0.25, pressaoRecebe: 3.5, pressaoValor: 0.5,
     passePress: 0.2, impedido: 0.3, enfiadaLeads: [6, 10, 14], vEnfiadaAlta: 13, enfiadaAltaP: 0.7, lancamentoP: 0.5, cruzamentoV: 0.35,
     cruzamentoP: [0.02, 0.2, 0.4, 0.45], cruzamentoRaio: 1,
     xgA: 0.4, xgB: 1.6, xgMax: 0.7, chute: 3.0, chuteLonge: 0.25, bloqueio: 0.4, chutePosse: 0.5, miraPoste: 2.6, chuteForca: [0.5, 0.75],
     passoAngConduz: 0.5, conduzDist: 5, conduz: 0.85, conduzSolta: [1.5, 4, 0.35], vConduz: 5.5, magConduz: 0.9,
     manterRaio: 3, manterPeso: 0.7, manterLado: 0.4, manterTerco: { u: 17.5, peso: 0.55, lado: 0.25 }, manterArea: [0.95, 0.7], manterPerto: 9,
-    protegeDist: 1.5, protegeP: 0.7, protegeMax: 1.0, correrLivre: 10, correrAte: 25, curtaPerto: 2.5,
+    protegeDist: 1.5, protegeP: 0.7, protegeMax: 1.0, correrLivre: 6, correrAte: 52, curtaPerto: 2.5,
+    passeTerco: 0.8,
   },
   // (15/10, passe certo e volume de ataque com a defesa que corta o passe: ×1,2 — o time que só tocava para o lado acertava
   // 86,7% e só ~9% dos passes terminavam no último terço; PL 2019/20: 28,7%, o mínimo da série Opta desde 2006/07)
   riscoMentalidade: [0.96, 1.08, 1.2, 1.32, 1.5], // risco de passe aceito, por mentalidade (−2..+2)
+  // O passador da IA confere a linha no toque (acoes.js linhaFechadaNoToque; itens 26 e 27): no último terço (a bola a ≥ u m
+  // do meio, no campo de ataque), o passe e a enfiada não saem com um adversário de linha a menos de lat m da linha entre s[0]
+  // e s[1] m de quem passa — o condutor segue com a bola e decide de novo. null = desligado
+  confereLinha: { u: 17.5, s: [0.2, 3], lat: 0.75 },
   // faixa do cruzamento (|z| > zLateral, u > xTerco); o ataque à área começa com a bola em u > xAtiva e
   // |z| > zAtiva (quem vai precisa de tempo para chegar)
   cruzamento: { zLateral: 20.16, xTerco: 30, zAtiva: 15, xAtiva: 17.5 },

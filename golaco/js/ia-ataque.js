@@ -909,7 +909,8 @@ function decidir(m, j, A, ia, cobranca) {
     if (L >= ACOES.passe.dMin && L <= U.passeMax) {
       // P: ninguém corta a linha × precisão (passe longo erra mais) × o recebedor não perde na hora
       const r = riscoCaminho(m, j.time, j.x, j.z, o.x, o.z, U.vPasse, 6, false, U.passeAntecipa);
-      const P = (1 - r) * (1 - U.erroDist * Math.max(0, L - 20) / 20) * (1 - U.passePress * press);
+      // (no último terço, × passeTerco: lá o passe chega menos do que a conta da linha prevê — itens 26 e 27)
+      const P = (1 - r) * (1 - U.erroDist * Math.max(0, L - 20) / 20) * (1 - U.passePress * press) * (u0 >= TATICA.terco && !cobranca ? U.passeTerco : 1);
       const V = ameacaEsperada(ou, ow) * (1 - U.pressaoValor * press) * (imp ? U.impedido : 1) * frente(ou - u0) + K;
       considerar('passe', P * V - (1 - P) * perda((ou + u0) / 2, (ow + w0) / 2), o.id, 0, 0, clamp(0.3 + L / 60, 0.3, 0.7));
     }
