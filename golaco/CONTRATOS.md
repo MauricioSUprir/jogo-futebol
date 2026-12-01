@@ -1900,7 +1900,7 @@ IGUAL); a partida IA × IA muda (`hash-partida` DIFERENTE).
   partida (a IA, a pessoa e a demo); não vale no pênalti, no tiro livre com barreira, na cobrança mirada nem na cavadinha (as
   calibrações próprias), nem no treino (o `teste-chutes` e a referência gravada do chute fora do canto não mudam). `null` = o de
   antes.
-- **O goleiro da partida** (`GOLEIRO.realista.c0` −1,4 → −1,3 e `erroLonge` 0,09 → 0,065): com o chute mais espalhado e mais
+- **O goleiro da partida** (`GOLEIRO.realista.c0` −1,4 → −1,15 e `erroLonge` 0,09 → 0,065): com o chute mais espalhado e mais
   contra-ataques, o goleiro voltava à faixa do dono (66–72% no alvo, 55–60% de 6 a 16,5 m, 80–90% de fora da área).
 - **Testes**: `teste-volume` (padrão, CI; 64 partidas IA × IA, sementes 5001–5064, pela conta do painel: V1 chutes ≥ 10,5 por
   partida, V2 no alvo ≤ 45%, V3 gols ≥ 2,1 por partida, V4 goleiro 62–76%; cada meta reprova só quando a amostra prova, p < 5%);

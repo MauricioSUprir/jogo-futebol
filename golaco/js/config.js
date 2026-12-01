@@ -730,10 +730,10 @@ export const GOLEIRO = {
     // ~22%). Antes a chance subia com a DISTÂNCIA do
     // chute (sem olhar a velocidade): a bola no corpo de perto entrava 35% e a de 3 m de lado de 25–30 m era defendida
     // 70–85%. Além do alcance a chance cai a zero em GOLEIRO.folgaAlcance (como antes).
-    // (itens 26 e 27: c0 −1,4 → −1,3 e erroLonge 0,09 → 0,065 — com o chute da partida mais espalhado, ACOES.chute.partida,
-    // e mais contra-ataques, o goleiro caía de 68% para ~63% dos chutes no alvo e de 84% para ~78% nos de fora da área;
-    // logística(−1,3) = 21%, mais perto dos ~22% da folga zero que o comentário de cima pede)
-    c0: -1.3, cFolga: 2.0, cAlto: 0.6, yAlto: 1.6, altoLado: 1.2,
+    // (itens 26 e 27: c0 −1,4 → −1,15 e erroLonge 0,09 → 0,065 — com os ataques mais rápidos (o goleiro menos "set") e o chute
+    // da partida mais espalhado, ACOES.chute.partida, o goleiro caía de 68,6% para 62% dos chutes no alvo, de 61,6% para 53% de
+    // 6 a 16,5 m e de 82% para 78% nos de fora da área — painel de 144; logística(−1,15) = 24%, a folga zero ~22% de cima)
+    c0: -1.15, cFolga: 2.0, cAlto: 0.6, yAlto: 1.6, altoLado: 1.2,
     // DE LONGE (a leitura da bola que "mexe" no ar): a chance perde `erroLonge` m de folga por m além de `dLonge` m dele,
     // inteira até `latErro[0]` m de lado e nada a partir de `latErro[1]` (StatsBomb: PESQUISA-ETAPA4.md §13.1)
     erroLonge: 0.065, dLonge: 14, latErro: [2, 3.5],

@@ -458,8 +458,9 @@ function linhaFechadaNoToque(m, j, p) {
  * de qualquer distância (StatsBomb Open Data, 275 partidas: 57% de 0 a 6 m, 45–52% de 6 a 25 m), e não ~80% como no chute
  * de treino. Pesa: a PRESSÃO de quem está perto (o adversário a menos de pressao.r[1] m; Stats Perform 2019: com pouca
  * visão do gol 82% fora ou bloqueado, com muita 61% no alvo), o CORPO DE LADO (a direção do chute contra a da corrida:
- * bater cruzado embalado) e a CORRIDA (a velocidade de quem chuta; Lees & Nolan 1998: velocidade × precisão no chute).
- * Sem ACOES.chute.partida: 1 (o jogo de antes).
+ * bater cruzado embalado) e a CORRIDA (a velocidade de quem chuta; Hunter et al. 2018, J. Biomech.: a variância do erro do
+ * chute cresce com a velocidade, na horizontal e na vertical; Andersen & Dörge 2011: a corrida de aproximação × a precisão).
+ * Vale para todo chute da bola rolando da partida (a IA, a pessoa e a demo). Sem ACOES.chute.partida: 1 (o jogo de antes).
  */
 function erroChutePartida(m, j, b) {
   const C = ACOES.chute.partida;
