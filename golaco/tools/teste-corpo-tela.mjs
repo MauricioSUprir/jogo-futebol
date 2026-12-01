@@ -381,7 +381,8 @@ async function nucaDeCostas(pg) {
 /**
  * C11: as BORDAS dos decalques (item 63: "retângulos tracejados brancos em volta dos números e patrocínios"; R1-2 da
  * revisão). No mesmo pedido pro, closes do 6º jogador da casa (frente e lado a 1 m: peito, fornecedor, ombro e manga; costas
- * a 2,5 m: o número e os de cima/baixo dele), a página parada, o MESMO quadro com 4 variantes do shader:
+ * a 2,5 m: o número e os de cima/baixo dele; sem NENHUM outro jogador no quadro das 3 vistas — senão o 1º de linha depois dele
+ * que cumpre, ou a partida anda até um), a página parada, o MESMO quadro com 4 variantes do shader:
  *   A o de sempre; B as leituras com derivada IMPLÍCITA (textureGrad e textureLod viram texture(): a derivada de dentro do
  *   desvio, o que o item 63 tirou); Dch/Dvz a caixa CHEIA e VAZIA (textureGrad → 1 e → 0: a caixa de cada decalque e de
  *   cada célula de dígito na tela, a cor do decalque sobre a camisa).
@@ -398,16 +399,49 @@ async function nucaDeCostas(pg) {
  * até a borda.) O logo encostado na borda da máscara é o C10.
  */
 async function bordasDecalques(pg) {
+  // a vista SEM COINCIDÊNCIA é condição do teste: nenhum OUTRO jogador no quadro das 3 vistas. Um corpo ao fundo tem os
+  // decalques de 1–3 px, inteiros dentro da faixa de ±2 px da borda da caixa, e ali o implícito pega outro mip DO LOGO (não o
+  // tracejado da caixa: o ponto mais escuro com o de sempre ≠ a camisa) — com as regras da B a partida chegou aqui com um
+  // companheiro a ~30 m atrás do peito do 6º e o C11b achou 1 "sujo" nele (no CI e aqui, o mesmo pixel). O 6º jogador da casa
+  // primeiro, depois os outros de linha; sem nenhum livre, a partida anda 0,5 s e procura de novo (até 2 min de jogo).
   const alvo = await pg.evaluate(async () => {
     const g = window.__golaco, A = await import(new URL('js/anim.js', location.href).href);
-    const js = g.mundo.jogadores.filter(j => j.time === 0 && !j.goleiro);
-    const j = js[Math.min(5, js.length - 1)];
-    if (!j) return null;
-    const po = A.pose(j, g.mundo, new Float32Array(A.NJ * 3)), J = A.J;
-    const m = (a, b) => [0, 1, 2].map(k => (po[a * 3 + k] + po[b * 3 + k]) / 2);
-    return { id: j.id, rumo: j.rumo, costas: m(J.peito, J.lombar), peito: m(J.peito, J.pescoco), ombro: [0, 1, 2].map(k => po[J.ombroD * 3 + k]) };
+    const tv = Math.tan((22 * Math.PI) / 360), th = (tv * innerWidth) / innerHeight;
+    const montar = j => {
+      const po = A.pose(j, g.mundo, new Float32Array(A.NJ * 3)), J = A.J;
+      const m = (a, b) => [0, 1, 2].map(k => (po[a * 3 + k] + po[b * 3 + k]) / 2);
+      return { id: j.id, rumo: j.rumo, costas: m(J.peito, J.lombar), peito: m(J.peito, J.pescoco), ombro: [0, 1, 2].map(k => po[J.ombroD * 3 + k]) };
+    };
+    // quantos outros jogadores entram no quadro da vista (a câmera da foto: o corpo de 0 a 1,9 m, com 0,4 m de folga)
+    const noQuadro = (al, ang, p, d) => {
+      const a = al.rumo + ang, de = [p[0] + Math.cos(a) * d, p[1] + 0.05, p[2] + Math.sin(a) * d];
+      let f = [p[0] - de[0], p[1] - de[1], p[2] - de[2]];
+      const lf = Math.hypot(...f); f = f.map(x => x / lf);
+      let r = [-f[2], 0, f[0]];
+      const lr = Math.hypot(...r); r = r.map(x => x / lr);
+      const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+      return g.mundo.jogadores.filter(o => o.id !== al.id && [0.1, 0.95, 1.8].some(y => {
+        const v = [o.x - de[0], y - de[1], o.z - de[2]], z = v[0] * f[0] + v[1] * f[1] + v[2] * f[2];
+        if (z < 0.2) return false;
+        return Math.abs(v[0] * r[0] + v[1] * r[1] + v[2] * r[2]) <= z * th + 0.4 && Math.abs(v[0] * u[0] + v[1] * u[1] + v[2] * u[2]) <= z * tv + 0.4;
+      })).length;
+    };
+    const livre = al => noQuadro(al, 0, al.peito, 1) + noQuadro(al, Math.PI / 2, al.ombro, 1) + noQuadro(al, Math.PI, al.costas, 2.5) === 0;
+    const sexto = js => (js.length ? js[Math.min(5, js.length - 1)] : null);
+    let passos = 0;
+    for (let volta = 0; volta <= 240; volta++) {
+      const js = g.mundo.jogadores.filter(j => j.time === 0 && !j.goleiro);
+      if (!js.length) return null;
+      const ordem = [...js.slice(5), ...js.slice(0, 5)];
+      for (const j of ordem) { const al = montar(j); if (livre(al)) return { ...al, passos, sexto: j === sexto(js) }; }
+      g.pausar(false);
+      for (let k = 0; k < 30; k++) { g.relogio.avancar(1000 / 60, { desenhar: false }); passos++; }
+      g.pausar(true);
+    }
+    return { erro: `nenhuma vista sem outro jogador no quadro em ${passos} passos` };
   });
   if (!alvo) return { erro: 'sem jogador' };
+  if (alvo.erro) return { erro: alvo.erro };
   const vistas = [
     { nome: 'frente 1 m', ang: 0, alvo: alvo.peito, d: 1, borda: true },
     { nome: 'lado 1 m', ang: Math.PI / 2, alvo: alvo.ombro, d: 1, borda: true },
@@ -486,7 +520,7 @@ async function bordasDecalques(pg) {
     }, [img[v.nome].A, img[v.nome].B, img[v.nome].Dch, img[v.nome].Dvz, v.borda]);
     res.push({ nome: v.nome, borda: v.borda, ...r });
   }
-  return { id: alvo.id, vistas: res };
+  return { id: alvo.id, sexto: alvo.sexto, passos: alvo.passos, vistas: res };
 }
 /**
  * C17–C19: a FORMA da cabeça. O close de frente (a 1,1 m, 15° de campo) e a 3/4 e de costas do rosto de um jogador da casa
@@ -903,7 +937,8 @@ async function cabelosNaTela(pg) {
 }
 /**
  * C23–C27: o ROSTO VIVO (Etapa 5.3; contrato "O rosto vivo — Etapa 5.3") no pedido pro. C23 o custo com o jogo andando (a TV
- * e a câmera perto da bola: os rostos com mola) e a memória; C24–C25 um jogador da casa com rosto real, a página parada e o
+ * e a câmera perto da bola: os rostos com mola; antes, a partida anda até o lance com ≥ 4 jogadores a ≤ 12 m dela) e a
+ * memória; C24–C25 um jogador da casa com rosto real, a página parada e o
  * estado do rosto FORÇADO (estadio.vivo.forcar): de frente e a 3/4, o piscar, o olhar e a boca mudam os pixels da cabeça e
  * nenhum deles abre buraco na silhueta (a máscara da parte, como o C18); C26 a mola do cabelo (o longo forçado) mexe o cabelo
  * e, sem o cabelo, não mexe nada; C27 as chamadas das malhas do corpo e do cabelo iguais com e sem o rosto vivo (as variantes
@@ -928,10 +963,20 @@ async function rostoVivoNaTela(pg) {
       const e1 = V.estado();
       return { ms: (e1.ms - e0.ms) / Math.max(1, e1.quadros - e0.quadros), quadros: e1.quadros - e0.quadros, ativos: at / n, ativosMax: atMax };
     };
-    const tv = med(60, false), perto = med(90, true);
+    const tv = med(60, false);
+    // o lance com os rostos perto é CONDIÇÃO do teste, não premissa da semente: a partida anda (sem desenhar) até o instante
+    // com ≥ 4 jogadores a ≤ 12 m da câmera perto da bola (a 1280 × 720 e 40° de campo, 1,8 m a 12 m = ~148 px: a LOD1 e o
+    // rosto vivo ligado, que liga de 108 a 140 px). Sem isso o pico dependia de quantos estavam perto da bola nos 1,5 s
+    // medidos — as regras da B mudaram a partida e o pico, que era 3, caiu a 2 no CI.
+    const camPerto = () => { const b = g.mundo.bola.p; return [b.x - 5, b.z + 5]; };
+    const nPerto = () => { const [cx, cz] = camPerto(); return g.mundo.jogadores.filter(j => Math.hypot(j.x - cx, j.z - cz) <= 12).length; };
+    let busca = 0;
+    while (busca < 5400 && nPerto() < 4) { g.relogio.avancar(1000 / 60, { desenhar: false }); busca++; }
+    const achou = nPerto();
+    const perto = med(90, true);
     g.cameraLivre(null);
     const e = V.estado();
-    return { ligado: e?.ligado, tv, perto, bytes: e?.bytes ?? 0, bytesMola: g.estadio.corpo?.cabelos?.bytesMola ?? 0 };
+    return { ligado: e?.ligado, tv, perto, busca, achou, bytes: e?.bytes ?? 0, bytesMola: g.estadio.corpo?.cabelos?.bytesMola ?? 0 };
   });
   if (!out.custo?.ligado) return out;
   // o jogador: o 3º da casa com rosto real (de linha)
@@ -1363,8 +1408,8 @@ meta('C4 rostos reais na edição pro: cada jogador com rosto pede a textura e t
   const v = rPro?.vivo, c = v?.custo, R = v?.rosto, H = v?.cabelo, ch = v?.chamadas;
   const ms = x => (x ? x.ms.toFixed(3) : '-');
   meta('C23 o rosto vivo ligado no corpo novo: a física por quadro desenhado (os 22 e os treinadores) ≤ 0,3 ms na TV e com a câmera perto da bola (rostos com mola: ≥ 3 ativos no pico) e a memória de vídeo a mais ≤ 1 MB',
-    c ? `ligado ${c.ligado}; TV ${ms(c.tv)} ms (${c.tv.ativos.toFixed(1)} ativos); perto ${ms(c.perto)} ms (${c.perto.ativos.toFixed(1)} ativos, pico ${c.perto.ativosMax}); memória ${((c.bytes + c.bytesMola) / 1024).toFixed(0)} KB (corpo ${(c.bytes / 1024).toFixed(0)}, cabelo ${(c.bytesMola / 1024).toFixed(0)})` : (v?.erro ?? 'sem o rosto vivo'),
-    '≤ 0,3 ms; ≥ 3; ≤ 1 MB', c && c.ligado && c.tv.quadros >= 30 && c.perto.quadros >= 30 && c.tv.ms <= 0.3 && c.perto.ms <= 0.3 && c.perto.ativosMax >= 3 && c.bytes > 0 && c.bytesMola > 0 && c.bytes + c.bytesMola <= 1048576);
+    c ? `ligado ${c.ligado}; TV ${ms(c.tv)} ms (${c.tv.ativos.toFixed(1)} ativos); perto ${ms(c.perto)} ms (${c.perto.ativos.toFixed(1)} ativos, pico ${c.perto.ativosMax}; o lance com ${c.achou ?? '-'} jogadores a ≤ 12 m da câmera, ${c.busca ?? '-'} passos depois); memória ${((c.bytes + c.bytesMola) / 1024).toFixed(0)} KB (corpo ${(c.bytes / 1024).toFixed(0)}, cabelo ${(c.bytesMola / 1024).toFixed(0)})` : (v?.erro ?? 'sem o rosto vivo'),
+    '≤ 0,3 ms; ≥ 3; ≤ 1 MB', c && c.ligado && c.tv.quadros >= 30 && c.perto.quadros >= 30 && c.tv.ms <= 0.3 && c.perto.ms <= 0.3 && c.achou >= 4 && c.perto.ativosMax >= 3 && c.bytes > 0 && c.bytesMola > 0 && c.bytes + c.bytesMola <= 1048576);
   // os mínimos de pixels que mudam na cabeça (a 0,85 m, fov 17): ~metade do medido na 1ª rodada
   const MIN = { piscar: 400, olhar: 150, olharBaixo: 150, ofega: 40, grito: 800, tecido: 40 };
   const linha = nv => (R?.[nv] ? Object.entries(R[nv]).map(([e, x]) => `${e} ${x.mudam}`).join(', ') : '-');
@@ -1425,7 +1470,7 @@ meta('C6 patrocínios na edição pro (versão de teste): os logos das camisas r
     vs.length ? vs.map(v => `${v.nome}: ${v.longeRuim} de ${v.longe} px com |ΔL*| > 2 (máx ${v.longeMax.toFixed(1)}; caixas ${v.nCaixa} px)`).join('; ') : (dc?.erro ?? 'não mediu'),
     '≤ 0,01% em cada vista', okA);
   meta('C11b o tracejado: na faixa de ±2 px da borda de cada logo o de sempre ≠ o implícito (≥ 5 px nas vistas de 1 m) e, nos pontos que o implícito escurece, = a camisa',
-    vs.length ? vb.map(v => `${v.nome}: ${v.difer} de ${v.faixa} px da faixa diferem (${v.pontos} pontos, ${v.apaga} em blocos), ${v.sujos} sujos no de sempre (máx |ΔL*| ${v.sujoMax.toFixed(1)})${v.ex ? ' ex. ' + v.ex : ''}`).join('; ') : (dc?.erro ?? 'não mediu'),
+    vs.length ? `jogador ${dc.id} (${dc.sexto ? 'o 6º' : 'outro'} da casa, sem outro jogador no quadro, ${dc.passos} passos depois): ` + vb.map(v => `${v.nome}: ${v.difer} de ${v.faixa} px da faixa diferem (${v.pontos} pontos, ${v.apaga} em blocos), ${v.sujos} sujos no de sempre (máx |ΔL*| ${v.sujoMax.toFixed(1)})${v.ex ? ' ex. ' + v.ex : ''}`).join('; ') : (dc?.erro ?? 'não mediu'),
     '≥ 5 px; 0 sujos', okB);
 }
 meta('C7 na edição pública nada de patrocínio é pedido',
