@@ -1992,9 +1992,10 @@
     var wc = career.nation.wc;
     return TM.tournament.nextUserMatch(wc.tour, wcContext(career));
   }
-  function applyWorldCupResult(career, hs, as) {
+  // (penWinnerId: o vencedor dos pênaltis do 3D — item 37 do GOLAÇO —; sem ele, o torneio sorteia como sempre)
+  function applyWorldCupResult(career, hs, as, penWinnerId) {
     var wc = career.nation.wc;
-    TM.tournament.applyUserMatch(wc.tour, hs, as, wcContext(career));
+    TM.tournament.applyUserMatch(wc.tour, hs, as, wcContext(career), penWinnerId || undefined);
     wc.wcMatchNo++;
   }
   // rótulo da próxima partida da Copa (grupo/mata-mata) sem mutar o torneio

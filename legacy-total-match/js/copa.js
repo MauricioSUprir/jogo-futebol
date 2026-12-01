@@ -504,9 +504,16 @@
       TM.matchview.play(screen, {
         teamA: ta, teamB: tb, result: result, title: nomeRodada(v.chave.size, j.r) + " · Copa " + s.code,
         pauseSide: meuLado, simOpts: simOpts, empateContinua: true,
+        // (itens 36 e 37 do GOLAÇO: no 3D, os pênaltis no mesmo jogo, direto como aqui — tm3d.js; o result volta com mata3d)
+        mataMata: { prorrogacao: false },
         onBack: function () { TM.ui.go("copa-chave"); },
         onDone: function () {
           var ga = result.score[0], gb = result.score[1], pen = null, vencedor;
+          // os pênaltis do 3D no mesmo jogo (item 37 do GOLAÇO; o vencedor 0 é o time A desta partida)
+          if (ga === gb && result.mata3d && result.shootout) {
+            grava2(ga, gb, result.shootout.score.join("-"), result.shootout.winner);
+            return;
+          }
           if (ga === gb) {
             var sh = TM.engine.shootout(ta, tb);
             pen = sh.score ? sh.score.join("-") : null;
