@@ -569,14 +569,16 @@ em `config.js REPLAY.impedimento` e `REPLAY.saot`.
   são chute); +~9 KB fixos (3,37 MB no total). `main.js gravarNoAnel(cortou, eventos)` só lê
   `m.partida.imped` e os eventos. Funções puras: `fotoNoTick`, `marcasNoTick`, `poseNoTick(anel, tick, id, out, xz)`,
   `parteMaisAvancada(pose, lado)` (cabeça, tronco, ombros, pernas e pés + o raio da cápsula: `JUNTAS_VALEM`, `RAIO_PARTE`;
-  braços não contam, Regra 11; desde o item 57 a MESMA do `impedimento.js`, reexportada) e `cadeiasNoIntervalo(anel, de, ate, time, out)` (A → B do time: a última foto de A seguida da 1ª de B,
+  braços não contam, Regra 11; desde o item 57 a MESMA do `impedimento.js`, reexportada) e `cadeiasNoIntervalo(anel, de,
+  ate, time, out)` (A → B do time: a última foto de A seguida da 1ª de B,
   sem foto nula, do adversário ou corte no meio).
 - **Cérebro (`render/replay-saot.js`, puro, Node)**: `cenaImpedimento(anel, ev)` → `{tipo, fotoTick, idAtac, idDef, idPor,
   linhaX, lado, margem, mesmaLinha, atac, def, por, bola, zMin, zMax}` (o defensor vem do EVENTO); `checagemLegal(anel,
   {golTick | fimTick, time?, lado?, de?, teste?, limite?, semPartes?})` → a cena de posição legal mais apertada ou null:
   (i) o lance acaba em gol do time (pausa: em chute/gol) sem a foto zerar no caminho; (ii) cadeia A → B depois do último
   corte; (iii) a linha era um defensor; (iv) margem pelas PARTES da pose gravada (a do defensor − a de B, no sentido do
-  ataque; antes do item 57, (linhaX − x de B)·lado) em [−0,10; 1,00] m; (v) legal pelas partes do corpo (sem tolerância). `medirCadeia`, `enquadrarSaot(anel, cena, aspecto)` (pinhole própria, cilindros de
+  ataque; antes do item 57, (linhaX − x de B)·lado) em [−0,10; 1,00] m; (v) legal pelas partes do corpo (sem tolerância).
+  `medirCadeia`, `enquadrarSaot(anel, cena, aspecto)` (pinhole própria, cilindros de
   0,35 × 1,9 m: os dois no quadro com 8% de folga e sobreposição ≤ 30%, câmera ≥ 2 m e fora dos sólidos —
   `estadio-forma.js solidoEm` —; mira o centro do par na tela; níveis: 0 = 16/22° e ±12/±20° a 9–30 m; 1 = o mesmo até
   45 m (os dois a 30–48 m na largura); 2 = sobe e abre até 62°/±40°; a checagem de sólidos — dezenas de amostras de
@@ -1779,7 +1781,8 @@ direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não toc
   não chega antes), a saída do goleiro no 1×1 (`goleiro.js semCobertura`: o companheiro deitado não cobre a linha), as opções
   do lateral (`lateral.js opcoesLateral`), o alvo da cobrança da IA (`partida.js alvoCobranca`, também a saída curta do tiro de
   meta) e quem ataca a bola do escanteio (`bolas-paradas.js atacaABola`); a marcação na área e a zona da IA (`ia-tatica.js`)
-  não foram reproduzidas e ficam como estão; nas contas de forma e nos obstáculos ele continua contando. O controle pode sair dele no meio (o plano é do corpo); com a trava do TM fica com ele e as entradas são
+  não foram reproduzidas e ficam como estão; nas contas de forma e nos obstáculos ele continua contando. O controle pode
+  sair dele no meio (o plano é do corpo); com a trava do TM fica com ele e as entradas são
   ignoradas até o fim.
 - **A perna na bola** (`defesa.js contatosCarrinho`, passo 5 logo depois do `passoBola`; sem sorteio): as 6 cápsulas das
   pernas do quadro (coxa 0,085, canela 0,058, chuteira 0,045 m: os raios do `SEGMENTOS`; a pose as copia sem IK, então a
@@ -1807,7 +1810,8 @@ direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não toc
   `excessivoP` 0,25, de qualquer lado — IFAB 12.4) e o amarelo pela chegada (0,30/0,35/0,55); depois `montarFalta(...,
   'carrinho', tentouBola, exc, temerario)` (o 7º parâmetro é novo, padrão false: os outros chamadores não mudam).
   `tentouBola` pela INTENÇÃO: a perna tocou a bola, ou `mirou` no aperto e a bola está a ≤ `tentouLonge` 2 m da perna no
-  contato. SPA na própria área tentando a bola: pênalti SEM cartão (desde o item 74 também no bote da IA e na DIVIDIDA). Dois carrinhos opostos que se tocam: falta só de quem não tocou a bola quando o outro
+  contato. SPA na própria área tentando a bola: pênalti SEM cartão (desde o item 74 também no bote da IA e na DIVIDIDA).
+  Dois carrinhos opostos que se tocam: falta só de quem não tocou a bola quando o outro
   tocou, sem sorteio de chance (abaixo de `forca.min`, incidental). No adversário: com falta, a velocidade × 0,5 e, com a
   bola, sem domínio por `FALTAS.queda`; sem falta, × 0,7; ninguém cai. A falta 'depois' no jogador que a perna desarmou
   desfaz o desarme: evento `desarmeAnulado {id, de, carrinho}`, e a súmula tira o desarme, a roubada e as perdas do toque.
@@ -1905,7 +1909,8 @@ Pedido do dono (seção 8). Tudo só com `m.partida`: o treino fica bit a bit ig
   a barreira de sempre. `restricaoParada` com a barreira na linha: quem do time que defende está NA linha entre as traves
   fica; fora dela, o ponto permitido mais perto (a 9,15 m dentro do campo ou na linha). A IA espera o `rolador` chegar ao lado
   da bola (`iaPodeCobrar`, até o limite da zona), rola curto para ele (`alvoCobranca`: passe com a força da saída) e ele bate
-  (`rolou` grava `m.cobrou.rola`; `ia-ataque.js primeiraIA` aperta o CHUTE já, sem a conta do tempo). `montarTiroDeMeta`: a bola no chão dentro da pequena área (TIRO_DE_META.dentro), o goleiro cobra com
+  (`rolou` grava `m.cobrou.rola`; `ia-ataque.js primeiraIA` aperta o CHUTE já, sem a conta do tempo). `montarTiroDeMeta`:
+  a bola no chão dentro da pequena área (TIRO_DE_META.dentro), o goleiro cobra com
   o pé; os adversários que estão na área vão para fora JÁ na montagem (`restricaoParada` + `teleportar`, evento
   `corteBolaParada`) e o humano só cobra com `zonaLivre` (Regra 16); `pr.curta` (TIRO_DE_META.curta); a IA espera os zagueiros abrirem (≤ TIRO_DE_META.chegou m da vaga, até
   esperaMax s) e passa curto para um zagueiro livre (≥ curtoLivre m) ou lança no mais adiantado. Adversários fora da
