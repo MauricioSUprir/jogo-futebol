@@ -3351,6 +3351,45 @@ Pedido do dono (15/10): o GOLAÇO novo vira o motor 3D das partidas do Total Mat
     E26l (o `tm3d:tela` em pé). Também passaram `testar-penaltis` (14), `testar-livre` (16) e `testar-online3d --golaco` (18; os
     casos do Viverde pulados sem `TM_SENHA_VIVERDE`).
 
+- **O Rumo ao Estrelato no banco (item 38, categoria G; 01/12)**. O dono (16/10): "o modo jogável 3D substituirá todos os modos
+  simulação". Antes, o "Jogar a partida" do Rumo ao Estrelato só abria o 3D com o jogador titular; o "Você começa no banco" (o
+  `entra` do `rae.js`: o técnico promete os últimos N minutos) simulava. As escolhas no "Depende do dono" 46.
+  - **O pedido**: `controle: {tmId: "rae-me", entraMin}` — o minuto do roteiro (90 − os minutos prometidos; 51' a 84' no Estrelato);
+    o `rae.js` manda os 11 do montador e o jogador como o 1º do banco (`timesDaPartida(c, prep, true)`). `tm-times.js
+    bancoDoPedido(pedido)` (1–89, arredondado; null sem `tmId`, fora da faixa ou com `assistir`) e `timesDoPedido` devolve
+    `banco: {id, minuto}` (o jogador fica no banco: o `travadoTitular` não o põe no lugar de ninguém) com a trava null. Sem o
+    `entraMin`, o objeto de sempre (as chaves `banco` e `assistir` nem existem).
+  - **A partida** (`js/banco-tm.js`, puro, só por `import()` com o banco: fora do download sem ele): `prepararBanco(m, banco)` no
+    mundo novo da partida — a trava e o controlado do time da pessoa já apontam para ele, que não está em `m.jogadores` (como o
+    travado expulso: ninguém recebe a entrada da pessoa); até ele entrar a página manda a `ENTRADA_BANCO` (nenhuma, com a marca
+    `ia`: IA × IA, sem a dificuldade, que é a da IA contra a pessoa — `nivelDoPasso` null). No passo em que o relógio do placar
+    chega ao minuto (`acaoBanco`), a substituição vai na fila pelo CAMINHO DO EDITOR (`rascunhoDe` → `tocar(quem sai)` →
+    `tocar(ele)` → `edicaoDe`: as funções do Editar time) e o `escalacao.js` a aplica na PRÓXIMA PARADA (a montagem de uma bola
+    parada, o gol ou o intervalo: Regra 3). Sai o titular em campo mais parecido (a mesma posição, senão a mesma função, senão
+    qualquer um de linha; o goleiro só pelo goleiro), o de menor nível. O evento `substituicao` em que ele entra liga o controle
+    (`depoisDoPassoBanco`: `assumirControle`; a trava já é dele). A troca desfeita (quem saía foi expulso antes da parada) volta a
+    procurar outro; 3 recusas = ele não entra. Sem parada até o apito final, ele não entra.
+  - **O resultado**: entrou → `jogador.entrou` (o minuto do placar da entrada); não entrou → sem `jogador` e `banco: {entrou: false}`
+    (`resultadoComBanco`). O `rae.js`: os minutos jogados = 90 (ou o minuto do vermelho) − `entrou`; sem entrar, "O jogo acabou antes
+    da sua entrada." (a confiança como de quem ficou no banco).
+  - **A página** (`main.js`, só com o banco: `BANCO_TM`, `m.bancoTM` — fora do hash —; `__golaco.tm.banco` e `.avancarBanco()`): a
+    trava (`TRAVA_TM` = o id dele) vale desde o começo — a pausa sem o Editar time, sem TROCAR nem GOLEIRO —; a tela antes do jogo
+    do 'rae' (Jogar partida · Visão tática · Simular partida, sem a ficha VOCÊ: ele não está entre os 11); com a bola rolando, a
+    faixa "Você está no banco · Você entra aos N'" com o botão **"Avançar até entrar"** (10 s; a exceção escrita à "sem narração",
+    como a faixa "Você foi expulso": um estado da pessoa, nenhum lance); na pausa, o "Simular o resto" vira "Avançar até entrar
+    <small>você entra aos N'</small>" (o mesmo item: a pausa não ganha linha) até o minuto. O "Avançar até entrar" (`avancarBanco`)
+    anda como o "Simular o resto" (os passos sem desenhar, `passoSimulado`) até a troca ir na fila; o desenho volta e a troca, na
+    parada seguinte, passa pelo laço de sempre (a cena da substituição ou a faixa ENTRA/SAI). O "Simular o resto" com ele no banco
+    também o faz entrar no minuto (a IA joga por ele depois).
+  - **Testes**: `teste-banco-assistir` B1–B4 (Node, padrão; a partida inteira como a página em 6 sementes: a fila no passo do
+    minuto, a entrada na 1ª montagem depois dela, quem sai, o controle dele em todo passo depois, o resultado; reprova na main) e o
+    `legacy-total-match/ferramentas/testar-3d.mjs` seção 9 (o GOLAÇO de verdade: o pedido, a tela, a faixa, a pausa, o Avançar, a
+    entrada, o resultado e a súmula do Estrelato; reprova na main: o Jogar a partida do banco simulava).
+  - **Medido** (`teste-banco-assistir`, 2 × 1 min por tempo, 6 sementes): a troca entra na 1ª montagem depois do minuto em 6 de 6
+    das que tiveram parada; o atraso médio de 14,6 s de bola (máximo 23,6 s) — com 4 min por tempo, ~2,7 minutos do placar; 2 de 6
+    (70' e 84', a 1 min por tempo) sem parada até o apito: ele não entrou. Na página (testar-3d): o roteiro dos 53', a entrada aos
+    64'–66'.
+
 ## Identidade visual de cada time (Total Match, 15/10)
 Pedido do dono: "a logo dos times, torcida, e estádio adaptáveis a cada time". Só DESENHO (render/DOM): nada entra no mundo
 nem no hash; a geometria (placas, arquibancadas) não muda.

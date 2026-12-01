@@ -249,7 +249,13 @@ const LADO_ONLINE = ONLINE_TM ? (PEDIDO_TM.online.lado === 1 ? 1 : 0) : ONLINE_B
 // o time do humano: 0 (o mandante) sem ?tm; com ?tm, o lado do usuário no TM (o time 0 é sempre o mandante do TM); no online, o
 // MEU lado (o anfitrião é o 0)
 const TIME_HUMANO = ONLINE ? LADO_ONLINE : TM ? TM.humano : 0;
-const TRAVA_TM = TM && !PENALTIS_TM && !LIVRE_TM && !ONLINE_TM ? TM.trava : null;
+// o Rumo ao Estrelato no BANCO (item 38; pedido com controle.entraMin): {id, minuto} — ele entra no minuto do roteiro pela
+// substituição (banco-tm.js, só por import dinâmico: fora do download sem ele); a trava é a dele desde o começo (a pausa sem o
+// Editar time, sem TROCAR nem GOLEIRO, a ficha VOCÊ)
+const BANCO_TM = TM && !PENALTIS_TM && !LIVRE_TM && !ONLINE_TM ? TM.banco ?? null : null;
+const TRAVA_TM = TM && !PENALTIS_TM && !LIVRE_TM && !ONLINE_TM ? TM.trava ?? BANCO_TM?.id ?? null : null;
+const MOD_BANCO = BANCO_TM ? await import('./banco-tm.js') : null;
+let bancoMinHud = null; // (o minuto que a pausa mostra no "Avançar até entrar"; atualizarBancoHud)
 // online: a sessão (online.js, pura) e a página (online-pagina.js: transporte, avisos, pausa combinada) só por import dinâmico
 const [MOD_ON, MOD_PAG_ON] = ONLINE ? await Promise.all([import('./online.js'), import('./online-pagina.js')]) : [null, null];
 let PAG_ONLINE = null;
@@ -431,6 +437,12 @@ function criarMundoTreino(opc = {}) {
     });
     ajustes.maisFacil = null;
     if (ONLINE) m.online = true; // (fora do hash: o passo é o passoOnline com as duas entradas)
+    // o Rumo ao Estrelato no banco (item 38): a trava e o controlado apontam para ele, que ainda não está em campo (o estado mora no
+    // mundo, m.bancoTM — fora do hash —: cada mundo novo começa com ele no banco)
+    if (MOD_BANCO && !o.semBanco) {
+      const b = MOD_BANCO.prepararBanco(m, BANCO_TM);
+      if (b) m.bancoTM = b;
+    }
     return m;
   }
   return S.criarTreino(o);
@@ -476,6 +488,8 @@ function novoMundo(opc) {
   return criarMundoTreino({ ...ini, marcador: params.get('marcador') === '1', ...opc });
 }
 let mundo = novoMundo();
+// (o banco do Rumo ao Estrelato: a pausa com o "Avançar até entrar" desde o mundo do tick 0 — item 38)
+if (BANCO_TM && mundo.bancoTM) { bancoMinHud = mundo.bancoTM.minuto; hud.definirEstado({ bancoMin: bancoMinHud }); }
 const estJ = new Map();   // id → {ant, atu, des, x0, z0, x1, z1, r0, r1}
 // Replay: o anel (alocado uma vez; grava desde o 1º passo) e o diretor (render/replay.js sob demanda: carregarSobDemanda;
 // câmeras three.js; null até chegar). replayAuto: o ajuste da pausa (?replay=0|1 força; senão o salvo; senão
@@ -840,7 +854,8 @@ Object.defineProperties(_entTime, {
 });
 // trava "só o meu jogador" (Rumo ao Estrelato do TM): TROCAR e GOLEIRO não chegam ao mundo (a lógica também recusa a troca)
 // "só o meu jogador": sem TROCAR; sem GOLEIRO (sair com o goleiro) a não ser que o travado seja o próprio goleiro
-const TRAVA_GOLEIRO = TRAVA_TM != null && mundo.jogadores.some(j => j.id === TRAVA_TM && j.posicao === 'GOL');
+// (no banco — item 38 — ele ainda não está em campo: o goleiro pela ficha)
+const TRAVA_GOLEIRO = TRAVA_TM != null && (mundo.jogadores.some(j => j.id === TRAVA_TM && j.posicao === 'GOL') || (BANCO_TM != null && fichaDe(BANCO_TM.id)?.pos === 'GOL'));
 const MASCARA_TRAVA = TRAVA_TM != null ? ~(BOTAO.TROCAR | (TRAVA_GOLEIRO ? 0 : BOTAO.GOLEIRO)) : ~0;
 function entradaDoTime(e) {
   const x = e?.x ?? 0, z = e?.z ?? 0, botoes = ((e?.botoes ?? 0) | 0) & MASCARA_TRAVA, repete = !!e?.repete;
@@ -907,8 +922,17 @@ function rodarPasso(entrada, acoes) {
   estadoAntesPasso = mundo.partida?.estado ?? null;
   substNoPasso.length = 0;
   const t0 = agoraMs();
+  // o Rumo ao Estrelato no banco (item 38): no minuto do roteiro a substituição dele vai na fila do passo (o caminho do Editar
+  // time) e, até ele entrar, a entrada da pessoa é a do banco (nenhuma, IA × IA)
+  const bq = mundo.bancoTM;
+  if (bq) {
+    const ed = MOD_BANCO.acaoBanco(mundo, bq);
+    if (ed) acoes = acoes ? [...acoes, ed] : [ed];
+    if (MOD_BANCO.noBanco(bq)) entrada = MOD_BANCO.ENTRADA_BANCO;
+  }
   // (online: a entrada já vem com os dois times, {0, 1}, decodificada pela sessão)
   const eventos = passoDoMundo(mundo, mundo.online ? entrada : entradaDoTime(entrada), acoes) ?? mundo.eventos ?? [];
+  if (bq) depoisDoPassoBancoPagina(bq, eventos);
   // a súmula (só lê o mundo e os eventos do passo; na partida, fora do Livre e da disputa)
   if (sumula && mundo.modo === 'partida') sumulaPasso(sumula, mundo, eventos);
   // o nível em que a pessoa jogou este passo (item 33: a dificuldade mais fácil USADA vai ao resultado do TM; só lê o mundo)
@@ -4313,7 +4337,10 @@ function resultadoAtualTM() {
   if (TM && mundo.disputa) return MOD_DISP.resultadoPenaltisTM(mundo, TM.mapa);
   if (TM && mundo.livre) return { livre: { placar: [mundo.placar?.[0] ?? 0, mundo.placar?.[1] ?? 0] } };
   // (com o tempo e a dificuldade da partida — item 33: a duração no apito e a dificuldade mais fácil usada; campos opcionais)
-  return TM && sumula ? resultadoComAjustes(resultadoTM(sumula, mundo, TM.mapa), ajustes, mundo) : null;
+  if (!TM || !sumula) return null;
+  const r = resultadoComAjustes(resultadoTM(sumula, mundo, TM.mapa), ajustes, mundo);
+  // (o Rumo ao Estrelato no banco, item 38: o minuto em que entrou; sem entrar, sem a nota — banco: {entrou: false})
+  return mundo.bancoTM ? MOD_BANCO.resultadoComBanco(r, mundo.bancoTM) : r;
 }
 /** Quantos ms de simulação por quadro no "Simular o resto" (o resto do quadro fica para a página respirar). */
 const FATIA_SIMULACAO = 30;
@@ -4338,6 +4365,64 @@ function mostrarSimulando() {
 function simularResto() {
   if (!TM || !ehJogo(mundo) || !mundo.partida) return Promise.resolve(null);
   if (simulandoTM) return simulandoTM.promessa;
+  fecharCenasParaSimular();
+  let ok;
+  const promessa = new Promise(r => { ok = r; });
+  simulandoTM = { promessa };
+  const fatia = () => {
+    if (!simulandoTM) return;
+    const t0 = performance.now();
+    while (mundo.partida.estado !== 'fim' && performance.now() - t0 < FATIA_SIMULACAO) {
+      // disputa de pênaltis: a IA bate e defende pelo humano até o fim (sem súmula: o resultado é o da disputa)
+      if (mundo.disputa) { MOD_DISP.passoDisputa(mundo, MOD_DISP.entradaDemoDisputa(mundo)); contPassos++; passosTotais++; continue; }
+      passoSimulado();
+    }
+    mostrarSimulando();
+    if (mundo.partida.estado !== 'fim') { requestAnimationFrame(fatia); return; }
+    // fim: o desenho volta do estado do mundo (o replay e as cenas do que passou não existem)
+    voltarDaSimulacao();
+    hud.definirEstado({ fim: true });
+    const r = resultadoAtualTM();
+    gravarResultadoTM(r);
+    if (mundo.disputa) faixaFimDisputa();
+    else hud.faixa({ titulo: 'Fim de jogo', placar: textoPlacar(), botao: true, botaoTexto: 'Voltar ao Total Match', botaoCmd: 'voltar-tm', final: true });
+    ok(r);
+  };
+  requestAnimationFrame(fatia);
+  return promessa;
+}
+/**
+ * Um passo da partida sem desenhar (o "Simular o resto" e o "Avançar até entrar"): a edição na fila, a IA pela pessoa (no banco,
+ * a entrada do banco e a substituição dele no minuto do roteiro — item 38), a súmula e o autor do gol.
+ */
+function passoSimulado() {
+  // a edição na fila (Editar time) entra no 1º passo, como no laço da página
+  let ac = edicaoNaFila ? [edicaoNaFila] : null;
+  edicaoNaFila = null;
+  const bq = mundo.bancoTM;
+  let e = null;
+  if (bq) {
+    const ed = MOD_BANCO.acaoBanco(mundo, bq);
+    if (ed) ac = ac ? [...ac, ed] : [ed];
+    if (MOD_BANCO.noBanco(bq)) e = MOD_BANCO.ENTRADA_BANCO;
+  }
+  const ev = passoPartida(mundo, e ?? entradaDemoPartida(mundo), ac);
+  if (bq) depoisDoPassoBancoPagina(bq, ev);
+  contPassos++; passosTotais++;
+  sumulaPasso(sumula, mundo, ev);
+  autorEventos(autorGol, ev, mundo.tick, timeDe);
+}
+/** O desenho volta do estado do mundo depois de passos sem desenhar (o replay e as cenas do que passou não existem). */
+function voltarDaSimulacao() {
+  simulandoTM = null;
+  anel.limpar(); if (diretor) diretor.limpar();
+  iniciarEstados();
+  corteCamera = true; laco.ultimo = null; ultimoQuadro = null;
+  if (cam) { cam.encerrarGol(); cam.planoGeral(true); }
+  entrada?.consumirAcoes?.(); entrada?.limparPulsos?.();
+}
+/** Fecha tudo o que está na tela antes de passos sem desenhar: o pré-jogo, os replays, as cenas, o editor e a pausa. */
+function fecharCenasParaSimular() {
   if (prejogo && prejogo.ativo) { prejogo.cancelar(); entrada?.bloquear?.(false); }
   // (o replay de parada armado não toca: o fim zera o classificador — iniciarEstados)
   replayParada = null;
@@ -4363,41 +4448,6 @@ function simularResto() {
   entrada?.soltarTudo();
   encerrarEfeitosGol();
   textoSimulando = '';
-  let ok;
-  const promessa = new Promise(r => { ok = r; });
-  simulandoTM = { promessa };
-  const fatia = () => {
-    if (!simulandoTM) return;
-    const t0 = performance.now();
-    while (mundo.partida.estado !== 'fim' && performance.now() - t0 < FATIA_SIMULACAO) {
-      // disputa de pênaltis: a IA bate e defende pelo humano até o fim (sem súmula: o resultado é o da disputa)
-      if (mundo.disputa) { MOD_DISP.passoDisputa(mundo, MOD_DISP.entradaDemoDisputa(mundo)); contPassos++; passosTotais++; continue; }
-      // a edição na fila (Editar time) entra no 1º passo, como no laço da página
-      const ac = edicaoNaFila ? [edicaoNaFila] : null;
-      edicaoNaFila = null;
-      const ev = passoPartida(mundo, entradaDemoPartida(mundo), ac);
-      contPassos++; passosTotais++;
-      sumulaPasso(sumula, mundo, ev);
-      autorEventos(autorGol, ev, mundo.tick, timeDe);
-    }
-    mostrarSimulando();
-    if (mundo.partida.estado !== 'fim') { requestAnimationFrame(fatia); return; }
-    // fim: o desenho volta do estado do mundo (o replay e as cenas do que passou não existem)
-    simulandoTM = null;
-    anel.limpar(); if (diretor) diretor.limpar();
-    iniciarEstados();
-    corteCamera = true; laco.ultimo = null; ultimoQuadro = null;
-    if (cam) { cam.encerrarGol(); cam.planoGeral(true); }
-    entrada?.consumirAcoes?.(); entrada?.limparPulsos?.();
-    hud.definirEstado({ fim: true });
-    const r = resultadoAtualTM();
-    gravarResultadoTM(r);
-    if (mundo.disputa) faixaFimDisputa();
-    else hud.faixa({ titulo: 'Fim de jogo', placar: textoPlacar(), botao: true, botaoTexto: 'Voltar ao Total Match', botaoCmd: 'voltar-tm', final: true });
-    ok(r);
-  };
-  requestAnimationFrame(fatia);
-  return promessa;
 }
 /** "Voltar ao Total Match": manda o resultado (tm3d:fim); antes do apito final, simula o resto primeiro. */
 function voltarAoTM() {
@@ -4407,6 +4457,66 @@ function voltarAoTM() {
   if (mundo.livre) { fimTM(resultadoAtualTM()); return; }
   if (mundo.partida?.estado === 'fim') { fimTM(resultadoAtualTM()); return; }
   simularResto().then(r => { if (r) fimTM(r); });
+}
+
+// ------------------------------------------------------------------ o Rumo ao Estrelato no banco (item 38; banco-tm.js)
+/** Depois de cada passo com ele no banco: o evento da entrada dele (o controle liga) e o HUD (a faixa e a pausa). */
+function depoisDoPassoBancoPagina(bq, eventos) {
+  MOD_BANCO.depoisDoPassoBanco(mundo, bq, eventos);
+  atualizarBancoHud();
+}
+/**
+ * O HUD do banco: na pausa, o "Simular o resto" vira "Avançar até entrar (aos N')" enquanto ele espera o minuto (hud.js; a pausa
+ * não ganha linha); no 1º lance com a bola rolando, a faixa "Você está no banco" com o "Avançar até entrar" (10 s; a exceção
+ * escrita à "sem narração", como a faixa "Você foi expulso": um estado da pessoa, nenhum lance).
+ */
+function atualizarBancoHud() {
+  const bq = mundo.bancoTM;
+  const min = bq && bq.fase === 'banco' && mundo.partida?.estado !== 'fim' ? bq.minuto : null;
+  if (min !== bancoMinHud) { bancoMinHud = min; hud.definirEstado({ bancoMin: min }); }
+  if (min != null && !bq.avisado && !simulandoTM && mundo.partida?.estado === 'jogo' && mundo.tick > 0 && !(pp?.aberta) && !(prejogo?.ativo)) {
+    bq.avisado = true;
+    hud.faixa({ titulo: 'Você está no banco', placar: `Você entra aos ${min}'`, botao: true, botaoTexto: 'Avançar até entrar', botaoCmd: 'avancar-banco', ms: 10000 });
+  }
+}
+function mostrarAvancando() {
+  hud.relogio(lerRelogio());
+  const t = `${minutoTM(mundo)}' · ${textoPlacar()}`;
+  if (t === textoSimulando) return;
+  textoSimulando = t;
+  hud.faixa({ titulo: 'Avançando até a sua entrada…', placar: t });
+  hud.placar(mundo.placar?.[0] ?? 0, mundo.placar?.[1] ?? 0);
+}
+/**
+ * "Avançar até entrar": como o "Simular o resto", os passos SEM desenhar (a IA pelos dois times) — até o relógio chegar ao minuto
+ * do roteiro (a substituição dele vai na fila ali); o desenho volta e a troca, na próxima parada, passa pelo laço de sempre (a cena
+ * da substituição ou a faixa ENTRA/SAI). Promise (true = chegou; os testes esperam por ela).
+ */
+function avancarBanco() {
+  const bq = mundo.bancoTM;
+  if (!TM || !bq || bq.fase !== 'banco' || !mundo.partida || mundo.partida.estado === 'fim') return Promise.resolve(false);
+  if (simulandoTM) return simulandoTM.promessa;
+  fecharCenasParaSimular();
+  let ok;
+  const promessa = new Promise(r => { ok = r; });
+  simulandoTM = { promessa, banco: true };
+  const chegou = () => mundo.partida.estado === 'fim' || bq.fase !== 'banco';
+  const fatia = () => {
+    if (!simulandoTM) return;
+    const t0 = performance.now();
+    while (!chegou() && performance.now() - t0 < FATIA_SIMULACAO) passoSimulado();
+    mostrarAvancando();
+    if (!chegou()) { requestAnimationFrame(fatia); return; }
+    voltarDaSimulacao();
+    textoSimulando = '';
+    hud.faixa(null);
+    hud.placar(mundo.placar?.[0] ?? 0, mundo.placar?.[1] ?? 0);
+    hud.relogio(lerRelogio());
+    atualizarBancoHud();
+    ok(true);
+  };
+  requestAnimationFrame(fatia);
+  return promessa;
 }
 
 // Modo Livre: a parte da página (livre-pagina.js; pausa mínima — o acabamento e a Câmera do Livre entram depois)
@@ -4448,6 +4558,8 @@ function comando(c, v, opc) {
   switch (c) {
     case 'continuar': hud.fecharMenu(); if (pp?.aberta) voltarParaTela(); break;
     case 'simular-resto': hud.fecharMenu(); simularResto(); break;
+    // o Rumo ao Estrelato no banco (item 38): os passos sem desenhar até o minuto da entrada
+    case 'avancar-banco': hud.fecharMenu(); avancarBanco(); break;
     case 'voltar-tm': hud.fecharMenu(); voltarAoTM(); break;
     case 'recomecar': case 'maquina': case 'marcador':
       hud.fecharMenu();
@@ -4964,6 +5076,7 @@ function trocarMundo(m, opc = {}) {
   // a súmula é do mundo novo
   sumula = criarSumula();
   if (TM) { expulsoAvisado = false; expulsoTick = -1; simulandoTM = null; }
+  if (BANCO_TM) atualizarBancoHud();
   expulsoPendente = false;
   golNeutro = null;
   kitCache.clear();
@@ -5106,6 +5219,10 @@ const api = {
     get mapa() { return TM.mapa; },
     get controlado() { return mundo.controlado?.[TIME_HUMANO] ?? null; },
     get simulando() { return !!simulandoTM; },
+    /** O Rumo ao Estrelato no banco (item 38; null sem ele): {id, minuto, fase, sai, entrouMin, entrouTick} do mundo de agora. */
+    get banco() { const b = mundo.bancoTM; return b ? { id: b.id, minuto: b.minuto, fase: b.fase, sai: b.sai, entrouMin: b.entrouMin, entrouTick: b.entrouTick } : null; },
+    /** "Avançar até entrar" (Promise: true = chegou ao minuto). */
+    avancarBanco() { return avancarBanco(); },
     get mensagens() { return MENSAGENS_TM.map(m => ({ ...m })); },
     sumula() { return sumula ? structuredClone({ ...sumula, autor: undefined }) : null; },
     resultado() { return resultadoAtualTM(); },
