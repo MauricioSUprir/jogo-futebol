@@ -81,6 +81,12 @@
 //      o look de antes bit a bit. E o arquivo das cores: ≥ 4000 fotos com a pele, cada cor um '#rrggbb' de pele (L* 15–85, matiz
 //      35–75°), ≤ 200 KB. Na versão sem TM.tm3d._aparencia REPROVA.
 //
+//  P17 (item 108: o nome de camisa) o sobrenome do nome curto com mais de 10 letras não sai mais cortado sem marca
+//      ("Evangelista" → "Evangelist"): outra parte do nome completo com até 10 letras, a mais perto do fim, sem inicial nem
+//      partícula ("Lucas Evangelista" → "Lucas", "August De Wannemacker" → "August"); sem nenhuma, o sobrenome inteiro
+//      ("Richarlison"; cada tela corta pela largura com "…"); com até 10, o de sempre. O nome fora do hash: a partida com os
+//      nomes trocados tem o mesmo hash a cada 300 passos. Na versão de antes ("Evangelist", "Richarliso") REPROVA.
+//
 //   node tools/teste-ponte-tm.mjs [--js <pasta>] [--tm <pasta do TM>] [--min 0.5] [--base <pasta js>]   (minutos por tempo: P3 com --min, P4 com
 //      2×, P5-A com 4×)
 import path from 'node:path';
@@ -1050,6 +1056,44 @@ if (typeof SU.melhorEmCampo === 'function') {
     reg('P16 as cores reais das fotos: o look do TM com a pele e o cabelo da foto (skinFoto/hairFoto), o resto do sorteio igual; sem a cor, na pública e sem foto, o de antes; o arquivo das cores',
       ruins.join('; ') || `os 6 jogadores certos; ${info}`, 'os 6 certos; ≥ 4000 com a pele; ≤ 400 KB', ruins.length === 0);
   }
+}
+
+// ------------------------------------------------------------------ P17 o nome de camisa com mais de 10 letras (item 108)
+{
+  // [nome curto do TM (tm3d.js nomeCurto), nome completo, a camisa esperada]
+  const CASOS = [
+    ['L. Evangelista', 'Lucas Evangelista', 'Lucas'],
+    ['L. Bittencourt', 'Leonardo Bittencourt', 'Leonardo'],
+    ['A. De Wannemacker', 'August De Wannemacker', 'August'],
+    ['C. Chukwuemeka', 'Carney Chukwuemeka', 'Carney'],
+    ['T. Alexander-Arnold', 'Trent Alexander-Arnold', 'Trent'],
+    ['Richarlison', 'Richarlison', 'Richarlison'],
+    ['Fernandinho', 'Fernandinho', 'Fernandinho'],
+    ['L. Evangelista', null, 'Evangelista'],
+    ['A. Rossi', 'Andrea Rossi', 'Rossi'],
+    ['A. Wanderleyy', 'Jogador Wanderleyy', 'Wanderleyy'],
+    ['A. Guimarães', 'Jogador Guimarães', 'Guimarães'],
+  ];
+  const ped = JSON.parse(JSON.stringify(PED_A));
+  CASOS.forEach(([curto, completo], i) => { const p = ped.home.players[i]; p.name = curto; if (completo == null) delete p.nomeCompleto; else p.nomeCompleto = completo; });
+  const T = TT.timesDoPedido(ped);
+  const el = T.elencos[0], ruins = [];
+  CASOS.forEach(([curto, completo, quer], i) => {
+    const j = el.jogadores[i];
+    if (j?.camisa !== quer) ruins.push(`${completo ?? curto} → ${j?.camisa} (queria ${quer})`);
+  });
+  // o nome fora do hash: a mesma partida com os nomes de antes e os trocados
+  const hs = TX => {
+    registrar(TX);
+    const m = P.criarPartida({ semente: 13, minutosPorTempo: MIN, elencos: TT.ELENCOS_TM, times: TX.times, humano: TX.humano, trava: TX.trava });
+    const out = [];
+    for (let i = 0; i < 1500; i++) { P.passoPartida(m, P.entradaDemoPartida(m)); if (i % 300 === 299) out.push(SIM.hashMundo(m).toString(16)); }
+    return out;
+  };
+  const h1 = hs(TT.timesDoPedido(PED_A)), h2 = hs(T);
+  reg('P17 o nome de camisa com mais de 10 letras (item 108): outra parte do nome com até 10, sem inicial nem partícula; sem nenhuma, inteiro; o nome fora do hash',
+    `${ruins.length ? ruins.join('; ') : `os ${CASOS.length} nomes certos`} · ${h1.length} hashes ${h1.join() === h2.join() ? 'iguais' : 'DIFERENTES'}`,
+    `os ${CASOS.length} nomes certos · iguais`, !ruins.length && h1.length === 5 && h1.join() === h2.join());
 }
 
 fim();

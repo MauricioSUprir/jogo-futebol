@@ -170,7 +170,11 @@ async function abre3d() {
   }
   return null;
 }
+// (item 113 da FILA do golaco: as fotos nas fichas da tela antes do jogo; com o webdriver a tela fica desligada sem o parâmetro,
+// como no testar-3d — só nesta 1ª abertura)
+await p.evaluate(() => { TM.tm3d.PARAMS = "&prepartida=1"; });
 let fr = await abre3d();
+await p.evaluate(() => { TM.tm3d.PARAMS = ""; });
 confere("4 o GOLAÇO abre no quadro e avisa o TM (pronto)", !!fr && await p.evaluate(() => { const a = document.querySelector(".tm3d-aviso"); return !!a && getComputedStyle(a).display === "none"; }));
 let res3d = null;
 if (fr) {
@@ -180,6 +184,28 @@ if (fr) {
       siglas: [document.getElementById("sigla-0")?.textContent, document.getElementById("sigla-1")?.textContent], casa: T.pedido.home.name };
   });
   const nomeSeu = await p.evaluate(id => TM.data.club(id)?.name, seu);
+  // 4b) (item 113 da FILA do golaco) as fotos do Seu time (edição pro) nas fichas da tela antes do jogo dos Pênaltis
+  const fotos = await fr.evaluate(async () => {
+    // (item 113 da FILA do golaco) a edição pro: as fotos do pedido nas fichas da tela antes do jogo (a pré-carga ociosa
+    // depois do pronto; até 10 s), carregadas e por cima do busto
+    const g = window.__golaco, t0 = performance.now(), dorme = ms => new Promise(ok => setTimeout(ok, ms));
+    const vistas = () => [...document.querySelectorAll('#prepartida .pp-foto')].filter(im => im.complete && im.naturalWidth > 0 && im.getBoundingClientRect().width > 4).length;
+    while (performance.now() - t0 < 10000 && !(g.tm.fotos.n > 0 && vistas() > 0)) await dorme(200);
+    return { edicao: g.tm.pedido.edicao, n: g.tm.fotos.n, prontas: g.tm.fotos.prontas, erros: g.tm.fotos.erros, tela: !!g.prepartida?.aberta, vistas: vistas() };
+  });
+  confere("4b a tela antes do jogo dos Pênaltis na edição pro: as fotos do pedido nas fichas (≥ 1 carregada, nenhum erro)",
+    fotos.edicao === "pro" && fotos.tela && fotos.n > 0 && fotos.vistas >= 1 && fotos.erros === 0, fotos);
+  // e segue pela tela como a pessoa: o "Bater pênaltis" (a aba primária) começa a disputa, como sem ela
+  // (pela ação da API de testes da tela — prepartida.jogar(), o mesmo jogarPrepartida da aba: o .click() do DOM não começa nada e
+  // o fr.click do Playwright não acha a aba "estável" no quadro)
+  const saiu = await fr.evaluate(async () => {
+    const g = window.__golaco, dorme = ms => new Promise(ok => setTimeout(ok, ms));
+    g.prepartida?.jogar?.();
+    for (let i = 0; i < 100 && g.prepartida?.aberta; i++) await dorme(100);
+    return !g.prepartida?.aberta;
+  });
+  if (!saiu) confere("a tela antes do jogo sai pelo Jogar", false);
+  await p.waitForTimeout(600);
   confere("4 a disputa com os times do pedido (modo 'penaltis', 11 × 11, o humano no time 0, sem trava)", info.modo === "penaltis" && info.mundo === "penaltis" && !!info.estado && info.times.join() === "11,11" && info.humano === 0 && info.trava == null && info.casa === nomeSeu, info);
   await p.waitForTimeout(2500);
   await print("4-disputa-3d");

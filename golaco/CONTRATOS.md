@@ -104,7 +104,9 @@ travaApoio, quadril`.
   de `tx, tz`, e fica abaixo de `GESTO.velDesvio × livre` (zero na saída do chão e no pouso). A física NUNCA lê
   `ox, oz` (pouso, goleiro e hash usam `tx, tz`). Medido (`teste-conducao`): chuteira dentro da bola 61,3% → 32% dos
   quadros só com este ajuste, 46,3% com o toque mais frequente da condução curta (o resto é o pé que POUSA embaixo da
-  bola — ponto de pouso da física); a meta PENDENTE de ≤ 1% continua.
+  bola — ponto de pouso da física); a meta PENDENTE de ≤ 1% continua. A bola–pé trotando (p5–p95 em 0,30–0,60 m) e o
+  tornozelo do pé que toca até a bola (p95 ≤ 0,30 m) VALEM no `teste-conducao` desde o item 9 da FILA (sementes 1–8:
+  0,400–0,588 m e 0,2979–0,2983 m; o recuo do gesto 0,15 → 0,17 m reprova o tornozelo, 0,307).
 - `quadril`: altura do quadril da última pose (`anim.js alturaQuadril`, guardada pela simulação no
   fim do passo).
 - Pé plantado e tronco: mais torto que 1,0 rad o pé dá um passo para se alinhar (a passada fica
@@ -568,15 +570,17 @@ em `config.js REPLAY.impedimento` e `REPLAY.saot`.
   chute ou cabeceio PARA O GOL, bit1 = gol: `marcasDoPasso(eventos, voo)` — o cabeceio de passe e o corte do rival não
   são chute); +~9 KB fixos (3,37 MB no total). `main.js gravarNoAnel(cortou, eventos)` só lê
   `m.partida.imped` e os eventos. Funções puras: `fotoNoTick`, `marcasNoTick`, `poseNoTick(anel, tick, id, out, xz)`,
-  `parteMaisAvancada(pose, lado)` (cabeça, tronco e pés + o raio da cápsula: `JUNTAS_VALEM`, `RAIO_PARTE`; braços não
-  contam, Regra 11) e `cadeiasNoIntervalo(anel, de, ate, time, out)` (A → B do time: a última foto de A seguida da 1ª de B,
+  `parteMaisAvancada(pose, lado)` (cabeça, tronco, ombros, pernas e pés + o raio da cápsula: `JUNTAS_VALEM`, `RAIO_PARTE`;
+  braços não contam, Regra 11; desde o item 57 a MESMA do `impedimento.js`, reexportada) e `cadeiasNoIntervalo(anel, de,
+  ate, time, out)` (A → B do time: a última foto de A seguida da 1ª de B,
   sem foto nula, do adversário ou corte no meio).
 - **Cérebro (`render/replay-saot.js`, puro, Node)**: `cenaImpedimento(anel, ev)` → `{tipo, fotoTick, idAtac, idDef, idPor,
   linhaX, lado, margem, mesmaLinha, atac, def, por, bola, zMin, zMax}` (o defensor vem do EVENTO); `checagemLegal(anel,
   {golTick | fimTick, time?, lado?, de?, teste?, limite?, semPartes?})` → a cena de posição legal mais apertada ou null:
   (i) o lance acaba em gol do time (pausa: em chute/gol) sem a foto zerar no caminho; (ii) cadeia A → B depois do último
-  corte; (iii) a linha era um defensor; (iv) margem = (linhaX − x de B)·lado em [−0,10; 1,00] m; (v) legal também pelas
-  partes do corpo (sem tolerância). `medirCadeia`, `enquadrarSaot(anel, cena, aspecto)` (pinhole própria, cilindros de
+  corte; (iii) a linha era um defensor; (iv) margem pelas PARTES da pose gravada (a do defensor − a de B, no sentido do
+  ataque; antes do item 57, (linhaX − x de B)·lado) em [−0,10; 1,00] m; (v) legal pelas partes do corpo (sem tolerância).
+  `medirCadeia`, `enquadrarSaot(anel, cena, aspecto)` (pinhole própria, cilindros de
   0,35 × 1,9 m: os dois no quadro com 8% de folga e sobreposição ≤ 30%, câmera ≥ 2 m e fora dos sólidos —
   `estadio-forma.js solidoEm` —; mira o centro do par na tela; níveis: 0 = 16/22° e ±12/±20° a 9–30 m; 1 = o mesmo até
   45 m (os dois a 30–48 m na largura); 2 = sobe e abre até 62°/±40°; a checagem de sólidos — dezenas de amostras de
@@ -584,8 +588,12 @@ em `config.js REPLAY.impedimento` e `REPLAY.saot`.
   enquadramento; antes 415 mil), `medirCandidato`, `cameraSaot(enq, u, out,
   reduzir)` (órbita do alto: 68°, azimute final + 35° para fora, 1,3 × a distância), `faseSaot(t, tipo, out, mesmaLinha,
   reduzir)` (`{fase, u, parede, plano, pulsoDef, pulsoAtac, batidaDef, batidaAtac, cor, selo, decidido}`),
-  `duracaoSaot(tipo)`. O ponto que vale é o CENTRO do corpo (o quadril; o `impedimento.js` decide por ele): parede no x da
-  linha (= o defensor), plano no x do atacante — o desenho nunca contradiz a decisão.
+  `duracaoSaot(tipo)`. O ponto que vale é a PARTE do corpo que conta (desde o item 57; antes, o centro): no impedimento
+  marcado, a parede no x da linha (= a parte do defensor, a da regra), o plano e o pulso do atacante na parte dele (`pAtac`,
+  do evento: `parteAtac`) e o pulso do defensor na dele (`pDef`: `parteDef`), na altura de cada uma — o desenho nunca
+  contradiz a decisão; na posição legal, as partes da pose GRAVADA (a parede na do defensor). A cena leva os quadris
+  (`atac`, `def`: o enquadramento) e as partes (`pAtac`, `pDef`: `{x, y, z, junta}`); a margem é pelas partes. As partes do
+  anel (`parteMaisAvancada`, `JUNTAS_VALEM`, `RAIO_PARTE`) são as da regra (`impedimento.js`, reexportadas), com os ombros.
 - **Roteiros (`render/replay-roteiro.js`)**: impedimento = P1 `{cam: 'linha', vel 0,6, congela: {tick: foto, s: 0,
   velDepois}}` (passe − 1,0 s até o toque, depois do passe em ≤ 2,2 s reais, 1–2×) + P2 `{de = ate = foto, vel 1, cam:
   'saot', congela: {tick: foto, s: 3,6, velDepois: 1}, saot: cena}`; total ≤ 7,47 s. Gol: `roteiroGol(anel, {..., time})`
@@ -864,7 +872,8 @@ Constantes em `config.js COMEMORACAO`.
   (o pé do cartão 10 px acima do topo do botão, com e sem foto; no 844×390 com o entalhe o cartão ocupa y 230–287 de 390); sem
   toque (PC) `--ag-sobe` 0 e o pé do cartão na margem (`bottom: --sa-b + --m`). Mostra a foto (só a da edição pro do TM, abaixo)
   e a coluna [pílula do time: escudo + sigla | número / NOME]: o nome COMPLETO da ficha é a linha principal, também no celular
-  (o de camisa do `tm-times` corta o último nome em 10 letras sem reticências — revisão V1), desde o item 125/126 em CAIXA ALTA
+  (o de camisa do `tm-times` era o último nome cortado em 10 letras sem reticências — revisão V1; desde o item 108, outra parte do
+  nome ou o nome inteiro), desde o item 125/126 em CAIXA ALTA
   na TM Cond 800 (o `--f-disp`; cabe inteiro também em 568×320 pro, onde a Inter de antes cortava "Eduardo Pa…"), o número vai
   na pílula depois de um filete (1,3 × a sigla, TM Cond 800 `tabular-nums` — revisão V3) e a coluna fica centrada na altura da
   foto; o pé da foto escurece até a cor do fundo do cartão (42% de baixo: some a maior parte da camisa de outro clube, mas as
@@ -1364,7 +1373,8 @@ quadro() ─ rodarPasso ──▶ passoPartida(m, entrada, acoes)
   → `entradaIA`; recebe/corrida/bola livre; condutor → `condutorTatico`; fase `'com'` → `apoioTatico`; sem bola → a IA
   sem bola), `estadoIA(m, j)` (prepara `j.ia` para usar o `para()` de fora do ia.js).
   - **Papéis sem a bola, nesta ordem** (`semBola`): PRESSÃO do humano → contrapressão (janela `IA_DEFESA.contrapressao.s`
-    depois da perda: 0 / 4 / 7 s por nível de pressão) → 1º homem (aperta/contém) → 2º homem (cobre; sendo da linha de
+    depois da perda: 0 / 3 / 5 s por nível de pressão — `config.js IA_DEFESA.contrapressao.s`; o 0 / 4 / 7 s do PR "IA
+    intensa" de 10/10 não vale mais) → 1º homem (aperta/contém) → 2º homem (cobre; sendo da linha de
     defesa, no máximo `IA_DEFESA.coberturaFundo` m atrás da própria referência) → marcação individual na área →
     **recomposição** (`recompor`, `ramo 'recompoe'`) → referência (linha/zona, ponto calmo).
   - **Recomposição em disparada** (PR "IA intensa"; `TATICA.recomp`): quem está mais de `liga` m (nos `janela` s depois
@@ -1625,7 +1635,36 @@ cruzamento) tem o contrato próprio: "Goleiro realista (16/10)", no fim deste ar
   impedimento durante o jogo"; o replay mostra a do lance). API de testes: `__golaco.linhaImpedimento` → `{visivel, x,
   lance, opacidade}`.
 - Hash: `misturarPartida` inclui acréscimo, contagem, a foto e o último apito (a partida muda; o treino não).
-- Testes: `teste-impedimento` (padrão): cenas da Regra 11, recomeço, árbitro independente em 6 partidas, acréscimos.
+- **As PARTES do corpo** (item 57; dono, 23/10, com o print do replay: "tem que pegar do ponto mais próximo do corpo do
+  jogador pro gol, de ambos os times"; IFAB Regra 11.1: "any part of the head, body or feet" e "the upper boundary of the arm
+  is in line with the bottom of the armpit"; FIFA SAOT: "the offside line is drawn at the second-last defending player's
+  closest relevant body part ... the part of the ball closest to the goal line"; `PESQUISA-ETAPA4.md` §2.1): até o item 57
+  tudo era pelo CENTRO (`j.x`). Agora:
+  - as partes que contam são juntas da POSE DO JOGO (`anim.js pose`, a mesma da cabeça no cabeceio: `sim.js cabecaNaBola`):
+    `JUNTAS_VALEM` = pelve, lombar, peito, pescoço, cabeça, OMBROS (acima da axila: contam), quadris, joelhos, tornozelos e
+    pontas — sem cotovelos e mãos; a superfície = o x da junta + `RAIO_PARTE` (o maior segmento dela sem o braço; a cabeça
+    `RAIO_CABECA`) no sentido do ataque. `parteMaisAvancada(pose, lado, out)` (pura) → `{u, junta, x, y, z}`;
+    `parteDoJogador(m, j, lado, out)`;
+  - atacante: a parte mais adiantada; penúltimo adversário (o goleiro conta): o 2º maior pela parte mais perto da própria
+    linha de fundo — escolhido pelas partes (`penultimoAdversario` → `{u, id, parte}`); a bola: o centro + `BOLA.raio`; o
+    meio-campo; "na mesma linha" (`tolerancia`) igual;
+  - custo: a pose (~9 µs) só para quem a FAIXA pelo centro não decide (`IMPEDIMENTO.faixa`: a parte fica em [centro + antes,
+    centro + alem] = [−0,2; +1,3] m, medida em 386 mil amostras: 0,125–1,02; no carrinho e no mergulho do goleiro ±`especial`
+    2,5): ~0,6 pose por passo (+~2% de CPU da partida). Sem nenhum atacante na faixa da linha nem impedido, a foto guarda a
+    linha pelo centro (`exata` false: nenhuma decisão a usa);
+  - a foto: `m.partida.imped = {time, ids, tick, linhaX, por, defensor, exata, partes}` (`partes` só com alguém impedido: `{def:
+    [x, y, z, junta] | null, atac: {id: [x, y, z, junta]}}`, fora do hash); a infração e o evento `impedimento` levam
+    `parteAtac` e `parteDef` (o replay as desenha); `linhaImpedimento(m, t, out)` → `{u, x, defensor, parte}` e
+    `emPosicaoDeImpedimento(m, j, u)` pelas partes;
+  - a IA: o condutor lê a foto do passo anterior dele (`ia-ataque.js decidir`: `fotoMinha`, a lista do árbitro) para não
+    passar a quem está impedido; sem a foto dele, a linha pelo centro + 0,3 m como antes. A subida dos atacantes (o
+    "impedimento como forma") segue pelo centro com as folgas de antes (a parte do atacante passa a dele em ~8 cm na mediana:
+    p50 0,39 × 0,32 m);
+  - muda o hash da partida (a IA × IA e contra a pessoa); o treino IGUAL.
+- Testes: `teste-impedimento` (padrão): cenas da Regra 11, as partes (P1–P6: o centro na mesma linha e a parte além →
+  impedido; o centro além e a parte atrás da do defensor → legal; a parte da bola; o penúltimo pelas partes; o braço não
+  conta e o ombro conta; o evento leva as partes), recomeço, árbitro independente em 6 partidas PELAS PARTES (a pose de
+  todos em cada foto: a foto do jogo, com a faixa, igual à do árbitro passo a passo), acréscimos.
   `tools/painel-equilibrio.mjs` (seção 11; `--base <pasta js>` compara duas versões com as mesmas sementes).
 
 ### Faltas, vantagem, cartões, expulsão (Regra 12) e pênalti (Regra 14)
@@ -1686,7 +1725,18 @@ cruzamento) tem o contrato próprio: "Goleiro realista (16/10)", no fim deste ar
   (`faltaTatica`): o marcador batido colado por trás segura — no ataque promissor `tatica.chancePorPasso` por passo
   (origem 'tatica', amarelo: SPA), fora dele `tatica.semSPA` (origem 'segurar', o cartão pela regra geral) só com o
   condutor escapando dele (se afastando a ≥ `tatica.escapa` m/s, ele sem ganhar terreno: aproximação ≤ `tatica.ganhando`)
-  e nunca na própria área.
+  e NUNCA na própria área — nem o SPA (item 127: puxar a camisa dentro da área seria pênalti com amarelo; o ramo SPA valia
+  na área e dava 4 dos 8 pênaltis contra o 'conduz' e os 4 que a IA cometia em 48 partidas contra os roteiros); na área, sem
+  sorteio (o m.rng não anda).
+- **SPA na própria área com a tentativa de jogar a bola** (item 74; IFAB Regra 12.3/12.4: "except where the referee awards a
+  penalty kick for an offence which was an attempt to play the ball or for a challenge for the ball"): pênalti SEM cartão no
+  bote da IA, na DIVIDIDA e no carrinho (`montarFalta`: `ataquePromissor && !(area && tentouBola)`); sem tentar a bola (a
+  carga, a falta tática) e fora da área, amarelo 'spa'. Até o item 74, só no carrinho.
+- **O descanso da DIVIDIDA errada** (item 73; `defesa.js resolverBote`): pelo TICK, `j.semBoteAte = m.tick + semReacao`
+  (lido no topo do `sim.js boteIA`, depois do contador da IA), como o `semReacaoAte` do `defH` — antes era o contador
+  `descansoBote`, que só desce no `boteIA` (que não roda com a pessoa no controle): guardado, ele tirava o bote da IA desse
+  jogador nos primeiros 0,75 s em que ela voltasse a guiá-lo, a qualquer hora depois. O descanso do bote da IA segue no
+  contador. Campo novo no jogador (`jogador.js`, fora do hash).
   `defesa.js semAtropelar(m, j, mv)` (sim.js, só na partida, só no time jogado por uma pessoa — `m.humanos` sem
   `m.iaJoga`; o controlado, os companheiros da IA e o chamado da PRESSÃO a ≤ `pressao.chega` m): a velocidade pedida
   para dentro do condutor adversário (ou do recebedor do passe dele) fica ≤ (a dele se afastando − `reacao` ·
@@ -1730,8 +1780,13 @@ direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não toc
   `colisaoCorpos` não chama a `faltaNaCarga`; o `bloqueioPerna` o pula; `anim.js alturaQuadril`/`pose` leem o quadro
   (`poseCarrinho`). Fora das listas de quem AGE ou RECEBE (alvo de passe, controle e troca, 1º/2º homem, contrapressão, bola
   livre, corte de passe, marcação, PRESSÃO, disputa pelo alto) e de quem "chega antes" à bola livre (a recepção assistida,
-  `recepcao.js`; o goleiro que vai com o pé, `regras-goleiro.js`); nas contas de forma e nos obstáculos ele continua
-  contando. O controle pode sair dele no meio (o plano é do corpo); com a trava do TM fica com ele e as entradas são
+  `recepcao.js`; o goleiro que vai com o pé, `regras-goleiro.js`); desde o item 78 também (cada uma reproduzida antes da
+  guarda: `teste-carrinho` E10) o goleiro que varre a bola solta (`goleiro.js varrer`: o deitado, companheiro ou adversário,
+  não chega antes), a saída do goleiro no 1×1 (`goleiro.js semCobertura`: o companheiro deitado não cobre a linha), as opções
+  do lateral (`lateral.js opcoesLateral`), o alvo da cobrança da IA (`partida.js alvoCobranca`, também a saída curta do tiro de
+  meta) e quem ataca a bola do escanteio (`bolas-paradas.js atacaABola`); a marcação na área e a zona da IA (`ia-tatica.js`)
+  não foram reproduzidas e ficam como estão; nas contas de forma e nos obstáculos ele continua contando. O controle pode
+  sair dele no meio (o plano é do corpo); com a trava do TM fica com ele e as entradas são
   ignoradas até o fim.
 - **A perna na bola** (`defesa.js contatosCarrinho`, passo 5 logo depois do `passoBola`; sem sorteio): as 6 cápsulas das
   pernas do quadro (coxa 0,085, canela 0,058, chuteira 0,045 m: os raios do `SEGMENTOS`; a pose as copia sem IK, então a
@@ -1759,15 +1814,19 @@ direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não toc
   `excessivoP` 0,25, de qualquer lado — IFAB 12.4) e o amarelo pela chegada (0,30/0,35/0,55); depois `montarFalta(...,
   'carrinho', tentouBola, exc, temerario)` (o 7º parâmetro é novo, padrão false: os outros chamadores não mudam).
   `tentouBola` pela INTENÇÃO: a perna tocou a bola, ou `mirou` no aperto e a bola está a ≤ `tentouLonge` 2 m da perna no
-  contato. SPA na própria área tentando a bola: pênalti SEM cartão, só na origem 'carrinho' (a correção do bote da IA e da
-  DIVIDIDA muda a IA × IA: item 74). Dois carrinhos opostos que se tocam: falta só de quem não tocou a bola quando o outro
+  contato. SPA na própria área tentando a bola: pênalti SEM cartão (desde o item 74 também no bote da IA e na DIVIDIDA).
+  Dois carrinhos opostos que se tocam: falta só de quem não tocou a bola quando o outro
   tocou, sem sorteio de chance (abaixo de `forca.min`, incidental). No adversário: com falta, a velocidade × 0,5 e, com a
   bola, sem domínio por `FALTAS.queda`; sem falta, × 0,7; ninguém cai. A falta 'depois' no jogador que a perna desarmou
   desfaz o desarme: evento `desarmeAnulado {id, de, carrinho}`, e a súmula tira o desarme, a roubada e as perdas do toque.
   Daí em diante, o caminho de sempre (`registrarFalta`, `decidirFalta`: vantagem, tiro livre direto, pênalti; o cartão na
   bola morta).
 - **Bola parada, intervalo e recomeços** (`partida.js`, `livre.js`): `teleportar` zera o plano e a altura do quadril (só com
-  o plano: zerar a de todos mudaria a demo); `fimDoTempo` grava `congela` (a pose para no apito; a saída do 2º tempo zera);
+  o plano: zerar a de todos mudaria a demo); `fimDoTempo` grava `congela` (a pose para no apito; a saída do 2º tempo zera) —
+  desde o item 72 também no mergulho do goleiro (`j.mergulho.congela`: `goleiro.js tickMergulho`, lido por `mergulhoAtivo`
+  e pelo quadro do desenho) e no pulo do cabeceio (`j.cab.congela`: `cabeceio.js tickPulo`, lido por `puloAtivo`, pelo quadro
+  do desenho e pelo peso do mocap); a simulação nunca vê esses `congela` (só existem do apito à saída do 2º tempo) e a cópia
+  das cenas (`comemoracao.js copiaJogador`) os tira, como o do carrinho (`teste-congela-apito`);
   na montagem, quem ainda está no carrinho, fora o cobrador, vai de pé para fora da restrição (o time que não cobra) ou a
   `bolaParada` 2,5 m da bola (o que cobra), com o corte de câmera (`tirarCarrinhos`); "Bola no meu pé" do Livre põe o
   controlado de pé no lugar.
@@ -1842,12 +1901,24 @@ Pedido do dono (seção 8). Tudo só com `m.partida`: o treino fica bit a bit ig
   — cobre BARREIRA.cobre do gol a partir de BARREIRA.foraPau por fora do 1º pau, ângulos relativos ao meio do gol (sem o
   salto de ±π de quem ataca para −x), de lado (BARREIRA.deLado) no máximo 2; `alturaSalto(j, tick)`;
   `colisaoBarreira(m)` (depois do `colisaoBolaCorpo`: restituição/amortece, uma batida por jogador, eventos
-  `bateuCorpo` + `bateuBarreira`, `m.desvio`).
+  `bateuCorpo` + `bateuBarreira`, `m.desvio`). **Tiro livre INDIRETO perto do gol** (item 11; IFAB Regra 13.2: "at least
+  9.15 m from the ball, unless they are on their own goal line between the goalposts"): `barreiraNaLinha(m, t, bx, bz)` →
+  `{n, pontos, goleiro, xLinha, zMax, lado}` ou null — com a bola a menos de BARREIRA.distancia da linha do gol entre as
+  traves, o goleiro no meio e `BARREIRA.linha.n` 6 defensores de um poste ao outro (`dentro` 0,3 m dentro do campo, a
+  `trave` 0,3 m de cada poste); `pontoNaLinha(br, x, z, out)`; `rolador` (o lugar de quem recebe o toque curto: `rola` 2,5 m
+  ao lado da bola, para o meio).
 - `partida.js`: `montarEscanteio` (papéis, teleporte para os pontos de saída, goleiro na linha, `pr.zonaIA` sorteada
   por ESCANTEIO.zonaIA, eventos `escanteio` e `corteBolaParada`); `montarBarreira`/`desfazerBarreira` (a barreira
   fica `parado` até a bola rolar; no chute, `j.salto {tick, h}`; `m.partida.barreira {ids, tick, bateu}`); os
   atacantes a ≥ BARREIRA.ataque m da barreira; o goleiro se desloca BARREIRA.goleiro m para o lado longo
-  (`goleiro.js`). `montarTiroDeMeta`: a bola no chão dentro da pequena área (TIRO_DE_META.dentro), o goleiro cobra com
+  (`goleiro.js`). Desde o item 11 também no tiro livre INDIRETO: a menos de 9,15 m da linha do gol, `montarBarreiraLinha`
+  (o goleiro no meio da linha com o papel dele, os de linha `parado`, corte de câmera; `pr.barreira {..., linha: true, xLinha,
+  zMax}` e `pr.rolador`, o companheiro de linha do cobrador mais perto da bola; evento `barreira {linha: true}`); mais longe,
+  a barreira de sempre. `restricaoParada` com a barreira na linha: quem do time que defende está NA linha entre as traves
+  fica; fora dela, o ponto permitido mais perto (a 9,15 m dentro do campo ou na linha). A IA espera o `rolador` chegar ao lado
+  da bola (`iaPodeCobrar`, até o limite da zona), rola curto para ele (`alvoCobranca`: passe com a força da saída) e ele bate
+  (`rolou` grava `m.cobrou.rola`; `ia-ataque.js primeiraIA` aperta o CHUTE já, sem a conta do tempo). `montarTiroDeMeta`:
+  a bola no chão dentro da pequena área (TIRO_DE_META.dentro), o goleiro cobra com
   o pé; os adversários que estão na área vão para fora JÁ na montagem (`restricaoParada` + `teleportar`, evento
   `corteBolaParada`) e o humano só cobra com `zonaLivre` (Regra 16); `pr.curta` (TIRO_DE_META.curta); a IA espera os zagueiros abrirem (≤ TIRO_DE_META.chegou m da vaga, até
   esperaMax s) e passa curto para um zagueiro livre (≥ curtoLivre m) ou lança no mais adiantado. Adversários fora da
@@ -2916,8 +2987,9 @@ corrido só na partida.
   acaba com a bola perdida; nunca na cobrança. **Condutor no último terço** (`manter`, `utilidade.manterTerco` {u, peso,
   lado}): a partir de `u` m o peso dos marcadores no caminho é menor — ele encara e entra na área (no campo todo isso
   levava o condutor para cima da PRESSÃO do humano). Vale ~0,4 chute por partida no painel de 144 (7,3 com ele, 6,9 sem,
-  14/10) e faz o chamado da PRESSÃO correr menos (teste-pressao-humano M5 72%, meta 80% — PENDENTE: o condutor que encara
-  para perto do marcador e as aproximações do chamado ficam curtas, quase só a aceleração). `utilidade.cruzamentoV` 0,35 e `chuteLonge` 0,25;
+  14/10) e faz o chamado da PRESSÃO correr menos (teste-pressao-humano M5 72% em 14/10, meta 80%: o condutor que encara
+  para perto do marcador e as aproximações do chamado ficavam curtas, quase só a aceleração; com a chegada pelo perfil de
+  aceleração e o desvio dos corpos, 82,1% ± 0,8 em 23/10 — `config.js` utilidade). `utilidade.cruzamentoV` 0,35 e `chuteLonge` 0,25;
   `IA_DEFESA.corrida.v` 7,0; `GOLEIRO.logit.c0Partida` −0,3 e, de longe, `cLongePartida` −0,035 por m de chute além de
   `dLonge` 15 m do goleiro (15/10: gols de fora da área); o pênalti com o próprio `GOLEIRO.penalti.c0Partida` −0,1 (a
   calibração dele, canhão 77/18/5% e teste-botoes B6d, é a da main; com o −0,3 da bola rolando as defesas de pênalti iam a
@@ -3136,7 +3208,13 @@ Pedido do dono (15/10): o GOLAÇO novo vira o motor 3D das partidas do Total Mat
   1, fora 3); o goleiro fica no GOL. Atributos: ficha com `attr` explícito — o gerador do jogo (`elenco.js gerarAtributos`) pelo
   nível COMPRIMIDO (`NIVEL_TM`: 74 + (overall − 74) × 0,5, 58–88), o perfil do TM (pac/sho/pas/dri/def/phy/gk − overall)
   puxando cada chave até ±6 (`PERFIL_TM`) e a nota na posição de volta ao nível; altura do `look.height`; pé do `foot`. O
-  jogador da trava que veio no banco entra no lugar do titular mais parecido (com a vaga dele).
+  jogador da trava que veio no banco entra no lugar do titular mais parecido (com a vaga dele). O nome de camisa (`camisaDe`,
+  só a tela: fora do hash) = o último nome do nome curto do TM; com mais de `CAMISA_MAX` 10 letras (item 108: o corte em 10
+  sem marca, "Evangelist", parecia erro de digitação), outra parte do nome COMPLETO com até 10 letras, a mais perto do fim,
+  sem inicial nem partícula ("Lucas Evangelista" → "Lucas", "August De Wannemacker" → "August"); sem nenhuma, o sobrenome
+  INTEIRO ("Richarlison", "Fernandinho", até 13 letras: 20 dos 15 744 jogadores reais do TM; 508 têm o sobrenome longo) e cada
+  tela corta pela largura com "…" (todas as que mostram a camisa têm o `text-overflow: ellipsis`). A alternativa, o corte com
+  marca no próprio dado ("Evangelis…"), ficou de fora.
 - **`elenco.js`**: `registrarElenco(el)` (ELENCOS + fichas; o mesmo id substitui) e `atributosDe` devolve a cópia do `attr`
   explícito (as fichas do Golaço/Ventania não têm `attr`: bits iguais); `gerarAtributos(jog)` = o gerador sem o cache.
 - **`partida.js`**: `criarPartida({..., humano = 0, trava = null})` — o papel 'humano' e o controlado no time `humano`;
@@ -3468,7 +3546,15 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
   leem 2: o Barradão, sem o lado de lá, quebrava a página).
 - **Testes**: `teste-estadio-generico` (Node, padrão; os 5 de exemplo + a base inteira: G1 forma válida/quina/túnel, G2
   lugares no degrau e fora dos sólidos, G3 festa, G4 câmera de TV, G5 trilhos do pré-jogo, G6 clássico, G7 desempenho, G8 sem
-  forma nada muda); `teste-prejogo` item 14 com os Aflitos; prints de conferência `tools/prints-estadios.mjs`.
+  forma nada muda, G9 os homônimos: o da mesma cidade com a forma da principal e os do Brasil com forma válida — os de outra
+  cidade com forma entram em G1–G7 como "<chave>|<cidade>"); `teste-prejogo` item 14 com os Aflitos; prints de conferência
+  `tools/prints-estadios.mjs`.
+- **Homônimo de outra cidade com forma própria** (item 8 da FILA: o Estádio Centenário de Caxias do Sul, do Caxias, ×
+  o Estadio Centenario de Montevidéu): a entrada da pesquisa (`tools/estadios/pesquisa-forma-homonimos.json`) leva `cidade`; o
+  `gerar-formas.mjs` grava a forma no homônimo daquela cidade (`homonimos[chave]`) e o ajuste à mão dele é a chave
+  "<chave>|<cidade>" no `ajustes-forma.json`; as cadeiras da base dele pela forma (`sincronizarCadeiras`). O Centenário de
+  Caxias: tigela oval de 1 anel, a social (lado de cá) funda com a cobertura marrom de 105 m só na parte de trás (OSM 643225224),
+  as curvas longe do gol, grená e azul em setores (a foto aérea da GZH, 2023, e a do Commons, 2019).
 
 ## Cara do Total Match no modo ?tm (15/10)
 Pedido do dono: "deixa os botões, menu, tudo com a cara do total match". Só DOM/CSS (hash igual); sem `?tm` nada é baixado.
@@ -6263,7 +6349,8 @@ Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se sepa
 
 ### Testes
 
-- `teste-partida` T1–T5 (a duração), `teste-dificuldade` D0–D9 (CI: 4 níveis × 4 roteiros × 8 sementes = 128 partidas),
+- `teste-partida` T1–T5 (a duração), `teste-dificuldade` D0–D9 (CI: 4 níveis × 4 roteiros × 8 sementes = 128 partidas, e o
+  D5 no Normal e no Lenda com 16 sementes, +64 partidas só para ele: o ponto 1,15 fica ~3% abaixo da razão medida, #670),
   `teste-ponte-tm` P12, `teste-prepartida` L3b, `teste-pausa-tela` P11, `teste-prepartida-tela` E23–E24b. Na base 8871b09d todos
   reprovam; o `teste-dificuldade` novo reprova também a calibração de antes da revisão (D0 e o xG do D5; nas sementes 9–16 o D9: o
   Lenda marcava menos que o Difícil, provado). As metas do CI reprovam só quando a amostra PROVA (revisão A2): os pontos pelo p5/p95,

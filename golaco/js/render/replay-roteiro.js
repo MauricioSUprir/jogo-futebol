@@ -257,7 +257,8 @@ function planoSaot(cena) {
 /**
  * Roteiro do impedimento: i = {fotoTick (o passe: a foto da Regra 11), apitoTick, linhaX, idImpedido, time (do
  * impedido), lado (±1: para onde o time do impedido ataca), defensor (id de quem fazia a linha; null = a bola ou o
- * meio), por (quem passou)}. P1 'linha': a câmera alinhada com a linha, `vel` até o passe (a linha entra no quadro do
+ * meio), por (quem passou), parteAtac, parteDef ([x, y, z, junta]: as partes que a regra usou, item 57)}. P1 'linha':
+ * a câmera alinhada com a linha, `vel` até o passe (a linha entra no quadro do
  * passe, sem congelar) e daí até o toque do impedido; P2 'saot': a análise semiautomática congelada no passe. Null se o
  * passe já saiu do anel.
  */
@@ -277,7 +278,7 @@ export function roteiroImpedimento(anel, i) {
   const velDepois = Math.min(I.velDepoisMax, Math.max(I.velDepois, (apito - fotoTick) / 60 / I.depoisMax));
   const fim = Math.min(apito, fotoTick + Math.floor(I.depoisMax * velDepois * 60 + 1e-9));
   const planos = [{ de: ini, ate: fim, vel: I.vel, cam: 'linha', congela: { tick: fotoTick, s: 0, velDepois } }];
-  const cena = cenaImpedimento(anel, { fotoTick, id: i.idImpedido, defensor: i.defensor, por: i.por, linhaX: i.linhaX, lado: i.lado });
+  const cena = cenaImpedimento(anel, { fotoTick, id: i.idImpedido, defensor: i.defensor, por: i.por, linhaX: i.linhaX, lado: i.lado, parteAtac: i.parteAtac, parteDef: i.parteDef });
   if (cena) planos.push(planoSaot(cena));
   return {
     tipo: 'impedimento', planos,

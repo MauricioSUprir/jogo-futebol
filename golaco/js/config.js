@@ -1059,6 +1059,11 @@ export const BARREIRA = {
                               // (o topo do pulo fica a ~2,2 m + o raio da bola: o erro para baixo bate nela)
   goleiro: 0.6,               // m — o goleiro fica isto para o lado do 2º pau (a barreira cobre o 1º; mais longe, o chute
                               // por cima dela no canto do 1º pau entrava demais)
+  // (item 11) tiro livre INDIRETO com a bola a menos de `distancia` da linha do gol entre as traves (Regra 13.2: "unless
+  // they are on their own goal line between the goalposts"): a barreira NA LINHA — o goleiro no meio e `n` defensores
+  // espalhados de uma trave à outra, o centro `dentro` m dentro do campo (os pés na linha) e a `trave` m de cada poste; o
+  // companheiro mais perto do cobrador espera a `rola` m ao lado da bola (a IA rola curto para ele, que bate)
+  linha: { n: 6, dentro: 0.3, trave: 0.3, rola: 2.5, rolaMax: 8 },
 };
 
 // Disputa pelo alto (Etapa 4, só na partida; sim.js bolaAltaNoCorpo): no toque aéreo de quem ia na bola (o recebedor
@@ -1217,6 +1222,12 @@ export const FALTAS = {
 
 export const IMPEDIMENTO = {
   tolerancia: 0.1,            // m — "na mesma linha": até isto além da linha ainda vale (o benefício da dúvida)
+  // (item 57) a faixa em que a PARTE que conta (impedimento.js: cabeça, tronco, ombros, pernas e pés, a superfície da junta da
+  // pose do jogo) cai em volta do centro do jogador no sentido do ataque: [centro + antes, centro + alem] m. Medida em 2
+  // partidas IA × IA (386 mil amostras, os dois sentidos): mínimo 0,125, p50 0,33, p99,9 0,90, máximo 1,02 m — com folga. O
+  // carrinho e o mergulho do goleiro (as pernas e o corpo estendidos): ± `especial`. Só custo: fora da faixa a pose não é
+  // calculada; uma faixa estreita demais erraria a decisão (o teste-impedimento C confere com todas as poses)
+  faixa: { antes: -0.2, alem: 1.3, especial: 2.5 },
   linhaMostra: 0.3,           // s — a linha desenhada aparece/some em
   linhaCongela: 2.2,          // s — no apito, a linha do lance fica parada (destacada) por este tempo
   // linha VIVA (a da defesa com a bola rolando, desenho): desligada — dono, 11/10: "não quero a linha de impedimento
@@ -1371,9 +1382,10 @@ export const IA_DEFESA = {
   // contrapressão: janela (s), quantos, a ≤ raio m da bola, e só com a perda fora do meu terço (u >
   // campo; ou perto da lateral) e sem estar em inferioridade a ≤ raio m (no máximo `inferioridade` a
   // menos que eles)
-  // (PR "IA intensa": janela da Média 3 → 4 s e da Alta 5 → 7 s — FIFA 23 "pressão após perda"; com 5 s na Média,
-  // como a regra dos 5 s de Bauer & Anzer 2021, o PPDA da Média caía para ~7, o dos times mais intensos da Europa,
-  // abaixo da faixa 8–16 da pressão Equilibrada)
+  // (a janela hoje: 0 / 3 / 5 s — pressão Baixa / Média / Alta; é a do Normal da dificuldade, CONTRATOS "Tempo de jogo e
+  // dificuldade". O PR "IA intensa" de 10/10 tinha posto a Média em 4 s e a Alta em 7 s — FIFA 23 "pressão após perda" —,
+  // e isso não vale mais. Com 5 s na Média, como a regra dos 5 s de Bauer & Anzer 2021, o PPDA da Média caía para ~7, o
+  // dos times mais intensos da Europa, abaixo da faixa 8–16 da pressão Equilibrada)
   contrapressao: { s: [0, 3, 5], max: [0, 2, 3], raio: 10, campo: -17.5, inferioridade: 1, dist: 1.6 }, // ...e vão a dist m da bola (1,6: a 0,8 m o desarme vinha em < 1 s e a retomada em ≤ 5 s ia a ~45%; Metrica 36,5%)
   zona: { raio: 7, peso: 0.6, frente: 1 }, // adversário a ≤ 7 m da referência, no máximo 1 m à frente dela, puxa 60% para o lado do gol dele
   marcaDist: 1.5,             // m do lado do gol do atacante marcado (individual e puxada da zona)

@@ -14,7 +14,8 @@
 //   6) treino de condução: o "GOL!" e o efeito da câmera acabam quando a bola volta (contraprova M8);
 //   7) som desligado: ganho 0, contexto suspenso, nada toca e fica salvo; abrindo a página já desligada, o gesto
 //      não cria AudioContext e nada baixa (contraprova M7); religado em 50%;
-//   8) "GOL!" no celular (568×320, 667×375, 844×390) não encosta no analógico, nos botões, no placar nem no
+//   8) "GOL!" no celular (568×320, 667×375, 844×390), na tela e com tamanho (sem o `?prints=1`, que o esconde — item 71;
+//      `--gol-prints` abre como antes e o item reprova), não encosta no analógico, nos botões, no placar nem no
 //      minimapa (contraprova M2);
 //   9) as contas da GPU são as mesmas do JS: pose da torcida e deslocamento da rede avaliados no shader de verdade
 //      (WebGL2, float) × torcida-dados.js/rede-onda.js (contraprova M9; a rede véu de noiva: o vetor redeDesloc(vec3)); o
@@ -97,7 +98,10 @@ async function diferenca(contexto, a, b, reg) {
 
 const srv = await servidor(0, raiz);
 const SO_SOMBRA = args.includes('--so-sombra');
+// `--so-gol` roda só o item 8 (o "GOL!" no celular; item 71 da FILA)
+const SO_GOL = args.includes('--so-gol');
 if (!SO_SOMBRA) {
+if (!SO_GOL) {
 const { navegador, contexto, pagina: pg, erros } = await abrir({ largura: 1280, altura: 720 });
 // contagem de AudioContext criados e de sons baixados (nada antes do gesto; nada com o som desligado)
 await contexto.addInitScript(() => {
@@ -957,13 +961,17 @@ void main() { int i = int(gl_FragCoord.x); vec4 a = texelFetch(uEntrada, ivec2(i
 } finally {
   await navegador.close();
 }
+}
 
-// 8) "GOL!" no celular: não encosta no analógico, nos botões (ataque e defesa), no placar, no minimapa nem no menu
+// 8) "GOL!" no celular: não encosta no analógico, nos botões (ataque e defesa), no placar, no minimapa nem no menu. Sem o
+// `?prints=1` (item 71 da FILA: o modo-prints esconde a `.gol-tela`, e o "GOL!" de 0×0 passava sem medir nada) e cobrando o
+// "GOL!" com tamanho (`--gol-prints` abre como antes, para a prova de que o item reprova com ele escondido)
 try {
+  const GOL_PRINTS = args.includes('--gol-prints');
   for (const [w, h] of [[568, 320], [667, 375], [844, 390]]) {
     const { navegador: nav, pagina, erros: errosCel } = await abrir({ largura: w, altura: h, dpr: 2, toque: true });
     try {
-      await pagina.goto(`${srv.url}?q=baixa&toque=1&entalhe=1&semente=5&prints=1&replay=0&comemoracao=0`, { waitUntil: 'load' });
+      await pagina.goto(`${srv.url}?q=baixa&toque=1&entalhe=1&semente=5${GOL_PRINTS ? '&prints=1' : ''}&replay=0&comemoracao=0`, { waitUntil: 'load' });
       await pagina.waitForFunction(() => window.__golaco && window.__golaco.pronto && (window.__golaco.sobDemanda?.ja() ?? true), null, { timeout: 120000 });
       const r = await pagina.evaluate(async () => {
         const g = window.__golaco;
@@ -984,14 +992,21 @@ try {
             if (ix > 1 && iy > 1) cruza.push(`${p.className || p.id} × ${(b.id || b.className).slice(0, 20)} (${fase}, ${Math.round(ix)}×${Math.round(iy)} px)`);
           }
         }
-        return { cruza, texto: document.getElementById('gol-tela').textContent.replace(/\s+/g, ' ').trim() };
+        const pal = document.querySelector('.gol-palavra'), b = pal ? pal.getBoundingClientRect() : null;
+        return { cruza, texto: document.getElementById('gol-tela').textContent.replace(/\s+/g, ' ').trim(), medido: partes.length, tam: b ? [Math.round(b.width), Math.round(b.height)] : null };
       });
-      meta(`"GOL!" no celular ${w}×${h} longe dos controles`, r.cruza.length ? r.cruza.slice(0, 4).join('; ') : `nada encosta ("${r.texto}")`, 'nada encosta', r.cruza.length === 0 && errosCel.length === 0);
+      // o "GOL!" tem de estar na tela com tamanho (≥ 40 × 30 px: a palavra a 44 px no menor celular), senão não mediu nada
+      const temTamanho = r.medido === 1 && r.tam && r.tam[0] >= 40 && r.tam[1] >= 30;
+      meta(`"GOL!" no celular ${w}×${h} na tela e longe dos controles`,
+        !temTamanho ? `o "GOL!" não está na tela (${r.tam ? r.tam.join('×') : 'sem elemento'} px): nada medido`
+          : r.cruza.length ? r.cruza.slice(0, 4).join('; ') : `nada encosta ("${r.texto}", ${r.tam.join('×')} px)`,
+        'com tamanho; nada encosta', temTamanho && r.cruza.length === 0 && errosCel.length === 0);
     } finally { await nav.close(); }
   }
 } catch (e) {
   meta('Execução (celular)', e.message, 'sem exceção', false);
 }
+if (!SO_GOL) {
 // 10) torcida durante o jogo no celular deitado (câmera de TV do celular: CAMERA.celular)
 try {
   const { navegador: nav, pagina, erros: errosCel } = await abrir({ largura: 844, altura: 390, dpr: 2, toque: true });
@@ -1310,10 +1325,11 @@ try {
   meta('Execução (lateral: marcadores)', e.message, 'sem exceção', false);
 }
 }
+}
 
 // ------------------------------------------------------------------------------------------------------------------
 // 16) a SOMBRA DO ESTÁDIO (item 46): ver o cabeçalho
-{
+if (!SO_GOL) {
   const ESTADIOS = JSON.parse(fs.readFileSync(path.join(raiz, 'assets/tm/estadios.json'), 'utf8'));
   const { PED_A } = await import(new URL('./lib/pedidos-tm.mjs', import.meta.url).href);
   const lum = c => (c ? 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] : NaN);

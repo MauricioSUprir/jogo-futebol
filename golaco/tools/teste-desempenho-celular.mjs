@@ -6,7 +6,9 @@
 // Metas: CPU por quadro p95 ≤ 6 ms e média ≤ 3 ms (sobram ≥ 10 ms para a GPU a 60 qps); chamadas de
 // desenho da partida ≤ as do treino + 2 (mesma câmera); geometrias e texturas iguais depois de 10
 // substituições (5 por time; sem vazamento; a 2ª de duas rodadas iguais — a 1ª cria as peças que aparecem pela 1ª vez); o quadro durante a comemoração do gol ≤ p95 do jogo + 1 ms; informativo: a
-// CPU por quadro da análise semiautomática do impedimento no replay (12/10).
+// CPU por quadro da análise semiautomática do impedimento no replay (12/10) e (item 128) a da comemoração por fase — os quadros
+// com a simulação ainda andando (até o gol + 149: o mundo, a pose dos 22 com o mocap e o anel do replay, mais a cena) × os da
+// cena sozinha: o excesso da comemoração mora nos primeiros (aqui, carga ~13: andando méd 7,6 ms, segurada 3,3, jogo 4,4).
 //   node tools/teste-desempenho-celular.mjs [--raiz <pasta do jogo>] [--segundos 30] [--cpu 4]
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
@@ -115,14 +117,30 @@ try {
     const mc = await pg.evaluate(() => {
       const g = window.__golaco;
       g.medirQuadro({ zerar: true }); g.comemoracao.zerarCusto();
+      // (item 128) a CPU de cada quadro, separada pela fase: com a simulação ainda andando (até o gol + 149: o mundo, a pose dos
+      // 22 com o mocap e o anel do replay, mais a cena) e com ela segurada (só a cena)
+      // (a medida de cada quadro sozinha: medirQuadro zerado a cada um; o p95 de todos pela mesma conta do resumo do main.js)
+      const andando = [], segura = [];
       let n = 0;
-      while (g.comemoracao.ativa && g.comemoracao.estado.estado === 'rodando' && n < 700) { g.relogio.avancar(1000 / 60, { desenhar: false }); n++; }
-      return { q: g.medirQuadro({ zerar: true }), c: g.comemoracao.custo, n };
+      while (g.comemoracao.ativa && g.comemoracao.estado.estado === 'rodando' && n < 700) {
+        const t0 = g.mundo.tick;
+        g.relogio.avancar(1000 / 60, { desenhar: false }); n++;
+        const r = g.medirQuadro({ zerar: true });
+        if (r.quadros) (g.mundo.tick !== t0 ? andando : segura).push(r.cpu.media);
+      }
+      const p95 = v => { const b = v.slice().sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(b.length * 0.95))] : NaN; };
+      const med = v => v.reduce((s, x) => s + x, 0) / Math.max(1, v.length);
+      const todos = [...andando, ...segura];
+      return { q: { cpu: { media: med(todos), p95: p95(todos) } }, c: g.comemoracao.custo, n, fases: { andando: { n: andando.length, media: med(andando), p95: p95(andando) }, segura: { n: segura.length, media: med(segura), p95: p95(segura) } } };
     });
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     await pg.evaluate(() => window.__golaco.comemoracao.ligada(false));
     meta(`Comemoração do gol (CPU ${CPU}×): CPU do quadro na cena`, golC.ok ? `méd ${f2(mc.q.cpu.media)} · p95 ${f2(mc.q.cpu.p95)} ms em ${mc.n} quadros (a cena: ${f2(mc.c.msPorTick)} ms por tick) × jogo p95 ${f2(med.cpu.p95)} ms` : 'o gol roteirizado não saiu',
       'p95 ≤ jogo p95 + 1 ms', golC.ok && mc.n > 300 && mc.q.cpu.p95 <= med.cpu.p95 + 1);
+    // (item 128) onde está o custo: os quadros em que a simulação ainda anda (o mundo + a cena) × os da cena sozinha
+    if (golC.ok) meta(`INFO comemoração por fase (CPU ${CPU}×): a simulação andando (até o gol + 149) × segurada`,
+      `andando ${mc.fases.andando.n} quadros: méd ${f2(mc.fases.andando.media)} · p95 ${f2(mc.fases.andando.p95)} ms · segurada ${mc.fases.segura.n}: méd ${f2(mc.fases.segura.media)} · p95 ${f2(mc.fases.segura.p95)} ms × jogo méd ${f2(med.cpu.media)} · p95 ${f2(med.cpu.p95)} ms`,
+      'informativo', true);
   }
   // INFORMATIVO: a análise semiautomática do impedimento no replay (12/10), CPU 4×: o quadro da análise (só os jogadores
   // do lance, a parede e o plano; sem o desenho da GPU) — cada avanço do relógio cronometrado

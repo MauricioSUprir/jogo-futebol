@@ -59,7 +59,7 @@ import { regraImpedimento, linhaImpedimento, emPosicaoDeImpedimento } from './im
 import { naAreaDe } from './faltas.js';
 import { limparRegraMao, segundosNaMao, pontoTiroLivreMao } from './regras-goleiro.js';
 import { segurarLateral, opcoesLateral, opcaoMirada, alvoLongoNaArea, vMaxArremesso } from './lateral.js';
-import { alvoBolaParada, papeisEscanteio, pontoEscanteio, pontoMarcador, bolaParadaAtiva, barreiraDoTiroLivre } from './bolas-paradas.js';
+import { alvoBolaParada, papeisEscanteio, pontoEscanteio, pontoMarcador, bolaParadaAtiva, barreiraDoTiroLivre, barreiraNaLinha, pontoNaLinha } from './bolas-paradas.js';
 import { TIPOS_MIRA, criarMira, atualizarMira, tipoMirado, comTrajetoria } from './mira.js';
 import { planejarCorrida, estimarTicks, perfilDaParada, iniciarCorrida, guiarCorrida, ESTADOS_CORRIDA, ganchosCorrida, fracDoJogador,
   sortearEstilo, definirEstilo, perfilDoEstilo, cabeEstilo, dependeDoGoleiro, leituraDoGoleiro, ladoPenaltiHumano, ESTILOS_PENALTI } from './corrida.js';
@@ -410,7 +410,8 @@ function montarBolaParada(m) {
         ? MD.atan2(0, lado)                                                 // de frente para o ataque
         : MD.atan2(-pr.z, lado * (CAMPO.meioX - CAMPO.marcaPenalti) - pr.x); // para a marca do pênalti
   const levado = cobradorNoPonto(m, c, pr.x, pr.z, rumo);
-  if (pr.tipo === 'tiroLivre' && pr.direto) montarBarreira(m, c);
+  // a barreira: no direto e (item 11) no indireto — a menos de 9,15 m da linha do gol, na linha entre as traves (Regra 13.2)
+  if (pr.tipo === 'tiroLivre') { if (pr.direto || !montarBarreiraLinha(m, c)) montarBarreira(m, c); }
   // quem ainda está no carrinho perto da bola posta (o deslizante que fez a falta, deitado sobre o ponto): de pé fora dela, com
   // o corte de câmera da montagem (tirarCarrinhos). Só com carrinho: sem o botão nada muda
   if (tirarCarrinhos(m, c, pr.x, pr.z) && !pr.barreira) m.eventos.push({ tipo: 'corteBolaParada', parada: pr.tipo });
@@ -474,6 +475,46 @@ function montarBarreira(m, c) {
   }
   pr.barreira = { ids, papeis, n: ids.length, cx: br.cx, cz: br.cz, ladoLongo: br.ladoLongo, dist: br.dist, pontos: br.pontos };
   m.eventos.push({ tipo: 'barreira', n: ids.length, ids: ids.slice() }, { tipo: 'corteBolaParada', parada: 'tiroLivre' });
+}
+
+/**
+ * Barreira NA LINHA (item 11; Regra 13.2) do tiro livre INDIRETO a menos de 9,15 m da linha do gol entre as traves
+ * (bolas-paradas.js barreiraNaLinha): o goleiro no meio da linha e os BARREIRA.linha.n defensores de linha mais perto das
+ * vagas, de um poste ao outro, levados até elas (corte de câmera, como a barreira de sempre) de frente para a bola — os de
+ * linha parados até a cobrança, o goleiro com o papel dele (a restricaoParada o deixa só na linha ou a 9,15 m); o resto do
+ * time que defende a 9,15 m (restricaoParada). O companheiro de linha do cobrador mais perto da bola é quem recebe o toque
+ * curto (pr.rolador). Guarda pr.barreira (com `linha`). Devolve false sem barreira na linha (longe: a de sempre).
+ */
+function montarBarreiraLinha(m, c) {
+  const pr = m.parada;
+  const br = barreiraNaLinha(m, pr.time, pr.x, pr.z);
+  if (!br) return false;
+  const ids = [], papeis = [];
+  for (const o of m.jogadores) if (o.time !== pr.time && o.posicao === 'GOL') { teleportar(o, br.goleiro.x, br.goleiro.z, MD.atan2(pr.z - br.goleiro.z, pr.x - br.goleiro.x)); break; }
+  for (const p of br.pontos) {
+    let mel = null, dm = Infinity;
+    for (const o of m.jogadores) {
+      if (o.time === pr.time || o.posicao === 'GOL' || ids.includes(o.id)) continue;
+      const d = MD.hypot(o.x - p.x, o.z - p.z);
+      if (d < dm || (d === dm && o.id < mel.id)) { dm = d; mel = o; }
+    }
+    if (!mel) break;
+    ids.push(mel.id); papeis.push(mel.papel);
+    teleportar(mel, p.x, p.z, MD.atan2(pr.z - p.z, pr.x - p.x));
+    mel.papel = 'parado';
+  }
+  // quem recebe o toque curto: o companheiro de linha mais perto da bola (de pé: o deitado no carrinho não)
+  let rol = null, dr = Infinity;
+  for (const o of m.jogadores) {
+    if (o.time !== pr.time || o === c || o.posicao === 'GOL' || o.carrinho) continue;
+    const d = MD.hypot(o.x - pr.x, o.z - pr.z);
+    if (d < dr || (d === dr && o.id < rol.id)) { dr = d; rol = o; }
+  }
+  pr.rolador = rol ? rol.id : null;
+  pr.barreira = { ids, papeis, n: ids.length, linha: true, xLinha: br.xLinha, zMax: br.zMax, cx: br.xLinha, cz: 0, ladoLongo: pr.z >= 0 ? -1 : 1,
+    dist: MD.hypot(br.xLinha - pr.x, clamp(pr.z, -br.zMax, br.zMax) - pr.z), pontos: br.pontos };
+  m.eventos.push({ tipo: 'barreira', n: ids.length, ids: ids.slice(), linha: true }, { tipo: 'corteBolaParada', parada: 'tiroLivre' });
+  return true;
 }
 
 /** Desfaz a barreira (a bola rolou): cada um volta ao papel; no chute, todos pulam (bolas-paradas.js alturaSalto). */
@@ -717,10 +758,24 @@ export function restricaoParada(m, j, x, z, out = { x: 0, z: 0 }) {
   }
   const dx = out.x - p.x, dz = out.z - p.z, d = MD.hypot(dx, dz), r = p.raio + folga;
   if (d < r) {
+    // (item 11) tiro livre indireto perto do gol (a barreira na linha, Regra 13.2): quem está NA linha do gol entre as traves
+    // fica; senão, o ponto permitido mais perto — a 9,15 m (se cair dentro do campo) ou na linha entre as traves
+    const br = p.barreira;
+    if (br && br.linha) {
+      const lado = m.ataca[p.time];
+      if (Math.abs(out.x - br.xLinha) <= BARREIRA_LINHA_FOLGA && Math.abs(out.z) <= br.zMax + 0.05) return out;
+      pontoNaLinha(br, out.x, out.z, _pl);
+      let rx, rz;
+      if (d < 1e-6) { rx = p.x - lado * r; rz = p.z; } else { rx = p.x + dx * r / d; rz = p.z + dz * r / d; }
+      const dentro = (CAMPO.meioX - rx * lado) >= BARREIRA.linha.dentro - 1e-9 && Math.abs(rz) <= CAMPO.meioZ;
+      if (!dentro || MD.hypot(_pl.x - x, _pl.z - z) < MD.hypot(rx - x, rz - z)) { out.x = _pl.x; out.z = _pl.z; } else { out.x = rx; out.z = rz; }
+      return out;
+    }
     if (d < 1e-6) { out.x = p.x - m.ataca[p.time] * r; out.z = p.z; } else { out.x = p.x + dx * r / d; out.z = p.z + dz * r / d; }
   }
   return out;
 }
+const _pl = { x: 0, z: 0 }, BARREIRA_LINHA_FOLGA = 0.35;
 
 /** Atacante a ≥ BARREIRA.ataque m do corpo de cada um da barreira (Regra 13): sai pelo lado mais perto. */
 function foraDaBarreira(br, out) {
@@ -919,7 +974,19 @@ function iaPodeCobrar(m, ant = 0) {
   const t = ant * PASSO;
   // saída curta do tiro de meta: o goleiro espera os zagueiros abrirem (até TIRO_DE_META.esperaMax s da bola morta)
   if (pr.tipo === 'tiroDeMeta' && pr.curta && m.tick - pr.inicio < seg(TIRO_DE_META.esperaMax) - ant && !zagueirosAbertos(m, pr.time, t)) return false;
-  return zonaLivre(m, t) || m.tick - pr.inicio >= seg(PARTIDA.paradaMax - PARTIDA.livreAte) - ant;
+  // tiro livre indireto com a barreira na linha (item 11): espera quem recebe o toque curto chegar ao lado da bola (até o
+  // limite da zona)
+  const limite = m.tick - pr.inicio >= seg(PARTIDA.paradaMax - PARTIDA.livreAte) - ant;
+  if (pr.tipo === 'tiroLivre' && pr.barreira?.linha && pr.rolador != null && !limite && !roladorNoLugar(m, pr)) return false;
+  return zonaLivre(m, t) || limite;
+}
+
+/** Quem recebe o toque curto do indireto (pr.rolador) já está ao lado da bola (a ≤ 1 m do lugar dele)? */
+function roladorNoLugar(m, pr) {
+  const o = jogadorPorId(m, pr.rolador);
+  if (!o) return true;
+  const a = alvoBolaParada(m, o, _za);
+  return !a || MD.hypot(a.x - o.x, a.z - o.z) <= 1;
 }
 
 const _za = { x: 0, z: 0, correr: false };
@@ -949,9 +1016,10 @@ function zagueirosAbertos(m, t, tc = 0) {
  *    frente de preferência; sem ninguém livre, lançamento ao longo da linha;
  *  escanteio: cruzamento (lançamento; acoes.js escolhe a zona pelo companheiro mais perto dela);
  *  tiro livre (indireto, do impedimento): como o lateral, sem passar para quem está impedido; sem ninguém livre,
- *    lançamento para a frente.
+ *    lançamento para a frente; com a barreira na linha (item 11: o indireto a menos de 9,15 m do gol), o toque curto para
+ *    quem espera ao lado da bola (pr.rolador).
  */
-const _li = { u: 0, x: 0, defensor: null };
+const _li = { u: 0, x: 0, defensor: null, parte: null };
 const _al = { x: 0, z: 0 }, _ops = [];
 const COS_LONGO = MD.cos(35 * Math.PI / 180);
 /**
@@ -1005,7 +1073,7 @@ export function alvoCobranca(m, j, tipo = m.parada?.tipo) {
     if (pr && pr.curta) {
       let mel = null, ms = Infinity;
       for (const o of m.jogadores) {
-        if (o.time !== j.time || o.id === j.id || o.posicao === 'GOL' || o.papel === 'parado') continue;
+        if (o.time !== j.time || o.id === j.id || o.posicao === 'GOL' || o.papel === 'parado' || o.carrinho) continue;
         const d = MD.hypot(o.x - b.x, o.z - b.z);
         if (d < 6 || d > 32) continue;
         let dAdv = Infinity;
@@ -1043,10 +1111,18 @@ export function alvoCobranca(m, j, tipo = m.parada?.tipo) {
       return { ...dirParaZ(b, lado, gz > 0 ? -2.6 : 2.6), tipo: 'chute', forca: lerp(T.forca[0], T.forca[1], clamp((dGol - 16) / 14, 0, 1)), para: null };
     }
   }
+  // tiro livre INDIRETO com a barreira na linha (item 11): a IA rola curto para quem espera ao lado da bola
+  // (bolas-paradas.js rolador) — ele bate; a bola precisa de dois toques (Regra 13)
+  if (tipo === 'tiroLivre' && pr && !pr.direto && pr.barreira?.linha && pr.rolador != null) {
+    const o = jogadorPorId(m, pr.rolador);
+    const ox = o ? o.x - b.x : 0, oz = o ? o.z - b.z : 0, l = MD.hypot(ox, oz);
+    if (o && l >= 1 && l <= BARREIRA.linha.rolaMax) return { dx: ox / l, dz: oz / l, tipo: 'passe', forca: F.saida, para: o.id };
+  }
   let mel = null, ms = Infinity;
   if (tipo === 'tiroLivre') linhaImpedimento(m, j.time, _li);
   for (const o of m.jogadores) {
-    if (o.time !== j.time || o.id === j.id || o.posicao === 'GOL' || o.papel === 'parado') continue;
+    // (no carrinho — carrinho.js —, deitado: ninguém passa para ele; item 78)
+    if (o.time !== j.time || o.id === j.id || o.posicao === 'GOL' || o.papel === 'parado' || o.carrinho) continue;
     if (tipo === 'tiroLivre' && emPosicaoDeImpedimento(m, o, _li.u)) continue;
     const ox = o.x - b.x, oz = o.z - b.z, d = MD.hypot(ox, oz);
     const u = ox * lado; // à frente (+) ou atrás (−) da bola
@@ -1337,7 +1413,8 @@ export function rolou(m) {
   pr.rolou = true;
   // quem cobrou não toca a bola de novo antes de outro jogador (Regras 13, 14, 15, 16, 17 — a saída também, Regra 8):
   // sim.js tira ele da bola livre e da bola alta até outro tocar (antes o arremessador cabeceava o próprio lateral)
-  m.cobrou = { id: pr.cobrador, tick: m.tick };
+  // (item 11: no indireto com a barreira na linha, `rola` = quem recebe o toque curto e bate — ia-ataque.js primeiraIA)
+  m.cobrou = { id: pr.cobrador, tick: m.tick, rola: pr.tipo === 'tiroLivre' && pr.barreira?.linha ? pr.rolador ?? null : null };
   if (m.voo) m.voo.bolaParada = pr.tipo; // a bola que sai da cobrança (a disputa pelo alto vale nela: sim.js)
   m.eventos.push({ tipo: 'cobranca', parada: pr.tipo, id: pr.cobrador });
   if (pr.barreira) desfazerBarreira(m, pr);
@@ -1463,8 +1540,14 @@ function anunciarAcrescimo(m) {
 function fimDoTempo(m) {
   const p = m.partida;
   // o carrinho em andamento para no apito (carrinho.js congela): no intervalo e no fim o passoPartida só anda o tick — sem
-  // isto a pose deslizaria e levantaria com o corpo parado. O plano congelado sai na saída do 2º tempo (teleportar)
-  for (const j of m.jogadores) if (j.carrinho) j.carrinho.congela = m.tick;
+  // isto a pose deslizaria e levantaria com o corpo parado. O plano congelado sai na saída do 2º tempo (teleportar). O
+  // mesmo para o mergulho do goleiro e o pulo do cabeceio (item 72: goleiro.js tickMergulho, cabeceio.js tickPulo; só o
+  // desenho os lê no intervalo e no fim)
+  for (const j of m.jogadores) {
+    if (j.carrinho) j.carrinho.congela = m.tick;
+    if (j.mergulho) j.mergulho.congela = m.tick;
+    if (j.cab) j.cab.congela = m.tick;
+  }
   encerrarParada(m);
   m.golTick = null; m.foraDesde = null;
   p.imped = null;
@@ -1535,7 +1618,8 @@ function marcarImpedimento(m, off) {
   // tickFoto: o passo da jogada do companheiro (a foto da Regra 11) — o quadro que o replay congela com a linha;
   // defensor: o id de quem fazia a linha nesse passo (null: a bola ou o meio) — a parede da cena semiautomática (o
   // hash não lê os eventos)
-  m.eventos.push({ tipo: 'impedimento', id: off.id, time: off.time, x: off.x, z: off.z, linhaX: off.linhaX, por: off.por, tickFoto: off.tick, defensor: off.defensor ?? null });
+  m.eventos.push({ tipo: 'impedimento', id: off.id, time: off.time, x: off.x, z: off.z, linhaX: off.linhaX, por: off.por, tickFoto: off.tick, defensor: off.defensor ?? null,
+    parteAtac: off.parteAtac ?? null, parteDef: off.parteDef ?? null });
   p.ultimoImped = { tick: m.tick, linhaX: off.linhaX, id: off.id, time: off.time, x: off.x, z: off.z };
   p.contagem.imped++;
   const x = clamp(off.x, -CAMPO.meioX + 1, CAMPO.meioX - 1), z = clamp(off.z, -CAMPO.meioZ + 1, CAMPO.meioZ - 1);

@@ -13,7 +13,11 @@
 //   G5) os trilhos do pré-jogo (3 modos + abertura) fora dos sólidos com 0,5 m de folga, inclinação −60…+20° e fov
 //       20–60°, o túnel por dentro do corredor;
 //   G6) clássico: cada metade com a sua torcida; G7) desempenho: a planta ≤ 120 ms e os lugares ≤ 900 ms (Node);
-//   G8) sem forma nada muda (os sólidos num grid e a torcida de hoje).
+//   G8) sem forma nada muda (os sólidos num grid e a torcida de hoje);
+//   G9) os homônimos (item 8 da FILA: o jogo acha o homônimo pelo clube mandante, identidade.js acharEstadio): o da MESMA
+//       cidade de um estádio com forma tem a MESMA forma (o Centenário de Montevidéu do Montevideo City Torque) e todo homônimo
+//       do Brasil tem forma válida (o Centenário de Caxias do Sul); os de OUTRA cidade com forma entram nos casos G1–G7
+//       como "<chave>|<cidade>".
 //   node tools/teste-estadio-generico.mjs [--js <pasta js>] [--so chave1,chave2] [--rapido (só os 5 de exemplo)] [--extra <json>]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -54,6 +58,12 @@ if (!G) {
   const SO = arg('--so', null)?.split(',') ?? null;
   const casos = Object.entries(EXEMPLOS).map(([k, f]) => [k, f, null]);
   if (!args.includes('--rapido')) for (const [k, e] of Object.entries(base.estadios)) if (e.forma && e.forma.entorno !== 'maracana') casos.push([k, e.forma, e]);
+  // os homônimos de OUTRA cidade com a forma própria (os da mesma cidade têm a forma da principal: G9)
+  if (!args.includes('--rapido')) {
+    for (const [k, l] of Object.entries(base.homonimos ?? {})) for (const h of l) {
+      if (h.forma && h.forma.entorno !== 'maracana' && h.cidade !== base.estadios[k]?.cidade) casos.push([`${k}|${h.cidade}`, h.forma, h]);
+    }
+  }
   // G8 antes de ligar qualquer forma
   const grid = [];
   for (let x = -110; x <= 110; x += 7.3) for (let z = -100; z <= 100; z += 6.1) for (const y of [0.5, 2, 6, 14, 24, 31]) grid.push([x, y, z]);
@@ -187,6 +197,19 @@ if (!G) {
   const t2 = TD.gerarTorcidaNiveis();
   const igualT = t2.n === tAntes.n && t2.pos.every((v, i) => v === tAntes.pos[i]);
   reg('G8 sem forma nada muda (sólidos num grid e a torcida de hoje)', `${dif} de ${grid.length} pontos diferentes; torcida ${igualT ? 'igual' : 'diferente'}`, '0; igual', dif === 0 && igualT);
+  // G9 os homônimos (item 8)
+  const g9 = [];
+  let nHom = 0;
+  for (const [k, l] of Object.entries(base.homonimos ?? {})) {
+    const t = base.estadios[k];
+    for (const h of l) {
+      nHom++;
+      const nome = `${k} (${h.cidade})`;
+      if (t?.forma && h.cidade === t.cidade && JSON.stringify(h.forma ?? null) !== JSON.stringify(t.forma)) g9.push(`${nome}: sem a forma da principal`);
+      if (h.pais === 'Brazil' && !(h.forma && (h.forma.entorno === 'maracana' || G.validarFormaGenerica(h.forma)))) g9.push(`${nome}: sem forma válida`);
+    }
+  }
+  reg(`G9 homônimos (${nHom}): o da mesma cidade com a forma da principal; os do Brasil com forma válida`, lista(g9), 'todos', g9.length === 0);
 }
 console.log(tabelaTexto(linhas));
 console.log(`\nteste-estadio-generico: ${falhas ? `REPROVOU (${falhas})` : 'PASSOU'}`);

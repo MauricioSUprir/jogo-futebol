@@ -22,6 +22,7 @@
 //     Fácil < Lenda PROVADO (os degraus de um nível — Fácil/Normal ~0,6–0,8, Normal/Lenda ~1,1–1,5 — mudam de amostra para amostra
 //     de 32 partidas: ficam com os pontos e no D7); os pontos (PONTO_XG) e os vizinhos como no D4. Os chutes ficam informativos
 //     (chutar mais de longe subia os chutes e baixava os gols: a revisão B2 do item 33).
+//     No Normal e no Lenda o D5 usa 16 sementes (--sementes-d5; as do CI e mais 8, só para ele): o ponto 1,15 fica ~3% abaixo da razão medida (1,18–1,21 em 256 partidas por nível) e as 8 sementes reprovavam por amostra (#670: 0,77 [0,65–0,93] no PR e 1,44 na main, com 1,20 × 1,18 nas sementes 9–72).
 //  D6 o inverso na pessoa: os chutes do time da pessoa, Fácil > Lenda PROVADO; no --completo, os vizinhos sem provar o lado
 //     errado (Difícil e Lenda deixam a pessoa chutar o mesmo; com 32 partidas o lado errado sai "provado" por sorteio).
 //  D7 (só --completo, a medida do dono, FORA do CI e não é passo antes do merge: 16 sementes × 4 roteiros = 64 partidas por nível)
@@ -37,7 +38,7 @@
 // juntas, 2000×; unilateral 95%) — a razão A/B com o percentil 95 abaixo de 1 (A < B) ou o 5 acima de 1 (A > B). As partidas
 // são de 2 × --min minutos (padrão 4), o time 0 = a pessoa roteirizada (tools/lib/humano-roteiro.mjs), o time 1 = a IA.
 //
-//   node tools/teste-dificuldade.mjs                       (CI: 4 níveis × 4 roteiros × 8 sementes = 128 partidas)
+//   node tools/teste-dificuldade.mjs                       (CI: 4 níveis × 4 roteiros × 8 sementes = 128 partidas + 64 do D5)
 //   node tools/teste-dificuldade.mjs --completo            (16 sementes: 256 partidas; a medida do dono, fora do CI)
 //   node tools/teste-dificuldade.mjs --niveis normal,lenda --sementes 4 --sem0 1001 --par 2
 //   node tools/teste-dificuldade.mjs --so portao           (só D0–D3, rápido; --so medida: só D0 e D4–D8, a triagem)
@@ -60,6 +61,9 @@ const JS = path.resolve(arg('--js', path.join(AQUI, '../js')));
 const BASE_JS = arg('--base', null) ? path.resolve(arg('--base')) : null;
 const COMPLETO = args.includes('--completo');
 const NSEM = +arg('--sementes', COMPLETO ? 16 : 8);
+// (o D5 no Normal e no Lenda: pelo menos 16 sementes — as partidas a mais entram SÓ nele; os outros itens e a tabela seguem com NSEM)
+const NSEM_D5 = Math.max(NSEM, +arg('--sementes-d5', 16));
+const NIVEIS_D5 = ['normal', 'lenda'];
 const SEM0 = +arg('--sem0', 1);
 const ROTS = arg('--roteiros', 'agressivo,conduz,calmo,passivo').split(',').filter(Boolean);
 const NIVEIS = arg('--niveis', 'facil,normal,dificil,lenda').split(',').filter(Boolean);
@@ -331,13 +335,20 @@ async function principal() {
       if (normalDe && normalDe.some(r => r.nivel === nivel && r.rot === rot && r.sem === s)) continue;
       tarefasJ.push({ tipo: 'jogo', nivel, rot, sem: s, min: MIN });
     }
+    for (const nivel of NIVEIS.filter(n => NIVEIS_D5.includes(n))) for (const rot of ROTS) for (let s = SEM0 + NSEM; s < SEM0 + NSEM_D5; s++) {
+      if (normalDe && normalDe.some(r => r.nivel === nivel && r.rot === rot && r.sem === s)) continue;
+      tarefasJ.push({ tipo: 'jogo', nivel, rot, sem: s, min: MIN });
+    }
   }
   const todas = [...tarefasH, ...tarefasJ];
   const res = await rodarTarefas(todas);
   const H = {};
   tarefasH.forEach((t, k) => { H[t.chave] = res[k]; });
-  const jogos = tarefasJ.map((t, k) => ({ ...res[tarefasH.length + k], min: MIN }));
-  if (normalDe) for (const r of normalDe) if (ROTS.includes(r.rot) && r.sem >= SEM0 && r.sem < SEM0 + NSEM) jogos.push(r);
+  const todosJogos = tarefasJ.map((t, k) => ({ ...res[tarefasH.length + k], min: MIN }));
+  if (normalDe) for (const r of normalDe) if (ROTS.includes(r.rot) && r.sem >= SEM0 && r.sem < SEM0 + (NIVEIS_D5.includes(r.nivel) ? NSEM_D5 : NSEM)) todosJogos.push(r);
+  // (as do D5 — Normal e Lenda além de NSEM — só entram no D5: porNivel vê `jogos`; o D5 troca para `todosJogos`)
+  const jogos = todosJogos.filter(r => r.sem < SEM0 + NSEM);
+  let comD5 = false;
   const tJogos = (Date.now() - t0) / 1000;
 
   // D1: o portão
@@ -429,9 +440,9 @@ async function principal() {
   if (SO === 'portao') return fechar();
 
   // ------------------------------------------------------------------------------------------- D4–D8
-  if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify(jogos));
-  const porNivel = n => jogos.filter(r => r.nivel === n);
-  const semPar = jogos.filter(r => r.estado !== 'fim').length;
+  if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify(todosJogos));
+  const porNivel = n => (comD5 ? todosJogos : jogos).filter(r => r.nivel === n);
+  const semPar = todosJogos.filter(r => r.estado !== 'fim').length;
   // medidas (razão das somas): por nível
   const golsIA = r => r.gols[1], golsP = r => r.gols[0];
   const pontosP = r => (r.gols[0] > r.gols[1] ? 3 : r.gols[0] === r.gols[1] ? 1 : 0);
@@ -539,9 +550,13 @@ async function principal() {
     // de longe subia os chutes e baixava os gols — revisão B2. Os chutes ficam na tabela)
     // (só o degrau das PONTAS se prova em toda amostra de 32 partidas — Fácil/Lenda 0,55–0,6 —; Fácil/Normal ~0,6–0,8 e Normal/Lenda
     // 1,1–1,5 mudam de amostra para amostra: ficam com os pontos, que reprovam quando PROVAM o contrário, e no --completo)
+    // (com as sementes a mais do Normal e do Lenda: o par Lenda/Normal usa NSEM_D5; os pares com o Fácil e o Difícil, as comuns)
+    comD5 = true;
     const o = ordem('xgIA', PONTO_XG, [['facil', 'lenda']], true, +1);
     const ch = ORDEM.filter(n => n !== 'normal' && tem(n) && tem('normal')).map(n => `${NOME[n]} ${f2(razao('chutesIA', n, 'normal').r)}`);
-    reg('D5. as chances da IA: xG por partida (pareado)', `${txt(o)} (chutes, informativo: ${ch.join(' · ')})`,
+    const nLN = tem('lenda') && tem('normal') ? razao('xgIA', 'lenda', 'normal').n : 0;
+    comD5 = false;
+    reg(`D5. as chances da IA: xG por partida (pareado; Lenda/Normal em ${nLN} pares)`, `${txt(o)} (chutes, informativo: ${ch.join(' · ')})`,
       `${TXT_XG} (${ponto}); Fácil < Lenda provado; vizinhos sem o lado errado provado`, temOpcao && quais >= 2 && !o.fal.length);
   }
   {
@@ -590,7 +605,7 @@ async function principal() {
   if (semPar) reg('as partidas chegam ao fim', `${semPar} não chegaram`, 'todas', false);
   console.log(tab.map(l => l.join(' | ')).join('\n'));
   console.log('\npor roteiro:\n' + tabR.map(l => l.join(' | ')).join('\n'));
-  console.log(`\n${jogos.length} partidas de 2 × ${MIN} min (${ROTS.join(', ')} × ${NSEM} sementes desde ${SEM0} × ${NIVEIS.join(', ')}${normalDe ? `; ${jogos.length - tarefasJ.length} reaproveitadas (--normal-de/--de)` : ''}) · ${tJogos.toFixed(0)} s`);
+  console.log(`\n${todosJogos.length} partidas de 2 × ${MIN} min (${ROTS.join(', ')} × ${NSEM} sementes desde ${SEM0} × ${NIVEIS.join(', ')}${todosJogos.length > jogos.length ? `; ${todosJogos.length - jogos.length} só do D5: ${NIVEIS.filter(n => NIVEIS_D5.includes(n)).join(', ')} até a semente ${SEM0 + NSEM_D5 - 1}` : ''}${normalDe ? `; ${todosJogos.length - tarefasJ.length} reaproveitadas (--normal-de/--de)` : ''}) · ${tJogos.toFixed(0)} s`);
   return fechar();
 
   function fechar() {

@@ -761,7 +761,7 @@ calmo da referência anda com um filtro de 1,2 s e o trote é limitado a ~2,6 m/
 |---|---|---|
 | `TATICA.recomp` | liga 8 m (na janela de 6 s depois da perda; fora dela 15 m), ou ≥ 1 m à frente da bola com a referência atrás dela; desliga a 3 m; alvo 2 m atrás da bola; sprint com > 11 m de atraso e urgência (bola a menos de 10 m além do meio para o meu lado, ou vindo para o meu gol a > 4 m/s); pelo lado do gol (z anda 50% enquanto à frente da bola); ≤ 10 s; respiro 1,5 s | FIFA EFI, Bauer & Anzer, Forcher 2023, Ju 2023; calibrado no `teste-transicao` e no `teste-movimento` (o "respiro" tirou o arranca-para-arranca) |
 | `TATICA.meioAtras` | 2 m atrás da bola; ≥ 2,5 + 0,2 × (distância natural) m da linha de defesa; ≥ 18 m do gol | FIFA EFI (bloco baixo); Metrica (6 defensores na área no cruzamento: o meio fica na entrada dela) |
-| `IA_DEFESA.contrapressao.s` | 0 / **4** / **7** s | Bauer & Anzer 2021 (5 s é a janela da definição); FIFA 23; o PPDA da Média (8–16) |
+| `IA_DEFESA.contrapressao.s` | 0 / **4** / **7** s (hoje 0 / 3 / 5 s: `config.js`; a nota do item 10 da FILA) | Bauer & Anzer 2021 (5 s é a janela da definição); FIFA 23; o PPDA da Média (8–16) |
 | `IA_DEFESA.coberturaFundo` | 1,5 m | Metrica (linha de 4 com 3,5 m de espalhamento no meu terço): quem cobre sendo da linha cobre de lado |
 | `IA_DEFESA.desvio` | 3 m / 1,4 m | EA FC 27 (apoio pela posição); erro medido no `teste-taticas` (o meio empurrava o condutor pelo corpo) |
 | `IA_DEFESA.livre.disputa` | **null** (arranca em toda bola solta; com 0,6 s — Di Salvo 2009, Metrica: sprint 0,6% do tempo — o trote na bola solta custava ~0,5 chute por partida e o pedido do dono é jogo MAIS intenso; calibração final, 96 partidas) | pedido do dono; triagem de 32 partidas por mudança (§16.5) |

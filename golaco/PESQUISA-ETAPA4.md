@@ -37,7 +37,7 @@ bola roubada perto da área adversária (a pressão alta da IA intensa).
 
 | Fonte | O que diz | Onde entrou |
 |---|---|---|
-| IFAB, Leis do Jogo 2025/26 e 2026/27, Regra 11 (texto da The FA) | Posição de impedimento: qualquer parte da cabeça, do corpo ou dos pés no campo adversário (sem a linha do meio) e mais perto da linha de fundo que a bola e o penúltimo adversário; mãos e braços não contam; na mesma linha não é impedimento | `impedimento.js` `linhaImpedimento` (penúltimo adversário com o goleiro, a bola ou o meio) e `IMPEDIMENTO.tolerancia` (0,1 m: "na mesma linha"). O corpo é o centro do jogador (não há cabeça/pés na física) |
+| IFAB, Leis do Jogo 2025/26 e 2026/27, Regra 11 (texto da The FA) | Posição de impedimento: qualquer parte da cabeça, do corpo ou dos pés no campo adversário (sem a linha do meio) e mais perto da linha de fundo que a bola e o penúltimo adversário; mãos e braços não contam; na mesma linha não é impedimento | `impedimento.js` `linhaImpedimento` (penúltimo adversário com o goleiro, a bola ou o meio) e `IMPEDIMENTO.tolerancia` (0,1 m: "na mesma linha"). Até o item 57 o corpo era o centro do jogador; desde ele, as partes da pose do jogo (§2.1) |
 | idem, Regra 11.2 | A posição vale no instante em que o companheiro joga ou toca a bola; infração só se ele se envolve: joga/toca a bola, interfere no adversário, ou ganha vantagem no rebote da trave, do travessão, de um adversário ou de uma DEFESA deliberada | Foto da jogada (`fotografar`) a cada passe/chute e enquanto um companheiro tem a bola; infração quando um impedido da foto toca a bola — inclusive no rebote de uma defesa e no desvio no corpo de um adversário. "Interferir no adversário" sem tocar a bola fica de fora (sem visão/bloqueio na simulação) |
 | idem, jogada deliberada | Receber de um adversário que jogou a bola deliberadamente (controle com possibilidade de passar, ganhar ou afastar a bola) não é ganhar vantagem — a não ser que seja uma defesa | Domínio, passe, chute ou bote do adversário zera a foto; defesa do goleiro e bola no corpo não zeram |
 | idem, Regra 11.3 | Não há impedimento recebendo direto de tiro de meta, lateral ou escanteio | `SEM_IMPEDIMENTO`: a cobrança desses três zera a foto; a próxima jogada do time fotografa de novo |
@@ -51,6 +51,23 @@ bola roubada perto da área adversária (a pressão alta da IA intensa).
 impedimentos foram de 1,33 para 1,15 por partida, e os gols e chutes ficaram iguais dentro da variação. O passe rasteiro
 para quem está impedido continua valendo 0,3× (`IA_ATAQUE.utilidade.impedido`): é a leitura errada que gera os
 impedimentos de verdade, junto com o corredor que passa da linha enquanto o passe sai.
+
+### 2.1 Impedimento pelas partes do corpo (item 57; dono, 23/10: "tem que pegar do ponto mais próximo do corpo do jogador pro gol, de ambos os times")
+
+| Fonte | O que diz | Onde entrou |
+|---|---|---|
+| IFAB, Leis do Jogo, Regra 11.1 (theifab.com/laws/latest/offside; The FA) | "Any part of the head, body or feet" conta; "for the purposes of determining offside, the upper boundary of the arm is in line with the bottom of the armpit" | `impedimento.js JUNTAS_VALEM`: cabeça, tronco, OMBROS (acima da axila contam — antes o replay os tirava), quadris, joelhos, tornozelos e pontas; cotovelos e mãos não, de ninguém (o goleiro também) |
+| FIFA, Semi-automated offside technology (inside.fifa.com, FAQ) | 29 pontos por jogador; "the offside line is drawn at the second-last defending player's closest relevant body part ... to the goal line"; com a bola mais perto, "the part of the ball closest to the goal line" | O penúltimo escolhido pela parte mais perto da própria linha (não pelo centro); a linha da bola no centro + o raio; o replay desenha a parede e o plano nesses pontos e o pulso na altura da parte que decidiu |
+| Barça Innovation Hub e ESPN (limb tracking do SAOT; a "parede" que a parte atravessa) | O esqueleto animado pelos pontos; a parte do atacante que passa da parede é destacada | O pulso do replay vai para a parte (o pé, o joelho, o ombro, a cabeça), não o quadril |
+
+Medido (a pose do jogo, `anim.js pose`, a mesma do cabeceio): a parte que conta fica de 0,125 a 1,02 m à frente do centro (p50
+0,33, p99,9 0,90; 386 mil amostras de 2 partidas IA × IA) — a faixa do `IMPEDIMENTO.faixa` ([−0,2; +1,3] m; ±2,5 no carrinho e no
+mergulho) decide sem pose quem está longe da linha: ~0,6 pose por passo (~9 µs cada, +~2% de CPU da partida); o
+`teste-impedimento` confere a foto do jogo contra um árbitro que calcula a pose de todos em cada foto (73 288 fotos iguais). Na
+linha, a parte do atacante passa a do penúltimo em ~8 cm na mediana (p50 0,39 × 0,32 m). Em 1,3% das fotos a lista de
+impedidos muda contra a do centro. Painel de 144 (as mesmas sementes, base × agora, com os itens 73, 74 e 127 juntos):
+impedimentos 0,81 → 0,89 por partida (a meta ≥ 1 ainda fora); gols 1,76 → 1,70 (± 0,21); o resto dentro da variação. A IA
+lê a lista do árbitro na foto do passo anterior dela para não passar a quem está impedido.
 
 ## 3. Faltas, vantagem, cartões e pênalti (IFAB Regras 12 e 14)
 
@@ -172,6 +189,18 @@ bola parada); não foi reposto à custa de botes sem contato.
 **Pendente (próxima parte, o goleiro):** o goleiro ainda não sai no cruzamento. É o que falta para o gol por escanteio chegar perto dos 2,6% reais. Por partida, o escanteio já dá ~0,25 gol (2,6 escanteios × ~10%), o mesmo que no jogo real (~10 × 2,6%).
 
 **Medido de novo (12/10, na rede véu de noiva):** o 11,4% do canhão de 123 foi um sorteio favorável. O mesmo canhão com outras 8 sementes dá, na main, 16,7% (1009–1016) e 10,3% (1017–1024), e com 32 sementes (~500 escanteios) 13,5% — a taxa real fica em ~13%, um ponto acima da meta de 12% (na rede véu: 12,1%, 15,3%, 11,8% e 12,7%; a rede não muda o escanteio). O `teste-bolas-paradas` C3 passou a reprovar só quando a contagem prova mais de 12% (binomial, p < 5%), como os vermelhos do `teste-faltas`; descer de verdade é com o goleiro saindo no cruzamento.
+
+### 4.1 Tiro livre indireto perto do gol: a barreira na linha (item 11, Regra 13.2)
+
+| Fonte | O que diz | Onde entrou |
+|---|---|---|
+| IFAB, Regra 13.2 (theifab.com/laws/latest/free-kicks; The FA) | "All opponents must remain at least 9.15 m from the ball, unless they are on their own goal line between the goalposts" | `bolas-paradas.js barreiraNaLinha` (o goleiro e 6 defensores de um poste ao outro, 0,3 m dentro do campo) e a exceção na `partida.js restricaoParada` (na linha entre as traves pode; fora dela, o ponto permitido mais perto) |
+| idem, Regra 13.2 (o indireto na pequena área) | O tiro livre indireto do ataque por infração dentro da pequena área é cobrado na linha dela mais perto | Já era assim (`regras-goleiro.js pontoTiroLivreMao`): a 5,5 m do gol, a barreira vai para a linha |
+| idem, Regra 13 (a bola precisa de dois toques no indireto; a barreira de 3+ e os atacantes a ≥ 1 m dela) | Gol direto do indireto não vale; atacantes a 1 m da barreira | A IA rola curto para o companheiro ao lado da bola, que bate; os atacantes seguem a 1 m da barreira (`foraDaBarreira`) |
+
+Antes, só o direto montava barreira, e a restrição empurrava todo defensor para 9,15 m em volta da bola: na cena do recuo
+agarrado (o indireto a 5,5 m do gol), o goleiro ia para trás da linha do gol e defensores ficavam a 0,2–3,9 m da bola
+(`teste-goleiro-regras` G5e: 0/8 → 8/8; a IA rola curto e o companheiro bate em 7/8).
 
 ## 5. Mãos do goleiro, recuo, 8 s e o goleiro na mão do humano (pedidos do dono de 11/10)
 

@@ -96,11 +96,26 @@ a = await est(A); b = await est(B);
 let c = comparar(a, b);
 meta('P2 o mesmo jogo nas duas (hashes a cada 60 passos)', `${c.difs} diferentes de ${c.comuns} em comum`, c.comuns >= 5 && c.difs === 0);
 
-// P3 pausa combinada
+// P3 pausa combinada. Pelos QUADROS de cada aba, não pelo relógio (item 81: com a máquina carregada a aba B, a ~0,7–6 quadros
+// por segundo, ainda gastava a sobra dos passos de A depois dos 2,5 s): cada uma tem de ficar com o MESMO n em 3 quadros
+// seguidos dela (até 60 s) e, depois, em mais 10 quadros dela; a aba que não para (a pausa que não chega a B) nunca fica
+// igual e reprova
+const quadrosDe = (p, k) => p.evaluate(k => new Promise(ok => { let q = 0; const f = () => (++q >= k ? ok() : requestAnimationFrame(f)); requestAnimationFrame(f); }), k);
+const parada = async (p, ms = 60000) => {
+  const t0 = Date.now();
+  let ult = -1, iguais = 0;
+  while (Date.now() - t0 < ms) {
+    const n = (await est(p)).n;
+    iguais = n === ult ? iguais + 1 : 0; ult = n;
+    if (iguais >= 3) return true;
+    await quadrosDe(p, 1);
+  }
+  return false;
+};
 await A.evaluate(() => window.__golaco.online.pausar());
-await esperar(2500);
+await Promise.all([parada(A), parada(B)]);
 const a1 = await est(A), b1 = await est(B);
-await esperar(1500);
+await Promise.all([quadrosDe(A, 10), quadrosDe(B, 10)]);
 const a2 = await est(A), b2 = await est(B);
 const textoB = await B.evaluate(() => document.getElementById('online-aviso')?.hidden ? '' : document.getElementById('online-aviso')?.textContent ?? '');
 const paradoA = a2.n === a1.n, paradoB = b2.n === b1.n;

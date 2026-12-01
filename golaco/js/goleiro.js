@@ -779,7 +779,8 @@ function semCobertura(m, j, dono, gx) {
   const U = GOLEIRO.realista.umXum;
   const lx = gx - dono.x, lz = -dono.z, L = MD.hypot(lx, lz) || 1;
   for (const o of m.jogadores) {
-    if (o.time !== j.time || o.id === j.id || o.posicao === 'GOL' || o.papel === 'parado' || o.papel === 'marcador') continue;
+    // (no carrinho — carrinho.js —, deitado, ninguém cobre a linha: item 78)
+    if (o.time !== j.time || o.id === j.id || o.posicao === 'GOL' || o.papel === 'parado' || o.papel === 'marcador' || o.carrinho) continue;
     const ox = o.x - dono.x, oz = o.z - dono.z;
     if (MD.hypot(ox, oz) < U.colado) return false;
     const t = (ox * lx + oz * lz) / (L * L); // 0 = no dono, 1 = no gol
@@ -1029,7 +1030,8 @@ function varrer(m, j, gx) {
     if (tG > i * DT) continue;
     // adversário chegando antes (neste ponto ou antes, no caminho da bola) ou companheiro chegando bem antes: fica
     for (const o of m.jogadores) {
-      if (o === j || o.posicao === 'GOL' || o.papel === 'parado' || o.papel === 'marcador') continue;
+      // (no carrinho, deitado, ninguém chega à bola solta: nem o companheiro, nem o adversário — item 78)
+      if (o === j || o.posicao === 'GOL' || o.papel === 'parado' || o.papel === 'marcador' || o.carrinho) continue;
       const vo = o.par.vArrancada;
       if (o.time === j.time) { if (tempoAte(o, x, z, vo) + V.folga < tG) return null; continue; }
       if (tempoAte(o, x, z, vo) < tG + V.folga) return null;
@@ -1501,10 +1503,20 @@ function maoAlcanca(g) {
   return (1.5 * MD.hypot(bx - ex, by - ey, bz - ez)) / Math.max(DT, g.T - ini) <= MG.vMao;
 }
 
-/** A defesa desenhada de j vale no tick? (do começo até ficar de pé) */
+/** A defesa desenhada de j vale no tick? (do começo até ficar de pé; com o relógio parado no apito, `congela`) */
 export function mergulhoAtivo(j, tick) {
   const g = j.mergulho;
-  return !!g && g.tc != null && tick > g.tick0 && tick <= g.fim;
+  return !!g && g.tc != null && tick > g.tick0 && tickMergulho(g, tick) <= g.fim;
+}
+
+/**
+ * O tick do QUADRO da defesa desenhada (item 72): o tick, ou o do apito (`congela`, gravado por partida.js fimDoTempo; no
+ * intervalo e no fim o passoPartida só anda o tick, e sem isto o desenho continuava o mergulho com o corpo parado e
+ * voltava ao lugar do apito num quadro). O molde é o carrinho (carrinho.js tempoCarrinho). A simulação nunca vê o
+ * `congela` (só existe do apito à saída do 2º tempo, que zera o plano: teleportar); as cenas copiam o plano sem ele.
+ */
+export function tickMergulho(g, tick) {
+  return g.congela != null && g.congela < tick ? g.congela : tick;
 }
 
 /**

@@ -72,11 +72,28 @@ export function posicaoDoTM(p) {
   return POS_TM[String(p?.pos ?? '').toUpperCase()] ?? POS_SETOR[p?.slot?.[0]] ?? 'MC';
 }
 
-/** Nome na camisa (≤ 10 caracteres): o sobrenome do nome curto do TM ("A. Rossi" → "Rossi"). */
-function camisaDe(nome) {
+// as partículas do nome (nunca viram o nome da camisa sozinhas)
+const PARTICULAS = new Set(['de', 'da', 'do', 'dos', 'das', 'del', 'della', 'di', 'du', 'des', 'van', 'von', 'der', 'den', 'la', 'le', 'e', 'y']);
+export const CAMISA_MAX = 10;
+
+/**
+ * Nome na camisa: o sobrenome do nome curto do TM ("A. Rossi" → "Rossi"). Com mais de CAMISA_MAX letras (item 108: o corte
+ * em 10 letras sem marca parecia erro de digitação, "Evangelista" → "Evangelist"), outra parte do nome COMPLETO com até
+ * CAMISA_MAX letras, a mais perto do fim, sem inicial nem partícula ("Lucas Evangelista" → "Lucas", "Leonardo Bittencourt" →
+ * "Leonardo"); sem nenhuma (o nome de uma palavra só: "Richarlison", "Fernandinho"), o sobrenome INTEIRO — cada tela corta
+ * pela largura com "…" (CSS text-overflow). Só a tela: o nome não entra no hash nem em decisão da simulação.
+ */
+export function camisaDe(nome, completo) {
   const partes = String(nome || '').trim().split(/\s+/).filter(Boolean);
   const ult = partes.length ? partes[partes.length - 1] : 'Jogador';
-  return ult.length > 10 ? ult.slice(0, 10) : ult;
+  if (ult.length <= CAMISA_MAX) return ult;
+  const outras = String(completo || nome || '').trim().split(/\s+/).filter(Boolean);
+  for (let i = outras.length - 1; i >= 0; i--) {
+    const w = outras[i];
+    if (w === ult || w.length < 2 || w.length > CAMISA_MAX || w.includes('.') || PARTICULAS.has(w.toLowerCase())) continue;
+    return w;
+  }
+  return ult;
 }
 
 /**
@@ -190,7 +207,7 @@ export function timeDoTM(tm, lado, titular = null) {
     const nivel = nivelDoOverall(p.overall);
     const nome = String(p.nomeCompleto || p.name || `Jogador ${i + 1}`);
     const jog = {
-      id, num: Number.isInteger(+p.num) && +p.num > 0 ? +p.num : i + 1, nome, camisa: camisaDe(p.name || nome), pos,
+      id, num: Number.isInteger(+p.num) && +p.num > 0 ? +p.num : i + 1, nome, camisa: camisaDe(p.name || nome, nome), pos,
       alt: ALT[pos] ?? [], nivel, pe: p.foot === 'E' ? 'E' : 'D', attr: atributosDoTM(p, id, pos, nivel),
       tmId: p.tmId ?? null,
       // o overall que o TM mostra (só a tela: elenco.js notaExibida; o jogo usa o nível comprimido e os atributos)

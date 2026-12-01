@@ -377,6 +377,18 @@ try {
       // (item 30) a cena de substituição da Ana (ligada) também no Bruno (a dele desligada)
       const subst = await Promise.all([gA, gB].map(g => g.evaluate(() => window.__golaco.cenaSubst.ligada())));
       confere("G1c a cena de substituição do anfitrião (ligada na Ana) vale nos dois aparelhos (desligada no Bruno), pela porta do TM (item 30)", subst[0] === true && subst[1] === true, subst);
+      // (item 113 da FILA do golaco: as fotos com a Ana pro de anfitriã e o Bruno na pública) o pedido é o MESMO nos dois aparelhos
+      // e leva a edição da anfitriã: as fotos aceitas (o time dela, montado num aparelho pro) são as mesmas nos dois quadros e
+      // pertencem só ao lado dela (o time do Bruno, montado na pública, não tem foto); o contrário — a anfitriã na pública — não
+      // mostra foto nenhuma, nem a do convidado pro (o pedido público: golaco teste-ponte-tm P10b)
+      const fotos = await Promise.all([gA, gB].map(g => g.evaluate(async () => {
+        const G = window.__golaco, t0 = performance.now();
+        while (performance.now() - t0 < 15000 && G.tm.fotos.n > 0 && G.tm.fotos.prontas + G.tm.fotos.erros < Math.min(4, G.tm.fotos.n)) await new Promise(r => setTimeout(r, 200));
+        const ids = [...G.mundo.jogadores.map(j => j.id)].filter(id => G.tm.fotos.de(id).url).sort((a, b) => a - b);
+        return { edicao: G.tm.pedido.edicao, n: G.tm.fotos.n, ids, prontas: G.tm.fotos.prontas, erros: G.tm.fotos.erros, lados: [...new Set(ids.map(id => (id >= 2001 ? 1 : 0)))] };
+      })));
+      confere("G1d as fotos com a anfitriã pro e o convidado na pública: o pedido pro nos dois; as mesmas fotos aceitas nos dois quadros, só do lado da anfitriã (0); nenhum erro ao carregar (item 113)",
+        fotos.every(f => f.edicao === "pro" && f.n > 0 && f.erros === 0 && f.prontas > 0 && f.lados.length === 1 && f.lados[0] === 0) && fotos[0].ids.join() === fotos[1].ids.join(), fotos);
       confere("G2 a partida anda nos dois aparelhos (WebRTC de verdade pela porta do TM) com o mesmo jogo",
         ra && rb && com.length >= 5 && dif === 0 && oa.lado === 0 && ob.lado === 1,
         { n: [oa.n, ob.n], D: [oa.D, ob.D], rtt: [oa.rtt, ob.rtt], comuns: com.length, dif, conexao: [oa.conexao, ob.conexao], placar: [oa.placar, ob.placar] });

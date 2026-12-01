@@ -85,9 +85,9 @@ export function ataquePromissor(m, c) {
  * (pênalti), chegada, v (de quem chegou), grau, cartao, motivo, origem}. O cartão: excessivo → vermelho; DOGSO →
  * vermelho (na área, com tentativa de jogar a bola → amarelo); temerário → amarelo; SPA → amarelo; senão nenhum.
  * `tentouBola`: o bote/dividida (tentou jogar a bola) × carga/segurar (não tentou). `temerario`: o temerário já sorteado
- * (o carrinho, faltaNoCarrinho; os outros chamadores não o passam). SPA na própria área com a tentativa de jogar a bola:
- * pênalti SEM cartão (Regra 12.4) — só no carrinho nesta entrega (a correção para o bote da IA e a DIVIDIDA mudaria a
- * IA × IA: item à parte na FILA).
+ * (o carrinho, faltaNoCarrinho; os outros chamadores não o passam). SPA na própria área com a tentativa de jogar a bola
+ * (o bote da IA, a DIVIDIDA e o carrinho): pênalti SEM cartão (Regra 12.4: "except where the referee awards a penalty kick for
+ * an offence which was an attempt to play the ball or for a challenge for the ball"; item 74 — até ele, só no carrinho).
  */
 export function montarFalta(m, d, c, origem, tentouBola, excessivo = false, temerario = false) {
   const ch = chegada(d, c);
@@ -104,7 +104,7 @@ export function montarFalta(m, d, c, origem, tentouBola, excessivo = false, teme
   else if (dogso && !(area && tentouBola)) { cartao = 'vermelho'; motivo = 'dogso'; }
   else if (dogso) { cartao = 'amarelo'; motivo = 'dogsoArea'; }
   else if (grau === 'temerario') cartao = 'amarelo';
-  else if (origem === 'tatica' || (ataquePromissor(m, c) && !(origem === 'carrinho' && area && tentouBola))) { cartao = 'amarelo'; motivo = 'spa'; }
+  else if (origem === 'tatica' || (ataquePromissor(m, c) && !(area && tentouBola))) { cartao = 'amarelo'; motivo = 'spa'; }
   return { def: d.id, cond: c.id, time: c.time, x: c.x, z: c.z, area, chegada: ch, v, grau, cartao, motivo, origem, tick: m.tick };
 }
 
@@ -242,20 +242,22 @@ export function faltaNoCarrinho(m, d, c, ctx) {
 /**
  * Falta tática (sim.js boteIA, antes do alcance da bola): o defensor da IA batido — atrás do condutor, colado (≤
  * FALTAS.tatica.dist) — num ataque promissor (não na chance clara: seria vermelho) puxa a camisa (SPA: amarelo); fora dele
- * segura quem escapa (FALTAS.tatica.semSPA, sem cartão: 'segurar'; nunca na própria área). Chance por passo; só na partida.
- * `segura` (item 35, o clássico: CLASSICO.segura pelo sim.js boteIA) multiplica a DECISÃO de segurar do jogador, fora da própria
- * área (dentro dela a falta tática com SPA é pênalti: o segura não a dobra); o apito (sempre falta) e o cartão (SPA → amarelo;
- * segurar → sem) não mudam. Sem ele, × 1 = o mesmo número.
+ * segura quem escapa (FALTAS.tatica.semSPA, sem cartão: 'segurar'). NUNCA na própria área (item 127): lá a falta tática é
+ * pênalti com amarelo — ninguém puxa a camisa de propósito dentro dela (antes o ramo SPA valia na área e dava 4 dos 8 pênaltis
+ * contra o 'conduz' e os 4 que a IA cometia em 48 partidas contra os roteiros). Chance por passo; só na partida.
+ * `segura` (item 35, o clássico: CLASSICO.segura pelo sim.js boteIA) multiplica a DECISÃO de segurar do jogador (fora da própria
+ * área: dentro dela não há falta tática); o apito (sempre falta) e o cartão (SPA → amarelo; segurar → sem) não mudam. Sem ele,
+ * × 1 = o mesmo número.
  */
 export function faltaTatica(m, d, c, segura = 1) {
   if (!m.partida || m.livre || m.posse !== c.id) return null;
   if (MD.hypot(d.x - c.x, d.z - c.z) > FALTAS.tatica.dist) return null;
   if (chegada(d, c) !== 'tras') return null;
   if (chanceClara(m, c, d)) return null;
+  // na PRÓPRIA área, nada (item 127): nem o SPA nem o segurar (sem sorteio: o m.rng não anda)
+  if (naAreaDe(m, d.time, c.x, c.z)) return null;
   const spa = ataquePromissor(m, c);
-  // (o segura do clássico não vale na PRÓPRIA área: lá a falta é pênalti — ninguém puxa a camisa de propósito; × 1 sem ele)
-  const naArea = naAreaDe(m, d.time, c.x, c.z);
-  const p = (spa ? FALTAS.tatica.chancePorPasso : naArea || !escapando(d, c) ? 0 : FALTAS.tatica.semSPA) * (naArea ? 1 : segura);
+  const p = (spa ? FALTAS.tatica.chancePorPasso : !escapando(d, c) ? 0 : FALTAS.tatica.semSPA) * segura;
   if (!(p > 0) || uniforme(m.rng) >= p) return null;
   return montarFalta(m, d, c, spa ? 'tatica' : 'segurar', false);
 }
