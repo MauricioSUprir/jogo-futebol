@@ -580,6 +580,95 @@
 
   /* ---------- SALA DA PARTIDA ---------- */
   var roomStop = null, roomComputed = false, lastDeclineTs = null;
+  /* ---------- a partida JOGADA em 3D (item 40 da FILA do GOLAÇO; js/sala3d.js) ----------
+     Com os dois aparelhos podendo (TM.sala3d.pode: hostP3d e guestP3d na sala), o anfitrião, com os dois prontos, decide o 3D
+     (modo3d) no lugar de simular e cada aparelho joga o SEU time no GOLAÇO, pela sessão de partida do Online 3D. O anfitrião grava o
+     resultado UMA vez (o do 3D, em3d; ou o simulado, quando o 3D não deu) e os dois seguem pelo resultado gravado — a tela de
+     partida de sempre (a do 3D na velocidade instantânea) e a de resultado. O W.O. (alguém tocou em "Sair da partida") conta como o
+     abandono do 2D: quem saiu fica com a derrota e o fair play. A disputa só de pênaltis (o modo "pênaltis") segue simulada. */
+  var S3 = null;            // { code, side, fim, ultimo (a sala vista por último), teams, ctl }
+  var marcou3d = {};        // as salas em que este aparelho já marcou se joga em 3D
+  // o resultado gravado na sala sem os campos `undefined` (o Firebase recusa o set inteiro com um deles: o cobrador sem foto na
+  // disputa de pênaltis do empate — kicks[i].player.ph — deixava a sala sem resultado, os dois presos em "Iniciando a partida…")
+  function gravaResultado(code, r) { N().setMatchResult(code, JSON.parse(JSON.stringify(r))); }
+  // simula a partida da sala e grava (o anfitrião): a de sempre, e a reserva quando o 3D não deu
+  function simulaSala(code, m) {
+    var teams = buildMatchTeams(m), a = teams[0], b = teams[1];
+    var settings = TM.storage.settings();
+    if (m.mode === "penalty") {
+      // disputa de pênaltis direto (sem partida)
+      gravaResultado(code, { penaltyOnly: true, score: [0, 0], events: [], shootout: TM.engine.shootout(a, b) });
+    } else {
+      var result = TM.engine.simulate(a, b, { realism: settings.realism, neutral: true, tactics: [a.tactic || null, b.tactic || null] });
+      if (result.score[0] === result.score[1]) { result.shootout = TM.engine.shootout(a, b); }
+      gravaResultado(code, result);
+    }
+  }
+  // o retrospecto e o ranking do resultado (só o anfitrião grava; o empate decidido nos pênaltis vale para quem venceu neles)
+  function gravaRetrospecto(m, r) {
+    if (!m || !m.host || !m.guest) return;
+    var hs = r.score[0], as = r.score[1], pen = r.shootout && (r.shootout.winner === 0 || r.shootout.winner === 1) ? r.shootout.winner : null;
+    var winUid = pen != null ? (pen === 0 ? m.host : m.guest) : hs > as ? m.host : as > hs ? m.guest : null;
+    try {
+      N().recordResult(m.host, m.guest, winUid);
+      if (winUid) { var wName = winUid === m.host ? m.hostName : m.guestName, lUid = winUid === m.host ? m.guest : m.host, lName = winUid === m.host ? m.guestName : m.hostName; N().recordWin(winUid, wName, lUid, lName); }
+    } catch (e) {}
+  }
+  function comeca3d(code, side, m) {
+    var teams = buildMatchTeams(m), host = side === "host";
+    var X = S3 = { code: code, side: side, fim: false, ultimo: m, teams: teams, ctl: null };
+    X.ctl = TM.sala3d.jogar({
+      code: code, lado: side, meu: host ? teams[0] : teams[1],
+      eu: { uid: host ? m.host : m.guest, nome: (host ? m.hostName : m.guestName) || "Jogador" },
+      outro: { uid: host ? m.guest : m.host, nome: (host ? m.guestName : m.hostName) || "Adversário" },
+      titulo: "Partida online", origem: "online",
+      // (o empate vai aos pênaltis do TM: a cena do pós-jogo curta)
+      empateContinua: true,
+      fim: function (f) { fimSala3d(X, f); }
+    });
+  }
+  function fimSala3d(X, f) {
+    X.fim = true;
+    var m = X.ultimo || {}, code = X.code, side = X.side, a = X.teams[0], b = X.teams[1];
+    if (f.tipo === "wo") {
+      // EU saí da partida ("Sair da partida" no 3D, já confirmado lá): o abandono do 2D — o fair play e a minha derrota
+      var fp = null; try { fp = TM.fairplay ? TM.fairplay.recordAbandon() : null; } catch (e) {}
+      try {
+        var myUid = side === "host" ? m.host : m.guest, oppUid = side === "host" ? m.guest : m.host;
+        var oppName = side === "host" ? m.guestName : m.hostName, myName = side === "host" ? m.hostName : m.guestName;
+        if (myUid && oppUid) { N().recordResult(m.host, m.guest, oppUid); N().recordWin(oppUid, oppName, myUid, myName); }
+      } catch (e) {}
+      TM.ui.toast(fp && fp.penaltyMs > 0 && TM.fairplay ? "Você saiu da partida: derrota por W.O. Suspenso do online por " + TM.fairplay.fmt(fp.penaltyMs) + "." : "Você saiu da partida: derrota por W.O.", "alerta");
+      if (S3 === X) S3 = null;
+      leaveRoom(code, side);
+      TM.ui.go("online");
+      return;
+    }
+    if (f.tipo === "3d" && f.wo) {
+      // o outro saiu: a vitória por W.O. (3 × 0); quem saiu grava a derrota dele (o retrospecto conta uma vez)
+      if (S3 === X) S3 = null;
+      if (roomStop) { roomStop(); roomStop = null; }
+      TM.ui.go("online-result", { a: a, b: b, result: TM.sala3d.resultadoDe(f, a, b), hostName: m.hostName, guestName: m.guestName, penWinnerSide: null,
+        side: side, hostUid: m.host, guestUid: m.guest, semGravar: true, wo: f.wo.vencedor });
+      return;
+    }
+    if (f.tipo === "3d") {
+      // o resultado do 3D: o anfitrião grava UMA vez (com os pênaltis do empate, sorteados por ele) e o retrospecto
+      if (side === "host") {
+        var res = TM.sala3d.resultadoDe(f, a, b);
+        if (res.score[0] === res.score[1]) res.shootout = TM.engine.shootout(a, b);
+        gravaRetrospecto(m, res);
+        gravaResultado(code, res);
+      }
+    } else {
+      // o 3D não deu: o simulado de sempre, pelo anfitrião
+      TM.ui.toast(TM.sala3d.textoSimulado(f.motivo), "alerta");
+      if (side === "host") simulaSala(code, m);
+    }
+    // os dois seguem pelo resultado GRAVADO (o convidado espera o do anfitrião chegar: o ouvinte da sala)
+    if (S3 === X) S3 = null;
+    if (m.result && X.ultimo && X.ultimo.result) { if (roomStop) { roomStop(); roomStop = null; } TM.ui.go("online-match", { code: code, side: side, match: X.ultimo }); }
+  }
   function teamObj(source, id, lu) {
     var t = source === "nation" ? TM.engine.teamFromNation(id) : TM.engine.teamFromClub(id);
     if (!lu || !lu.starters || !lu.starters.length) return t;
@@ -625,8 +714,24 @@
       if (!wrap.isConnected) { if (roomStop) { roomStop(); roomStop = null; } return; }
       if (!m) { TM.ui.clear(wrap); wrap.appendChild(el("p", { class: "intro-text", text: "A sala foi encerrada." })); return; }
       if (m.declined && m.declined.ts && m.declined.ts !== lastDeclineTs) { lastDeclineTs = m.declined.ts; if (side === "host") TM.ui.toast("❌ " + (m.declined.name || "Seu amigo") + " recusou o convite"); }
-      // resultado pronto → todos vão para a partida
-      if (m.result) { if (roomStop) { roomStop(); roomStop = null; } TM.ui.go("online-match", { code: code, side: side, match: m }); return; }
+      // (item 40) este aparelho joga em 3D? A marca vai à sala uma vez (o anfitrião decide o 3D com as duas)
+      if (TM.sala3d && !marcou3d[code] && m[(side === "host" ? "host" : "guest") + "P3d"] == null) { marcou3d[code] = true; TM.sala3d.marcar(code, side); }
+      var em3d = S3 && S3.code === code && !S3.fim;
+      if (em3d) S3.ultimo = m;
+      // resultado pronto → todos vão para a partida (com o 3D aberto: o resultado do 3D espera o fim dele — o apito, o pós-jogo; o
+      // simulado, gravado quando o 3D não deu do outro lado, fecha o 3D daqui)
+      if (m.result) {
+        if (em3d) {
+          if (m.result.em3d) return;
+          S3.fim = true; try { S3.ctl.fechar(); } catch (e) {} try { if (TM.tm3d.aberto()) TM.tm3d.fechar(); } catch (e) {}
+          S3 = null;
+          TM.ui.toast(TM.sala3d.textoSimulado("outro"), "alerta");
+        }
+        if (roomStop) { roomStop(); roomStop = null; } TM.ui.go("online-match", { code: code, side: side, match: m }); return;
+      }
+      // o anfitrião decidiu o 3D: cada aparelho abre a partida dele
+      if (m.modo3d && !(S3 && S3.code === code) && TM.sala3d) { comeca3d(code, side, m); renderRoom(wrap, code, side, m); return; }
+      if (em3d) { renderRoom(wrap, code, side, m); return; }
       // "time surpresa": sorteia um time aleatório para cada lado automaticamente
       if (m.mode === "surprise" && m.guest) {
         var mySide2 = side === "host" ? "host" : "guest";
@@ -636,18 +741,12 @@
       renderRoom(wrap, code, side, m);
       // host calcula o resultado quando os dois lados estão prontos
       var ready = m.mode === "draft" ? (m.hostDraft && m.guestDraft) : (m.hostTeam && m.guestTeam && m.hostReady && m.guestReady);
-      if (side === "host" && ready && !m.result && !roomComputed) {
+      if (side === "host" && ready && !m.result && !m.modo3d && !roomComputed) {
         roomComputed = true;
-        var teams = buildMatchTeams(m), a = teams[0], b = teams[1];
-        var settings = TM.storage.settings();
-        if (m.mode === "penalty") {
-          // disputa de pênaltis direto (sem partida)
-          N().setMatchResult(code, { penaltyOnly: true, score: [0, 0], events: [], shootout: TM.engine.shootout(a, b) });
-        } else {
-          var result = TM.engine.simulate(a, b, { realism: settings.realism, neutral: true, tactics: [a.tactic || null, b.tactic || null] });
-          if (result.score[0] === result.score[1]) { result.shootout = TM.engine.shootout(a, b); }
-          N().setMatchResult(code, result);
-        }
+        // (item 40) os dois aparelhos jogam em 3D: a partida é jogada no GOLAÇO, cada um no seu (no lugar de simular); a disputa
+        // só de pênaltis segue simulada
+        if (m.mode !== "penalty" && TM.sala3d && TM.sala3d.osDois(m)) TM.sala3d.decidir(code);
+        else simulaSala(code, m);
       }
     });
   });
@@ -773,6 +872,8 @@
     if (!oppTeam) wrap.appendChild(el("div", { class: "waiting-line", text: "⏳ Adversário escolhendo o time…" }));
     else if (!oppReady) wrap.appendChild(el("div", { class: "waiting-line", text: "⏳ Adversário ajustando a escalação…" }));
     else if (!meReady) wrap.appendChild(el("div", { class: "waiting-line", text: "✔ Adversário pronto — confirme a sua escalação para começar" }));
+    // (item 40) a partida jogada em 3D: os dois aparelhos se ligando, cada um com o seu time
+    else if (m.modo3d) wrap.appendChild(el("div", { class: "waiting-line", text: "Ligando os dois aparelhos: a partida é em 3D, cada um no seu." }));
     else wrap.appendChild(el("div", { class: "waiting-line", text: "✅ Os dois prontos! Iniciando a partida…" }));
   }
 
@@ -1026,10 +1127,12 @@
     var m = params.match, side = params.side;
     var teams = buildMatchTeams(m), a = teams[0], b = teams[1];
     var result = sanitize(m.result);
-    var settings = TM.storage.settings();
+    // (item 40) a partida JOGADA em 3D: o placar na hora (velocidade instantânea, como toda partida do 3D no TM); o retrospecto já
+    // foi gravado pelo anfitrião no fim do 3D e sair agora não é abandono (a partida acabou)
+    var settings = result.em3d ? Object.assign({}, TM.storage.settings(), { matchSpeed: "instantaneo" }) : TM.storage.settings();
     function toResult(penWinnerSide) {
       TM.ui.go("online-result", { a: a, b: b, result: result, hostName: m.hostName, guestName: m.guestName, penWinnerSide: penWinnerSide,
-        side: side, hostUid: m.host, guestUid: m.guest });
+        side: side, hostUid: m.host, guestUid: m.guest, semGravar: !!result.em3d });
     }
     // disputa de pênaltis direto: pula a partida
     if (result.penaltyOnly && result.shootout) {
@@ -1037,7 +1140,7 @@
         onDone: function () { toResult(result.shootout.winner); } });
       return;
     }
-    var finished = false;
+    var finished = !!result.em3d;
     TM.matchview.play(screen, {
       teamA: a, teamB: b, result: result, settings: settings,
       title: (m.hostName || "Anfitrião") + " × " + (m.guestName || "Convidado"),
@@ -1132,8 +1235,9 @@
     var pen = params.penWinnerSide != null;
     var winner = pen ? (params.penWinnerSide === 0 ? (params.hostName || a.name) : (params.guestName || b.name))
                      : hs > as ? (params.hostName || a.name) : as > hs ? (params.guestName || b.name) : null;
-    // retrospecto entre amigos + ranking global: só o host grava (evita contar 2x)
-    if (params.side === "host" && params.hostUid && params.guestUid) {
+    // retrospecto entre amigos + ranking global: só o host grava (evita contar 2x); a partida jogada em 3D já foi gravada no fim dela
+    // e o W.O. por quem saiu (semGravar; item 40)
+    if (params.side === "host" && params.hostUid && params.guestUid && !params.semGravar) {
       var winUid = pen ? (params.penWinnerSide === 0 ? params.hostUid : params.guestUid)
                        : hs > as ? params.hostUid : as > hs ? params.guestUid : null;
       try {
@@ -1143,10 +1247,14 @@
     }
     screen.appendChild(TM.ui.topbar("Resultado", function () { TM.ui.go("online"); }));
     var meuLado = params.side === "host" ? 0 : params.side === "guest" ? 1 : null;
+    // (item 40) o W.O. da partida em 3D: o outro saiu (a vitória de quem ficou, 3 × 0)
+    var wo = params.wo === 0 || params.wo === 1 ? params.wo : null;
+    var resPoster = wo != null && meuLado != null ? (wo === meuLado ? { cls: "v", txt: "Vitória por W.O." } : { cls: "d", txt: "Derrota por W.O." }) : TM.ui.resultadoDe(hs, as, meuLado, pen ? params.penWinnerSide : null);
     screen.appendChild(TM.ui.posterFim({ a: a, b: b, hs: hs, as: as, events: r.events,
       titulo: (params.hostName || a.name) + " × " + (params.guestName || b.name),
-      res: TM.ui.resultadoDe(hs, as, meuLado, pen ? params.penWinnerSide : null),
-      nota: winner ? (pen ? winner + " venceu nos pênaltis" : winner + " venceu") : "Empate", neutro: !!(a.nation || b.nation) }));
+      res: resPoster,
+      nota: wo != null ? (wo === 0 ? (params.guestName || b.name) : (params.hostName || a.name)) + " saiu da partida" : winner ? (pen ? winner + " venceu nos pênaltis" : winner + " venceu") : "Empate", neutro: !!(a.nation || b.nation) }));
+    if (r.em3d && wo == null) screen.appendChild(el("p", { class: "intro-text", style: "text-align:center", text: "Partida jogada em 3D, cada um no seu aparelho." }));
     // revanche imediata: recria a partida com o mesmo adversário (via convite)
     var oppUid = params.side === "host" ? params.guestUid : params.hostUid;
     var oppName = params.side === "host" ? (params.guestName || b.name) : (params.hostName || a.name);

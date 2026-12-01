@@ -13,7 +13,9 @@ name: Total Match — testes
 #               ~3 min — o 3D contra um bot visto pela outra página e o W.O. gravado por ela, PR 4 —; dois ~1 min, o
 #               campeonato misto; quatro ~3 min, os pontos corridos pela tela; oito ~3 min, o mata-mata com 8 e os bytes; par3d,
 #               PR 5, o jogo contra um amigo no Online 3D do par com o WebRTC de verdade no loopback e o quadro de ensaio) e o
-#               Online 3D com o quadro de ensaio (testar-online3d.mjs; sem a senha do Viverde, o caso dele sai como "pulado").
+#               Online 3D com o quadro de ensaio (testar-online3d.mjs; sem a senha do Viverde, o caso dele sai como "pulado") e as
+#               salas antigas jogadas em 3D (testar-salas3d.mjs: o Online de salas e o Duelo do Ultimate pela sessão do Online 3D,
+#               com o WebRTC de verdade no loopback e o quadro de ensaio — item 40 da FILA do GOLAÇO; ~2 min).
 #               O testar-3d.mjs (o GOLAÇO de verdade) fica fora do CI: roda à mão nos PRs que mexem no pedido do 3D
 #   tm-testes   o nome que o PR mostra: só passa se todos passaram
 # Nenhum teste fala com o Firebase de verdade. O deploy (deploy-pages.yml) não muda.
@@ -71,6 +73,11 @@ jobs:
               python3 -m http.server 8283 --bind 127.0.0.1 > /dev/null 2>&1 &
               for i in $(seq 1 30); do curl -sf http://127.0.0.1:8283/index.html > /dev/null && break; sleep 0.5; done
               node ferramentas/testar-online3d.mjs http://127.0.0.1:8283 "$RUNNER_TEMP/prints"
+          - parte: salas antigas em 3D (o Online de salas e o Duelo)
+            cmd: |
+              python3 -m http.server 8284 --bind 127.0.0.1 > /dev/null 2>&1 &
+              for i in $(seq 1 30); do curl -sf http://127.0.0.1:8284/index.html > /dev/null && break; sleep 0.5; done
+              node ferramentas/testar-salas3d.mjs http://127.0.0.1:8284 "$RUNNER_TEMP/prints"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -101,6 +108,6 @@ jobs:
     steps:
       - name: Todas as partes passaram
         run: |
-          echo "node: ${{ needs.node.result }} · navegador (7 partes): ${{ needs.navegador.result }}"
+          echo "node: ${{ needs.node.result }} · navegador (8 partes): ${{ needs.navegador.result }}"
           test "${{ needs.node.result }}" = success
           test "${{ needs.navegador.result }}" = success

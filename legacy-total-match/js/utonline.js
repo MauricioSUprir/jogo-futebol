@@ -284,9 +284,12 @@
     var body = el("div", { class: "ut-body" });
     screen.appendChild(body);
 
-    var stop = null, started = false;
+    var stop = null, started = false, s3 = null;
     var mine = buildPayload();
     if (!mine) { TM.ui.toast("Complete os 11 titulares"); TM.ui.go("ut-squad"); return; }
+    // (item 40 da FILA do GOLAÇO; js/sala3d.js) este aparelho joga o duelo em 3D? A marca vai ANTES do elenco: o anfitrião decide
+    // quando vê os dois elencos, e a gravação de um aparelho chega na ordem
+    if (TM.sala3d) TM.sala3d.marcar(code, side);
     N().setMatchUt(code, side, mine);
 
     body.appendChild(el("div", { class: "ut-duel-code" }, [
@@ -303,24 +306,80 @@
 
     stop = N().listenMatch(code, function (m) {
       if (!body.isConnected) { stopAll(); return; }
-      if (!m) { TM.ui.toast("A sala foi encerrada"); TM.ui.go("ut-duel"); return; }
+      if (!m) { if (s3 && !s3.fim) return; TM.ui.toast("A sala foi encerrada"); TM.ui.go("ut-duel"); return; }
+      var em3d = s3 && !s3.fim;
+      if (em3d) s3.ultimo = m;
       render(m);
-      // o anfitrião simula assim que os dois elencos estiverem na sala
-      if (side === "host" && !started && m.hostUt && m.guestUt && !m.result) {
+      // o anfitrião simula assim que os dois elencos estiverem na sala — ou, com os dois aparelhos podendo (item 40), decide o 3D: o
+      // duelo JOGADO no GOLAÇO, cada um com o seu elenco
+      if (side === "host" && !started && m.hostUt && m.guestUt && !m.result && !m.modo3d) {
         started = true;
-        var a = teamFromPayload(m.hostUt, "h"), b = teamFromPayload(m.guestUt, "g");
-        var settings = TM.storage.settings();
-        var res = TM.engine.simulate(a, b, { realism: settings.realism, neutral: true });
-        N().setMatchResult(code, res);
+        if (TM.sala3d && TM.sala3d.osDois(m)) TM.sala3d.decidir(code);
+        else simula(m);
       }
-      if (m.result && m.hostUt && m.guestUt) { stopAll(); play(m); }
+      if (m.modo3d && !m.result && !s3 && TM.sala3d && m.hostUt && m.guestUt) comeca3d(m);
+      if (m.result && m.hostUt && m.guestUt) {
+        // (com o 3D aberto: o resultado do 3D espera o fim dele; o simulado, gravado quando o 3D não deu do outro lado, o fecha)
+        if (em3d) {
+          if (m.result.em3d) return;
+          s3.fim = true; try { s3.ctl.fechar(); } catch (e) {} try { if (TM.tm3d.aberto()) TM.tm3d.fechar(); } catch (e) {}
+          TM.ui.toast(TM.sala3d.textoSimulado("outro"), "alerta");
+        }
+        stopAll(); play(m);
+      }
     });
+    function simula(m) {
+      var a = teamFromPayload(m.hostUt, "h"), b = teamFromPayload(m.guestUt, "g");
+      var settings = TM.storage.settings();
+      var res = TM.engine.simulate(a, b, { realism: settings.realism, neutral: true });
+      // (sem os campos `undefined`: o Firebase recusa o set inteiro com um deles)
+      N().setMatchResult(code, JSON.parse(JSON.stringify(res)));
+    }
+    // o duelo em 3D (item 40): a sessão de partida do Online 3D com o MEU elenco; o anfitrião grava o resultado UMA vez
+    function comeca3d(m) {
+      var host = side === "host", a = teamFromPayload(m.hostUt, "h"), b = teamFromPayload(m.guestUt, "g");
+      var X = s3 = { fim: false, ultimo: m, a: a, b: b, ctl: null };
+      X.ctl = TM.sala3d.jogar({
+        code: code, lado: side, meu: host ? a : b,
+        eu: { uid: host ? m.host : m.guest, nome: (host ? m.hostName : m.guestName) || "Jogador" },
+        outro: { uid: host ? m.guest : m.host, nome: (host ? m.guestName : m.hostName) || "Adversário" },
+        titulo: "Duelo Ultimate", origem: "ut-duel", empateContinua: false,
+        fim: function (f) { fim3d(X, f); }
+      });
+    }
+    function fim3d(X, f) {
+      X.fim = true;
+      var m = X.ultimo || {}, meHost = side === "host";
+      if (f.tipo === "wo" || (f.tipo === "3d" && f.wo)) {
+        // o W.O.: quem saiu perde (sem moedas), quem ficou ganha as da vitória; o anfitrião grava no ranking do Ultimate (saiu ele, a
+        // vitória do convidado)
+        var ganhei = f.tipo === "3d";
+        s.onl = s.onl || { w: 0, d: 0, l: 0 };
+        if (ganhei) { s.onl.w++; U().earn(s, 12000, "Duelo Ultimate (W.O.)"); } else s.onl.l++;
+        U().save();
+        if (meHost) {
+          try { if (ganhei) N().utRecord(m.host, m.hostName, m.guest, m.guestName); else N().utRecord(m.guest, m.guestName, m.host, m.hostName); } catch (e) {}
+        }
+        stopAll(); N().leaveMatch(code);
+        if (ganhei) TM.ui.confirm("Vitória por W.O.", ((meHost ? m.guestName : m.hostName) || "O adversário") + " saiu da partida. Você ganhou 12000 moedas.", "Continuar", function () { TM.ui.go("ut-duel"); });
+        else { TM.ui.toast("Você saiu da partida: derrota por W.O.", "alerta"); TM.ui.go("ut-duel"); }
+        return;
+      }
+      if (f.tipo === "3d") {
+        if (meHost) { var r = TM.sala3d.resultadoDe(f, X.a, X.b); N().setMatchResult(code, JSON.parse(JSON.stringify(r))); }
+      } else {
+        TM.ui.toast(TM.sala3d.textoSimulado(f.motivo), "alerta");
+        if (meHost) simula(m);
+      }
+      // os dois seguem pelo resultado GRAVADO (o do anfitrião)
+      if (m.result && m.hostUt && m.guestUt) { stopAll(); play(m); }
+    }
 
     function render(m) {
       TM.ui.clear(vs);
       var h = m.hostUt, g = m.guestUt;
       status.textContent = !g ? "Esperando o adversário entrar…"
-        : (!h || !g) ? "Esperando os dois elencos…" : "Tudo pronto — começando…";
+        : (!h || !g) ? "Esperando os dois elencos…" : m.modo3d && !m.result ? "Ligando os dois aparelhos: o duelo é em 3D, cada um no seu." : "Tudo pronto — começando…";
       [[h, m.hostName || "Anfitrião"], [g, m.guestName || "Convidado"]].forEach(function (o, i) {
         var p = o[0];
         vs.appendChild(el("div", { class: "ut-duel-side" + (p ? " on" : "") }, [
@@ -330,7 +389,7 @@
         if (i === 0) vs.appendChild(el("div", { class: "ut-duel-x", text: "×" }));
       });
     }
-    function stopAll() { if (stop) { stop(); stop = null; } }
+    function stopAll() { if (stop) { stop(); stop = null; } if (s3 && !s3.fim) { s3.fim = true; try { s3.ctl.fechar(); } catch (e) {} } }
     function play(m) {
       var a = teamFromPayload(m.hostUt, "h"), b = teamFromPayload(m.guestUt, "g");
       var settings = TM.storage.settings();
@@ -339,6 +398,8 @@
       result.stats = result.stats || { possession: [50, 50], shots: [0, 0], onTarget: [0, 0] };
       result.injuries = result.injuries || []; result.sentOff = result.sentOff || [];
       TM.ui.clear(screen);
+      // (item 40) o duelo JOGADO em 3D: o placar na hora (velocidade instantânea, como toda partida do 3D no TM)
+      if (result.em3d) settings = Object.assign({}, settings, { matchSpeed: "instantaneo" });
       TM.matchview.play(screen, {
         teamA: a, teamB: b, result: result, settings: settings,
         title: (m.hostName || "Anfitrião") + " × " + (m.guestName || "Convidado"),

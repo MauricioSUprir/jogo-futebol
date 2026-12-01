@@ -14,8 +14,9 @@
           aceito? (uid do convidado aceito), recusados?: { uid: true }, pedeLigar? (contador: o convidado pede outra ligação),
           rtc?: { rodada, nova, oferta: {type, sdp}, resposta?: {r, type, sdp}, iceA?: {chave: {r, c}}, iceC?: {chave: {r, c}} } }
       (A sessão de partida — o sinal, a ligação, o lobby técnico do canal ctrl, o pedido, o quadro e a porta — é a função
-      confronto(o) (seções 4–7, TM.online3d.confronto): a sala daqui e o par do Modo Leilão (PR 5, js/leilao-tela.js, com o
-      sinal em leiloes/{CÓDIGO}/rtc/{jogo}) usam a MESMA. No Leilão o convidado pede outra oferta pelo próprio nó do sinal
+      confronto(o) (seções 4–7, TM.online3d.confronto): a sala daqui, o par do Modo Leilão (PR 5, js/leilao-tela.js, com o
+      sinal em leiloes/{CÓDIGO}/rtc/{jogo}) e as salas antigas jogadas em 3D (item 40 do GOLAÇO: o Online de salas e o Duelo do
+      Ultimate, js/sala3d.js, com o sinal em matches/{CÓDIGO}/rtc) usam a MESMA. No Leilão o convidado pede outra oferta pelo próprio nó do sinal
       (rtc/{jogo}/pede); o anfitrião manda o pedido sozinho com os dois times (auto) e o pedido leva online.simular: true — o
       "Simular partida" ao lado do "Pronto" na tela antes do jogo do GOLAÇO; qualquer um escolhe e os dois saem com
       'tm3d:sair' {motivo: 'simular'}.)

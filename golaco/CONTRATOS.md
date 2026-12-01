@@ -3281,7 +3281,10 @@ Pedido do dono (15/10): o GOLAÇO novo vira o motor 3D das partidas do Total Mat
   - **E4, o que fica fora do 3D, e por quê**: o Online de salas (`online.js`) e o Duelo ao vivo do Ultimate (`utonline.js`),
     `pauseSide: null` — o resultado é dividido com a outra pessoa (FILA 40); a disputa de pênaltis e a prorrogação 2D do TM
     (`penaltyOnly`, `playShootout`: o 3D cuida dos 90 minutos; FILA 36/37); o Rumo ao Estrelato no banco ou fora dos relacionados
-    (FILA 38); o Palpite da Arena, sem time do jogador (FILA 39); a Partida de Base com menos de 11. Continuam no 3D, como já
+    (FILA 38); o Palpite da Arena, sem time do jogador (FILA 39); a Partida de Base com menos de 11 (desde 01/12, a categoria G: o
+    Estrelato no banco, o Palpite assistido e as salas antigas JOGADAS em 3D — as partes abaixo e "As salas antigas do TM" no
+    "Online 1×1"; fora ficam só a Base com < 11, o modo "só pênaltis" das salas, o Estrelato que não joga e a prorrogação e os
+    pênaltis do TM, da G1). Continuam no 3D, como já
     estavam pela janela: o "Enfrentar" do Ultimate Online (`utonline.js`, assíncrono contra o elenco publicado de outra pessoa; o
     placar vai ao `utRecord`) e os jogos da Copa Online (`copa.js`) — a E4 pedia o online assíncrono fora: decisão do dono
     ("Depende do dono" 24; para tirar, `sem3d: true` no cfg deles).
@@ -5175,6 +5178,29 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   cena", nunca "conexão parou", sem piscar) e o `legacy-total-match/ferramentas/testar-online3d.mjs --golaco` G1c (a Ana
   com a cena ligada e o Bruno desligada: `ligada()` verdadeiro nos dois quadros, pela porta do TM) completam. (O Chromium sem
   GPU daqui desenha ~6 quadros/s com duas abas: o teste espera passos, não tempo.)
+
+### As salas antigas do TM jogadas em 3D (item 40, categoria G; 01/12)
+O Online de salas do TM (`legacy-total-match/js/online.js`: a sala por código com os amigos) e o Duelo por código do Ultimate
+(`js/utonline.js`) simulavam a partida no aparelho do anfitrião e os dois assistiam ao resultado no 2D. Com os DOIS aparelhos podendo
+abrir o 3D, a partida é JOGADA no GOLAÇO, cada um no seu, pela MESMA sessão de partida do Online 3D (`TM.online3d.confronto`; o Modo
+Leilão, PR 5, já usa a mesma): o 3D não mudou (o pedido `modo: 'online'` de sempre, com `online.simular`). O protocolo mora no topo
+do `js/sala3d.js` (`TM.sala3d`). As escolhas no "Depende do dono" 46.
+- **Na sala** (`matches/{CÓDIGO}`, as regras do Firebase de hoje deixam): `hostP3d`/`guestP3d` (`TM.sala3d.pode()`: WebGL 2, a
+  Config "Partidas do seu time" sem "Sempre simular" e o Online 3D; o Duelo grava a marca ANTES do elenco), `modo3d` (o anfitrião,
+  com os dois prontos e os dois podendo, decide o 3D NO LUGAR de simular), `rtc` (o sinal: apagado ao ligar e no fim) e o `result`
+  de sempre, gravado UMA vez pelo anfitrião — o do 3D (`em3d: true`; o empate da sala segue para os pênaltis do TM, sorteados pelo
+  anfitrião) ou, quando o 3D não deu, o simulado de sempre (os aparelhos que não ligam — sem TURN, comum no 4G —, o "Simular partida"
+  da tela antes do jogo, a dessincronia, a ligação que caiu no meio). A partida em 3D mostrada no 2D vai na velocidade instantânea e
+  sair dela não é abandono. O modo "só pênaltis" das salas segue simulado (não há pênaltis online em 3D).
+- **O retrospecto e o ranking contam UMA vez**: o resultado do 3D, pelo anfitrião no fim do jogo; o simulado, como sempre; o W.O.
+  (alguém tocou em "Sair da partida" no 3D), por quem saiu (o abandono do 2D: o fair play e a derrota; quem ficou vê "Vitória por
+  W.O.", 3 × 0). No Duelo: as moedas de cada um (12000 a quem venceu, 1500 a quem perdeu; o W.O. sem moedas para quem saiu) e o
+  ranking do Ultimate pelo anfitrião.
+- **Achado**: o resultado da sala com a disputa de pênaltis do empate não gravava no Firebase (o cobrador sem foto deixava
+  `kicks[i].player.ph` `undefined` e o SDK recusa o `set` inteiro: os dois ficavam presos em "Iniciando a partida…") — gravado sem
+  os `undefined` (o mesmo no Duelo).
+- **Testes**: `legacy-total-match/ferramentas/testar-salas3d.mjs` (S1–S7, o WebRTC de verdade no loopback, o banco falso e o quadro
+  de ensaio; no CI do TM; na main reprova 13 de 14) e a `ferramentas/auditar-jogavel.mjs` (item 41).
 
 ## Corpo humano realista — Etapa 5.1 (22/10; contrato)
 
