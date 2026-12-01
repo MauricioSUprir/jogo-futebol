@@ -98,11 +98,12 @@ function parteMemo(m, j, lado) {
 
 /**
  * Penúltimo adversário do time t PELAS PARTES (o goleiro conta), no referencial de quem ataca: {u (da parte), id, parte
- * (o ponto: {x, y, z, junta} reaproveitado) | null}. Só calcula a pose de quem pode ser o 1º ou o 2º (a faixa). Com menos de
- * 2 adversários (não acontece na partida), −∞.
+ * (o ponto: {x, y, z, junta}, válido até a próxima chamada desta função ou da foto) | null}. Só calcula a pose de quem pode
+ * ser o 1º ou o 2º (a faixa). Com menos de 2 adversários (não acontece na partida), −∞.
  */
 const _pen = { u: -Infinity, id: null, parte: null };
 export function penultimoAdversario(m, t, out = _pen) {
+  limparMemo(); // (a memória é da chamada: outra partida ou outro passo teria as poses de antes)
   const lado = m.ataca[t];
   // o 2º maior limite de baixo da faixa: quem não passa dele nem com o limite de cima não é o 1º nem o 2º
   let a1 = -Infinity, a2 = -Infinity;
@@ -130,9 +131,7 @@ export function penultimoAdversario(m, t, out = _pen) {
  * linha é a bola ou o meio), parte ([x, y, z, junta] da parte do penúltimo, ou null)}.
  */
 export function linhaImpedimento(m, t, out = { u: 0, x: 0, defensor: null, parte: null }) {
-  limparMemo();
-  linhaPelasPartes(m, t, out);
-  return out;
+  return linhaPelasPartes(m, t, out);
 }
 function linhaPelasPartes(m, t, out) {
   const lado = m.ataca[t];
