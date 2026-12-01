@@ -1090,3 +1090,26 @@ novo os dedos seguem o antebraço; baixar a junta os enterra: item 77). Entre o 
 rolar por dentro das pernas deitadas (item 79). Na transição (os primeiros 0,4 s) o tornozelo desenhado chega a 11,6 m/s e a
 bola parada tocada de frente sai a até 0,70·|vc| (a perna da conta limitada a 2 m/s do corpo). O travado do TM (Rumo ao
 Estrelato) vê e usa o botão.
+
+## 19. Prorrogação e pênaltis no mesmo jogo (itens 36 e 37 da FILA; categoria G, 01/12)
+O mata-mata jogado no 3D decide no próprio 3D (contrato "Prorrogação e pênaltis no jogo" no `CONTRATOS.md`). O que veio de cada
+fonte:
+- **IFAB, Regra 10.2** (theifab.com/laws/latest/determining-the-outcome-of-a-match): "two equal periods of extra time not
+  exceeding 15 minutes each" e a combinação com os pênaltis → os tempos 3 e 4 com 15 minutos DE JOGO cada; o "empate do
+  confronto" (o agregado de ida e volta) é a `diferenca` do pedido. A regra do gol fora (também permitida pela 10.2) não entra:
+  o TM a usa na volta da carreira e esse confronto segue no 2D (`tm3d.js diferencaDoEmpate`: a forma não é a da diferença).
+- **IFAB, Regra 10.3** (a mesma página): a moeda do gol e a de quem começa; só batem os que estão em campo no fim ("only players
+  who are on the field of play ... at the end of the match are eligible"); o time com mais jogadores "must reduce its numbers to
+  the same number as its opponents" (os excluídos não batem: saem os últimos da fila, nunca o goleiro); o expulso não bate e os
+  cartões "are not carried forward" (a vantagem, os cartões pendentes e o pênalti em aberto somem no começo da disputa). A troca
+  do goleiro que não pode continuar ("with the exception of a substitute for a goalkeeper") não entra: no jogo ninguém se machuca.
+- **IFAB, Regra 7.2** (theifab.com/laws/latest/the-duration-of-the-match): "a short drinks break (which should not exceed one
+  minute) is permitted at the interval of half-time in extra time" → a pausa do meio da prorrogação é a mais curta (2 s, contra 3
+  antes dela e antes dos pênaltis); a Regra 7.3 (os acréscimos) vale em cada tempo, menores na prorrogação (menos paradas).
+- **IFAB, Regra 8** (o pontapé inicial da prorrogação pela moeda) e **Regra 3** ("where competition rules permit teams to use
+  one additional substitute in extra time, each team will have one additional substitution opportunity"; theifab.com/laws/latest/
+  the-players) → 6 substituições em 4 paradas na prorrogação; as feitas nas pausas não gastam parada.
+- **EA SPORTS FC** (as regras do FC Pro 26 World Championship e os guias de torneio de FC): no mata-mata, a prorrogação e os
+  pênaltis no próprio jogo, com o mesmo relógio; a busca não achou documento oficial com o tempo real da prorrogação no FC — ficou
+  a conta da IFAB no ritmo do relógio escolhido (1/3 do tempo normal: 80 s reais com 4 min por tempo). Os pênaltis no fim do
+  jogo usam a mesma cobrança do modo Pênaltis 3D (a câmera atrás do cobrador, o lado do goleiro antes do chute).
