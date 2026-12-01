@@ -44,8 +44,8 @@ def manchas(webp, pele):
     return json.loads(r.stdout)
 
 
-def sface(pasta):
-    out = os.path.join(pasta, 'sface.json')
+def sface(pasta, out=None):
+    out = out or os.path.join(pasta, 'sface.json')
     subprocess.run([PY, '-I', os.path.join(AQUI, 'avaliar_sface.py'), G, pasta, modelos, out], check=True, capture_output=True)
     return json.load(open(out))['jogadores']
 
@@ -75,7 +75,7 @@ def base(chave):
     return {**m, 's': sface_pub.get(chave, {}).get('s'), 'qualidade': idx[chave]['foto']['qualidade']}
 
 
-sface_pub = sface(pub)
+sface_pub = sface(pub, os.path.join(trab, 'sface-publicado.json'))  # (nunca dentro da pasta publicada)
 tarefas = [(arq, n, c) for arq, e in B.items() for n, c in enumerate(e.get('boas', []))]
 with ThreadPoolExecutor(PAR) as ex: medidas = list(ex.map(lambda t: medir(*t), tarefas))
 res = {}
