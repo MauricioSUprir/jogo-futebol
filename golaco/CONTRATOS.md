@@ -866,7 +866,8 @@ Constantes em `config.js COMEMORACAO`.
   (o pé do cartão 10 px acima do topo do botão, com e sem foto; no 844×390 com o entalhe o cartão ocupa y 230–287 de 390); sem
   toque (PC) `--ag-sobe` 0 e o pé do cartão na margem (`bottom: --sa-b + --m`). Mostra a foto (só a da edição pro do TM, abaixo)
   e a coluna [pílula do time: escudo + sigla | número / NOME]: o nome COMPLETO da ficha é a linha principal, também no celular
-  (o de camisa do `tm-times` corta o último nome em 10 letras sem reticências — revisão V1), desde o item 125/126 em CAIXA ALTA
+  (o de camisa do `tm-times` era o último nome cortado em 10 letras sem reticências — revisão V1; desde o item 108, outra parte do
+  nome ou o nome inteiro), desde o item 125/126 em CAIXA ALTA
   na TM Cond 800 (o `--f-disp`; cabe inteiro também em 568×320 pro, onde a Inter de antes cortava "Eduardo Pa…"), o número vai
   na pílula depois de um filete (1,3 × a sigla, TM Cond 800 `tabular-nums` — revisão V3) e a coluna fica centrada na altura da
   foto; o pé da foto escurece até a cor do fundo do cartão (42% de baixo: some a maior parte da camisa de outro clube, mas as
@@ -3107,7 +3108,13 @@ Pedido do dono (15/10): o GOLAÇO novo vira o motor 3D das partidas do Total Mat
   1, fora 3); o goleiro fica no GOL. Atributos: ficha com `attr` explícito — o gerador do jogo (`elenco.js gerarAtributos`) pelo
   nível COMPRIMIDO (`NIVEL_TM`: 74 + (overall − 74) × 0,5, 58–88), o perfil do TM (pac/sho/pas/dri/def/phy/gk − overall)
   puxando cada chave até ±6 (`PERFIL_TM`) e a nota na posição de volta ao nível; altura do `look.height`; pé do `foot`. O
-  jogador da trava que veio no banco entra no lugar do titular mais parecido (com a vaga dele).
+  jogador da trava que veio no banco entra no lugar do titular mais parecido (com a vaga dele). O nome de camisa (`camisaDe`,
+  só a tela: fora do hash) = o último nome do nome curto do TM; com mais de `CAMISA_MAX` 10 letras (item 108: o corte em 10
+  sem marca, "Evangelist", parecia erro de digitação), outra parte do nome COMPLETO com até 10 letras, a mais perto do fim,
+  sem inicial nem partícula ("Lucas Evangelista" → "Lucas", "August De Wannemacker" → "August"); sem nenhuma, o sobrenome
+  INTEIRO ("Richarlison", "Fernandinho", até 13 letras: 20 dos 15 744 jogadores reais do TM; 508 têm o sobrenome longo) e cada
+  tela corta pela largura com "…" (todas as que mostram a camisa têm o `text-overflow: ellipsis`). A alternativa, o corte com
+  marca no próprio dado ("Evangelis…"), ficou de fora.
 - **`elenco.js`**: `registrarElenco(el)` (ELENCOS + fichas; o mesmo id substitui) e `atributosDe` devolve a cópia do `attr`
   explícito (as fichas do Golaço/Ventania não têm `attr`: bits iguais); `gerarAtributos(jog)` = o gerador sem o cache.
 - **`partida.js`**: `criarPartida({..., humano = 0, trava = null})` — o papel 'humano' e o controlado no time `humano`;
