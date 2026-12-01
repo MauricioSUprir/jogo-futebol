@@ -85,9 +85,9 @@ export function ataquePromissor(m, c) {
  * (pênalti), chegada, v (de quem chegou), grau, cartao, motivo, origem}. O cartão: excessivo → vermelho; DOGSO →
  * vermelho (na área, com tentativa de jogar a bola → amarelo); temerário → amarelo; SPA → amarelo; senão nenhum.
  * `tentouBola`: o bote/dividida (tentou jogar a bola) × carga/segurar (não tentou). `temerario`: o temerário já sorteado
- * (o carrinho, faltaNoCarrinho; os outros chamadores não o passam). SPA na própria área com a tentativa de jogar a bola:
- * pênalti SEM cartão (Regra 12.4) — só no carrinho nesta entrega (a correção para o bote da IA e a DIVIDIDA mudaria a
- * IA × IA: item à parte na FILA).
+ * (o carrinho, faltaNoCarrinho; os outros chamadores não o passam). SPA na própria área com a tentativa de jogar a bola
+ * (o bote da IA, a DIVIDIDA e o carrinho): pênalti SEM cartão (Regra 12.4: "except where the referee awards a penalty kick for
+ * an offence which was an attempt to play the ball or for a challenge for the ball"; item 74 — até ele, só no carrinho).
  */
 export function montarFalta(m, d, c, origem, tentouBola, excessivo = false, temerario = false) {
   const ch = chegada(d, c);
@@ -104,7 +104,7 @@ export function montarFalta(m, d, c, origem, tentouBola, excessivo = false, teme
   else if (dogso && !(area && tentouBola)) { cartao = 'vermelho'; motivo = 'dogso'; }
   else if (dogso) { cartao = 'amarelo'; motivo = 'dogsoArea'; }
   else if (grau === 'temerario') cartao = 'amarelo';
-  else if (origem === 'tatica' || (ataquePromissor(m, c) && !(origem === 'carrinho' && area && tentouBola))) { cartao = 'amarelo'; motivo = 'spa'; }
+  else if (origem === 'tatica' || (ataquePromissor(m, c) && !(area && tentouBola))) { cartao = 'amarelo'; motivo = 'spa'; }
   return { def: d.id, cond: c.id, time: c.time, x: c.x, z: c.z, area, chegada: ch, v, grau, cartao, motivo, origem, tick: m.tick };
 }
 

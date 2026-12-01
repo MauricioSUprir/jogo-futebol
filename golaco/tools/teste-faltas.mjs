@@ -5,7 +5,8 @@
 //     amarelo; de frente sem ataque promissor → sem cartão; chance clara de gol (DOGSO) fora da área → vermelho; na
 //     área tentando jogar a bola → amarelo + pênalti; carga na chance clara (sem tentar a bola) na área → vermelho;
 //     falta tática no ataque promissor → amarelo; (item 127) nenhuma falta tática na PRÓPRIA área (a cena do K5 do
-//     teste-classico em 2000 sorteios; fora dela, faltas).
+//     teste-classico em 2000 sorteios; fora dela, faltas); (item 74) SPA na própria área com a tentativa de jogar a bola (o bote
+//     da IA e a DIVIDIDA) → pênalti SEM cartão (Regra 12.4); a carga e fora da área → amarelo 'spa'.
 //  B. Regras (partida.js): (1) sem vantagem → apito, tiro livre DIRETO de quem sofreu no ponto, o cartão sai; (2) com
 //     a bola indo para a frente no ataque → vantagem; o outro time pega a bola no prazo → volta à falta (tiro livre no
 //     ponto da falta); (3) na área → pênalti: na cobrança todos fora da área e da meia-lua e atrás da bola, menos o
@@ -210,6 +211,31 @@ const caso = (nome, ok, det = '') => casos.push({ nome, ok: !!ok, det });
   }
   caso('falta tática na própria área: nenhuma em 2000 sorteios (fora da área, a mesma cena tem faltas)',
     fT.area.spa && fT.fora.spa && fT.area.n === 0 && fT.fora.n > 0, `na área ${fT.area.n} (pênaltis ${fT.area.pen}) · fora ${fT.fora.n}`);
+}
+// (item 74) SPA na PRÓPRIA área com a tentativa de jogar a bola (o bote da IA e a DIVIDIDA, como já era no carrinho): pênalti
+// SEM cartão (Regra 12.4: "except where the referee awards a penalty kick for an offence which was an attempt to play the ball
+// or for a challenge for the ball"); sem tentar a bola (a carga) e fora da área, amarelo 'spa'
+{
+  const r = [];
+  for (const [nome, ax, origem, tentou, esperado] of [
+    ['bote da IA na área', 42, 'bote', true, 'pênalti sem cartão'],
+    ['DIVIDIDA na área', 42, 'dividida', true, 'pênalti sem cartão'],
+    ['carga na área (sem tentar a bola)', 42, 'carga', false, "pênalti + amarelo 'spa'"],
+    ['bote da IA fora da área', 28, 'bote', true, "tiro livre + amarelo 'spa'"],
+  ]) {
+    // o condutor no ataque promissor (correndo para a frente, 2 defensores à frente: o do lance e mais um no caminho
+    // dele — sem chance clara), o defensor chegando de lado devagar (imprudente)
+    const { m, A, D } = cena({ ax, az: 10, avx: 5, dx: ax - 0.6, dz: 10.9, dvx: 1 });
+    const B = m.jogadores.find(j => j.time === 1 && j !== D && j.posicao !== 'GOL');
+    const gx = m.ataca[0] * CAMPO.meioX, dg = Math.hypot(gx - ax, 10);
+    P.teleportar(B, ax + 4 * (gx - ax) / dg, 10 - 4 * 10 / dg, Math.PI); // no caminho até o gol: não é chance clara
+    const spa = F.ataquePromissor(m, A) && !F.chanceClara(m, A, D);
+    const f = F.montarFalta(m, D, A, origem, tentou);
+    const got = `${f.area ? 'pênalti' : 'tiro livre'}${f.cartao ? ` + ${f.cartao} '${f.motivo}'` : ' sem cartão'}`;
+    r.push({ nome, ok: spa && f.grau === 'imprudente' && got === esperado, det: `${got}${spa ? '' : ' (o lance não é SPA!)'}` });
+  }
+  caso('SPA na própria área tentando a bola (bote, DIVIDIDA): pênalti sem cartão; a carga e fora da área: amarelo',
+    r.every(x => x.ok), r.map(x => `${x.nome}: ${x.det}`).join('; '));
 }
 const okA = casos.filter(c => c.ok).length;
 reg('A. cenas da Regra 12', `${okA}/${casos.length}${casos.filter(c => !c.ok).map(c => ` · falhou: ${c.nome} (${c.det})`).join('')}`, 'todas', okA === casos.length);

@@ -99,7 +99,7 @@
 //  D. a Regra 12 em contatos MONTADOS (a partida em jogo com os outros longe; o carrinho em andamento e o adversário sobre a
 //     perna da bola; o contato do fim do passo chamado direto, com o gerador numa semente achada): D1 chanceFaltaCarrinho =
 //     a tabela C.1 (exato); D2 DOGSO fora da área vermelho, na área tentando a bola pênalti + amarelo, sem intenção pênalti +
-//     vermelho; D3 SPA na área tentando a bola pênalti SEM cartão só no carrinho (a DIVIDIDA e o bote como hoje); D4 a
+//     vermelho; D3 SPA na área tentando a bola pênalti SEM cartão (o carrinho, a DIVIDIDA e o bote: item 74); D4 a
 //     vantagem (e nenhuma na força excessiva); D5 Modo Livre sem falta; D6 o carrinho por trás com os corpos se tocando: uma
 //     falta só, nunca 'carga' (na partida, 40 sementes); D7 o vermelho direto (fExc ≥ 6 antes da bola, o gerador achado por
 //     busca) e nunca com o mesmo gerador com fExc < 6 ou depois da bola; D8 o goleiro deitado (num mergulho de verdade) pelo
@@ -1231,7 +1231,9 @@ const ESTADOS = {};
     alta1: (w, jogo) => jogo && w.voo && w.voo.time === 1 && w.posse == null && K.bolaAlta(w),
     cab0: (w, jogo) => jogo && w.jogadores.some(o => o.time === 0 && o.posicao !== 'GOL' && o.cab && o.cab.saiu && w.tick <= o.cab.tf),
   };
-  for (let i = 0; i < 9000 && Object.keys(ESTADOS).length < Object.keys(preds).length; i++) {
+  // (a partida inteira, se preciso: até 9000 passos a bola nas mãos do goleiro do time 1 dependia do sorteio dos lances — com o
+  // SPA na área sem cartão, item 74, ela não aparecia; a busca para quando acha as 9 situações)
+  for (let i = 0; i < 2 * 4 * 3600 + 4000 && Object.keys(ESTADOS).length < Object.keys(preds).length; i++) {
     P.passoPartida(mm, P.entradaDemoPartida(mm));
     if (mm.tick < 600) continue;
     const jogo = mm.partida.estado === 'jogo' && !(mm.parada && !mm.parada.rolou) && mm.golTick == null;
@@ -2314,8 +2316,8 @@ else {
     reg('D2 DOGSO: fora da área vermelho; na área tentando a bola pênalti + amarelo; sem intenção pênalti + vermelho', r.map(x => `${x[0]}: ${x[2]}`).join('; '), 'a Regra 12.4', r.every(x => x[1]));
   }
 
-  // ---- D3: SPA na própria área tentando a bola → pênalti SEM cartão (só no carrinho); fora da área → amarelo 'spa'; a DIVIDIDA
-  // e o bote da IA no mesmo lance continuam como hoje (amarelo)
+  // ---- D3: SPA na própria área tentando a bola → pênalti SEM cartão (o carrinho, e desde o item 74 também a DIVIDIDA e o bote
+  // da IA); sem tentar a bola (o carrinho sem a intenção, a carga) e fora da área → amarelo 'spa'
   {
     // o condutor na área correndo para a frente e para fora (não é DOGSO: o ângulo do gol; contra a perna que vem de −z), com
     // 2 defensores à frente (o do carrinho e mais um)
@@ -2330,8 +2332,9 @@ else {
       ['carrinho na área, tentando', 42, 'carrinho', true, 'pênalti sem cartão'],
       ['carrinho na área, sem tentar', 42, 'carrinho', false, "pênalti + amarelo 'spa'"],
       ['carrinho fora da área', 28, 'carrinho', true, "tiro livre + amarelo 'spa'"],
-      ['DIVIDIDA na área (como hoje)', 42, 'dividida', true, "pênalti + amarelo 'spa'"],
-      ['bote da IA na área (como hoje)', 42, 'bote', true, "pênalti + amarelo 'spa'"],
+      ['DIVIDIDA na área (item 74)', 42, 'dividida', true, 'pênalti sem cartão'],
+      ['bote da IA na área (item 74)', 42, 'bote', true, 'pênalti sem cartão'],
+      ['carga na área (sem tentar a bola)', 42, 'carga', false, "pênalti + amarelo 'spa'"],
     ]) {
       const { w, j, a } = montar(x);
       const spa = FT.ataquePromissor(w, a) && !FT.chanceClara(w, a, j);
@@ -2349,7 +2352,7 @@ else {
       const ok = !!res?.f && res.f.origem === 'carrinho' && res.f.cartao == null && res.w.eventos.some(e => e.tipo === 'penaltiMarcado') && res.w.partida.cartoesPendentes.length === 0;
       r.push(['o contato montado na área (mirou)', ok, res?.f ? `${res.f.origem}, cartão ${res.f.cartao}, pênalti ${res.w.eventos.some(e => e.tipo === 'penaltiMarcado')}` : 'sem falta']);
     }
-    reg('D3 SPA na área tentando a bola: pênalti SEM cartão só no carrinho; fora da área e a DIVIDIDA/bote: amarelo', r.map(x => `${x[0]}: ${x[2]}`).join('; '), 'a Regra 12.4', r.every(x => x[1]));
+    reg('D3 SPA na área tentando a bola (carrinho, DIVIDIDA, bote): pênalti SEM cartão; sem tentar e fora da área: amarelo', r.map(x => `${x[0]}: ${x[2]}`).join('; '), 'a Regra 12.4', r.every(x => x[1]));
   }
 
   // ---- D4: a vantagem — o condutor segue com a bola indo para a frente (8 m/s; a falta tira metade) → evento vantagem; a falta
