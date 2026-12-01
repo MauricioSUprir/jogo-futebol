@@ -185,6 +185,9 @@ export function copiaJogador(j) {
   // nunca escreve no plano do mundo (cena-atores.js levar desloca o da cópia)
   c.carrinho = j.carrinho ? clonar(j.carrinho) : null;
   if (c.carrinho) delete c.carrinho.congela;
+  // (o mesmo para o mergulho e o pulo do cabeceio: item 72, goleiro.js tickMergulho e cabeceio.js tickPulo)
+  if (c.mergulho) delete c.mergulho.congela;
+  if (c.cab) delete c.cab.congela;
   c.cond = null; c.defesa = null; c.travaApoio = null; c.alvo = null; c.recebe = null; c.corrida = null; c.carga = null;
   c.pedido = null; c.mira = null; c.miraAuto = null; c.conter = null; c.defH = null; c.salto = null; c.arremesso = null; c.arremessoGk = null;
   c.segura = null; c.saindo = null; c.ia = null; c.iaA = null; c.iaT = null; c.recep = null; c.contorno = null;

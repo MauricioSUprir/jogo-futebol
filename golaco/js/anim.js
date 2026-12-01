@@ -21,9 +21,9 @@ import { JOGADOR, PASSO, G, CONDUCAO, GOLEIRO, LATERAL, CABECEIO } from './confi
 import { clamp, lerp, difAng } from './mat.js';
 import { MD } from './matdet.js';
 import { progressoBalanco } from './jogador.js';
-import { mergulhoAtivo, quadroMergulho, maosMergulho, maoDaEspalmada, eixosMergulho, MAO_PRONTA_FRENTE, MAO_PRONTA_BAIXO, baseGoleiro } from './goleiro.js';
+import { mergulhoAtivo, tickMergulho, quadroMergulho, maosMergulho, maoDaEspalmada, eixosMergulho, MAO_PRONTA_FRENTE, MAO_PRONTA_BAIXO, baseGoleiro } from './goleiro.js';
 import { alturaSalto } from './bolas-paradas.js';
-import { puloAtivo, quadroPulo, inclinacaoAte } from './cabeceio.js';
+import { puloAtivo, tickPulo, quadroPulo, inclinacaoAte } from './cabeceio.js';
 import { quadroReposicao, novoQuadroReposicao } from './reposicao.js';
 // o carrinho (item 34): o quadro puro do plano — as pernas da pose são as do quadro, sem IK (carrinho.js; folha, sem ciclo)
 import { carrinhoAtivo, quadroCarrinho, tempoCarrinho, novoQuadroCarrinho } from './carrinho.js';
@@ -321,7 +321,7 @@ function pesEQuadril(j, m) {
   // pernas alcançam os pés (os pés no ar, que a simulação leva com o corpo, também sobem)
   let hyPulo = null;
   if (j.cab && puloAtivo(j, tick)) {
-    const q = quadroPulo(j.cab, tick, _qpulo);
+    const q = quadroPulo(j.cab, tickPulo(j.cab, tick), _qpulo);
     let teto = Infinity;
     for (let p = 0; p < 2; p++) {
       const pe = pes[p], lado = p === 0 ? -1 : 1;
@@ -344,7 +344,7 @@ export function alturaQuadril(j, m) {
   // carrinho: a pelve do quadro (cai pela gravidade, deitada no deslize, sobe no levantar; carrinho.js)
   if (j.carrinho && carrinhoAtivo(j, m.tick)) return quadroCarrinho(j.carrinho, tempoCarrinho(j.carrinho, m.tick), _qcA).h;
   // goleiro na defesa desenhada: a altura do quadro do mergulho (goleiro.js quadroMergulho)
-  if (j.posicao === 'GOL' && mergulhoAtivo(j, m.tick)) return quadroMergulho(j.mergulho, m.tick, _qa).h;
+  if (j.posicao === 'GOL' && mergulhoAtivo(j, m.tick)) return quadroMergulho(j.mergulho, tickMergulho(j.mergulho, m.tick), _qa).h;
   const { hy, hyPulo } = pesEQuadril(j, m);
   // no pulo do cabeceio, o quadril do quadro (sobe com a impulsão, não com o limite de quem anda)
   if (hyPulo != null) return hyPulo;
@@ -379,7 +379,7 @@ export function pose(j, m, out = new Float32Array(NJ * 3), info = null) {
   // na subida e chicoteando para a frente no contato — a simulação confere o contato com ESTA cabeça (sim.js)
   let braco = 0;
   if (hyPulo != null) {
-    const cb = j.cab, q = quadroPulo(cb, m.tick, _qpulo);
+    const cb = j.cab, q = quadroPulo(cb, tickPulo(cb, m.tick), _qpulo);
     braco = q.braco;
     if (q.w > 0) {
       inclinacaoAte(px, hy, pz, cb.bx, cb.by, cb.bz, _ic);
@@ -562,7 +562,7 @@ export function ikBraco(ox, oy, oz, mx, my, mz, px, py, pz, out, iCot, iMao) {
  */
 export function poseMergulho(j, m, out, info) {
   const g = j.mergulho;
-  const q = quadroMergulho(g, m.tick, _qp);
+  const q = quadroMergulho(g, tickMergulho(g, m.tick), _qp);
   // segurando a bola (encaixe): as mãos a trazem para o peito (a mesma conta da bola nas mãos na simulação)
   const segura = m.naMao === j.id;
   // cima do tronco (inclinado de lado e para a frente) e direita do corpo: a mesma conta da simulação

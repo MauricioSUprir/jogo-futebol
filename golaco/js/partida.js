@@ -1463,8 +1463,14 @@ function anunciarAcrescimo(m) {
 function fimDoTempo(m) {
   const p = m.partida;
   // o carrinho em andamento para no apito (carrinho.js congela): no intervalo e no fim o passoPartida só anda o tick — sem
-  // isto a pose deslizaria e levantaria com o corpo parado. O plano congelado sai na saída do 2º tempo (teleportar)
-  for (const j of m.jogadores) if (j.carrinho) j.carrinho.congela = m.tick;
+  // isto a pose deslizaria e levantaria com o corpo parado. O plano congelado sai na saída do 2º tempo (teleportar). O
+  // mesmo para o mergulho do goleiro e o pulo do cabeceio (item 72: goleiro.js tickMergulho, cabeceio.js tickPulo; só o
+  // desenho os lê no intervalo e no fim)
+  for (const j of m.jogadores) {
+    if (j.carrinho) j.carrinho.congela = m.tick;
+    if (j.mergulho) j.mergulho.congela = m.tick;
+    if (j.cab) j.cab.congela = m.tick;
+  }
   encerrarParada(m);
   m.golTick = null; m.foraDesde = null;
   p.imped = null;

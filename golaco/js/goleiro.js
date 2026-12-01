@@ -1501,10 +1501,20 @@ function maoAlcanca(g) {
   return (1.5 * MD.hypot(bx - ex, by - ey, bz - ez)) / Math.max(DT, g.T - ini) <= MG.vMao;
 }
 
-/** A defesa desenhada de j vale no tick? (do começo até ficar de pé) */
+/** A defesa desenhada de j vale no tick? (do começo até ficar de pé; com o relógio parado no apito, `congela`) */
 export function mergulhoAtivo(j, tick) {
   const g = j.mergulho;
-  return !!g && g.tc != null && tick > g.tick0 && tick <= g.fim;
+  return !!g && g.tc != null && tick > g.tick0 && tickMergulho(g, tick) <= g.fim;
+}
+
+/**
+ * O tick do QUADRO da defesa desenhada (item 72): o tick, ou o do apito (`congela`, gravado por partida.js fimDoTempo; no
+ * intervalo e no fim o passoPartida só anda o tick, e sem isto o desenho continuava o mergulho com o corpo parado e
+ * voltava ao lugar do apito num quadro). O molde é o carrinho (carrinho.js tempoCarrinho). A simulação nunca vê o
+ * `congela` (só existe do apito à saída do 2º tempo, que zera o plano: teleportar); as cenas copiam o plano sem ele.
+ */
+export function tickMergulho(g, tick) {
+  return g.congela != null && g.congela < tick ? g.congela : tick;
 }
 
 /**

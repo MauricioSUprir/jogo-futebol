@@ -37,7 +37,7 @@ import { JOGADOR, PASSO, CONDUCAO } from './config.js';
 import { faseLocal, cargaPassada } from './jogador.js';
 import { mergulhoAtivo } from './goleiro.js';
 import { carrinhoAtivo } from './carrinho.js';
-import { puloAtivo } from './cabeceio.js';
+import { puloAtivo, tickPulo } from './cabeceio.js';
 import { alturaSalto } from './bolas-paradas.js';
 import { conferencia, sorteioMarcha, MARCHA } from './marcha.js';
 import { NJ0, NJX, JX, L_CABECA, L_PALMA, cabecaEm, pescocoDe } from './pose-estendida-contas.js';
@@ -828,8 +828,10 @@ export function pesoJogo(j, m, P) {
   if (!(w > 0)) return 0;
   const cb = j.cab;
   if (cb) {
-    if (puloAtivo(j, tick)) w *= tick <= cb.tc ? 0 : suave(cb.tc, cb.tf + 1, tick);
-    else if (tick < cb.tA) w *= suave(0, MOCAP.pulo, cb.tA - tick);
+    // (o relógio do pulo parado no apito, item 72: cabeceio.js tickPulo)
+    const tp = tickPulo(cb, tick);
+    if (puloAtivo(j, tick)) w *= tp <= cb.tc ? 0 : suave(cb.tc, cb.tf + 1, tp);
+    else if (tp < cb.tA) w *= suave(0, MOCAP.pulo, cb.tA - tp);
     if (!(w > 0)) return 0;
   }
   if (j.salto) { w *= 1 - suave(0, MOCAP.salto, alturaSalto(j, tick)); if (!(w > 0)) return 0; }
@@ -965,7 +967,7 @@ export function estadoJogo(j, m, P, est, inicio = false) {
   // o mergulho e o carrinho zeram tudo na hora (a pose deles é outra); o pulo do cabeceio zera o TRONCO na hora (a cabeça é a da
   // simulação) e os BRAÇOS na rampa (o cabeceio planejado em cima da hora: o braço da captura pulava 40–50° para o do jogo)
   const tudo = (j.carrinho && carrinhoAtivo(j, m.tick)) || (j.posicao === 'GOL' && mergulhoAtivo(j, m.tick));
-  const tronco = j.cab && puloAtivo(j, m.tick) && m.tick <= j.cab.tc;
+  const tronco = j.cab && puloAtivo(j, m.tick) && tickPulo(j.cab, m.tick) <= j.cab.tc;
   if (inicio || longe || est.v == null) {
     est.v = v; est.f = f; est.l = l; est.giro = gi; est.w = tronco ? 0 : alvo; est.wb = alvo;
     est.crR = est.cr = ANDAR_CORRER[1] > 0 ? corridaAlvo(v) : null;

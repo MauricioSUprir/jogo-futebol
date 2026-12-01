@@ -1769,7 +1769,11 @@ direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não toc
   Daí em diante, o caminho de sempre (`registrarFalta`, `decidirFalta`: vantagem, tiro livre direto, pênalti; o cartão na
   bola morta).
 - **Bola parada, intervalo e recomeços** (`partida.js`, `livre.js`): `teleportar` zera o plano e a altura do quadril (só com
-  o plano: zerar a de todos mudaria a demo); `fimDoTempo` grava `congela` (a pose para no apito; a saída do 2º tempo zera);
+  o plano: zerar a de todos mudaria a demo); `fimDoTempo` grava `congela` (a pose para no apito; a saída do 2º tempo zera) —
+  desde o item 72 também no mergulho do goleiro (`j.mergulho.congela`: `goleiro.js tickMergulho`, lido por `mergulhoAtivo`
+  e pelo quadro do desenho) e no pulo do cabeceio (`j.cab.congela`: `cabeceio.js tickPulo`, lido por `puloAtivo`, pelo quadro
+  do desenho e pelo peso do mocap); a simulação nunca vê esses `congela` (só existem do apito à saída do 2º tempo) e a cópia
+  das cenas (`comemoracao.js copiaJogador`) os tira, como o do carrinho (`teste-congela-apito`);
   na montagem, quem ainda está no carrinho, fora o cobrador, vai de pé para fora da restrição (o time que não cobra) ou a
   `bolaParada` 2,5 m da bola (o que cobra), com o corte de câmera (`tirarCarrinhos`); "Bola no meu pé" do Livre põe o
   controlado de pé no lugar.
