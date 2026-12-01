@@ -66,7 +66,8 @@ def pegar(url, binario=True, tent=3):
                 print('429', host, SEG429[0], url[:110], flush=True)
                 # 429 seguidos: espera mais (30, 60, 90 s); 6 seguidos = para (o cache guarda o que veio: rodar de novo retoma)
                 if SEG429[0] >= 6: print('429 demais: parando', flush=True); json.dump(RES, open(os.path.join(saida, 'busca.json'), 'w'), ensure_ascii=False, indent=1); os._exit(3)
-                time.sleep(30 * min(3, SEG429[0])); continue
+                # (a miniatura: o 1º pedido dispara a geração e o 429 é do limite dela — alguns segundos depois ela já está pronta)
+                time.sleep((8 if 'thumb' in host else 30) * min(3, SEG429[0])); continue
             if e.code in (404, 400): open(ch, 'wb').write(b'__404__'); return None
             time.sleep(2)
         except Exception:
