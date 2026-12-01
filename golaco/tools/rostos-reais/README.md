@@ -167,6 +167,11 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
    - **A mesma foto em resolução maior**: 16 rostos saíam da foto do TM (220², olhos a 34–77 px). A mesma foto do Commons pela
      miniatura de 1280 (olhos a 140–360 px) passa pela mesma régua; a pose e a expressão são medidas de novo na foto grande (o
      bico do Lucas Ramon e do Neto Moura passa de 0,45 nela: fica a de antes).
+   - **O resultado de 01/12** (o item 135): dos 15 piores, 2 trocados (o Anthony Valencia e o Weverton, fotos de jun/2026) e,
+     dos 16 da foto do TM, 3 com a mesma foto grande (o Jhon Arias, o Luiz Gustavo e o Adson); rosto novo nenhum: dos 148 sem
+     rosto, 11 com a busca inteira (2 candidatas, recusadas) e todos com a própria foto do TM grande (2 passam nos limites da
+     foto do TM, recusadas olhando: os olhos borrados do JPEG antigo e a nitidez 34). As fotos de jogo do Commons saem quase
+     todas de lado, de cima ou com a boca aberta: em 148 fotos do TM grandes, yaw 71, pitch 48, sorriso 28, boca 22.
 5. **`avaliar_sface.py`: a medida.** O SFace entre o render de frente da cabeça com o rosto (e a forma) e a foto do TM; a
    confusão contra a galeria de todas as fotos do TM da liga. `--sem-forma` mede a cabeça única.
 
