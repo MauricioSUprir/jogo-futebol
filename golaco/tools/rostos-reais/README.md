@@ -141,6 +141,27 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
      `tm3d.js` (`aparencia`) põe a pele e o cabelo da foto no `look` (`skinFoto`, `hairFoto`) e o 3D pinta o corpo e a cabeça com
      ela (`render/cabelos-dados.js peleDoLook`).
    - O resto das manchas é a FOTO (a luz dura de cima, o flash, o rosto pequeno): o Pablo Maia, o Lucas Ramon, o Neto Moura.
+4d. **As fotos melhores (01/12; dono: "o caminho é buscar fotos melhores desses jogadores"; item 135).** O brilho com mancha que o
+   v5 deixou é da FOTO; a troca é de foto, escolhida pela MEDIDA, não pela data:
+   - **`fotos_candidatas.py`: todas as candidatas boas** de cada jogador (o `fotos_html.py` fica com a 1ª, a mais nova), com as
+     mesmas regras e o mesmo caminho. O que mudou na leitura da foto: o rosto PEQUENO da foto de jogo (o detector do Face
+     Landmarker é o de perto: na foto de 1280 com o rosto de ~60 px ele não acha nada) vai pelo YuNet — o rosto que mais parece o
+     jogador é recortado (3,2× a caixa) e o recorte vai ao MediaPipe —; a identidade sai do recorte em volta do rosto avaliado
+     (antes, o maior rosto da foto inteira); só as miniaturas de 1280 e menores (a de 2560 que não está pronta dá 429 da geração
+     de miniatura: era o 429 "frequente"); cada pedido num cache em disco (rodar de novo não pede nada outra vez).
+   - **O Wikidata pela página** (`commons_paginas.py entidade_html`): o `Special:EntityData` passou a dar 429 daqui; a página da
+     entidade responde e dá o rótulo, P18, P373, P1477, P106 e P641. O `fotos_html.py` usa o mesmo.
+   - **O autor do modelo Creator** (`commons_paginas.py autor_da_celula`): o modelo põe um `<style>` dentro da célula "Author" e o
+     crédito virava o CSS (o Vitinho e o Vitor Bueno nos créditos até 01/12).
+   - **`avaliar_candidatas.py`: a escolha.** Cada candidata pelo `processar_liga.py` num manifesto de 1 jogador (o mesmo código dá
+     os mesmos bytes da rodada da liga inteira: conferido no Pablo Maia) e medida como o jogo mede: as manchas v2 e a cor (a conta
+     do `teste-corpo-tela` C34/C35, no Node), o SFace do render × a foto do TM (`avaliar_sface.py`) e a nitidez da foto. TROCA =
+     manchas v2 menores, SFace ≥ o de hoje − 0,005 e nitidez ≥ 60 (a foto BORRADA "tira" as manchas da medida junto com o rosto:
+     o Braithwaite de 2020, nitidez 31, ia de 12,5% a 3,0% com o SFace igual e os olhos borrados); ROSTO NOVO = nitidez ≥ 60,
+     manchas ≤ 8% e SFace ≥ 0,25 (o p10 dos 127), a de maior SFace.
+   - **A mesma foto em resolução maior**: 16 rostos saíam da foto do TM (220², olhos a 34–77 px). A mesma foto do Commons pela
+     miniatura de 1280 (olhos a 140–360 px) passa pela mesma régua; a pose e a expressão são medidas de novo na foto grande (o
+     bico do Lucas Ramon e do Neto Moura passa de 0,45 nela: fica a de antes).
 5. **`avaliar_sface.py`: a medida.** O SFace entre o render de frente da cabeça com o rosto (e a forma) e a foto do TM; a
    confusão contra a galeria de todas as fotos do TM da liga. `--sem-forma` mede a cabeça única.
 
@@ -173,6 +194,17 @@ ROSTO_FOTOS_TM=$(pwd)/$TM/jogadores $P -I $H/processar_liga.py $R/manifesto-v3.j
 # a medida e os testes
 $P -I $H/avaliar_sface.py golaco golaco/assets/rostos-reais $M $E/sface.json
 node golaco/tools/teste-rostos-reais.mjs --liga br
+```
+
+As fotos melhores (4d; a busca retoma do cache; 6 respostas 429 seguidas param — rodar de novo depois):
+
+```bash
+FOTO_SFACE=$M/face_recognition_sface_2021dec.onnx FOTO_YUNET=$M/face_detection_yunet_2023mar.onnx \
+  BUSCA_EXCLUI="$(python3 -c "import json; print('|'.join(v['foto']['titulo'] for v in json.load(open('golaco/assets/rostos-reais/br.json')).values()))")" \
+  $P -I $H/fotos_candidatas.py $TM/CREDITOS-imagens.md $M/face_landmarker.task $(pwd)/$TM/jogadores $E/cands br-<clube>__<jogador>.jpg ...
+ROSTO_MOLDE=$R/molde.npz ROSTO_FOTOS_TM=$TM/jogadores $P -I $H/avaliar_candidatas.py golaco $E/cands/busca.json \
+  golaco/assets/rostos-reais $M $E/aval $E/escolha.json --par 3
+# o manifesto da liga com as escolhidas (escolha.json: 'manifesto' de cada jogador) → o processar_liga.py da liga inteira
 ```
 
 A medida NO JOGO (v4): `closes-jogo.mjs` (os closes de frente, na pose da foto e a 3/4 de todos os rostos, na página de
