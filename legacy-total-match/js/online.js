@@ -622,8 +622,9 @@
       eu: { uid: host ? m.host : m.guest, nome: (host ? m.hostName : m.guestName) || "Jogador" },
       outro: { uid: host ? m.guest : m.host, nome: (host ? m.guestName : m.hostName) || "Adversário" },
       titulo: "Partida online", origem: "online",
-      // (o empate vai aos pênaltis do TM: a cena do pós-jogo curta)
-      empateContinua: true,
+      // (o empate vai aos pênaltis no MESMO jogo do 3D, nos dois aparelhos — itens 36 e 37 do GOLAÇO: o mata-mata direto aos
+      // pênaltis, como a sala sempre decidiu o empate; a cena do pós-jogo curta)
+      empateContinua: true, mataMata: true,
       fim: function (f) { fimSala3d(X, f); }
     });
   }
@@ -656,7 +657,8 @@
       // o resultado do 3D: o anfitrião grava UMA vez (com os pênaltis do empate, sorteados por ele) e o retrospecto
       if (side === "host") {
         var res = TM.sala3d.resultadoDe(f, a, b);
-        if (res.score[0] === res.score[1]) res.shootout = TM.engine.shootout(a, b);
+        // (os pênaltis do empate vêm do 3D — itens 36 e 37 do GOLAÇO: res.shootout com em3d —; sem eles, os sorteados de sempre)
+        if (res.score[0] === res.score[1] && !res.shootout) res.shootout = TM.engine.shootout(a, b);
         gravaRetrospecto(m, res);
         gravaResultado(code, res);
       }
@@ -1162,8 +1164,10 @@
       },
       onDone: function () {
         finished = true;
-        // empate → cai direto na disputa de pênaltis (mesmo resultado nos dois celulares)
-        if (result.shootout) {
+        // empate → cai direto na disputa de pênaltis (mesmo resultado nos dois celulares); a disputa JOGADA no 3D (itens 36 e 37
+        // do GOLAÇO: shootout.em3d) não se repete no 2D: o resultado dela
+        if (result.shootout && result.shootout.em3d) toResult(result.shootout.winner);
+        else if (result.shootout) {
           TM.ui.go("pen-shootout", { teamA: a, teamB: b, shoot: result.shootout, title: "Pênaltis · Online",
             onDone: function () { toResult(result.shootout.winner); } });
         } else { toResult(null); }

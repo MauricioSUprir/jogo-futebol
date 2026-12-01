@@ -51,7 +51,8 @@
 
   /**
    * Joga a partida da sala em 3D: o = { code, lado: 'host' | 'guest', eu: {uid, nome}, outro: {uid, nome}, meu: o MEU time do TM
-   * (o do motor: { name, players, formation?, club?, nation?, colors? }), titulo, origem, fim(f) }. Devolve { fechar(), estado() }.
+   * (o do motor: { name, players, formation?, club?, nation?, colors? }), titulo, origem, empateContinua?, mataMata? (true: o empate
+   * vai aos pênaltis no 3D — itens 36 e 37 do GOLAÇO), fim(f) }. Devolve { fechar(), estado() }.
    */
   function jogar(o) {
     var X = { fim: false, C: null, abriu: false };
@@ -73,7 +74,10 @@
       rodada0: Math.floor(Date.now() / 1000) % 1000000000,
       // (o mando neutro, como a simulação da sala sempre foi; o "Simular partida" ao lado do "Pronto" da tela antes do jogo do
       // GOLAÇO: qualquer um escolhe e os dois saem com o simulado)
-      partida: { neutro: true, estadio: null, classico: false, nomeClassico: null, competicao: titulo, empateContinua: !!o.empateContinua },
+      partida: Object.assign({ neutro: true, estadio: null, classico: false, nomeClassico: null, competicao: titulo, empateContinua: !!o.empateContinua },
+        // (o mata-mata no 3D — itens 36 e 37 do GOLAÇO: o empate vai aos pênaltis no mesmo jogo, cada um bate e defende pelo seu
+        // time no seu aparelho; o resultado volta com penaltis e o resultadoDe põe o shootout com em3d)
+        o.mataMata ? { mataMata: { diferenca: 0, prorrogacao: false } } : {}),
       online: { simular: true },
       aoFase: function (f) { if (f === "falhou" || f === "erroPedido") acaba({ tipo: "simular", motivo: "ligacao" }); },
       aoAbrir: function () { X.abriu = true; },
