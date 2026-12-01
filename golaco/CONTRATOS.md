@@ -104,7 +104,9 @@ travaApoio, quadril`.
   de `tx, tz`, e fica abaixo de `GESTO.velDesvio × livre` (zero na saída do chão e no pouso). A física NUNCA lê
   `ox, oz` (pouso, goleiro e hash usam `tx, tz`). Medido (`teste-conducao`): chuteira dentro da bola 61,3% → 32% dos
   quadros só com este ajuste, 46,3% com o toque mais frequente da condução curta (o resto é o pé que POUSA embaixo da
-  bola — ponto de pouso da física); a meta PENDENTE de ≤ 1% continua.
+  bola — ponto de pouso da física); a meta PENDENTE de ≤ 1% continua. A bola–pé trotando (p5–p95 em 0,30–0,60 m) e o
+  tornozelo do pé que toca até a bola (p95 ≤ 0,30 m) VALEM no `teste-conducao` desde o item 9 da FILA (sementes 1–8:
+  0,400–0,588 m e 0,2979–0,2983 m; o recuo do gesto 0,15 → 0,17 m reprova o tornozelo, 0,307).
 - `quadril`: altura do quadril da última pose (`anim.js alturaQuadril`, guardada pela simulação no
   fim do passo).
 - Pé plantado e tronco: mais torto que 1,0 rad o pé dá um passo para se alinhar (a passada fica
