@@ -11,8 +11,10 @@
 #   - TROCA (o jogador já tem rosto): manchas v2 MENORES, SFace ≥ o de hoje − 0,005 (igual: a variação de uma textura para outra
 #     da mesma foto) e nitidez ≥ 60 (a foto borrada "tira" as manchas da medida junto com o rosto: o Braithwaite de 2020,
 #     nitidez 31, ia de 12,5% para 3,0% com o SFace igual e o rosto sem olhos). Entre as que passam, a de menos manchas.
-#   - ROSTO NOVO: nitidez ≥ 60, manchas v2 ≤ 8% (o p90 da meta do C34) e SFace ≥ 0,25 (o p10 dos 127 de 30/11: o rosto novo não
-#     pode puxar a liga para baixo); entre as que passam, a de maior SFace.
+#   - ROSTO NOVO: nitidez ≥ 60, manchas v2 ≤ 8% (o p90 da meta do C34), SFace ≥ 0,25 (o p10 dos 127 de 30/11: o rosto novo não
+#     pode puxar a liga para baixo) e o 1º da galeria (o render mais parecido com a foto dele que com a de qualquer outro: a
+#     nitidez do Laplaciano sobe com o GRÃO da foto pequena — o Luiz Gustavo de 2018, nitidez 306, saía o 9º); entre as que
+#     passam, a de maior SFace. Depois, OLHAR a textura e o close (o Fagner de 2022, de cabeça baixa: as órbitas pretas).
 # Uso: python -I avaliar_candidatas.py <golaco> <busca.json> <pasta do índice publicado (assets/rostos-reais)> <modelos> <trabalho>
 #        <saida.json> [--par 3]
 #   (o processo da textura precisa do molde: ROSTO_MOLDE=<molde.npz> — o mesmo do processar_liga.py; ROSTO_FOTOS_TM = a pasta
@@ -93,7 +95,7 @@ for arq, e in res.items():
     boas = [m for m in e['candidatas'] if 'erro' not in m and m['s'] is not None and m['qualidade']['nitidez'] >= NITIDEZ]
     boas = [m for m in boas if m['c20'] == 0]  # o C20 do teste-corpo-tela: nenhuma mancha escura na testa e nas maçãs (a barba alta na bochecha conta)
     if b: ok = sorted((m for m in boas if m['frac'] < b['frac'] and m['s'] >= b['s'] - TOL_SFACE), key=lambda m: m['frac'])
-    else: ok = sorted((m for m in boas if m['frac'] <= MANCHA_NOVO and m['s'] >= SFACE_NOVO), key=lambda m: -m['s'])
+    else: ok = sorted((m for m in boas if m['frac'] <= MANCHA_NOVO and m['s'] >= SFACE_NOVO and m.get('rank') == 1), key=lambda m: -m['s'])
     e['escolha'] = ok[0]['n'] if ok else None
     if ok: e['manifesto'] = {arq: {'jogador': B[arq]['jogador'], 'escolhida': B[arq]['boas'][ok[0]['n']]}}
     print('%-45s %s %s' % (arq[3:-4], 'troca' if b else 'novo ', ('→ %02d (mancha %.2f%% SFace %.3f)' % (ok[0]['n'], 100 * ok[0]['frac'], ok[0]['s'])) if ok else 'fica'))

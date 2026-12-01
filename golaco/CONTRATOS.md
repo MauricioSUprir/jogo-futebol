@@ -7417,7 +7417,7 @@ mudam. Pesquisa: `PESQUISA-ETAPA5.md` "O físico de cada jogador".
 - A foto de cada rosto é escolhida PELA MEDIDA entre as candidatas livres (`tools/rostos-reais/fotos_candidatas.py` +
   `avaliar_candidatas.py`; README 4d), não pela data. Trocar exige as manchas v2 (C34) menores, o SFace (o render de frente × a
   foto do TM) ≥ o de hoje − 0,005, a nitidez da foto ≥ 60 e o C20 em zero; rosto novo exige nitidez ≥ 60, manchas ≤ 8%, SFace
-  ≥ 0,25 e o C20 em zero. A medida no jogo (o close de frente, antes e depois na MESMA rodada) confere; a troca que desce nela
+  ≥ 0,25, o 1º lugar na galeria e o C20 em zero (e olhar a textura e o close). A medida no jogo (o close de frente, antes e depois na MESMA rodada) confere; a troca que desce nela
   fica de fora.
 - As regras da foto não mudaram: de frente e neutra (os limites do README), a pessoa certa pelo SFace contra a foto do TM (≥ 0,40;
   ≥ 0,6 com outro rosto ou outro jogador no título), licença livre lida na página do arquivo, documento nunca.

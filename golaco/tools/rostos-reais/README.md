@@ -158,7 +158,7 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
      do `teste-corpo-tela` C34/C35, no Node), o SFace do render × a foto do TM (`avaliar_sface.py`) e a nitidez da foto. TROCA =
      manchas v2 menores, SFace ≥ o de hoje − 0,005 e nitidez ≥ 60 (a foto BORRADA "tira" as manchas da medida junto com o rosto:
      o Braithwaite de 2020, nitidez 31, ia de 12,5% a 3,0% com o SFace igual e os olhos borrados); ROSTO NOVO = nitidez ≥ 60,
-     manchas ≤ 8% e SFace ≥ 0,25 (o p10 dos 127), a de maior SFace. Nos dois, o C20 (a mancha escura na testa e nas maçãs da
+     manchas ≤ 8%, SFace ≥ 0,25 (o p10 dos 127) e o 1º lugar na galeria (a nitidez sobe com o grão da foto pequena: o Luiz Gustavo de 2018 saía o 9º), a de maior SFace, e depois olhar a textura e o close (o Fagner de 2022, de cabeça baixa: as órbitas pretas). Nos dois, o C20 (a mancha escura na testa e nas maçãs da
      textura da cabeça) tem de ficar em zero: a foto do Thomazella de 2019 tirava as manchas v2 (10,1 → 3,6%) e subia o SFace
      (0,237 → 0,331), mas a barba alta na bochecha virava mancha na maçã direita (2,9%).
    - **A medida no jogo confere** (`closes-jogo.mjs` + `medir_jogo.py`, o antes e o depois na MESMA rodada: o close do goleiro
