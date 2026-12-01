@@ -231,10 +231,10 @@ for arq in ALVOS:
         dn = data_do_nome(t)
         dt = dn if dn and (not ano or dn[0] == ano) else ((ano, 0, 0) if ano else None)
         cands.append({'titulo': t, 'data': dt})
-    for x in [x for x in cands if not x['data']][:30]:
-        inf = info_arquivo(x['titulo'])
-        if inf: x['info'] = inf; x['data'] = inf.get('data')
-    cands = [x for x in cands if x['data']]
+    # sem data no nome nem na subcategoria: vai para o fim da fila sem ler a página (a página do arquivo só da que passa nos
+    # filtros, para a licença, o autor e a data: as páginas do Commons dão 429 bem antes das miniaturas)
+    for x in cands:
+        if not x['data']: x['data'] = (0, 0, 0)
     cands.sort(key=lambda x: tuple(x['data']), reverse=True)
     ent['candidatos'] = len(arquivos); ent['com_data'] = len(cands)
     os.makedirs(os.path.join(saida, arq[:-4]), exist_ok=True)
