@@ -64,7 +64,7 @@ export const TEMPOS_NODE = {
   'teste-lances-guarda.mjs': 200,
   'teste-tecnicos.mjs': 482, // (com 2 processos e carga; sozinho com 4 desde a publicação do #656: acertar pelo log do CI)
   'teste-tecnicos.mjs --so-sinteticos --estresse': 103,
-  'teste-impedimento.mjs': 156,
+  'teste-impedimento.mjs': 200, // (item 57: o árbitro independente calcula a pose de todos em cada foto — ~+30%)
   'teste-faltas.mjs': 400, // (31/10: a parte D com 48 partidas, eram 36)
   'teste-faltas-sentido.mjs': 330,
   'teste-carrinho.mjs': 100, // item 34 (medido: 86–113 s aqui com 2 processos e a máquina dividida, carga 4–7; ocupa 2 vagas)
@@ -81,7 +81,7 @@ export const TEMPOS_NODE = {
   // com 2 processos numa máquina de 4 vCPU; estimado com 3)
   'teste-dificuldade.mjs': 792, // 791,9 s no log do 1º CI do #618 (item 114)
   'teste-classico.mjs': 600, // item 35 (revisão): 160 partidas de 2 × 4 min + 21 cenas de hash em 3 processos (463 s aqui com 2 e a máquina livre; 390–690 s antes, com ela dividida; estimado — corrigir pelo log do 1º CI, FILA 123)
-  'teste-goleiro-regras.mjs': 146,
+  'teste-goleiro-regras.mjs': 160, // (item 11: o G5e, 8 cenas do indireto perto do gol)
   'teste-reposicao.mjs': 150, // C5: 12 partidas da demo (31/10: eram 6; o canhão de ~200 reposições) + 4 cenas do gesto; estimado
   'teste-goleiro-realista.mjs': 150, // (estimado: 8 sementes do canhão do goleiro em 4 processos, ~100 s na máquina de dev)
   'teste-bolas-paradas.mjs': 237,
