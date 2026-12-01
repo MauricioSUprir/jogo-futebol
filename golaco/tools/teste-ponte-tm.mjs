@@ -87,6 +87,14 @@
 //      ("Richarlison"; cada tela corta pela largura com "…"); com até 10, o de sempre. O nome fora do hash: a partida com os
 //      nomes trocados tem o mesmo hash a cada 300 passos. Na versão de antes ("Evangelist", "Richarliso") REPROVA.
 //
+//  P18 (itens 36 e 37: o mata-mata no mesmo jogo) o pedido com partida.mataMata (ajustes-partida.js mataMataDoPedido: true,
+//      {diferenca, prorrogacao}; null no online, nos Pênaltis, no Livre e com valores inválidos) e o tm3d.js do TM num vm: o
+//      partidaDe põe o campo só com o cfg.mataMata do modo e o empate que continua na forma casa − fora = d (sondado de 0×0 a
+//      9×9: o jogo único d = 0, a volta d = o agregado; o gol fora da volta e o "nunca" não vão), o aplicaResultado com a
+//      prorrogação e os pênaltis (os minutos 91–120, o 'et' aos 90, o 'half' aos 105, o 'full' aos 120, score90, shootout no
+//      formato do TM.engine.shootout) e sem eles o de antes; uma partida de verdade do pedido (os times iguais com e sem o
+//      campo; o resultado com penaltis coerente com o mundo) levada pelo aplicaResultado. Na base REPROVA.
+//
 //   node tools/teste-ponte-tm.mjs [--js <pasta>] [--tm <pasta do TM>] [--min 0.5] [--base <pasta js>]   (minutos por tempo: P3 com --min, P4 com
 //      2×, P5-A com 4×)
 import path from 'node:path';
@@ -1094,6 +1102,101 @@ if (typeof SU.melhorEmCampo === 'function') {
   reg('P17 o nome de camisa com mais de 10 letras (item 108): outra parte do nome com até 10, sem inicial nem partícula; sem nenhuma, inteiro; o nome fora do hash',
     `${ruins.length ? ruins.join('; ') : `os ${CASOS.length} nomes certos`} · ${h1.length} hashes ${h1.join() === h2.join() ? 'iguais' : 'DIFERENTES'}`,
     `os ${CASOS.length} nomes certos · iguais`, !ruins.length && h1.length === 5 && h1.join() === h2.join());
+}
+
+// ------------------------------------------------------------------ P18 o mata-mata no mesmo jogo (itens 36 e 37)
+{
+  let AJ = null;
+  try { AJ = await imp('ajustes-partida.js'); } catch (_) { AJ = null; }
+  try { await imp('disputa.js'); } catch (_) { /* a base sem a variante */ }
+  const vm = await import('node:vm');
+  const fs = await import('node:fs');
+  const TMJS = path.join(path.resolve(arg('--tm', path.join(JS, '../../legacy-total-match'))), 'js/tm3d.js');
+  let T3 = null;
+  try {
+    const ctx = { TM: { ui: { el() { return null; } }, storage: { settings: () => ({}) } }, console };
+    ctx.window = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(TMJS, 'utf8'), ctx, { filename: TMJS });
+    T3 = ctx.TM.tm3d;
+  } catch (_) { T3 = null; }
+  const ruins = [];
+  if (!AJ || typeof AJ.mataMataDoPedido !== 'function') ruins.push('sem ajustes-partida.js mataMataDoPedido');
+  else {
+    const comP = (ped, partida, extra = {}) => ({ ...ped, ...extra, partida: { ...ped.partida, ...partida } });
+    const casos = [
+      ['true', comP(PED_A, { mataMata: true }), { diferenca: 0, prorrogacao: true }],
+      ['objeto', comP(PED_A, { mataMata: { diferenca: -2, prorrogacao: false } }), { diferenca: -2, prorrogacao: false }],
+      ['só prorrogação', comP(PED_A, { mataMata: { prorrogacao: true } }), { diferenca: 0, prorrogacao: true }],
+      ['ausente', PED_A, null], ['false', comP(PED_A, { mataMata: false }), null], ['diferença 1,5', comP(PED_A, { mataMata: { diferenca: 1.5 } }), null],
+      ['online', comP(PED_A, { mataMata: true }, { modo: 'online' }), null], ['pênaltis', comP(PED_A, { mataMata: true }, { modo: 'penaltis' }), null],
+      ['livre', comP(PED_A, { mataMata: true }, { modo: 'livre' }), null], ['nulo', null, null],
+    ];
+    casos.forEach(([n, ped, quer]) => { const r = AJ.mataMataDoPedido(ped); if (JSON.stringify(r) !== JSON.stringify(quer)) ruins.push(`pedido ${n} → ${JSON.stringify(r)}`); });
+  }
+  // o tm3d.js: o campo no pedido e o resultado
+  if (!T3 || typeof T3._partidaDe !== 'function' || typeof T3.diferencaDoEmpate !== 'function') ruins.push('o tm3d.js sem _partidaDe/diferencaDoEmpate');
+  else {
+    const pd = o => T3._partidaDe({ simOpts: { neutral: true }, ...o }, {}, {}).mataMata ?? null;
+    const unico = (h, a) => h === a, volta = (h, a) => h - a === -1, golFora = (h, a) => h === 1 && a === 2;
+    const ccs = [
+      ['jogo único', { mataMata: { prorrogacao: true }, empateContinua: unico }, { diferenca: 0, prorrogacao: true }],
+      ['a volta (agregado)', { mataMata: { prorrogacao: true }, empateContinua: volta }, { diferenca: -1, prorrogacao: true }],
+      ['direto aos pênaltis (true)', { mataMata: { prorrogacao: false }, empateContinua: true }, { diferenca: 0, prorrogacao: false }],
+      ['o gol fora (um placar só)', { mataMata: { prorrogacao: false }, empateContinua: golFora }, null],
+      ['nunca continua', { mataMata: { prorrogacao: true }, empateContinua: false }, null],
+      ['sem cfg.mataMata', { empateContinua: unico }, null],
+    ];
+    ccs.forEach(([n, o, quer]) => { const r = pd(o); if (JSON.stringify(r) !== JSON.stringify(quer)) ruins.push(`tm3d ${n} → ${JSON.stringify(r)}`); });
+    // o aplicaResultado: um resultado do 3D com a prorrogação e os pênaltis
+    const tA = { name: 'Azul', players: [{ id: 'azu1', name: 'Ana Azul' }, { id: 'azu2', name: 'Bia Azul' }] };
+    const tB = { name: 'Verde', players: [{ id: 'ver1', name: 'Caio Verde' }] };
+    const r3 = { homeGoals: 2, awayGoals: 2, prorrogacao: true,
+      gols: [{ lado: 0, tmId: 'azu1', minuto: 30 }, { lado: 1, tmId: 'ver1', minuto: 80 }, { lado: 0, tmId: 'azu2', minuto: 95 }, { lado: 1, tmId: 'ver1', minuto: 118 }],
+      cartoes: [], stats: { possession: [55, 45], shots: [9, 7], onTarget: [4, 3] },
+      penaltis: { vencedor: 1, placar: [3, 4], cobrancas: [{ lado: 0, tmId: 'azu1', resultado: 'gol' }, { lado: 1, tmId: 'ver1', resultado: 'defesa' }] } };
+    const res = {};
+    T3.aplicaResultado(res, r3, tA, tB);
+    const ev = res.events.map(e => `${e.minute}${e.type[0]}`).join(',');
+    const sh = res.shootout;
+    if (JSON.stringify(res.score) !== '[2,2]' || JSON.stringify(res.score90) !== '[1,1]' || res.prorrogacao !== true) ruins.push(`aplicaResultado placar ${JSON.stringify(res.score)} 90 ${JSON.stringify(res.score90)} prorrogacao ${res.prorrogacao}`);
+    if (ev !== '30g,45h,80g,90e,95g,105h,118g,120f') ruins.push(`aplicaResultado lances ${ev}`);
+    if (!sh || sh.winner !== 1 || JSON.stringify(sh.score) !== '[3,4]' || sh.kicks.length !== 2 || sh.kicks[0].name !== 'Ana Azul' || sh.kicks[0].scored !== true || sh.kicks[1].side !== 1 || sh.kicks[1].scored !== false)
+      ruins.push(`aplicaResultado shootout ${JSON.stringify(sh && { w: sh.winner, s: sh.score, k: sh.kicks.map(k => [k.side, k.name, k.scored]) })}`);
+    // sem eles, o de antes (e um result reaproveitado perde os campos)
+    const r90 = { ...r3, homeGoals: 1, awayGoals: 1, prorrogacao: undefined, penaltis: undefined, gols: r3.gols.slice(0, 2) };
+    T3.aplicaResultado(res, r90, tA, tB);
+    const ev90 = res.events.map(e => `${e.minute}${e.type[0]}`).join(',');
+    if (ev90 !== '30g,45h,80g,90f' || 'prorrogacao' in res || 'shootout' in res || 'score90' in res) ruins.push(`sem a prorrogação: ${ev90} ${Object.keys(res).join(',')}`);
+  }
+  // uma partida de verdade do pedido com o mata-mata (direto aos pênaltis, curta) e o resultado pelo aplicaResultado
+  {
+    const ped = { ...PED_A, partida: { ...PED_A.partida, mataMata: { diferenca: 0, prorrogacao: false } } };
+    const T0 = TT.timesDoPedido(PED_A), T1 = TT.timesDoPedido(ped);
+    if (JSON.stringify(T0) !== JSON.stringify(T1)) ruins.push('timesDoPedido muda com partida.mataMata');
+    registrar(T1);
+    const mm = AJ && AJ.mataMataDoPedido ? AJ.mataMataDoPedido(ped) : null;
+    const m = P.criarPartida({ semente: 3, minutosPorTempo: 0.4, elencos: TT.ELENCOS_TM, times: T1.times, humano: T1.humano, trava: T1.trava, mataMata: mm });
+    const s = SU.criarSumula();
+    for (let n = 0; n < 60000 && m.partida.estado !== 'fim'; n++) {
+      // (a diferença acompanha o placar até o apito: todo jogo do teste vai aos pênaltis)
+      if (m.partida.mataMata && m.partida.tempo === 2 && m.partida.estado !== 'intervalo') m.partida.mataMata.diferenca = m.placar[0] - m.placar[1];
+      SU.sumulaPasso(s, m, P.passoPartida(m, P.entradaDemoPartida(m)));
+    }
+    const r = SU.resultadoTM(s, m, T1.mapa), pen = r.penaltis;
+    if (!pen || r.homeGoals !== m.placar[0] || r.awayGoals !== m.placar[1] || pen.vencedor !== m.disputa?.vencedor || pen.cobrancas.length !== m.disputa?.cobrancas.length
+      || !pen.cobrancas.every(c => /^(azu|ver)\d+$/.test(c.tmId)) || r.prorrogacao) ruins.push(`a partida do pedido: ${JSON.stringify({ h: r.homeGoals, a: r.awayGoals, pen: pen && pen.placar, v: pen && pen.vencedor, pr: r.prorrogacao })}`);
+    else if (T3 && T3.aplicaResultado) {
+      const teamA = { name: AZUL.name, players: AZUL.players.map(q => ({ id: q.tmId, name: q.nomeCompleto })) };
+      const teamB = { name: VERDE.name, players: VERDE.players.map(q => ({ id: q.tmId, name: q.nomeCompleto })) };
+      const res = {};
+      T3.aplicaResultado(res, r, teamA, teamB);
+      if (!res.shootout || res.shootout.winner !== pen.vencedor || res.shootout.kicks.length !== pen.cobrancas.length || res.score[0] !== r.homeGoals || res.score[1] !== r.awayGoals)
+        ruins.push('o resultado da partida pelo aplicaResultado: ' + JSON.stringify({ sh: res.shootout && res.shootout.score, s: res.score }));
+    }
+  }
+  reg('P18 o mata-mata no mesmo jogo (itens 36 e 37): mataMataDoPedido; o tm3d.js põe o campo pela forma do empate (d = 0, o agregado; nem o gol fora nem o nunca); o aplicaResultado com a prorrogação e os pênaltis (e sem eles o de antes); a partida de verdade do pedido',
+    ruins.join('; ') || 'tudo certo', 'tudo certo', ruins.length === 0);
 }
 
 fim();
