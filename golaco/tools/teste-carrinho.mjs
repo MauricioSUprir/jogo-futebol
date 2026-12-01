@@ -1218,8 +1218,8 @@ else {
 const B = CFG.BOTAO;
 const porId = (w, id) => w.jogadores.find(o => o.id === id) ?? null;
 const ESTADOS = {};
-{
-  const mm = P.criarPartida({ semente: 3102, minutosPorTempo: 4 });
+for (let sem = 3102; sem < 3106 && Object.keys(ESTADOS).length < 9; sem++) {
+  const mm = P.criarPartida({ semente: sem, minutosPorTempo: 4 });
   const preds = {
     posse1: (w, jogo, d) => jogo && d && d.time === 1 && d.posicao !== 'GOL' && w.naMao == null,
     posse0: (w, jogo, d) => jogo && d && d.time === 0 && w.naMao == null,
@@ -1231,8 +1231,8 @@ const ESTADOS = {};
     alta1: (w, jogo) => jogo && w.voo && w.voo.time === 1 && w.posse == null && K.bolaAlta(w),
     cab0: (w, jogo) => jogo && w.jogadores.some(o => o.time === 0 && o.posicao !== 'GOL' && o.cab && o.cab.saiu && w.tick <= o.cab.tf),
   };
-  // (a partida inteira, se preciso: até 9000 passos a bola nas mãos do goleiro do time 1 dependia do sorteio dos lances — com o
-  // SPA na área sem cartão, item 74, ela não aparecia; a busca para quando acha as 9 situações)
+  // (a partida inteira e, se preciso, a semente seguinte: a bola nas mãos do goleiro do time 1 depende do sorteio dos lances —
+  // com as regras dos itens 74 e 127 a partida 3102 inteira não tinha nenhuma; a busca para quando acha as 9 situações)
   for (let i = 0; i < 2 * 4 * 3600 + 4000 && Object.keys(ESTADOS).length < Object.keys(preds).length; i++) {
     P.passoPartida(mm, P.entradaDemoPartida(mm));
     if (mm.tick < 600) continue;
@@ -1240,7 +1240,7 @@ const ESTADOS = {};
     const d = mm.posse != null ? porId(mm, mm.posse) : null;
     for (const k in preds) if (!ESTADOS[k] && preds[k](mm, jogo, d)) ESTADOS[k] = SIM.copiarMundo(mm);
   }
-  info('E estados de partida achados (semente 3102)', Object.keys(ESTADOS).map(k => `${k}@${ESTADOS[k].tick}`).join(' '), '9 situações');
+  info(`E estados de partida achados (semente ${sem})`, Object.keys(ESTADOS).map(k => `${k}@${ESTADOS[k].tick}`).join(' '), '9 situações');
 }
 /** O jogador de linha do time 0 mais perto de (x, z) (sem `fora`). */
 function linhaPerto(w, x, z, fora = -1) {
