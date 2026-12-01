@@ -158,7 +158,12 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
      do `teste-corpo-tela` C34/C35, no Node), o SFace do render × a foto do TM (`avaliar_sface.py`) e a nitidez da foto. TROCA =
      manchas v2 menores, SFace ≥ o de hoje − 0,005 e nitidez ≥ 60 (a foto BORRADA "tira" as manchas da medida junto com o rosto:
      o Braithwaite de 2020, nitidez 31, ia de 12,5% a 3,0% com o SFace igual e os olhos borrados); ROSTO NOVO = nitidez ≥ 60,
-     manchas ≤ 8% e SFace ≥ 0,25 (o p10 dos 127), a de maior SFace.
+     manchas ≤ 8% e SFace ≥ 0,25 (o p10 dos 127), a de maior SFace. Nos dois, o C20 (a mancha escura na testa e nas maçãs da
+     textura da cabeça) tem de ficar em zero: a foto do Thomazella de 2019 tirava as manchas v2 (10,1 → 3,6%) e subia o SFace
+     (0,237 → 0,331), mas a barba alta na bochecha virava mancha na maçã direita (2,9%).
+   - **A medida no jogo confere** (`closes-jogo.mjs` + `medir_jogo.py`, o antes e o depois na MESMA rodada: o close do goleiro
+     muda de um processo para outro — o Weverton deu 0,317 e 0,376 com a mesma textura): a troca que desce no jogo fica de fora
+     (a mesma foto do Arrascaeta em resolução maior: 0,429 → 0,446 no render e 0,527 → 0,508 no jogo).
    - **A mesma foto em resolução maior**: 16 rostos saíam da foto do TM (220², olhos a 34–77 px). A mesma foto do Commons pela
      miniatura de 1280 (olhos a 140–360 px) passa pela mesma régua; a pose e a expressão são medidas de novo na foto grande (o
      bico do Lucas Ramon e do Neto Moura passa de 0,45 nela: fica a de antes).
