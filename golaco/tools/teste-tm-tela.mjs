@@ -2,14 +2,18 @@
 // do TM é imitada por um quadro pai na MESMA origem (como o legacy-total-match/js/tm3d.js: grava o pedido em
 // localStorage["tm3d:pedido:<id>"], abre golaco/index.html?tm=<id> num iframe e escuta o postMessage).
 //   1  PC 1280×720, pedido A (o usuário é o mandante, sem trava): 'tm3d:pronto' chega ao pai; as siglas do placar são as
-//      do pedido; o humano controla um jogador do time 0; o jogo anda uns segundos.
+//      do pedido; o humano controla um jogador do time 0; o jogo anda — POR QUADRO do rAF do quadro (item 81: "> 30 passos em
+//      2,5 s" media o desenho por software, 27 com outro teste junto): em 20 quadros, ≥ 0,9 passo por quadro (cada quadro anda
+//      o tempo dele, de 1 a MAX_PASSOS_POR_QUADRO passos; parado = 0).
 //   1c PC, pedido A (item 32; dono, 17/10: "o placar com mais a cara do Total Match, um pouco MAIOR e o relógio com os
 //      SEGUNDOS"): o placar com 30 px, o #relogio em MM:SS na TM Cond (item 125; antes a Inter TM — data-fontes-tm="ok") e o
 //      símbolo do TM na marca.
 //   2  A pausa do TM: com "Simular o resto", "Editar time" e "Partida e cenas" (a duração e a dificuldade — item 33 —, o pré-jogo e
 //      as cenas; era "Cenas da partida"), sem
 //      "Reiniciar partida" nem os treinos.
-//   3  "Simular o resto": a faixa "Simulando o resto da partida…" com minuto e placar, a partida chega ao apito, a faixa do
+//   3  "Simular o resto": a faixa "Simulando o resto da partida…" com minuto e placar (item 81: vista por um MutationObserver
+//      instalado antes do clique, não por uma sonda de 40 × 50 ms que perdia a faixa com a máquina carregada), a partida chega
+//      ao apito, a faixa do
 //      fim tem "Voltar ao Total Match", o resultado já está em localStorage["tm3d:resultado:<id>"] (formato do contrato,
 //      placar = o do mundo, posse somando 100).
 //   3b (item 32) Durante o "Simular o resto" o relógio MM:SS do placar é sempre o do mundo (≥ 20 leituras entre os pedaços
@@ -121,15 +125,20 @@ const listaItens = it => Object.entries(it).filter(([, v]) => v).map(([k]) => k)
   const m0 = await msgs(pg);
   const siglas = [await textoDe(fr, '#sigla-0'), await textoDe(fr, '#sigla-1')];
   const info = await fr.evaluate(() => { const g = window.__golaco; const c = g.mundo.jogadores.find(j => j.id === g.estado().controlado); return { humano: g.tm?.humano, trava: g.tm?.trava, timeCtrl: c?.time, elenco: g.mundo.times[0].elenco }; });
-  const tick0 = await fr.evaluate(() => window.__golaco.mundo.tick);
-  await pg.waitForTimeout(2500);
-  const tick1 = await fr.evaluate(() => window.__golaco.mundo.tick);
+  // o jogo anda POR QUADRO do rAF do quadro (item 81): 20 quadros, contados dentro do quadro, e os passos no meio deles
+  const anda = await fr.evaluate(() => new Promise(ok => {
+    const g = window.__golaco, t0 = g.mundo.tick;
+    let q = 0;
+    const f = () => { if (++q >= 20) ok({ passos: g.mundo.tick - t0, quadros: q }); else requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }));
+  const tick0 = 0, tick1 = anda.passos;
   const siglasPed = [PEDIDO_A.home.short, PEDIDO_A.away.short].map(x => String(x).toUpperCase().slice(0, 3));
   // (o pedido A: o usuário é o mandante, sem trava; um --pedido de verdade diz o lado e a trava dele)
   const hEsp = PEDIDO_A.userSide === 'away' ? 1 : 0, comTrava = !!PEDIDO_A.controle;
   meta(`1 PC: tm3d:pronto ao pai, siglas do pedido, humano no time ${hEsp}${comTrava ? ' (com a trava)' : ''}, o jogo anda`,
-    `${m0.map(m => m.tipo).join(', ') || 'nenhuma'} (id ${m0[0]?.id}) · ${siglas.join(' × ')} · humano ${info.humano}, trava ${info.trava ?? 'nenhuma'}, controlado do time ${info.timeCtrl} · elenco ${info.elenco} · ${tick1 - tick0} passos em 2,5 s`,
-    m0.length === 1 && m0[0].tipo === 'tm3d:pronto' && m0[0].id === PEDIDO_A.id && siglas.join() === siglasPed.join() && info.humano === hEsp && (info.trava != null) === comTrava && info.timeCtrl === hEsp && info.elenco === 'tmcasa' && tick1 - tick0 > 30);
+    `${m0.map(m => m.tipo).join(', ') || 'nenhuma'} (id ${m0[0]?.id}) · ${siglas.join(' × ')} · humano ${info.humano}, trava ${info.trava ?? 'nenhuma'}, controlado do time ${info.timeCtrl} · elenco ${info.elenco} · ${tick1 - tick0} passos em ${anda.quadros} quadros (${(anda.passos / anda.quadros).toFixed(2)} por quadro)`,
+    m0.length === 1 && m0[0].tipo === 'tm3d:pronto' && m0[0].id === PEDIDO_A.id && siglas.join() === siglasPed.join() && info.humano === hEsp && (info.trava != null) === comTrava && info.timeCtrl === hEsp && info.elenco === 'tmcasa' && anda.passos >= 0.9 * anda.quadros);
   // 1c (item 32): o placar novo com a cara do TM no PC
   await fr.waitForFunction(() => !!document.documentElement.dataset.fontesTm, null, { timeout: 15000 }).catch(() => {});
   const pl = await fr.evaluate(() => {
@@ -149,14 +158,25 @@ const listaItens = it => Object.entries(it).filter(([, v]) => v).map(([k]) => k)
   // 3b (item 32): a conta do texto do relógio (relogio-placar.js, a mesma do hud) carregada ANTES (as leituras do 3b ficam
   // síncronas: nenhum pedaço da simulação entra entre ler o #relogio e ler o mundo)
   await fr.evaluate(async () => { window.__textoRel = (await import('./js/relogio-placar.js')).textoRelogio; });
+  // a faixa "Simulando…" vista por um MutationObserver instalado ANTES do clique (item 81): guarda o 1º texto com o minuto e o
+  // placar (e, se nunca vier, o 1º "Simulando" para a mensagem) — a sonda de antes (40 leituras com 50 ms entre elas) perdia a
+  // faixa com dois navegadores rodando juntos
+  await fr.evaluate(() => {
+    const fx = document.getElementById('faixa');
+    window.__faixaSim = { bom: null, primeiro: null };
+    const ver = () => {
+      if (fx.hidden) return;
+      const t = `${document.getElementById('faixa-titulo')?.textContent ?? ''} ${document.getElementById('faixa-placar')?.textContent ?? ''}`;
+      if (!/Simulando/.test(t)) return;
+      window.__faixaSim.primeiro ??= t;
+      if (!window.__faixaSim.bom && /\d+' · /.test(t)) window.__faixaSim.bom = t;
+    };
+    window.__faixaObs = new MutationObserver(ver);
+    window.__faixaObs.observe(fx, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+    ver();
+  });
   const tSim0 = Date.now();
   await fr.click('#btn-simular-resto');
-  let simTexto = null;
-  for (let i = 0; i < 40 && !simTexto; i++) {
-    const t = await fr.evaluate(() => ({ titulo: document.getElementById('faixa-titulo')?.textContent, placar: document.getElementById('faixa-placar')?.textContent, vis: !document.getElementById('faixa').hidden }));
-    if (t.vis && /Simulando/.test(t.titulo)) simTexto = `${t.titulo} ${t.placar}`;
-    else await pg.waitForTimeout(50);
-  }
   // 3b: enquanto simula, o #relogio é sempre o do mundo — o que a conta do relogio-placar.js dá para o estado da página
   // (cada leitura entre dois pedaços da simulação; antes da correção a página só reescrevia o relógio quando mudava o minuto
   // da faixa: os segundos ficavam parados até ~1 min de jogo)
@@ -175,6 +195,8 @@ const listaItens = it => Object.entries(it).filter(([, v]) => v).map(([k]) => k)
   }
   await esperar(fr, () => window.__golaco.mundo.partida.estado === 'fim' && !window.__golaco.tm.simulando);
   const tSim = (Date.now() - tSim0) / 1000;
+  const vistoSim = await fr.evaluate(() => { window.__faixaObs?.disconnect(); return window.__faixaSim; });
+  const simTexto = vistoSim?.bom ?? vistoSim?.primeiro ?? null;
   const fimInfo = await fr.evaluate(() => {
     const g = window.__golaco, b = document.getElementById('faixa-botao');
     return { tick: g.mundo.tick, placar: g.estado().placar, gravado: g.tm.resultadoGravado(), agora: g.tm.resultado(), titulo: document.getElementById('faixa-titulo').textContent,
