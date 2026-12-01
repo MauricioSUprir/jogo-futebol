@@ -6,7 +6,8 @@
 //   node tools/rodar-navegador.mjs --deploy             (só os marcados para o deploy, como o deploy-pages.yml)
 //   node tools/rodar-navegador.mjs --de 3 --lista       (só imprime a divisão, sem rodar)
 // Cada linha: [nome, arquivo, opções]. Opções: tentativas (padrão 1; o teste-carga tem 2, como antes no YAML),
-// informativo (reprovar não bloqueia: só mostra os números), deploy (roda também antes de publicar).
+// informativo (reprovar não bloqueia: só mostra os números), deploy (roda também antes de publicar), args (os argumentos do
+// teste: um arquivo em mais de uma linha, cada uma com a sua parte — o tempo dela em lib/tempos-ci.mjs pela chave "arquivo args").
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,7 +41,9 @@ const LISTA = [
   // Item 66 (dono, 23/10: "a câmera não acompanha a bola e não dá pra ver a área completamente")
   ['câmera de TV na tela (a projeção e a câmera = Node, a bola fora do HUD, a torcida, o controlado, o custo, a área inteira, o escanteio da pessoa alto e o da IA na TV, de noite; PC e celular)', 'teste-camera-tela.mjs'],
   ['Modo Livre (pausa sem rolar, as 6 câmeras pela pausa, C/R3, rumo do ataque, Altura/Distância salvas, celular, ?tm)', 'teste-livre-tela.mjs', { deploy: true }],
-  ['Online 1×1 na tela (duas abas pelo BroadcastChannel: o mesmo jogo, pausa combinada, menu sem parar, a partida inteira, a pausa no celular; a cena de substituição com a escolha do anfitrião, cada lado segurando só a sua — item 30; o menu aberto não pula a comemoração nem o replay — item 129)', 'teste-online-tela.mjs', { deploy: true }],
+  ['Online 1×1 na tela (duas abas pelo BroadcastChannel: o mesmo jogo, pausa combinada, menu sem parar, a partida inteira, a pausa no celular; a cena de substituição com a escolha do anfitrião, cada lado segurando só a sua — item 30; o menu aberto não pula a comemoração nem o replay — item 129)', 'teste-online-tela.mjs', { deploy: true, args: ['--so', 'principal,p8,p10'] }],
+  // Itens 36 e 37: o mata-mata no online (as duas abas aos pênaltis, a semente achada em Node; ~5–10 min: numa linha própria)
+  ['Online 1×1 na tela: o mata-mata (as duas abas aos pênaltis no tick do Node, a disputa com o placar, o vencedor e os hashes do Node — itens 36 e 37)', 'teste-online-tela.mjs', { deploy: true, args: ['--so', 'p11'] }],
   // Item 58 (dono, 23/10: "quero ele igual ao do FIFA ... o campinho do time no canto direito")
   ['pausa do FC 24 com o campinho (lista à esquerda, cartão do time à direita, sem rolar em 4 telas do celular e no PC, o jogo à vista, teclado/controle/toque, leitor de tela, ?tm e online)', 'teste-pausa-tela.mjs', { deploy: true }],
   ['corpo humano no jogo (?corpo=humano: todos desenhados, chamadas, teto de triângulos, nada baixado sem ele, a nuca até a gola, as máscaras e as bordas dos patrocínios, a forma da cabeça, o cabelo 3D, o rosto copia e cola: manchas, o retângulo do rosto e o piso de luz; o rosto vivo: o custo, o piscar, o olhar, a boca, a mola do cabelo, nada rasga, as chamadas; a pele dos closes: a pele seca com o brilho de antes ao sol, a costura do pescoço, a cintilação, o brilho do suor, as chamadas)', 'teste-corpo-tela.mjs'],
@@ -56,22 +59,23 @@ const LISTA = [
 const argv = process.argv.slice(2);
 const DO_GRUPO = argv.includes('--deploy') ? LISTA.filter(([, , o = {}]) => o.deploy) : LISTA;
 const PARTE = lerParte(argv);
-const tempoDe = ([, arq]) => TEMPOS_NAVEGADOR[arq] ?? TEMPO_NOVO;
+const chaveDe = (arq, o = {}) => (o.args ? `${arq} ${o.args.join(' ')}` : arq);
+const tempoDe = ([, arq, o]) => TEMPOS_NAVEGADOR[chaveDe(arq, o)] ?? TEMPO_NOVO;
 const PARTES = dividirPorCusto(DO_GRUPO.map(tempoDe), PARTE?.n ?? 1);
 const TESTES = PARTE?.i ? PARTES[PARTE.i - 1].idx.map(k => DO_GRUPO[k]) : DO_GRUPO;
 if (argv.includes('--lista')) {
   PARTES.forEach((p, k) => {
     if (PARTE?.i && PARTE.i !== k + 1) return;
     console.log(`parte ${k + 1} de ${PARTES.length}: ${p.idx.length} testes, ~${Math.round(p.carga)} s`);
-    for (const t of p.idx.map(j => DO_GRUPO[j])) console.log(`  ${t[1]}  (~${tempoDe(t)} s)`);
+    for (const t of p.idx.map(j => DO_GRUPO[j])) console.log(`  ${chaveDe(t[1], t[2])}  (~${tempoDe(t)} s)`);
   });
   process.exit(0);
 }
 
-function rodar(arq) {
+function rodar(arq, args = []) {
   return new Promise(resolve => {
     const ti = Date.now();
-    const p = spawn(process.execPath, [path.join(AQUI, arq)], { stdio: 'inherit' });
+    const p = spawn(process.execPath, [path.join(AQUI, arq), ...args], { stdio: 'inherit' });
     p.on('close', codigo => resolve({ ok: codigo === 0, s: (Date.now() - ti) / 1000 }));
   });
 }
@@ -82,8 +86,8 @@ const res = [];
 for (const [nome, arq, o = {}] of TESTES) {
   let r;
   for (let k = 1; k <= (o.tentativas ?? 1); k++) {
-    console.log(`\n=== ${nome} (${arq}${k > 1 ? `, tentativa ${k}` : ''})`);
-    r = await rodar(arq);
+    console.log(`\n=== ${nome} (${chaveDe(arq, o)}${k > 1 ? `, tentativa ${k}` : ''})`);
+    r = await rodar(arq, o.args ?? []);
     if (r.ok) break;
   }
   const rotulo = r.ok ? 'PASSOU  ' : o.informativo ? 'INFORMATIVO (não passou; não bloqueia)' : 'REPROVOU';

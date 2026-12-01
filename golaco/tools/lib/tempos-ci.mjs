@@ -187,7 +187,8 @@ export const TEMPOS_NAVEGADOR = {
   // (item 129: + o P10, uma sessão de duas abas até o gol da semente 62 com a comemoração e o replay — 115–133 s aqui sozinho
   // com as outras frentes rodando; o teste inteiro 776 s com a carga ~14 — o P5 estourou os 240 s nele e na base — e a parte
   // principal 305 s com a carga ~5; estimado ~+130 s; acertar pelo log do CI)
-  'teste-online-tela.mjs': 460,
+  'teste-online-tela.mjs --so principal,p8,p10': 460,
+  'teste-online-tela.mjs --so p11': 330,
   // +C9 (os closes da nuca) e C10 (as 161 máscaras lidas): ~+40 s (itens 62/63; 258 s aqui com carga 9–11); +C9b e C11 (16
   // quadros a mais, 4 variantes do shader): 221 s aqui com carga ~3; +C12–C14 da forma da cabeça (F1: 12 quadros a mais, 3
   // variantes do vertex shader): ~+40 s; +C12–C16 do cabelo 3D (28/11: o close, o cabeceio e o mergulho achados andando a

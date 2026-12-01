@@ -3649,7 +3649,8 @@ Pedido do dono (fila antiga, categoria G; ordem de 01/12: "B e E, depois G, e o 
 próprio 3D — a prorrogação (item 36) e a disputa de pênaltis do MESMO jogo (item 37), em vez de o TM simular as duas no 2D.
 Escolhas pelas recomendadas (FILA "Depende do dono" 45). **Sem a opção nada muda**: os campos abaixo não existem,
 `hash-partida`/`hash-igual --ref origin/main` IGUAIS, o `misturarPartida` só mistura o mata-mata quando ele existe.
-- **A opção** (`partida.js criarPartida({mataMata})`, só com 1 humano; no online, no Livre e nos Pênaltis nunca): `true` =
+- **A opção** (`partida.js criarPartida({mataMata})`, com 1 ou 2 humanos — 2: o Online de salas do TM; no Livre e nos Pênaltis
+  nunca): `true` =
   `{diferenca: 0, prorrogacao: true}`; `{diferenca, prorrogacao}` — o empate que continua é `placar[0] − placar[1] ===
   diferenca` (`empateContinua(m)`: 0 no jogo único; na volta de ida e volta, o que iguala o agregado; inteiro, |d| ≤ 30) e
   `prorrogacao: false` vai direto aos pênaltis (o modo do TM que não tem prorrogação); `fora` (inteiro 0–30, opcional) é o gol
@@ -3676,7 +3677,10 @@ Escolhas pelas recomendadas (FILA "Depende do dono" 45). **Sem a opção nada mu
   "Disputa de pênaltis"). Regra 10.3: só batem os que estão em campo no fim (os expulsos e os substituídos nunca); o time com
   mais jogadores reduz ao número do outro — saem os últimos de linha da fila (nunca o goleiro), que ficam no círculo sem bater
   (`D.excluidos`); o que sobrou do jogo não passa (a vantagem, os cartões pendentes, o pênalti em aberto); o gol e quem começa
-  pela moeda. `m.placar` continua o do JOGO (`D.placarJogo`; o da disputa em `D.placar`); `passoPartida` e
+  pela moeda. Com DUAS pessoas (o Online de salas: os dois aparelhos com o pedido do anfitrião, `?mataMata` nas duas abas dos
+  testes) cada uma controla o cobrador do time dela na vez dela e o goleiro na vez do outro, a entrada é `{0, 1}` (a de cada
+  time, como a cobrança da partida com dois humanos) e o bit IA do online vira a IA daquele time (`entradaDemoDisputa(m,
+  time)`). `m.placar` continua o do JOGO (`D.placarJogo`; o da disputa em `D.placar`); `passoPartida` e
   `entradaDemoPartida` delegam à disputa; a edição do time é recusada na pausa antes dela e nela (`edicaoRecusada` código 8).
   Eventos: `inicioDisputa {gol, primeiro, excluidos}`, os da disputa e `fimDeJogo {placar (do jogo), penaltis: [a, b],
   vencedor}`. No hash do mata-mata: o tempo, `seguinte` e o estado da disputa pelo índice.
@@ -3704,9 +3708,11 @@ Escolhas pelas recomendadas (FILA "Depende do dono" 45). **Sem a opção nada mu
   `matchview.js` (o 2D do resultado do 3D) vai até o 120'. A Partida rápida (um amistoso: o empate não continua sozinho) com o
   jogo jogado no 3D (`result.em3d`): o "Disputar pênaltis" abre os Pênaltis 3D com os mesmos times (`TM.tm3d.jogarPenaltis`;
   sair volta à tela do resultado); simulada, a disputa 2D de sempre.
-- **Testes**: `teste-prorrogacao` (P1–P10) e `teste-penaltis-jogo` (Q1–Q8) — Node, padrão, os dois reprovam na base com
+- **Testes**: `teste-prorrogacao` (P1–P10, P5b o gol fora) e `teste-penaltis-jogo` (Q1–Q9; Q9 as duas pessoas pelo passo do
+  online) — Node, padrão, os dois reprovam na base com
   `--js`; `teste-mata-mata-tela` (navegador, CI e deploy: M1–M7, a faixa, o relógio, a disputa, o resultado com `?tm`;
-  `--raiz` mede a base); `teste-ponte-tm` P18 (o pedido, a forma do empate, o `aplicaResultado`); `legacy-total-match/
+  `--raiz` mede a base); `teste-online-tela` P11 (duas abas com `?mataMata=pen`: os pênaltis no tick do Node, o placar, o
+  vencedor e os hashes do Node; uma linha própria no `rodar-navegador`, que ganhou a opção `args`); `teste-ponte-tm` P18 (o pedido, a forma do empate, o `aplicaResultado`); `legacy-total-match/
   ferramentas/testar-3d.mjs` seção 9 (os pedidos de cada modo e o mata-mata das Competições e da Intercontinental com o
   GOLAÇO de verdade, até o campeão no TM).
 

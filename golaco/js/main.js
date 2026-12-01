@@ -337,10 +337,11 @@ const NOTAS_OCULTAS = params.get('notasOcultas') === '1' || (TM ? notasOcultasDo
 // O mata-mata (itens 36 e 37; partida.js mataMata): o jogo que não pode acabar empatado — o empate vai à prorrogação e aos
 // pênaltis no MESMO jogo. De onde vem: o pedido do TM (partida.mataMata: mataMataDoPedido) OU o ?mataMata=1 (prorrogação e
 // pênaltis) / ?mataMata=pen (direto aos pênaltis) dos testes. O parâmetro só LIGA (o TM espera o desempate do 3D quando manda).
-// Só na partida (criarMundoTreino) e nunca no online. A disputa do jogo precisa do disputa.js (o gancho do partida.js): ele vem
-// já aqui, antes do 1º passo (~25 KB, só nos jogos de mata-mata).
+// Na partida e no online (o Online de salas do TM: os dois aparelhos com o pedido do anfitrião; nos testes, o mesmo parâmetro nas
+// duas abas). A disputa do jogo precisa do disputa.js (o gancho do partida.js): ele vem já aqui, antes do 1º passo (~34 KB, só
+// nos jogos de mata-mata).
 const MATA_PARAM = params.get('mataMata');
-const MATA_MATA = ONLINE ? null : MATA_PARAM === '1' ? { diferenca: 0, prorrogacao: true } : MATA_PARAM === 'pen' ? { diferenca: 0, prorrogacao: false }
+const MATA_MATA = MATA_PARAM === '1' ? { diferenca: 0, prorrogacao: true } : MATA_PARAM === 'pen' ? { diferenca: 0, prorrogacao: false }
   : TM ? mataMataDoPedido(PEDIDO_TM) : null;
 if (MATA_MATA) await carregarDisputa();
 const ajustes = {
@@ -1143,9 +1144,14 @@ function eventoDisputa(ev) {
 function faixaFimDisputa() {
   const D = mundo.disputa;
   const venc = D && D.vencedor != null ? hud.times[D.vencedor]?.nome ?? '' : '';
-  const noJogo = !!D?.noJogo;
-  hud.faixa({ titulo: `${venc} venceu nos pênaltis`, placar: noJogo ? textoPlacarDisputa() : textoPlacar(), botao: true,
-    botaoTexto: TM ? 'Voltar ao Total Match' : 'Jogar de novo', botaoCmd: TM ? 'voltar-tm' : 'reiniciar-partida', ...(noJogo ? { final: true } : {}) });
+  // (no mata-mata o botão é o do fim de jogo — faixaFimJogo: no TM e no online o mesmo de sempre)
+  if (D?.noJogo) {
+    hud.faixa(TM ? { titulo: `${venc} venceu nos pênaltis`, placar: textoPlacarDisputa(), botao: true, botaoTexto: 'Voltar ao Total Match', botaoCmd: 'voltar-tm', final: true }
+      : { titulo: `${venc} venceu nos pênaltis`, placar: textoPlacarDisputa(), botao: true, final: true });
+    return;
+  }
+  hud.faixa({ titulo: `${venc} venceu nos pênaltis`, placar: textoPlacar(), botao: true,
+    botaoTexto: TM ? 'Voltar ao Total Match' : 'Jogar de novo', botaoCmd: TM ? 'voltar-tm' : 'reiniciar-partida' });
 }
 function fimDaDisputa() {
   // Total Match: o resultado fica gravado já no apito (o TM lê de lá se a mensagem se perder; no mata-mata, o do jogo com os
