@@ -319,22 +319,35 @@
   }
 
   // partida em 3D: o seu clube escalado pelo montador do TM, com você no lugar do titular mais
-  // fraco da sua posição; no 3D você controla só o seu jogador (controle.tmId = "rae-me")
-  function timesDaPartida(c, prep) {
+  // fraco da sua posição; no 3D você controla só o seu jogador (controle.tmId = "rae-me").
+  // noBanco (item 38 do GOLAÇO: "Você começa no banco"): os 11 do montador ficam e você é o 1º do banco — o 3D o põe em campo pela
+  // substituição no minuto do roteiro (controle.entraMin), no lugar do titular mais fraco da sua posição
+  function timesDaPartida(c, prep, noBanco) {
     var meu = TM.engine.teamFromClub(c.clubId), adv = TM.engine.teamFromClub(prep.advId);
     var eu = { id: "rae-me", name: c.name, pos: c.pos, attrs: c.attrs, overall: c.overall, age: c.age };
     var ps = meu.players.slice(), lu = TM.comp.buildBestLineup(ps, "auto"), porId = {};
     ps.forEach(function (p) { porId[p.id] = p; });
     var tit = lu.starters.map(function (id) { return porId[id]; }).filter(Boolean);
+    var banco = ps.filter(function (p) { return lu.starters.indexOf(p.id) < 0; });
+    if (noBanco) return { meu: { id: meu.id, name: meu.name, club: meu.club, players: tit.concat([eu], banco) }, adv: adv, formacao: lu.formation };
     var idx = -1, pior = 1e9;
     tit.forEach(function (p, i) { if (p.pos === c.pos && p.overall < pior) { pior = p.overall; idx = i; } });
     if (idx < 0) idx = c.pos === "GK" ? 0 : tit.length - 1;
     var saiu = tit[idx];
     tit[idx] = eu;
-    var banco = ps.filter(function (p) { return lu.starters.indexOf(p.id) < 0; });
     if (saiu) banco.unshift(saiu);
     return { meu: { id: meu.id, name: meu.name, club: meu.club, players: tit.concat(banco) }, adv: adv, formacao: lu.formation };
   }
+  // a partida do dia em 3D? 'titular' (começa jogando), 'banco' (entra no minuto do roteiro: 90 − os minutos que o técnico
+  // prometeu; item 38) ou null (fica no banco os 90 minutos ou nem foi relacionado: não joga — a simulação)
+  function modo3d(esc) {
+    if (!esc) return null;
+    if (esc.joga === "titular") return "titular";
+    if (esc.joga === "entra" && esc.min > 0 && esc.min < 90) return "banco";
+    return null;
+  }
+  // o minuto da entrada do roteiro (1–89): entra = joga os esc.min últimos minutos
+  function minutoDaEntrada(esc) { return Math.max(1, Math.min(89, 90 - Math.round(esc.min || 0))); }
 
   function jogaPartida(c, prep, r3) {
     prep = prep || preparaPartida(c);
@@ -356,6 +369,11 @@
 
     var out = { esc: esc, adv: adv.name, casa: casa, gm: gm, gs: gs, venceu: venceu, gols: 0, assist: 0, nota: 0, vermelho: false, em3d: !!r3 };
 
+    // do banco em 3D sem entrar (o apito final antes de uma bola parada depois do minuto do roteiro; item 38): você não jogou
+    if (r3 && esc.joga === "entra" && !r3.jogador) {
+      esc = prep.esc = { joga: "banco", min: 0, motivo: "O jogo acabou antes da sua entrada." };
+      out.esc = esc;
+    }
     if ((esc.joga === "titular" || esc.joga === "entra") && r3 && r3.jogador) {
       // a sua partida de verdade: nota, gols, assistências e cartão vêm do 3D
       var verm = (r3.cartoes || []).filter(function (k) { return k.tmId === "rae-me" && k.cor === "red"; })[0];
@@ -363,7 +381,9 @@
       out.gols = r3.jogador.gols || 0;
       out.assist = r3.jogador.assist || 0;
       out.vermelho = !!verm;
-      esc.min = verm ? Math.max(1, Math.min(90, verm.minuto || 90)) : 90;
+      // (do banco: os minutos desde a entrada — r3.jogador.entrou, o minuto do placar em que entrou)
+      var de = r3.jogador.entrou != null ? Math.max(0, Math.min(89, +r3.jogador.entrou || 0)) : 0;
+      esc.min = Math.max(1, (verm ? Math.max(1, Math.min(90, verm.minuto || 90)) : 90) - de);
     } else if (esc.joga === "titular" || esc.joga === "entra") {
       out.nota = notaIndividual(c, esc, venceu);
       // gol e assistência proporcionais ao tempo em campo e à posição
@@ -756,18 +776,21 @@
       // a decisão mostrada nesta tela é a que vale na partida
       var prep = preparaPartida(c, esc);
       function simula() { TM.ui.go("rae-resultado", { out: jogaPartida(c, prep) }); }
-      var t3 = TM.tm3d;
+      var t3 = TM.tm3d, modo = modo3d(esc);
       // titular: o 3D abre direto na tela antes do jogo, controlando só o seu jogador — "Jogar partida" ou "Simular partida" (a
-      // simulação daqui; item 124: a janela "Jogar em 3D / Simular" saiu). No banco ou fora dos relacionados, a simulação; com
-      // "Sempre simular" na Config, também; sem WebGL 2, a simulação com o aviso (uma vez por sessão)
-      if (!t3 || esc.joga !== "titular" || t3.preferencia() === "simular") { simula(); return; }
+      // simulação daqui; item 124: a janela "Jogar em 3D / Simular" saiu). Começando no banco ("entra", item 38): o 3D também — a
+      // IA joga pelos dois times até a parada depois do minuto do roteiro e você entra pela substituição. Fora dos relacionados ou
+      // no banco os 90 minutos, a simulação (você não joga); com "Sempre simular" na Config, também; sem WebGL 2, a simulação
+      // com o aviso (uma vez por sessão)
+      if (!t3 || !modo || t3.preferencia() === "simular") { simula(); return; }
       if (!t3.disponivel()) { if (t3.avisaSemWebgl) t3.avisaSemWebgl(); simula(); return; }
       (function em3d() {
-        var tm = timesDaPartida(c, prep);
+        var tm = timesDaPartida(c, prep, modo === "banco");
+        var controle = modo === "banco" ? { tmId: "rae-me", entraMin: minutoDaEntrada(esc) } : { tmId: "rae-me" };
         t3.jogar3d({
           teamA: prep.casa ? tm.meu : tm.adv, teamB: prep.casa ? tm.adv : tm.meu,
           formation: prep.casa ? tm.formacao : null, formationB: prep.casa ? null : tm.formacao,
-          userSide: prep.casa ? 0 : 1, controle: { tmId: "rae-me" }, title: "Rumo ao Estrelato",
+          userSide: prep.casa ? 0 : 1, controle: controle, title: "Rumo ao Estrelato",
           simOpts: { neutral: false },  // jogo da liga: estádio e torcida do mandante (clássico pelos rivais do TM)
           empateContinua: false
         }, {
@@ -917,6 +940,8 @@
     tecnico: tecnico, novoTecnico: novoTecnico, rival: rival, concorrentes: concorrentes,
     comecaSemana: comecaSemana, fazDia: fazDia, fechaSemana: fechaSemana, mediaTreino: mediaTreino,
     escalacao: escalacao, jogaPartida: jogaPartida, preparaPartida: preparaPartida, timesDaPartida: timesDaPartida, cria: cria, atualizaRival: atualizaRival, nivelElenco: nivelElenco,
+    // (item 38: qual partida do dia abre o 3D — 'titular' | 'banco' | null — e o minuto da entrada; os testes e a auditoria)
+    modo3d: modo3d, minutoDaEntrada: minutoDaEntrada,
     carreira: car, salva: save, ATIV: ATIV, STATUS: STATUS, TIPOS_TEC: TIPOS_TEC
   };
 })(window);

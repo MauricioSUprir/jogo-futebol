@@ -145,6 +145,7 @@ export function criarHud(opc) {
   const relogioVisto = { visivel: null, seg: null, est: null, an: null, min: null, dec: null, texto: null, extra: null, formato: null };
   let timerFaixa = null;
   let modoAtual = null, fimDeJogo = false, ajustesFixos = false, ajDur = null, ajDif = null;
+  let bancoMin = null; // (item 38: o minuto em que o Rumo ao Estrelato entra do banco; null sem banco ou depois de entrar)
   // (o PC e a janela alta: o estado do "Modo de jogo" com a duração — escreverEstadoModo; muda com a janela)
   const pcAlto = typeof matchMedia === 'function' ? matchMedia('(min-height: 481px)') : null;
   pcAlto?.addEventListener?.('change', () => escreverEstadoModo());
@@ -537,7 +538,13 @@ export function criarHud(opc) {
       if (sim) {
         sim.hidden = !partida || fim || livre;
         const sm = sim.querySelector('small');
-        if (sm) sm.textContent = penaltis ? 'até o fim da disputa' : 'até o apito final';
+        // o Rumo ao Estrelato no banco (item 38): até o minuto da entrada, o mesmo item é o "Avançar até entrar" (a pausa não
+        // ganha linha); depois, o "Simular o resto" de sempre
+        const banco = bancoMin != null && !fim && !penaltis && !livre;
+        const tx = sim.querySelector('.item-txt');
+        if (tx) { const t = banco ? 'Avançar até entrar' : 'Simular o resto'; if (tx.textContent !== t) tx.textContent = t; }
+        sim.dataset.cmd = banco ? 'avancar-banco' : 'simular-resto';
+        if (sm) sm.textContent = banco ? `você entra aos ${bancoMin}'` : penaltis ? 'até o fim da disputa' : 'até o apito final';
       }
       // a disputa de pênaltis do TM não tem pré-jogo nem substituição: sem o submenu "Cenas da partida" (nem o Livre)
       if (modos) modos.hidden = penaltis || livre;
@@ -1250,6 +1257,8 @@ export function criarHud(opc) {
     },
     /** Estado das opções no menu. */
     definirEstado(e) {
+      // o Rumo ao Estrelato no banco (item 38): o minuto da entrada (null: já entrou, ou sem banco) — o "Avançar até entrar"
+      if (e.bancoMin !== undefined && e.bancoMin !== bancoMin) { bancoMin = e.bancoMin; aplicarModoNoMenu(); }
       // itens do menu por modo (partida × treinos) e pelo fim de jogo
       if (e.modoTreino !== undefined || e.fim !== undefined) {
         // modo novo: a dica de teclas do PC aparece de novo por 8 s

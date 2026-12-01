@@ -3322,7 +3322,10 @@ Pedido do dono (15/10): o GOLAÇO novo vira o motor 3D das partidas do Total Mat
   - **E4, o que fica fora do 3D, e por quê**: o Online de salas (`online.js`) e o Duelo ao vivo do Ultimate (`utonline.js`),
     `pauseSide: null` — o resultado é dividido com a outra pessoa (FILA 40); a disputa de pênaltis e a prorrogação 2D do TM
     (`penaltyOnly`, `playShootout`: o 3D cuida dos 90 minutos; FILA 36/37); o Rumo ao Estrelato no banco ou fora dos relacionados
-    (FILA 38); o Palpite da Arena, sem time do jogador (FILA 39); a Partida de Base com menos de 11. Continuam no 3D, como já
+    (FILA 38); o Palpite da Arena, sem time do jogador (FILA 39); a Partida de Base com menos de 11 (desde 01/12, a categoria G: o
+    Estrelato no banco, o Palpite assistido e as salas antigas JOGADAS em 3D — as partes abaixo e "As salas antigas do TM" no
+    "Online 1×1"; fora ficam só a Base com < 11, o modo "só pênaltis" das salas, o Estrelato que não joga e a prorrogação e os
+    pênaltis do TM, da G1). Continuam no 3D, como já
     estavam pela janela: o "Enfrentar" do Ultimate Online (`utonline.js`, assíncrono contra o elenco publicado de outra pessoa; o
     placar vai ao `utRecord`) e os jogos da Copa Online (`copa.js`) — a E4 pedia o online assíncrono fora: decisão do dono
     ("Depende do dono" 24; para tirar, `sem3d: true` no cfg deles).
@@ -3391,6 +3394,62 @@ Pedido do dono (15/10): o GOLAÇO novo vira o motor 3D das partidas do Total Mat
     reprovam; 69/69 na pro e 68/68 com `--publica`); `golaco/tools/teste-prepartida-tela` E26c, E26h (Pênaltis e Estrelato), E26k e
     E26l (o `tm3d:tela` em pé). Também passaram `testar-penaltis` (14), `testar-livre` (16) e `testar-online3d --golaco` (18; os
     casos do Viverde pulados sem `TM_SENHA_VIVERDE`).
+
+- **O Rumo ao Estrelato no banco (item 38, categoria G; 01/12)**. O dono (16/10): "o modo jogável 3D substituirá todos os modos
+  simulação". Antes, o "Jogar a partida" do Rumo ao Estrelato só abria o 3D com o jogador titular; o "Você começa no banco" (o
+  `entra` do `rae.js`: o técnico promete os últimos N minutos) simulava. As escolhas no "Depende do dono" 46.
+  - **O pedido**: `controle: {tmId: "rae-me", entraMin}` — o minuto do roteiro (90 − os minutos prometidos; 51' a 84' no Estrelato);
+    o `rae.js` manda os 11 do montador e o jogador como o 1º do banco (`timesDaPartida(c, prep, true)`). `tm-times.js
+    bancoDoPedido(pedido)` (1–89, arredondado; null sem `tmId`, fora da faixa ou com `assistir`) e `timesDoPedido` devolve
+    `banco: {id, minuto}` (o jogador fica no banco: o `travadoTitular` não o põe no lugar de ninguém) com a trava null. Sem o
+    `entraMin`, o objeto de sempre (as chaves `banco` e `assistir` nem existem).
+  - **A partida** (`js/banco-tm.js`, puro, só por `import()` com o banco: fora do download sem ele): `prepararBanco(m, banco)` no
+    mundo novo da partida — a trava e o controlado do time da pessoa já apontam para ele, que não está em `m.jogadores` (como o
+    travado expulso: ninguém recebe a entrada da pessoa); até ele entrar a página manda a `ENTRADA_BANCO` (nenhuma, com a marca
+    `ia`: IA × IA, sem a dificuldade, que é a da IA contra a pessoa — `nivelDoPasso` null). No passo em que o relógio do placar
+    chega ao minuto (`acaoBanco`), a substituição vai na fila pelo CAMINHO DO EDITOR (`rascunhoDe` → `tocar(quem sai)` →
+    `tocar(ele)` → `edicaoDe`: as funções do Editar time) e o `escalacao.js` a aplica na PRÓXIMA PARADA (a montagem de uma bola
+    parada, o gol ou o intervalo: Regra 3). Sai o titular em campo mais parecido (a mesma posição, senão a mesma função, senão
+    qualquer um de linha; o goleiro só pelo goleiro), o de menor nível. O evento `substituicao` em que ele entra liga o controle
+    (`depoisDoPassoBanco`: `assumirControle`; a trava já é dele). A troca desfeita (quem saía foi expulso antes da parada) volta a
+    procurar outro; 3 recusas = ele não entra. Sem parada até o apito final, ele não entra.
+  - **O resultado**: entrou → `jogador.entrou` (o minuto do placar da entrada); não entrou → sem `jogador` e `banco: {entrou: false}`
+    (`resultadoComBanco`). O `rae.js`: os minutos jogados = 90 (ou o minuto do vermelho) − `entrou`; sem entrar, "O jogo acabou antes
+    da sua entrada." (a confiança como de quem ficou no banco).
+  - **A página** (`main.js`, só com o banco: `BANCO_TM`, `m.bancoTM` — fora do hash —; `__golaco.tm.banco` e `.avancarBanco()`): a
+    trava (`TRAVA_TM` = o id dele) vale desde o começo — a pausa sem o Editar time, sem TROCAR nem GOLEIRO —; a tela antes do jogo
+    do 'rae' (Jogar partida · Visão tática · Simular partida, sem a ficha VOCÊ: ele não está entre os 11); com a bola rolando, a
+    faixa "Você está no banco · Você entra aos N'" com o botão **"Avançar até entrar"** (10 s; a exceção escrita à "sem narração",
+    como a faixa "Você foi expulso": um estado da pessoa, nenhum lance); na pausa, o "Simular o resto" vira "Avançar até entrar
+    <small>você entra aos N'</small>" (o mesmo item: a pausa não ganha linha) até o minuto. O "Avançar até entrar" (`avancarBanco`)
+    anda como o "Simular o resto" (os passos sem desenhar, `passoSimulado`) até a troca ir na fila; o desenho volta e a troca, na
+    parada seguinte, passa pelo laço de sempre (a cena da substituição ou a faixa ENTRA/SAI). O "Simular o resto" com ele no banco
+    também o faz entrar no minuto (a IA joga por ele depois).
+  - **Testes**: `teste-banco-assistir` B1–B4 (Node, padrão; a partida inteira como a página em 6 sementes: a fila no passo do
+    minuto, a entrada na 1ª montagem depois dela, quem sai, o controle dele em todo passo depois, o resultado; reprova na main) e o
+    `legacy-total-match/ferramentas/testar-3d.mjs` seção 9 (o GOLAÇO de verdade: o pedido, a tela, a faixa, a pausa, o Avançar, a
+    entrada, o resultado e a súmula do Estrelato; reprova na main: o Jogar a partida do banco simulava).
+  - **Medido** (`teste-banco-assistir`, 2 × 1 min por tempo, 6 sementes): a troca entra na 1ª montagem depois do minuto em 6 de 6
+    das que tiveram parada; o atraso médio de 14,6 s de bola (máximo 23,6 s) — com 4 min por tempo, ~2,7 minutos do placar; 2 de 6
+    (70' e 84', a 1 min por tempo) sem parada até o apito: ele não entrou. Na página (testar-3d): o roteiro dos 53', a entrada aos
+    64'–66'.
+
+- **O Palpite assistido (item 39, categoria G; 01/12)**. O Palpite da Arena apostava no resultado e mostrava a simulação no 2D:
+  quem aposta não pode jogar a partida. Agora o "Apostar e ver o jogo" abre o 3D para ASSISTIR. As escolhas no "Depende do dono"
+  46.
+  - **O TM**: o cfg do `TM.matchview.play` com `assistir3d: true` (sem `pauseSide`: o 2D sem pausa — a pausa simularia o resto de
+    novo, uma 2ª chance na aposta); o `ofereceEm` do `tm3d.js` aceita o `assistir3d` e o `jogarCfg` manda `controle: {assistir:
+    true}`. "Sempre simular" e sem WebGL 2: o 2D de sempre. O "Simular partida" da tela antes do jogo (sem nada visto do jogo)
+    mostra o resultado já calculado.
+  - **O 3D**: `tm-times.js assistirDoPedido` (só `=== true`) e `timesDoPedido` → `assistir: true`, trava null, sem banco. A página
+    (`ASSISTIR_TM`): a entrada da demo pelos dois times (IA × IA, a mesma da `?demo=1`), nenhuma dificuldade (`m.dificuldade` não
+    existe; a tela sem ela); a tela antes do jogo do modo 'assistir' (**Assistir partida** · Visão tática · Simular partida; sem o
+    Personalizar e sem o ícone do controle em nenhum time); sem os controles de toque nem a dica de teclas (`html.assistir-tm`), sem
+    o anel e a seta do controlado, o próximo da troca, o chamado da PRESSÃO e o relógio da mão do goleiro; nenhuma cobrança é da
+    pessoa (a TV de sempre, sem a câmera atrás do cobrador nem a mira); a pausa sem o Editar time (com o Simular o resto, que a IA
+    joga). O resultado é o do 3D (o Palpite paga por ele).
+  - **Testes**: `teste-banco-assistir` A1–A2 e o `testar-3d.mjs` seção 10 (o GOLAÇO de verdade: o pedido, a tela, o jogo sem a
+    pessoa, a pausa e o placar pago; reprova na main: o Palpite ficava no 2D).
 
 ## Identidade visual de cada time (Total Match, 15/10)
 Pedido do dono: "a logo dos times, torcida, e estádio adaptáveis a cada time". Só DESENHO (render/DOM): nada entra no mundo
@@ -5160,6 +5219,29 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   cena", nunca "conexão parou", sem piscar) e o `legacy-total-match/ferramentas/testar-online3d.mjs --golaco` G1c (a Ana
   com a cena ligada e o Bruno desligada: `ligada()` verdadeiro nos dois quadros, pela porta do TM) completam. (O Chromium sem
   GPU daqui desenha ~6 quadros/s com duas abas: o teste espera passos, não tempo.)
+
+### As salas antigas do TM jogadas em 3D (item 40, categoria G; 01/12)
+O Online de salas do TM (`legacy-total-match/js/online.js`: a sala por código com os amigos) e o Duelo por código do Ultimate
+(`js/utonline.js`) simulavam a partida no aparelho do anfitrião e os dois assistiam ao resultado no 2D. Com os DOIS aparelhos podendo
+abrir o 3D, a partida é JOGADA no GOLAÇO, cada um no seu, pela MESMA sessão de partida do Online 3D (`TM.online3d.confronto`; o Modo
+Leilão, PR 5, já usa a mesma): o 3D não mudou (o pedido `modo: 'online'` de sempre, com `online.simular`). O protocolo mora no topo
+do `js/sala3d.js` (`TM.sala3d`). As escolhas no "Depende do dono" 46.
+- **Na sala** (`matches/{CÓDIGO}`, as regras do Firebase de hoje deixam): `hostP3d`/`guestP3d` (`TM.sala3d.pode()`: WebGL 2, a
+  Config "Partidas do seu time" sem "Sempre simular" e o Online 3D; o Duelo grava a marca ANTES do elenco), `modo3d` (o anfitrião,
+  com os dois prontos e os dois podendo, decide o 3D NO LUGAR de simular), `rtc` (o sinal: apagado ao ligar e no fim) e o `result`
+  de sempre, gravado UMA vez pelo anfitrião — o do 3D (`em3d: true`; o empate da sala segue para os pênaltis do TM, sorteados pelo
+  anfitrião) ou, quando o 3D não deu, o simulado de sempre (os aparelhos que não ligam — sem TURN, comum no 4G —, o "Simular partida"
+  da tela antes do jogo, a dessincronia, a ligação que caiu no meio). A partida em 3D mostrada no 2D vai na velocidade instantânea e
+  sair dela não é abandono. O modo "só pênaltis" das salas segue simulado (não há pênaltis online em 3D).
+- **O retrospecto e o ranking contam UMA vez**: o resultado do 3D, pelo anfitrião no fim do jogo; o simulado, como sempre; o W.O.
+  (alguém tocou em "Sair da partida" no 3D), por quem saiu (o abandono do 2D: o fair play e a derrota; quem ficou vê "Vitória por
+  W.O.", 3 × 0). No Duelo: as moedas de cada um (12000 a quem venceu, 1500 a quem perdeu; o W.O. sem moedas para quem saiu) e o
+  ranking do Ultimate pelo anfitrião.
+- **Achado**: o resultado da sala com a disputa de pênaltis do empate não gravava no Firebase (o cobrador sem foto deixava
+  `kicks[i].player.ph` `undefined` e o SDK recusa o `set` inteiro: os dois ficavam presos em "Iniciando a partida…") — gravado sem
+  os `undefined` (o mesmo no Duelo).
+- **Testes**: `legacy-total-match/ferramentas/testar-salas3d.mjs` (S1–S7, o WebRTC de verdade no loopback, o banco falso e o quadro
+  de ensaio; no CI do TM; na main reprova 13 de 14) e a `ferramentas/auditar-jogavel.mjs` (item 41).
 
 ## Corpo humano realista — Etapa 5.1 (22/10; contrato)
 
