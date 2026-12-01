@@ -118,8 +118,8 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   34, 35, 36, 37, 38, 39, 40, 41, 42 e 43.
   **Dono, 01/12: "B e E, depois G, e o resto"** (o Amigo Oculto e o Hub da Família saíram: "não são usados", PRs #655 e #108
   fechados) — a ordem em vigor: as categorias B (correções e regras) e E (equilíbrio) em paralelo, depois a G (o 3D no lugar
-  da simulação), depois A, F, H e I. Feito: as REGRAS da B (itens 57, 11, 74, 127, 73 e 78) no PR #670 (01/12); as correções curtas e os testes da B (itens 8,
-  9, 10, 71, 72, 108, 81, 101, 113, 115 e 128) no PR #671 (01/12); o que espera o dono no "Depende do dono" 44.
+  da simulação), depois A, F, H e I. Feito no PR #670 (01/12): as REGRAS da B (itens 57, 11, 74, 127, 73 e 78), as correções curtas e os testes da B
+  (itens 8, 9, 10, 71, 72, 108, 81, 101, 113, 115 e 128); o que espera o dono no "Depende do dono" 44.
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -971,7 +971,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   `render/estadio-real.js` (o desenho, sob demanda, com o entorno próprio do Maracanã: Maracanãzinho, trilhos, Mangueira,
   Cristo); 4 rodadas com fotos de referência. Teste `teste-estadio-forma` (padrão). **Plano dos lotes (dono, 21/10:
   "em lotes")**: (1) publicar o Maracanã; (2) as outras famílias — 4 arquibancadas à inglesa (cantos abertos/fechados),
-  arena moderna fechada, com pista de atletismo, pequeno —; (3) lote 1 de estádios: os 56 do Brasil (e o Centenário de Caxias do Sul, homônimo: item 8, PR #671) + os 58 com ≥ 50 mil
+  arena moderna fechada, com pista de atletismo, pequeno —; (3) lote 1 de estádios: os 56 do Brasil (e o Centenário de Caxias do Sul, homônimo: item 8, PR #670) + os 58 com ≥ 50 mil
   lugares (pesquisa de cada um: forma, medidas, anéis, cobertura, fachada, marcas próprias e entorno; detalhes próprios
   nos famosos); depois os outros 409 em lotes, um PR por lote. **Planta genérica** (lote 1, 21/10; contrato "Estádios de
   forma genérica" no `CONTRATOS.md`): `js/estadio-generico.js` (puro; a mesma interface da do Maracanã) + `render/estadio-generico.js`
@@ -1109,7 +1109,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   derruba os pênaltis: medir também o que a regra removida produzia; teste de "descanso" com janela absoluta engana (o defensor
   se afasta sozinho): comparar pareado, com e sem a ação, no mesmo estado; cobrança nova em dois toques pede a IA esperando o
   recebedor e o chute de primeira aceitando o toque curto.
-- **Correções curtas e testes da categoria B** (itens 8, 9, 10, 71, 72, 108, 81, 101, 113, 115 e 128; PR #671): o mergulho e o
+- **Correções curtas e testes da categoria B** (itens 8, 9, 10, 71, 72, 108, 81, 101, 113, 115 e 128; PR #670): o mergulho e o
   pulo param no apito (`congela` no `j.mergulho`/`j.cab` pelo `fimDoTempo`, `tickMergulho`/`tickPulo`; `teste-congela-apito`);
   o nome de camisa longo do TM vira outra parte do nome com ≤ 10 letras ou o sobrenome inteiro com "…" (`tm-times.js camisaDe`);
   o homônimo de outra cidade tem forma própria (`gerar-formas.mjs`: `cidade` na pesquisa, o ajuste por `"<chave>|<cidade>"`).
