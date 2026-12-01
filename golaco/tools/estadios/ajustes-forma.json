@@ -1179,5 +1179,11 @@
    "#f2f2f2",
    "#1a1a1a"
   ]
+ },
+ "estadio centenario|Caxias do Sul": {
+  "cob": {
+   "comp": 105,
+   "cobre": 0.55
+  }
  }
 }

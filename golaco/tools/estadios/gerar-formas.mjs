@@ -8,6 +8,9 @@
 // cadeiras_cor2, cadeiras_padrao) saem da forma que o jogo desenha (a revista contra as fotos: a cadeira 3D = a textura =
 // a base); o homônimo da MESMA cidade ganha a forma da entrada principal (o jogo acha o homônimo pelo clube); nos sem
 // forma, o 'liso' com uma 2ª cor diferente vira 'misto' (o liso não desenha a 2ª cor).
+// Item 8 da FILA (os homônimos de OUTRA cidade: o Estádio Centenário de Caxias do Sul × o Estadio Centenario de Montevidéu):
+// a entrada da pesquisa com `cidade` diferente da da entrada principal vai para o homônimo daquela cidade
+// (base.homonimos[chave]); o ajuste à mão dele é a chave "<chave>|<cidade>" no ajustes-forma.json.
 //   node tools/estadios/gerar-formas.mjs [--pesquisa a.json,b.json] [--saida <estadios.json>] [--so chave1,chave2] [--seco]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -161,9 +164,10 @@ export async function sincronizarCadeiras(base) {
   }
   for (const [k, l] of Object.entries(base.homonimos ?? {})) {
     const t = base.estadios[k];
-    if (!t || !t.forma) continue;
     for (const h of l) {
-      if (h.cidade !== t.cidade) continue;
+      // o homônimo de OUTRA cidade com a forma própria (item 8): as cadeiras pela forma dele
+      if (t && h.cidade !== t.cidade) { if (h.forma && typeof h.forma === 'object') campos(h, h.forma); continue; }
+      if (!t || !t.forma) continue;
       if (JSON.stringify(h.forma ?? null) !== JSON.stringify(t.forma)) { h.forma = JSON.parse(JSON.stringify(t.forma)); n++; }
       campos(h, h.forma);
     }
@@ -179,11 +183,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const faltou = [];
   for (const e of lista) {
     if (SO && !SO.includes(e.chave)) continue;
-    const ent = base.estadios[e.chave];
-    if (!ent) { faltou.push(e.chave); continue; }
+    const principal = base.estadios[e.chave];
+    // o homônimo de outra cidade (item 8): a entrada da pesquisa com a `cidade` dele
+    const outra = e.cidade && principal && e.cidade !== principal.cidade;
+    const ent = outra ? (base.homonimos?.[e.chave] ?? []).find(h => h.cidade === e.cidade) : principal;
+    if (!ent) { faltou.push(outra ? `${e.chave} (${e.cidade})` : e.chave); continue; }
     if (ent.forma && ent.forma.entorno === 'maracana') continue;
     const forma = formaDaPesquisa(e);
-    const aj = ajustes[e.chave];
+    const aj = ajustes[outra ? `${e.chave}|${e.cidade}` : e.chave];
     if (aj) for (const [k, v] of Object.entries(aj)) forma[k] = v && typeof v === 'object' && !Array.isArray(v) && forma[k] && typeof forma[k] === 'object' ? { ...forma[k], ...v } : v;
     // a região (as cores das casas e dos telhados em volta): pelo país do estádio
     if (!forma.regiao) forma.regiao = regiaoDoPais(ent.pais);

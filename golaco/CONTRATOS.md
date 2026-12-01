@@ -3446,7 +3446,15 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
   leem 2: o Barradão, sem o lado de lá, quebrava a página).
 - **Testes**: `teste-estadio-generico` (Node, padrão; os 5 de exemplo + a base inteira: G1 forma válida/quina/túnel, G2
   lugares no degrau e fora dos sólidos, G3 festa, G4 câmera de TV, G5 trilhos do pré-jogo, G6 clássico, G7 desempenho, G8 sem
-  forma nada muda); `teste-prejogo` item 14 com os Aflitos; prints de conferência `tools/prints-estadios.mjs`.
+  forma nada muda, G9 os homônimos: o da mesma cidade com a forma da principal e os do Brasil com forma válida — os de outra
+  cidade com forma entram em G1–G7 como "<chave>|<cidade>"); `teste-prejogo` item 14 com os Aflitos; prints de conferência
+  `tools/prints-estadios.mjs`.
+- **Homônimo de outra cidade com forma própria** (item 8 da FILA: o Estádio Centenário de Caxias do Sul, do Caxias, ×
+  o Estadio Centenario de Montevidéu): a entrada da pesquisa (`tools/estadios/pesquisa-forma-homonimos.json`) leva `cidade`; o
+  `gerar-formas.mjs` grava a forma no homônimo daquela cidade (`homonimos[chave]`) e o ajuste à mão dele é a chave
+  "<chave>|<cidade>" no `ajustes-forma.json`; as cadeiras da base dele pela forma (`sincronizarCadeiras`). O Centenário de
+  Caxias: tigela oval de 1 anel, a social (lado de cá) funda com a cobertura marrom de 105 m só na parte de trás (OSM 643225224),
+  as curvas longe do gol, grená e azul em setores (a foto aérea da GZH, 2023, e a do Commons, 2019).
 
 ## Cara do Total Match no modo ?tm (15/10)
 Pedido do dono: "deixa os botões, menu, tudo com a cara do total match". Só DOM/CSS (hash igual); sem `?tm` nada é baixado.
