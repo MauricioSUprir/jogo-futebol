@@ -1051,6 +1051,11 @@ export const BARREIRA = {
                               // (o topo do pulo fica a ~2,2 m + o raio da bola: o erro para baixo bate nela)
   goleiro: 0.6,               // m — o goleiro fica isto para o lado do 2º pau (a barreira cobre o 1º; mais longe, o chute
                               // por cima dela no canto do 1º pau entrava demais)
+  // (item 11) tiro livre INDIRETO com a bola a menos de `distancia` da linha do gol entre as traves (Regra 13.2: "unless
+  // they are on their own goal line between the goalposts"): a barreira NA LINHA — o goleiro no meio e `n` defensores
+  // espalhados de uma trave à outra, o centro `dentro` m dentro do campo (os pés na linha) e a `trave` m de cada poste; o
+  // companheiro mais perto do cobrador espera a `rola` m ao lado da bola (a IA rola curto para ele, que bate)
+  linha: { n: 6, dentro: 0.3, trave: 0.3, rola: 2.5, rolaMax: 8 },
 };
 
 // Disputa pelo alto (Etapa 4, só na partida; sim.js bolaAltaNoCorpo): no toque aéreo de quem ia na bola (o recebedor
@@ -1209,6 +1214,12 @@ export const FALTAS = {
 
 export const IMPEDIMENTO = {
   tolerancia: 0.1,            // m — "na mesma linha": até isto além da linha ainda vale (o benefício da dúvida)
+  // (item 57) a faixa em que a PARTE que conta (impedimento.js: cabeça, tronco, ombros, pernas e pés, a superfície da junta da
+  // pose do jogo) cai em volta do centro do jogador no sentido do ataque: [centro + antes, centro + alem] m. Medida em 2
+  // partidas IA × IA (386 mil amostras, os dois sentidos): mínimo 0,125, p50 0,33, p99,9 0,90, máximo 1,02 m — com folga. O
+  // carrinho e o mergulho do goleiro (as pernas e o corpo estendidos): ± `especial`. Só custo: fora da faixa a pose não é
+  // calculada; uma faixa estreita demais erraria a decisão (o teste-impedimento C confere com todas as poses)
+  faixa: { antes: -0.2, alem: 1.3, especial: 2.5 },
   linhaMostra: 0.3,           // s — a linha desenhada aparece/some em
   linhaCongela: 2.2,          // s — no apito, a linha do lance fica parada (destacada) por este tempo
   // linha VIVA (a da defesa com a bola rolando, desenho): desligada — dono, 11/10: "não quero a linha de impedimento

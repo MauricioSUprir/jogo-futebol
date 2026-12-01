@@ -116,6 +116,9 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   jogador no desenho (item 133) no PR #666 (30/11); as manchas e as cores dos rostos (item
   134) no PR #668 (30/11); as fotos melhores dos rostos (item 135) no PR #669 (01/12); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33,
   34, 35, 36, 37, 38, 39, 40, 41, 42 e 43.
+  **Dono, 01/12: "B e E, depois G, e o resto"** (o Amigo Oculto e o Hub da Família saíram: "não são usados", PRs #655 e #108
+  fechados) — a ordem em vigor: as categorias B (correções e regras) e E (equilíbrio) em paralelo, depois a G (o 3D no lugar
+  da simulação), depois A, F, H e I. Feito: as REGRAS da B (itens 57, 11, 74, 127, 73 e 78) no PR #670 (01/12).
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -1098,6 +1101,24 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   mais perto deu MENOS botes e mais falta por contato; a demo e os roteiros respondem diferente à mesma alavanca (medir POR MODO:
   juntos, um escondia o outro) e no jogo com a pessoa olhar o lado DELA (chutes, gols, cartões) — a 1ª versão virava a
   dificuldade de cima; a demo de 32 partidas varia ±0,2 entre conjuntos de sementes (decidir com 3–4 conjuntos).
+- **Regras da categoria B** (itens 57, 11, 74, 127, 73 e 78; PR #670; contratos "Impedimento", "Faltas", "Barreira" e
+  "Carrinho (item 34)"; `PESQUISA-ETAPA4.md` §2.1 e §4.1): o **impedimento pela parte do corpo** (`impedimento.js`): a parte
+  mais adiantada entre cabeça, pescoço, tronco, ombros, quadris, joelhos, tornozelos e pontas dos pés (braços e mãos não), na
+  pose do jogo com o raio de cada segmento; a bola pelo centro + o raio. A pose só de quem está na faixa de −0,2 a +1,3 m do
+  centro (`IMPEDIMENTO.faixa`; ±2,5 m no carrinho e no mergulho), com uma memória por chamada; o evento leva `parteAtac`/
+  `parteDef` e o replay SAOT desenha a parede e o plano nelas; a IA decide o passe pela foto (a FORMA de impedimento dela
+  segue pelo centro). 0,81 → 0,89 impedimento por partida, ~+2% de CPU. O **indireto perto do gol** (`bolas-paradas.js
+  barreiraNaLinha`, `partida.js montarBarreiraLinha`): o goleiro e até 6 na linha entre as traves e a IA toca curto para quem
+  bate de primeira; no resto o indireto ganha a barreira comum onde ela cabe. A **SPA na área tentando a bola** é pênalti sem
+  cartão também no bote e na DIVIDIDA; **nenhuma falta tática dentro da própria área** (os pênaltis do painel 17 → 9 em 144:
+  essa falta virava pênalti); a **DIVIDIDA errada** grava a hora `j.semBoteAte`, nada guardado; o **deitado no carrinho** fora
+  das listas do goleiro (varrer, 1×1), do lateral, das cobranças, do escanteio e do toque curto do indireto. O hash da
+  partida muda; o treino fica IGUAL. Lições: regra que depende da pose dos 22 em toda jogada fica cara — uma faixa pela
+  distância do centro decide quem precisa da pose exata, e a prova é a foto da faixa contra o árbitro com todas as poses,
+  passo a passo; a memória de pose por chamada se limpa na entrada de TODA função exportada; tirar uma falta que virava pênalti
+  derruba os pênaltis: medir também o que a regra removida produzia; teste de "descanso" com janela absoluta engana (o defensor
+  se afasta sozinho): comparar pareado, com e sem a ação, no mesmo estado; cobrança nova em dois toques pede a IA esperando o
+  recebedor e o chute de primeira aceitando o toque curto.
 - **Etapa 5 — corpo humano realista** (dono, 22/10: "vamos trabalhar intensivamente no corpo e face dos jogadores"; plano e
   pesquisa em `golaco/PESQUISA-ETAPA5.md`, contrato "Corpo humano realista — Etapa 5.1" no `CONTRATOS.md`): o Rocketbox
   `Sports_Male_02` (MIT) encaixado nas medidas do jogo (`tools/humano/`, README), 25 ossos do desenho pelas juntas

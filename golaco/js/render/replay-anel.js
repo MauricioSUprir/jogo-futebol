@@ -22,8 +22,6 @@
 // ataca; −1 = nenhuma) e as marcas do passo (bit0 = chute ou cabeceio para o gol, bit1 = gol: marcasDoPasso). +~9 KB
 // fixos.
 
-import { J, SEGMENTOS, RAIO_CABECA } from '../anim.js';
-
 export function criarAnel({ ticks = 600, vagas = 26, nj = 19 } = {}) {
   const P = nj * 3, K = P + 3;
   const dados = new Float32Array(ticks * vagas * K);
@@ -276,31 +274,10 @@ export function poseNoTick(a, tick, id, out, xz = null) {
   return null;
 }
 
-// Partes do corpo que valem para o impedimento (IFAB Regra 11: cabeça, tronco e pés; braços e mãos não contam — o
-// ombro só até a axila, e fica de fora). Raio de cada junta = o maior raio das cápsulas válidas que chegam nela
-// (anim.js SEGMENTOS): o ponto mais adiantado de uma cápsula de raios variáveis está numa das esferas das pontas.
-export const JUNTAS_VALEM = [J.pelve, J.lombar, J.peito, J.pescoco, J.cabeca, J.quadrilE, J.quadrilD, J.joelhoE, J.joelhoD, J.tornozeloE, J.tornozeloD, J.pontaE, J.pontaD];
-const BRACO = new Set([J.ombroE, J.ombroD, J.cotoveloE, J.cotoveloD, J.maoE, J.maoD]);
-export const RAIO_PARTE = new Float32Array(19);
-for (const [ja, jb, ra, rb] of SEGMENTOS) {
-  if (BRACO.has(ja) || BRACO.has(jb)) continue;
-  RAIO_PARTE[ja] = Math.max(RAIO_PARTE[ja], ra); RAIO_PARTE[jb] = Math.max(RAIO_PARTE[jb], rb);
-}
-RAIO_PARTE[J.cabeca] = Math.max(RAIO_PARTE[J.cabeca], RAIO_CABECA);
-
-/**
- * A parte do corpo que vale mais adiantada no sentido `lado` (±1: u = x·lado): out {u (da superfície: junta + raio),
- * junta (índice em anim.js JUNTAS)}. Para o atacante, a mais perto do gol que ele ataca; para o defensor (com o mesmo
- * `lado`), a mais perto do gol que ele defende.
- */
-export function parteMaisAvancada(pose, lado, out = { u: -Infinity, junta: -1 }) {
-  out.u = -Infinity; out.junta = -1;
-  for (const j of JUNTAS_VALEM) {
-    const u = pose[j * 3] * lado + RAIO_PARTE[j];
-    if (u > out.u) { out.u = u; out.junta = j; }
-  }
-  return out;
-}
+// Partes do corpo que valem para o impedimento (IFAB Regra 11: cabeça, tronco, ombros, pernas e pés; braços e mãos não
+// contam — "the upper boundary of the arm is in line with the bottom of the armpit"): a MESMA conta da regra
+// (impedimento.js, item 57; antes daqui, sem os ombros). out {u, junta, x, y, z (o ponto da superfície)}.
+export { JUNTAS_VALEM, RAIO_PARTE, parteMaisAvancada } from '../impedimento.js';
 
 const _fa = { tick: -1, time: 0, por: -1, def: -1, linhaX: 0, lado: 1 }, _fb = { tick: -1, time: 0, por: -1, def: -1, linhaX: 0, lado: 1 };
 /**

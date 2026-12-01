@@ -12,6 +12,9 @@
 //     (a bola nas mãos não passa a linha só porque ele virou);
 //  G5 PEGAR com a bola do recuo no pé (na área) → tiro livre INDIRETO do adversário, na linha da pequena área se ela
 //     estava dentro dela (100%); PEGAR sem recuo (bola que veio do adversário) → a bola vai para a mão (100%);
+//  G5e (item 11, Regra 13.2) o tiro livre indireto desse recuo, a 5,5 m do gol: o goleiro e ≥ 3 defensores NA linha do gol entre
+//     as traves e ninguém do time que defende fora dela a menos de 9,15 m da bola, da montagem à cobrança (100%); a IA rola
+//     curto e quem recebe bate (≥ metade);
 //  G5b ENFIADA com a bola nas mãos solta a bola no chão; PEGAR antes de outro tocar → tiro livre indireto (100%);
 //  G5c cabeceio de passe de um companheiro para o goleiro: a mão vale (encaixe, 100%);
 //  G5d (contraprova) chute no ar a ~1 m do goleiro controlado: martelar PEGAR não muda o lance (a bola rápida é da
@@ -209,6 +212,57 @@ function recuar(m, g, d) {
     if (m.naMao === g.id && !m.parada) okLivre++;
   }
   reg('G5 PEGAR sem recuo (bola no pé, na área): a bola vai para a mão', `${okLivre}/${nLivre}`, `${nLivre}/${nLivre}`, okLivre === nLivre);
+}
+// ---------------------------------------------------------------- G5e: o indireto perto do gol (item 11, Regra 13.2)
+// Depois do recuo agarrado (o tiro livre INDIRETO do adversário na linha da pequena área, a 5,5 m do gol): na montagem e até a
+// cobrança, o goleiro e ≥ 3 defensores NA linha do gol entre as traves e ninguém do time que defende fora dela a menos de
+// 9,15 m da bola (antes: todos empurrados para 9,15 m em volta da bola — o goleiro para trás da linha do gol); a IA rola curto
+// (o 1º toque é um passe a ≤ 8 m) e quem recebe bate.
+{
+  let n = 0, ok = 0, rolou = 0;
+  const det = [];
+  for (const sem of [51, 52]) for (const D of [14, 22]) for (const z0 of [-6, 6]) {
+    const { m, g, d } = cenaRecuo(sem, D, z0);
+    const lado0 = m.ataca[0], gx = -lado0 * MX;
+    if (!recuar(m, g, d)) continue;
+    let comPe = false;
+    for (let i = 0; i < 360 && !comPe; i++) { P.passoPartida(m, { x: 0, z: 0, botoes: 0 }); comPe = m.posse === g.id && m.naMao !== g.id && m.controlado[0] === g.id; }
+    let tl = null;
+    for (let i = 0; i < 300 && !tl; i++) {
+      const ev = P.passoPartida(m, { x: 0, z: 0, botoes: i === 2 ? BOTAO.PEGAR ?? 0 : 0 });
+      for (const x of ev) if (x.tipo === 'tiroLivre' && x.indireto) tl = x;
+    }
+    if (!tl) continue;
+    n++;
+    const pr = m.parada, bx = pr.x, bz = pr.z;
+    const naLinha = j => Math.abs(j.x - gx) <= 0.65 && Math.abs(j.z) <= 3.66;
+    let pior = Infinity, minLinha = Infinity, gkLinha = true, passe = null, toque2 = null;
+    for (let i = 0; i < 60 * 12 && !toque2; i++) {
+      const cobrada = m.parada && m.parada.rolou;
+      if (!cobrada && m.parada) {
+        const def = m.jogadores.filter(j => j.time === 0);
+        const gk = def.find(j => j.posicao === 'GOL');
+        if (!gk || !naLinha(gk)) gkLinha = false;
+        minLinha = Math.min(minLinha, def.filter(j => j.posicao !== 'GOL' && naLinha(j)).length);
+        for (const j of def) if (!naLinha(j)) pior = Math.min(pior, Math.hypot(j.x - bx, j.z - bz));
+      }
+      const ev = P.passoPartida(m, { x: 0, z: 0, botoes: 0 });
+      for (const x of ev) {
+        if (!passe && x.tipo === 'passe') passe = { id: x.id, para: m.voo?.para ?? null, tick: m.tick };
+        else if (passe && !toque2 && (x.tipo === 'chute' || x.tipo === 'passe') && x.id !== passe.id) toque2 = x;
+      }
+      if (passe && m.tick - passe.tick > 180) break;
+    }
+    const pr2 = passe && passe.para != null ? m.jogadores.find(o => o.id === passe.para) : null;
+    const curto = !!passe && !!toque2 && toque2.tipo === 'chute';
+    if (curto) rolou++;
+    const bom = gkLinha && minLinha >= 3 && pior >= 9.15 - 0.3;
+    if (bom) ok++;
+    det.push(`${sem}/${D}/${z0}: bola a ${(Math.abs(gx - bx)).toFixed(1)} m, goleiro na linha ${gkLinha ? 'sim' : 'não'}, ${minLinha === Infinity ? 0 : minLinha} na linha, fora dela ≥ ${pior.toFixed(2)} m, ${passe ? 'passe' : 'sem passe'}${toque2 ? ` → ${toque2.tipo}` : ''}${pr2 ? '' : ''}`);
+  }
+  reg('G5e indireto a 5,5 m do gol: o goleiro e ≥ 3 defensores na linha entre as traves, ninguém fora dela a < 9,15 m', `${ok}/${n}${ok < n ? ' · ' + det.filter(x => !/goleiro na linha sim, [3-9] na linha, fora dela ≥ (9\.|[1-9][0-9])/.test(x)).slice(0, 2).join(' | ') : ''}`, `${n}/${n}`, n >= 4 && ok === n);
+  if (process.env.DEPURA) console.log(det.join('\n'));
+  reg('G5e a IA rola curto e quem recebe bate (dois toques)', `${rolou}/${n}`, '≥ metade', n >= 4 && rolou >= n / 2);
 }
 // ---------------------------------------------------------------- G5b: ENFIADA solta no chão; PEGAR de novo = infração
 {

@@ -10,9 +10,11 @@
 //    cilindro, os dois dentro do quadro e sem se tapar; câmera fora das placas e dos bancos;
 //  - cameraSaot(enq, u, out): a câmera na órbita (u de 0 a 1), do alto até o quadro final;
 //  - faseSaot(t, tipo, out): o que aparece em cada instante da análise (parede, plano, pulsos, cor da decisão, selo).
-// O ponto que vale é o CENTRO do corpo (o quadril; impedimento.js decide por ele): a parede e o plano ficam nele e o
-// desenho nunca contradiz a decisão. A cena de posição legal só aparece se também for legal pelas partes do corpo
-// (IFAB: cabeça, tronco e pés; braços não contam) — a imagem nunca mente.
+// O ponto que vale é a PARTE do corpo que conta (item 57; impedimento.js decide por ela: cabeça, tronco, ombros, pernas e
+// pés; braços não): no impedimento marcado, a parede fica na linha da decisão (a parte do penúltimo adversário, a bola ou o
+// meio) e o plano e os pulsos nas partes que a REGRA usou (o evento as leva: parteAtac, parteDef) — o desenho nunca
+// contradiz a decisão; na posição legal, nas partes da pose GRAVADA (a do desenho), e ela só aparece se for legal por elas —
+// a imagem nunca mente. Os quadris (atac, def) ficam para o enquadramento (cada jogador um cilindro).
 import { REPLAY, CAMPO } from '../config.js';
 import { J } from '../anim.js';
 import {
@@ -39,40 +41,58 @@ function quadril(anel, tick, id) {
   return { x: _xz.x, z: _xz.z, y: _pose[J.pelve * 3 + 1] };
 }
 
+const _pp = { u: 0, junta: -1, x: 0, y: 0, z: 0 };
+/** A parte que conta do jogador `id` no passo `tick` pela pose GRAVADA ({x, y, z, junta}; null fora do anel). */
+function parteGravada(anel, tick, id, lado) {
+  if (id == null || id < 0 || !poseNoTick(anel, tick, id, _pose)) return null;
+  parteMaisAvancada(_pose, lado, _pp);
+  return { x: _pp.x, y: _pp.y, z: _pp.z, junta: _pp.junta };
+}
+/** [x, y, z, junta] (o evento da regra) → {x, y, z, junta}. */
+const daRegra = p => (p ? { x: p[0], y: p[1], z: p[2], junta: p[3] } : null);
+
 /**
  * Monta a cena (posições no passo da foto): {tipo, fotoTick, idAtac, idDef, idPor, linhaX, lado, margem, mesmaLinha,
- * atac {x, z, y}, def {x, z, y} | null, por {x, z, y} | null, bola {x, y, z}, zMin, zMax (a faixa em z da parede)}.
- * margem = (linhaX − x do atacante) · lado: > 0 = atrás da linha (legal); < −tolerância = impedido.
+ * atac {x, z, y}, def {x, z, y} | null (os quadris: o enquadramento), pAtac {x, y, z, junta}, pDef {x, y, z, junta} | null
+ * (as partes que contam: o plano, a parede e os pulsos), por {x, z, y} | null, bola {x, y, z}, zMin, zMax (a faixa em z da
+ * parede)}. margem = (linhaX − x da parte do atacante) · lado: > 0 = atrás da linha (legal); < −tolerância = impedido.
+ * `parteAtac`/`parteDef` ([x, y, z, junta], as da regra: o impedimento marcado); sem elas, as da pose gravada — e, na
+ * posição legal, a parede na parte gravada do defensor (a linha da imagem; a regra já a deu como legal).
  */
-function montarCena(anel, tipo, fotoTick, idAtac, idDef, idPor, linhaX, lado) {
+function montarCena(anel, tipo, fotoTick, idAtac, idDef, idPor, linhaX, lado, parteAtac = null, parteDef = null) {
   const atac = quadril(anel, fotoTick, idAtac);
   if (!atac) return null;
   const def = quadril(anel, fotoTick, idDef);
   const por = idPor !== idAtac ? quadril(anel, fotoTick, idPor) : null;
   const b = bolaNoTick(anel, fotoTick, _b);
   const bola = b ? { x: b.x, y: b.y, z: b.z } : { x: linhaX, y: 0.11, z: atac.z };
-  const margem = (linhaX - atac.x) * lado;
+  const pAtac = daRegra(parteAtac) ?? parteGravada(anel, fotoTick, idAtac, lado) ?? { x: atac.x, y: atac.y, z: atac.z, junta: -1 };
+  const pDef = def ? daRegra(parteDef) ?? parteGravada(anel, fotoTick, idDef, lado) : null;
+  if (tipo === 'legal' && pDef && !parteDef) linhaX = pDef.x;
+  const margem = (linhaX - pAtac.x) * lado;
   // a parede só onde estão os jogadores do lance (± margemZ): uma parede de 68 m encheria o quadro (a câmera fica perto)
   const z0 = Math.min(atac.z, def ? def.z : bola.z), z1 = Math.max(atac.z, def ? def.z : bola.z);
   return {
     tipo, fotoTick, idAtac, idDef: def ? idDef : -1, idPor: por ? idPor : -1, linhaX, lado, margem,
-    mesmaLinha: Math.abs(margem) <= S.mesmaLinha, atac, def, por, bola,
+    mesmaLinha: Math.abs(margem) <= S.mesmaLinha, atac, def, pAtac, pDef, por, bola,
     zMin: clamp(z0 - S.parede.margemZ, -CAMPO.meioZ, CAMPO.meioZ), zMax: clamp(z1 + S.parede.margemZ, -CAMPO.meioZ, CAMPO.meioZ),
   };
 }
 
 /**
  * Cena do impedimento MARCADO: ev = {fotoTick, id (o impedido), defensor (id do penúltimo na foto; null = a linha era a
- * bola ou o meio), por (quem passou), linhaX, lado (±1: para onde o time do impedido ataca)}. null fora do anel.
+ * bola ou o meio), por (quem passou), linhaX, lado (±1: para onde o time do impedido ataca), parteAtac, parteDef ([x, y, z,
+ * junta] das partes que a regra usou: impedimento.js; ausentes, as da pose gravada)}. null fora do anel.
  */
 export function cenaImpedimento(anel, ev) {
   if (ev.fotoTick == null || anel.slot(ev.fotoTick) < 0) return null;
-  return montarCena(anel, 'impedimento', ev.fotoTick, ev.id, ev.defensor ?? -1, ev.por ?? -1, ev.linhaX, ev.lado >= 0 ? 1 : -1);
+  return montarCena(anel, 'impedimento', ev.fotoTick, ev.id, ev.defensor ?? -1, ev.por ?? -1, ev.linhaX, ev.lado >= 0 ? 1 : -1,
+    ev.parteAtac ?? null, ev.parteDef ?? null);
 }
 
 // ------------------------------------------------------------------------------------------------ posição legal
 const _cad = [], _f = { tick: -1, time: 0, por: -1, def: -1, linhaX: 0, lado: 1 };
-const _pa = { u: 0, junta: -1 }, _pd = { u: 0, junta: -1 };
+const _pa = { u: 0, junta: -1, x: 0, y: 0, z: 0 }, _pd = { u: 0, junta: -1, x: 0, y: 0, z: 0 };
 const _poseD = new Float32Array(19 * 3);
 
 /** A foto ficou com o time `time` (sem zerar nem passar ao adversário) do passo `de` ao `ate`? */
@@ -97,16 +117,16 @@ function terminaEmChuteOuGol(anel, c, time, opc, ate) {
 
 /**
  * Margem e legalidade de uma cadeia (critérios iii–v): {margem, legalPartes, uAtac, uDef} ou null (a linha era a bola
- * ou o meio, ou alguém fora do anel).
+ * ou o meio, ou alguém fora do anel). Desde o item 57 a margem é pelas PARTES da pose gravada (a do defensor − a do
+ * atacante, no sentido do ataque), como a regra (antes, pelo centro).
  */
 export function medirCadeia(anel, c) {
   if (c.def < 0) return null;                                      // (iii) a linha era a bola ou o meio-campo
-  const b = jogadorNoTick(anel, c.passeTick, c.id, _jg);
-  if (!b) return null;
-  const margem = (c.linhaX - b.x) * c.lado;                        // (iv) pelo centro
+  if (!jogadorNoTick(anel, c.passeTick, c.id, _jg)) return null;
   if (!poseNoTick(anel, c.passeTick, c.id, _pose)) return null;
   if (!poseNoTick(anel, c.passeTick, c.def, _poseD)) return null;
   parteMaisAvancada(_pose, c.lado, _pa); parteMaisAvancada(_poseD, c.lado, _pd);
+  const margem = _pd.u - _pa.u;                                    // (iv) pelas partes
   return { margem, legalPartes: _pa.u <= _pd.u, uAtac: _pa.u, uDef: _pd.u, juntaAtac: _pa.junta, juntaDef: _pd.junta };   // (v)
 }
 
@@ -116,8 +136,8 @@ export function medirCadeia(anel, c) {
  * primeiro passe que vale: o começo do plano de TV + 0,5 s), teste (sem o critério i), limite (m; padrão S.limite),
  * semPartes (sem o critério v: só para medir a contradição centro × partes — tools/medir-saot.mjs)}.
  * Critério: (i) o lance termina em gol do time (ou, na pausa, em chute/gol) sem a foto zerar no caminho; (ii) cadeia A→B
- * do time no anel, depois do último corte; (iii) a linha era um defensor; (iv) margem pelo centro em [−mesmaLinha,
- * limite]; (v) legal também pelas partes do corpo, sem tolerância. A de menor margem; null se nenhuma.
+ * do time no anel, depois do último corte; (iii) a linha era um defensor; (iv) margem pelas partes (a da pose gravada)
+ * em [−mesmaLinha, limite]; (v) legal pelas partes do corpo, sem tolerância. A de menor margem; null se nenhuma.
  */
 export function checagemLegal(anel, opc = {}) {
   if (anel.ultimo < 0) return null;

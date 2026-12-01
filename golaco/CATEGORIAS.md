@@ -2,7 +2,7 @@
 
 > Resumo da `golaco/FILA.md` (lá estão o status, a evidência e o plano de cada item).
 > **Como funciona:** o dono escolhe a categoria; nada começa sem o aval dele. Cada item vira um PR.
-> Atualizado em 20/11.
+> Atualizado em 01/12. Ordem do dono (01/12): **"B e E, depois G, e o resto"**.
 
 **Legenda:** 🆕 pedido novo (23/10 ou 29/10) · 🔎 achado na entrega do carrinho, da faixa de baixo, do placar, da câmera, da mira (02/11) ou da pausa e da tela antes do jogo (04/11) ou da escalação em pé, da foto do autor e do tempo de jogo e da dificuldade (05/11) ou do clássico e do CI do #621 (06/11) · ⏳ espera o seu aval para começar · ⭐ prioridade pedida pelo dono · ⚙️ muda as partidas (os lances do jogo) · ✅ entregue
 
@@ -16,19 +16,19 @@
 
 ---
 
-## 🛠️ B. Correções e regras — ~34 h
+## 🛠️ B. Correções e regras — ~18,5 h a fazer ⚙️ *(escolhida em 01/12)*
 
 | nº | o que é | horas |
 |---|---|---|
-| 57 | 🆕 ⚙️ **Impedimento pela parte do corpo mais perto do gol** (não pelo centro), e o replay com as linhas nesses pontos | 6 |
+| 57 | ✅ **Impedimento pela parte do corpo mais adiantada que conta** (cabeça, tronco, pés; braços e mãos não), na pose do jogo, e o replay com a parede e o plano nessas partes (#670) | 6 |
 | 8 | Estádios de nome igual: falta a forma do Centenário de Caxias do Sul (o de Montevidéu ficou certo no #596) | 1 |
 | 9 | Duas metas da condução que seguem marcadas como pendentes | 0,5 |
 | 10 | Textos da documentação que contradizem o código | 1 |
-| 11 | ⚙️ Tiro livre indireto perto do gol: os defensores na linha entre as traves | 4 |
-| 74 | 🔎 ⚙️ ⏳ SPA na área tentando a bola sem cartão também no bote da IA e na DIVIDIDA (Regra 12.4; no carrinho já é assim) | 1,5 |
-| 73 | 🔎 O "descanso" da DIVIDIDA errada fica guardado e tira o bote da IA desse jogador mais tarde | 1 |
+| 11 | ✅ Tiro livre indireto perto do gol: o goleiro e os defensores na linha entre as traves e a IA cobrando em dois toques (#670) | 4 |
+| 74 | ✅ SPA na área tentando a bola sem cartão também no bote da IA e na DIVIDIDA (#670) | 1,5 |
+| 73 | ✅ O "descanso" da DIVIDIDA errada pelo relógio, sem nada guardado (#670) | 1 |
 | 72 | 🔎 O mergulho do goleiro e o pulo do cabeceio continuam no desenho durante o intervalo | 2 |
-| 78 | 🔎 Carrinho: conferir as outras listas onde o jogador deitado ainda pode contar | 2 |
+| 78 | ✅ Carrinho: o deitado fora das listas do goleiro, do lateral, das cobranças e do escanteio (#670) | 2 |
 | 71 | 🔎 Um item do teste do estádio (o "GOL!" na tela) que não mede nada | 1 |
 | 81 | 🔎 Testes de tela que oscilaram sem ligação com a mudança (a contagem de programas de shader na cena de substituição; a aba parada do online; o aviso do "Simular o resto" no teste do TM; o pico de CPU no replay de parada do CI do #599; o tempo dos lugares do estádio genérico no CI do #600; os passos do jogo no teste do TM com a máquina cheia, na entrega do item 29) | 4 |
 | 92 | ✅ Os tempos dos testes da mira na divisão do CI: 287 s e 130 s, do log do CI (#613) | 0,25 |
@@ -42,7 +42,7 @@
 | 113 | 🔎 Conferir rodando o que a foto do autor não rodou: o online com uma pessoa na edição pro e a outra na pública, o aviso "Conexão instável" escondido na comemoração, as fotos nas fichas no Modo Livre e nos Pênaltis, e se o boneco parece com a foto (fora dos rostos reais) | 2 |
 | 114 | ✅ Os tempos do teste da dificuldade (792 s), do teste da pausa (250 s) e do teste da tela antes do jogo (430 s) na divisão do CI, do log do 1º CI do #618 (#619) | 0,25 |
 | 115 | 🔎 Conferir rodando o que o tempo de jogo e a dificuldade não rodaram depois da revisão: o online do TM, o TM na edição pública, os Pênaltis e o Modo Livre do TM, o Viverde e o ‹ › da pausa num celular de verdade | 1,5 |
-| 127 | 🔎 A falta tática dentro da própria área (o zagueiro batido puxa a camisa e é pênalti com amarelo): tirar, como já é no "segurar" | 1 |
+| 127 | ✅ Nenhuma falta tática dentro da própria área (#670) | 1 |
 | 128 | 🔎 Um teste de desempenho no celular (informativo) acusa sobra de memória depois de 10 substituições (geometrias 33 → 37) e a CPU da comemoração acima do jogo; já acontecia antes dos itens 124–126 | 2 |
 
 ---
@@ -78,7 +78,7 @@
 
 ---
 
-## ⚖️ E. Equilíbrio — ~38 h ⚙️ *(depois da IA)*
+## ⚖️ E. Equilíbrio — ~38 h ⚙️ *(escolhida em 01/12)*
 
 | nº | o que é | horas |
 |---|---|---|
@@ -145,7 +145,7 @@
 
 ---
 
-## 🔁 G. O 3D no lugar da simulação — ~47 h
+## 🔁 G. O 3D no lugar da simulação — ~47 h *(escolhida em 01/12: depois da B e da E)*
 
 | nº | o que é | horas |
 |---|---|---|
@@ -337,6 +337,7 @@
 
 ## ✅ Entregue nesta rodada
 
+- ⚖️ As regras da categoria B: o impedimento pela parte do corpo mais adiantada que conta (cabeça, tronco, pés; braços e mãos não), também no replay; no tiro livre indireto perto do gol o goleiro e a barreira na linha entre as traves; a tentativa de jogar a bola na área é pênalti sem cartão também no bote e na DIVIDIDA; nenhuma falta tática dentro da própria área; a DIVIDIDA errada não tira mais o bote depois; o jogador deitado no carrinho não conta mais como quem está de pé (itens 57, 11, 74, 127, 73, 78, #670).
 - 📷 Fotos melhores para 5 rostos reais (Anthony Valencia, Weverton, Jhon Arias, Luiz Gustavo, Adson), escolhidas pela medida; para os de brilho estourado (Pablo Maia, Felipe Jonatan, Braithwaite, Lucas Ramon, Neto Moura) não há foto livre melhor (#669)
 - 🙂 Os rostos sem manchas e com as cores certas: saíram a bochecha verde, a linha escura do nariz e o salpicado; o corpo e o pescoço no tom do rosto; quem não tem rosto real ganhou a cor da pele e do cabelo da foto dele (#668)
 - 📏 A altura e o físico de cada jogador: cada um desenhado com a altura e o porte dele (o goleiro e o zagueiro altos, o ponta mais baixo, o forte mais largo, o magro mais fino), pelos dados reais do TM; os pés, a cabeça no cabeceio e as mãos do goleiro continuam exatos e o jogo é o mesmo (#666)

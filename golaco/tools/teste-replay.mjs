@@ -339,11 +339,15 @@ else try {
       meta('F3 só os jogadores do lance na análise (2–3); todos no P1', `análise ${d2.join('/')}, P1 ${d1.join('/')}`, `análise 2 ou 3; P1 ${22 + nTec}`, p2.length > 0 && d2.every(n => n >= 2 && n <= 3) && d1.length > 0 && d1.every(n => n === 22 + nTec));
       const fq = finais[0];
       const noAnel = fq ? await pg.evaluate(({ foto, a, d }) => ({ atac: window.__golaco.replay.noAnel(foto, a), def: d >= 0 ? window.__golaco.replay.noAnel(foto, d) : null }), { foto, a: fq.idAtac, d: fq.idDef }) : null;
-      const okX = !!noAnel && !!noAnel.def && Math.abs(fq.xParede - noAnel.def.x) < 1e-4 && Math.abs(fq.xPlano - noAnel.atac.x) < 1e-4 && Math.abs(fq.xParede - lx) < 1e-4;
+      // (item 57) a parede na PARTE do defensor que conta (= a linha do evento) e o plano na do atacante (as do evento: a regra
+      // decide por elas); os centros no anel a ≤ 1,3 m delas (a faixa da parte em volta do centro)
+      const pd = r.ev.parteDef, pa = r.ev.parteAtac;
+      const okX = !!noAnel && !!noAnel.def && !!pd && !!pa && Math.abs(fq.xParede - pd[0]) < 1e-4 && Math.abs(fq.xPlano - pa[0]) < 1e-4 && Math.abs(fq.xParede - lx) < 1e-4
+        && Math.abs(fq.xParede - noAnel.def.x) <= 1.3 && Math.abs(fq.xPlano - noAnel.atac.x) <= 1.3;
       const alem = fq ? (fq.xPlano - fq.xParede) * fq.lado : NaN;
       // a cor entra em 0,15 s depois da decisão: o último quadro final já está todo vermelho
       const fu = finais.at(-1);
-      meta('F4 parede no x do defensor (= a linha) e plano no x do atacante, conferidos no anel; o plano passa a parede > 0,10 m', fq && noAnel ? `parede ${fq.xParede.toFixed(4)} × defensor ${noAnel.def?.x.toFixed(4)} × linha ${lx.toFixed(4)}; plano ${fq.xPlano.toFixed(4)} × atacante ${noAnel.atac?.x.toFixed(4)}; além ${f2(alem)} m; no fim, plano #${fu.corPlano?.toString(16)}` : '-',
+      meta('F4 parede na parte do defensor (= a linha) e plano na parte do atacante (as do evento); o plano passa a parede > 0,10 m', fq && noAnel ? `parede ${fq.xParede.toFixed(4)} × parte do defensor ${pd ? pd[0].toFixed(4) : '-'} (centro ${noAnel.def?.x.toFixed(4)}) × linha ${lx.toFixed(4)}; plano ${fq.xPlano.toFixed(4)} × parte do atacante ${pa ? pa[0].toFixed(4) : '-'} (centro ${noAnel.atac?.x.toFixed(4)}); além ${f2(alem)} m; no fim, plano #${fu.corPlano?.toString(16)}` : '-',
         '|Δ| < 1e-4; > 0,10 m; vermelho (#ff3b30)', okX && alem > 0.10 && fu.corPlano === 0xff3b30 && finais.every(q => q.planosVis && q.xParede === fq.xParede && q.xPlano === fq.xPlano));
       const depois = await pg.evaluate(() => { const g = window.__golaco, t0 = g.mundo.tick; let linha = 0, planos = 0, selo = 0; for (let i = 0; i < 60; i++) { g.relogio.avancar(1000 / 60, { desenhar: false }); if (g.linhaImpedimento.visivel) linha++; if (g.replay.planos?.visivel) planos++; if (!document.getElementById('terco').hidden) selo++; } return { linha, planos, selo, rp: g.replay.estado.ativo, parada: g.mundo.parada?.tipo ?? null, andou: g.mundo.tick - t0 }; });
       meta('C6 depois do replay: a linha, os planos e o selo não ficam no jogo e o tiro livre segue', `linha em ${depois.linha}, planos em ${depois.planos}, selo em ${depois.selo} de 60 quadros, replay ${depois.rp}, parada ${depois.parada}, a sim andou ${depois.andou} passos`, 'linha 0, planos 0, selo 0, replay não, anda',

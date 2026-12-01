@@ -20,9 +20,9 @@
 //     que toda função do árbitro (faltas.js chanceFaltaBote, fatorForca/forcaContato, chanceFaltaDividida, chanceClara,
 //     ataquePromissor, faltaNoBote, faltaNaCarga, faltaTatica (também com o mesmo segura), faltaNoCarrinho, montarFalta; partida.js regrasPartida com a falta
 //     pendente; defesa.js chanceDividida e semAtropelar) dá o MESMO resultado e o MESMO estado do m.rng com e sem m.classico.
-//  K5 o segura não vale na PRÓPRIA área (lá a falta tática com SPA é pênalti): numa cena montada com o batido colado atrás do
-//     condutor num ataque promissor, faltaTatica com segura 2 e com 1 dá o MESMO resultado em 2000 estados do sorteio dentro
-//     da área e resultados diferentes fora dela (a cena não é vazia: há faltas nos dois lugares).
+//  K5 o segura não vale na PRÓPRIA área: numa cena montada com o batido colado atrás do condutor num ataque promissor,
+//     faltaTatica com segura 2 e com 1 em 2000 estados do sorteio — dentro da área NENHUMA falta tática com os dois (item 127:
+//     lá ela seria pênalti; antes, o mesmo resultado com faltas) e fora dela mais faltas com o segura 2.
 //  KI a instrumentação só lê: a cópia com os ganchos ligados dá o mesmo hash da lógica original.
 // Medidas (pareadas: as mesmas sementes com e sem o clássico; "PROVADO" = bootstrap pareado e estratificado por modo, 2000×,
 // unilateral 95%; as metas reprovam só quando PROVAM, nunca pelo ponto — lição do D3/D8):
@@ -289,9 +289,9 @@ async function principal() {
   // ----------------------------------------------------------------------------------------------- K5 o segura fora da área
   {
     const k5 = seguraNaArea(L);
-    reg('K5. o segura do clássico não vale na própria área: faltaTatica com segura 2 = com 1 dentro dela (2000 sorteios); fora dela, mais faltas',
+    reg('K5. o segura do clássico não vale na própria área: nenhuma falta tática dentro dela com segura 1 e 2 (2000 sorteios; item 127); fora dela, mais faltas',
       `dentro: ${k5.area.dif} diferentes (${k5.area.f1} → ${k5.area.f2} faltas); fora: ${k5.fora.dif} diferentes (${k5.fora.f1} → ${k5.fora.f2})`,
-      'dentro 0 diferentes (com faltas); fora > 0', k5.area.dif === 0 && k5.area.f1 > 0 && k5.fora.dif > 0 && k5.fora.f2 > k5.fora.f1);
+      'dentro 0 faltas; fora > 0 diferentes', k5.area.dif === 0 && k5.area.f1 === 0 && k5.area.f2 === 0 && k5.fora.dif > 0 && k5.fora.f2 > k5.fora.f1);
   }
 
   // ----------------------------------------------------------------------------------------------- tarefas
