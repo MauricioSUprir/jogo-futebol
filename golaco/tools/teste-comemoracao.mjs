@@ -104,7 +104,8 @@ const CONHECIDAS = [3, 35, 19, 22, 21, 40];
 const gols = [];
 {
   const usadas = new Set();
-  const tentar = s => { if (usadas.has(s)) return; usadas.add(s); const g = golNaturalNode(L, s, 4000); if (g) gols.push({ ...g, nome: `natural (semente ${s})` }); };
+  const tentar = s => { if (usadas.has(s)) return; usadas.add(s); const g = golNaturalNode(L, s, 4000); if (g && !g.gol.contra) gols.push({ ...g, nome: `natural (semente ${s})` }); };
+  // o gol contra natural fica de fora (a semente passa): o contra é o roteirizado, e as metas por autor contam os 5 naturais
   for (const s of CONHECIDAS) { if (gols.length >= 5) break; tentar(s); }
   for (let s = 1; s <= 80 && gols.length < 5; s++) tentar(s);
   reg('gols naturais (IA × IA) achados', gols.map(g => `s${g.semente}@${g.golTick} t${g.gol.time}`).join(', '), '5', gols.length === 5);
