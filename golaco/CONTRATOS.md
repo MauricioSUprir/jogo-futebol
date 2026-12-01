@@ -7411,3 +7411,17 @@ mudam. Pesquisa: `PESQUISA-ETAPA5.md` "O físico de cada jogador".
   Sem `skinFoto`, o `look.skin` é o sorteio e o 3D não o usa (`peleDoLook`).
 - As texturas da liga saem de UMA rodada do `processar_liga.py` da árvore (sem passes à parte): o mesmo código dá os mesmos
   arquivos.
+
+## Rostos reais — as fotos melhores (01/12; item 135; complementa "Rostos reais — Etapa 5.2" e "o v5")
+
+- A foto de cada rosto é escolhida PELA MEDIDA entre as candidatas livres (`tools/rostos-reais/fotos_candidatas.py` +
+  `avaliar_candidatas.py`; README 4d), não pela data. Trocar exige as manchas v2 (C34) menores, o SFace (o render de frente × a
+  foto do TM) ≥ o de hoje − 0,005, a nitidez da foto ≥ 60 e o C20 em zero; rosto novo exige nitidez ≥ 60, manchas ≤ 8%, SFace
+  ≥ 0,25, o 1º lugar na galeria e o C20 em zero (e olhar a textura e o close). A medida no jogo (o close de frente, antes e depois na MESMA rodada) confere; a troca que desce nela
+  fica de fora.
+- As regras da foto não mudaram: de frente e neutra (os limites do README), a pessoa certa pelo SFace contra a foto do TM (≥ 0,40;
+  ≥ 0,6 com outro rosto ou outro jogador no título), licença livre lida na página do arquivo, documento nunca.
+- `foto.fonte` é 'commons' também quando a foto é a MESMA da do TM em resolução maior (a miniatura de 1280 do mesmo arquivo); a
+  pose e a expressão do índice (`foto.av`, o R7) são as medidas na foto usada.
+- O autor do crédito sai do nome do modelo Creator quando a página o usa (`commons_paginas.py autor_da_celula`).
+- O índice, as texturas, as formas e os créditos saem do `processar_liga.py` da árvore; quem não mudou fica com os mesmos bytes.

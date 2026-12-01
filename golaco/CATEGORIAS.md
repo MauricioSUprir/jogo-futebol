@@ -194,6 +194,7 @@
 | 132 | ✅ **O físico de cada jogador como o de verdade**: os jogadores reais da versão de teste com a altura e o peso reais (do Wikidata: a altura de mais da metade, 94% na Premier League), e os outros com a altura e o peso de verdade da posição deles (goleiro ~1,89 m, zagueiro ~1,87, centroavante ~1,83, ponta ~1,76) e da liga (a italiana mais alta, a mexicana mais baixa) — antes todo mundo tinha de 1,68 a 1,96 m por sorteio, igual em qualquer posição (#665) | 6 |
 | 133 | ✅ **A altura e o físico de cada jogador**: cada um com a altura e o porte de verdade — o goleiro e o zagueiro altos, o ponta mais baixo, o forte mais largo e o magro mais fino —, pelos dados do TM ou, nos fictícios, pela posição; os pés, a cabeça no cabeceio, as mãos do goleiro e a perna do carrinho continuam exatos (#666) | ~10 |
 | 134 | ✅ **Os rostos sem manchas e com as cores certas**: a bochecha verde, a linha escura ao lado do nariz e o salpicado saíram; a pele do corpo e do pescoço no tom do rosto; quem não tem rosto real ganhou a cor da pele e do cabelo da foto dele no TM (#668). O brilho que vem da própria foto ficou nos piores (precisa de foto nova) | 8 |
+| 135 | ✅ **Fotos melhores para os rostos reais**: cinco jogadores ganharam uma foto melhor, escolhida pela medida das manchas e da semelhança (o Anthony Valencia e o Weverton com fotos de 2026; o Jhon Arias, o Luiz Gustavo e o Adson com a mesma foto em resolução maior); nenhum rosto novo passou na régua. Para o Pablo Maia, o Felipe Jonatan, o Braithwaite, o Lucas Ramon e o Neto Moura não há foto livre melhor: ficaram, e a troca pela cabeça genérica espera a sua escolha (#669) | ~6 |
 | 54 | Rostos reais das outras ligas (uma por PR) | ~5 por liga |
 | 55 | Os 418 estádios sem forma própria, em lotes | ~10 por lote |
 
@@ -336,6 +337,7 @@
 
 ## ✅ Entregue nesta rodada
 
+- 📷 Fotos melhores para 5 rostos reais (Anthony Valencia, Weverton, Jhon Arias, Luiz Gustavo, Adson), escolhidas pela medida; para os de brilho estourado (Pablo Maia, Felipe Jonatan, Braithwaite, Lucas Ramon, Neto Moura) não há foto livre melhor (#669)
 - 🙂 Os rostos sem manchas e com as cores certas: saíram a bochecha verde, a linha escura do nariz e o salpicado; o corpo e o pescoço no tom do rosto; quem não tem rosto real ganhou a cor da pele e do cabelo da foto dele (#668)
 - 📏 A altura e o físico de cada jogador: cada um desenhado com a altura e o porte dele (o goleiro e o zagueiro altos, o ponta mais baixo, o forte mais largo, o magro mais fino), pelos dados reais do TM; os pés, a cabeça no cabeceio e as mãos do goleiro continuam exatos e o jogo é o mesmo (#666)
 - 📏 O físico de verdade: os jogadores reais da versão de teste com a altura e o peso reais (do Wikidata) e os outros com os da posição e da liga deles (goleiro ~1,89 m, ponta ~1,76); antes todo mundo tinha de 1,68 a 1,96 m por sorteio (#665)

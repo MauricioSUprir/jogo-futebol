@@ -15,6 +15,8 @@ import sys, os, re, json, time, math, html, urllib.parse, urllib.request
 import numpy as np, cv2, mediapipe as mp
 from mediapipe.tasks import python as mpt
 from mediapipe.tasks.python import vision
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from commons_paginas import autor_da_celula, entidade_html  # (01/12: o autor do modelo Creator; o Wikidata pela página)
 cred, liga, modelo, saida = sys.argv[1:5]
 MAX = int(sys.argv[5]) if len(sys.argv) > 5 else 10 ** 9
 os.makedirs(os.path.join(saida, 'fotos'), exist_ok=True)
@@ -116,7 +118,7 @@ def info_arquivo(titulo):
     m = re.search(r'licensetpl(?:_|&#95;)short"[^>]*>([^<]*)<', s)
     r['licenca'] = html.unescape(m.group(1)).strip() if m else ''
     m = re.search(r'fileinfotpl(?:_|&#95;)aut"[^>]*>[^<]*</td>\s*<td[^>]*>(.*?)</td>', s, re.S)
-    r['autor'] = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', m.group(1)))).strip()[:120] if m else ''
+    r['autor'] = autor_da_celula(m.group(1)) if m else ''
     m = re.search(r'class="fullImageLink"[^>]*><a href="([^"?]+)', s)
     r['original'] = m.group(1) if m else None
     m = re.search(r'\(([\d,.]+) × ([\d,.]+) pixels', s)
@@ -188,7 +190,10 @@ for n, l in enumerate(linhas[:MAX]):
     ent = {'v': 3, 'jogador': nome, 'arquivo_tm': arq, 'wikidata': q.group(1) if q else None, 'atual': ma.group(1) if ma else None}
     if not q:
         ent['erro'] = 'sem wikidata'; manifesto[arq] = ent; continue
-    d = pegar(f'https://www.wikidata.org/wiki/Special:EntityData/{q.group(1)}.json', binario=False)
+    d = pegar(f'https://www.wikidata.org/wiki/Special:EntityData/{q.group(1)}.json', binario=False, tent=1)
+    if not d:  # o Special:EntityData dá 429 daqui desde 01/12: a página da entidade (commons_paginas.py)
+        bh = pegar(f'https://www.wikidata.org/wiki/{q.group(1)}')
+        d = entidade_html(bh.decode('utf-8', 'replace'), q.group(1)) if bh else None
     if not d:
         ent['erro'] = 'wikidata não respondeu'; manifesto[arq] = ent; continue
     e = next(iter(d['entities'].values())); c = e.get('claims', {})
@@ -234,7 +239,8 @@ for n, l in enumerate(linhas[:MAX]):
             img = cv2.imdecode(np.frombuffer(b, np.uint8), cv2.IMREAD_COLOR)
             if img is None: break
             av = avaliar(img)
-            fila = [2560] if larg == 1280 and av and av['io'] < 45 and img.shape[1] >= 1280 else []
+            # (01/12: a miniatura de 2560 só com FOTO_GRANDE=1 — a largura fora das prontas dá 429 da geração de miniatura)
+            fila = [2560] if os.environ.get('FOTO_GRANDE') == '1' and larg == 1280 and av and av['io'] < 45 and img.shape[1] >= 1280 else []
         idv = None
         if ref_id is not None and av:
             e2 = identidade(img); idv = None if e2 is None else round(float(sface.match(ref_id, e2, cv2.FaceRecognizerSF_FR_COSINE)), 3)
