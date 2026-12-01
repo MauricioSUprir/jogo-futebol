@@ -171,6 +171,7 @@ export const TEMPOS_NAVEGADOR = {
   // do #510 (mais 2 páginas, ~180 s); acertar pelo log do CI
   'teste-cenas-tela.mjs': 1020,
   'teste-penaltis-tela.mjs': 60,
+  'teste-mata-mata-tela.mjs': 80, // itens 36 e 37 (medido: ~51 s aqui, 01/12)
   'teste-livre-tela.mjs': 120,
   // (item 58: a pausa do FC 24 — 184 s inteiro com a carga 3–8 na revisão; com as telas do PC fora do 16:9, o fim do TM no PC e
   // o online em 6 telas da revisão, 390 s aqui dividindo a máquina com outro teste de navegador (carga ~9) e 33–71 s por parte

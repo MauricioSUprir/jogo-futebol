@@ -32,6 +32,8 @@ const LISTA = [
   ['cena de substituição e faixa ENTRA/SAI (fila depois do replay, pular, pausa, celular, nada encosta; hash igual)', 'teste-substituicao-tela.mjs', { deploy: true }],
   ['cenas das paradas: cartão (o cartão na mão, a tarja só na cena, pular, sem o ícone, hash igual, celular e corpo novo, cartão → replay de parada, vantagem que virou gol, TM expulso), intervalo e pós-jogo (o mundo parado até a faixa final, tarjas = súmula, melhor em campo, troca de camisa, melhores momentos, celular, corpo novo, TM, online)', 'teste-cenas-tela.mjs', { deploy: true }],
   ['Pênaltis 3D (disputa até o fim, bolinhas, faixa, teclado com a câmera atrás do cobrador, celular, ?tm)', 'teste-penaltis-tela.mjs', { deploy: true }],
+  // Itens 36 e 37 (categoria G): a prorrogação e os pênaltis no mesmo jogo, na página
+  ['mata-mata na tela (itens 36 e 37: as faixas da prorrogação, o relógio 90–120, a disputa no mesmo jogo com o placar do jogo, o fim, Jogar de novo, celular, ?tm com o Simular o resto e o tm3d:fim, sem a opção nada muda nem baixa)', 'teste-mata-mata-tela.mjs', { deploy: true }],
   // (item 65: a mira minimalista pelos pixels — largura, contraste dia/noite, o anel, o arco, o custo — e a curva por arrasto com
   // toque de verdade, também em 568×320 com o entalhe)
   ['bolas paradas no estilo FIFA (câmera atrás do cobrador nos 4 tipos, nada na lente, a mira da cobrança mirada, a curva no teclado e por arrasto no toque; PC e celular)', 'teste-bola-parada-tela.mjs'],

@@ -53,6 +53,24 @@ export function notasOcultasDoPedido(pedido) {
   return !!(p && typeof p === 'object' && p.notasOcultas === true);
 }
 
+/**
+ * O mata-mata do pedido do Total Match (itens 36 e 37; partida.mataMata): o jogo que não pode acabar empatado — o empate vai à
+ * prorrogação e aos pênaltis no 3D. {diferenca (inteiro: o empate que continua é casa − fora === diferenca; 0 no jogo único, o
+ * agregado na volta), prorrogacao (false: direto aos pênaltis — o modo do TM que não tem prorrogação)} ou null (sem: o 3D cuida
+ * dos 90 minutos, como antes). Só no modo da partida: nunca no online (o Online 3D é amistoso; o par do Modo Leilão segue com o
+ * gol de ouro simulado pelo TM), nos Pênaltis nem no Livre.
+ */
+export function mataMataDoPedido(pedido) {
+  const p = pedido && typeof pedido === 'object' ? pedido.partida : null;
+  if (!p || typeof p !== 'object' || pedido.modo === 'online' || pedido.modo === 'penaltis' || pedido.modo === 'livre') return null;
+  const mm = p.mataMata;
+  if (mm === true) return { diferenca: 0, prorrogacao: true };
+  if (!mm || typeof mm !== 'object') return null;
+  const d = mm.diferenca ?? 0;
+  if (!Number.isInteger(d) || Math.abs(d) > 30) return null;
+  return { diferenca: d, prorrogacao: mm.prorrogacao !== false };
+}
+
 /** O ciclo da pausa: 3 → 4 → 5 → 6 → 8 → 10 → 3. Um valor fora da lista (o ?min dos testes) vai à menor opção maior que ele. */
 export function proximaDuracao(min) {
   const k = DURACOES.indexOf(min);
