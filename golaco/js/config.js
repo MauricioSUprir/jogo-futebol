@@ -482,7 +482,7 @@ export const ACOES = {
     // de quem está a menos de pressao.r[1] m (cheia a pressao.r[0] m) + corpo.k × o corpo de lado (a direção do gol a mais de
     // corpo.ang[0] rad da corrida, cheio em corpo.ang[1], embalado acima de corpo.v m/s) + corrida.k × a corrida (de corrida.v[0]
     // a corrida.v[1] m/s)); null = o de antes
-    partida: { base: 1.45, pressao: { r: [1, 3.5], k: 0.3 }, corpo: { v: 3, ang: [0.5, 1.5], k: 0.3 }, corrida: { v: [5, 8], k: 0.2 } } },
+    partida: { base: 1.6, pressao: { r: [1, 3.5], k: 0.3 }, corpo: { v: 3, ang: [0.5, 1.5], k: 0.3 }, corrida: { v: [5, 8], k: 0.2 } } },
   // cavadinha (StatsBomb: 20% de gols, 41,8% no alvo; só funciona com o goleiro adiantado). A da IA sai sozinha com o
   // goleiro adiantado (goleiroFora/distMax); a do humano, com DOIS TOQUES no CHUTE (pedido do dono, 12/10), de qualquer
   // lugar: o 2º aperto antes de o chute do 1º tocar na bola. toqueRapido: 1º toque mais curto que isso pode ser o 1º de
