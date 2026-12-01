@@ -4451,11 +4451,7 @@ function simularResto() {
   const fatia = () => {
     if (!simulandoTM) return;
     const t0 = performance.now();
-    while (mundo.partida.estado !== 'fim' && performance.now() - t0 < FATIA_SIMULACAO) {
-      // disputa de pênaltis: a IA bate e defende pelo humano até o fim (sem súmula: o resultado é o da disputa)
-      if (mundo.disputa) { MOD_DISP.passoDisputa(mundo, MOD_DISP.entradaDemoDisputa(mundo)); contPassos++; passosTotais++; continue; }
-      passoSimulado();
-    }
+    while (mundo.partida.estado !== 'fim' && performance.now() - t0 < FATIA_SIMULACAO) passoSimulado();
     mostrarSimulando();
     if (mundo.partida.estado !== 'fim') { requestAnimationFrame(fatia); return; }
     // fim: o desenho volta do estado do mundo (o replay e as cenas do que passou não existem)
@@ -4472,9 +4468,14 @@ function simularResto() {
 }
 /**
  * Um passo da partida sem desenhar (o "Simular o resto" e o "Avançar até entrar"): a edição na fila, a IA pela pessoa (no banco,
- * a entrada do banco e a substituição dele no minuto do roteiro — item 38), a súmula e o autor do gol.
+ * a entrada do banco e a substituição dele no minuto do roteiro — item 38), a súmula e o autor do gol. O mata-mata (itens 36 e
+ * 37) anda por aqui também: a prorrogação é a partida, e a disputa do mesmo jogo é a do passoPartida (ele delega a ela e a IA
+ * pela pessoa é a dela; a súmula não conta as cobranças).
  */
 function passoSimulado() {
+  // a disputa do modo Pênaltis (o jogo inteiro é a disputa): a IA bate e defende pela pessoa até o fim (sem súmula: o resultado
+  // é o da disputa)
+  if (disputaModo(mundo)) { MOD_DISP.passoDisputa(mundo, MOD_DISP.entradaDemoDisputa(mundo)); contPassos++; passosTotais++; return; }
   // a edição na fila (Editar time) entra no 1º passo, como no laço da página
   let ac = edicaoNaFila ? [edicaoNaFila] : null;
   edicaoNaFila = null;

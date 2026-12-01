@@ -3752,7 +3752,8 @@ Escolhas pelas recomendadas (FILA "Depende do dono" 45). **Sem a opção nada mu
   cena (a do intervalo é a do 1º tempo); o gol do último lance tem o replay antes da faixa (a fila de cenas); `inicioDisputa`
   corta para o círculo; o relógio mostra "Pênaltis" na disputa e "Fim" no fim; sem replay de parada nem guardador nas
   cobranças; a faixa do fim "X venceu nos pênaltis" com o placar do jogo e o da disputa ("GLÇ 1 × 1 VNT · pênaltis 4 × 3") e,
-  com `?tm`, "Voltar ao Total Match" (o resultado gravado no apito final da disputa). `__golaco.mataMata`.
+  com `?tm`, "Voltar ao Total Match" (o resultado gravado no apito final da disputa). O "Simular o resto" anda pelo
+  `passoSimulado` (a prorrogação é a partida; a disputa do jogo, a do `passoPartida`; a do modo Pênaltis, à parte). `__golaco.mataMata`.
 - **Total Match** (sem subir a versão nesta frente): o modo manda `cfg.mataMata = {prorrogacao}` e o `tm3d.js` põe
   `partida.mataMata {diferenca, prorrogacao, fora?}` no pedido só quando o `empateContinua(casa, fora)` do modo tem uma das
   duas formas (`formaDoEmpate`, sondado de 0×0 a 9×9): a linha `casa − fora = d` (o jogo único e a volta pelo agregado) ou um
@@ -3766,7 +3767,11 @@ Escolhas pelas recomendadas (FILA "Depende do dono" 45). **Sem a opção nada mu
   penWinnerId)`), o Ultimate e o Draft (`ut-modos.js`, direto aos pênaltis) e a Copa (`copa.js`, direto aos pênaltis). O
   `matchview.js` (o 2D do resultado do 3D) vai até o 120'. A Partida rápida (um amistoso: o empate não continua sozinho) com o
   jogo jogado no 3D (`result.em3d`): o "Disputar pênaltis" abre os Pênaltis 3D com os mesmos times (`TM.tm3d.jogarPenaltis`;
-  sair volta à tela do resultado); simulada, a disputa 2D de sempre.
+  sair volta à tela do resultado); simulada, a disputa 2D de sempre. O Online de salas jogado em 3D (a G2, item 40): a sala manda
+  o mata-mata direto aos pênaltis no pedido dos dois aparelhos (`sala3d.js jogar` com `mataMata`), cada um bate e defende pelo
+  seu time e o anfitrião grava os pênaltis do 3D (`shootout.em3d`); o sorteado só sem eles, e a tela de jogo não repete a disputa
+  no 2D. A auditoria do jogo jogável (`ferramentas/auditar-jogavel.mjs`, no CI do TM) roda com a G1 ligada: as chamadas da
+  prorrogação e dos pênaltis do TM são "proprio", com a prova (o `tm3d.js` num vm e o código de cada modo).
 - **Testes**: `teste-prorrogacao` (P1–P10, P5b o gol fora) e `teste-penaltis-jogo` (Q1–Q9; Q9 as duas pessoas pelo passo do
   online) — Node, padrão, os dois reprovam na base com
   `--js`; `teste-mata-mata-tela` (navegador, CI e deploy: M1–M7, a faixa, o relógio, a disputa, o resultado com `?tm`;
