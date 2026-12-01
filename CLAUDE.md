@@ -119,7 +119,8 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   **Dono, 01/12: "B e E, depois G, e o resto"** (o Amigo Oculto e o Hub da Família saíram: "não são usados", PRs #655 e #108
   fechados) — a ordem em vigor: as categorias B (correções e regras) e E (equilíbrio) em paralelo, depois a G (o 3D no lugar
   da simulação), depois A, F, H e I. Feito no PR #670 (01/12): as REGRAS da B (itens 57, 11, 74, 127, 73 e 78), as correções curtas e os testes da B
-  (itens 8, 9, 10, 71, 72, 108, 81, 101, 113, 115 e 128); o que espera o dono no "Depende do dono" 44.
+  (itens 8, 9, 10, 71, 72, 108, 81, 101, 113, 115 e 128); o que espera o dono no "Depende do dono" 44. A G começou junto com a E
+  (dono: "o resto" depois): a G2 (itens 38–41) no PR #671 (01/12); a G1 (36 e 37, a prorrogação e os pênaltis no 3D) em andamento.
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -1117,6 +1118,23 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   um aviso que dura pouco se vê por MutationObserver instalado ANTES da ação; mutação que tira uma trava pode não reprovar
   quando a trava é dupla (a tela antes do jogo segura o laço no `quadroPrepartida` e no `pausado()`): tirar as duas; um
   `pkill -f` com caminho genérico alcança as worktrees das outras frentes: matar pelo PID.
+- **O 3D no lugar da simulação, G2** (itens 38–41, categoria G, PR #671; contratos "Ponte com o Total Match" — partes "O Rumo ao
+  Estrelato no banco" e "O Palpite assistido" — e "As salas antigas do TM jogadas em 3D"; as escolhas no "Depende do dono" 46):
+  o **Estrelato no banco** (`controle: {tmId, entraMin}`; `js/banco-tm.js`, puro, sob demanda; o estado em `m.bancoTM`, fora do hash):
+  a trava aponta para ele desde o tick 0 (como o travado expulso), o jogo é IA × IA pela marca `ia`, no minuto do roteiro a troca
+  vai para a fila pelo caminho do Editar time e ele entra na próxima parada; a pausa tem "Avançar até entrar" (o `simularResto`
+  do `main.js` virou `fecharCenasParaSimular`/`passoSimulado`/`voltarDaSimulacao`). O **Palpite** (`controle: {assistir: true}`,
+  `assistir3d` no `TM.matchview.play`): IA × IA pela entrada da demo, sem controles nem dificuldade, "Assistir partida" na tela
+  antes do jogo. As **salas antigas e o Duelo** (`legacy-total-match/js/sala3d.js`): a sessão do Online 3D, o sinal em
+  `matches/{código}/rtc`, o anfitrião grava o resultado uma vez, W.O. 3 × 0, a falha de ligação = o simulado. A **auditoria**
+  (`ferramentas/auditar-jogavel.mjs`, CI do TM): toda chamada de partida num registro com o tipo; a regra do 3D pelo `ofereceEm` de
+  verdade num vm; quem juntar a G1 liga `G1_LIGADA`. Lições: o scratchpad é o mesmo para todos os agentes da sessão — pastas com
+  nome único (o `http.server` guarda o CAMINHO: o `rm -rf` de outra frente trocou o site servido no meio dos testes); o Firebase
+  recusa o `set` inteiro com um `undefined` em qualquer lugar do objeto (o que vem do motor vai pelo JSON); substituição pelo
+  caminho do editor só sai na PRÓXIMA PARADA (a entrada pelo minuto atrasa e pode não acontecer até o apito); `let` usada no topo
+  de um módulo antes da declaração quebra o módulo inteiro (TDZ); teste de 3D online com a máquina cheia não chega aos 900
+  passos em 6 min — rodar a main lado a lado antes de concluir; uma auditoria por registro só protege se a chamada nova sem
+  registro reprovar e se a regra vier do código de verdade, não de uma cópia.
 - **Etapa 5 — corpo humano realista** (dono, 22/10: "vamos trabalhar intensivamente no corpo e face dos jogadores"; plano e
   pesquisa em `golaco/PESQUISA-ETAPA5.md`, contrato "Corpo humano realista — Etapa 5.1" no `CONTRATOS.md`): o Rocketbox
   `Sports_Male_02` (MIT) encaixado nas medidas do jogo (`tools/humano/`, README), 25 ossos do desenho pelas juntas
@@ -1789,8 +1807,9 @@ O Chromium headless não passa pelo proxy: os testes usam `tools/cdn-route.mjs`
   a janela "Jogar em 3D / Simular" saiu no item 124 (dono, 05/11: "essa tela pré jogo é no lugar daqueles dois botões de
   jogar 3d ou simular; quando clica em jogar, já entra essa tela, e é em todos os modos"). Config → "Partidas do seu time": Tela
   antes do jogo / Sempre simular (`settings.partidasTela`; o `partidas3d` antigo é ignorado: a migração foi única). Sem WebGL 2,
-  simula com um aviso por sessão. Fora do 3D: o Online de salas e o Duelo ao vivo (resultado dividido), os pênaltis e a
-  prorrogação do TM, o Estrelato no banco, o Palpite e a Base com < 11 (contrato "Ponte com o Total Match", parte "A tela no
+  simula com um aviso por sessão. Fora do 3D: os pênaltis e a prorrogação do TM (itens 36 e 37), o
+  Estrelato no banco o jogo todo, o "só pênaltis" das salas e a Base com < 11 (desde o PR #671 o Online de salas, o Duelo, o Estrelato que
+  entra do banco e o Palpite, este para ASSISTIR, são 3D; `ferramentas/auditar-jogavel.mjs`, no CI do TM, reprova partida do usuário sem 3D) (contrato "Ponte com o Total Match", parte "A tela no
   lugar da janela"); para ficar fora do 3D, `sem3d: true` (a Base com < 11; na Partida rápida o "Jogar" abre a tela — item 130, dono, 10/11:
   o "Simular direto" sem a tela saiu); mexeu no fluxo?
   `testar-3d` (e `--publica`). O 3D (`golaco/index.html?tm=<id>`,

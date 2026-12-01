@@ -253,9 +253,13 @@
       if (gain && coins()) coins().earn(gain, "Acertou o palpite");
       TM.ui.confirm(hit ? "🎯 ACERTOU!" : "✖ Errou o palpite", teamA.name + " " + hs + " × " + as + " " + teamB.name + (hit ? " · +" + gain + " 🪙" : " · perdeu " + b.stake + " 🪙"), "Novo palpite", function () { TM.ui.go("arena-bet"); });
     }
+    // o jogo em 3D para ASSISTIR (item 39 do GOLAÇO; tm3d.js assistir3d): a IA joga pelos dois times e o resultado do 3D é o que
+    // vale — quem aposta não joga a partida (sem o "Jogar partida", sem Personalizar nem Editar time). O "Simular partida" da
+    // tela antes do jogo (e "Sempre simular", sem WebGL 2) mostra o result de cima no 2D, sem pausa (pauseSide null: a pausa
+    // simularia o resto de novo)
     TM.matchview.play(screen, {
       teamA: teamA, teamB: teamB, result: result, settings: settings, title: "🎯 Palpite: " + (b.pick === "A" ? teamA.name : b.pick === "B" ? teamB.name : "Empate"),
-      simOpts: simOpts, formation: "4-3-3",
+      simOpts: simOpts, formation: "4-3-3", assistir3d: true,
       onBack: function () { settle(); },
       onDone: function () { settle(); }
     });

@@ -43,6 +43,10 @@
    grava o feito '3d' antes de o 2D mostrar o placar, sem pausa. A página de ensaio da seção 6 mora em ferramentas/lib/ensaio-3d.mjs.
    Notas escondidas do Modo Leilão (PR 6; seção 8): o treino com o Overall escondido leva partida.notasOcultas ao GOLAÇO e o 3D
    mostra a tela antes do jogo, o Editar time e a pausa sem nota (o pedido do treino à mostra, seção 7, sem o campo).
+   O Rumo ao Estrelato no BANCO (item 38 da FILA do GOLAÇO; seção 9): "Você começa no banco" abre o 3D com controle {tmId, entraMin};
+   a faixa e a pausa com o "Avançar até entrar"; ele entra na parada depois do minuto e o Estrelato conta os minutos desde a entrada.
+   O Palpite ASSISTIDO (item 39; seção 10): o "Apostar e ver o jogo" abre o 3D com controle {assistir: true}; a tela com o "Assistir
+   partida", sem Personalizar; ninguém é da pessoa no jogo; o placar do 3D é o que o Palpite paga.
    O Chromium headless não passa pelo proxy: o three.js (jsdelivr) vem do cache de golaco/tools/lib/navegador.mjs. */
 import fs from "fs";
 import path from "path";
@@ -905,6 +909,136 @@ if (fr) {
   confere("Leilão (PR 6): o jogo do 3D com as notas escondidas volta e é gravado como sempre (feito '3d'); era a final: o campeonato acabou e as notas aparecem",
     !!r && feito && !!g && g.fim === "3d" && !g.alterada && g.campFim && g.oc === false && Array.isArray(g.rev) && g.rev.every(Boolean), { g, res: r && r.res && [r.res.homeGoals, r.res.awayGoals] });
   await p.evaluate(() => { const S = TM.leilaoSessao.atual(); if (S) S.parar(); TM.ui.go("modes"); });
+}
+
+// 9) o Rumo ao Estrelato no BANCO (item 38 da FILA do GOLAÇO; contrato "Ponte com o Total Match", "O Rumo ao Estrelato no banco"):
+// "Você começa no banco" (o alternativo que entra: o sorteio do técnico preso em 0,9 — entra aos 90 − 37 = 53') abre o 3D com o
+// pedido controle {tmId: "rae-me", entraMin: 53}; a tela antes do jogo sem Personalizar e sem a ficha VOCÊ (ele não está entre os
+// 11); no jogo ele fica fora de campo com a trava e o controle já dele, a pausa troca o "Simular o resto" pelo "Avançar até entrar"
+// (você entra aos 53') e a faixa "Você está no banco" aparece com a bola rolando; o "Avançar até entrar" anda sem desenhar até o
+// minuto (a troca na fila) e ele entra na parada seguinte, controlado; o resultado volta com jogador.entrou e o Estrelato mostra os
+// minutos jogados (90 − o minuto da entrada) e "Partida jogada em 3D". Na main o Jogar a partida do banco simula (sem quadro)
+{
+  await p.evaluate(() => {
+    if (TM.tm3d.PASTA !== "golaco/index.html") TM.tm3d.PASTA = "golaco/index.html";
+    const s = TM.storage.settings(); s.partidasTela = "tela"; s.tempo3d = 4; s.difficulty = "normal"; TM.storage.saveSettings(s);
+    const w = TM.data.world();
+    TM.rae.cria({ nome: "Caio Banco", pos: "FW", idade: 18, clubId: w.leagues[0].clubIds[3] });
+    const c = TM.rae.carreira(); c.status = "alternativo"; c.semana.plano = new Array(c.semana.dias).fill("descanso"); TM.rae.salva(c);
+    window.__msgs3d.length = 0;
+    // (o técnico sorteia: 0,9 = "começa no banco" e entra no 2º tempo com 18 + ⌊0,9 × 22⌋ = 37 minutos para jogar)
+    const r = Math.random; Math.random = () => 0.9; try { TM.ui.go("rae-jogo"); } finally { Math.random = r; }
+  });
+  await p.waitForTimeout(800);
+  const titulo = await p.evaluate(() => (document.querySelector(".rae-esc-t") || {}).textContent || "");
+  await p.evaluate(() => [...document.querySelectorAll("button")].find(x => /Jogar a partida/.test(x.textContent)).click());
+  await p.waitForTimeout(600);
+  const jb = await janelaOuQuadro();
+  confere("Estrelato no banco (item 38): \"Você começa no banco\" e o Jogar a partida abre o 3D (na main, a simulação)", /começa no banco/.test(titulo) && jb.quadro && !jb.janela, { titulo, ...jb });
+  const fb = jb.quadro ? await espera3d() : null;
+  if (fb) {
+    const t0 = await fb.evaluate(() => {
+      const g = window.__golaco, pp = g.prepartida;
+      return { abas: pp && pp.estado ? pp.estado.abas : null, voce: document.querySelectorAll("#prepartida .pp-ficha.voce").length, ctl: g.tm.pedido.controle, banco: g.tm.banco,
+        trava: g.tm.trava, emCampo: g.mundo.jogadores.some(j => j.id === g.tm.trava), tmId: g.tm.trava != null && g.tm.mapa[g.tm.trava] ? g.tm.mapa[g.tm.trava].tmId : null };
+    });
+    confere("Estrelato no banco: o pedido com controle {tmId: \"rae-me\", entraMin: 53}; a tela antes do jogo sem Personalizar e sem a ficha VOCÊ; ele no banco (fora de campo) com a trava",
+      !!t0.ctl && t0.ctl.tmId === "rae-me" && t0.ctl.entraMin === 53 && (t0.abas || []).join() === "jogar,visao,simular" && t0.voce === 0 && !!t0.banco && t0.banco.minuto === 53
+        && t0.banco.fase === "banco" && t0.tmId === "rae-me" && !t0.emCampo, t0);
+    await abaDaTela(fb, "jogar");
+    await fb.waitForFunction(() => !window.__golaco.prepartida.aberta && window.__golaco.mundo.tick > 0 && window.__golaco.mundo.partida.estado === "jogo", null, { timeout: 60000 }).catch(() => {});
+    await fb.waitForFunction(() => { const f = document.getElementById("faixa"); return !!f && !f.hidden && /no banco/i.test(f.textContent); }, null, { timeout: 20000 }).catch(() => {});
+    const t1 = await fb.evaluate(() => {
+      const g = window.__golaco, f = document.getElementById("faixa"), fb = document.getElementById("faixa-botao");
+      const faixa = f && !f.hidden ? { texto: f.innerText.replace(/\s+/g, " "), botao: fb && !fb.hidden ? fb.textContent.trim() : null, cmd: fb ? fb.dataset.cmd : null } : null;
+      g.abrirMenu();
+      const b = document.getElementById("btn-simular-resto");
+      const item = b && !b.hidden ? { texto: b.textContent.trim().replace(/\s+/g, " "), cmd: b.dataset.cmd } : null;
+      const edita = [...document.querySelectorAll('#menu [data-cmd="editar-time"]')].some(x => !x.hidden && x.offsetParent !== null);
+      const c = document.querySelector('#menu [data-cmd="continuar"]'); if (c) c.click();
+      return { faixa, item, edita, ctrl: g.tm.controlado, trava: g.tm.trava, emCampo: g.mundo.jogadores.some(j => j.id === g.tm.trava), ia: !!(g.mundo.iaNaEntrada && g.mundo.iaNaEntrada[g.tm.humano]) };
+    });
+    confere("Estrelato no banco: com a bola rolando, a faixa \"Você está no banco\" com o \"Avançar até entrar\"; a pausa com o \"Avançar até entrar\" (você entra aos 53') no lugar do Simular o resto e sem Editar time; ele fora de campo, controlado = ele, IA × IA",
+      !!t1.faixa && /Você está no banco/i.test(t1.faixa.texto) && /53'/.test(t1.faixa.texto) && t1.faixa.botao === "Avançar até entrar" && t1.faixa.cmd === "avancar-banco"
+        && !!t1.item && /^Avançar até entrar/.test(t1.item.texto) && /53'/.test(t1.item.texto) && t1.item.cmd === "avancar-banco" && !t1.edita && t1.ctrl === t1.trava && !t1.emCampo && t1.ia, t1);
+    await print("09-estrelato-banco");
+    const av = await fb.evaluate(async () => {
+      const g = window.__golaco, ok = await g.tm.avancarBanco();
+      return { ok, banco: g.tm.banco, minuto: g.estado ? null : null, tick: g.mundo.tick, emCampo: g.mundo.jogadores.some(j => j.id === g.tm.trava), simulando: g.tm.simulando };
+    });
+    // a parada seguinte: os passos de verdade (a página com a demo pelos dois até ele entrar)
+    const ent = await fb.evaluate(() => {
+      const g = window.__golaco;
+      for (let k = 0; k < 40 && g.tm.banco.fase !== "campo" && g.mundo.partida.estado !== "fim"; k++) g.rodarPassos(300, "demo");
+      const j = g.mundo.jogadores.find(x => x.id === g.tm.trava);
+      g.abrirMenu();
+      const b = document.getElementById("btn-simular-resto"), item = b ? b.textContent.trim().replace(/\s+/g, " ") : null, cmd = b ? b.dataset.cmd : null;
+      const c = document.querySelector('#menu [data-cmd="continuar"]'); if (c) c.click();
+      return { banco: g.tm.banco, emCampo: !!j, ctrl: g.tm.controlado, trava: g.tm.trava, item, cmd };
+    });
+    confere("Estrelato no banco: o \"Avançar até entrar\" chega ao minuto do roteiro (a troca na fila, sem desenhar) e ele entra na parada seguinte, controlado; a pausa volta ao Simular o resto",
+      av.ok === true && !av.simulando && !!av.banco && (av.banco.fase === "fila" || av.banco.fase === "campo") && ent.banco.fase === "campo" && ent.emCampo && ent.ctrl === ent.trava
+        && ent.banco.entrouMin >= 53 && /^Simular o resto/.test(ent.item || "") && ent.cmd === "simular-resto", { av, ent });
+    const rb = await simulaEVolta(fb);
+    confere("Estrelato no banco: o resultado leva jogador.entrou (o minuto da entrada) e a nota dele", !!(rb.res && rb.res.jogador && rb.res.jogador.tmId === "rae-me" && rb.res.jogador.entrou === ent.banco.entrouMin && rb.res.jogador.nota >= 4.5), rb.res && rb.res.jogador);
+    await ate(() => !!document.querySelector(".rae-res"), "^(Ver resultado|Pular)");
+    const rr = await p.evaluate(() => ({ sub: [...document.querySelectorAll(".rae-res-s")].map(x => x.textContent), tiles: [...document.querySelectorAll(".rae-minha .tile")].map(x => x.innerText.replace(/\s+/g, " ")) }));
+    const mins = rb.res && rb.res.jogador ? 90 - rb.res.jogador.entrou : null;
+    confere("Estrelato no banco: a súmula do Estrelato diz \"Partida jogada em 3D\" e os minutos = 90 − o minuto da entrada", rr.sub.includes("Partida jogada em 3D") && mins != null && rr.tiles.some(t => t === mins + "' Minutos"), { ...rr, mins });
+    await print("09b-estrelato-banco-resultado");
+  }
+}
+
+// 10) o Palpite da Arena ASSISTIDO em 3D (item 39 da FILA do GOLAÇO; contrato "Ponte com o Total Match", "O Palpite assistido"):
+// quem aposta não joga a partida — o "Apostar e ver o jogo" abre o 3D com o pedido controle {assistir: true}; a tela antes do jogo
+// com "Assistir partida · Visão tática · Simular partida" (sem Personalizar) e nenhum time com o ícone do controle; no jogo ninguém
+// é da pessoa (IA × IA, sem os controles de toque nem o anel do controlado), a pausa sem Editar time; o placar do 3D é o que o
+// Palpite paga. Na main o Palpite fica no 2D (sem quadro)
+{
+  await p.evaluate(() => {
+    // (a conta das Total Coins é do Firebase: aqui, uma de mentira que sempre paga)
+    window.__coinsOrig = TM.coins;
+    TM.coins = { hasAccount: () => true, pay: (v, por, cb) => cb && cb(), earn: () => {}, badge: () => document.createElement("span") };
+    window.__msgs3d.length = 0;
+    TM.ui.go("arena-bet");
+  });
+  await p.waitForTimeout(600);
+  await p.evaluate(() => { const b = document.querySelector(".bet-side"); if (b) b.click(); });
+  await p.waitForTimeout(400);
+  await p.evaluate(() => { const b = [...document.querySelectorAll("button")].find(x => /Apostar .* e ver o jogo/.test(x.textContent)); if (b) b.click(); });
+  await p.waitForTimeout(600);
+  const jp = await janelaOuQuadro();
+  confere("Palpite (item 39): o \"Apostar e ver o jogo\" abre o 3D para assistir (na main, o 2D)", jp.quadro && !jp.janela, jp);
+  const fp = jp.quadro ? await espera3d() : null;
+  if (fp) {
+    const a0 = await fp.evaluate(() => {
+      const g = window.__golaco, pp = g.prepartida, j = document.querySelector('#prepartida [data-aba="jogar"] .pp-aba-txt');
+      return { abas: pp && pp.estado ? pp.estado.abas : null, jogar: j ? j.textContent.trim() : null, ctl: g.tm.pedido.controle, assistir: g.tm.assistir, trava: g.tm.trava,
+        controles: document.querySelectorAll("#prepartida .pp-ctl:not(.vazio)").length, dif: (document.getElementById("prepartida").innerText.match(/Fácil|Normal|Difícil|Lenda/) || [null])[0] };
+    });
+    confere("Palpite: o pedido com controle {assistir: true}; a tela antes do jogo \"Assistir partida · Visão tática · Simular partida\" (sem Personalizar), sem time com o controle e sem a dificuldade",
+      !!a0.ctl && a0.ctl.assistir === true && a0.assistir === true && a0.trava == null && (a0.abas || []).join() === "jogar,visao,simular" && a0.jogar === "Assistir partida" && a0.controles === 0 && !a0.dif, a0);
+    await abaDaTela(fp, "jogar");
+    await fp.waitForFunction(() => !window.__golaco.prepartida.aberta && window.__golaco.mundo.tick > 120, null, { timeout: 60000 }).catch(() => {});
+    const a1 = await fp.evaluate(() => {
+      const g = window.__golaco, h = g.tm.humano;
+      const toque = document.getElementById("toque"), vis = toque ? getComputedStyle(toque).display !== "none" : false;
+      g.abrirMenu();
+      const v = [...document.querySelectorAll("#menu-acoes button")].filter(x => !x.hidden && x.offsetParent !== null).map(x => x.textContent.trim().replace(/\s+/g, " "));
+      const c = document.querySelector('#menu [data-cmd="continuar"]'); if (c) c.click();
+      return { ia: !!(g.mundo.iaNaEntrada && g.mundo.iaNaEntrada[h]), toque: vis, classe: document.documentElement.classList.contains("assistir-tm"), pausa: v, tick: g.mundo.tick, dif: g.mundo.dificuldade || null };
+    });
+    confere("Palpite: no jogo ninguém é da pessoa (IA × IA pela entrada da demo, sem dificuldade), sem os controles de toque; a pausa sem Editar time, com o Simular o resto",
+      a1.ia && !a1.toque && a1.classe && !a1.dif && !a1.pausa.some(x => /Editar time/.test(x)) && a1.pausa.some(x => /^Simular o resto/.test(x)), a1);
+    await print("10-palpite-3d");
+    const rp = await simulaEVolta(fp);
+    await ate(() => [...document.querySelectorAll(".sheet-title")].some(x => /ACERTOU|Errou/i.test(x.textContent)), "^(Ver resultado|Pular|Avançar)", 120);
+    const fimP = await p.evaluate(() => ({ titulo: ([...document.querySelectorAll(".sheet-title")].pop() || {}).textContent || null, texto: ([...document.querySelectorAll(".sheet-msg")].pop() || {}).textContent || "" }));
+    const pl = rp.res ? rp.res.homeGoals + " × " + rp.res.awayGoals : null;
+    confere("Palpite: o placar do 3D é o que o Palpite paga (a folha do fim com o mesmo placar)", !!pl && fimP.texto.indexOf(pl) >= 0, { pl, fimP });
+    await p.evaluate(() => { document.querySelectorAll(".sheet-overlay").forEach(x => x.remove()); });
+  }
+  await p.evaluate(() => { TM.coins = window.__coinsOrig; TM.ui.go("modes"); });
 }
 
 confere("nenhum erro de página (TM e 3D)", erros.length === 0, erros);
