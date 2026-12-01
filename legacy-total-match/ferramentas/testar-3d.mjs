@@ -916,7 +916,8 @@ if (fr) {
 // (b) o GOLAÇO de verdade nas Competições (jogo único): o "Jogar partida", o empate forçado no 3D (a diferença do mata-mata lida do
 // placar: escrita só aqui), "Simular o resto" pela prorrogação e pelos pênaltis, "Voltar ao Total Match" — o TM registra o
 // vencedor dos pênaltis do 3D sem a tela "prorrogacao" nem a "pen-shootout" dele; (c) a Intercontinental da carreira (direto aos
-// pênaltis): o mesmo, com o campeão = o vencedor dos pênaltis do 3D e sem a "pen-shootout". Na base: sem partida.mataMata (reprova)
+// pênaltis): o mesmo, com o campeão = o vencedor dos pênaltis do 3D e sem a "pen-shootout"; (d) a Partida rápida empatada no 3D: o
+// "Disputar pênaltis" abre os Pênaltis 3D com os mesmos times. Na base: sem partida.mataMata (reprova)
 {
   // guarda a sequência de telas do TM (TM.ui.go) a partir daqui
   await p.evaluate(() => {
@@ -1013,6 +1014,43 @@ if (fr) {
     inter.abriu && J(inter.pedido) === J({ diferenca: 0, prorrogacao: false }) && !!RI && !RI.prorrogacao && !!PI && !!regI && regI.feito
       && regI.campeao === vencI && regI.rotas.includes("coach-match") && !regI.rotas.includes("pen-shootout"),
     { abriu: inter.abriu, pedido: inter.pedido, res: RI && { h: RI.homeGoals, a: RI.awayGoals, pr: RI.prorrogacao, pen: PI && PI.placar, v: PI && PI.vencedor }, regI });
+  await p.evaluate(() => TM.ui.go("modes"));
+
+  // (d) a Partida rápida (um amistoso: o empate não continua sozinho): o empate JOGADO no 3D (result.em3d) e o "Disputar
+  // pênaltis" da tela do resultado — abre os Pênaltis 3D com os mesmos times (o pedido modo 'penaltis'); "Simular o resto" e
+  // "Voltar ao Total Match" — a tela do resultado com o vencedor dos pênaltis do 3D, sem a "pen-shootout" do TM. Na base: a 2D
+  await p.evaluate(() => {
+    window.__rotas.length = 0; window.__msgs3d.length = 0;
+    const ids = TM.data.world().leagues[0].clubIds, a = TM.engine.teamFromClub(ids[5]), b = TM.engine.teamFromClub(ids[6]);
+    window.__qr = { a: a.name, b: b.name };
+    TM.ui.go("quick-result", { a: a, b: b, result: { score: [1, 1], events: [], stats: { possession: [50, 50], shots: [5, 5], onTarget: [2, 2] }, em3d: true } });
+    const bt = [...document.querySelectorAll("button")].find(x => /Disputar pênaltis/.test(x.textContent));
+    window.__qr.botao = !!bt;
+    if (bt) bt.click();
+  });
+  const frQ = await espera3d();
+  let regQ = null, infoQ = null;
+  if (frQ) {
+    infoQ = await frQ.evaluate(() => { const g = window.__golaco, ped = g.tm.pedido; return { modo: ped.modo, casa: ped.home && ped.home.name, fora: ped.away && ped.away.name, mundo: g.mundo.modo }; });
+    const rq = await frQ.evaluate(async () => {
+      const g = window.__golaco, dorme = ms => new Promise(ok => setTimeout(ok, ms));
+      g.prepartida?.jogar?.();
+      for (let i = 0; i < 100 && g.prepartida?.aberta; i++) await dorme(100);
+      const res = await g.tm.simularResto();
+      return { res, erros: window.__errosPagina.slice() };
+    });
+    erros.push(...rq.erros.map(e => "3D: " + e));
+    await frQ.evaluate(() => document.getElementById("faixa-botao").click());
+    await ate(() => TM.ui.current() === "quick-result" && !document.querySelector(".tm3d-tela"), null, 60);
+    regQ = await p.evaluate(() => ({ rotas: window.__rotas.slice(), res: (document.querySelector(".mdp-res") || {}).textContent || null, botoes: [...document.querySelectorAll("button")].map(x => x.textContent.trim()).filter(t => /pênaltis/i.test(t)) }));
+    regQ.pen = rq.res && rq.res.penaltis ? { v: rq.res.penaltis.vencedor, s: rq.res.penaltis.placar } : null;
+  }
+  const qr = await p.evaluate(() => window.__qr);
+  const vencQ = regQ && regQ.pen ? (regQ.pen.v === 0 ? qr.a : qr.b) : null;
+  confere("Mata-mata no 3D: a Partida rápida empatada no 3D — o \"Disputar pênaltis\" abre os Pênaltis 3D com os mesmos times; o resultado com o vencedor deles, sem a 'pen-shootout' do TM",
+    qr.botao && !!frQ && infoQ.modo === "penaltis" && infoQ.casa === qr.a && infoQ.fora === qr.b && !!regQ && !!regQ.pen && !regQ.rotas.includes("pen-shootout")
+      && new RegExp(vencQ + " venceu nos pênaltis").test(regQ.res || "") && regQ.botoes.length === 0,
+    { qr, infoQ, regQ });
   await p.evaluate(() => TM.ui.go("modes"));
 }
 
