@@ -25,7 +25,7 @@
    estádio (nome, capacidade, foto). A partida leva mando neutro, público e clássico (simOpts).
    Cada jogador leva o tmId: o resultado volta com quem marcou de verdade.
    O 3D cuida dos 90 minutos; a prorrogação e os pênaltis continuam com o Total Match — menos no modo que manda cfg.mataMata
-   (itens 36 e 37 do GOLAÇO): o pedido leva partida.mataMata {diferenca, prorrogacao} e o 3D joga a prorrogação (2 × 15 min de
+   (itens 36 e 37 do GOLAÇO): o pedido leva partida.mataMata {diferenca, prorrogacao, fora?} e o 3D joga a prorrogação (2 × 15 min de
    jogo) e a disputa de pênaltis no MESMO jogo; o resultado volta com prorrogacao (true) e penaltis {vencedor, placar,
    cobrancas} e o aplicaResultado põe no result score (o final, com a prorrogação), score90, prorrogacao, shootout (o formato do
    TM.engine.shootout) e mata3d (true: o 3D decidiu o confronto — o modo pula a prorrogação e os pênaltis dele).
@@ -319,27 +319,40 @@
   }
   /* O mata-mata no 3D (itens 36 e 37 do GOLAÇO): o modo manda cfg.mataMata = { prorrogacao: true | false } (a prorrogação dele
      antes dos pênaltis, ou direto aos pênaltis, como o modo faz no 2D) e o empate que continua sai do empateContinua(casa, fora)
-     dele, sondado de 0×0 a 9×9: só vai ao 3D quando os placares que continuam são exatamente os de casa − fora = d (o jogo único:
-     d = 0; a volta: o agregado). Outra forma (o gol fora da volta da carreira), ou nenhum empate que continua: null — o 3D cuida
-     dos 90 minutos e o modo faz a prorrogação e os pênaltis no 2D, como antes. */
-  function diferencaDoEmpate(v) {
-    if (v === true) return 0;
+     dele, sondado de 0×0 a 9×9 (formaDoEmpate): vai ao 3D quando os placares que continuam são exatamente os de casa − fora = d
+     (o jogo único: d = 0; a volta: o agregado) ou um placar só (a volta com o gol fora da carreira: o mesmo placar da ida
+     invertido — { diferenca: d, fora: os gols do visitante }). Outra forma, ou nenhum empate que continua: null — o 3D cuida dos
+     90 minutos e o modo faz a prorrogação e os pênaltis no 2D, como antes. */
+  function formaDoEmpate(v) {
+    if (v === true) return { diferenca: 0 };
     if (typeof v !== "function") return null;
-    var d = null;
+    var d = null, pts = [];
     try {
       for (var a = 0; a <= 9; a++) for (var b = 0; b <= 9; b++) {
         if (!v(a, b)) continue;
         if (d === null) d = a - b; else if (d !== a - b) return null;
+        pts.push(b);
       }
       if (d === null) return null;
-      for (var c = 0; c <= 9; c++) { var h = c + d; if (h >= 0 && h <= 9 && !v(h, c)) return null; }
+      var linha = true;
+      for (var c = 0; c <= 9; c++) { var h = c + d; if (h >= 0 && h <= 9 && !v(h, c)) { linha = false; break; } }
+      if (linha) return { diferenca: d };
+      // (o gol fora: um placar só continua)
+      return pts.length === 1 ? { diferenca: d, fora: pts[0] } : null;
     } catch (e) { return null; }
-    return d;
+  }
+  /* A diferença do empate que continua (a forma da linha casa − fora = d; o gol fora não entra): d ou null. */
+  function diferencaDoEmpate(v) {
+    var f = formaDoEmpate(v);
+    return f && f.fora == null ? f.diferenca : null;
   }
   function mataMataDe(mm, empate) {
     if (!mm || typeof mm !== "object") return null;
-    var d = diferencaDoEmpate(empate);
-    return d === null ? null : { diferenca: d, prorrogacao: mm.prorrogacao !== false };
+    var f = formaDoEmpate(empate);
+    if (!f) return null;
+    var r = { diferenca: f.diferenca, prorrogacao: mm.prorrogacao !== false };
+    if (f.fora != null) r.fora = f.fora;
+    return r;
   }
   // contexto da partida (v2): mando neutro, público (0,1–1) e clássico, pelo simOpts do modo; empateContinua (o empate vai a
   // prorrogação/pênaltis no TM: a cena do pós-jogo curta) só quando o modo sabe
@@ -870,6 +883,7 @@
   api.aplicaResultado = aplicaResultado;
   api.empateContinuaDe = empateContinuaDe;
   api.diferencaDoEmpate = diferencaDoEmpate;   // (testes: golaco/tools/teste-ponte-tm.mjs P18 — o mata-mata no pedido)
+  api.formaDoEmpate = formaDoEmpate;
   api.jogarCfg = jogarCfg;
   api.jogar3d = jogar3d;
   api.jogarPenaltis = jogarPenaltis;

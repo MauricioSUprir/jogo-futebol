@@ -12,6 +12,8 @@
 //   P4  o gol na prorrogação decide: no fim dela, 'fimDeJogo' (sem pênaltis), o resultado com prorrogacao e o gol 91–105;
 //   P5  o empate que continua é o do confronto (diferenca: o agregado da volta): 0×0 com diferença 1 acaba no fim do 2º tempo;
 //       1×0 com diferença 1 vai à prorrogação;
+//   P5b o gol fora (mataMata.fora, a volta da carreira com o gol fora): só o placar com os gols do visitante = fora continua;
+//       o fora inválido = sem mata-mata;
 //   P6  o modo sem prorrogação (prorrogacao: false): o empate vai direto aos pênaltis no fim do 2º tempo;
 //   P7  Regra 3: na prorrogação, a 6ª substituição e a 4ª parada (as feitas nas pausas não gastam parada); sem ela, 5 em 3;
 //   P8  a duração trocada no meio da prorrogação (mudarDuracao) mantém o minuto e o segundo do placar;
@@ -208,6 +210,26 @@ if (zz && P.ticksDaProrrogacao) {
   const ok5 = fim0 && fim0.est === 'fim' && fim0.tempo === 2 && pr1 && ((pr1.dif === 1 && pr1.seg === 'prorrogacao') || (pr1.dif !== 1 && pr1.est === 'fim'));
   reg('P5. O empate que continua é o do confronto: 0×0 com diferença 1 acaba no 2º tempo; 1×0 com diferença 1 vai à prorrogação',
     `0×0 d=1: ${fim0?.est} no tempo ${fim0?.tempo} · ${pr1?.placar} d=1: ${pr1?.seg ?? pr1?.est}`, 'fim no tempo 2 · prorrogacao', !!ok5);
+}
+
+// ------------------------------------------------------------------ P5b o gol fora (a volta da carreira: um placar só continua)
+{
+  // o 0×0 com {fora: 0} continua (aos pênaltis: sem prorrogação, como a carreira); com {fora: 1}, o 0×0 acaba no fim do 2º tempo
+  const z0 = partidaZeroAZero({ mataMata: { diferenca: 0, prorrogacao: false, fora: 0 } });
+  const z1 = partidaZeroAZero({ mataMata: { diferenca: 0, prorrogacao: false, fora: 1 } });
+  const ate = z => z ? (rodarAte(z.m, mm => mm.partida.estado === 'fim' || !!mm.disputa || !!mm.partida.seguinte, 20000),
+    { est: z.m.partida.estado, seg: z.m.partida.seguinte ?? (z.m.disputa?.noJogo ? 'disputa' : null), fora: z.m.partida.mataMata?.fora }) : null;
+  const r0 = ate(z0), r1 = ate(z1);
+  // a conta (empateContinua) nos placares: com diferença 0 e fora 1, só o 1×1 continua
+  const m = P.criarPartida({ semente: 3, minutosPorTempo: MIN, mataMata: { diferenca: 0, fora: 1 } });
+  const conta = typeof P.empateContinua !== 'function' ? 'sem empateContinua'
+    : [[0, 0], [1, 1], [2, 2], [2, 1]].map(([a, b]) => { m.placar[0] = a; m.placar[1] = b; return P.empateContinua(m) ? 1 : 0; }).join('');
+  // valores inválidos do fora: sem mata-mata
+  const inval = [-1, 1.5, 31, '1'].filter(f => P.criarPartida({ semente: 3, minutosPorTempo: MIN, mataMata: { diferenca: 0, fora: f } }).partida.mataMata == null).length;
+  const ok = r0 && r1 && r0.fora === 0 && (r0.seg === 'penaltis' || r0.seg === 'disputa') && r1.est === 'fim' && conta === '0100' && inval === 4;
+  reg('P5b. O gol fora (a volta da carreira): só o placar com os gols do visitante = fora continua; o resto acaba no apito; fora inválido = sem mata-mata',
+    `0×0 fora 0: ${r0?.seg ?? r0?.est} · 0×0 fora 1: ${r1?.est} · 0×0/1×1/2×2/2×1 com fora 1: ${conta} · inválidos ignorados ${inval}/4`,
+    'penaltis · fim · 0100 · 4/4', !!ok);
 }
 
 // ------------------------------------------------------------------ P6 sem prorrogação: direto aos pênaltis

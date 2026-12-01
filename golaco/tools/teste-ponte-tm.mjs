@@ -88,11 +88,11 @@
 //      nomes trocados tem o mesmo hash a cada 300 passos. Na versão de antes ("Evangelist", "Richarliso") REPROVA.
 //
 //  P18 (itens 36 e 37: o mata-mata no mesmo jogo) o pedido com partida.mataMata (ajustes-partida.js mataMataDoPedido: true,
-//      {diferenca, prorrogacao}; null no online, nos Pênaltis, no Livre e com valores inválidos) e o tm3d.js do TM num vm: o
+//      {diferenca, prorrogacao, fora?}; null no online, nos Pênaltis, no Livre e com valores inválidos) e o tm3d.js do TM num vm: o
 //      partidaDe põe o campo só com o cfg.mataMata do modo e o empate que continua na forma casa − fora = d (sondado de 0×0 a
-//      9×9: o jogo único d = 0, a volta d = o agregado; o gol fora da volta e o "nunca" não vão), o aplicaResultado com a
-//      prorrogação e os pênaltis (os minutos 91–120, o 'et' aos 90, o 'half' aos 105, o 'full' aos 120, score90, shootout no
-//      formato do TM.engine.shootout) e sem eles o de antes; uma partida de verdade do pedido (os times iguais com e sem o
+//      9×9: o jogo único d = 0, a volta d = o agregado, o gol fora da volta como um placar só {d, fora}; dois placares soltos e o
+//      "nunca" não vão), o aplicaResultado com a prorrogação e os pênaltis (os minutos 91–120, o 'et' aos 90, o 'half' aos 105,
+//      o 'full' aos 120, score90, shootout no formato do TM.engine.shootout) e sem eles o de antes; uma partida de verdade do pedido (os times iguais com e sem o
 //      campo; o resultado com penaltis coerente com o mundo) levada pelo aplicaResultado. Na base REPROVA.
 //
 //   node tools/teste-ponte-tm.mjs [--js <pasta>] [--tm <pasta do TM>] [--min 0.5] [--base <pasta js>]   (minutos por tempo: P3 com --min, P4 com
@@ -1131,6 +1131,8 @@ if (typeof SU.melhorEmCampo === 'function') {
       ['ausente', PED_A, null], ['false', comP(PED_A, { mataMata: false }), null], ['diferença 1,5', comP(PED_A, { mataMata: { diferenca: 1.5 } }), null],
       ['online', comP(PED_A, { mataMata: true }, { modo: 'online' }), null], ['pênaltis', comP(PED_A, { mataMata: true }, { modo: 'penaltis' }), null],
       ['livre', comP(PED_A, { mataMata: true }, { modo: 'livre' }), null], ['nulo', null, null],
+      ['o gol fora', comP(PED_A, { mataMata: { diferenca: -1, prorrogacao: false, fora: 2 } }), { diferenca: -1, prorrogacao: false, fora: 2 }],
+      ['o gol fora inválido', comP(PED_A, { mataMata: { diferenca: 0, fora: -1 } }), null],
     ];
     casos.forEach(([n, ped, quer]) => { const r = AJ.mataMataDoPedido(ped); if (JSON.stringify(r) !== JSON.stringify(quer)) ruins.push(`pedido ${n} → ${JSON.stringify(r)}`); });
   }
@@ -1138,12 +1140,13 @@ if (typeof SU.melhorEmCampo === 'function') {
   if (!T3 || typeof T3._partidaDe !== 'function' || typeof T3.diferencaDoEmpate !== 'function') ruins.push('o tm3d.js sem _partidaDe/diferencaDoEmpate');
   else {
     const pd = o => T3._partidaDe({ simOpts: { neutral: true }, ...o }, {}, {}).mataMata ?? null;
-    const unico = (h, a) => h === a, volta = (h, a) => h - a === -1, golFora = (h, a) => h === 1 && a === 2;
+    const unico = (h, a) => h === a, volta = (h, a) => h - a === -1, golFora = (h, a) => h === 1 && a === 2, dois = (h, a) => h === a && (h === 1 || h === 3);
     const ccs = [
       ['jogo único', { mataMata: { prorrogacao: true }, empateContinua: unico }, { diferenca: 0, prorrogacao: true }],
       ['a volta (agregado)', { mataMata: { prorrogacao: true }, empateContinua: volta }, { diferenca: -1, prorrogacao: true }],
       ['direto aos pênaltis (true)', { mataMata: { prorrogacao: false }, empateContinua: true }, { diferenca: 0, prorrogacao: false }],
-      ['o gol fora (um placar só)', { mataMata: { prorrogacao: false }, empateContinua: golFora }, null],
+      ['o gol fora (um placar só)', { mataMata: { prorrogacao: false }, empateContinua: golFora }, { diferenca: -1, prorrogacao: false, fora: 2 }],
+      ['dois placares soltos (nem a linha nem um só)', { mataMata: { prorrogacao: false }, empateContinua: dois }, null],
       ['nunca continua', { mataMata: { prorrogacao: true }, empateContinua: false }, null],
       ['sem cfg.mataMata', { empateContinua: unico }, null],
     ];
@@ -1195,7 +1198,7 @@ if (typeof SU.melhorEmCampo === 'function') {
         ruins.push('o resultado da partida pelo aplicaResultado: ' + JSON.stringify({ sh: res.shootout && res.shootout.score, s: res.score }));
     }
   }
-  reg('P18 o mata-mata no mesmo jogo (itens 36 e 37): mataMataDoPedido; o tm3d.js põe o campo pela forma do empate (d = 0, o agregado; nem o gol fora nem o nunca); o aplicaResultado com a prorrogação e os pênaltis (e sem eles o de antes); a partida de verdade do pedido',
+  reg('P18 o mata-mata no mesmo jogo (itens 36 e 37): mataMataDoPedido; o tm3d.js põe o campo pela forma do empate (d = 0, o agregado, o gol fora como um placar só; nem dois placares soltos nem o nunca); o aplicaResultado com a prorrogação e os pênaltis (e sem eles o de antes); a partida de verdade do pedido',
     ruins.join('; ') || 'tudo certo', 'tudo certo', ruins.length === 0);
 }
 

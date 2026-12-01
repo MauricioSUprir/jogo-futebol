@@ -8,7 +8,7 @@
 //  m.partida = {estado: 'jogo'|'parada'|'gol'|'intervalo'|'fim', tempo: 1|2 (3|4: a prorrogação), tick0Tempo, ticksPorTempo,
 //               saidaInicial: 0|1, iaClassica, desde (tick do estado), ultimoTime / ultimoId / ultimoTick
 //               (último toque na bola: decide o recomeço), golTime (quem marcou o último gol),
-//               mataMata? {diferenca, prorrogacao} (itens 36 e 37: o jogo que não pode acabar empatado — só com a opção;
+//               mataMata? {diferenca, prorrogacao, fora?} (itens 36 e 37: o jogo que não pode acabar empatado — só com a opção;
 //               seguinte: 'prorrogacao' | 'penaltis' | null na pausa depois do 2º tempo e do 1º da prorrogação; saidaProrrog)}
 // Mata-mata (itens 36 e 37; IFAB Regras 7, 10 e 3; contrato "Prorrogação e pênaltis no jogo"): com criarPartida({mataMata}), o
 // empate no apito do 2º tempo (placar[0] − placar[1] === diferenca: 0 no jogo único, o agregado na volta) vai à prorrogação —
@@ -121,16 +121,19 @@ const ESTADOS_DISPUTA_JOGO = ['caminhada', 'cobranca', 'chute', 'reacao', 'fim']
 /**
  * O mata-mata pedido (criarPartida opc.mataMata): true = {diferenca: 0, prorrogacao: true}; {diferenca (inteiro: o empate que
  * continua é placar[0] − placar[1] === diferenca — 0 no jogo único; na volta de um confronto de ida e volta, o que iguala o
- * agregado), prorrogacao (false: direto aos pênaltis)}. Só com 1 humano (no online não: o Online 3D é amistoso e o par do
- * Modo Leilão tem o gol de ouro do TM). Inválido = null (sem mata-mata).
+ * agregado), prorrogacao (false: direto aos pênaltis), fora? (inteiro 0–30: o gol fora — Regra 10.2, "away goals rule" — na volta
+ * de ida e volta: o empate só continua com placar[1] === fora, os gols do visitante iguais aos do mandante de agora na ida; sem
+ * o campo, a regra não vale)}. Só com 1 humano (no online não: o Online 3D é amistoso e o par do Modo Leilão tem o gol de ouro
+ * do TM). Inválido = null (sem mata-mata).
  */
 function mataMataDe(o, humanos) {
   if (o == null || o === false || humanos.length !== 1) return null;
   if (o === true) return { diferenca: 0, prorrogacao: true };
   if (typeof o !== 'object') return null;
-  const d = o.diferenca ?? 0;
+  const d = o.diferenca ?? 0, f = o.fora;
   if (!Number.isInteger(d) || Math.abs(d) > 30) return null;
-  return { diferenca: d, prorrogacao: o.prorrogacao !== false };
+  if (f != null && (!Number.isInteger(f) || f < 0 || f > 30)) return null;
+  return f != null ? { diferenca: d, prorrogacao: o.prorrogacao !== false, fora: f } : { diferenca: d, prorrogacao: o.prorrogacao !== false };
 }
 
 /** Ticks de um tempo da PRORROGAÇÃO com T ticks por tempo normal: 15 dos 45 minutos de jogo (o relógio no mesmo ritmo). */
@@ -142,10 +145,14 @@ export function ticksDoPeriodo(p) {
   return p.tempo >= 3 ? ticksDaProrrogacao(p.ticksPorTempo) : p.ticksPorTempo;
 }
 
-/** O empate que continua no mata-mata (prorrogação ou pênaltis): placar[0] − placar[1] === mataMata.diferenca. */
+/**
+ * O empate que continua no mata-mata (prorrogação ou pênaltis): placar[0] − placar[1] === mataMata.diferenca e, com o gol fora
+ * (mataMata.fora), placar[1] === fora (os gols fora iguais: senão quem fez mais fora passa).
+ */
 export function empateContinua(m) {
   const mm = m.partida?.mataMata;
-  return !!mm && (m.placar?.[0] ?? 0) - (m.placar?.[1] ?? 0) === mm.diferenca;
+  if (!mm || (m.placar?.[0] ?? 0) - (m.placar?.[1] ?? 0) !== mm.diferenca) return false;
+  return mm.fora == null || (m.placar?.[1] ?? 0) === mm.fora;
 }
 
 /** Vaga (id) em que o jogador `id` está no time. */
@@ -2151,7 +2158,7 @@ export function misturarPartida(h, m) {
   // o mata-mata (itens 36 e 37): só com ele (sem a opção, nada entra — o mesmo hash de sempre)
   const mm = p.mataMata;
   if (mm) {
-    for (const v of [mm.diferenca, mm.prorrogacao ? 1 : 0, SEGUINTES.indexOf(p.seguinte ?? null), p.saidaProrrog ?? -1, m.times[0].subs.extra ?? 0, m.times[1].subs.extra ?? 0]) h = misturarHash(h, v);
+    for (const v of [mm.diferenca, mm.prorrogacao ? 1 : 0, mm.fora ?? -1, SEGUINTES.indexOf(p.seguinte ?? null), p.saidaProrrog ?? -1, m.times[0].subs.extra ?? 0, m.times[1].subs.extra ?? 0]) h = misturarHash(h, v);
     const D = m.disputa;
     if (D && D.noJogo) {
       for (const v of [ESTADOS_DISPUTA_JOGO.indexOf(D.estado), D.desde, D.gol, D.primeiro, D.vez ?? -1, D.cobrador ?? -1, D.goleiro ?? -1, D.placar[0], D.placar[1], D.chutes[0], D.chutes[1], D.vencedor ?? -1, D.cobrancas.length, D.placarJogo[0], D.placarJogo[1]]) h = misturarHash(h, v);
