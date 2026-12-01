@@ -123,11 +123,11 @@ const ESTADOS_DISPUTA_JOGO = ['caminhada', 'cobranca', 'chute', 'reacao', 'fim']
  * continua é placar[0] − placar[1] === diferenca — 0 no jogo único; na volta de um confronto de ida e volta, o que iguala o
  * agregado), prorrogacao (false: direto aos pênaltis), fora? (inteiro 0–30: o gol fora — Regra 10.2, "away goals rule" — na volta
  * de ida e volta: o empate só continua com placar[1] === fora, os gols do visitante iguais aos do mandante de agora na ida; sem
- * o campo, a regra não vale)}. Só com 1 humano (no online não: o Online 3D é amistoso e o par do Modo Leilão tem o gol de ouro
- * do TM). Inválido = null (sem mata-mata).
+ * o campo, a regra não vale)}. Com 1 ou 2 humanos (2: o Online de salas do TM — a disputa com a pessoa de cada aparelho,
+ * disputa.js passoDisputa com {0, 1}). Inválido = null (sem mata-mata).
  */
 function mataMataDe(o, humanos) {
-  if (o == null || o === false || humanos.length !== 1) return null;
+  if (o == null || o === false || humanos.length < 1) return null;
   if (o === true) return { diferenca: 0, prorrogacao: true };
   if (typeof o !== 'object') return null;
   const d = o.diferenca ?? 0, f = o.fora;
@@ -171,7 +171,7 @@ export function vagaDoJogador(timeEstado, id) {
  * assumirControle; só com 1 humano), dificuldade = 'normal' (item 33: 'facil' | 'normal' | 'dificil' | 'lenda' — a IA contra
  * a pessoa, config.js DIFICULDADE; só com 1 humano; o Normal não escreve nada no mundo), classico (item 35: só `true` liga
  * m.classico — a partida pegada, config.js CLASSICO; com 1 ou 2 humanos), mataMata (itens 36 e 37: true | {diferenca,
- * prorrogacao} — o empate vai à prorrogação e aos pênaltis no mesmo jogo; só com 1 humano: mataMataDe), log}. O controlado de cada time
+ * prorrogacao, fora?} — o empate vai à prorrogação e aos pênaltis no mesmo jogo; com 1 ou 2 humanos: mataMataDe), log}. O controlado de cada time
  * humano começa no cobrador da saída dele (com a trava, no travado). m.timeHumano, m.trava, m.dificuldade e m.classico ficam
  * fora do hash (o controlado entra nele, como antes).
  * iaClassica: true só para os testes medirem o "antes" (a IA do treino no 11×11).
@@ -2122,7 +2122,7 @@ export function passoPartida(m, entrada, acoes) {
  */
 export function entradaDemoPartida(m, time = m.timeHumano ?? 0) {
   // (a disputa de pênaltis do mata-mata, item 37: a entrada da IA pelo humano é a dela — disputa.js entradaDemoDisputa)
-  if (m.disputa?.noJogo) return ganchosDisputa.demo(m);
+  if (m.disputa?.noJogo) return ganchosDisputa.demo(m, time);
   const j = jogadorPorId(m, m.controlado[time]);
   if (!j) return { x: 0, z: 0, botoes: 0 };
   const pr = m.parada;

@@ -57,13 +57,13 @@ export function notasOcultasDoPedido(pedido) {
  * O mata-mata do pedido do Total Match (itens 36 e 37; partida.mataMata): o jogo que não pode acabar empatado — o empate vai à
  * prorrogação e aos pênaltis no 3D. {diferenca (inteiro: o empate que continua é casa − fora === diferenca; 0 no jogo único, o
  * agregado na volta), prorrogacao (false: direto aos pênaltis — o modo do TM que não tem prorrogação), fora? (o gol fora da
- * volta: o empate só continua com o visitante com esses gols)} ou null (sem: o 3D cuida dos 90 minutos, como antes). Só no modo
- * da partida: nunca no online (o Online 3D é amistoso; o par do Modo Leilão segue com o gol de ouro simulado pelo TM), nos
- * Pênaltis nem no Livre.
+ * volta: o empate só continua com o visitante com esses gols)} ou null (sem: o 3D cuida dos 90 minutos, como antes). Na partida e
+ * no online (o Online de salas do TM manda direto aos pênaltis: os dois aparelhos com o mesmo pedido do anfitrião; o Online 3D,
+ * amistoso, e o par do Modo Leilão, com o gol de ouro simulado pelo TM, não mandam); nunca nos Pênaltis nem no Livre.
  */
 export function mataMataDoPedido(pedido) {
   const p = pedido && typeof pedido === 'object' ? pedido.partida : null;
-  if (!p || typeof p !== 'object' || pedido.modo === 'online' || pedido.modo === 'penaltis' || pedido.modo === 'livre') return null;
+  if (!p || typeof p !== 'object' || pedido.modo === 'penaltis' || pedido.modo === 'livre') return null;
   const mm = p.mataMata;
   if (mm === true) return { diferenca: 0, prorrogacao: true };
   if (!mm || typeof mm !== 'object') return null;

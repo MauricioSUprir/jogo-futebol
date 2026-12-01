@@ -88,7 +88,7 @@
 //      nomes trocados tem o mesmo hash a cada 300 passos. Na versão de antes ("Evangelist", "Richarliso") REPROVA.
 //
 //  P18 (itens 36 e 37: o mata-mata no mesmo jogo) o pedido com partida.mataMata (ajustes-partida.js mataMataDoPedido: true,
-//      {diferenca, prorrogacao, fora?}; null no online, nos Pênaltis, no Livre e com valores inválidos) e o tm3d.js do TM num vm: o
+//      {diferenca, prorrogacao, fora?}; também no online — a sala do TM —; null nos Pênaltis, no Livre e com valores inválidos) e o tm3d.js do TM num vm: o
 //      partidaDe põe o campo só com o cfg.mataMata do modo e o empate que continua na forma casa − fora = d (sondado de 0×0 a
 //      9×9: o jogo único d = 0, a volta d = o agregado, o gol fora da volta como um placar só {d, fora}; dois placares soltos e o
 //      "nunca" não vão), o aplicaResultado com a prorrogação e os pênaltis (os minutos 91–120, o 'et' aos 90, o 'half' aos 105,
@@ -1129,7 +1129,7 @@ if (typeof SU.melhorEmCampo === 'function') {
       ['objeto', comP(PED_A, { mataMata: { diferenca: -2, prorrogacao: false } }), { diferenca: -2, prorrogacao: false }],
       ['só prorrogação', comP(PED_A, { mataMata: { prorrogacao: true } }), { diferenca: 0, prorrogacao: true }],
       ['ausente', PED_A, null], ['false', comP(PED_A, { mataMata: false }), null], ['diferença 1,5', comP(PED_A, { mataMata: { diferenca: 1.5 } }), null],
-      ['online', comP(PED_A, { mataMata: true }, { modo: 'online' }), null], ['pênaltis', comP(PED_A, { mataMata: true }, { modo: 'penaltis' }), null],
+      ['online (a sala do TM)', comP(PED_A, { mataMata: { prorrogacao: false } }, { modo: 'online' }), { diferenca: 0, prorrogacao: false }], ['pênaltis', comP(PED_A, { mataMata: true }, { modo: 'penaltis' }), null],
       ['livre', comP(PED_A, { mataMata: true }, { modo: 'livre' }), null], ['nulo', null, null],
       ['o gol fora', comP(PED_A, { mataMata: { diferenca: -1, prorrogacao: false, fora: 2 } }), { diferenca: -1, prorrogacao: false, fora: 2 }],
       ['o gol fora inválido', comP(PED_A, { mataMata: { diferenca: 0, fora: -1 } }), null],

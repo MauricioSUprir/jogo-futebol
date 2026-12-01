@@ -1,8 +1,8 @@
 // Prorrogação na partida 3D (item 36 da FILA; mata-mata; IFAB Regras 7, 10.2, 8 e 3; contrato "Prorrogação e pênaltis no
 // jogo" no CONTRATOS.md). A partida criada com {mataMata} que empata no fim do 2º tempo vai à prorrogação no MESMO jogo.
 // Metas (tempos curtos para andar rápido: 0,6 min por tempo; o relógio é o mesmo em qualquer duração):
-//   P1  sem a opção nada muda: os campos do mata-mata não existem, o 0×0 acaba no fim do 2º tempo; com 2 humanos (online) e
-//       com valores inválidos a opção é ignorada;
+//   P1  sem a opção nada muda: os campos do mata-mata não existem, o 0×0 acaba no fim do 2º tempo; com 2 humanos (o Online de
+//       salas) a opção vale; com valores inválidos é ignorada;
 //   P2  o empate vai à prorrogação: o evento 'prorrogacao' no fim do 2º tempo (depois dos acréscimos), a pausa de
 //       PARTIDA.prorrogacao.antes s com o mundo parado, a saída do tempo 3 (a moeda, Regra 8), o tempo regulamentar de 1/3 do
 //       normal (15 minutos de jogo, Regra 10.2), os acréscimos dentro do teto, o 'intervaloProrrogacao' com a pausa curta (Regra
@@ -99,10 +99,11 @@ function partidaZeroAZero(opc = {}, sementes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) 
   rodarAte(m, (mm, ev) => { const f = ev.find(e => e.tipo === 'fimDeJogo'); if (f) fim = { tempo: mm.partida.tempo, placar: f.placar }; return !!f || mm.partida.estado === 'fim'; });
   const m2 = P.criarPartida({ semente: 1, minutosPorTempo: MIN, humanos: [0, 1], mataMata: true });
   const inval = [0.5, 'x', { diferenca: 1.5 }, { diferenca: 99 }].map(v => P.criarPartida({ semente: 1, minutosPorTempo: MIN, mataMata: v }));
-  const ign = !m2.partida.mataMata && inval.every(q => !q.partida.mataMata);
-  reg('P1. Sem a opção nada muda: sem os campos, o jogo acaba no fim do 2º tempo; online e valores inválidos ignorados',
-    `campos ${semCampos ? 'ausentes' : 'presentes'} · fim no tempo ${fim?.tempo} (${fim?.placar?.[0]}×${fim?.placar?.[1]}) · online/inválidos ${ign ? 'ignorados' : 'aceitos'}`,
-    'ausentes · fim no tempo 2 · ignorados', semCampos && fim?.tempo === 2 && ign);
+  // (com duas pessoas — o Online de salas do TM — o mata-mata vale: os pênaltis nos dois aparelhos, teste-penaltis-jogo Q9)
+  const dois = !!m2.partida.mataMata, ign = inval.every(q => !q.partida.mataMata);
+  reg('P1. Sem a opção nada muda: sem os campos, o jogo acaba no fim do 2º tempo; com duas pessoas vale; valores inválidos ignorados',
+    `campos ${semCampos ? 'ausentes' : 'presentes'} · fim no tempo ${fim?.tempo} (${fim?.placar?.[0]}×${fim?.placar?.[1]}) · duas pessoas ${dois ? 'vale' : 'ignorado'} · inválidos ${ign ? 'ignorados' : 'aceitos'}`,
+    'ausentes · fim no tempo 2 · vale · ignorados', semCampos && fim?.tempo === 2 && dois && ign);
 }
 
 // ------------------------------------------------------------------ P2 + P3: o empate vai à prorrogação; o relógio

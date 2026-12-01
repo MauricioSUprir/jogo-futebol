@@ -14,7 +14,10 @@
 //       com a trava do Rumo ao Estrelato o controle não sai do travado e a IA bate pelo time;
 //   Q6  determinismo (a mesma semente = os mesmos hashes na disputa) e o estado da disputa no hash;
 //   Q7  a edição do time é recusada na pausa antes dos pênaltis e na disputa (Regra 10.3: depois do jogo ninguém entra);
-//   Q8  (informativo) a conversão na disputa do jogo × a do modo Pênaltis (a mesma cobrança).
+//   Q8  (informativo) a conversão na disputa do jogo × a do modo Pênaltis (a mesma cobrança);
+//   Q9  duas pessoas (o mata-mata do Online de salas, dois aparelhos): os dois mundos com as mesmas entradas pelo passo do online
+//       (online.js passoOnline) iguais do jogo ao fim da disputa; cada pessoa bate com o cobrador e defende com o goleiro dela
+//       (o controle de cada lado na montagem); o bit IA de um lado no meio da disputa; o vencedor pela regra.
 //   node tools/teste-penaltis-jogo.mjs [--js <pasta js>]   (--js mede outra versão: a base reprova)
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -221,6 +224,66 @@ if (!temVariante) {
       `pausa: ${rec(ev1) ? 'recusada' : 'aceita'} · disputa: ${rec(ev2) ? 'recusada' : 'aceita'} · versão ${v0} → ${m.times[0].versao}`,
       'recusada · recusada · igual', rec(ev1) && rec(ev2) && m.times[0].versao === v0);
   }
+}
+
+// ------------------------------------------------------------------ Q9 duas pessoas: o mata-mata do online (dois aparelhos)
+// Dois mundos iguais (os dois aparelhos) com as MESMAS entradas pelo passo do online (online.js passoOnline: o bit IA vira a
+// entrada da IA daquele time): no jogo o bit IA dos dois (o online com o menu aberto); na disputa, a pessoa de cada lado — quem
+// bate segura o CHUTE ~0,35 s e solta com o analógico num canto, quem defende escolhe um lado — e, a cada 4 cobranças, o bit IA
+// de um dos lados (o menu aberto no meio da disputa).
+{
+  let O = null;
+  try { O = await imp('online.js'); } catch (_) { O = null; }
+  const FNS = { passoPartida: P.passoPartida, entradaDemoPartida: P.entradaDemoPartida };
+  const { BOTAO, PARTIDA } = await imp('config.js');
+  const casos = [], ruins = [];
+  let hashDif = 0, ctrlRuim = 0, kicksPessoa = 0, kicksCedo = 0, nCob = 0;
+  for (const sem of [21, 22, 23]) {
+    const cria = () => P.criarPartida({ semente: sem, minutosPorTempo: MIN, humanos: [0, 1], mataMata: { prorrogacao: false } });
+    const A = cria(), B = cria();
+    if (!A.partida.mataMata || !O) { ruins.push(`sem ${sem}: ${O ? 'o mata-mata recusado com duas pessoas' : 'sem online.js'}`); continue; }
+    let r = (sem * 2654435761) >>> 0 || 1;
+    const sorteio = () => { r ^= r << 13; r >>>= 0; r ^= r >>> 17; r ^= r << 5; r >>>= 0; return r / 4294967296; };
+    const IA = { x: 0, z: 0, botoes: 0, ia: true };
+    let fim = null, segura = 0, canto = 1, lado = 1, kAtual = -1, iaLado = -1, chutou = true, iniK = 0;
+    for (let n = 0; n < 80000 && !fim; n++) {
+      const D = A.disputa;
+      // (perto do apito a diferença acompanha o placar: todo jogo do teste vai aos pênaltis — a mesma escrita nos dois mundos)
+      if (!D && A.partida.tempo === 2 && A.partida.estado !== 'intervalo') for (const m of [A, B]) m.partida.mataMata.diferenca = m.placar[0] - m.placar[1];
+      let e = { 0: IA, 1: IA };
+      if (D && D.estado === 'cobranca' && A.parada && !A.parada.rolou) {
+        const k = D.cobrancas.length;
+        if (k !== kAtual) {
+          kAtual = k; segura = 0; canto = sorteio() < 0.5 ? -1 : 1; lado = sorteio() < 0.5 ? -1 : 1; chutou = false; iniK = A.parada.inicio;
+          iaLado = k % 4 === 3 ? (k % 8 === 3 ? D.vez : 1 - D.vez) : -1;
+          nCob++;
+          if (A.controlado[D.vez] !== D.cobrador || A.controlado[1 - D.vez] !== D.goleiro) ctrlRuim++;
+        }
+        const pronta = A.tick >= A.parada.pronta;
+        const bate = pronta ? (segura < 21 ? BOTAO.CHUTE : 0) : 0;
+        if (pronta) segura++;
+        const eB = { x: 0.6, z: 0.8 * canto, botoes: bate }, eG = { x: 0, z: lado, botoes: 0 };
+        e = { [D.vez]: iaLado === D.vez ? IA : eB, [1 - D.vez]: iaLado === 1 - D.vez ? IA : eG };
+      }
+      const evA = O.passoOnline(A, e, null, FNS), evB = O.passoOnline(B, e, null, FNS);
+      // (a bola rolou: o estado 'chute' da disputa — antes de a IA assumir a cobrança da pessoa, PARTIDA.cobrancaHumanoMax)
+      if (A.disputa && !chutou && A.disputa.estado === 'chute') {
+        chutou = true;
+        if (iaLado !== A.disputa.vez) { kicksPessoa++; if (A.tick - iniK < Math.round(PARTIDA.cobrancaHumanoMax * 60)) kicksCedo++; }
+      }
+      if (n % 60 === 0 && S.hashMundo(A) !== S.hashMundo(B)) hashDif++;
+      const f = evA.find(x => x.tipo === 'fimDeJogo' && x.penaltis);
+      if (f) fim = { f, nB: evB.some(x => x.tipo === 'fimDeJogo' && x.penaltis) };
+    }
+    const D = A.disputa;
+    const ok = !!fim && fim.nB && D?.vencedor != null && D.vencedor === DS.vencedorDisputa(D.placar, D.chutes) && S.hashMundo(A) === S.hashMundo(B);
+    casos.push(`${sem}: ${fim ? `${D.placar[0]}×${D.placar[1]} (${D.cobrancas.length} cobr.)` : 'não acabou'}`);
+    if (!ok) ruins.push(`sem ${sem}: ${fim ? 'o fim' : 'não acabou'}`);
+  }
+  const cedo = kicksPessoa ? kicksCedo / kicksPessoa : 0;
+  reg('Q9. Duas pessoas (o mata-mata do online, dois aparelhos): os dois mundos com as mesmas entradas iguais do apito ao fim da disputa; cada uma bate com o cobrador e defende com o goleiro dela; o bit IA no meio dela; o vencedor pela regra',
+    `${casos.join(' · ')} · hash diferente ${hashDif}× · controle fora ${ctrlRuim}/${nCob} · a pessoa bateu antes da IA assumir ${kicksCedo}/${kicksPessoa}${ruins.length ? ' · ' + ruins.join('; ') : ''}`,
+    '3 fins · 0 · 0 · ≥ 90%', ruins.length === 0 && casos.length === 3 && hashDif === 0 && ctrlRuim === 0 && nCob > 0 && cedo >= 0.9);
 }
 
 console.log(tabelaTexto(linhas));

@@ -219,9 +219,11 @@ function iniciarCobranca(m) {
     }
     if (sempre || MD.hypot(j.x - x, j.z - z) > 0.25 || Math.abs(j.vx) + Math.abs(j.vz) > 0.05) teleportar(j, x, z, r);
   }
-  // o humano controla o cobrador do time dele ou o goleiro dele (os botões da vez: a montagem confirma)
-  const h = m.timeHumano ?? 0;
-  if (m.humanos.includes(h)) {
+  // o humano controla o cobrador do time dele ou o goleiro dele (os botões da vez: a montagem confirma). Com duas pessoas (o
+  // mata-mata do online, item 37), cada uma o seu: quem bate e quem defende
+  const hs = m.humanos.length > 1 ? m.humanos : [m.timeHumano ?? 0];
+  for (const h of hs) {
+    if (!m.humanos.includes(h)) continue;
     const novo = t === h ? c : gk;
     if (novo && m.controlado[h] !== novo.id) assumirControle(m, h, novo);
   }
@@ -305,13 +307,16 @@ const _e = { x: 0, z: 0, botoes: 0, repete: false, ia: false, iaCobra: false };
 // quem bate: o CHUTE e os estilos do pênalti (item 70, P2: CORRER = forte, MOD = colocado, PARADINHA, PULINHO)
 const BOTOES_COBRADOR = BOTAO.CHUTE | BOTAO.CORRER | BOTAO.MOD | BOTAO.PARADINHA | BOTAO.PULINHO;
 /** A entrada do humano na cobrança: quem bate só tem o analógico, o CHUTE e os estilos; o goleiro só o analógico. */
-function entradaDaVez(m, e) {
-  const D = m.disputa, h = m.timeHumano ?? 0;
-  _e.x = e?.x ?? 0; _e.z = e?.z ?? 0;
-  _e.botoes = D.vez === h ? ((e?.botoes ?? 0) | 0) & BOTOES_COBRADOR : 0;
-  _e.repete = !!e?.repete; _e.ia = !!e?.ia; _e.iaCobra = !!e?.iaCobra;
-  return _e;
+function entradaDaVez(m, e, h = m.timeHumano ?? 0, o = _e) {
+  const D = m.disputa;
+  o.x = e?.x ?? 0; o.z = e?.z ?? 0;
+  o.botoes = D.vez === h ? ((e?.botoes ?? 0) | 0) & BOTOES_COBRADOR : 0;
+  o.repete = !!e?.repete; o.ia = !!e?.ia; o.iaCobra = !!e?.iaCobra;
+  return o;
 }
+// (duas pessoas — o mata-mata do online, item 37: a entrada de cada time, {0, 1})
+const _e2 = { 0: { x: 0, z: 0, botoes: 0, repete: false, ia: false, iaCobra: false }, 1: { x: 0, z: 0, botoes: 0, repete: false, ia: false, iaCobra: false } };
+const NEUTRA2 = Object.freeze({ 0: NEUTRA, 1: NEUTRA });
 
 /**
  * Um passo da disputa (1/60 s). entrada = {x, z, botoes} do humano (do time m.timeHumano): só vale com a cobrança montada
@@ -322,20 +327,30 @@ export function passoDisputa(m, entrada) {
   const D = m.disputa;
   m.eventos = [];
   if (D.estado === 'caminhada') caminhar(m);
-  let e = NEUTRA;
+  // duas pessoas (o mata-mata do online, item 37): entrada = {0, 1}, a de cada time — quem bate pelo time da vez, quem defende
+  // pelo outro (como a cobrança da partida com dois humanos: partida.js passoPartida)
+  const dois = m.humanos.length > 1;
+  let e = dois ? NEUTRA2 : NEUTRA;
   if (D.estado === 'cobranca') {
-    e = entradaDaVez(m, entrada);
-    cobrar(m, e);
+    if (dois) {
+      e = _e2;
+      for (const t of [0, 1]) entradaDaVez(m, entrada?.[t], t, _e2[t]);
+      cobrar(m, _e2[D.vez]);
+    } else {
+      e = entradaDaVez(m, entrada);
+      cobrar(m, e);
+    }
   }
   const ev0 = m.eventos;
-  passo(m, { [m.timeHumano ?? 0]: e });
+  passo(m, dois ? e : { [m.timeHumano ?? 0]: e });
   if (ev0.length) m.eventos = ev0.concat(m.eventos);
   regrasDisputa(m);
   return m.eventos;
 }
 
 /**
- * O passo da disputa do mata-mata (item 37): o passoPartida delega para cá com m.disputa.noJogo (o online não tem mata-mata).
+ * O passo da disputa do mata-mata (item 37): o passoPartida delega para cá com m.disputa.noJogo (com duas pessoas — o Online de
+ * salas — a entrada é {0, 1}: passoDisputa).
  * A edição do time é recusada (Regra 10.3: depois do jogo ninguém entra nem sai) e o resto é o passoDisputa de sempre.
  */
 function passoDisputaNoJogo(m, entrada, acoes) {
@@ -347,7 +362,7 @@ function passoDisputaNoJogo(m, entrada, acoes) {
 }
 ganchosDisputa.iniciar = iniciarDisputaNoJogo;
 ganchosDisputa.passo = passoDisputaNoJogo;
-ganchosDisputa.demo = m => entradaDemoDisputa(m);
+ganchosDisputa.demo = (m, time) => entradaDemoDisputa(m, time);
 
 /** Depois do passo: a cobrança montada (apito, bola no ponto, rolou), o fim da cobrança, a reação e o fim. */
 function regrasDisputa(m) {
@@ -490,9 +505,9 @@ function terminar(m) {
  * Demonstração/testes: a IA joga pelo humano — bate pelo cobrador dele (a mesma entrada da cobrança da IA, `iaCobra`) e,
  * defendendo, o goleiro dele vai para o lado sorteado na montagem (o analógico para esse lado; `ia`: a IA decide o resto).
  */
-export function entradaDemoDisputa(m) {
+export function entradaDemoDisputa(m, time = m.timeHumano ?? 0) {
   const D = m.disputa, pr = m.parada;
-  const j = jogadorPorId(m, m.controlado[m.timeHumano ?? 0]);
+  const j = jogadorPorId(m, m.controlado[time]);
   if (D.estado === 'cobranca' && pr && !pr.rolou && j) {
     if (pr.cobrador === j.id) { const c = entradaCobranca(m, j); return { x: c.x, z: c.z, botoes: c.botoes, iaCobra: true }; }
     if (j.id === D.goleiro) return { x: 0, z: Math.sign(pr.palpite ?? 0), botoes: 0, ia: true };
