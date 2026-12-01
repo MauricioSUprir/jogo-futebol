@@ -779,7 +779,8 @@ function semCobertura(m, j, dono, gx) {
   const U = GOLEIRO.realista.umXum;
   const lx = gx - dono.x, lz = -dono.z, L = MD.hypot(lx, lz) || 1;
   for (const o of m.jogadores) {
-    if (o.time !== j.time || o.id === j.id || o.posicao === 'GOL' || o.papel === 'parado' || o.papel === 'marcador') continue;
+    // (no carrinho — carrinho.js —, deitado, ninguém cobre a linha: item 78)
+    if (o.time !== j.time || o.id === j.id || o.posicao === 'GOL' || o.papel === 'parado' || o.papel === 'marcador' || o.carrinho) continue;
     const ox = o.x - dono.x, oz = o.z - dono.z;
     if (MD.hypot(ox, oz) < U.colado) return false;
     const t = (ox * lx + oz * lz) / (L * L); // 0 = no dono, 1 = no gol
@@ -1029,7 +1030,8 @@ function varrer(m, j, gx) {
     if (tG > i * DT) continue;
     // adversário chegando antes (neste ponto ou antes, no caminho da bola) ou companheiro chegando bem antes: fica
     for (const o of m.jogadores) {
-      if (o === j || o.posicao === 'GOL' || o.papel === 'parado' || o.papel === 'marcador') continue;
+      // (no carrinho, deitado, ninguém chega à bola solta: nem o companheiro, nem o adversário — item 78)
+      if (o === j || o.posicao === 'GOL' || o.papel === 'parado' || o.papel === 'marcador' || o.carrinho) continue;
       const vo = o.par.vArrancada;
       if (o.time === j.time) { if (tempoAte(o, x, z, vo) + V.folga < tG) return null; continue; }
       if (tempoAte(o, x, z, vo) < tG + V.folga) return null;

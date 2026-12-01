@@ -123,7 +123,8 @@ export function papeisEscanteio(m, c) {
 function atacaABola(m, j, a) {
   const dj = MD.hypot(a.x - j.x, a.z - j.z);
   for (const o of m.jogadores) {
-    if (o === j || o.time !== j.time || o.posicao === 'GOL' || o.papel === 'parado') continue;
+    // (no carrinho — carrinho.js —, deitado, ninguém ataca a bola: item 78)
+    if (o === j || o.time !== j.time || o.posicao === 'GOL' || o.papel === 'parado' || o.carrinho) continue;
     const d = MD.hypot(a.x - o.x, a.z - o.z);
     if (d < dj || (d === dj && o.id < j.id)) return false;
   }

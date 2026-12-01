@@ -1073,7 +1073,7 @@ export function alvoCobranca(m, j, tipo = m.parada?.tipo) {
     if (pr && pr.curta) {
       let mel = null, ms = Infinity;
       for (const o of m.jogadores) {
-        if (o.time !== j.time || o.id === j.id || o.posicao === 'GOL' || o.papel === 'parado') continue;
+        if (o.time !== j.time || o.id === j.id || o.posicao === 'GOL' || o.papel === 'parado' || o.carrinho) continue;
         const d = MD.hypot(o.x - b.x, o.z - b.z);
         if (d < 6 || d > 32) continue;
         let dAdv = Infinity;
@@ -1121,7 +1121,8 @@ export function alvoCobranca(m, j, tipo = m.parada?.tipo) {
   let mel = null, ms = Infinity;
   if (tipo === 'tiroLivre') linhaImpedimento(m, j.time, _li);
   for (const o of m.jogadores) {
-    if (o.time !== j.time || o.id === j.id || o.posicao === 'GOL' || o.papel === 'parado') continue;
+    // (no carrinho — carrinho.js —, deitado: ninguém passa para ele; item 78)
+    if (o.time !== j.time || o.id === j.id || o.posicao === 'GOL' || o.papel === 'parado' || o.carrinho) continue;
     if (tipo === 'tiroLivre' && emPosicaoDeImpedimento(m, o, _li.u)) continue;
     const ox = o.x - b.x, oz = o.z - b.z, d = MD.hypot(ox, oz);
     const u = ox * lado; // à frente (+) ou atrás (−) da bola
