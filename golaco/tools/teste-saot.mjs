@@ -4,10 +4,12 @@
 // verdade (IA × IA, sementes 1–40, gravados como o main.js: lib/varre-saot.mjs):
 //   S1 durações: impedimento = P1 'linha' (≤ 3,9 s) + P2 'saot' (3,6 s ± 1 quadro) ≤ 7,5 s com o apito 1, 4 e 6 s depois do
 //      passe; a análise de posição legal 3,4 s ± 1 quadro; o relógio acaba sozinho a 60 e a 30 qps;
-//   S2 o defensor do evento é quem fazia a linha: no anel, o x dele no passo da foto = linhaX (≤ 1e-4) em 100%;
-//   S3 critério da POSIÇÃO LEGAL: 10 cenas montadas (+ 2 da pausa) — mostra 0,3 e 0,8 m; não mostra 1,2 m; −0,05 m legal
-//      pelas partes só com a parede ("mesma linha"); não mostra com a linha na bola, recebendo de cobrança, com o pé além,
-//      com o adversário no meio, antes do último corte; de duas cadeias, a mais apertada;
+//   S2 o defensor do evento é quem fazia a linha: a parte dele que conta (a do evento: a regra decide pelas partes, item 57)
+//      no passo da foto = linhaX (≤ 1e-4) em 100%, e a da pose gravada (o desenho) a ≤ 0,15 m dela;
+//   S3 critério da POSIÇÃO LEGAL (a margem pelas PARTES desde o item 57): 10 cenas montadas (+ 2 da pausa) — mostra 0,3 e
+//      0,8 m pelo centro (a margem da cena = a das partes); não mostra 1,2 m; −0,05 m pelo centro e +0,05 pelas partes só com
+//      a parede ("mesma linha"); não mostra com a linha na bola, recebendo de cobrança, com o pé além, com o adversário no
+//      meio, antes do último corte; de duas cadeias, a mais apertada;
 //   S4 câmera: começa ≥ 60° e termina a 12–24° de elevação e 8–25° fora do eixo da linha; os dois dentro do quadro com
 //      8% de folga e sobreposição ≤ 30% em 16:9 e 844×390; ≤ 3° por quadro a 60 qps; ≥ 2 m e fora dos sólidos (placas,
 //      bancos) — nas cenas montadas e em 100% dos impedimentos de verdade (os dois a mais de 28 m na largura: o quadro
@@ -15,8 +17,8 @@
 //   S5 o selo só no quadro final e nunca volta a 0 depois de aparecer (a 60 e a 30 qps; "reduzir movimento": sem órbita);
 //   S6 gol com checagem: a análise no fim, ≤ 13 s (golaço ≤ 15), o passe checado dentro do plano de TV; sem checagem, o
 //      roteiro é igual (campo a campo) ao de antes — também nos gols de verdade;
-//   S7 coerência decisão × desenho: impedimento: o plano do atacante passa a parede > 0,10 m em 100%; legal: o quadril até
-//      a parede + 0,10 e nenhuma parte que vale além da parte mais recuada do defensor em 100%;
+//   S7 coerência decisão × desenho: impedimento: o plano do atacante (na parte dele) passa a parede > 0,10 m em 100%; legal:
+//      a parte do atacante até a parede + 0,10 e nenhuma parte que vale além da parte mais recuada do defensor em 100%;
 //   S8 a pose da análise é a gravada: nenhuma junta abaixo de −0,02 m; o pé mais baixo do impedido e do defensor ≤ 0,30 m.
 // Na versão sem a cena (a main de antes) reprova: render/replay-saot.js não existe.
 //   node tools/teste-saot.mjs [--js <pasta js>] [--sementes 40] [--ticks 5000] [--threads 4]
@@ -49,7 +51,7 @@ if (!SA) {
   const FE = await imp('estadio-forma.js');
   const { REPLAY, CAMPO } = C;
   const S = REPLAY.saot;
-  const { montarAnel, lancePasse } = await import(pathToFileURL(path.join(AQUI, 'lib/cena-montada.mjs')).href);
+  const { montarAnel, lancePasse, poseEmPe } = await import(pathToFileURL(path.join(AQUI, 'lib/cena-montada.mjs')).href);
   const { varrerSaot, roteiroGolHoje, igualProfundo, medirOrbita } = await import(pathToFileURL(path.join(AQUI, 'lib/varre-saot.mjs')).href);
   const P = NJ * 3;
 
@@ -120,16 +122,21 @@ if (!SA) {
   // ---------------------------------------------------------------- S3 critério da posição legal (cenas montadas)
   const casos = [];
   {
+    // a margem da cena é pelas PARTES (item 57): a parte do defensor − a do atacante, nas poses montadas (de pé: o atacante de
+    // frente, a ponta do pé à frente; o defensor de frente para ele, as costas). `margem` do lancePasse é pelo centro
+    const parteU = (j, lado) => (RA.parteMaisAvancada ? RA.parteMaisAvancada(poseEmPe(J, NJ, j.x, j.z, j.rumo ?? ((j.time === 0) === (lado > 0) ? 0 : Math.PI), j.peU ?? 0, lado), lado, {}).u : j.x * lado);
+    const margemPartes = o => { const L = lancePasse(o), B = L.jogadores.find(j => j.id === 9), D = L.jogadores.find(j => j.id === 104); return parteU(D, L.lado) - parteU(B, L.lado); };
     const chk = (o, opc = {}) => {
       const L = lancePasse(o);
       const a = montarAnel(RA, NJ, J, L);
       return { L, a, c: SA.checagemLegal(a, { golTick: L.gol, time: 0, lado: L.lado, ...opc }) };
     };
+    const mp = o => margemPartes(o);
     const lista = [
-      ['margem 0,3 m (apertado)', { margem: 0.3 }, c => !!c && Math.abs(c.margem - 0.3) < 1e-3 && !c.mesmaLinha],
-      ['margem 0,8 m (o olho erra)', { margem: 0.8, lado: -1 }, c => !!c && Math.abs(c.margem - 0.8) < 1e-3],
+      ['margem 0,3 m pelo centro (apertado)', { margem: 0.3 }, c => !!c && Math.abs(c.margem - mp({ margem: 0.3 })) < 1e-3 && !c.mesmaLinha],
+      ['margem 0,8 m pelo centro (o olho erra)', { margem: 0.8, lado: -1 }, c => !!c && Math.abs(c.margem - mp({ margem: 0.8, lado: -1 })) < 1e-3],
       ['margem 1,2 m (claro: a TV não desenha)', { margem: 1.2 }, c => !c],
-      ['−0,05 m pelo centro, legal pelas partes (o pé do defensor atrás): só a parede', { margem: -0.05, peDef: 0.35 }, c => !!c && c.mesmaLinha && SA.faseSaot(3, 'legal', {}, c.mesmaLinha).plano === 0],
+      ['−0,05 m pelo centro, legal pelas partes (o pé do defensor 0,24 m atrás: +0,05 pelas partes): só a parede', { margem: -0.05, peDef: 0.24 }, c => !!c && c.mesmaLinha && c.margem >= 0 && Math.abs(c.margem - mp({ margem: -0.05, peDef: 0.24 })) < 1e-3 && SA.faseSaot(3, 'legal', {}, c.mesmaLinha).plano === 0],
       ['linha na bola (defensor null)', { margem: 0.3, def: null }, c => !c],
       ['recebendo direto de lateral, tiro de meta ou escanteio (sem foto antes)', { margem: 0.3, semFotoAntes: true }, c => !c],
       ['legal pelo centro (0,05 m), mas o pé além da parte mais recuada do defensor', { margem: 0.05, peAtac: 0.45 }, c => !c],
@@ -162,9 +169,10 @@ if (!SA) {
         ],
       });
       const c = SA.checagemLegal(a, { golTick: 1440, time: 0, lado });
-      const ok = !!c && c.idAtac === 10 && Math.abs(c.margem - 0.2) < 1e-3;
+      const m10 = parteU({ x: L2, z: -2, time: 1 }, lado) - parteU({ x: L2 - 0.2, z: -6, time: 0 }, lado);
+      const ok = !!c && c.idAtac === 10 && Math.abs(c.margem - m10) < 1e-3;
       if (ok) certos++;
-      reg('S3 duas cadeias (0,6 e 0,2 m): mostra a mais apertada', c ? `jogador ${c.idAtac}, margem ${f2(c.margem)} m` : 'nenhuma', 'jogador 10, 0,20 m', ok);
+      reg('S3 duas cadeias (0,6 e 0,2 m pelo centro): mostra a mais apertada', c ? `jogador ${c.idAtac}, margem ${f2(c.margem)} m` : 'nenhuma', `jogador 10, ${f2(m10)} m (pelas partes)`, ok);
     }
     reg('S3 critério da posição legal: cenas montadas certas', `${certos} de 10`, '10 de 10', certos === 10);
     // "Replay" da pausa: a cadeia que termina em chute mostra; a que não termina em chute nem gol, não
@@ -349,7 +357,9 @@ if (!SA) {
   {
     const comDef = imped.filter(i => i.def != null);
     const certos = comDef.filter(i => i.distDef != null && i.distDef < 1e-4).length;
-    reg('S2 o defensor do evento faz a linha: |x dele no passe − linhaX| < 1e-4 no anel', `${certos} de ${comDef.length} (${imped.length - comDef.length} com a linha na bola/meio)`, '100%', comDef.length > 0 && certos === comDef.length);
+    const des = comDef.filter(i => i.distDefDesenho != null), desMax = des.length ? Math.max(...des.map(i => i.distDefDesenho)) : null;
+    reg('S2 o defensor do evento faz a linha: |x da parte dele no passe − linhaX| < 1e-4 (item 57: a parte da regra)', `${certos} de ${comDef.length} (${imped.length - comDef.length} com a linha na bola/meio)`, '100%', comDef.length > 0 && certos === comDef.length);
+    reg('S2 e a parte da pose gravada (o desenho) a ≤ 0,15 m da linhaX', `${des.filter(i => i.distDefDesenho <= 0.15).length} de ${des.length}; máx ${f2(desMax)} m`, '100%', des.length === comDef.length && des.every(i => i.distDefDesenho <= 0.15));
   }
   {
     let n = 0, ok = 0, naMeta = 0, extra = 0, provas = 0, giroMax = 0, minY = Infinity, solidos = 0, elIniMin = Infinity;
@@ -390,7 +400,7 @@ if (!SA) {
     const ok7 = c7.filter(i => -i.margem > S.mesmaLinha).length;
     reg('S7 impedimento: o plano do atacante passa a parede > 0,10 m (em u)', `${ok7} de ${c7.length}; menor ${f2(Math.min(...c7.map(i => -i.margem)))} m`, '100%', c7.length > 0 && ok7 === c7.length);
     const contra = c7.filter(i => i.partes && i.partes.legalPartes).length;
-    reg('INFO contradição centro × partes (impedido pelo centro, legal pelas partes do corpo)', `${contra} de ${c7.length}`, 'informativo', true, true);
+    reg('INFO contradição regra × desenho (impedido pela regra — as partes da pose do jogo —, legal pelas partes da pose gravada)', `${contra} de ${c7.length}`, 'informativo', true, true);
     const c8 = P1.filter(i => i.pose);
     const ok8 = c8.filter(i => i.pose.minY >= -0.02 && (i.pose.peAtac ?? 0) <= 0.30 && (i.pose.peDef ?? 0) <= 0.30).length;
     reg('S8 pose da análise (a gravada): nenhuma junta < −0,02 m; o pé mais baixo do impedido e do defensor ≤ 0,30 m', `${ok8} de ${c8.length}; junta mín ${f2(Math.min(...c8.map(i => i.pose.minY)))} m; pés máx ${f2(Math.max(...c8.map(i => Math.max(i.pose.peAtac ?? 0, i.pose.peDef ?? 0))))} m`, '100%', c8.length > 0 && ok8 === c8.length);

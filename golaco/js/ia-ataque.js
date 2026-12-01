@@ -904,12 +904,15 @@ function decidir(m, j, A, ia, cobranca) {
   };
   // 1) passe, enfiada e lançamento para cada companheiro de linha
   const faixaCruz = u0 > ACOES.cruzamento.terco && Math.abs(w0) > ACOES.cruzamento.faixa;
+  // a foto da Regra 11 do passo anterior com ESTE condutor (impedimento.js fotografar: pelas partes do corpo, item 57) — a
+  // lista de quem está impedido é a do árbitro; sem ela (outro jogou, a bola parada), a linha pelo centro com folga
+  const im = m.partida?.imped, fotoMinha = !!im && im.time === j.time && im.por === j.id && m.tick - im.tick <= 1;
   for (const o of m.jogadores) {
     if (o.time !== j.time || o === j || o.posicao === 'GOL' || o.papel === 'parado' || o.carrinho || indo(m, o)) continue;
     const ou = o.x * lado, ow = o.z * lado;
     const L = MD.hypot(o.x - j.x, o.z - j.z);
     // impedido agora (Regra 11, impedimento.js: tocar a bola vira tiro livre); no Modo Livre não há impedimento
-    const imp = !cobranca && !m.livre && ou > A.linha + 0.3;
+    const imp = !cobranca && !m.livre && (fotoMinha ? im.ids.includes(o.id) : ou > A.linha + 0.3);
     const press = clamp((U.pressaoRecebe - advMaisPerto(m, j.time, o.x, o.z)) / (U.pressaoRecebe - 1), 0, 1);
     if (L >= ACOES.passe.dMin && L <= U.passeMax) {
       // P: ninguém corta a linha × precisão (passe longo erra mais) × o recebedor não perde na hora

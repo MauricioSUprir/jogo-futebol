@@ -7,7 +7,7 @@
 // Uma malha (1 draw call quando visível). Só lê o mundo: não muda o hash.
 // Análise semiautomática do replay (render/replay-saot.js; pedido do dono de 12/10): uma 2ª malha 'planos-saot' — a
 // PAREDE do defensor (vertical, translúcida, na faixa dos jogadores do lance), o PLANO do atacante e os dois anéis do
-// PULSO no quadril — numa BufferGeometry só, cor e alfa por vértice (+1 chamada, só na análise; pré-carregada no 1º
+// PULSO nas PARTES do corpo que contam (item 57: a do defensor e a do atacante, na altura delas) — numa BufferGeometry só, cor e alfa por vértice (+1 chamada, só na análise; pré-carregada no 1º
 // quadro desenhado, como a torcida: o 1º replay não engasga). mostrarSaot(cena | null) é comandado pelo replay.
 import * as THREE from 'three';
 import { CAMPO, IMPEDIMENTO, PASSO, REPLAY } from '../config.js';
@@ -161,8 +161,10 @@ export function criarLinhaImpedimento(cena) {
     /**
      * Planos da análise semiautomática (comandado pelo replay): sc = null (somem) ou o `cena()` do diretor — {ativa, tipo,
      * parede, plano, pulsoDef, pulsoAtac, batidaDef, batidaAtac, cor, mesmaLinha, cena: {linhaX, zMin, zMax, atac {x, z,
-     * y}, def {x, z, y} | null}}. A parede fica no x da linha (= o quadril do defensor), o plano no x do quadril do
-     * atacante; impedimento: o plano fica vermelho na decisão; posição legal: parede e plano ficam verdes.
+     * y}, def {x, z, y} | null, pAtac {x, y, z}, pDef {x, y, z} | null}}. A parede fica no x da linha (= a PARTE do
+     * defensor que conta, item 57: a mais perto do gol dele), o plano no x da parte do atacante (a mais adiantada) e os
+     * pulsos NAS PARTES (a altura de cada uma: o pé, o joelho, o tronco, a cabeça); impedimento: o plano fica vermelho na
+     * decisão; posição legal: parede e plano ficam verdes.
      */
     mostrarSaot(sc) {
       if (restaurar) { restaurar = false; PS.geo.setDrawRange(0, Infinity); }
@@ -176,23 +178,24 @@ export function criarLinhaImpedimento(cena) {
       // plano do atacante: neutro → vermelho (impedimento) ou verde (legal); "mesma linha": sem plano (alfa 0)
       _c0.setHex(C.neutro).lerp(_c1.setHex(legal ? C.legal : C.impedimento), sc.cor);
       const H = S.plano.meiaLargura;
-      retangulo(1, c.atac.x, c.atac.z - H, c.atac.z + H, S.parede.altura, _c0, S.plano.alfaBaixo, S.plano.alfaCima, sc.plano);
+      const pa = c.pAtac ?? c.atac, pd = c.def ? c.pDef ?? c.def : null;
+      retangulo(1, pa.x, c.atac.z - H, c.atac.z + H, S.parede.altura, _c0, S.plano.alfaBaixo, S.plano.alfaCima, sc.plano);
       est.corPlano = _c0.getHex();
-      // pulsos: anel no quadril que cresce e some na batida
+      // pulsos: anel na PARTE que conta (a da regra) que cresce e some na batida
       const P = S.pulso;
       _c0.setHex(C.pulso);
       if (legal) _c0.lerp(_c1.setHex(C.legal), sc.cor);
-      const d = c.def;
+      const d = pd;
       const aD = sc.pulsoDef * (0.35 + 0.65 * (1 - sc.batidaDef));
       anel(0, d ? d.x : c.linhaX, d ? d.y : 0.95, d ? d.z : c.atac.z, P.raio * (1 + P.cresce * sc.batidaDef), _c0, d ? aD : 0);
       const aA = sc.pulsoAtac * (0.35 + 0.65 * (1 - sc.batidaAtac));
-      anel(1, c.atac.x, c.atac.y, c.atac.z, P.raio * (1 + P.cresce * sc.batidaAtac), _c0, aA);
+      anel(1, pa.x, pa.y, pa.z, P.raio * (1 + P.cresce * sc.batidaAtac), _c0, aA);
       PS.geo.attributes.position.needsUpdate = true;
       PS.geo.attributes.color.needsUpdate = true;
       PS.m.visible = sc.parede > 0.002 || sc.plano > 0.002 || aD > 0.002 || aA > 0.002;
       est.visivel = PS.m.visible; est.parede = sc.parede; est.plano = sc.plano; est.pulsoDef = d ? aD : 0; est.pulsoAtac = aA;
-      est.xParede = c.linhaX; est.xPlano = c.atac.x; est.zMin = c.zMin; est.zMax = c.zMax;
-      est.anelDef = d ? { x: d.x, y: d.y, z: d.z } : null; est.anelAtac = { x: c.atac.x, y: c.atac.y, z: c.atac.z };
+      est.xParede = c.linhaX; est.xPlano = pa.x; est.zMin = c.zMin; est.zMax = c.zMax;
+      est.anelDef = d ? { x: d.x, y: d.y, z: d.z } : null; est.anelAtac = { x: pa.x, y: pa.y, z: pa.z };
     },
   };
 }

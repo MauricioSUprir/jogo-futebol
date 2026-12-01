@@ -9,18 +9,30 @@
 //  B. Recomeço: o impedimento vira tiro livre INDIRETO do outro time no ponto do toque; os adversários ficam a
 //     ≥ 9,15 m até a cobrança (com 0,3 m de folga para o corpo), a cobrança sai em ≤ 8 s e é um passe (nunca um
 //     chute a gol).
+//  P. (item 57) as PARTES do corpo (Regra 11: cabeça, tronco, ombros, pernas e pés; braços e mãos não — "the upper boundary
+//     of the arm is in line with the bottom of the armpit"), pela pose do jogo (anim.js pose) e o raio de cada junta (a conta
+//     escrita AQUI, sem o impedimento.js): P1 o atacante com o CENTRO atrás do defensor e a parte da frente além da parte
+//     dele → impedimento; P2 o atacante com o centro além e a parte atrás da do defensor de costas para a bola (o pé dele
+//     estende a linha) → legal; P3 a parte da bola (o centro + o raio) é a linha → a parte do atacante entre o centro e a
+//     frente da bola + a tolerância → legal; P4 o penúltimo escolhido pelas partes (o 2º pelo centro × o 1º pelas partes);
+//     P5 o braço e a mão não contam, o ombro conta (a pose sintética na função pura); P6 o evento da infração leva os pontos
+//     das partes (o do impedido além da linha, o do defensor na linha). Reprovam na versão pelo centro.
 //  C. Partidas inteiras IA × IA (6 sementes): um ÁRBITRO INDEPENDENTE, escrito aqui sem usar impedimento.js
-//     (foto em cada passe/chute e enquanto alguém tem a bola; infração no toque), marca exatamente os mesmos
-//     impedimentos que o jogo (mesmo tick e mesmo jogador); ≥ 1 impedimento na amostra.
+//     (foto em cada passe/chute e enquanto alguém tem a bola; infração no toque; PELAS PARTES de todos — a pose de cada um
+//     em cada foto, sem a faixa que o jogo usa para poupar poses), marca exatamente os mesmos impedimentos que o jogo (mesmo
+//     tick e mesmo jogador); ≥ 1 impedimento na amostra; e a FOTO do jogo de cada passo (a lista de impedidos) é a do
+//     árbitro em todas (≥ 1000 fotos: a faixa do jogo nunca decide errado). Informativo: em quantas fotos o árbitro PELO
+//     CENTRO teria outra lista (o que mudou de decisão).
 //  E1. O DEFENSOR da linha que vai no evento do impedimento (o desenho da cena semiautomática do replay) é o penúltimo
-//     adversário do árbitro independente na foto em 100% dos impedimentos dessas partidas (sem foto de linha na bola
-//     ou no meio: null nos dois). Na versão sem o campo (antes de 12/10) reprova.
+//     adversário do árbitro independente (pelas partes) na foto em 100% dos impedimentos dessas partidas (sem foto de linha
+//     na bola ou no meio: null nos dois). Na versão sem o campo (antes de 12/10) reprova.
 //  D. Acréscimos: anunciados no fim do tempo regulamentar (1º tempo 1–5 min, 2º tempo 3–10 min), o tempo acaba
 //     exatamente depois deles, o placar fica em 45/90 com "+N" (acrescimoDeJogo) e a mesma semente dá os mesmos
 //     acréscimos.
 //
 //   node tools/teste-impedimento.mjs              (lógica do repositório)
-//   node tools/teste-impedimento.mjs --js <pasta> (outra cópia da lógica; a publicada antes da Etapa 4 → REPROVA)
+//   node tools/teste-impedimento.mjs --js <pasta> (outra cópia da lógica; a publicada antes da Etapa 4 → REPROVA; a de antes
+//                                                  do item 57, pelo centro → REPROVA em P e C)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -45,8 +57,26 @@ if (!fs.existsSync(path.join(JS, 'impedimento.js')) || !fs.existsSync(path.join(
 }
 const P = await imp('partida.js');
 const I = await imp('impedimento.js');
-const { PARTIDA, CAMPO } = await imp('config.js');
+const AN = await imp('anim.js');
+const { PARTIDA, CAMPO, BOLA } = await imp('config.js');
 const PASSO = 1 / 60;
+
+// as PARTES que contam (Regra 11), escritas aqui (independentes do impedimento.js): cabeça, tronco, ombros, pernas e pés; o
+// raio de cada junta = o maior segmento dela sem o braço (anim.js SEGMENTOS) e o da cabeça
+const VALE = ['pelve', 'lombar', 'peito', 'pescoco', 'cabeca', 'ombroE', 'ombroD', 'quadrilE', 'quadrilD', 'joelhoE', 'joelhoD',
+  'tornozeloE', 'tornozeloD', 'pontaE', 'pontaD'].map(n => AN.J[n]);
+const SO_BRACO = new Set(['cotoveloE', 'cotoveloD', 'maoE', 'maoD'].map(n => AN.J[n]));
+const RAIO = new Array(AN.NJ).fill(0);
+for (const [a, b, ra, rb] of AN.SEGMENTOS) { if (SO_BRACO.has(a) || SO_BRACO.has(b)) continue; RAIO[a] = Math.max(RAIO[a], ra); RAIO[b] = Math.max(RAIO[b], rb); }
+RAIO[AN.J.cabeca] = Math.max(RAIO[AN.J.cabeca], AN.RAIO_CABECA);
+const _pz = new Float32Array(AN.NJ * 3);
+/** u (= x·lado) da parte que conta mais adiantada de j agora, pela pose do jogo. */
+function parteU(m, j, lado) {
+  AN.pose(j, m, _pz);
+  let u = -Infinity;
+  for (const k of VALE) u = Math.max(u, _pz[k * 3] * lado + RAIO[k]);
+  return u;
+}
 
 // ------------------------------------------------------------------ A. cenas montadas
 // O time 0 ataca para +x. Defesa (time 1): goleiro em 50, o penúltimo em `linha`, o resto atrás dele (x menor).
@@ -85,10 +115,12 @@ const caso = (nome, ok, det = '') => casos.push({ nome, ok, det });
   const off = regra(c.m, [], c.A.id);
   caso('o impedido toca a bola → infração', off && off.id === c.A.id && off.time === 0, JSON.stringify(off));
 }
-{ // na mesma linha
-  const c = cena({ a: 30.05 });
+{ // na mesma linha: a parte do atacante 5 cm além da do defensor (desde o item 57, pelas partes)
+  const c = cena({ a: 30 });
+  const ext = parteU(c.m, c.A, 1) - c.A.x, uD = parteU(c.m, c.D, 1);
+  P.teleportar(c.A, uD + 0.05 - ext, 5, 0);
   regra(c.m, [{ tipo: 'passe', id: c.P.id }], null);
-  caso('na mesma linha (+5 cm) não é impedimento', !(c.m.partida.imped?.ids ?? []).includes(c.A.id));
+  caso('na mesma linha (a parte +5 cm) não é impedimento', !(c.m.partida.imped?.ids ?? []).includes(c.A.id), `partes ${parteU(c.m, c.A, 1).toFixed(3)} × ${uD.toFixed(3)}`);
 }
 { // atrás da bola
   const c = cena({ p: 36, a: 35, bola: 36 });
@@ -139,6 +171,80 @@ for (const tipo of ['lateral', 'escanteio', 'tiroDeMeta']) {
   regra(c.m, [{ tipo: 'passe', id: c.P.id }], null);
   caso('o penúltimo adversário (o goleiro conta) faz a linha', (c.m.partida.imped?.ids ?? []).includes(c.A.id));
 }
+// ------------------------------------------------------------------ P. as partes do corpo (item 57)
+const casosP = [];
+const casoP = (nome, ok, det = '') => casosP.push({ nome, ok: !!ok, det });
+const f3 = v => (Number.isFinite(v) ? v.toFixed(3) : String(v));
+const idsDe = m => m.partida.imped?.ids ?? [];
+{ // P1: o centro do atacante na "mesma linha" (+6 cm), de lado (o ombro à frente); o defensor de frente para ele (as costas)
+  const c = cena();
+  P.teleportar(c.D, 30, 2, Math.PI); P.teleportar(c.A, 30.06, 4, Math.PI / 2);
+  const uA = parteU(c.m, c.A, 1), uD = parteU(c.m, c.D, 1);
+  regra(c.m, [{ tipo: 'passe', id: c.P.id }], null);
+  casoP('P1 o centro na mesma linha, a parte além da do defensor → impedimento', uA > uD + 0.1 && idsDe(c.m).includes(c.A.id),
+    `centro +0,06 · partes ${f3(uA)} × ${f3(uD)} · ids ${idsDe(c.m)}`);
+}
+{ // P2: o centro do atacante 15 cm além (de costas para o gol); o defensor correndo para o próprio gol (o joelho à frente)
+  const c = cena();
+  P.teleportar(c.D, 30, 2, 0); P.teleportar(c.A, 30.15, 4, Math.PI);
+  const uA = parteU(c.m, c.A, 1), uD = parteU(c.m, c.D, 1);
+  regra(c.m, [{ tipo: 'passe', id: c.P.id }], null);
+  casoP('P2 o centro além, a parte atrás da do defensor (ele estende a linha) → legal', uA <= uD + 0.1 && !idsDe(c.m).includes(c.A.id),
+    `centro +0,15 · partes ${f3(uA)} × ${f3(uD)} · ids ${idsDe(c.m)}`);
+}
+{ // P3: a linha é a PARTE da bola (o centro + o raio): a defesa funda (20), a bola no passador em 30; a parte do atacante a
+  // 30 + raio + tolerância ∓ 1 cm (de frente para o próprio campo)
+  const ext = (() => { const c = cena({ linha: 20, p: 30, bola: 30, a: 25 }); P.teleportar(c.A, 25, 4, Math.PI); return parteU(c.m, c.A, 1) - 25; })();
+  const r = {};
+  for (const [nome, d] of [['antes', -0.01], ['depois', 0.01]]) {
+    const c = cena({ linha: 20, p: 30, bola: 30, a: 25 });
+    const xa = 30 + BOLA.raio + 0.1 + d - ext;
+    P.teleportar(c.A, xa, 4, Math.PI);
+    regra(c.m, [{ tipo: 'passe', id: c.P.id }], null);
+    r[nome] = { imp: idsDe(c.m).includes(c.A.id), linha: c.m.partida.imped?.linhaX, uA: parteU(c.m, c.A, 1) };
+  }
+  casoP('P3 a linha na parte da bola (centro + raio): a parte do atacante 1 cm antes da tolerância legal, 1 cm depois impedido',
+    !r.antes.imp && r.depois.imp && Math.abs(r.antes.linha - (30 + BOLA.raio)) < 1e-9,
+    `linha ${f3(r.antes.linha)} · ${f3(r.antes.uA)} ${r.antes.imp ? 'impedido' : 'legal'} · ${f3(r.depois.uA)} ${r.depois.imp ? 'impedido' : 'legal'}`);
+}
+{ // P4: o penúltimo pelas PARTES — D1 no 30 de frente para o ataque (as costas: +0,14), D2 no 29,95 correndo para o próprio
+  // gol (o joelho: +0,23): pelo centro D1 faria a linha; pelas partes, D2
+  const c = cena({ a: 25 });
+  const lin = c.m.jogadores.filter(j => j.time === 1 && j.posicao !== 'GOL');
+  const D1 = c.D, D2 = lin.find(j => j !== D1);
+  P.teleportar(D1, 30, 2, Math.PI); P.teleportar(D2, 29.95, -6, 0);
+  const u1 = parteU(c.m, D1, 1), u2 = parteU(c.m, D2, 1);
+  regra(c.m, [{ tipo: 'passe', id: c.P.id }], null);
+  const im = c.m.partida.imped;
+  const lx = I.linhaImpedimento ? I.linhaImpedimento(c.m, 0) : null;
+  casoP('P4 o penúltimo escolhido pelas partes (não pelo centro)', u2 > u1 && lx?.defensor === D2.id && Math.abs(lx.x - u2) < 1e-6,
+    `partes D1 ${f3(u1)} × D2 ${f3(u2)} · linha ${f3(lx?.x)} do ${lx?.defensor === D2.id ? 'D2' : lx?.defensor === D1.id ? 'D1' : lx?.defensor} · foto ${im ? f3(im.linhaX) : '—'}`);
+}
+{ // P5: a função pura — a mão e o cotovelo à frente não contam; o ombro conta (acima da axila)
+  const fn = I.parteMaisAvancada;
+  let ok = false, det = 'não existe (impedimento.js parteMaisAvancada)';
+  if (fn) {
+    const pz = new Float32Array(AN.NJ * 3);
+    const r1 = fn(pz.map((v, i) => (i === AN.J.maoD * 3 || i === AN.J.cotoveloE * 3 ? 2 : 0)), 1, {});
+    const pz2 = new Float32Array(AN.NJ * 3); pz2[AN.J.ombroE * 3] = 0.5;
+    const r2 = fn(pz2, 1, {});
+    ok = r1.u < 0.5 && r1.junta !== AN.J.maoD && r1.junta !== AN.J.cotoveloE && r2.junta === AN.J.ombroE && Math.abs(r2.u - (0.5 + RAIO[AN.J.ombroE])) < 1e-6;
+    det = `mão e cotovelo a 2 m: u ${f3(r1.u)} (${AN.JUNTAS[r1.junta]}) · ombro a 0,5: u ${f3(r2.u)} (${AN.JUNTAS[r2.junta]})`;
+  }
+  casoP('P5 o braço e a mão não contam; o ombro conta', ok, det);
+}
+{ // P6: a infração leva os pontos das partes (o do impedido além da linha; o do defensor na linha)
+  const c = cena();
+  regra(c.m, [{ tipo: 'passe', id: c.P.id }], null);
+  const off = regra(c.m, [], c.A.id);
+  const pa = off?.parteAtac, pd = off?.parteDef;
+  casoP('P6 o evento da infração leva as partes (impedido além da linha, defensor nela)',
+    !!pa && !!pd && pa[0] > off.linhaX + 0.1 && Math.abs(pd[0] - off.linhaX) < 1e-6 && pa[1] > 0 && pd[1] > 0,
+    pa && pd ? `parte do impedido x ${f3(pa[0])} (${AN.JUNTAS[pa[3]]}) · do defensor x ${f3(pd[0])} (${AN.JUNTAS[pd[3]]}) · linha ${f3(off.linhaX)}` : `sem partes (${JSON.stringify(off)})`);
+}
+const okP = casosP.filter(c => c.ok).length;
+reg('P. as partes do corpo (Regra 11, item 57)', `${okP}/${casosP.length}${casosP.filter(c => !c.ok).map(c => ` · falhou: ${c.nome} (${c.det})`).join('')}`, 'todas', okP === casosP.length);
+
 const okA = casos.filter(c => c.ok).length;
 reg('A. cenas montadas da Regra 11', `${okA}/${casos.length}${casos.filter(c => !c.ok).map(c => ` · falhou: ${c.nome} ${c.det}`).join('')}`, 'todas', okA === casos.length);
 
@@ -181,11 +287,8 @@ let jogoMarcou = [], arbitroMarcou = [], acrOk = true, fimOk = true, placarOk = 
 const defensores = []; // E1: {jogo (o defensor do evento), arb (o penúltimo do árbitro na foto)}
 const acrs = { 1: [], 2: [] }, detalhe = [];
 const SEM_IMPED = new Set(['lateral', 'escanteio', 'tiroDeMeta']);
-function penultimo(m, t) {
-  const lado = m.ataca[t];
-  const us = m.jogadores.filter(o => o.time !== t).map(o => o.x * lado).sort((a, b) => b - a);
-  return us[1];
-}
+let mudou = 0; // fotos em que o árbitro PELO CENTRO teria outra lista de impedidos (informativo)
+let fotosComp = 0, fotosDif = 0; const exFotoDif = []; // a foto do jogo × a do árbitro, passo a passo
 for (const sem of SEMS) {
   const m = P.criarPartida({ semente: sem });
   let foto = null; // {time, ids: Set}
@@ -225,11 +328,23 @@ for (const sem of SEMS) {
       if (ult && !parada) {
         const j = m.jogadores.find(o => o.id === ult[0]);
         const lado = m.ataca[j.time];
-        const lim = Math.max(penultimo(m, j.time), m.bola.p.x * lado, 0);
+        // pelas PARTES (a pose de todos): o 2º maior dos adversários, a parte da bola e o meio
+        const ops = m.jogadores.filter(o => o.time !== j.time).map(o => ({ id: o.id, u: parteU(m, o, lado) })).sort((a, b) => b.u - a.u || a.id - b.id);
+        const lim = Math.max(ops[1].u, m.bola.p.x * lado + BOLA.raio, 0);
         // E1: o penúltimo adversário (id), se é ele que faz a linha (não a bola nem o meio)
-        const ops = m.jogadores.filter(o => o.time !== j.time).map(o => ({ id: o.id, u: o.x * lado })).sort((a, b) => b.u - a.u);
         const def = ops[1] && lim === ops[1].u ? ops[1].id : null;
-        foto = { time: j.time, def, ids: new Set(m.jogadores.filter(o => o.time === j.time && o.id !== j.id && o.x * lado > lim + 0.1).map(o => o.id)) };
+        foto = { time: j.time, def, ids: new Set(m.jogadores.filter(o => o.time === j.time && o.id !== j.id && parteU(m, o, lado) > lim + 0.1).map(o => o.id)) };
+        // a foto do jogo deste passo (a faixa poupa poses: tem de dar a MESMA lista que todas as poses)
+        const im = m.partida.imped;
+        if (im && im.tick === m.tick && im.time === j.time) {
+          fotosComp++;
+          if (im.ids.length !== foto.ids.size || im.ids.some(id => !foto.ids.has(id))) { fotosDif++; if (exFotoDif.length < 3) exFotoDif.push(`${sem}:${m.tick}`); }
+        }
+        // (informativo) o árbitro pelo centro, como até o item 57
+        const us = m.jogadores.filter(o => o.time !== j.time).map(o => o.x * lado).sort((a, b) => b - a);
+        const limC = Math.max(us[1], m.bola.p.x * lado, 0);
+        const idsC = m.jogadores.filter(o => o.time === j.time && o.id !== j.id && o.x * lado > limC + 0.1).map(o => o.id);
+        if (idsC.length !== foto.ids.size || idsC.some(id => !foto.ids.has(id))) mudou++;
       }
     }
     if (m.partida.estado === 'parada' && m.parada && !m.parada.rolou) foto = null;
@@ -254,8 +369,11 @@ for (const sem of SEMS) {
 }
 const so = (a, b) => a.filter(x => !b.includes(x));
 const faltouArb = so(jogoMarcou, arbitroMarcou), faltouJogo = so(arbitroMarcou, jogoMarcou);
-reg('C. árbitro independente × jogo (6 partidas IA × IA)', `jogo ${jogoMarcou.length} · árbitro ${arbitroMarcou.length} · só o jogo ${faltouArb.length} · só o árbitro ${faltouJogo.length}${faltouArb.length + faltouJogo.length ? ` (${[...faltouArb, ...faltouJogo].slice(0, 4).join(', ')})` : ''}`,
+reg('C. árbitro independente (pelas partes) × jogo (6 partidas IA × IA)', `jogo ${jogoMarcou.length} · árbitro ${arbitroMarcou.length} · só o jogo ${faltouArb.length} · só o árbitro ${faltouJogo.length}${faltouArb.length + faltouJogo.length ? ` (${[...faltouArb, ...faltouJogo].slice(0, 4).join(', ')})` : ''}`,
   'iguais, ≥ 1', jogoMarcou.length >= 1 && faltouArb.length === 0 && faltouJogo.length === 0);
+reg('C. a foto do jogo (a faixa que poupa poses) = a do árbitro (todas as poses), passo a passo', `${fotosComp - fotosDif} de ${fotosComp} iguais${fotosDif ? ` (${exFotoDif.join(', ')})` : ''}`,
+  'todas, ≥ 1000', fotosComp >= 1000 && fotosDif === 0);
+linhas.push(['· C (informativo) fotos com outra lista de impedidos pelo centro', `${mudou} de ${fotosComp}`, '—', '']);
 {
   const certos = defensores.filter(d => d.jogo !== undefined && d.arb !== undefined && d.jogo === d.arb).length;
   const errados = defensores.filter(d => !(d.jogo !== undefined && d.arb !== undefined && d.jogo === d.arb));

@@ -1019,7 +1019,7 @@ function zagueirosAbertos(m, t, tc = 0) {
  *    lançamento para a frente; com a barreira na linha (item 11: o indireto a menos de 9,15 m do gol), o toque curto para
  *    quem espera ao lado da bola (pr.rolador).
  */
-const _li = { u: 0, x: 0, defensor: null };
+const _li = { u: 0, x: 0, defensor: null, parte: null };
 const _al = { x: 0, z: 0 }, _ops = [];
 const COS_LONGO = MD.cos(35 * Math.PI / 180);
 /**
@@ -1612,7 +1612,8 @@ function marcarImpedimento(m, off) {
   // tickFoto: o passo da jogada do companheiro (a foto da Regra 11) — o quadro que o replay congela com a linha;
   // defensor: o id de quem fazia a linha nesse passo (null: a bola ou o meio) — a parede da cena semiautomática (o
   // hash não lê os eventos)
-  m.eventos.push({ tipo: 'impedimento', id: off.id, time: off.time, x: off.x, z: off.z, linhaX: off.linhaX, por: off.por, tickFoto: off.tick, defensor: off.defensor ?? null });
+  m.eventos.push({ tipo: 'impedimento', id: off.id, time: off.time, x: off.x, z: off.z, linhaX: off.linhaX, por: off.por, tickFoto: off.tick, defensor: off.defensor ?? null,
+    parteAtac: off.parteAtac ?? null, parteDef: off.parteDef ?? null });
   p.ultimoImped = { tick: m.tick, linhaX: off.linhaX, id: off.id, time: off.time, x: off.x, z: off.z };
   p.contagem.imped++;
   const x = clamp(off.x, -CAMPO.meioX + 1, CAMPO.meioX - 1), z = clamp(off.z, -CAMPO.meioZ + 1, CAMPO.meioZ - 1);
