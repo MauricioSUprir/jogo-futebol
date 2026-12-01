@@ -842,15 +842,20 @@ export function primeiraIA(m, j) {
   if (m.bola.p.y > P.alturaMax) return;
   // onde ele vai bater: o ponto de chegada do passe (o recebedor vem ao encontro)
   const lado = m.ataca[j.time], u = r.x * lado, w = r.z * lado;
-  if (u < AREA_U || Math.abs(w) > AREA_W) return;
-  if (chanceDeGol(u, w) < P.xg) return;
-  // aperta agora se o tempo até a bola chegar (distância ÷ velocidade de agora: a rolagem freia, então a bola
-  // chega um pouco depois e o pedido espera — vale ACOES.pedidoPrimeira s) é o da carga + a folga
-  const vb = MD.hypot(m.bola.v.x, m.bola.v.z);
-  if (vb < 2) return;
-  const carga = seg(P.forca * ACOES.cargaCheia);
-  const falta = seg(MD.hypot(r.x - m.bola.p.x, r.z - m.bola.p.z) / vb);
-  if (falta > carga + seg(P.folga) || falta < carga + 2) return;
+  // (item 11) o toque curto do tiro livre indireto perto do gol (partida.js: m.cobrou.rola): quem recebe bate — aperta já
+  // (a bola chega antes da carga: ele domina e bate no 2º toque; a bola precisava do toque de outro)
+  const rola = m.cobrou && m.cobrou.rola === j.id && v.de === m.cobrou.id;
+  if (!rola) {
+    if (u < AREA_U || Math.abs(w) > AREA_W) return;
+    if (chanceDeGol(u, w) < P.xg) return;
+    // aperta agora se o tempo até a bola chegar (distância ÷ velocidade de agora: a rolagem freia, então a bola
+    // chega um pouco depois e o pedido espera — vale ACOES.pedidoPrimeira s) é o da carga + a folga
+    const vb = MD.hypot(m.bola.v.x, m.bola.v.z);
+    if (vb < 2) return;
+    const carga = seg(P.forca * ACOES.cargaCheia);
+    const falta = seg(MD.hypot(r.x - m.bola.p.x, r.z - m.bola.p.z) / vb);
+    if (falta > carga + seg(P.folga) || falta < carga + 2) return;
+  }
   let gz = 0;
   for (const o of m.jogadores) if (o.time !== j.time && o.posicao === 'GOL') { gz = o.z * lado; break; }
   const U = IA_ATAQUE.utilidade;

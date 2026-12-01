@@ -1051,6 +1051,11 @@ export const BARREIRA = {
                               // (o topo do pulo fica a ~2,2 m + o raio da bola: o erro para baixo bate nela)
   goleiro: 0.6,               // m — o goleiro fica isto para o lado do 2º pau (a barreira cobre o 1º; mais longe, o chute
                               // por cima dela no canto do 1º pau entrava demais)
+  // (item 11) tiro livre INDIRETO com a bola a menos de `distancia` da linha do gol entre as traves (Regra 13.2: "unless
+  // they are on their own goal line between the goalposts"): a barreira NA LINHA — o goleiro no meio e `n` defensores
+  // espalhados de uma trave à outra, o centro `dentro` m dentro do campo (os pés na linha) e a `trave` m de cada poste; o
+  // companheiro mais perto do cobrador espera a `rola` m ao lado da bola (a IA rola curto para ele, que bate)
+  linha: { n: 6, dentro: 0.3, trave: 0.3, rola: 2.5, rolaMax: 8 },
 };
 
 // Disputa pelo alto (Etapa 4, só na partida; sim.js bolaAltaNoCorpo): no toque aéreo de quem ia na bola (o recebedor

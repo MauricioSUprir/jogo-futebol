@@ -10,8 +10,10 @@
 //    2 ficam atrás; o resto na segunda bola. Defesa mista: zona na pequena área (meio, 1º pau, frente do 1º pau; o 2º
 //    pau com gente sobrando), individual nos 4 melhores no alto da área (do lado do gol), um na borda da área e um lá na
 //    frente para o contra-ataque.
-//  - Barreira (Regra 13; BARREIRA): no tiro livre direto perto do gol, quantos e onde (barreiraDoTiroLivre), o pulo no
-//    chute (alturaSalto) e a bola que bate nela (colisaoBarreira, chamada pelo sim.js depois da colisão de sempre).
+//  - Barreira (Regra 13; BARREIRA): no tiro livre direto e no indireto perto do gol, quantos e onde (barreiraDoTiroLivre), o
+//    pulo no chute (alturaSalto) e a bola que bate nela (colisaoBarreira, chamada pelo sim.js depois da colisão de sempre); no
+//    indireto a menos de 9,15 m da linha do gol, a barreira NA LINHA entre as traves (barreiraNaLinha, Regra 13.2; item 11) e
+//    quem recebe o toque curto (rolador).
 // Coordenadas: as vagas estão no referencial de quem ataca para +x (a direita dele é +z); no mundo, x e z × m.ataca.
 
 import { TIRO_DE_META, ESCANTEIO, BARREIRA, CAMPO, PASSO, BOLA, CORRIDA_COBRANCA } from './config.js';
@@ -42,6 +44,9 @@ export function alvoBolaParada(m, j, out) {
   if (pr && !pr.rolou && pr.cobrador != null) {
     if (j.id === pr.cobrador) return null;
     if (pr.tipo === 'tiroDeMeta' && j.time === pr.time) return tiroDeMeta(m, j, out);
+    // tiro livre indireto com a barreira na linha (item 11): o companheiro escolhido na montagem espera ao lado da bola (a
+    // IA rola curto para ele, que bate: a bola precisa de dois toques)
+    if (pr.tipo === 'tiroLivre' && pr.barreira?.linha && j.id === pr.rolador) return rolador(m, j, out, pr);
     if (pr.tipo === 'escanteio' && pr.papeis) return escanteio(m, j, out, pr, false);
     return null;
   }
@@ -49,6 +54,16 @@ export function alvoBolaParada(m, j, out) {
   const bp = bolaParadaAtiva(m);
   if (bp && bp.tipo === 'escanteio') return escanteio(m, j, out, bp, true);
   return null;
+}
+
+/**
+ * O lugar de quem recebe o toque curto do tiro livre indireto perto do gol (item 11): BARREIRA.linha.rola m ao lado da bola,
+ * para o lado do meio do campo (z → 0), na mesma distância da linha do gol.
+ */
+function rolador(m, j, out, pr) {
+  const sz = pr.z >= 0 ? -1 : 1;
+  out.x = pr.x; out.z = pr.z + sz * BARREIRA.linha.rola; out.correr = false;
+  return out;
 }
 
 /**
@@ -207,6 +222,36 @@ export function barreiraDoTiroLivre(m, t, bx, bz) {
     pontos.push({ x: cx + px * o, z: cz + pz * o });
   }
   return { n, pontos, cx, cz, px, pz, dist: B.distancia, ladoLongo: -sz };
+}
+
+/**
+ * Barreira NA LINHA do tiro livre INDIRETO do time `t` com a bola em (bx, bz) (pura; item 11): com a bola a menos de
+ * BARREIRA.distancia m da linha do gol entre as traves, ninguém do time que defende cabe a 9,15 m entre ela e o gol — a Regra
+ * 13.2 deixa ficar mais perto SÓ "on their own goal line between the goalposts". {n, pontos: [{x, z}] (os n defensores, de
+ * um poste ao outro, sem o meio), goleiro: {x, z} (o meio), xLinha (o x de quem está na linha), zMax (o |z| máximo nela),
+ * lado (para onde o time t ataca)} ou null (longe: a barreira de sempre, barreiraDoTiroLivre).
+ */
+export function barreiraNaLinha(m, t, bx, bz) {
+  const L = BARREIRA.linha, lado = m.ataca[t], gx = lado * MX, meio = CAMPO.gol.largura / 2;
+  const dz = Math.max(0, Math.abs(bz) - meio), dx = (gx - bx) * lado;
+  if (MD.hypot(dx, dz) >= BARREIRA.distancia) return null;
+  const xLinha = gx - lado * L.dentro, zMax = meio - L.trave, n = L.n;
+  const pontos = [];
+  // n + 1 vagas iguais de um poste ao outro; a do meio é do goleiro
+  for (let k = 0; k <= n; k++) {
+    if (k === n / 2) continue;
+    pontos.push({ x: xLinha, z: -zMax + 2 * zMax * k / n });
+  }
+  return { n, pontos, goleiro: { x: xLinha, z: 0 }, xLinha, zMax, lado };
+}
+
+/**
+ * O ponto da barreira na linha mais perto de (x, z) que a Regra 13.2 deixa (item 11; partida.js restricaoParada): na linha do
+ * gol entre as traves (o x dela, o z até zMax). Escreve em out.
+ */
+export function pontoNaLinha(br, x, z, out) {
+  out.x = br.xLinha; out.z = clamp(z, -br.zMax, br.zMax);
+  return out;
 }
 
 /** Altura do pulo do jogador da barreira no tick (0 sem pulo): seno de 0 a BARREIRA.salto.tempo s depois do chute. */
