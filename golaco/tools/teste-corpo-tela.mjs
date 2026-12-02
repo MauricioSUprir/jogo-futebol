@@ -54,7 +54,8 @@
 //   C21 o RETÂNGULO DO ROSTO em resolução maior: cada rosto carregado chega com o dele (detalhes = carregados) e o molde com o
 //      retângulo; no close de frente o rosto fica mais nítido com ele que sem ele (a variante do shader que não o lê: a
 //      energia do Laplaciano do L* no meio do rosto ≥ 1,15×); a VRAM dos rostos ≤ 1,5× a de antes (Média: 40 camadas de 256²);
-//   C22 o PISO DE LUZ da cabeça: no close de frente de um jogador da casa no começo (de costas para o sol: o rosto na sombra),
+//   C22 o PISO DE LUZ da cabeça: no close de frente de um jogador da casa com o rosto na sombra (de costas para o sol ou na
+//      sombra do estádio, achado no instante: condição do teste desde 02/12),
 //      o L* mediano do meio do rosto com o piso ≥ 30 e ≥ o sem ele + 8 (a variante sem o PISO_F); o corpo (os pixels da parte
 //      do corpo no mesmo quadro) igual com e sem (|ΔL*| p99 ≤ 1); na edição pública o piso fica 0 (C5).
 //   O ROSTO VIVO (Etapa 5.3; contrato "O rosto vivo — Etapa 5.3"), no mesmo pedido pro:
@@ -394,7 +395,8 @@ async function nucaDeCostas(pg) {
  * o pontinho cinza no canto da caixa e a linha pontilhada na manga, e os BLOCOS mais claros, o decalque de cima apagando o
  * de baixo em quads): ≥ 5 px diferentes (a sonda mostra o defeito neste navegador) e, nos pontos, o A = a camisa (= Dvz,
  * |ΔL*| ≤ 3). Voltar ao texture() faz A = B: nada difere — reprova; na base (7cb052ad), o mesmo (o shader dela é o
- * implícito). (A faixa inteira
+ * implícito). (02/12) A faixa conta só dentro do corpo de um jogador (a parte, P, a ≥ 2 px da silhueta): o fundo não tem logo
+ * e a torcida que muda um pixel entre as fotos punha "sujos" nela. (A faixa inteira
  * NÃO se compara com a caixa vazia: de perto a margem de 8 texels da máscara é 1–2 px na tela e o mip grosso traz o logo
  * até a borda.) O logo encostado na borda da máscara é o C10.
  */
@@ -464,18 +466,38 @@ async function bordasDecalques(pg) {
     await varianteCorpo(pg, pref ? 'c11-' + nome : null, pref ?? '');
     for (const v of vistas) img[v.nome][nome] = await foto(v);
   }
+  // (02/12) e a parte (P): os pixels dos jogadores — a faixa da borda dos logos fica no corpo
+  await varianteCorpo(pg, 'c11-P', '', MASCARA_PARTE);
+  for (const v of vistas) img[v.nome].P = await foto(v);
   await varianteCorpo(pg, null);
   if (PRINTS) { fs.mkdirSync(PRINTS, { recursive: true }); for (const v of vistas) for (const [n, b] of Object.entries(img[v.nome])) fs.writeFileSync(path.join(PRINTS, `decal-${v.nome.replace(/\W+/g, '-')}-${n}.png`), Buffer.from(b, 'base64')); }
   const res = [];
   for (const v of vistas) {
-    const r = await pg.evaluate(async ([a, b, ch, vz, borda]) => {
+    const r = await pg.evaluate(async ([a, b, ch, vz, pm, borda]) => {
       const ler = async s => {
         const im = new Image(); im.src = 'data:image/png;base64,' + s; await im.decode();
         const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
         const g2 = cv.getContext('2d'); g2.drawImage(im, 0, 0);
         return { d: g2.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, h: cv.height };
       };
-      const A = await ler(a), B = await ler(b), CH = await ler(ch), VZ = await ler(vz), W = A.w, H = A.h;
+      const A = await ler(a), B = await ler(b), CH = await ler(ch), VZ = await ler(vz), PM = await ler(pm), W = A.w, H = A.h;
+      // (02/12) a faixa da borda dos logos conta só DENTRO do corpo de um jogador (a parte, P; a ≥ 2 px da silhueta): o fundo
+      // não tem logo, e a torcida que muda um pixel entre a 1ª foto (o de sempre) e as outras punha "sujos" na faixa (o 1001
+      // do #673: (307, 45), a borda de uma faixa da torcida, |ΔL*| 26,9 — e a caixa cheia × vazia também difere ali)
+      const corpo = new Uint8Array(W * H);
+      for (let i = 0; i < W * H; i++) {
+        const r0 = PM.d[i * 4], g0 = PM.d[i * 4 + 1], b0 = PM.d[i * 4 + 2];
+        if (((r0 > 200 && g0 < 60) || (g0 > 200 && r0 < 60)) && b0 < 60) corpo[i] = 1;
+      }
+      let foraCorpo = 0;
+      const noCorpo = i => {
+        const x = i % W, y = (i / W) | 0;
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+          const yy = y + dy, xx = x + dx;
+          if (yy >= 0 && yy < H && xx >= 0 && xx < W && !corpo[yy * W + xx]) return false;
+        }
+        return true;
+      };
       const lin = x => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
       const L = (d, i) => { const Y = 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]); return Y > 0.008856 ? 116 * Math.cbrt(Y) - 16 : 903.3 * Y; };
       const caixa = new Uint8Array(W * H);
@@ -502,6 +524,7 @@ async function bordasDecalques(pg) {
           if (dd > 2) longeRuim++;
           if (dd > longeMax) longeMax = dd;
         } else if (borda) {
+          if (!noCorpo(i)) { foraCorpo++; continue; }
           faixa++;
           // o defeito do implícito na faixa: onde o B difere do A — os PONTOS (o B mais escuro: ali o A tem de ser a camisa,
           // = a caixa vazia) e os BLOCOS (o B mais claro: o decalque de cima lido no mip errado apaga o de baixo em blocos de
@@ -516,8 +539,8 @@ async function bordasDecalques(pg) {
           }
         }
       }
-      return { nCaixa, longe, longeRuim, longeMax, faixa, difer, apaga, pontos, sujos, sujoMax, ex };
-    }, [img[v.nome].A, img[v.nome].B, img[v.nome].Dch, img[v.nome].Dvz, v.borda]);
+      return { nCaixa, longe, longeRuim, longeMax, faixa, difer, apaga, pontos, sujos, sujoMax, ex, foraCorpo };
+    }, [img[v.nome].A, img[v.nome].B, img[v.nome].Dch, img[v.nome].Dvz, img[v.nome].P, v.borda]);
     res.push({ nome: v.nome, borda: v.borda, ...r });
   }
   return { id: alvo.id, sexto: alvo.sexto, passos: alvo.passos, vistas: res };
@@ -667,13 +690,25 @@ async function manchasNosRostos(pg) {
  * meio da máscara da cabeça): o L* mediano e a energia do Laplaciano do L*; no corpo, o |ΔL*| com e sem o piso.
  */
 async function rostoCopiaECola(pg) {
+  // (itens 26 e 27, 02/12) o rosto NA SOMBRA é condição do teste, não premissa do instante (como o C32): esta seção roda depois
+  // do cabelo, que anda a partida até o lance que serve ao C13, e o 3º da casa "de costas para o sol no começo" já estava ao
+  // sol (o 1003: L* 66,9 com o piso, 64,8 sem). Na sombra: o rosto de costas para o sol (o rumo a ≥ 120° dele no chão) ou a
+  // cabeça na sombra do estádio (sombra-estadio.js solEm, a máscara do chão). O 3º da casa quando ele serve; senão o que mais serve
   const alvo = await pg.evaluate(async () => {
     const g = window.__golaco, A = await import(new URL('js/anim.js', location.href).href);
+    const { SOL_DIA, solEm } = await import(new URL('js/sombra-estadio.js', location.href).href);
+    const M = g.sombraEstadio?.estado?.mascara ?? null, c = A.J.cabeca * 3;
+    const sl = Math.hypot(SOL_DIA[0], SOL_DIA[2]), sx = SOL_DIA[0] / sl, sz = SOL_DIA[2] / sl;
     const js = g.mundo.jogadores.filter(j => j.time === 0 && !j.goleiro);
-    const j = js[Math.min(2, js.length - 1)];
-    if (!j) return null;
-    const po = A.pose(j, g.mundo, new Float32Array(A.NJ * 3)), c = A.J.cabeca * 3;
-    return { id: j.id, x: po[c], y: po[c + 1], z: po[c + 2], rumo: j.rumo };
+    if (!js.length) return null;
+    const cand = js.map(j => {
+      const po = A.pose(j, g.mundo, new Float32Array(A.NJ * 3)), x = po[c], y = po[c + 1], z = po[c + 2];
+      const dot = Math.cos(j.rumo) * sx + Math.sin(j.rumo) * sz, sol = M ? solEm(M, x, y, z) : 1;
+      return { id: j.id, x, y, z, rumo: j.rumo, serve: dot <= -0.5 || sol < 0.5, nota: -dot + (sol < 0.5 ? 1 : 0), dot: +dot.toFixed(2), sol: +sol.toFixed(2) };
+    });
+    const terceiro = cand[Math.min(2, cand.length - 1)];
+    const j = terceiro.serve ? terceiro : cand.reduce((a, b) => (b.nota > a.nota ? b : a));
+    return { ...j, terceiro: j === terceiro };
   });
   if (!alvo) return { erro: 'sem jogador' };
   const variante = nome => pg.evaluate(nome => {
@@ -742,7 +777,7 @@ async function rostoCopiaECola(pg) {
     return { n: meio.length, Lcom: med(LC), LsemPiso: med(LSP), nitidez: lap[0] / Math.max(1e-9, lap[1]), corpoN: dc.length, corpoP99: dc.length ? dc[Math.floor(0.99 * (dc.length - 1))] : NaN };
   }, img);
   await variante(null);
-  return { id: alvo.id, ...r };
+  return { id: alvo.id, sombra: { serve: alvo.serve, dot: alvo.dot, sol: alvo.sol, terceiro: alvo.terceiro }, ...r };
 }
 /** O cabelo 3D de todos os desenhados desligado (o penteado 'nenhum': a cabeça como antes) — os testes da PELE da cabeça. */
 /**
@@ -875,46 +910,104 @@ async function cabelosNaTela(pg) {
     }
     await pg.evaluate(() => window.__golaco.pausar(false));
   }
-  // C13 o cabeceio e o mergulho: a partida anda até o 1º de cada (no máximo 3 tempos de jogo × 4 min)
+  // C13 o cabeceio e o mergulho: a partida anda até o 1º de cada (no máximo 3 tempos de jogo × 4 min) em que há 2 vistas com
+  // a cabeça à vista e SEM A CABEÇA DE OUTRO JOGADOR no quadro (condição do teste, não premissa da semente: a malha comparada é
+  // a de TODOS os cabelos — o quadro com ela × sem ela —, e o cabelo do adversário que disputa ombro com ombro contava como
+  // "longe da cabeça". Na partida dos itens 26 e 27 o 1º cabeceio, o 2006 no tick 2466, era assim: 29 mil px, 59% em volta,
+  // p99 11 cm de lado) e sem o PRÓPRIO braço na frente da cabeça. Sem vista livre, a busca segue para o próximo lance (até 8)
+  const ANGS = [Math.PI / 2, -Math.PI / 2, 0, Math.PI, Math.PI / 4, -Math.PI / 4, 3 * Math.PI / 4, -3 * Math.PI / 4];
   for (const tipo of ['cabeceio', 'mergulho']) {
-    const achou = await pg.evaluate(tipo => {
-      const g = window.__golaco;
-      for (let i = 0; i < 3 * 4 * 60 * 60; i++) {
-        g.relogio.avancar(1000 / 60, { desenhar: false });
-        const m = g.mundo, t = m.tick;
-        for (const j of m.jogadores) {
-          if (tipo === 'cabeceio' && j.cab && j.cab.h > 0.05 && t >= j.cab.tc - 1 && t <= j.cab.tc + 2) return { id: j.id, tick: t };
-          if (tipo === 'mergulho' && j.mergulho && j.mergulho.tipo === 'mergulho' && t >= j.mergulho.tp && t <= j.mergulho.tp + 3) return { id: j.id, tick: t };
-        }
-      }
-      return null;
-    }, tipo);
-    if (!achou) { out[tipo] = { erro: 'não achou' }; continue; }
-    await pg.evaluate(() => { window.__golaco.pausar(true); window.__golaco.relogio.avancar(0.01); window.__golaco.desenhar(); });
-    // as 2 vistas em que a cabeça aparece (outro jogador, a mão ou o próprio corpo do goleiro deitado tapam a câmera de lado):
-    // a máscara da parte da cabeça (sem o cabelo) com ≥ 40% do disco de 9 cm em volta do meio da tela
-    const r = [], vistas = [];
-    await forcar({ [achou.id]: { estilo: 'nenhum' } });
-    await varianteCorpo(pg, 'parte', '', MASCARA_PARTE);
+    let achou = null, vistas = [], lances = 0, depois = -1, busca = null;
     const raio = 0.09 * pxm(1.2, 30);
-    for (const ang of [Math.PI / 2, -Math.PI / 2, 0, Math.PI, Math.PI / 4, -Math.PI / 4, 3 * Math.PI / 4, -3 * Math.PI / 4]) {
-      if (vistas.length === 2 || !(await mirar(achou.id, ang, 1.2, 30))) continue;
-      const M = await foto();
-      const k = await pg.evaluate(async ([s, raio]) => {
-        const img = new Image(); img.src = 'data:image/png;base64,' + s; await img.decode();
-        const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
-        const g2 = cv.getContext('2d'); g2.drawImage(img, 0, 0);
-        const d = g2.getImageData(0, 0, cv.width, cv.height).data, W = cv.width, H = cv.height;
-        let n = 0, t = 0;
-        for (let y = Math.max(0, Math.floor(H / 2 - raio)); y < Math.min(H, H / 2 + raio); y++) for (let x = Math.max(0, Math.floor(W / 2 - raio)); x < Math.min(W, W / 2 + raio); x++) {
-          if ((x - W / 2) ** 2 + (y - H / 2) ** 2 > raio * raio) continue;
-          t++; const i = (y * W + x) * 4; if (d[i] > 200 && d[i + 1] < 60 && d[i + 2] < 60) n++;
+    while (lances < 8) {
+      achou = await pg.evaluate(async ([tipo, depois, ANGS]) => {
+        const g = window.__golaco, A = await import(new URL('js/anim.js', location.href).href);
+        const tv = Math.tan((30 * Math.PI) / 360), th = (tv * innerWidth) / innerHeight;
+        // os ângulos (os de mirar: a câmera a 1,2 m da cabeça desenhada, 30°) sem a cabeça de outro jogador no quadro (+ 0,25 m)
+        let vistos = 0, maxLivres = 0;
+        const BRACOS = tipo === 'mergulho' ? [[A.J.cotoveloE, A.J.maoE], [A.J.cotoveloD, A.J.maoD]] : [];
+        // (a pose do jogo de agora: a do desenho, g.estadio.cabelos.pose, é a do último quadro desenhado — a busca anda sem
+        // desenhar — e o braço dela não está onde o corpo está)
+        const livres = j => {
+          const po = A.pose(j, g.mundo, new Float32Array(A.NJ * 3));
+          const c = A.J.cabeca * 3, x = po[c], y = po[c + 1] + 0.03, z = po[c + 2];
+          const cabecas = g.mundo.jogadores.filter(o => o.id !== j.id).map(o => { const q = A.pose(o, g.mundo, new Float32Array(A.NJ * 3)); return [q[c], q[c + 1], q[c + 2]]; });
+          return ANGS.filter(ang => {
+            const a = j.rumo + ang, de = [x + Math.cos(a) * 1.2, y + 0.02, z + Math.sin(a) * 1.2];
+            let f = [x - de[0], y - de[1], z - de[2]]; const lf = Math.hypot(...f); f = f.map(v => v / lf);
+            let r = [-f[2], 0, f[0]]; const lr = Math.hypot(...r); r = r.map(v => v / lr);
+            const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+            const outra = cabecas.some(h => {
+              const v = [h[0] - de[0], h[1] - de[1], h[2] - de[2]], zz = v[0] * f[0] + v[1] * f[1] + v[2] * f[2];
+              if (zz < 0.05) return false;
+              return Math.abs(v[0] * r[0] + v[1] * r[1] + v[2] * r[2]) <= zz * th + 0.25 && Math.abs(v[0] * u[0] + v[1] * u[1] + v[2] * u[2]) <= zz * tv + 0.25;
+            });
+            // (02/12) no mergulho, nem o PRÓPRIO antebraço na frente da cabeça (a ≤ 0,16 m da reta da lente até ela — o raio da
+            // cabeça com o cabelo e o do braço): o cabelo atrás do antebraço ficava a ~7 cm da parte da cabeça à vista (a máscara
+            // não passa por trás do braço) — o mergulho 1001 do tick 4194 a −45°, na partida dos itens 26 e 27: 96,3% em volta com
+            // a malha no lugar. (No cabeceio o braço de lado cobre a cabeça nas vistas de lado e a conta dá 100%: fica como antes)
+            const hz = (x - de[0]) * f[0] + (y - de[1]) * f[1] + (z - de[2]) * f[2];
+            const braco = BRACOS.some(([p0, p1]) => {
+              for (let k = 0; k <= 5; k++) {
+                const w = k / 5, q = [0, 1, 2].map(i => po[p0 * 3 + i] + (po[p1 * 3 + i] - po[p0 * 3 + i]) * w);
+                const zz = (q[0] - de[0]) * f[0] + (q[1] - de[1]) * f[1] + (q[2] - de[2]) * f[2];
+                if (zz <= 0.05 || zz >= hz - 0.03) continue;
+                const raio = [0, 1, 2].map(i => de[i] + ([x, y, z][i] - de[i]) * (zz / hz) - q[i]);
+                if (Math.hypot(...raio) <= 0.16) return true;
+              }
+              return false;
+            });
+            return !outra && !braco;
+          });
+        };
+        for (let i = 0; i < 3 * 4 * 60 * 60; i++) {
+          g.relogio.avancar(1000 / 60, { desenhar: false });
+          const m = g.mundo, t = m.tick;
+          if (t <= depois) continue;
+          for (const j of m.jogadores) {
+            const ok = (tipo === 'cabeceio' && j.cab && j.cab.h > 0.05 && t >= j.cab.tc - 1 && t <= j.cab.tc + 2)
+              || (tipo === 'mergulho' && j.mergulho && j.mergulho.tipo === 'mergulho' && t >= j.mergulho.tp && t <= j.mergulho.tp + 3);
+            if (!ok) continue;
+            const angs = livres(j);
+            vistos++; maxLivres = Math.max(maxLivres, angs.length);
+            if (angs.length >= 2) return { id: j.id, tick: t, angs };
+          }
         }
-        return n / Math.max(1, t);
-      }, [M, raio]);
-      if (k >= 0.4) vistas.push({ ang, M });
+        return { nada: true, vistos, maxLivres };
+      }, [tipo, depois, ANGS]);
+      if (achou?.nada) { busca = achou; achou = null; }
+      if (!achou) break;
+      lances++; depois = achou.tick + 30;
+      await pg.evaluate(() => { window.__golaco.pausar(true); window.__golaco.relogio.avancar(0.01); window.__golaco.desenhar(); });
+      // as 2 vistas em que a cabeça aparece (outro jogador, a mão ou o próprio corpo do goleiro deitado tapam a câmera de lado):
+      // a máscara da parte da cabeça (sem o cabelo) com ≥ 40% do disco de 9 cm em volta do meio da tela
+      vistas = [];
+      await forcar({ [achou.id]: { estilo: 'nenhum' } });
+      await varianteCorpo(pg, 'parte', '', MASCARA_PARTE);
+      for (const ang of achou.angs) {
+        if (vistas.length === 2 || !(await mirar(achou.id, ang, 1.2, 30))) continue;
+        const M = await foto();
+        const k = await pg.evaluate(async ([s, raio]) => {
+          const img = new Image(); img.src = 'data:image/png;base64,' + s; await img.decode();
+          const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+          const g2 = cv.getContext('2d'); g2.drawImage(img, 0, 0);
+          const d = g2.getImageData(0, 0, cv.width, cv.height).data, W = cv.width, H = cv.height;
+          let n = 0, t = 0;
+          for (let y = Math.max(0, Math.floor(H / 2 - raio)); y < Math.min(H, H / 2 + raio); y++) for (let x = Math.max(0, Math.floor(W / 2 - raio)); x < Math.min(W, W / 2 + raio); x++) {
+            if ((x - W / 2) ** 2 + (y - H / 2) ** 2 > raio * raio) continue;
+            t++; const i = (y * W + x) * 4; if (d[i] > 200 && d[i + 1] < 60 && d[i + 2] < 60) n++;
+          }
+          return n / Math.max(1, t);
+        }, [M, raio]);
+        if (k >= 0.4) vistas.push({ ang, M });
+      }
+      await varianteCorpo(pg, null);
+      await forcar(null);
+      if (vistas.length === 2) break;
+      await pg.evaluate(() => window.__golaco.pausar(false));
     }
-    await varianteCorpo(pg, null);
+    if (!achou || vistas.length < 2) { out[tipo] = { erro: `não achou (${lances} lances com 2 vistas sem outra cabeça no quadro, nenhum com a cabeça à vista nas duas${busca ? `; na última busca ${busca.vistos} instantes, no máximo ${busca.maxLivres} vistas livres` : ''})` }; await pg.evaluate(() => window.__golaco.pausar(false)); continue; }
+    const r = [];
     // (a MALHA do cabelo sozinha: o quadro com ela × o mesmo com ela escondida — o couro, pintado na própria pele da cabeça,
     // segue a cabeça por construção e ficaria "em volta" mesmo com a malha no lugar errado)
     const malhaVisivel = v => pg.evaluate(v => {
@@ -927,7 +1020,7 @@ async function cabelosNaTela(pg) {
       await malhaVisivel(false); const B = await foto(); await malhaVisivel(true);
       const c = await compararCabelo(pg, A, B, v.M, 0.025 * pxm(1.2, 30));
       r.push({ ang: +v.ang.toFixed(2), ...c, p99cm: c.p99 / pxm(1.2, 30) * 100, maxcm: c.max / pxm(1.2, 30) * 100 });
-      if (PRINTS) { fs.mkdirSync(PRINTS, { recursive: true }); fs.writeFileSync(path.join(PRINTS, `cabelo-${tipo}-${r.length}.png`), Buffer.from(A, 'base64')); }
+      if (PRINTS) { fs.mkdirSync(PRINTS, { recursive: true }); fs.writeFileSync(path.join(PRINTS, `cabelo-${tipo}-${r.length}.png`), Buffer.from(A, 'base64')); fs.writeFileSync(path.join(PRINTS, `cabelo-${tipo}-${r.length}-sem.png`), Buffer.from(B, 'base64')); }
     }
     await forcar(null);
     await pg.evaluate(() => window.__golaco.pausar(false));
@@ -1168,13 +1261,35 @@ async function peleNaTela(pg) {
     }
     g.relogio.avancar(0.01); g.desenhar();
   }, on);
-  const alvoDe = time => pg.evaluate(async time => {
-    const g = window.__golaco, A = await import(new URL('js/anim.js', location.href).href);
+  // (itens 26 e 27, 02/12) o rosto "ao sol" e o "na sombra" são CONDIÇÃO do teste, não premissa do instante: esta seção roda
+  // depois das outras, que andam a partida (o C13 até o cabeceio e o mergulho, o C23 até o lance com 4 rostos perto), e o 3º de
+  // fora de "frente para o sol no começo" já estava de costas para ele (o suor 1 × 0 não mudava nada: o lóbulo fino só vem com a
+  // luz direta). Ao sol: o rosto virado para o sol (o rumo a ≤ 60° dele no chão) e a cabeça fora da sombra do estádio (a máscara
+  // do chão, item 46); na sombra: o rosto de costas para o sol (≥ 120°) ou a cabeça na sombra do estádio. O 3º de linha do time
+  // quando ele serve; senão, o que mais serve
+  const alvoDe = (time, quer) => pg.evaluate(async ([time, quer]) => {
+    const g = window.__golaco, A = await import(new URL('js/anim.js', location.href).href), c = A.J.cabeca * 3;
+    const { SOL_DIA } = await import(new URL('js/sombra-estadio.js', location.href).href);
+    const M = g.sombraEstadio?.estado?.mascara ?? null;
+    const luz = (x, y, z) => {
+      if (!M) return 1;
+      const gx = x + y * M.k[0], gz = z + y * M.k[1];
+      const i = Math.floor((gx - M.x0) / M.passo), j = Math.floor((gz - M.z0) / (M.passoZ ?? M.passo));
+      if (i < 0 || j < 0 || i >= M.nx || j >= M.nz) return 1;
+      return M.dados[j * M.nx + i] / 255;
+    };
+    const sl = Math.hypot(SOL_DIA[0], SOL_DIA[2]), sx = SOL_DIA[0] / sl, sz = SOL_DIA[2] / sl;
     const js = g.mundo.jogadores.filter(j => j.time === time && !j.goleiro && j.posicao !== 'GOL');
-    const j = js[Math.min(2, js.length - 1)];
-    const po = g.estadio.cabelos.pose(j.id) ?? A.pose(j, g.mundo, new Float32Array(A.NJ * 3)), c = A.J.cabeca * 3;
-    return { id: j.id, x: po[c], y: po[c + 1], z: po[c + 2], rumo: j.rumo };
-  }, time);
+    const cand = js.map((j, k) => {
+      const po = g.estadio.cabelos.pose(j.id) ?? A.pose(j, g.mundo, new Float32Array(A.NJ * 3));
+      const dot = Math.cos(j.rumo) * sx + Math.sin(j.rumo) * sz, l = luz(po[c], po[c + 1], po[c + 2]);
+      const serve = quer === 'sol' ? dot >= 0.5 && l > 0.6 : dot <= -0.5 || l < 0.4;
+      return { id: j.id, x: po[c], y: po[c + 1], z: po[c + 2], rumo: j.rumo, k, serve, nota: quer === 'sol' ? dot + (l > 0.6 ? 1 : 0) : -dot + (l < 0.4 ? 1 : 0), dot: +dot.toFixed(2), luz: +l.toFixed(2) };
+    });
+    const terceiro = cand[Math.min(2, cand.length - 1)];
+    const j = terceiro.serve ? terceiro : cand.reduce((a, b) => (b.nota > a.nota ? b : a));
+    return { id: j.id, x: j.x, y: j.y, z: j.z, rumo: j.rumo, serve: j.serve, dot: j.dot, luz: j.luz, terceiro: j === terceiro };
+  }, [time, quer]);
   // (dy: a altura do ponto mirado em relação à junta da cabeça — o close do rosto e do pescoço mira 8 cm abaixo dela)
   const camera = (al, d, fov, lado = 0, el = 0.06, dy = 0.02) => pg.evaluate(([al, d, fov, lado, el, dy]) => {
     const g = window.__golaco, a = al.rumo, px = -Math.sin(a), pz = Math.cos(a);
@@ -1240,7 +1355,8 @@ async function peleNaTela(pg) {
     }
     return res;
   }, [imgs, tipo]);
-  const fora = await alvoDe(1), casa = await alvoDe(0);
+  const fora = await alvoDe(1, 'sol'), casa = await alvoDe(0, 'sombra');
+  out.alvos = { fora, casa };
   out.rosto = {};
   for (const [nome, al] of [['sol', fora], ['sombra', casa]]) {
     await camera(al, 1.1, 22, 0, 0.04, -0.08);
@@ -1400,9 +1516,9 @@ meta('C4 rostos reais na edição pro: cada jogador com rosto pede a textura e t
   meta('C21 o retângulo do rosto em resolução maior: detalhes = carregados, o retângulo no molde, o rosto ≥ 1,15× mais nítido com ele (Laplaciano do L*) e a VRAM dos rostos ≤ 1,5× a de antes',
     r && c && !c.erro ? `${r.detalhes ?? '-'} de ${r.carregados} com o retângulo (${(r.retangulo ?? []).join(', ')}); nitidez ${c.nitidez.toFixed(2)}× (${c.n} px no meio do rosto); VRAM ${((r.bytesRostos ?? 0) / 1048576).toFixed(1)} MB (antes ${(antes / 1048576).toFixed(1)}; cabeça ${r.ladoCabeca}², rosto ${r.ladoRosto}²)` : (c?.erro ?? 'não mediu'),
     '= carregados; ≥ 1,15×; ≤ 1,5×', r && c && !c.erro && r.detalhes === r.carregados && r.carregados >= 3 && r.retangulo?.[2] > 0 && c.n > 500 && c.nitidez >= 1.15 && r.bytesRostos > 0 && r.bytesRostos <= 1.5 * antes);
-  meta('C22 o piso de luz da cabeça: o rosto na sombra (o jogador da casa no começo) com L* mediano ≥ 30 e ≥ o sem o piso + 8; a roupa (o corpo fora da pele) igual com e sem (|ΔL*| p99 ≤ 1)',
-    c && !c.erro ? `jogador ${c.id}: L* ${c.Lcom.toFixed(1)} (sem o piso ${c.LsemPiso.toFixed(1)}); a roupa p99 ${c.corpoP99.toFixed(2)} (${c.corpoN} px); piso ${r?.piso}` : (c?.erro ?? 'não mediu'),
-    '≥ 30 e ≥ sem + 8; ≤ 1', c && !c.erro && c.Lcom >= 30 && c.Lcom >= c.LsemPiso + 8 && c.corpoN > 300 && c.corpoP99 <= 1 && r?.piso > 0);
+  meta('C22 o piso de luz da cabeça: o rosto na sombra (um jogador da casa de costas para o sol ou na sombra do estádio) com L* mediano ≥ 30 e ≥ o sem o piso + 8; a roupa (o corpo fora da pele) igual com e sem (|ΔL*| p99 ≤ 1)',
+    c && !c.erro ? `jogador ${c.id}${c.sombra ? ` (${c.sombra.terceiro ? 'o 3º, ' : ''}o rosto a ${c.sombra.dot} do sol, sol na cabeça ${c.sombra.sol}${c.sombra.serve ? '' : ', NÃO SERVE'})` : ''}: L* ${c.Lcom.toFixed(1)} (sem o piso ${c.LsemPiso.toFixed(1)}); a roupa p99 ${c.corpoP99.toFixed(2)} (${c.corpoN} px); piso ${r?.piso}` : (c?.erro ?? 'não mediu'),
+    '≥ 30 e ≥ sem + 8; ≤ 1 (o rosto na sombra achado)', c && !c.erro && c.Lcom >= 30 && c.Lcom >= c.LsemPiso + 8 && c.corpoN > 300 && c.corpoP99 <= 1 && r?.piso > 0 && (!c.sombra || c.sombra.serve));
 }
 {
   const v = rPro?.vivo, c = v?.custo, R = v?.rosto, H = v?.cabelo, ch = v?.chamadas;
@@ -1443,8 +1559,8 @@ meta('C4 rostos reais na edição pro: cada jogador com rosto pede a textura e t
     ci?.[5] ? [5, 12].map(d => `${d} m: ${n2(ci[d].sem)} → ${n2(ci[d].com)} (${ci[d].n} px)`).join('; ') : (pe?.erro ?? 'não mediu'),
     '≤ 1,25× + 0,3', ci?.[5] && [5, 12].every(d => ci[d].n > 30 && ci[d].com <= 1.25 * ci[d].sem + 0.3));
   meta('C32 o suor: no rosto ao sol o suor 1 × 0 sobe o realce ≥ 1,5; na sombra o L* mediano muda ≤ 1',
-    so?.suor1 && sb?.suor1 ? `sol: realce ${n1(so.com.realce)} → ${n1(so.suor1.realce)}; sombra: L* ${n1(sb.com.p50)} → ${n1(sb.suor1.p50)}` : (pe?.erro ?? 'não mediu'),
-    '≥ +1,5; ≤ 1', so?.suor1 && sb?.suor1 && so.suor1.realce >= so.com.realce + 1.5 && Math.abs(sb.suor1.p50 - sb.com.p50) <= 1);
+    so?.suor1 && sb?.suor1 ? `sol: realce ${n1(so.com.realce)} → ${n1(so.suor1.realce)}; sombra: L* ${n1(sb.com.p50)} → ${n1(sb.suor1.p50)}${pe.alvos ? ` (ao sol o ${pe.alvos.fora.id}${pe.alvos.fora.terceiro ? ', o 3º' : ''}: o rosto a ${pe.alvos.fora.dot} do sol, luz ${pe.alvos.fora.luz}${pe.alvos.fora.serve ? '' : ', NÃO SERVE'}; na sombra o ${pe.alvos.casa.id}${pe.alvos.casa.terceiro ? ', o 3º' : ''}: ${pe.alvos.casa.dot}, luz ${pe.alvos.casa.luz}${pe.alvos.casa.serve ? '' : ', NÃO SERVE'})` : ''}` : (pe?.erro ?? 'não mediu'),
+    '≥ +1,5; ≤ 1 (o rosto ao sol e o na sombra achados)', so?.suor1 && sb?.suor1 && so.suor1.realce >= so.com.realce + 1.5 && Math.abs(sb.suor1.p50 - sb.com.p50) <= 1 && (!pe.alvos || (pe.alvos.fora.serve && pe.alvos.casa.serve)));
   meta('C33 as chamadas das malhas do corpo novo (com a sombra) iguais com e sem a pele, no mesmo quadro da TV',
     ch ? `${ch.com} com, ${ch.sem} sem (${ch.malhas} malhas)` : (pe?.erro ?? 'não mediu'), 'iguais', ch && ch.malhas >= 1 && ch.com > 0 && ch.com === ch.sem);
 }
@@ -1470,7 +1586,7 @@ meta('C6 patrocínios na edição pro (versão de teste): os logos das camisas r
     vs.length ? vs.map(v => `${v.nome}: ${v.longeRuim} de ${v.longe} px com |ΔL*| > 2 (máx ${v.longeMax.toFixed(1)}; caixas ${v.nCaixa} px)`).join('; ') : (dc?.erro ?? 'não mediu'),
     '≤ 0,01% em cada vista', okA);
   meta('C11b o tracejado: na faixa de ±2 px da borda de cada logo o de sempre ≠ o implícito (≥ 5 px nas vistas de 1 m) e, nos pontos que o implícito escurece, = a camisa',
-    vs.length ? `jogador ${dc.id} (${dc.sexto ? 'o 6º' : 'outro'} da casa, sem outro jogador no quadro, ${dc.passos} passos depois): ` + vb.map(v => `${v.nome}: ${v.difer} de ${v.faixa} px da faixa diferem (${v.pontos} pontos, ${v.apaga} em blocos), ${v.sujos} sujos no de sempre (máx |ΔL*| ${v.sujoMax.toFixed(1)})${v.ex ? ' ex. ' + v.ex : ''}`).join('; ') : (dc?.erro ?? 'não mediu'),
+    vs.length ? `jogador ${dc.id} (${dc.sexto ? 'o 6º' : 'outro'} da casa, sem outro jogador no quadro, ${dc.passos} passos depois): ` + vb.map(v => `${v.nome}: ${v.difer} de ${v.faixa} px da faixa diferem (${v.pontos} pontos, ${v.apaga} em blocos), ${v.sujos} sujos no de sempre (máx |ΔL*| ${v.sujoMax.toFixed(1)}; ${v.foraCorpo ?? 0} px da faixa fora do corpo)${v.ex ? ' ex. ' + v.ex : ''}`).join('; ') : (dc?.erro ?? 'não mediu'),
     '≥ 5 px; 0 sujos', okB);
 }
 meta('C7 na edição pública nada de patrocínio é pedido',

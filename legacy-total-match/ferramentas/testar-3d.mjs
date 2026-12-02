@@ -47,6 +47,9 @@
    a faixa e a pausa com o "Avançar até entrar"; ele entra na parada depois do minuto e o Estrelato conta os minutos desde a entrada.
    O Palpite ASSISTIDO (item 39; seção 10): o "Apostar e ver o jogo" abre o 3D com controle {assistir: true}; a tela com o "Assistir
    partida", sem Personalizar; ninguém é da pessoa no jogo; o placar do 3D é o que o Palpite paga.
+   Itens 36 e 37 do GOLAÇO (seção 11): o mata-mata no mesmo jogo — o pedido com partida.mataMata nas Competições (jogo único, a ida,
+   a volta pelo agregado) e na Intercontinental da carreira (direto aos pênaltis); o GOLAÇO de verdade com o empate forçado: o
+   "Simular o resto" pela prorrogação e pelos pênaltis e o TM registrando o vencedor do 3D sem a prorrogação e os pênaltis dele.
    O Chromium headless não passa pelo proxy: o three.js (jsdelivr) vem do cache de golaco/tools/lib/navegador.mjs. */
 import fs from "fs";
 import path from "path";
@@ -1039,6 +1042,150 @@ if (fr) {
     await p.evaluate(() => { document.querySelectorAll(".sheet-overlay").forEach(x => x.remove()); });
   }
   await p.evaluate(() => { TM.coins = window.__coinsOrig; TM.ui.go("modes"); });
+}
+
+// 11) itens 36 e 37 do GOLAÇO: o mata-mata no MESMO jogo do 3D. (a) o pedido: o modo que manda cfg.mataMata leva partida.mataMata
+// com a forma do empate que continua — Competições num mata-mata de jogo único {0, prorrogação}, a volta de um confronto de ida e
+// volta {o agregado, prorrogação}, a ida nada; a Intercontinental da carreira {0, direto aos pênaltis}; um jogo de liga nada;
+// (b) o GOLAÇO de verdade nas Competições (jogo único): o "Jogar partida", o empate forçado no 3D (a diferença do mata-mata lida do
+// placar: escrita só aqui), "Simular o resto" pela prorrogação e pelos pênaltis, "Voltar ao Total Match" — o TM registra o
+// vencedor dos pênaltis do 3D sem a tela "prorrogacao" nem a "pen-shootout" dele; (c) a Intercontinental da carreira (direto aos
+// pênaltis): o mesmo, com o campeão = o vencedor dos pênaltis do 3D e sem a "pen-shootout"; (d) a Partida rápida empatada no 3D: o
+// "Disputar pênaltis" abre os Pênaltis 3D com os mesmos times. Na base: sem partida.mataMata (reprova)
+{
+  // guarda a sequência de telas do TM (TM.ui.go) a partir daqui
+  await p.evaluate(() => {
+    window.__rotas = [];
+    if (!window.__goOrig) { window.__goOrig = TM.ui.go; TM.ui.go = function (r) { window.__rotas.push(r); return window.__goOrig.apply(this, arguments); }; }
+    TM.storage.saveSettings(Object.assign(TM.storage.settings(), { tempo3d: 3, difficulty: "normal" }));
+  });
+  // (a) os pedidos (o cfg da tela de jogo; "Sempre simular" para não abrir o quadro)
+  const ped = await p.evaluate(async () => {
+    const s0 = TM.storage.settings(); const pt0 = s0.partidasTela;
+    TM.storage.saveSettings(Object.assign(s0, { partidasTela: "simular" }));
+    const w = TM.data.world(), ids = w.leagues[0].clubIds.slice(0, 16), user = ids[0];
+    const pedidoDe = cfg => { const pd = TM.tm3d.novoPedido({ teamA: cfg.teamA, teamB: cfg.teamB, formation: cfg.formation, userSide: cfg.pauseSide === 1 ? 1 : 0, title: cfg.title, simOpts: cfg.simOpts, empateContinua: cfg.empateContinua, mataMata: cfg.mataMata }); return JSON.parse(JSON.stringify(pd.partida)).mataMata || null; };
+    const abre = async (s) => { window.__cfgs.length = 0; TM.storage.write("compmode", s); TM.ui.go("compmode-play"); await new Promise(r => setTimeout(r, 400)); const c = window.__cfgs[window.__cfgs.length - 1]; return c ? pedidoDe(c.cfg) : "sem cfg"; };
+    const base = { name: "Copa Teste", isNation: false, kind: "ko", userId: user, catKey: "domestic", compId: w.leagues[0].id, teamIds: ids.slice(), rounds: [], roundIndex: 0, aliveUser: true, championId: null };
+    const unico = await abre(Object.assign({}, base, { twoLeg: false }));
+    const r2 = ids.reduce((a, id, i) => (i % 2 ? a : a.concat([[id, ids[i + 1], null, null, null, null, null, null, null, 0]])), []);
+    const ida = await abre(Object.assign({}, base, { twoLeg: true, rounds: [JSON.parse(JSON.stringify(r2))] }));
+    r2[0][5] = 2; r2[0][6] = 1; r2[0][9] = 1;      // a ida 2×1 para o meu time (o mandante da ida): a volta empata no agregado com casa − fora = 1
+    const volta = await abre(Object.assign({}, base, { twoLeg: true, rounds: [r2] }));
+    TM.storage.remove("compmode");
+    const c = TM.storage.coachCareer(), pend = c.pending, im = c.interMatch;
+    const opp = TM.data.world().leagues[1].clubIds[0];
+    c.interMatch = { oppId: opp, done: false };
+    c.pending = { key: "inter", name: "Intercontinental", homeId: c.teamId, awayId: opp, ko: true, label: "Final · jogo único" };
+    TM.storage.saveCoachCareer(c);
+    window.__cfgs.length = 0; TM.ui.go("coach-play"); await new Promise(r => setTimeout(r, 400));
+    const ci = window.__cfgs[window.__cfgs.length - 1];
+    const inter = ci ? pedidoDe(ci.cfg) : "sem cfg";
+    TM.storage.saveSettings(Object.assign(TM.storage.settings(), { partidasTela: pt0 || "tela" }));
+    TM.ui.go("modes");
+    return { unico, ida, volta, inter };
+  });
+  const J = x => JSON.stringify(x);
+  confere("Mata-mata no 3D (itens 36 e 37): o pedido — Competições jogo único {0, prorrogação}, a ida nada, a volta {o agregado 1, prorrogação}, a Intercontinental {0, direto aos pênaltis}",
+    J(ped.unico) === J({ diferenca: 0, prorrogacao: true }) && ped.ida === null && J(ped.volta) === J({ diferenca: 1, prorrogacao: true }) && J(ped.inter) === J({ diferenca: 0, prorrogacao: false }), ped);
+
+  // (b) e (c): o GOLAÇO de verdade, o empate forçado e o "Simular o resto"
+  async function jogaMataMata(inicia) {
+    await p.evaluate(() => { window.__rotas.length = 0; window.__msgs3d.length = 0; });
+    await p.evaluate(inicia);
+    const fr = await espera3d();
+    if (!fr) return { abriu: false };
+    const pedido = await fr.evaluate(() => JSON.parse(JSON.stringify(window.__golaco.tm.pedido.partida.mataMata || null)));
+    await abaDaTela(fr, "jogar");
+    await fr.waitForFunction(() => !window.__golaco.prepartida.aberta && window.__golaco.mundo.tick > 0, null, { timeout: 30000 }).catch(() => {});
+    // (só aqui, no teste: a diferença do mata-mata é sempre a do placar — todo empate continua até os pênaltis)
+    await fr.evaluate(() => { const m = window.__golaco.mundo, mm = m.partida.mataMata; if (mm) Object.defineProperty(mm, "diferenca", { get() { return m.placar[0] - m.placar[1]; }, enumerable: true, configurable: true }); });
+    const r = await simulaEVolta(fr);
+    return { abriu: true, pedido, r };
+  }
+  const comp = await jogaMataMata(() => {
+    const w = TM.data.world(), ids = w.leagues[0].clubIds.slice(0, 16);
+    TM.storage.write("compmode", { name: "Copa Teste", isNation: false, kind: "ko", userId: ids[0], catKey: "domestic", compId: w.leagues[0].id, teamIds: ids, rounds: [], roundIndex: 0, aliveUser: true, championId: null, twoLeg: false });
+    TM.ui.go("compmode-play");
+  });
+  let regC = null;
+  if (comp.abriu) {
+    await ate(() => TM.ui.current() === "compmode-result", "^(Ver resultado|Pular|Avançar)");
+    regC = await p.evaluate(() => {
+      const s = TM.storage.read("compmode", null), tie = s && s.rounds[0] && s.rounds[0].find(t => t[0] === s.userId || t[1] === s.userId);
+      const c = window.__cfgs[window.__cfgs.length - 1] && window.__cfgs[window.__cfgs.length - 1].cfg;
+      return { rotas: window.__rotas.slice(), vencedor: tie ? tie[4] : null, home: tie ? tie[0] : null, away: tie ? tie[1] : null,
+        mata3d: !!(c && c.result.mata3d), prorrogacao: !!(c && c.result.prorrogacao), shootout: c && c.result.shootout ? { w: c.result.shootout.winner, s: c.result.shootout.score } : null,
+        res: (document.querySelector(".mdp-res") || {}).textContent || null, msgs: window.__msgs3d.map(m => m.tipo) };
+    });
+  }
+  // (o empate forçado pela diferença lida do placar leva todo jogo aos pênaltis, também o que não acabou empatado: aí o TM fica
+  // com o vencedor do placar — a mesma conta do modo — e, empatado, com o dos pênaltis do 3D)
+  const R = comp.r && comp.r.res, PEN = R && R.penaltis;
+  const vencC = !R || !regC ? null : R.homeGoals > R.awayGoals ? regC.home : R.awayGoals > R.homeGoals ? regC.away : PEN ? (PEN.vencedor === 0 ? regC.home : regC.away) : null;
+  confere("Mata-mata no 3D: Competições (jogo único) — o 3D joga a prorrogação e os pênaltis (o resultado com prorrogacao e penaltis); o TM registra o vencedor deles, sem as telas 'prorrogacao' e 'pen-shootout'",
+    comp.abriu && J(comp.pedido) === J({ diferenca: 0, prorrogacao: true }) && !!R && R.prorrogacao === true && !!PEN && !!regC && regC.mata3d && regC.prorrogacao
+      && !!regC.shootout && regC.shootout.w === PEN.vencedor && regC.vencedor === vencC && regC.rotas.includes("compmode-result") && !regC.rotas.includes("prorrogacao") && !regC.rotas.includes("pen-shootout")
+      && (R.homeGoals !== R.awayGoals || /pênaltis/.test(regC.res || "")),
+    { abriu: comp.abriu, pedido: comp.pedido, res: R && { h: R.homeGoals, a: R.awayGoals, pr: R.prorrogacao, pen: PEN && PEN.placar, v: PEN && PEN.vencedor }, regC });
+  await p.evaluate(() => { TM.storage.remove("compmode"); TM.ui.go("modes"); });
+
+  const inter = await jogaMataMata(() => {
+    const c = TM.storage.coachCareer(), opp = TM.data.world().leagues[1].clubIds[0];
+    c.interMatch = { oppId: opp, done: false };
+    c.pending = { key: "inter", name: "Intercontinental", homeId: c.teamId, awayId: opp, ko: true, label: "Final · jogo único" };
+    TM.storage.saveCoachCareer(c);
+    TM.ui.go("coach-play");
+  });
+  let regI = null;
+  if (inter.abriu) {
+    await ate(() => TM.ui.current() === "coach-match", "^(Ver resultado|Pular|Avançar)");
+    regI = await p.evaluate(() => { const c = TM.storage.coachCareer(); return { rotas: window.__rotas.slice(), campeao: c.interChampion, home: c.teamId, away: c.interMatch && c.interMatch.oppId, feito: !!(c.interMatch && c.interMatch.done) }; });
+  }
+  const RI = inter.r && inter.r.res, PI = RI && RI.penaltis;
+  const vencI = !RI || !regI ? null : RI.homeGoals > RI.awayGoals ? regI.home : RI.awayGoals > RI.homeGoals ? regI.away : PI ? (PI.vencedor === 0 ? regI.home : regI.away) : null;
+  confere("Mata-mata no 3D: a Intercontinental da carreira (direto aos pênaltis) — o 3D vai aos pênaltis sem prorrogação; o campeão é o vencedor deles, sem a 'pen-shootout' do TM",
+    inter.abriu && J(inter.pedido) === J({ diferenca: 0, prorrogacao: false }) && !!RI && !RI.prorrogacao && !!PI && !!regI && regI.feito
+      && regI.campeao === vencI && regI.rotas.includes("coach-match") && !regI.rotas.includes("pen-shootout"),
+    { abriu: inter.abriu, pedido: inter.pedido, res: RI && { h: RI.homeGoals, a: RI.awayGoals, pr: RI.prorrogacao, pen: PI && PI.placar, v: PI && PI.vencedor }, regI });
+  await p.evaluate(() => TM.ui.go("modes"));
+
+  // (d) a Partida rápida (um amistoso: o empate não continua sozinho): o empate JOGADO no 3D (result.em3d) e o "Disputar
+  // pênaltis" da tela do resultado — abre os Pênaltis 3D com os mesmos times (o pedido modo 'penaltis'); "Simular o resto" e
+  // "Voltar ao Total Match" — a tela do resultado com o vencedor dos pênaltis do 3D, sem a "pen-shootout" do TM. Na base: a 2D
+  await p.evaluate(() => {
+    window.__rotas.length = 0; window.__msgs3d.length = 0;
+    const ids = TM.data.world().leagues[0].clubIds, a = TM.engine.teamFromClub(ids[5]), b = TM.engine.teamFromClub(ids[6]);
+    window.__qr = { a: a.name, b: b.name };
+    TM.ui.go("quick-result", { a: a, b: b, result: { score: [1, 1], events: [], stats: { possession: [50, 50], shots: [5, 5], onTarget: [2, 2] }, em3d: true } });
+    const bt = [...document.querySelectorAll("button")].find(x => /Disputar pênaltis/.test(x.textContent));
+    window.__qr.botao = !!bt;
+    if (bt) bt.click();
+  });
+  const frQ = await espera3d();
+  let regQ = null, infoQ = null;
+  if (frQ) {
+    infoQ = await frQ.evaluate(() => { const g = window.__golaco, ped = g.tm.pedido; return { modo: ped.modo, casa: ped.home && ped.home.name, fora: ped.away && ped.away.name, mundo: g.mundo.modo }; });
+    const rq = await frQ.evaluate(async () => {
+      const g = window.__golaco, dorme = ms => new Promise(ok => setTimeout(ok, ms));
+      g.prepartida?.jogar?.();
+      for (let i = 0; i < 100 && g.prepartida?.aberta; i++) await dorme(100);
+      const res = await g.tm.simularResto();
+      return { res, erros: window.__errosPagina.slice() };
+    });
+    erros.push(...rq.erros.map(e => "3D: " + e));
+    await frQ.evaluate(() => document.getElementById("faixa-botao").click());
+    await ate(() => TM.ui.current() === "quick-result" && !document.querySelector(".tm3d-tela"), null, 60);
+    regQ = await p.evaluate(() => ({ rotas: window.__rotas.slice(), res: (document.querySelector(".mdp-res") || {}).textContent || null, botoes: [...document.querySelectorAll("button")].map(x => x.textContent.trim()).filter(t => /pênaltis/i.test(t)) }));
+    regQ.pen = rq.res && rq.res.penaltis ? { v: rq.res.penaltis.vencedor, s: rq.res.penaltis.placar } : null;
+  }
+  const qr = await p.evaluate(() => window.__qr);
+  const vencQ = regQ && regQ.pen ? (regQ.pen.v === 0 ? qr.a : qr.b) : null;
+  confere("Mata-mata no 3D: a Partida rápida empatada no 3D — o \"Disputar pênaltis\" abre os Pênaltis 3D com os mesmos times; o resultado com o vencedor deles, sem a 'pen-shootout' do TM",
+    qr.botao && !!frQ && infoQ.modo === "penaltis" && infoQ.casa === qr.a && infoQ.fora === qr.b && !!regQ && !!regQ.pen && !regQ.rotas.includes("pen-shootout")
+      && new RegExp(vencQ + " venceu nos pênaltis").test(regQ.res || "") && regQ.botoes.length === 0,
+    { qr, infoQ, regQ });
+  await p.evaluate(() => TM.ui.go("modes"));
 }
 
 confere("nenhum erro de página (TM e 3D)", erros.length === 0, erros);

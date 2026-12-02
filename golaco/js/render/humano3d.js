@@ -466,7 +466,10 @@ const COR_F = `
     } else if (r == 1 || r == 10) {
       cor = mix(k0.rgb, k1.rgb, padrao(pad.x, pad.y, pad.z));
       if (r == 10) cor = kit(9).rgb;
-      else cor = decais(cor, 1);
+      // (02/12) o patrocínio estampa por cima do acabamento também (o recorte lateral da camisa, a região 10), como na camisa
+      // de verdade: o acabamento entra no desenho dos logos largos do peito (o "a" do agibank, z ≈ ±0,09 m) em degraus, os
+      // texels do regioes.png, e cortava a ponta do logo com um entalhe (o C11b do #673)
+      cor = decais(cor, 1);
       // número das costas
       if (vRest.x < -0.02 && est.z > 0.5 && vUv.x > uNumero.x && vUv.x < uNumero.z && vUv.y > uNumero.y && vUv.y < uNumero.w) {
         vec2 sz = uNumero.zw - uNumero.xy;

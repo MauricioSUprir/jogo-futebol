@@ -1,11 +1,11 @@
-// teste-volume (itens 26 e 27, categoria E; PESQUISA-ETAPA4.md §19): o volume de ataque e a precisão do chute da partida
+// teste-volume (itens 26 e 27, categoria E; PESQUISA-ETAPA4.md §20): o volume de ataque e a precisão do chute da partida
 // IA × IA de 2 × 4 min, pela MESMA conta do painel de equilíbrio (o teste roda o tools/painel-equilibrio.mjs com --json e
 // lê as partidas: chute = o 'chute' ou o cabeceio para o gol; no alvo = gol + defesa; gols = os do placar).
 //
 // Metas — cada uma REPROVA SÓ QUANDO A AMOSTRA PROVA (p < 5%, unilateral; a regra do projeto para as amostras pequenas):
 //  V1 chutes por partida ≥ 10,5 (a média + 1,645 erro-padrão entre partidas abaixo disso reprova). Antes ~8,8 (painel de
 //     144 da main 61c25be); o real por partida de 90 min é ~25 (StatsBomb, 275 partidas: tools/pesquisa/chutes_sb.py) —
-//     numa partida de 2 × 4 min o jogo já chuta ~5× mais por minuto que o real (o limite é o tempo; §19);
+//     numa partida de 2 × 4 min o jogo já chuta ~5× mais por minuto que o real (o limite é o tempo; §20);
 //  V2 chutes no alvo ≤ 45% (binomial nos chutes). Antes ~53–55%; real 32,9% (o painel pede 28–38%);
 //  V3 gols por partida ≥ 2,1 (Poisson no total de gols). Antes ~1,76 (o painel pede 2,3–3,5);
 //  V4 o goleiro defende 62–76% dos chutes no alvo (binomial; a guarda: o painel pede 66–72%).

@@ -22,7 +22,7 @@ import { ELENCOS, POSICOES, fichaDe, atributosDe, notaNaPosicao, notaExibida, en
 import { FORMACOES, ORDEM_FORMACOES } from './formacoes.js';
 import { posicaoTatica } from './tatica.js';
 import { svgCampinho, posicaoNaTela } from './campinho.js';
-import { PARTIDA, TATICA, CAMPO } from './config.js';
+import { TATICA, CAMPO } from './config.js';
 import { aoTocar } from './toque-botao.js';
 
 const ABAS = ['escalacao', 'formacao', 'taticas'];
@@ -231,7 +231,9 @@ export function criarEditorTime(opc) {
     const r = R();
     // antes do jogo (o Personalizar da tela antes do jogo, item 64): as trocas viram a escalação — nada conta como substituição
     if (st.antesDoJogo) return 'Antes do jogo: as trocas viram a escalação';
-    return `Subst. ${r.subs.feitas + r.substituicoes.length}/${PARTIDA.subsMax} · paradas ${r.subs.paradas}/${PARTIDA.paradasMax}`;
+    // (na prorrogação do mata-mata, item 36: 6 em 4 — escalacao.js limitesSubs)
+    const L = ESC.limitesSubs(r.subs);
+    return `Subst. ${r.subs.feitas + r.substituicoes.length}/${L.subs} · paradas ${r.subs.paradas}/${L.paradas}`;
   }
 
   // ------------------------------------------------------------------------------- desenho
@@ -479,8 +481,9 @@ export function criarEditorTime(opc) {
   }
   function textoRecusa(ev) {
     if (ev.motivo === 'saiu') return `${camisa(ev.a)} já saiu e não pode voltar`;
-    if (ev.motivo === 'limite') return `Limite de ${PARTIDA.subsMax} substituições`;
-    if (ev.motivo === 'paradas') return `Sem paradas para substituir (${PARTIDA.paradasMax}/${PARTIDA.paradasMax})`;
+    const L = ESC.limitesSubs(st.rasc?.subs);
+    if (ev.motivo === 'limite') return `Limite de ${L.subs} substituições`;
+    if (ev.motivo === 'paradas') return `Sem paradas para substituir (${L.paradas}/${L.paradas})`;
     return 'Esta troca não pode ser feita';
   }
 

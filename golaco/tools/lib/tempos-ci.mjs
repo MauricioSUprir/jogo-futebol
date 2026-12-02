@@ -117,6 +117,8 @@ export const TEMPOS_NODE = {
   'teste-banco-assistir.mjs': 20,
   'teste-relogio-placar.mjs': 5, // item 32 (medido: ~5 s aqui)
   'teste-disputa.mjs': 16,
+  'teste-prorrogacao.mjs': 90, // itens 36 e 37 (medido: ~70 s aqui, 01/12; o P10 com 10 partidas de 2 min)
+  'teste-penaltis-jogo.mjs': 40, // item 37 (medido: ~25–31 s aqui, 01/12)
   'teste-livre.mjs': 60,
   // online 1×1 (medidos aqui, máquina dividida; acertar pelo log do CI)
   'teste-math-proibido.mjs': 30,
@@ -172,6 +174,7 @@ export const TEMPOS_NAVEGADOR = {
   // do #510 (mais 2 páginas, ~180 s); acertar pelo log do CI
   'teste-cenas-tela.mjs': 1020,
   'teste-penaltis-tela.mjs': 60,
+  'teste-mata-mata-tela.mjs': 80, // itens 36 e 37 (medido: ~51 s aqui, 01/12)
   'teste-livre-tela.mjs': 120,
   // (item 58: a pausa do FC 24 — 184 s inteiro com a carga 3–8 na revisão; com as telas do PC fora do 16:9, o fim do TM no PC e
   // o online em 6 telas da revisão, 390 s aqui dividindo a máquina com outro teste de navegador (carga ~9) e 33–71 s por parte
@@ -187,7 +190,8 @@ export const TEMPOS_NAVEGADOR = {
   // (item 129: + o P10, uma sessão de duas abas até o gol da semente 62 com a comemoração e o replay — 115–133 s aqui sozinho
   // com as outras frentes rodando; o teste inteiro 776 s com a carga ~14 — o P5 estourou os 240 s nele e na base — e a parte
   // principal 305 s com a carga ~5; estimado ~+130 s; acertar pelo log do CI)
-  'teste-online-tela.mjs': 460,
+  'teste-online-tela.mjs --so principal,p8,p10': 460,
+  'teste-online-tela.mjs --so p11': 330,
   // +C9 (os closes da nuca) e C10 (as 161 máscaras lidas): ~+40 s (itens 62/63; 258 s aqui com carga 9–11); +C9b e C11 (16
   // quadros a mais, 4 variantes do shader): 221 s aqui com carga ~3; +C12–C14 da forma da cabeça (F1: 12 quadros a mais, 3
   // variantes do vertex shader): ~+40 s; +C12–C16 do cabelo 3D (28/11: o close, o cabeceio e o mergulho achados andando a

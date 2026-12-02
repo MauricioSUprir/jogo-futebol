@@ -20,7 +20,9 @@
      S5 o "Simular partida" da tela antes do jogo do 3D (nos dois): o simulado do anfitrião nos dois;
      S6 o Duelo do Ultimate: os dois elencos, o 3D no lugar de simular, o fim do 3D gravado uma vez, as moedas de cada lado (12000 a
         quem venceu, 1500 a quem perdeu) e o ranking do Ultimate uma vez;
-     S7 nada sobre nada na sala (360, 390, 844 × 390, 1280) com a linha nova; nenhum erro de página.
+     S7 nada sobre nada na sala (360, 390, 844 × 390, 1280) com a linha nova; nenhum erro de página;
+     S8 (itens 36 e 37 do GOLAÇO) o empate jogado no 3D vai aos pênaltis no mesmo jogo: o pedido com partida.mataMata {0, direto aos
+        pênaltis}; o fim 1 × 1 com os pênaltis do 3D gravado uma vez (shootout em3d, nenhum sorteado), sem a "pen-shootout" do 2D.
    Na versão sem js/sala3d.js (a main de 01/12) REPROVA: a sala simula com os dois prontos e nenhum quadro abre. */
 import fs from "fs";
 import path from "path";
@@ -247,6 +249,35 @@ try {
   confere("S5 o \"Simular partida\" da tela antes do jogo do 3D: o simulado do anfitrião nos dois",
     !!q5A && !!q5B && !!m5.result && !m5.result.em3d && (await resultadoNaTela(A)) != null && (await resultadoNaTela(B)) != null, { em3d: m5.result && m5.result.em3d });
   await limpaTela(A); await limpaTela(B);
+
+  /* S8 o empate JOGADO no 3D vai aos pênaltis no mesmo jogo (itens 36 e 37 do GOLAÇO) */
+  {
+    await A.p.evaluate(() => { window.__rotas8 = []; if (!window.__go8) { window.__go8 = TM.ui.go; TM.ui.go = function (r) { window.__rotas8.push(r); return window.__go8.apply(this, arguments); }; } });
+    await B.p.evaluate(() => { window.__rotas8 = []; if (!window.__go8) { window.__go8 = TM.ui.go; TM.ui.go = function (r) { window.__rotas8.push(r); return window.__go8.apply(this, arguments); }; } });
+    const s8 = await novaSala();
+    const q8A = await quadroDe(A), q8B = await quadroDe(B);
+    const ped8 = q8A ? await q8A.evaluate(() => window.__eco.pedido) : null, ped8B = q8B ? await q8B.evaluate(() => window.__eco.pedido) : null;
+    // o fim do 3D: 1 × 1 e os pênaltis do mesmo jogo (o convidado vence por 4 × 3) — o resultado do GOLAÇO (sumula.js resultadoTM)
+    const r8 = Object.assign(R3(1, 1), { penaltis: { vencedor: 1, placar: [3, 4], cobrancas: [{ lado: 0, tmId: null, nome: "Cobrador A", resultado: "defesa" }, { lado: 1, tmId: null, nome: "Cobrador B", resultado: "gol" }] } });
+    if (q8A && q8B) {
+      await q8A.evaluate(r => window.__eco.fim(r, { hashFinal: 11 }), r8);
+      await q8B.evaluate(r => window.__eco.fim(r, { hashFinal: 11 }), r8);
+    }
+    await ateRota(A, "online-result", 20000);
+    await ateRota(B, "online-result", 20000);
+    const res8 = banco.ler("matches/" + s8.code + "/result") || {};
+    const t8A = await resultadoNaTela(A), t8B = await resultadoNaTela(B);
+    const rot8 = [await A.p.evaluate(() => window.__rotas8.slice()), await B.p.evaluate(() => window.__rotas8.slice())];
+    const sh = res8.shootout || {};
+    confere("S8 o empate jogado no 3D vai aos pênaltis no mesmo jogo (itens 36 e 37): o pedido com partida.mataMata {0, direto aos pênaltis} nos dois; o 1 × 1 gravado UMA vez com os pênaltis DO 3D (shootout em3d, o vencedor e o placar dele, nenhum sorteado); os dois no resultado com o convidado vencedor nos pênaltis, sem a tela 'pen-shootout'",
+      !!ped8 && !!ped8B && JSON.stringify(ped8.partida.mataMata) === JSON.stringify({ diferenca: 0, prorrogacao: false }) && JSON.stringify(ped8B.partida.mataMata) === JSON.stringify(ped8.partida.mataMata)
+        && res8.em3d === true && (res8.score || []).join() === "1,1" && sh.em3d === true && sh.winner === 1 && (sh.score || []).join() === "3,4"
+        && !!t8A && !!t8B && /venceu nos pênaltis/.test(t8A.texto) && /venceu nos pênaltis/.test(t8B.texto) && /Derrota/.test(t8A.res || "") && /Vitória/.test(t8B.res || "")
+        && rot8.every(r => !r.includes("pen-shootout")),
+      { mataMata: ped8 && ped8.partida.mataMata, res: { em3d: res8.em3d, score: res8.score, shootout: { em3d: sh.em3d, winner: sh.winner, score: sh.score } }, tA: t8A && t8A.res, tB: t8B && t8B.res, rotas: rot8 });
+    await print(A, "s8-penaltis-ana");
+    await limpaTela(A); await limpaTela(B);
+  }
 
   /* S6 o Duelo do Ultimate */
   for (const cl of [A, B]) await cl.p.evaluate(n => { const s = TM.ut._new(n); TM.ut.openPack(s, { n: 26, lo: 70, hi: 84, rare: .4 }); TM.ut.autoFill(s); TM.ut.save(); }, cl.nome + " FC");

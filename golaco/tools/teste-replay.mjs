@@ -450,13 +450,22 @@ else try {
     await pg.keyboard.press('Escape');
     const pulou = await pg.evaluate(() => { const g = window.__golaco; g.relogio.avancar(1000 / 60, { desenhar: false }); return { ativo: g.replay.estado.ativo, menu: g.estado().menuAberto }; });
     meta('D2 Esc pula o replay sem abrir a pausa', JSON.stringify(pulou), 'ativo false, menu false', !pulou.ativo && !pulou.menu);
-    // K (chute/dividida) pula e não vira jogada: depois do pulo, nenhuma carga
-    await pg.evaluate(() => { const g = window.__golaco; g.reiniciar({ modo: 'partida', semente: 3 }); for (let i = 0; i < 400; i++) g.relogio.avancar(1000 / 60, { desenhar: false }); g.replay.menu(); g.relogio.avancar(1000 / 60, { desenhar: false }); });
-    const antesK = await pg.evaluate(() => window.__golaco.replay.estado.ativo);
-    await pg.keyboard.down('KeyK');
-    const posK = await pg.evaluate(() => { const g = window.__golaco; const r = []; for (let i = 0; i < 20; i++) { g.relogio.avancar(1000 / 60, { desenhar: false }); r.push(!!g.estado().jogador?.carga); } return { ativo: g.replay.estado.ativo, cargas: r.filter(Boolean).length }; });
-    await pg.keyboard.up('KeyK');
-    meta('D3 uma tecla do jogo (K) pula e não vira chute', `replay antes ${antesK}, depois ${posK.ativo}; quadros com carga depois do pulo ${posK.cargas}`, 'sim → não; 0', antesK && !posK.ativo && posK.cargas === 0);
+    // K (chute/dividida) pula e não vira jogada: depois do pulo, nenhuma carga. (02/12) Numa página SEM a demo: com ?demo=1 a
+    // entrada da pessoa nem chega ao mundo (main.js: a da demo no lugar dela) e a carga medida era a da IA pelo controlado — na
+    // partida dos itens 26 e 27 ela carregava um chute 3 quadros depois do pulo. Sem a demo, a carga do controlado só pode vir
+    // da tecla (o time da pessoa parado)
+    {
+      const PK = await pagina(raiz, '?q=baixa&hora=dia&semente=3&comemoracao=0');
+      try {
+        const pk = PK.pagina;
+        await pk.evaluate(() => { const g = window.__golaco; for (let i = 0; i < 400; i++) g.relogio.avancar(1000 / 60, { desenhar: false }); g.replay.menu(); g.relogio.avancar(1000 / 60, { desenhar: false }); });
+        const antesK = await pk.evaluate(() => window.__golaco.replay.estado.ativo);
+        await pk.keyboard.down('KeyK');
+        const posK = await pk.evaluate(() => { const g = window.__golaco; const r = []; for (let i = 0; i < 20; i++) { g.relogio.avancar(1000 / 60, { desenhar: false }); r.push(!!g.estado().jogador?.carga); } return { ativo: g.replay.estado.ativo, cargas: r.filter(Boolean).length }; });
+        await pk.keyboard.up('KeyK');
+        meta('D3 uma tecla do jogo (K) pula e não vira chute (a página sem a demo: a carga só pode vir da tecla)', `replay antes ${antesK}, depois ${posK.ativo}; quadros com carga depois do pulo ${posK.cargas}`, 'sim → não; 0', antesK && !posK.ativo && posK.cargas === 0);
+      } finally { await PK.fechar(); }
+    }
     // desligar na pausa (item 58: no submenu Opções): salvo; o gol seguinte sem replay
     await pg.evaluate(() => window.__golaco.abrirMenu());
     await pg.click('#btn-opcoes', { timeout: CLIQUE_MS });

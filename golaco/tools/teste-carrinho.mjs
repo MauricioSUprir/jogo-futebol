@@ -3341,41 +3341,42 @@ else {
   // ---- G9: o ASSENTAR da cena do cartão (a vantagem que virou gol: o relógio da cena anda e volta ao do cartão) volta também os
   // relógios do MERGULHO do goleiro e do pulo do cabeceio das cópias, como o do carrinho: o 1º passo da cena não salta o centro
   // da cópia do goleiro (o fixarMergulho a levava ao quadro do tick de antes do assentar). Montado: um goleiro no meio da
-  // defesa desenhada (semente 7003), o estado forçado a 'gol' (o assentar liga), o amarelo de um jogador de linha do outro time
-  // (02/12, item 75: com a IA × IA embaralhada, o 1º mergulho achado acabava DENTRO do assentar — ele anda até todos
-  // pararem, no máximo 2 s, e o mergulho que acaba nele sai da cópia: nada para voltar. Medido: em 38 mergulhos de 6 sementes
-  // da demo, 1 seguia ativo na cena — o caso passava por sorte desde a E1. A montagem agora para os outros 21 no tick do
-  // cartão (o assentar acaba quando o goleiro para): o mergulho segue ativo na cena nos 17 de 2 sementes medidos, e o relógio
-  // dele ainda volta os ticks em que o goleiro voou)
+  // defesa desenhada (semente 7003), o estado forçado a 'gol' (o assentar liga), o amarelo de um jogador de linha do outro time.
+  // (itens 26 e 27, 02/12: o assentar anda até 2 s com o relógio da cena; a defesa que ACABA nele — a 'peito' de ~1 s achada
+  // primeiro com a partida nova, 48 ticks depois — termina fora do quadro e a cópia volta a ser jogador de linha, sem nada
+  // para voltar: o lance que vale é a 1ª defesa ainda em andamento DEPOIS do assentar, a condição do próprio teste. Itens 75 e
+  // 28, 02/12: com a IA × IA embaralhada pelo carrinho da IA, em 38 mergulhos de 6 sementes da demo só 1 seguia ativo na cena;
+  // a montagem para os outros 21 no tick do cartão — o assentar acaba quando o goleiro para — e o mergulho segue ativo na cena
+  // em 17 de 17. E a volta do relógio conta: o tick0 do mergulho da cópia volta os ticks do assentar — sem essa volta, a
+  // mutação salta 0,16 m)
   {
     const GO = await imp('goleiro.js');
     const m9 = P.criarPartida({ semente: 7003, minutosPorTempo: 4 });
-    let caso = null, tentativas = 0;
-    for (let i = 0; i < 28000 && !caso && tentativas < 6; i++) {
+    let g = null, plano = null, c = null, a = null, dt = 0, tentou = null, vistos = 0;
+    for (let i = 0; i < 2 * 4 * 3600 + 3600 && !g && m9.partida.estado !== 'fim'; i++) {
       P.passoPartida(m9, P.entradaDemoPartida(m9));
       if (m9.partida.estado !== 'jogo') continue;
-      const g = m9.jogadores.find(o => o.posicao === 'GOL' && o.mergulho && GO.mergulhoAtivo(o, m9.tick) && m9.tick - o.mergulho.tick0 > 8 && o.mergulho.fim - m9.tick > 30) ?? null;
-      if (!g) continue;
-      tentativas++;
+      const gg = m9.jogadores.find(o => o.posicao === 'GOL' && o.mergulho && o.mergulho !== tentou && GO.mergulhoAtivo(o, m9.tick) && m9.tick - o.mergulho.tick0 > 8 && o.mergulho.fim - m9.tick > 30) ?? null;
+      if (!gg) continue;
+      tentou = gg.mergulho; vistos++;
       const w = SIM.copiarMundo(m9);
       w.partida.estado = 'gol';
-      for (const o of w.jogadores) if (o.id !== g.id) { o.vx = 0; o.vz = 0; }
-      const pun = w.jogadores.find(o => o.posicao !== 'GOL' && o.time !== g.time);
-      const plano = CCt.planejarCartao(w, { id: pun.id, time: pun.time, cor: 'amarelo', segundo: false, motivo: 'temerario', outros: [] }, {});
-      const c = CCt.criarCenaCartao(plano, w);
-      const a = c.porId.get(g.id);
-      if (a && a.j.mergulho && GO.mergulhoAtivo(a.j, c.mF.tick)) caso = { tick: m9.tick, plano, c, a, dt: a.j.mergulho.tick0 - g.mergulho.tick0 };
-      else for (let k = 0; k < 300 && g.mergulho && GO.mergulhoAtivo(g, m9.tick); k++) P.passoPartida(m9, P.entradaDemoPartida(m9)); // o próximo mergulho
+      for (const o of w.jogadores) if (o.id !== gg.id) { o.vx = 0; o.vz = 0; }
+      const pun = w.jogadores.find(o => o.posicao !== 'GOL' && o.time !== gg.time);
+      const pl = CCt.planejarCartao(w, { id: pun.id, time: pun.time, cor: 'amarelo', segundo: false, motivo: 'temerario', outros: [] }, {});
+      const cc = CCt.criarCenaCartao(pl, w);
+      const aa = cc.porId.get(gg.id);
+      if (!(aa && aa.j.mergulho && GO.mergulhoAtivo(aa.j, cc.mF.tick))) continue;
+      g = gg; plano = pl; c = cc; a = aa; dt = aa.j.mergulho.tick0 - gg.mergulho.tick0;
     }
-    if (!caso) reg('G9 o assentar e o mergulho', `nenhum mergulho ativo na cena em ${tentativas} tentativas`, 'achado', false);
+    if (!g) reg('G9 o assentar e o mergulho', `nenhuma defesa desenhada ainda em andamento depois do assentar (${vistos} vistas)`, 'achada', false);
     else {
-      const { plano, c, a } = caso;
       const x0 = a.j.x, z0 = a.j.z;
       CCt.passoCenaCartao(c);
       const salto = Math.hypot(a.j.x - x0, a.j.z - z0);
       reg('G9 o assentar da cena do cartão volta também o relógio do mergulho: o centro da cópia do goleiro não salta no 1º passo',
-        `@${caso.tick} (${tentativas}º mergulho): assentar ${plano.assentar ? 'sim' : 'NÃO'}, mergulho ativo na cena (o relógio voltou ${-caso.dt} ticks); o centro andou ${f3(salto)} m no 1º passo`,
-        'sim; ativo; volta > 0; ≤ 0,1 m', plano.assentar && caso.dt < 0 && salto <= 0.1);
+        `@${m9.tick} (${vistos}ª defesa vista): assentar ${plano.assentar ? 'sim' : 'NÃO'}, mergulho ativo na cena (o relógio voltou ${-dt} ticks); o centro andou ${f3(salto)} m no 1º passo`,
+        'sim; ativo; volta > 0; ≤ 0,1 m', plano.assentar && dt < 0 && salto <= 0.1);
     }
   }
 

@@ -24,8 +24,10 @@
 //     partidas a amostra vê melhor que ela está acima, a meta não fica mais frouxa. Nas mesmas 48 sementes 1–48: 0,5574 ± 0,0034 na #476 dc829fa5 (quando a
 //     meta entrou) e 0,5570 ± 0,0030 logo antes da #481; a #481 278ff4b5 (faltas com sentido + "ninguém passa da bola
 //     quase dominada", que mexeu na conducao.js) levou a 0,5711 ± 0,0032 (z ≈ 3,2; o trote 0,574 → 0,585) e a amostra de
-//     12 não viu (0,566 ± 0,007 nas sementes 1–12); de lá à main 500c4b1a, 0,5711 → 0,5726. PENDENTE: decisão do dono
-//     sobre a meta da corrida depois da #481 (a condução não se mexe sem ele).
+//     12 não viu (0,566 ± 0,007 nas sementes 1–12); de lá à main 500c4b1a, 0,5711 → 0,5726. DECIDIDO pelo dono (02/12,
+//     #673, "Depende do dono" 9b): a meta da corrida passa a 0,60 — o volume de ataque (itens 26 e 27) faz a IA disparar com a
+//     bola mais vezes (o CORRER com 6 m livres) e a corrida dela vai a 0,598 ± 0,002 em 96 partidas (a main b22c69f9 0,571); a
+//     outra escolha era voltar a regra de correr da IA (0,573, com os gols 1,97 → 1,67). O trote e a condução da pessoa não mudam.
 //  D. Desenho: chuteira (cápsula tornozelo–ponta, na pose) dentro da bola, nos quadros das cenas A — trava contra
 //     recuo (61,3% na base, medido no teste-conducao; a meta PENDENTE de ≤ 1% continua lá).
 //
@@ -293,7 +295,7 @@ meta('B escada: disparada ÷ corrida (metros por toque)', f2(A.disparada.mMedia 
 // C. IA
 meta(`C IA × IA (${NIA} partidas): trote, bola–corpo (mediana)`, `${f2(IA[1].dC[0], 3)} ± ${f2(epIA[1], 3)} m`, '≤ 0,59 (reprova quando prova: z > 1,645)', ateEp(IA[1].dC[0], 0.59, epIA[1]));
 meta(`C IA × IA: trote, tempo com a bola a mais de 0,7 m`, `${f2(100 * IA[1].longe, 0)}%`, '≤ 30%', ate(100 * IA[1].longe, 30));
-meta(`C IA × IA: corrida, bola–corpo (mediana)`, `${f2(IA[2].dC[0], 3)} ± ${f2(epIA[2], 3)} m`, '≤ 0,57 (reprova quando prova: z > 1,645)', ateEp(IA[2].dC[0], 0.57, epIA[2]));
+meta(`C IA × IA: corrida, bola–corpo (mediana)`, `${f2(IA[2].dC[0], 3)} ± ${f2(epIA[2], 3)} m`, '≤ 0,60 (reprova quando prova: z > 1,645; dono, 02/12)', ateEp(IA[2].dC[0], 0.60, epIA[2]));
 // D. desenho
 meta('D chuteira dentro da bola (quadros das cenas A, pose)', `${f2(pDentro, 1)}%`, '≤ 61,3% (sem recuo; PENDENTE ≤ 1% no teste-conducao)', ate(pDentro, 61.3));
 

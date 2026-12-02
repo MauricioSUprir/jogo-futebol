@@ -522,6 +522,8 @@
       pauseSide: userSide, simOpts: simOpts, formation: s.lineup ? s.lineup.formation : "4-4-2",
       // (o empate vai a prorrogação e pênaltis? a mesma conta do onDone)
       empateContinua: function (hs, as) { return !!userPenContextComp(s, hs, as); },
+      // (itens 36 e 37 do GOLAÇO: no 3D, a prorrogação e os pênaltis no mesmo jogo — tm3d.js; o result volta com mata3d)
+      mataMata: { prorrogacao: true },
       onBack: function () { TM.ui.go("compmode-hub"); },
       onDone: function () {
         var hs = result.score[0], as = result.score[1];
@@ -530,6 +532,13 @@
           TM.ui.go("compmode-result", { a: teamA.name, b: teamB.name, hs: fh, as: fa, ko: nx.ko, prorrog: !!prorrog,
             ta: teamA, tb: teamB, events: result.events, lado: userSide, titulo: s.name, neutro: !!s.isNation,
             penWinName: penWinnerId ? (penWinnerId === nx.homeId ? teamA.name : teamB.name) : null });
+        }
+        // o 3D já decidiu o confronto (itens 36 e 37 do GOLAÇO): o placar final (com a prorrogação dele) e, se houve, o vencedor
+        // dos pênaltis dele — sem a prorrogação e os pênaltis daqui (o vencedor 0 é o mandante desta partida)
+        if (result.mata3d) {
+          var sh3 = result.shootout;
+          finish(hs, as, sh3 ? (sh3.winner === 0 ? nx.homeId : nx.awayId) : null, !!result.prorrogacao);
+          return;
         }
         // Empatou (na partida ou no AGREGADO): prorrogação e, se persistir, pênaltis.
         // Antes isso só era conferido quando a partida em si empatava, então um

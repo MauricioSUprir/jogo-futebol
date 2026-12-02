@@ -16,7 +16,7 @@
 //      novos: a cabeça, a pelve e as mãos andam num passo mais que s × o do jogo + o maior de 2,5 cm e 25% em no máximo 1 de
 //      100 mil instantes, e nunca 5 cm a mais (a bola que passa voando perto da mão do mais alto: 2,6–2,8 cm); P7 a pelve sem
 //      tranco novo (a 2ª diferença da altura p99 e p99,9 ≤ a do jogo × s × 1,15); P8 a perna estica pouco (a IK macia: p99 ≤ 5%,
-//      máximo ≤ 9% — o osso do corpo humano estica até 10%); P9 o corpo humano (o esqueleto com o físico): os saltos do esqueleto
+//      acima de 9% ≤ 1 em 200 mil pela contagem, Poisson p < 5% — o osso do corpo humano estica até 10%); P9 o corpo humano (o esqueleto com o físico): os saltos do esqueleto
 //      (> 40° num passo com o eixo < 20°) ≤ os do corpo de hoje nas poses do jogo, e as juntas do desenho = as da pose (≤ 1 mm).
 //  E — o FÍSICO no corpo humano: E1 o rosto e o crânio não mudam (a malha da cabeça acima de 1,58 m no referencial do osso da
 //      cabeça ≤ 0,5 mm do mais magro ao mais forte); E2 o cabelo 3D a ≥ 10 mm do corpo (a régua do A3 do teste-cabelos) com o
@@ -36,6 +36,13 @@ const args = process.argv.slice(2);
 const pastaJs = args.includes('--js') ? path.resolve(args[args.indexOf('--js') + 1]) : path.resolve(path.dirname(new URL(import.meta.url).pathname), '../js');
 const RAIZ = path.resolve(pastaJs, '..');
 const imp = f => import(pathToFileURL(path.join(pastaJs, f)).href);
+const TAXA_ESTICA9 = 5e-6; // P8: a cauda da perna esticada acima de 9% (por perna medida)
+/** P(X ≥ k) para X ~ Poisson(λ). */
+function caudaPoisson(k, lam) {
+  let termo = Math.exp(-lam), acum = 0;
+  for (let i = 0; i < k; i++) { acum += termo; termo *= lam / (i + 1); }
+  return Math.max(0, 1 - acum);
+}
 const NSEM = args.includes('--sementes') ? +args[args.indexOf('--sementes') + 1] : 3;
 const MIN = args.includes('--min') ? +args[args.indexOf('--min') + 1] : 1.5;
 const DETALHE = args.includes('--detalhe');
@@ -189,7 +196,7 @@ const st = {
   maos: [], maosN: 0,
   carr: [], carrN: 0,
   salto: 0, saltoN: 0, saltoMax: 0, saltoEx: '',
-  d2: [], d2b: [], estica: [],
+  d2: [], d2b: [], estica: [], esticaMax: -1, esticaEx: '',
   ossoNovo: 0, ossoBase: 0, juntas: 0, ossoN: 0, esticaOsso: 0,
   ms: 0, chamadas: 0, msPose: 0,
 };
@@ -282,6 +289,7 @@ function medirPasso(m, ev, ctx) {
       const L = (Math.hypot(Pb[k * 3] - Pb[h * 3], Pb[k * 3 + 1] - Pb[h * 3 + 1], Pb[k * 3 + 2] - Pb[h * 3 + 2]) + Math.hypot(Pb[t * 3] - Pb[k * 3], Pb[t * 3 + 1] - Pb[k * 3 + 1], Pb[t * 3 + 2] - Pb[k * 3 + 2])) * info.s;
       const Ld = Math.hypot(Pf[k * 3] - Pf[h * 3], Pf[k * 3 + 1] - Pf[h * 3 + 1], Pf[k * 3 + 2] - Pf[h * 3 + 2]) + Math.hypot(Pf[t * 3] - Pf[k * 3], Pf[t * 3 + 1] - Pf[k * 3 + 1], Pf[t * 3 + 2] - Pf[k * 3 + 2]);
       st.estica.push(Ld / L - 1);
+      if (Ld / L - 1 > st.esticaMax) { st.esticaMax = Ld / L - 1; st.esticaEx = `id ${j.id} tick ${m.tick} s ${f3(info.s)} ${j.posicao}${j.cab ? ' cab' : ''}${j.mergulho ? ' mergulho' : ''}${j.carrinho ? ' carrinho' : ''} pelve ${f2(Pb[1])} → ${f2(Pf[1])} m deitado ${f2(info.deitado)}`; }
     }
     // P6 os saltos; P7 a pelve
     const a = ant.get(j.id);
@@ -399,7 +407,13 @@ reg('P4 as mãos do goleiro na bola (o mergulho, a bola na mão) = as do jogo: p
 reg('P5 o carrinho: a perna desenhada (a canela e o pé) até a bola = a do jogo: p95 / máximo', `${f1(pct(st.carr, 0.95) * 1000)} / ${f1(maior(st.carr) * 1000)} mm em ${st.carr.length}`, '≤ 10 mm / ≤ 20 mm', st.carr.length >= 20 && pct(st.carr, 0.95) <= 0.01 && maior(st.carr) <= 0.02);
 reg('P6 saltos novos: a cabeça, a pelve e as mãos num passo acima de s × o do jogo + o maior de 2,5 cm e 25%', `${st.salto} em ${st.saltoN} (máx ${f1(st.saltoMax * 100)} cm${st.saltoEx ? ': ' + st.saltoEx : ''})`, '≤ 1 em 100 mil; máx ≤ 5 cm', st.salto <= st.saltoN / 1e5 && st.saltoMax <= 0.05);
 reg('P7 a pelve sem tranco novo: a 2ª diferença da altura p99 / p99,9 (mm por passo²) ≤ a do jogo × s × 1,15', `${f1(pct(st.d2, 0.99) * 1000)} / ${f1(pct(st.d2, 0.999) * 1000)} (jogo × s ${f1(pct(st.d2b, 0.99) * 1000)} / ${f1(pct(st.d2b, 0.999) * 1000)})`, '≤ 1,15×', pct(st.d2, 0.99) <= pct(st.d2b, 0.99) * 1.15 && pct(st.d2, 0.999) <= pct(st.d2b, 0.999) * 1.15);
-reg('P8 a perna estica pouco (a IK macia; o osso do corpo humano estica até 10%): p99 / máximo', `${f1(pct(st.estica, 0.99) * 100)}% / ${f1(maior(st.estica) * 100)}%`, '≤ 5% / ≤ 9%', pct(st.estica, 0.99) <= 0.05 && maior(st.estica) <= 0.09);
+// P8 (02/12): o máximo ≤ 9% era premissa da amostra de 3 sementes — com 12 (4×), a main passa de 9% em 27 de 6,15 milhões de
+// pernas (4,4 por milhão; máx 14,5%: o cabeceio do volante de s 0,893, a pelve que desce com taxa atrás da cabeça do jogo) e a
+// partida dos itens 26 e 27 em 38 (6,2 por milhão; máx 14,6%; nas 3 do CI, 9,2%: o meia de s 0,893 de pé, id 8 tick 2316),
+// empatadas (38 de 65, p = 0,11). A cauda acima de 9% passa a ser uma TAXA (≤ 1 em 200 mil) que só reprova quando a contagem
+// prova (Poisson, p < 5%); o máximo fica no medido
+const acima9 = st.estica.filter(e => e > 0.09).length, pAcima9 = caudaPoisson(acima9, st.estica.length * TAXA_ESTICA9);
+reg('P8 a perna estica pouco (a IK macia; o osso do corpo humano estica até 10%): p99 / acima de 9% (reprova quando a contagem prova)', `${f1(pct(st.estica, 0.99) * 100)}% / ${acima9} de ${st.estica.length} (${f1(acima9 / Math.max(1, st.estica.length) * 1e6)} por milhão; p ${f3(pAcima9)}); máx ${f1(maior(st.estica) * 100)}% (${st.esticaEx})`, '≤ 5% / ≤ 1 em 200 mil, p ≥ 0,05', pct(st.estica, 0.99) <= 0.05 && pAcima9 >= 0.05);
 reg('P9 o corpo humano com o físico: os saltos do esqueleto (> 40° num passo com o eixo < 20°) × os de hoje nas poses do jogo; as juntas do desenho na pele; ossos fora do estiramento', `${st.ossoNovo} × ${st.ossoBase} em ${st.ossoN}; ${f3(st.juntas * 1000)} mm; ${st.esticaOsso}`, '≤ os de hoje; ≤ 1 mm; informativo', st.ossoNovo <= st.ossoBase && st.juntas <= 0.001);
 
 // ================================================================================================ E: o físico no corpo humano

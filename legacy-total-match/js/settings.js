@@ -77,7 +77,7 @@
       segmented("Partidas do seu time", "partidasTela", [
         { label: "Tela antes do jogo", value: "tela" }, { label: "Sempre simular", value: "simular" }
       ]),
-      el("div", { class: "setting-hint", text: "Toda partida do seu time abre no estádio 3D, na tela antes do jogo: Jogar partida (você joga no 3D) ou Simular partida (lance a lance, como sempre). Sempre simular pula o 3D (celular mais fraco, carreira rápida). O Online de salas e o Duelo ao vivo do Ultimate, que dividem o resultado com a outra pessoa, são sempre simulados; a disputa de pênaltis e a prorrogação seguem no Total Match." }),
+      el("div", { class: "setting-hint", text: "Toda partida do seu time abre no estádio 3D, na tela antes do jogo: Jogar partida (você joga no 3D) ou Simular partida (lance a lance, como sempre). Sempre simular pula o 3D (celular mais fraco, carreira rápida). O Online de salas e o Duelo ao vivo do Ultimate, que dividem o resultado com a outra pessoa, são sempre simulados. Nos mata-matas, o empate se decide no próprio 3D: prorrogação e pênaltis onde o modo tem prorrogação (Competições), pênaltis direto nos outros; no Modo Leilão, o gol de ouro e os pênaltis seguem no Total Match." }),
       segmented("Duração em 3D (cada tempo)", "tempo3d", [3, 4, 5, 6, 8, 10].map(function (v) { return { label: v + " min", value: v }; })),
       el("div", { class: "setting-hint", text: "Minutos reais de cada tempo quando você joga em 3D; o placar mostra os 90 minutos." }),
       segmented("Tempo de jogo (velocidade)", "matchSpeed", [

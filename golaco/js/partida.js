@@ -5,9 +5,17 @@
 // constantes em config.js PARTIDA.
 //
 // Estado (só existe na partida; o treino não tem m.times nem m.partida):
-//  m.partida = {estado: 'jogo'|'parada'|'gol'|'intervalo'|'fim', tempo: 1|2, tick0Tempo, ticksPorTempo,
+//  m.partida = {estado: 'jogo'|'parada'|'gol'|'intervalo'|'fim', tempo: 1|2 (3|4: a prorrogação), tick0Tempo, ticksPorTempo,
 //               saidaInicial: 0|1, iaClassica, desde (tick do estado), ultimoTime / ultimoId / ultimoTick
-//               (último toque na bola: decide o recomeço), golTime (quem marcou o último gol)}
+//               (último toque na bola: decide o recomeço), golTime (quem marcou o último gol),
+//               mataMata? {diferenca, prorrogacao, fora?} (itens 36 e 37: o jogo que não pode acabar empatado — só com a opção;
+//               seguinte: 'prorrogacao' | 'penaltis' | null na pausa depois do 2º tempo e do 1º da prorrogação; saidaProrrog)}
+// Mata-mata (itens 36 e 37; IFAB Regras 7, 10 e 3; contrato "Prorrogação e pênaltis no jogo"): com criarPartida({mataMata}), o
+// empate no apito do 2º tempo (placar[0] − placar[1] === diferenca: 0 no jogo único, o agregado na volta) vai à prorrogação —
+// 2 tempos de 15 minutos de jogo (ticksDaProrrogacao: 1/3 do tempo normal), a moeda da saída (Regra 8), troca de lado no
+// intervalo curto dela, +1 substituição e +1 parada (Regra 3) — e, empatado de novo (ou sem prorrogação: o modo do TM que vai
+// direto aos pênaltis), à disputa de pênaltis NO MESMO MUNDO (disputa.js iniciarDisputaNoJogo, pelo gancho ganchosDisputa:
+// só quem está em campo, o time com mais jogadores reduz). Sem a opção nada disso existe (o jogo de sempre, bit a bit).
 //  m.parada  = null | {tipo: 'saida'|'lateral'|'escanteio'|'tiroDeMeta'|'tiroLivre', time (quem cobra), x, z (ponto),
 //               cobrador: id | null (null = bola morta, antes da montagem: ninguém toca nela), inicio (tick
 //               em que a bola morreu), desde (tick da montagem), pronta (tick em que pode cobrar), atraso
@@ -97,6 +105,56 @@ export function temLinha(m, t) {
  */
 export const ganchosLivre = { cobranca: null, comprimir: null };
 
+/**
+ * Ganchos da disputa de pênaltis no MESMO jogo (item 37): disputa.js os liga ao ser carregado e eles só rodam no mata-mata
+ * (m.partida.mataMata) que acaba empatado — fora dele ficam null e nunca são chamados (o partida.js não importa o disputa.js:
+ * ele importa este arquivo; a página carrega o disputa.js antes do 1º passo quando o pedido traz o mata-mata). iniciar(m): a
+ * disputa começa no fim da pausa antes dos pênaltis; passo(m, entrada, acoes): o passo dela (passoPartida delega com
+ * m.disputa.noJogo); demo(m): a entrada da IA pelo humano nela (entradaDemoPartida delega).
+ */
+export const ganchosDisputa = { iniciar: null, passo: null, demo: null };
+/** O que vem depois da pausa do mata-mata (no hash pelo índice). */
+const SEGUINTES = [null, 'prorrogacao', 'penaltis'];
+/** Os estados da disputa (os do disputa.js ESTADOS_DISPUTA; no hash do mata-mata pelo índice). */
+const ESTADOS_DISPUTA_JOGO = ['caminhada', 'cobranca', 'chute', 'reacao', 'fim'];
+
+/**
+ * O mata-mata pedido (criarPartida opc.mataMata): true = {diferenca: 0, prorrogacao: true}; {diferenca (inteiro: o empate que
+ * continua é placar[0] − placar[1] === diferenca — 0 no jogo único; na volta de um confronto de ida e volta, o que iguala o
+ * agregado), prorrogacao (false: direto aos pênaltis), fora? (inteiro 0–30: o gol fora — Regra 10.2, "away goals rule" — na volta
+ * de ida e volta: o empate só continua com placar[1] === fora, os gols do visitante iguais aos do mandante de agora na ida; sem
+ * o campo, a regra não vale)}. Com 1 ou 2 humanos (2: o Online de salas do TM — a disputa com a pessoa de cada aparelho,
+ * disputa.js passoDisputa com {0, 1}). Inválido = null (sem mata-mata).
+ */
+function mataMataDe(o, humanos) {
+  if (o == null || o === false || humanos.length < 1) return null;
+  if (o === true) return { diferenca: 0, prorrogacao: true };
+  if (typeof o !== 'object') return null;
+  const d = o.diferenca ?? 0, f = o.fora;
+  if (!Number.isInteger(d) || Math.abs(d) > 30) return null;
+  if (f != null && (!Number.isInteger(f) || f < 0 || f > 30)) return null;
+  return f != null ? { diferenca: d, prorrogacao: o.prorrogacao !== false, fora: f } : { diferenca: d, prorrogacao: o.prorrogacao !== false };
+}
+
+/** Ticks de um tempo da PRORROGAÇÃO com T ticks por tempo normal: 15 dos 45 minutos de jogo (o relógio no mesmo ritmo). */
+export function ticksDaProrrogacao(T) {
+  return Math.max(1, Math.round(T / 3));
+}
+/** Ticks do tempo regulamentar do tempo atual (o 1º e o 2º: ticksPorTempo; os da prorrogação: ticksDaProrrogacao). */
+export function ticksDoPeriodo(p) {
+  return p.tempo >= 3 ? ticksDaProrrogacao(p.ticksPorTempo) : p.ticksPorTempo;
+}
+
+/**
+ * O empate que continua no mata-mata (prorrogação ou pênaltis): placar[0] − placar[1] === mataMata.diferenca e, com o gol fora
+ * (mataMata.fora), placar[1] === fora (os gols fora iguais: senão quem fez mais fora passa).
+ */
+export function empateContinua(m) {
+  const mm = m.partida?.mataMata;
+  if (!mm || (m.placar?.[0] ?? 0) - (m.placar?.[1] ?? 0) !== mm.diferenca) return false;
+  return mm.fora == null || (m.placar?.[1] ?? 0) === mm.fora;
+}
+
 /** Vaga (id) em que o jogador `id` está no time. */
 export function vagaDoJogador(timeEstado, id) {
   for (const k in timeEstado.vagas) if (timeEstado.vagas[k] === id) return k;
@@ -112,7 +170,8 @@ export function vagaDoJogador(timeEstado, id) {
  * trava = null (id: "só o meu jogador", o controle nunca sai dele — o Rumo ao Estrelato do Total Match; acoes.js
  * assumirControle; só com 1 humano), dificuldade = 'normal' (item 33: 'facil' | 'normal' | 'dificil' | 'lenda' — a IA contra
  * a pessoa, config.js DIFICULDADE; só com 1 humano; o Normal não escreve nada no mundo), classico (item 35: só `true` liga
- * m.classico — a partida pegada, config.js CLASSICO; com 1 ou 2 humanos), log}. O controlado de cada time
+ * m.classico — a partida pegada, config.js CLASSICO; com 1 ou 2 humanos), mataMata (itens 36 e 37: true | {diferenca,
+ * prorrogacao, fora?} — o empate vai à prorrogação e aos pênaltis no mesmo jogo; com 1 ou 2 humanos: mataMataDe), log}. O controlado de cada time
  * humano começa no cobrador da saída dele (com a trava, no travado). m.timeHumano, m.trava, m.dificuldade e m.classico ficam
  * fora do hash (o controlado entra nele, como antes).
  * iaClassica: true só para os testes medirem o "antes" (a IA do treino no 11×11).
@@ -161,6 +220,9 @@ export function criarPartida(opc = {}) {
     // expulsos (ids), a última falta e o último cartão (para o desenho), o pênalti em aberto (resultado)
     vantagem: null, cartoes: {}, cartoesPendentes: [], expulsos: [], ultimaFalta: null, ultimoCartao: null, penaltiAberto: null,
   };
+  // o mata-mata (itens 36 e 37): só com a opção (sem ela os campos NÃO existem: o jogo de sempre, o mesmo hash)
+  const mm = mataMataDe(opc.mataMata, humanos);
+  if (mm) { m.partida.mataMata = mm; m.partida.seguinte = null; m.partida.saidaProrrog = null; }
   m.parada = null;
   m.golTick = null; m.foraDesde = null;
   m.faltaPendente = null; m.expulsos = [];
@@ -1439,12 +1501,20 @@ export function rolou(m) {
 
 // ----------------------------------------------------------------------------- relógio e regras
 
-/** Minuto mostrado no placar (0–90): tempo real × 45 / minutosPorTempo, por tempo (nos acréscimos fica em 45/90). */
+/**
+ * Minuto mostrado no placar (0–90): tempo real × 45 / minutosPorTempo, por tempo (nos acréscimos fica em 45/90). Na
+ * prorrogação (tempos 3 e 4, item 36): 90–105 e 105–120 (o mesmo ritmo do relógio; nos acréscimos fica em 105/120); nas pausas
+ * do mata-mata, o minuto em que o tempo acabou (90, 105, 120); na disputa de pênaltis do jogo e no fim dela, 90 ou 120.
+ */
 export function minutoDeJogo(m) {
   const p = m.partida;
   if (!p) return 0;
-  if (p.estado === 'fim') return 90;
-  if (p.estado === 'intervalo') return 45;
+  if (p.estado === 'fim' || m.disputa?.noJogo) return p.tempo >= 3 ? 120 : 90;
+  if (p.estado === 'intervalo') return p.tempo === 1 ? 45 : p.tempo === 2 ? 90 : p.tempo === 3 ? 105 : 120;
+  if (p.tempo >= 3) {
+    const f = Math.min(1, (m.tick - p.tick0Tempo) / ticksDoPeriodo(p));
+    return (p.tempo === 3 ? 90 : 105) + Math.floor(f * 15);
+  }
   const f = Math.min(1, (m.tick - p.tick0Tempo) / p.ticksPorTempo);
   return (p.tempo - 1) * 45 + Math.floor(f * 45);
 }
@@ -1474,12 +1544,13 @@ export function ticksDoTempo(min) {
  * aquele módulo (ele fica fora do fecho do hash: teste-relogio-placar R5); o teste-partida T2 compara as duas em todos os casos
  * (exportada só para ele: a página lê o segundo pelo relogio-placar.js).
  */
-export function segundoNoTempo(d, T) {
+export function segundoNoTempo(d, T, P = 45) {
+  // (P: os minutos de jogo do tempo — 45, ou 15 na prorrogação com T = ticksDaProrrogacao; com 45, as contas de sempre)
   if (d < T) {
-    const x = Math.min(1, d / T) * 45, mm = Math.floor(x);
+    const x = Math.min(1, d / T) * P, mm = Math.floor(x);
     return mm * 60 + Math.min(59, Math.floor((x - mm) * 60));
   }
-  return 2700 + Math.floor((d - T) * 2700 / T);
+  return P * 60 + Math.floor((d - T) * (P * 60) / T);
 }
 
 /**
@@ -1495,25 +1566,29 @@ export function mudarDuracao(m, min) {
   const p = m.partida;
   if (!p || m.modo !== 'partida' || m.livre || m.disputa || m.online || m.humanos.length !== 1) return false;
   if (p.estado === 'fim' || !(min > 0)) return false;
-  const T = p.ticksPorTempo, T2 = ticksDoTempo(min);
-  if (T2 === T) return true;
-  if (p.estado === 'intervalo') { p.ticksPorTempo = T2; return true; }
+  const T2t = ticksDoTempo(min);
+  if (T2t === p.ticksPorTempo) return true;
+  if (p.estado === 'intervalo') { p.ticksPorTempo = T2t; return true; }
+  // (na prorrogação, item 36: o tempo dela é 1/3 do normal — a mesma conta com 15 minutos de jogo por tempo)
+  const et = p.tempo >= 3, P = et ? 15 : 45;
+  const T = et ? ticksDaProrrogacao(p.ticksPorTempo) : p.ticksPorTempo, T2 = et ? ticksDaProrrogacao(T2t) : T2t;
   const d = Math.max(0, m.tick - p.tick0Tempo);
   // d' = o MENOR inteiro ≥ 0 com o segundo mostrado ≥ o de agora, sem passar do minuto de agora (com o tick de mais de 1 s de
   // jogo — durações de teste abaixo de 0,75 min —, o menor que alcança o segundo pode cair no minuto seguinte: fica o anterior)
-  const s0 = segundoNoTempo(d, T), mm0 = Math.floor(s0 / 60);
+  const s0 = segundoNoTempo(d, T, P), mm0 = Math.floor(s0 / 60);
   let d2 = Math.max(0, Math.ceil(d * T2 / T));
-  while (d2 > 0 && segundoNoTempo(d2 - 1, T2) >= s0) d2--;
-  while (segundoNoTempo(d2, T2) < s0) d2++;
-  if (d2 > 0 && Math.floor(segundoNoTempo(d2, T2) / 60) > mm0) d2--;
+  while (d2 > 0 && segundoNoTempo(d2 - 1, T2, P) >= s0) d2--;
+  while (segundoNoTempo(d2, T2, P) < s0) d2++;
+  if (d2 > 0 && Math.floor(segundoNoTempo(d2, T2, P) / 60) > mm0) d2--;
   p.tick0Tempo = m.tick - d2;
-  p.ticksPorTempo = T2;
+  p.ticksPorTempo = T2t;
   return true;
 }
 
-/** Ticks de acréscimo do tempo atual (0 antes do anúncio). */
+/** Ticks de acréscimo do tempo atual (0 antes do anúncio; na prorrogação, pelos 15 minutos de jogo do tempo dela). */
 function ticksAcrescimo(p) {
-  return p.acrescimo ? Math.round(p.acrescimo * p.ticksPorTempo / 45) : 0;
+  if (!p.acrescimo) return 0;
+  return p.tempo >= 3 ? Math.round(p.acrescimo * ticksDoPeriodo(p) / 15) : Math.round(p.acrescimo * p.ticksPorTempo / 45);
 }
 
 /**
@@ -1522,10 +1597,12 @@ function ticksAcrescimo(p) {
  */
 export function acrescimoDeJogo(m) {
   const p = m.partida;
-  if (!p || p.acrescimo == null || p.estado === 'intervalo' || p.estado === 'fim') return null;
-  const alem = m.tick - p.tick0Tempo - p.ticksPorTempo;
+  if (!p || p.acrescimo == null || p.estado === 'intervalo' || p.estado === 'fim' || m.disputa?.noJogo) return null;
+  // (na prorrogação o tempo regulamentar é o dela, com 15 minutos de jogo: a mesma conta do relogio-placar.js)
+  const T = ticksDoPeriodo(p), alem = m.tick - p.tick0Tempo - T;
   if (alem < 0) return null;
-  return { anunciado: p.acrescimo, decorrido: Math.min(p.acrescimo, Math.floor(alem * 45 / p.ticksPorTempo)) };
+  const dec = p.tempo >= 3 ? Math.floor(alem * 15 / T) : Math.floor(alem * 45 / p.ticksPorTempo);
+  return { anunciado: p.acrescimo, decorrido: Math.min(p.acrescimo, dec) };
 }
 
 /** Fim do tempo regulamentar: anuncia os acréscimos (IFAB Regra 7.3; PARTIDA.acrescimos), evento 'acrescimo'. */
@@ -1556,10 +1633,61 @@ function fimDoTempo(m) {
     m.eventos.push({ tipo: 'intervalo' });
     aplicarPendentes(m, 0, { intervalo: true });
     aplicarPendentes(m, 1, { intervalo: true });
+  } else if (p.tempo === 3) {
+    // o intervalo da prorrogação (item 36; Regra 7.2: a pausa curta para a água) — as trocas dele não gastam parada
+    p.estado = 'intervalo'; p.desde = m.tick; p.seguinte = 'prorrogacao';
+    m.eventos.push({ tipo: 'intervaloProrrogacao', placar: { 0: m.placar[0], 1: m.placar[1] } });
+    aplicarPendentes(m, 0, { intervalo: true });
+    aplicarPendentes(m, 1, { intervalo: true });
+  } else if (empateContinua(m)) {
+    // mata-mata empatado (itens 36 e 37): no fim do 2º tempo, a prorrogação (ou os pênaltis direto, no modo que não tem
+    // prorrogação); no fim da prorrogação, os pênaltis. A pausa antes (o mundo parado, como no intervalo)
+    const pen = p.tempo === 4 || !p.mataMata.prorrogacao;
+    p.estado = 'intervalo'; p.desde = m.tick; p.seguinte = pen ? 'penaltis' : 'prorrogacao';
+    m.eventos.push({ tipo: pen ? 'penaltis' : 'prorrogacao', placar: { 0: m.placar[0], 1: m.placar[1] } });
+    if (!pen) {
+      // Regra 3: na prorrogação, mais uma substituição e mais uma parada (a feita antes dela e no intervalo dela não gastam parada)
+      for (const t of [0, 1]) m.times[t].subs.extra = 1;
+      aplicarPendentes(m, 0, { intervalo: true });
+      aplicarPendentes(m, 1, { intervalo: true });
+    }
   } else {
     p.estado = 'fim'; p.desde = m.tick;
     m.eventos.push({ tipo: 'fimDeJogo', placar: { 0: m.placar[0], 1: m.placar[1] } });
   }
+}
+
+/**
+ * O fim da pausa do mata-mata (item 36; o mundo parado em 'intervalo' desde o apito do 2º tempo ou do 1º da prorrogação):
+ * PARTIDA.prorrogacao.antes / meio / antesPenaltis s depois, a saída do tempo seguinte da prorrogação — no 1º, a moeda decide
+ * quem sai (Regra 10.2 → Regra 8; os lados ficam os do 2º tempo); no 2º, troca de lado e sai o outro — ou a disputa de
+ * pênaltis (disputa.js, pelo gancho).
+ */
+function fimDaPausaMataMata(m) {
+  const p = m.partida, P = PARTIDA.prorrogacao;
+  const dur = p.seguinte === 'penaltis' ? P.antesPenaltis : p.tempo === 2 ? P.antes : P.meio;
+  if (m.tick - p.desde < seg(dur)) return;
+  if (p.seguinte === 'penaltis') {
+    if (!ganchosDisputa.iniciar) throw new Error('mata-mata: o disputa.js não foi carregado (partida.js ganchosDisputa)');
+    p.seguinte = null;
+    ganchosDisputa.iniciar(m);
+    return;
+  }
+  aplicarPendentes(m, 0, { intervalo: true });
+  aplicarPendentes(m, 1, { intervalo: true });
+  let saida;
+  if (p.tempo === 2) {
+    saida = uniforme(m.rng) < 0.5 ? 0 : 1;
+    p.saidaProrrog = saida;
+  } else {
+    m.ataca = { 0: -m.ataca[0], 1: -m.ataca[1] };
+    saida = 1 - p.saidaProrrog;
+  }
+  for (const j of m.jogadores) vestirVaga(m, j, j.vagaId);
+  p.tempo++; p.tick0Tempo = m.tick; p.seguinte = null;
+  p.acrescimo = null; p.contagem = { gols: 0, subs: 0, imped: 0, faltas: 0, cartoes: 0 };
+  bolaMorta(m, 'saida', saida, 0, 0);
+  montarSaida(m, saida);
 }
 
 /** Último toque na bola (decide lateral × escanteio × tiro de meta): quem está com ela, senão o último
@@ -1845,6 +1973,8 @@ export function regrasPartida(m) {
   if (p.penaltiAberto) resolverPenalti(m);
   if (p.estado === 'fim') return;
   if (p.estado === 'intervalo') {
+    // (as pausas do mata-mata: depois do 2º tempo e do 1º da prorrogação — itens 36 e 37)
+    if (p.tempo >= 2) { fimDaPausaMataMata(m); return; }
     if (m.tick - p.desde < seg(PARTIDA.intervalo)) return;
     // 2º tempo: troca de lado e a saída é de quem não começou (substituição feita no intervalo vale já)
     m.ataca = { 0: -m.ataca[0], 1: -m.ataca[1] };
@@ -1857,10 +1987,12 @@ export function regrasPartida(m) {
     montarSaida(m, 1 - p.saidaInicial);
     return;
   }
-  // fim do tempo regulamentar: os acréscimos são anunciados; o tempo acaba depois deles
-  const regular = m.tick - p.tick0Tempo >= p.ticksPorTempo;
+  // fim do tempo regulamentar: os acréscimos são anunciados; o tempo acaba depois deles (na prorrogação, o tempo regulamentar
+  // é o dela: ticksDoPeriodo)
+  const T = ticksDoPeriodo(p);
+  const regular = m.tick - p.tick0Tempo >= T;
   if (regular && p.acrescimo == null) anunciarAcrescimo(m);
-  const acabou = regular && m.tick - p.tick0Tempo >= p.ticksPorTempo + ticksAcrescimo(p);
+  const acabou = regular && m.tick - p.tick0Tempo >= T + ticksAcrescimo(p);
   if (p.estado === 'gol') {
     if (m.tick - p.desde < seg(PARTIDA.golPausa)) return;
     if (acabou) { fimDoTempo(m); return; }
@@ -1942,11 +2074,18 @@ export function regrasPartida(m) {
  * parado (só o relógio do tick anda). Devolve os eventos do passo.
  */
 export function passoPartida(m, entrada, acoes) {
+  // a disputa de pênaltis do mata-mata (item 37): o passo é o dela (disputa.js, pelo gancho)
+  if (m.disputa?.noJogo) return ganchosDisputa.passo(m, entrada, acoes);
   const depois = [];
   if (acoes) {
     for (const a of acoes) {
       if (!a || typeof a !== 'object') continue;
       if (a.tipo === 'editarTime') {
+        // (a pausa antes dos pênaltis: o jogo acabou — Regra 10.3: só quem estava em campo bate; nada de troca)
+        if (m.partida.seguinte === 'penaltis') {
+          depois.push({ tipo: 'edicaoRecusada', time: a.time, motivo: 'O jogo acabou: só os pênaltis', codigo: 8 });
+          continue;
+        }
         const r = aplicarEdicao(m, a);
         m.log?.push({ tick: m.tick, acao: a });
         depois.push(r.ok ? { tipo: 'timeEditado', time: a.time, pendente: !!r.pendente } : { tipo: 'edicaoRecusada', time: a.time, motivo: r.motivo, codigo: r.codigo });
@@ -1982,6 +2121,8 @@ export function passoPartida(m, entrada, acoes) {
  * no mesmo ponto (antes do passoPartida, o time 0 antes do 1).
  */
 export function entradaDemoPartida(m, time = m.timeHumano ?? 0) {
+  // (a disputa de pênaltis do mata-mata, item 37: a entrada da IA pelo humano é a dela — disputa.js entradaDemoDisputa)
+  if (m.disputa?.noJogo) return ganchosDisputa.demo(m, time);
   const j = jogadorPorId(m, m.controlado[time]);
   if (!j) return { x: 0, z: 0, botoes: 0 };
   const pr = m.parada;
@@ -2014,6 +2155,16 @@ export function misturarPartida(h, m) {
   for (const id of p.expulsos) h = misturarHash(h, id);
   // regra da mão do goleiro (regras-goleiro.js)
   h = misturarHash(h, m.regraMao ? m.regraMao.semMao : -1); h = misturarHash(h, m.regraMao ? m.regraMao.soltou : -1);
+  // o mata-mata (itens 36 e 37): só com ele (sem a opção, nada entra — o mesmo hash de sempre)
+  const mm = p.mataMata;
+  if (mm) {
+    for (const v of [mm.diferenca, mm.prorrogacao ? 1 : 0, mm.fora ?? -1, SEGUINTES.indexOf(p.seguinte ?? null), p.saidaProrrog ?? -1, m.times[0].subs.extra ?? 0, m.times[1].subs.extra ?? 0]) h = misturarHash(h, v);
+    const D = m.disputa;
+    if (D && D.noJogo) {
+      for (const v of [ESTADOS_DISPUTA_JOGO.indexOf(D.estado), D.desde, D.gol, D.primeiro, D.vez ?? -1, D.cobrador ?? -1, D.goleiro ?? -1, D.placar[0], D.placar[1], D.chutes[0], D.chutes[1], D.vencedor ?? -1, D.cobrancas.length, D.placarJogo[0], D.placarJogo[1]]) h = misturarHash(h, v);
+      for (const id of D.excluidos) h = misturarHash(h, id);
+    }
+  }
   const pr = m.parada;
   if (!pr) return misturarHash(h, -1);
   for (const v of [TIPOS_PARADA.indexOf(pr.tipo), pr.time, pr.x, pr.z, pr.cobrador ?? -1, pr.inicio, pr.desde, pr.pronta, pr.atraso, pr.rolou ? 1 : 0, pr.raio === 'area' ? -2 : pr.raio, PAPEIS.indexOf(pr.papel), pr.levado]) h = misturarHash(h, v);
