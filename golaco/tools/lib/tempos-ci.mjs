@@ -110,6 +110,7 @@ export const TEMPOS_NODE = {
   'teste-sombra-estadio.mjs': 20, // item 46 (medido: ~25 s aqui com outro teste rodando; 29 estádios × 900 pontos com o raio até o sol)
   'teste-cadeiras.mjs': 30, // item 69 (estimado: ~20 s aqui sozinho; as 104 genéricas)
   'teste-cadeiras-estadios.mjs': 40, // item 69, PR 4 (medido: 33 s aqui com 3 linhas de execução — ocupa 3 vagas; ~70 s numa só)
+  'teste-estadio-tm.mjs': 12, // 02/12, o Estádio Total Match (medido: ~10 s aqui com outras frentes rodando)
   'teste-fotografos.mjs': 40, // item 48 (medido: ~37 s aqui com outra frente rodando; as 105 plantas no P5, no C1 e no T1)
   'teste-corrida-cobranca.mjs': 40, // item 70 P1 (medido: ~15 s aqui com outro processo; 01/11, + o C11 com o canhão de 75 cobradores: ~19 s) (01/11, P2: + o canhão de estilos, 68 cobranças)
   'teste-estilos-penalti.mjs': 130, // item 70 P2: 1.760 cobranças da IA em 3 processos + a pessoa, a disputa e a IA (~80 s aqui com 3 processos e a máquina livre; estimado)
@@ -236,6 +237,7 @@ export const TEMPOS_NAVEGADOR = {
   'teste-graficos-celular.mjs': 126,
   // (C15: a página 239–299 s nos logs do CI com a base do PR — 964a2efd, 55e31f56, 4a503804, 7a5337dc, 58f3377a)
   'teste-graficos-pagina.mjs': 275,
+  'teste-estadio-tm-tela.mjs': 420, // 02/12, o Estádio Total Match (8 páginas do celular: ~6–7 min aqui com outras frentes rodando)
   // (item 45, C15: 40–60 s nos logs do CI; o "Sem vazamento" em duas rodadas, ~+5 s)
   'teste-desempenho-celular.mjs': 60,
 };

@@ -186,7 +186,9 @@ const LISTA = [
   ['cadeiras e torcida nos 524 estádios (item 69, PR 4): escadas, caimento ≤ 34°, fileiras, sólidos, torcida na cadeira, escala, densidade perto, cores = base, lotação', 'teste-cadeiras-estadios.mjs', [], 'padrao', 3],
   // Item 48 (a fila antiga do dono: "fotógrafos atrás do gol (hoje péssimos)"): os lugares, os cones das câmeras de trás do gol,
   // os trilhos do pré-jogo, o modelo e a reação (só desenho: fora do fecho)
-  ['fotógrafos atrás do gol (item 48): atrás das placas, fora dos sólidos e da área técnica (Golaço e as 105 plantas), o cone da câmera do gol, do "atrás do gol" do replay e do "Atrás" do Livre, os trilhos do pré-jogo, o modelo, a mira, a câmera que sobe, o flash, a pureza e o custo', 'teste-fotografos.mjs'],
+  ['fotógrafos atrás do gol (item 48): atrás das placas, fora dos sólidos e da área técnica (Golaço, as 105 plantas e o Estádio Total Match), o cone da câmera do gol, do "atrás do gol" do replay e do "Atrás" do Livre, os trilhos do pré-jogo, o modelo, a mira, a câmera que sobe, o flash, a pureza e o custo', 'teste-fotografos.mjs'],
+  // O Estádio Total Match (dono, 02/12: "o estádio do total match podia ser bem mais legal" — a Arena icônica TM; só desenho)
+  ['Estádio Total Match (02/12): a forma (arena de 2 anéis com camarotes), os 4 telões de canto, os lugares, a câmera de TV, os trilhos com o totem, as faixas de LED na face e na testeira, a sombra, os fotógrafos e o LED (dia, noite, o pulso do gol e da chance, o GLSL com os uniforms da torcida)', 'teste-estadio-tm.mjs'],
   // Etapa 5 (corpo humano realista; só desenho): o esqueleto do desenho a partir das juntas e o nível de detalhe
   ['corpo humano: esqueleto do desenho pelas juntas (juntas exatas, sem saltos, sola no chão, dobra com volume — também a 120° —, a cabeça e a luva na bola no toque) e os assets', 'teste-ossos.mjs'],
   ['corpo humano: nível de detalhe pela altura na tela (histerese, ≤ 2 na LOD0, ≤ 3 níveis, teto de triângulos)', 'teste-lod-humano.mjs'],

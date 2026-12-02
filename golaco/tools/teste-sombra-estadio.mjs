@@ -4,7 +4,8 @@
 //       independente anda o raio até o sol pelo SÓLIDO do estádio (estadio-forma.js solidoEm, sem folga, o do jogo:
 //       fora = false) — o Estádio Golaço, o Maracanã (estadio-planta.js) e as plantas genéricas (estadio-generico.js: os FIXOS,
 //       um de cada peça — vigas, cubo, a estrutura larga do Morumbi, as torres por lado, os postes, as torres de canto, os
-//       cantos abertos, a pista, o anel, a retrátil —, e mais um a cada `--passo` da base) — e a máscara tem de dizer o mesmo longe
+//       cantos abertos, a pista, o anel, a retrátil —, e mais um a cada `--passo` da base; e o Estádio Total Match, estadio-tm.js,
+//       com os telões de canto) — e a máscara tem de dizer o mesmo longe
 //       da borda (|distância| > 0,3 m): ≤ 0,3% de discordância em cada estádio. As peças finas (as torres de refletor, os
 //       telões, o cubo e as vigas) seguem o DESENHO (o sólido delas é a folga da câmera): nelas o árbitro é a peça exata
 //       (dentroDaPeca: a caixa, a barra e o cilindro), não o sólido; a rede do gol não faz sombra (não é opaca);
@@ -130,6 +131,8 @@ if (!S) {
     if (SO ? !SO.includes(k) : !(FIXOS.includes(k) || (PASSO > 0 && i++ % PASSO === 0))) continue;
     casos.push([k, () => G.criarPlantaGenerica(e.forma)]);
   }
+  // o Estádio Total Match (02/12; estadio-tm.js: a arena genérica com os telões de canto e o totem): também no S1
+  try { const TMm = await imp('estadio-tm.js'); casos.push(['estádio tm', () => TMm.criarPlantaTM()]); } catch (_) { /* a base, sem ele */ }
   for (const [nome, criar] of casos) {
     if (SO && !SO.includes(nome)) continue;
     medir(nome, criar ? criar() : null);
