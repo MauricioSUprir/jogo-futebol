@@ -40,12 +40,19 @@
 //      0,31 e 0,00);
 //   B4 'dividida' (a pessoa aperta DIVIDIDA com a bola a ≤ 1,5 m): faltas da DIVIDIDA com o contato a < 1 m/s ≤ 0,1 por
 //      partida (main: ~1,9 — 60% das faltas da DIVIDIDA).
+//  C. (item 28) as faltas no alto e no escanteio (faltas.js faltaNoAlto/faltaNoEscanteio; cenas montadas, a folga dos corpos
+//     dada): C1 o duelo a passo e C2 com os corpos afastados, 0; C3 (de verdade) pulando nas costas a 3 m/s, ≥ 20%, de quem
+//     entrou; C4 o escanteio a passo e C5 afastados, 0; C6 (de verdade) o atacante que empurra o marcador; C7 (de verdade, rara)
+//     o marcador que segura quem escapa — o pênalti.
+//  D. (item 28) a partida IA × IA: D1 as faltas por minuto de bola rolando em 0,30–0,40 (Poisson) e nenhuma falta nova com o
+//     contato a passo.
 // Informativos: a tabela por categoria (quem fez, origem, chegada, força) e as faltas por minuto (real: Premier League
 // 2024/25, ~22,8 faltas e ~57 min de bola rolando ≈ 0,40 por minuto; PESQUISA-ETAPA4.md §3b).
 //
 //   node tools/teste-faltas-sentido.mjs              (lógica do repositório)
 //   node tools/teste-faltas-sentido.mjs --js <pasta> (outra cópia da lógica; a main de 15/10 → REPROVA)
 //   node tools/teste-faltas-sentido.mjs --partidas 4 (partidas por modelo; padrão 4; o 'dribla' com o dobro)
+//   node tools/teste-faltas-sentido.mjs --so-cenas   (só as partes A e C, sem partidas)
 //   node tools/teste-faltas-sentido.mjs --classico   (item 35: as partidas B jogam o CLÁSSICO — {classico: true}; mais contato
 //                                                    não pode virar falta forçada nem estourar pênalti/vermelho no 'dribla')
 import path from 'node:path';
@@ -183,7 +190,61 @@ function sorteiaCarga(o, N = 400) {
     Math.abs(dentro.limpo - fora.limpo) <= 0.08 && dentro.n > 0 && !!dentro.f1?.area && fora.n > 0);
 }
 
+// ------------------------------------------------------------------ C. no alto e no escanteio (item 28)
+// As faltas que o jogo ainda não tinha (faltas.js faltaNoAlto/faltaNoEscanteio; PESQUISA-ETAPA4.md §21): só com os corpos de
+// cima DESENHADOS encostando (a folga do sim.js folgaCorpos, aqui dada) e quem ENTRA no outro acima do incidental. Na base (a E1)
+// REPROVA: as funções não existem.
+if (typeof F.faltaNoAlto !== 'function' || typeof F.faltaNoEscanteio !== 'function') {
+  reg('C0 as faltas no alto e no escanteio existem (faltas.js faltaNoAlto, faltaNoEscanteio)', 'não existem nesta lógica', 'existem', false);
+} else {
+  /** Dois jogadores (J do time 0, O do time 1) a 0,7 m, no meio do campo, com as velocidades dadas; sorteia N vezes. */
+  const duelo = ({ jv = [0, 0], ov = [0, 0], folga = 0, ox = 0.7, oz = 0, N = 400 }) => {
+    const { m, C: J, D: O } = cena({ dx: ox, dz: oz, cx: 0 });
+    m.posse = null; J.vx = jv[0]; J.vz = jv[1]; O.vx = ov[0]; O.vz = ov[1];
+    let n = 0, f1 = null;
+    for (let i = 0; i < N; i++) { m.faltaPendente = null; const f = F.faltaNoAlto(m, J, O, folga); if (f) { n++; f1 ??= f; } }
+    return { n, N, f1, J, O };
+  };
+  const a1 = duelo({ jv: [0.8, 0], ov: [-0.6, 0] });
+  reg('C1 duelo pelo alto a passo (os dois a < 1 m/s), encostando: falta', pc(a1.n, a1.N), '0', a1.n === 0);
+  const a2 = duelo({ jv: [4, 0], folga: 0.12 });
+  reg('C2 duelo pelo alto entrando forte (4 m/s) com os corpos afastados (folga 0,12 m): falta', pc(a2.n, a2.N), '0', a2.n === 0);
+  // (de verdade) pulando nas costas: O de costas para J (os dois indo para +x), J entra a 3 m/s nele
+  const a3 = duelo({ jv: [4, 0], ov: [1, 0], ox: 0.6 });
+  reg("C3 (de verdade) pulando nas costas do rival a 3 m/s, encostando: falta (de quem entra, origem 'alto')",
+    `${pc(a3.n, a3.N)} · ${a3.f1 ? `def ${a3.f1.def === a3.J.id ? 'quem entrou' : 'o outro'}, ${a3.f1.origem}, ${a3.f1.chegada}` : '—'}`,
+    '≥ 20% · quem entrou · alto', a3.n / a3.N >= 0.2 && a3.f1?.def === a3.J.id && a3.f1?.origem === 'alto');
+  /** O par do escanteio: o marcador D (time 1) e o atacante A (time 0); N passos de sorteio. */
+  const esc = ({ av = [0, 0], dv = [0, 0], ox = 0.6, folga = 0, N = 4000, x = 44, z = 3 }) => {
+    const { m, C: A, D } = cena({ dx: ox, cx: x, cz: z });
+    m.posse = null; A.vx = av[0]; A.vz = av[1]; D.vx = dv[0]; D.vz = dv[1];
+    let n = 0, f1 = null;
+    for (let i = 0; i < N; i++) { m.faltaPendente = null; const f = F.faltaNoEscanteio(m, [D, A], () => folga); if (f) { n++; f1 ??= f; } }
+    return { n, N, f1, A, D };
+  };
+  const e1 = esc({ av: [0.6, 0], dv: [0.3, 0] });
+  reg('C4 escanteio a passo (o atacante a 0,6 m/s no marcador), encostando: falta', pc(e1.n, e1.N), '0', e1.n === 0);
+  const e2 = esc({ av: [2.5, 0], folga: 0.15 });
+  reg('C5 escanteio com os corpos afastados (folga 0,15 m): falta', pc(e2.n, e2.N), '0', e2.n === 0);
+  const e3 = esc({ av: [2.5, 0], N: 60000 });
+  reg("C6 (de verdade) o atacante empurra o marcador a 2,5 m/s, encostando: falta dele (origem 'empurra', tiro livre de quem defende)",
+    `${pc(e3.n, e3.N)} · ${e3.f1 ? `${e3.f1.def === e3.A.id ? 'do atacante' : 'do marcador'}, ${e3.f1.origem}, área ${e3.f1.area}` : '—'}`,
+    '> 0 · do atacante · empurra · fora da área dele', e3.n > 0 && e3.f1?.def === e3.A.id && e3.f1?.origem === 'empurra' && !e3.f1.area);
+  // o marcador ao lado do gol do atacante (D entre A e o gol); A escapa para trás dele a 4 m/s
+  const e4 = esc({ av: [-4, 0], ox: 0.5, N: 4000 });
+  reg("C7 (de verdade) o marcador segura quem escapa (4 m/s): falta dele (origem 'segura', o pênalti; raro no jogo: quase ninguém escapa)",
+    `${pc(e4.n, e4.N)} · ${e4.f1 ? `${e4.f1.def === e4.D.id ? 'do marcador' : 'do atacante'}, ${e4.f1.origem}, pênalti ${e4.f1.area}` : '—'}`,
+    '> 0 e ≤ 2% por passo · do marcador · segura · pênalti', e4.n > 0 && e4.n / e4.N <= 0.02 && e4.f1?.def === e4.D.id && e4.f1?.origem === 'segura' && e4.f1.area);
+}
+
 // ------------------------------------------------------------------ B. partidas com o humano
+// (--so-cenas: só as partes A e C, sem partidas: ~2 s)
+if (args.includes('--so-cenas')) {
+  const larg = linhas[0].map((_, c) => Math.max(...linhas.map(l => String(l[c]).length)));
+  console.log(linhas.map(l => l.map((x, c) => String(x).padEnd(larg[c])).join(' | ')).join('\n'));
+  console.log(falhas ? `\nteste-faltas-sentido: REPROVOU (${falhas})` : '\nteste-faltas-sentido: PASSOU (só as cenas)');
+  process.exit(falhas ? 1 : 0);
+}
 const MOD = ['persegue', 'pressao', 'dribla'];
 const res = {};
 // (o 'dribla' com o dobro das partidas: os vermelhos e pênaltis do B3 são raros)
@@ -216,8 +277,21 @@ reg('B2 carga por trás de quem só corria atrás (controlado da pessoa ou chama
   const fracas = dv.filter(f => f.forcaContato < 1).length, nd = res.dividida.partidas.length;
   reg("B4 'dividida': falta da DIVIDIDA da pessoa com o contato a < 1 m/s (por partida)", `${f2(fracas / nd)} (${fracas} de ${dv.length} faltas da DIVIDIDA em ${nd} partidas; ${res.dividida.partidas.reduce((s, p) => s + p.divididas, 0)} divididas)`, '≤ 0,1', fracas / nd <= 0.1);
 }
+{
+  // D (item 28): a partida IA × IA ('demo', 2 × NP partidas) — as faltas por minuto de bola rolando na faixa da FILA (0,30–0,40;
+  // a PL 2024/25 ~0,40: PESQUISA-ETAPA4.md §3b), reprovando só quando a contagem PROVA que está fora (Poisson, p < 5%), e
+  // nenhuma das faltas novas (no alto, no escanteio e o carrinho da IA) com o contato a passo (a força do árbitro do teste < 1
+  // m/s; no carrinho, a do corpo de quem desliza: ele entra a ≥ 3 m/s)
+  res.demo = await registrarFaltas(JS, { sementes: Array.from({ length: 2 * NP }, (_, i) => 8501 + i), modelos: ['demo'], classico: CLASSICO });
+  const r = res.demo, nd = r.partidas.length, min = r.partidas.reduce((a, p) => a + p.ticksJogo, 0) / 3600, k = r.faltas.length;
+  const fora = poissonAbaixo(k, 0.30 * min) < 0.05 || 1 - poissonAbaixo(k - 1, 0.40 * min) < 0.05;
+  const novas = r.faltas.filter(f => ['alto', 'empurra', 'segura'].includes(f.origem)), fracas = novas.filter(f => f.forcaContato < 1);
+  reg("D1 IA × IA ('demo'): faltas por minuto de bola rolando · as novas (alto, empurra, segura) com o contato a < 1 m/s",
+    `${f2(k / min)} (${k} em ${f2(min)} min, ${nd} partidas) · ${fracas.length} de ${novas.length}`, '0,30–0,40 (Poisson: fora só com p < 0,05) · 0',
+    !fora && fracas.length === 0);
+}
 // informativos: por modelo e categoria
-for (const mod of [...MOD, 'dividida']) {
+for (const mod of [...MOD, 'dividida', 'demo']) {
   const r = res[mod], n = r.partidas.length, min = r.partidas.reduce((s, p) => s + p.ticksJogo, 0) / 3600;
   const cat = {};
   for (const f of r.faltas) {

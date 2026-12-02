@@ -7,7 +7,7 @@ import { PASSO, ENTRADA, BOTAO, CONDUCAO, JOGADOR, TREINO, CAMPO, BOLA, GOLEIRO,
 import { criarRng, entre, uniforme, normal } from './rng.js';
 import { criarBola, passoBola, chutarRasteiro, copiarBola } from './bola.js';
 import { criarJogador, passoCorpo, passoPassada, passoPeDesenhado, faseLocal } from './jogador.js';
-import { alturaQuadril, pose, poseMergulho, NJ, J as JUNTA, RAIO_CABECA, solidosCorpo, corpoNoPonto } from './anim.js';
+import { alturaQuadril, pose, poseMergulho, NJ, J as JUNTA, RAIO_CABECA, solidosCorpo, corpoNoPonto, SEGMENTOS } from './anim.js';
 // cabeceio na bola rolando (entrega de 12/10): o pulo desenhado e a intenção (cabeceio.js)
 import { alcanceCabeceio, planejarPulo, sairDoChao, passoCorpoNoAr, pesNoAr, intencaoCabeceio, subidaPara, preparoPulo, puloAtivo } from './cabeceio.js';
 import { clamp, difAng, quantizar, lerp } from './mat.js';
@@ -29,15 +29,15 @@ import { entradaIATatica, olhaBolaPartida, entradaGoleiroPe, cortandoPasse } fro
 import { trocaAerea, alvoAereo, escolhaManual } from './troca.js';
 import { entradaConter, dividida, pedidoPressao, rumoConter, chanceDividida, pressaoPedida, semAtropelar, chamadoRecente, boteContidoDoChamado, encerrarPressao, entradaPressaoPropria, carrinho, contatosCarrinho, fimDoDeslize, contatosHomemCarrinho, carrinhoIA, iaDaCarrinho } from './defesa.js';
 // o carrinho (item 34; carrinho.js): o corpo pelo quadro do plano, como o mergulho do goleiro
-import { passoCarrinho, fixarCarrinho, pesCarrinho } from './carrinho.js';
+import { passoCarrinho, fixarCarrinho, pesCarrinho, segSeg } from './carrinho.js';
 import { misturarTimes } from './escalacao.js';
 import { misturarPartida, paredeParada, ladoPenaltiHumano } from './partida.js';
 import { planejarRecepcao } from './recepcao.js';
-import { faltaNoBote, faltaTatica, faltaNaCarga, registrarFalta, chegada, guardarChoque, BOTE_EVITADO, BOTE_SEM_GANHAR } from './faltas.js';
+import { faltaNoBote, faltaTatica, faltaNaCarga, registrarFalta, chegada, guardarChoque, BOTE_EVITADO, BOTE_SEM_GANHAR, faltaNoAlto, faltaNoEscanteio } from './faltas.js';
 // Regras da mão do goleiro e o goleiro jogando com o pé (pedido do dono, 11/10; só na partida)
 import { maoPermitida, motivoSemMao, registrarToque, estadoMao, paredeAreaMao, naPropriaArea, goleiroNoPe } from './regras-goleiro.js';
 import { lateralSegurando, segurarLateral } from './lateral.js';
-import { notaAerea, colisaoBarreira } from './bolas-paradas.js';
+import { notaAerea, colisaoBarreira, bolaParadaAtiva } from './bolas-paradas.js';
 import { naCorrida, correndo, saidaCorrida, contatoCorrida } from './corrida.js';
 
 const BOTOES_DEFESA = BOTAO.CONTER | BOTAO.DIVIDIDA | BOTAO.PRESSAO;
@@ -862,6 +862,8 @@ export function passo(m, entradas) {
   // Regra 12 (defesa.js contatosHomemCarrinho, faltas.js faltaNoCarrinho: os únicos sorteios do carrinho; sem carrinho nada
   // roda)
   if (m.partida) contatosHomemCarrinho(m);
+  // (item 28) o segurar e o empurrar no escanteio, com a pose do tick novo (faltas.js faltaNoEscanteio; fora do escanteio nada)
+  if (m.partida) faltasNoEscanteio(m);
 }
 
 /**
@@ -1076,6 +1078,46 @@ function cabecaNaBola(m, j, extra = 0) {
   return MD.hypot(b.x - p[k], b.y - p[k + 1], b.z - p[k + 2]) - RAIO_CABECA - 0.11 <= CABECEIO.folga + extra;
 }
 
+// (item 28) a folga entre os corpos de cima DESENHADOS de dois jogadores (anim.js pose: o tronco, os ombros e os braços, cápsula
+// com cápsula; m, < 0 = se atravessam): a falta no alto e no escanteio só sai com eles encostando — aparece no desenho
+const SEG_CIMA = [1, 2, 4, 5, 6, 7, 8].map(i => SEGMENTOS[i]);
+const _poseA = new Float32Array(NJ * 3), _poseB = new Float32Array(NJ * 3), _ss = { s: 0, t: 0, d2: 0 };
+function folgaCorpos(m, a, b) {
+  if (MD.hypot(a.x - b.x, a.z - b.z) > 1.6) return 9; // (longe: nenhum contato; um número, o evento vai sem Infinity)
+  const pa = pose(a, m, _poseA), pb = pose(b, m, _poseB);
+  let menor = Infinity;
+  for (const [ia, ja, ra0, ra1] of SEG_CIMA) {
+    const ra = Math.max(ra0, ra1);
+    for (const [ib, jb, rb0, rb1] of SEG_CIMA) {
+      segSeg(pa[ia * 3], pa[ia * 3 + 1], pa[ia * 3 + 2], pa[ja * 3], pa[ja * 3 + 1], pa[ja * 3 + 2],
+        pb[ib * 3], pb[ib * 3 + 1], pb[ib * 3 + 2], pb[jb * 3], pb[jb * 3 + 1], pb[jb * 3 + 2], _ss);
+      const g = Math.sqrt(_ss.d2) - ra - Math.max(rb0, rb1);
+      if (g < menor) menor = g;
+    }
+  }
+  return menor;
+}
+
+/**
+ * (item 28) O segurar e o empurrar no escanteio (faltas.js faltaNoEscanteio): a cada passo com o cruzamento do escanteio no ar,
+ * os pares da defesa mista (o marcador e o atacante marcado: bolas-paradas.js papeisEscanteio, 'marca' e 'borda').
+ */
+const _pares = [];
+function faltasNoEscanteio(m) {
+  if (!m.partida || m.faltaPendente || !m.voo || !m.voo.bolaParada || m.posse != null) return;
+  const bp = bolaParadaAtiva(m);
+  if (!bp || bp.tipo !== 'escanteio' || !bp.papeis) return;
+  _pares.length = 0;
+  for (const q of bp.papeis) {
+    if (q.marca == null || q.marca < 0) continue;
+    const d = jogadorPorId(m, q.id), a = jogadorPorId(m, q.marca);
+    if (d && a && d.time !== bp.time && a.time === bp.time) _pares.push(d, a);
+  }
+  if (!_pares.length) return;
+  const f = faltaNoEscanteio(m, _pares, (d, a) => folgaCorpos(m, d, a));
+  if (f) { registrarFalta(m, f); const v = jogadorPorId(m, f.cond); if (v) { v.vx *= 0.5; v.vz *= 0.5; } }
+}
+
 const ESPERA = 'espera';
 /**
  * Bola alta chegando ao corpo: cabeceio (planejado com o pulo desenhado) ou domínio no peito/coxa. Devolve true quando
@@ -1101,8 +1143,19 @@ function bolaAltaNoCorpo(m, j) {
     if (!okJ && o && !bp && o.cab && puloAtivo(o, m.tick) && !cabecaNaBola(m, o)) o = null;
     if (!okJ && !o) return false;
     if (o) {
+      // (item 28) a falta no duelo: com os corpos de cima DESENHADOS encostando, quem entra no outro (faltas.js faltaNoAlto) —
+      // ninguém cabeceia, a bola segue o voo e o árbitro decide nas regras (o duelo conta, como na Opta)
+      const folga = m.partida ? folgaCorpos(m, j, o) : null;
+      const fa = m.partida && !m.faltaPendente ? faltaNoAlto(m, j, o, folga) : null;
+      if (fa) {
+        registrarFalta(m, fa);
+        m.eventos.push({ tipo: 'disputaAerea', id: fa.cond, perdeu: fa.def, dono: j.id, bolaParada: bp, alcancou: okJ, p: 0, falta: true, folga });
+        j.pedido = null; j.perdeuAlto = m.tick; o.pedido = null; o.perdeuAlto = m.tick;
+        if (o.cond) o.cond.toque = null;
+        return true;
+      }
       const venceu = okJ && ganhaDisputa(m, j, o, bp);
-      m.eventos.push({ tipo: 'disputaAerea', id: venceu ? j.id : o.id, perdeu: venceu ? o.id : j.id, dono: j.id, bolaParada: bp, alcancou: okJ, p: okJ ? m.pDisputa : 0 });
+      m.eventos.push({ tipo: 'disputaAerea', id: venceu ? j.id : o.id, perdeu: venceu ? o.id : j.id, dono: j.id, bolaParada: bp, alcancou: okJ, p: okJ ? m.pDisputa : 0, folga });
       if (!venceu) {
         // o rival ganhou (ou só ele alcançou): cabeceia; quem ia na bola não toca nela — nem logo depois, ainda no ar
         // (AEREO.perdeuSalto s: antes ele cabeceava a bola recém-afastada, colada nele, para o gol)

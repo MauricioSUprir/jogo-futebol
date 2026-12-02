@@ -1728,6 +1728,23 @@ cruzamento) tem o contrato próprio: "Goleiro realista (16/10)", no fim deste ar
   e NUNCA na própria área — nem o SPA (item 127: puxar a camisa dentro da área seria pênalti com amarelo; o ramo SPA valia
   na área e dava 4 dos 8 pênaltis contra o 'conduz' e os 4 que a IA cometia em 48 partidas contra os roteiros); na área, sem
   sorteio (o m.rng não anda).
+- **No alto e no escanteio** (item 28 da FILA: "faltas que o jogo ainda não tem"; `PESQUISA-ETAPA4.md` §21; constantes em
+  `config.js FALTAS.alto` e `FALTAS.escanteio`). Só com os corpos de cima DESENHADOS encostando (`sim.js folgaCorpos`: o tronco,
+  os ombros e os braços da pose do tick, cápsula com cápsula, ≤ `alto.folga` m — a falta aparece no desenho) e acima do
+  incidental (`fatorForca`: nada a passo). **No duelo pelo alto** (`faltas.js faltaNoAlto(m, j, o, folga)`, chamada no
+  `sim.js bolaAltaNoCorpo` no tick do contato, com o rival `o` da disputa, na bola rolando e na parada): quem ENTRA no outro com
+  mais força (`forcaContato` um contra o outro) faz a falta com a chance `alto.chance` × `fatorForca(f)` (× `alto.porTras` nas
+  costas; × `alto.naArea` quem defende na própria área: o pênalti no alto é raro); origem 'alto', tentou a bola (na própria área: o pênalti; o cartão pela régua de sempre). Com a falta ninguém cabeceia
+  (o pedido e o toque marcado caem, `perdeuAlto` nos dois), a bola segue o voo e o árbitro decide nas regras; o evento
+  `disputaAerea` sai com `falta: true` (o duelo conta, como na Opta) e leva a `folga` em todo duelo. **No escanteio**
+  (`faltas.js faltaNoEscanteio(m, pares, folga)`, chamada no fim do passo do `sim.js` — `faltasNoEscanteio`: com o cruzamento do
+  escanteio no ar, `bolas-paradas.js bolaParadaAtiva`, sem dono): os pares marcador × atacante marcado da defesa mista (os papéis
+  'marca' e 'borda'), a ≤ `escanteio.dist` m e encostando: o atacante que entra no marcador empurra (`escanteio.empurra` ×
+  `fatorForca` por passo; origem 'empurra', tiro livre direto para quem defende) e o marcador de quem escapa (`escapando`) segura
+  (`escanteio.segura` por passo; origem 'segura', o pênalti); quem sofre perde metade da velocidade. Os dois só sorteiam com o
+  contato e a força (sem eles o `m.rng` não anda). Teste: `teste-faltas-sentido` C (as cenas: a passo e afastados, 0; nas costas,
+  de quem entrou; o empurrão e o segurar, de verdade) e D (a IA × IA: 0,30–0,40 por minuto de bola rolando e nenhuma falta nova
+  com o contato a passo).
 - **SPA na própria área com a tentativa de jogar a bola** (item 74; IFAB Regra 12.3/12.4: "except where the referee awards a
   penalty kick for an offence which was an attempt to play the ball or for a challenge for the ball"): pênalti SEM cartão no
   bote da IA, na DIVIDIDA e no carrinho (`montarFalta`: `ataquePromissor && !(area && tentouBola)`); sem tentar a bola (a

@@ -1219,6 +1219,15 @@ export const FALTAS = {
     excessivoF: 6.0, excessivoP: 0.25,
     amarelo: { frente: 0.30, lado: 0.35, tras: 0.55 },
   },
+  // NO ALTO E NO ESCANTEIO (item 28; faltas.js faltaNoAlto/faltaNoEscanteio; sim.js folgaCorpos: os corpos de cima desenhados a
+  // ≤ `alto.folga` m — encostando). StatsBomb Open Data (275 jogos; tools/pesquisa/faltas_sb.py): a falta em 2,7–4,0% dos
+  // duelos pelo alto; no escanteio, longe da disputa, a de quem ataca em ~1,0% dos escanteios e a de quem defende (o pênalti)
+  // em ~0,1%. CALIBRAÇÃO (o painel de 144 e o canhão do teste-faltas-sentido C): `alto.chance` × fatorForca(f) da força de
+  // quem entra (× `porTras` nas costas); `escanteio.empurra` (por passo, × fatorForca) e `escanteio.segura` (por passo, com o
+  // atacante escapando) com os corpos a ≤ `dist` m. `alto.naArea`: quem defende na própria área (o pênalti) × isto — na
+  // StatsBomb, das faltas no alto na área, 4 são de quem defende (todas pênalti) e 71 de quem ataca (1,4% e 24% das 291)
+  alto: { chance: 0.06, porTras: 1.5, folga: 0.04, naArea: 0.1 },
+  escanteio: { dist: 1.2, empurra: 0.00007, segura: 0.012 },
 };
 
 export const IMPEDIMENTO = {
