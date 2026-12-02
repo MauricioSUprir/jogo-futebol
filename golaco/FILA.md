@@ -254,7 +254,7 @@ IA × IA e o 25 (a corrida dos lances rápidos) com o dono ("Depende do dono" 9a
   - Código: `sim.js:875/983` e `cabeceio.js`, do #471.
   - Teste: teste-cabeceio D, com ≥ 1,5 duelos por partida, no CI.
   - Painel de 144: os duelos foram de 0,0 para 2,3 por partida, com 15% dos gols de cabeça.
-- **Condução da IA: bola–corpo no trote ≤ 0,59.** `teste-conducao-curta.mjs` parte C com 48 partidas desde 28/10 (C1, PR #558: com 12, o trote reprovava por sorteio — a main e o goleiro realista dão o mesmo em 96 partidas). A meta da CORRIDA (≤ 0,57) está em "Depende do dono" 9b.
+- **Condução da IA: bola–corpo no trote ≤ 0,59.** `teste-conducao-curta.mjs` parte C com 48 partidas desde 28/10 (C1, PR #558: com 12, o trote reprovava por sorteio — a main e o goleiro realista dão o mesmo em 96 partidas). A meta da CORRIDA passou a ≤ 0,60 (dono, 02/12, #673: "Depende do dono" 9b).
 - **Panenka no pênalti calibrada** (acabou o "2 gols em 12, 9 fora"). Commit `af2c6c12`, no #475; `config.js:447/509`; teste-cavadinha H4 no CI. O ajuste fino que sobrou está em "Depende do dono".
 - **Regras do goleiro da 3b**: mão só dentro da área, recuo (Regra 12.2), 8 s com a bola → escanteio, PEGAR e TROCAR para o goleiro. PR #470; `regras-goleiro.js`, `partida.js:1395-1414/1510-1514`; teste-goleiro-regras G1–G9 no CI. O tiro de meta com o pé veio no #462.
 - **"A IA não corre", 1ª parte** (o ataque da IA contra a pessoa). PR #500; `config.js:1264-1267`, `ia-ataque.js:536-539`.
@@ -281,7 +281,10 @@ IA × IA e o 25 (a corrida dos lances rápidos) com o dono ("Depende do dono" 9a
    - Depois das respostas: 5.2a–c, ~26 h.
 9. **A régua de chutes do painel**: 20–30 numa partida de 2 × 4 min, que tem ~1/3 dos lances de um jogo real. Confirmado no PR do item 26 (#673; `PESQUISA-ETAPA4.md` §20): o jogo faz ~1,5 chute por minuto (12 em 8 min) e o real ~0,28 (24,8 em 90 min); 20–30 chutes em 2 × 4 min = 2,5–3,7 por minuto, 9–13× o real. Decisão no "Depende do dono" 47 (V1, alternativa 3).
 9a. **A corrida dos lances rápidos** (item 25, D8; `PESQUISA-CATEGORIA-D.md` §10): a IA faz 282 m/min (IA × IA) e ~250–300 contra a pessoa, contra 207 no real (a mesma conta na Metrica; p90 das janelas de 15 min, 233). Baixar ao real (a recomposição sem disparada longe da bola, como o D3 faz contra a pessoa, e os pontas sem sprint longe dela) vai contra o pedido de 10/10 ("a IA não corre para trás"). Se ele quiser: ~4 h, mexe na IA × IA.
-9b. **A meta da corrida da condução da IA** (`teste-conducao-curta` C, bola–corpo ≤ 0,57 m; medido no C1, 28/10): a main
+9b. **A meta da corrida da condução da IA** — **DECIDIDO pelo dono (02/12, #673): "manter mais gols"; a meta passa a ≤ 0,60.** O
+    volume de ataque (itens 26 e 27) faz a IA disparar com a bola mais vezes e a corrida dela vai a 0,598 ± 0,002 (96 partidas;
+    a main 0,571); a outra escolha era voltar a regra de correr da IA (0,573, com os gols 1,97 → 1,67 e os chutes 12,1 → 9,9).
+    Antes: (`teste-conducao-curta` C, bola–corpo ≤ 0,57 m; medido no C1, 28/10): a main
     está em cima dela desde o #481 (faltas com sentido + "ninguém passa da bola quase dominada", que mexeu na
     `conducao.js`): 0,5570 → 0,5711 nas sementes 1–48 (z ≈ 3,2); hoje 0,5722 ± 0,0017 em 144 sementes (z 1,28). Com 48
     partidas, cada mudança que embaralhe a IA × IA tem ~11–16% de chance de reprovar. Escolher: re-ancorar a meta no valor
@@ -1476,6 +1479,9 @@ IA × IA e o 25 (a corrida dos lances rápidos) com o dono ("Depende do dono" 9a
     - **V4, contra a pessoa.** A IA marca ~11% menos (sem prova; a ordem dos níveis continua: 0,59 < 0,78 < 0,94 < 1,38). Alternativa:
       o chute da IA contra a pessoa com uma base menor (uma linha).
     - **V5, o no alvo de perto** (11–16,5 m: 52–57%, real 37%). Fica: espalhar só de perto tira os gols que faltam.
+    - **V6, a condução da IA correndo** (`teste-conducao-curta` C): a IA dispara com a bola mais vezes e a bola fica ~3 cm mais
+      longe do pé dela correndo (0,571 → 0,598 m; a da pessoa não muda). **DECIDIDO pelo dono (02/12): "manter mais gols"**; a meta
+      da corrida passa a 0,60 ("Depende do dono" 9b). A alternativa era voltar a regra de correr da IA (gols 1,97 → 1,67).
 
 ## Obsoleto
 
