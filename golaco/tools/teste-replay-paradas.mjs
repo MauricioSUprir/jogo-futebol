@@ -113,8 +113,13 @@ function situacaoTV(q, longe) {
 // 301–348 (115 de 163,0; a main 58,72%, z +2,52) e 62,02% nas 401–448 (92 de 148,3; a main 54,33%, z +1,57). (28/10) No CI
 // DESTE PR o z dá ~0 (a régua já é a própria versão nova: a branch contra ela mesma); a prova contra a main de 28/10 é a
 // das medições registradas aqui e no PLANO-CENAS.md §2.7 (as 4 amostras com --fid-main da main de cada uma).
+// (02/12) As entregas depois do C1 mudaram a partida sem atualizar a régua: a main de 02/12 (b22c69f9, a do #672) dá 61,53%
+// nestas sementes (95 de 154,4 em 325 bolas mortas; ep entre partidas 3,6 pontos; z −0,90 contra os 66,01%). Atualizada
+// com a partida dos itens 26 e 27, que reprovava contra a régua velha (57,9%, z −2,00) e empata com a main de hoje (z ≈ −0,9).
+// O que mudou nela: mais chutes fora do alvo — o tiro de meta com chute nos 15 s antes 44 → 123 bolas mortas, 21 → 40
+// replays (48% → 33%; a TV 69%) —, e o orçamento das classe B (≤ 3 por tempo, ≥ 30 s de bola rolando) segura o resto.
 const N_PADRAO = 48, S0_PADRAO = 1;
-const FID_MAIN = 0.6601;
+const FID_MAIN = 0.6153;
 
 /** O árbitro independente: a bola morta classificada pelo que aconteceu desde a anterior. */
 function criarArbitro(K) {

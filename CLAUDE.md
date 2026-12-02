@@ -121,7 +121,7 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   da simulação), depois A, F, H e I. Feito no PR #670 (01/12): as REGRAS da B (itens 57, 11, 74, 127, 73 e 78), as correções curtas e os testes da B
   (itens 8, 9, 10, 71, 72, 108, 81, 101, 113, 115 e 128); o que espera o dono no "Depende do dono" 44. A G começou junto com a E
   (dono: "o resto" depois): a G2 (itens 38–41) no PR #671 (01/12); a G1 (36 e 37, a prorrogação e os pênaltis no 3D) no PR #672: a G
-  FEITA (01/12).
+  FEITA (01/12). A E1 (itens 26 e 27, o volume de ataque e os gols) no PR #673; a E2/E3 (itens 75 e 28) em andamento.
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -402,7 +402,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   disparada; 1 e 2 alternados sem rng; guardas: domínio, inversão, freada, analógico > `angRitmo`, passe/chute
   carregando); gesto do analógico no tick do toque espera 1 tick ou sai toque de FREIO (`saltoTick`); o toque não
   manda a bola na placa; a chuteira para na superfície da bola (só o desenho: `pe.ox/oz`, hash igual). Trote 1,49 →
-  2,88 toques/s e 1,98 → 0,99 m; corrida 3,0 → 2,2 m por toque; bola–corpo trote 0,48 → 0,42 m (IA 0,67 → 0,588 em 6 partidas, 0,584 em 96: meta ≤ 0,59 com 48 partidas desde 28/10; a corrida ≤ 0,57 depende do dono, FILA "Depende do dono" 9b);
+  2,88 toques/s e 1,98 → 0,99 m; corrida 3,0 → 2,2 m por toque; bola–corpo trote 0,48 → 0,42 m (IA 0,67 → 0,588 em 6 partidas, 0,584 em 96: meta ≤ 0,59 com 48 partidas desde 28/10; a corrida ≤ 0,60 desde o #673, decisão do dono de 02/12 — FILA "Depende do dono" 9b);
   chuteira dentro da bola 61 → 46%; metas PENDENTE do `teste-conducao --estrito` que passaram a valer: bola–pé no trote
   p5–p95 0,02–0,67 → 0,40–0,58 m e tornozelo p95 0,33 → 0,30 m (só a chuteira segue pendente).
   Teste `teste-conducao-curta` (CI; `--js`, `--ia 12`), casos novos no `teste-cortes` e `teste-perda --cauda 120`
@@ -1147,6 +1147,22 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   mudam junto (o P10 confere); o `sim.js` soma o gol da cobrança no `m.placar`, então o placar do jogo volta a cada passo
   (`D.placarJogo`); o cartão pendente só sai na bola morta; no online, comparar pelos hashes a cada 60 passos com o Node (a
   semente com os passos neutros do atraso D), não pelo tick do quadro.
+- **Volume de ataque e o chute da partida** (itens 26 e 27, categoria E, PR #673; contrato "Volume de ataque e o chute da partida",
+  `PESQUISA-ETAPA4.md` §20; as escolhas no "Depende do dono" 47). Só na partida (`m.times`): o treino bit a bit igual (`hash-igual`
+  IGUAL), a partida muda. Entraram: o passador da IA confere a linha no TOQUE no último terço (`acoes.js linhaFechadaNoToque`,
+  `IA_ATAQUE.confereLinha`); o passe de lá × 0,8 (`utilidade.passeTerco`); o CORRER com 6 m livres e a Média a 72 m (só IA × IA);
+  `posseMeuCampo` 0,015; o erro do chute da bola rolando × 1,6 com pressão, corpo de lado e corrida (`erroChutePartida`,
+  `ACOES.chute.partida`; a IA, a pessoa e a demo; nunca pênalti, barreira, cobrança mirada, cavadinha nem treino); o goleiro (`c0`
+  −1,15, `erroLonge` 0,065); e a bola solta ao alcance da mão do goleiro (`sim.js bolaLivre`). Painel de 144 contra o #670: chutes
+  8,6 → 12,2, no alvo 55 → 41–44%, gols 1,70 → 2,05, goleiro 6–16,5 m 60 → 59–60%, impedimentos 0,89 → 1,07. `teste-volume` no CI;
+  `tools/volume-ataque.mjs` e `tools/pesquisa/chutes_sb.py` (StatsBomb). Lições: em 2 × 4 min o volume é limitado pelo TEMPO, não
+  pela decisão (o que chega à zona já chuta 88%, real 36%: mais peso no chute troca o de perto pelo de longe; o volume vem de mais
+  chegadas por minuto); medir a decisão contra o desfecho numa cópia instrumentada (a conta dava ~100% aos passes do último terço
+  que chegavam 69%); precisão, gols e goleiro andam juntos (com ~12 chutes, cada 5 pontos a menos no alvo custam ~0,25 gol; o `c0` é
+  alavanca fraca); uma meta de fração total muda com a MISTURA (comparar por faixa, ou com a mistura da base, antes de chamar de
+  recuo); um teste que reprova com estados novos pode achar um defeito antigo (o B4 achou a bola solta que o domínio marcado de
+  longe segurava); nunca editar `golaco/js` com um painel rodando (os filhos importam os arquivos a cada partida); a triagem de 24
+  partidas tem ±0,3 gol: decidir no painel de 144 com duas levas de sementes.
 - **Etapa 5 — corpo humano realista** (dono, 22/10: "vamos trabalhar intensivamente no corpo e face dos jogadores"; plano e
   pesquisa em `golaco/PESQUISA-ETAPA5.md`, contrato "Corpo humano realista — Etapa 5.1" no `CONTRATOS.md`): o Rocketbox
   `Sports_Male_02` (MIT) encaixado nas medidas do jogo (`tools/humano/`, README), 25 ossos do desenho pelas juntas
@@ -1190,6 +1206,11 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   - **As máscaras dos patrocínios** ficam sem névoa e com margem de 8 px (`tools/patrocinios/borda.mjs`): o logo encolhe
     dentro da máscara pela `escala` e a caixa cresce, então fica do mesmo tamanho na camisa. A rampa da névoa NÃO é
     idempotente: o registro `bordas` do índice diz quem já passou.
+  - **O logo por cima do acabamento** (02/12, #673): o recorte lateral da camisa (a região 10 do `regioes.png`, z ≈ ±0,09 m)
+    entrava em degraus de texel no desenho dos logos largos do peito e cortava a ponta (o "a" do agibank, no C11b); os patrocínios
+    passam a ser pintados por cima dele (`humano3d.js`: `decais(cor, 1)` também na região 10). A regra da frente (`nR.x < 0,25`)
+    não corta nenhum logo (no maior de cada posição a normal fica em 0,63 ou mais). A faixa do C11b conta só dentro do corpo de um
+    jogador.
   - **A mão de apoio do carrinho no chão**, só no desenho (`render/apoio-mao.js`, peso pela pose): a mão desce no máximo
     0,1 m além da do jogo (levar "até o chão pelo peso" dava estalo na queda). Manequim 0,073 → 0,003 m; corpo novo
     0,063 → 0,001 m, com a palma no chão. A manga comprida do goleiro cobre o braço inteiro.
