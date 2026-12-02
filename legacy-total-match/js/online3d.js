@@ -965,6 +965,8 @@
     if (!S || S.papel !== "A" || S.fase !== "esperando" || !f) return;
     var cv = (S.sala && S.sala.convites) || {};
     if (cv[f.uid] && !cv[f.uid].recusou) return;
+    // (o 2º toque antes de a sala anotar o 1º: um convite só)
+    if (S.convidei[f.uid] && !(cv[f.uid] && cv[f.uid].recusou)) return;
     if (!f.online) { TM.ui.toast(f.nome + " está offline: precisa estar no Total Match para receber o convite.", "alerta"); return; }
     var meu = S, cod = S.codigo;
     S.convidei[f.uid] = true; pintaAmigos();
