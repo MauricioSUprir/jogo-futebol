@@ -13,7 +13,9 @@
           convidado?, nomeC?, versaoC?, naSalaC? (= partidaN: o convidado está na sala esperando essa partida),
           aceito? (uid do convidado aceito), recusados?: { uid: true }, pedeLigar? (contador: o convidado pede outra ligação),
           convites?: { uid: { nome, ts, recusou? } }   (item 43 do GOLAÇO: os amigos que o anfitrião chamou; o amigo marca recusou),
-          rtc?: { rodada, nova, oferta: {type, sdp}, resposta?: {r, type, sdp}, iceA?: {chave: {r, c}}, iceC?: {chave: {r, c}} } }
+          rtc?: { rodada, nova, oferta: {type, sdp}, resposta?: {r, type, sdp}, iceA?: {chave: {r, c}}, iceC?: {chave: {r, c}} },
+          caiuA?/caiuC? (a hora do SERVIDOR em que o aparelho caiu NA PARTIDA: o onDisconnect dela, no lugar de apagar a sala /
+          tirar o convidado — item 44 do GOLAÇO), voltaA?/voltaC? (um valor novo a cada volta: quem recarregou está voltando) }
       (A sessão de partida — o sinal, a ligação, o lobby técnico do canal ctrl, o pedido, o quadro e a porta — é a função
       confronto(o) (seções 4–7, TM.online3d.confronto): a sala daqui, o par do Modo Leilão (PR 5, js/leilao-tela.js, com o
       sinal em leiloes/{CÓDIGO}/rtc/{jogo}) e as salas antigas jogadas em 3D (item 40 do GOLAÇO: o Online de salas e o Duelo do
@@ -60,6 +62,11 @@
         {c:'sala', tipo:'pronto', sim}                          trocar de time desfaz o pronto
         {c:'sala', tipo:'pedido', pedido}                       anfitrião → convidado, com os dois prontos (seção 6)
         {c:'sala', tipo:'tchau'}                                saiu da sala
+        (item 44 do GOLAÇO, a volta depois de recarregar; só na sala do Online 3D — o confronto com o.volta)
+        {c:'sala', tipo:'chave', chave}                         quando o 3D abre: a chave deste aparelho nesta partida (32 hex)
+        {c:'sala', tipo:'volta', chave, uid, versaoTM, proto}   quem volta, na ligação nova: a prova de quem é
+        {c:'sala', tipo:'voltaOk', chave} | {…'voltaNao', motivo} quem ficou: a chave dele (quem volta confere) ou a recusa
+        {c:'sala', tipo:'pedido', pedido, retomar: true}        quem ficou: o pedido da partida (quem volta abre o 3D nela)
       família 'jogo' (o 3D; o TM só repassa, sem ler): {c:'jogo', m} ↔ porta {t:'c', m}
 
    5. PORTA TM ↔ quadro do 3D (a página do golaco segue isto; a ligação mora na página do TM, não no quadro)
@@ -98,6 +105,13 @@
       partida, como o online de hoje. Sair no meio ('tm3d:sair' {abandono}) = derrota (fair play: TM.fairplay.recordAbandon;
       se quem saiu é o anfitrião, ele grava a derrota). Dessincronia (online.dessinc) = sem resultado, nada conta.
       "Jogar de novo" volta à mesma sala (partidaN + 1) e liga os aparelhos de novo (ligação nova).
+
+   8. A VOLTA DEPOIS DE RECARREGAR (item 44 do GOLAÇO; contrato "Online 1×1", parte "A volta depois de recarregar"): na partida, a
+      aba lembra a sala no sessionStorage ("tm:online3d:volta": o código, o papel, a partida, a conta e as duas chaves) e o
+      onDisconnect deixa a marca caiuA/caiuC. A página recarregada confere a conta e a sala, escreve voltaA/voltaC e liga de novo
+      (o anfitrião oferece; o convidado espera a oferta de quem ficou); quem ficou só deixa a ligação nova chegar ao 3D depois da
+      chave conferida e manda o pedido com retomar; o 3D de quem volta pede o log ao outro e refaz os passos. Quem ficou espera no
+      3D: 90 s sem W.O., depois o W.O. de sempre. O par do Modo Leilão e as salas antigas (sem o.volta) não mudam.
    --------------------------------------------------------------------------------------------------------------- */
 (function (global) {
   "use strict";
@@ -397,7 +411,12 @@
       papel: o.papel === "A" ? "A" : "C", lado: o.papel === "A" ? 0 : 1, fase: "parado", eu: o.eu || { uid: null, nome: "Jogador" },
       sinal: null, lig: null, rodada: o.rodada0 > 0 ? Math.floor(o.rodada0) : 0, rtts: [], rtt: null, D0: null, olaEle: null,
       meu: o.meuTime3d ? { meia: o.meuTime3d, info: o.info || { fonte: "outro", id: null, nome: o.meuTime3d.name, nota: o.meuTime3d.rating, escudo: null } } : null,
-      dele: null, pedido: null, porta: null, fila: [], fim: null, msg: null, ligandoDesde: 0, fechado: false, autoVenceu: false
+      dele: null, pedido: null, porta: null, fila: [], fim: null, msg: null, ligandoDesde: 0, fechado: false, autoVenceu: false,
+      // (item 44 do GOLAÇO, a volta depois de recarregar; só com o.volta — a sala do Online 3D) a CHAVE de cada um nesta partida:
+      // 128 bits sorteados aqui e trocados pela ligação DIRETA (nunca pelo banco) quando o 3D abre; quem volta prova quem é com a
+      // dele e confere a do outro. emVolta = uma ligação nova no meio da partida (ou a de quem volta); voltaOk = a chave conferida
+      // (antes disso nada passa entre a ligação e o 3D)
+      chave: o.voltaChaves ? o.voltaChaves.minha : null, chaveOutro: o.voltaChaves ? o.voltaChaves.dele : null, emVolta: false, voltaOk: false
     };
     var timers = {};
     function outro() { return typeof o.outro === "function" ? o.outro() : o.outro || null; }
@@ -413,7 +432,19 @@
       } : null);
       C.sinal.aoReceber(function (tipo, d) {
         if (C.fechado) return;
-        if (C.papel === "C" && tipo === "oferta" && d.nova) {
+        // (item 44) o convidado no meio da partida (o anfitrião recarregou e oferece uma ligação nova) ou voltando (quem recarregou
+        // fui eu): a ligação nova, sem mexer na fase — a chave decide depois se ela vale
+        if (C.papel === "C" && tipo === "oferta" && d.nova && o.volta && (C.fase === "jogo" || C.fase === "volta")) {
+          var aberta = C.lig && C.lig.info().estado === "aberto" && (!C.emVolta || C.voltaOk);
+          if (C.fase === "jogo" && (!C.chaveOutro || aberta)) return;
+          if (C.fase === "volta" && C.voltaOk) return;
+          fechaLig("nova");
+          C.emVolta = true; C.voltaOk = false;
+          C.lig = novaLigacao();
+          armaPrazoVolta();
+          emite("religando");
+        }
+        else if (C.papel === "C" && tipo === "oferta" && d.nova) {
           // ligação nova do anfitrião (a 1ª, "Tentar de novo" ou "Jogar de novo")
           var aceita = o.aceitaOferta ? o.aceitaOferta() : (C.fase === "ligando" || C.fase === "falhou");
           if (!aceita) return;
@@ -436,7 +467,7 @@
       });
       lig.aoEstado(function (inf) { if (!C.fechado && C.lig === lig) naLigacao(inf); });
       lig.aoControle(function (m) { if (!C.fechado && C.lig === lig) naCtrl(m); });
-      lig.aoReceber(function (ab) { if (!C.fechado && C.lig === lig) paraPorta({ t: "j", b: ab }, [ab]); });
+      lig.aoReceber(function (ab) { if (!C.fechado && C.lig === lig && !travadaVolta()) paraPorta({ t: "j", b: ab }, [ab]); });
       return lig;
     }
     function pedeOferta() {
@@ -487,9 +518,18 @@
     // o meu time fica (vai de novo quando ligar); o do outro e as medidas zeram
     function zera() { C.dele = null; C.olaEle = null; C.rtts = []; C.rtt = null; C.autoVenceu = false; clearTimeout(timers.auto); timers.auto = null; }
     function naLigacao(inf) {
-      if (C.porta) C.porta.postMessage(estadoPorta(inf));
+      // (item 44: a ligação nova no meio da partida só chega ao 3D depois da chave conferida — até lá ele continua vendo a queda)
+      if (C.porta && !(travadaVolta() && inf.estado !== "fechado")) C.porta.postMessage(estadoPorta(inf));
       if (inf.estado === "aberto") {
         if (C.sinal) C.sinal.limpar();                          // ligou (ou religou): o nó do sinal, com os IPs, sai do banco
+        // (item 44) quem volta prova quem é: a chave dele, a conta e a versão; quem ficou espera a prova até o prazo
+        if (C.fase === "volta" && C.emVolta && !C.voltaOk) {
+          C.lig.enviarControle({ c: "sala", tipo: "volta", chave: C.chave, uid: C.eu.uid, versaoTM: versao(), proto: api.PROTO });
+          armaPrazoVolta();
+          emite("voltaLigou");
+          return;
+        }
+        if (C.fase === "jogo" && C.emVolta && !C.voltaOk) { armaPrazoVolta(); emite("voltaLigou"); return; }
         if (C.fase === "ligando") {
           clearTimeout(timers.prazo);
           C.fase = "aberto";                                    // (o que o outro mandou antes deste aviso já está guardado)
@@ -498,15 +538,22 @@
           emite("aberto");
         } else emite("conexao");
       } else if (inf.estado === "fechado") {
+        // (item 44: a ligação de quem volta que não deu — a sala oferece tentar de novo)
+        if (C.fase === "volta") { clearTimeout(timers.volta); emite("voltaFalhou", { msg: TEXTO_FALHA }); return; }
         if (C.fase === "ligando") falha(TEXTO_FALHA);
         else if (C.fase === "aberto") falha("A conexão com " + nomeOutro() + " caiu. Tentem ligar de novo.");
+        // (item 44) a ligação da partida caiu: a sala religa se já viu o aviso de quem voltou (a volta que chegou antes da queda)
+        else if (C.fase === "jogo" && o.volta) emite("caiuJogo");
         // no jogo, o 3D decide (W.O. depois do prazo); ele já recebeu o estado pela porta
       } else emite("conexao");
     }
     function naCtrl(m) {
-      if (m.c === "jogo") { paraPorta({ t: "c", m: m.m }); return; }
+      if (m.c === "jogo") { if (!travadaVolta()) paraPorta({ t: "c", m: m.m }); return; }
       if (m.c !== "sala") return;
       var t = m.tipo;
+      // (item 44) a volta: as mensagens dela; com a ligação nova ainda sem a chave conferida, só elas passam
+      if (o.volta && (t === "chave" || t === "volta" || t === "voltaOk" || t === "voltaNao" || (t === "pedido" && m.retomar))) { naVolta(m); return; }
+      if (travadaVolta()) return;
       if (t === "ola") {
         C.olaEle = { nome: m.nome, versaoTM: m.versaoTM, webgl2: !!m.webgl2, proto: m.proto };
         if ((m.versaoTM || "") !== versao() || (m.proto || 1) !== api.PROTO) {
@@ -559,6 +606,98 @@
     }
     function mandaMeuTime() { if (C.lig && C.meu) C.lig.enviarControle({ c: "sala", tipo: "time", meia: C.meu.meia, info: C.meu.info }); }
 
+    /* ----- a volta depois de recarregar (item 44 do GOLAÇO; só com o.volta) ----- */
+    // a ligação nova no meio da partida (ou a de quem volta) sem a chave conferida: nada passa entre ela e o 3D
+    function travadaVolta() { return C.emVolta && !C.voltaOk; }
+    function ligConferidaAberta() { return !!C.lig && C.lig.info().estado === "aberto" && !travadaVolta(); }
+    function novaChave() { var h = ""; for (var i = 0; i < 4; i++) h += ("00000000" + u32().toString(16)).slice(-8); return h; }
+    function chaveValida(x) { return typeof x === "string" && /^[0-9a-f]{32}$/.test(x); }
+    // o prazo da prova: ligada e sem a chave (de um lado ou do outro) em 15 s, a ligação nova fecha
+    function armaPrazoVolta() {
+      clearTimeout(timers.volta);
+      timers.volta = setTimeout(function () {
+        if (C.fechado || !C.emVolta || C.voltaOk) return;
+        fechaLig("semVolta");
+        if (C.fase === "volta") emite("voltaFalhou", { msg: "Não deu para voltar à partida: " + nomeOutro() + " não respondeu." });
+      }, api.PRAZO_MS);
+    }
+    function naVolta(m) {
+      var t = m.tipo, ox = outro();
+      if (t === "chave") {
+        // (a do outro, uma vez por partida, pela ligação conferida: guardada para a volta)
+        if (C.fase === "jogo" && !travadaVolta() && !C.chaveOutro && chaveValida(m.chave)) { C.chaveOutro = m.chave; emite("chave"); }
+        return;
+      }
+      if (t === "volta") {
+        // quem ficou: a prova de quem voltou — a chave que ele mandou quando o 3D abriu, a conta (o uid da sala) e a versão
+        if (C.fase !== "jogo" || !C.emVolta || C.voltaOk || !C.lig) return;
+        var motivo = !C.chaveOutro || m.chave !== C.chaveOutro ? "chave" : !ox || m.uid !== ox.uid ? "conta"
+          : (m.versaoTM || "") !== versao() || (m.proto || 1) !== api.PROTO ? "versao" : !C.pedido ? "pedido" : null;
+        if (motivo) {
+          C.lig.enviarControle({ c: "sala", tipo: "voltaNao", motivo: motivo });
+          var l = C.lig; setTimeout(function () { if (C.lig === l) fechaLig("recusada", 0); }, 300);
+          emite("voltaRecusada", { motivo: motivo });
+          return;
+        }
+        clearTimeout(timers.volta);
+        C.voltaOk = true;
+        C.lig.enviarControle({ c: "sala", tipo: "voltaOk", chave: C.chave });
+        // o pedido desta partida (o MESMO: a semente, os times, a duração); quem volta acerta o id e o lado dele
+        C.lig.enviarControle({ c: "sala", tipo: "pedido", pedido: C.pedido, retomar: true });
+        if (C.porta) C.porta.postMessage(estadoPorta());
+        emite("voltou");
+        return;
+      }
+      if (C.fase !== "volta" || !C.emVolta) return;
+      if (t === "voltaNao") { clearTimeout(timers.volta); fechaLig("recusada"); emite("voltaFalhou", { msg: textoVoltaNao(m.motivo), recusada: true }); return; }
+      if (t === "voltaOk") {
+        // quem volta: a prova de quem ficou (a chave que ele mandou quando o 3D abriu)
+        if (!chaveValida(m.chave) || m.chave !== C.chaveOutro) { clearTimeout(timers.volta); fechaLig("chave"); emite("voltaFalhou", { msg: "Não deu para voltar à partida: o outro aparelho não é o da partida.", recusada: true }); return; }
+        C.voltaOk = true;
+        return;
+      }
+      if (t === "pedido" && C.voltaOk && m.pedido && m.pedido.modo === "online" && m.pedido.online) { clearTimeout(timers.volta); abre(m.pedido, true); }
+    }
+    function textoVoltaNao(motivo) {
+      if (motivo === "versao") return "Versões diferentes do Total Match: a partida não pode continuar neste aparelho.";
+      return "Não deu para voltar à partida: " + nomeOutro() + " não reconheceu este aparelho.";
+    }
+    // quem ficou: uma ligação nova com quem voltou (o anfitrião oferece; o convidado espera a oferta dele — sinal acima)
+    function religarVolta() {
+      if (C.fechado || !o.volta || C.fase !== "jogo" || !C.chaveOutro) return false;
+      // (o convidado que já recebeu a oferta de quem voltou — ela pode chegar antes do aviso no banco — fica com essa ligação)
+      if (C.papel === "C" && C.emVolta && !C.voltaOk && C.lig) return false;
+      // (a ligação conferida ABERTA não sai por um aviso no banco: quem voltou de verdade derrubou a dele ao recarregar — a nossa
+      // fecha em seguida e a sala religa aí; um aviso falso, de quem só tem o código, não derruba a partida)
+      if (ligConferidaAberta()) return false;
+      garanteSinal();
+      fechaLig("nova");
+      C.emVolta = true; C.voltaOk = false;
+      if (C.papel === "A") {
+        C.lig = novaLigacao();
+        C.rodada++;
+        C.lig.iniciar(C.rodada);
+        armaPrazoVolta();
+      }
+      emite("religando");
+      return true;
+    }
+    // quem volta (a página recarregada): a ligação nova com quem ficou; o anfitrião oferece, o convidado espera a oferta
+    function voltar() {
+      if (C.fechado || !o.volta || !chaveValida(C.chave) || !chaveValida(C.chaveOutro)) return false;
+      garanteSinal();
+      fechaLig("nova");
+      C.fase = "volta"; C.emVolta = true; C.voltaOk = false; C.msg = null;
+      if (C.papel === "A") {
+        C.lig = novaLigacao();
+        C.rodada++;
+        C.lig.iniciar(C.rodada);
+      }
+      armaPrazoVolta();
+      emite("voltando");
+      return true;
+    }
+
     /* ----- 6. o pedido ----- */
     function montaPedido() {
       var home = clone(C.meu.meia), away = clone(C.dele.meia);
@@ -588,6 +727,8 @@
       };
       if (o.partida) Object.keys(o.partida).forEach(function (k) { p.partida[k] = o.partida[k]; });
       if (o.online) Object.keys(o.online).forEach(function (k) { p.online[k] = o.online[k]; });
+      // (item 44: a volta depois de recarregar vale nesta partida — o 3D de quem ficou responde ao pedido do log)
+      if (o.volta) p.online.volta = true;
       return p;
     }
     // anfitrião: manda o pedido ao convidado e abre o 3D (false = não deu para mandar)
@@ -601,16 +742,21 @@
     }
 
     /* ----- o quadro do 3D e a porta (seção 5) ----- */
-    function abre(base) {
+    function abre(base, retomar) {
       if (!TM.tm3d || !TM.tm3d.jogarOnline || C.fechado) return;
       clearTimeout(timers.ping); clearTimeout(timers.auto);
       var p = clone(base);
       p.id = "o" + agora().toString(36) + (u32() % 1000000).toString(36);
       p.online.lado = C.lado;
       p.userSide = C.lado === 0 ? "home" : "away";
+      // (item 44) quem volta abre o 3D na partida em andamento (ele pede o log ao outro); a partida nova sorteia a chave deste
+      // aparelho e a manda ao outro pela ligação direta
+      if (retomar) p.online.retomar = true; else delete p.online.retomar;
+      if (o.volta && !retomar) { C.chave = novaChave(); C.chaveOutro = null; C.emVolta = false; C.voltaOk = false; }
       C.pedido = p; C.fila = []; C.fim = null;
       C.fase = "jogo";
-      emite("jogo");
+      if (o.volta && !retomar && C.lig) C.lig.enviarControle({ c: "sala", tipo: "chave", chave: C.chave });
+      emite("jogo", { retomar: !!retomar });
       var ok = TM.tm3d.jogarOnline(p, {
         pronto: function (janela, id) { if (!C.fechado) entregaPorta(janela, id); },
         abriu: o.aoAbrir ? function (tipo) { if (!C.fechado) o.aoAbrir(tipo, p.id); } : null,
@@ -648,6 +794,8 @@
     function daPorta(e) {
       var d = e.data;
       if (!d || C.fase !== "jogo") return;
+      // (item 44: a ligação nova sem a chave conferida não recebe nada do 3D)
+      if (travadaVolta() && d.t !== "estado?") return;
       if (d.t === "j") { if (d.b instanceof ArrayBuffer && C.lig) C.lig.enviar(d.b); }
       else if (d.t === "c") { if (C.lig) C.lig.enviarControle({ c: "jogo", m: d.m }); }
       else if (d.t === "religar") { if (C.lig) C.lig.religar(); }
@@ -690,13 +838,17 @@
     C.comecar = comecar;
     C.montaPedido = montaPedido;
     C.religar = function () { if (C.lig) C.lig.religar(); };
+    // (item 44) a volta depois de recarregar
+    C.religarVolta = religarVolta;
+    C.voltar = voltar;
     // (a sala recusou ou o convidado saiu: só a ligação fecha; o prazo de ligar não vale mais)
     C.desligar = function (motivo) { clearTimeout(timers.prazo); fechaLig(motivo || "saiu"); if (C.fase !== "jogo" && C.fase !== "fim") C.fase = "parado"; };
     C.fechar = fechar;
     C.estado = function () {
       return { fase: C.fase, papel: C.papel, lado: C.lado, lig: C.lig ? C.lig.info() : null, rtt: C.rtt, D0: C.D0, rodada: C.rodada,
         meu: C.meu && C.meu.info, dele: C.dele && C.dele.info, pedido: C.pedido ? { id: C.pedido.id, online: C.pedido.online } : null,
-        porta: !!C.porta, fim: C.fim, msg: C.msg, fechado: C.fechado };
+        porta: !!C.porta, fim: C.fim, msg: C.msg, fechado: C.fechado,
+        volta: o.volta ? { chave: !!C.chave, chaveOutro: !!C.chaveOutro, emVolta: C.emVolta, voltaOk: C.voltaOk } : null };
     };
     return C;
   }
@@ -711,16 +863,19 @@
     var s = { papel: papel, codigo: codigo, fase: papel === "A" ? "esperando" : "aguardaAceite", eu: { uid: me.uid, nome: me.name || "Jogador" },
       outro: null, sala: null, partidaN: 1, c: null,
       fonte: "club", prontoEu: false, prontoEle: false,
-      fim: null, gravado: {}, msg: null, pedeLigarVisto: 0, timers: {}, convidei: {}, recusaVista: {} };
+      fim: null, gravado: {}, msg: null, pedeLigarVisto: 0, timers: {}, convidei: {}, recusaVista: {}, voltaVisto: null, volta: null };
     s.c = confrontoDaSala(s);
     return s;
   }
   function limpaTimers(s) { Object.keys(s.timers).forEach(function (k) { clearTimeout(s.timers[k]); clearInterval(s.timers[k]); }); s.timers = {}; }
   // a sessão de partida da sala: o sinal no nó salas3d/{c}/rtc; o convidado pede outra oferta pelo nó da sala (pedeLigar)
-  function confrontoDaSala(s) {
+  function confrontoDaSala(s, vk) {
     return confronto({
       ref: refSala(s.codigo).child("rtc"), papel: s.papel, eu: s.eu, outro: function () { return s.outro; },
       duracao: duracao3d, sala: s.codigo,
+      // (item 44 do GOLAÇO) a volta depois de recarregar: as chaves desta partida (quem volta traz as do sessionStorage) e a 1ª
+      // oferta do anfitrião que volta pela hora (vale mais que a da ligação que caiu para o convidado que ficou)
+      volta: true, voltaChaves: vk || null, rodada0: vk && s.papel === "A" ? agora() : 0,
       aceitaOferta: function () { return S === s && ["aguardaAceite", "ligando", "falhou", "times"].indexOf(s.fase) >= 0; },
       pedirReligar: function () { if (S === s) refSala(s.codigo).update({ pedeLigar: ((s.sala && s.sala.pedeLigar) || 0) + 1 }); },
       aoFase: function (f, x) {
@@ -737,7 +892,25 @@
           redesenha();
         } else if (f === "ola") redesenha();
         else if (f === "conexao") atualizaLinhaCon();
-        else if (f === "jogo") { s.fase = "jogo"; if (s.papel === "A") refSala(s.codigo).update({ estado: "jogando" }); redesenha(); }
+        else if (f === "jogo") {
+          s.fase = "jogo";
+          if (s.papel === "A") refSala(s.codigo).update({ estado: "jogando" });
+          // (item 44) a partida em andamento: a queda deste aparelho deixa a marca no banco (no lugar de apagar a sala ou de tirar o
+          // convidado) e a aba lembra a sala (sessionStorage) para voltar depois de recarregar
+          s.volta = null;
+          // (a volta do outro que já estava no banco não é nova: só a que vier depois)
+          s.voltaVisto = s.sala ? (s.sala[s.papel === "A" ? "voltaC" : "voltaA"] || null) : null;
+          armaQueda(s);
+          gravaMarca(s);
+          clearInterval(s.timers.marca);
+          s.timers.marca = setInterval(function () { if (S === s && s.fase === "jogo") gravaMarca(s); }, 10000);
+          redesenha();
+        }
+        else if (f === "chave") gravaMarca(s);
+        else if (f === "voltaFalhou") { if (s.fase === "volta") { s.volta = { fase: "falhou", msg: (x && x.msg) || TEXTO_FALHA, recusada: !!(x && x.recusada) }; redesenha(); } }
+        else if (f === "voltaLigou") { if (s.fase === "volta") { s.volta = { fase: "conferindo" }; redesenha(); } }
+        else if (f === "caiuJogo") { if (s.voltaPendente) { s.voltaPendente = null; s.c.religarVolta(); } }
+        else if (f === "voltou") { try { TM.ui.toast((s.outro ? s.outro.nome : "O outro jogador") + " voltou à partida.", "ok"); } catch (e) {} }
         else if (f === "erroPedido") TM.ui.toast("Não deu para mandar a partida ao outro aparelho.", "erro");
       },
       aoSala: function (m) {
@@ -840,6 +1013,8 @@
     S.paraSala = function () { try { r.off("value", h); } catch (e) {} };
   }
   function naSalaA(v) {
+    if (S.fase === "volta") { naSalaVolta(v); return; }
+    if (v && emJogo()) naSalaNoJogo(v, "C");
     if (!v) {
       if (noLobby()) { var s0 = S; sairDaSala(true, s0); avisoFinal("A sala foi encerrada."); redesenha(); }
       return;
@@ -877,10 +1052,150 @@
     }
   }
   function naSalaC(v) {
+    if (S.fase === "volta") { naSalaVolta(v); return; }
+    if (v && emJogo()) naSalaNoJogo(v, "A");
     if (!v) { if (noLobby()) { sairDaSala(true); avisoFinal("A sala foi encerrada pelo anfitrião."); redesenha(); } return; }
     if (v.recusados && v.recusados[S.eu.uid]) { sairDaSala(true); avisoFinal("O anfitrião recusou a sua entrada."); redesenha(); return; }
     if (v.convidado !== S.eu.uid) { if (noLobby()) { sairDaSala(true); avisoFinal("Você não está mais nesta sala."); redesenha(); } return; }
     if (S.fase === "aguardaAceite" && v.aceito === S.eu.uid && v.naSalaC === S.partidaN && v.partidaN === S.partidaN) S.c.ligar();
+  }
+
+  /* ----- a volta depois de recarregar (item 44 do GOLAÇO) -----
+     A partida em andamento sobrevive à página recarregada: (1) no banco, a queda deixa a MARCA caiuA/caiuC (a hora do servidor; o
+     onDisconnect no lugar do que apagava a sala ou tirava o convidado) e a sala continua; (2) a aba lembra a partida no sessionStorage
+     (tm:online3d:volta: o código, o papel, a partida, a conta e as duas chaves); (3) a página que volta confere a conta (o uid da sala
+     no lado dela) e a sala ainda jogando, escreve voltaA/voltaC e liga de novo com quem ficou (o anfitrião oferece, o convidado
+     responde); (4) quem ficou só deixa a ligação nova chegar ao 3D depois de conferir a chave que quem voltou mandou quando o 3D
+     abriu (pela ligação direta: nunca passa pelo banco) e a conta; (5) quem volta confere a chave de quem ficou e recebe o pedido da
+     partida (o mesmo, com online.retomar): o 3D pede o log e refaz os passos. Quem ficou espera no 3D (90 s sem W.O.; depois o W.O.
+     de sempre e o "Esperar mais"); a volta vale enquanto ele não encerra. */
+  var MARCA_VOLTA = "tm:online3d:volta", VOLTA_IDADE_MS = 30 * 60000;
+  function lerMarca() {
+    var m = null;
+    try { m = JSON.parse(global.sessionStorage.getItem(MARCA_VOLTA) || "null"); } catch (e) { m = null; }
+    if (!m || typeof m !== "object" || typeof m.codigo !== "string" || (m.papel !== "A" && m.papel !== "C") || typeof m.uid !== "string") return null;
+    if (!(agora() - (m.em || 0) < VOLTA_IDADE_MS)) { apagaMarca(); return null; }
+    return m;
+  }
+  function gravaMarca(s) {
+    if (!s || !s.c) return;
+    var m = { codigo: s.codigo, papel: s.papel, partidaN: s.partidaN, uid: s.eu.uid, nome: s.eu.nome, outro: s.outro ? { uid: s.outro.uid, nome: s.outro.nome } : null,
+      chave: s.c.chave || null, chaveOutro: s.c.chaveOutro || null, em: agora() };
+    try { global.sessionStorage.setItem(MARCA_VOLTA, JSON.stringify(m)); } catch (e) {}
+  }
+  function apagaMarca() { try { global.sessionStorage.removeItem(MARCA_VOLTA); } catch (e) {} }
+  var TS = function () { try { return global.firebase.database.ServerValue.TIMESTAMP; } catch (e) { return agora(); } };
+  // a queda deste aparelho na partida: a marca (no lugar de apagar a sala / tirar o convidado); o nó do sinal sai também
+  function armaQueda(s) {
+    if (!banco()) return;
+    var r = refSala(s.codigo), u = { rtc: null };
+    u[s.papel === "A" ? "caiuA" : "caiuC"] = TS();
+    try { r.onDisconnect().cancel(); r.onDisconnect().update(u); } catch (e) {}
+  }
+  // o fim da partida (ou sair da sala): o onDisconnect do saguão de volta e as marcas da volta saem
+  function desarmaQueda(s) {
+    if (!banco()) return;
+    var r = refSala(s.codigo);
+    // (o anfitrião caiu e não voltou — o convidado terminou pelo W.O.: a sala dele ficaria no banco sem dono, com a marca; sai)
+    if (s.papel === "C" && s.sala && s.sala.caiuA && !s.sala.voltaA) { try { r.onDisconnect().cancel(); r.remove(); } catch (e) {} return; }
+    try {
+      r.onDisconnect().cancel();
+      if (s.papel === "A") r.onDisconnect().remove();
+      else r.onDisconnect().update({ convidado: null, nomeC: null, versaoC: null, naSalaC: null, aceito: null });
+    } catch (e) {}
+    var u = { voltaA: null, voltaC: null }; u[s.papel === "A" ? "caiuA" : "caiuC"] = null;
+    try { r.update(u); } catch (e) {}
+  }
+  // na partida, pelo banco: a minha marca de queda que ficou (a conexão do banco caiu e voltou, a ligação direta não) sai e o
+  // onDisconnect se arma de novo (ele vale uma vez); quem voltou (voltaA/voltaC novo) ganha uma ligação nova
+  function naSalaNoJogo(v, ele) {
+    var minha = S.papel === "A" ? "caiuA" : "caiuC";
+    if (v[minha] && !S.limpandoQueda) {
+      S.limpandoQueda = true;
+      var u = {}; u[minha] = null;
+      var meu = S;
+      refSala(S.codigo).update(u).then(function () { if (meu === S) { S.limpandoQueda = false; armaQueda(S); } }, function () { if (meu === S) S.limpandoQueda = false; });
+    }
+    var vv = v["volta" + ele];
+    if (vv && vv !== S.voltaVisto) {
+      S.voltaVisto = vv;
+      // (o anfitrião oferece já; o convidado espera a oferta de quem voltou — a ligação velha, que caiu, sai). Com a ligação
+      // conferida ainda aberta, a volta fica pendente até ela cair (caiuJogo)
+      S.voltaPendente = S.c.religarVolta() ? null : vv;
+    }
+  }
+  /** Há uma partida desta aba para voltar (a marca no sessionStorage, com menos de 30 min)? */
+  function temVolta() { return !!lerMarca(); }
+  // a página recarregada no meio da partida: confere a conta e a sala, liga de novo com quem ficou e reabre o 3D na partida
+  function voltar() {
+    var m = lerMarca();
+    if (!m || S) return false;
+    var n = N();
+    VIEW.aviso = null;
+    S = { papel: m.papel, codigo: m.codigo, fase: "volta", eu: { uid: m.uid, nome: m.nome || "Jogador" }, outro: m.outro, sala: null, partidaN: m.partidaN || 1,
+      c: null, fonte: "club", prontoEu: false, prontoEle: false, fim: null, gravado: {}, msg: null, pedeLigarVisto: 0, timers: {}, voltaVisto: null,
+      volta: { fase: "conta" }, marca: m };
+    redesenha();
+    function desiste(msg) { var s0 = S; apagaMarca(); if (s0) { limpaTimers(s0); if (s0.paraSala) s0.paraSala(); if (s0.c) s0.c.fechar(false); } S = null; avisoFinal(msg); redesenha(); }
+    function comConta() {
+      var me = N() && N().me;
+      // a conta: a mesma desta aba quando a partida começou (o login anônimo do TM continua o mesmo depois de recarregar)
+      if (!me || me.uid !== m.uid || !banco()) { desiste("Não deu para voltar à partida: a conta online deste aparelho mudou."); return; }
+      var s = S, r = refSala(m.codigo);
+      r.once("value").then(function (snap) {
+        if (S !== s) return;
+        var v = snap.val();
+        var dono = v && (m.papel === "A" ? v.anfitriao : v.aceito === v.convidado ? v.convidado : null);
+        if (!v || v.estado !== "jogando" || (v.partidaN || 1) !== s.partidaN) { desiste("A partida acabou enquanto você estava fora."); return; }
+        if (dono !== me.uid || !s.outro || (m.papel === "A" ? v.convidado : v.anfitriao) !== s.outro.uid) { desiste("Não deu para voltar à partida: esta conta não é a dessa partida."); return; }
+        if (!m.chave || !m.chaveOutro) { desiste("Não deu para voltar à partida: ela caiu antes de os dois aparelhos se reconhecerem."); return; }
+        s.sala = v;
+        s.c = confrontoDaSala(s, { minha: m.chave, dele: m.chaveOutro });
+        ouvirSala();
+        // a marca de queda de novo (se esta página cair também) e o aviso a quem ficou
+        armaQueda(s);
+        var u = {}; u[m.papel === "A" ? "caiuA" : "caiuC"] = null; u[m.papel === "A" ? "voltaA" : "voltaC"] = agora().toString(36) + "-" + (u32() % 1000000).toString(36);
+        s.volta = { fase: "ligando" };
+        s.c.voltar();
+        r.update(u);
+        redesenha();
+      }).catch(function () { if (S === s) desiste("Não deu para voltar à partida. Confira a internet e tente de novo."); });
+    }
+    try { n.init(); } catch (e) {}
+    if (n && n.ready) comConta();
+    else if (n) {
+      n.onReady(function () { if (S && S.fase === "volta" && S.volta && S.volta.fase === "conta") comConta(); });
+      S.timers.conta = setTimeout(function () { if (S && S.fase === "volta" && S.volta && S.volta.fase === "conta") desiste("Não deu para voltar à partida: a conta online não ficou pronta."); }, api.CONTA_MS * 2);
+    } else desiste("Não deu para voltar à partida: o online não está disponível.");
+    return true;
+  }
+  // a sala ao vivo enquanto volto: acabou ou sumiu = a volta não dá
+  function naSalaVolta(v) {
+    if (!v || v.estado !== "jogando") {
+      var s0 = S;
+      apagaMarca();
+      limpaTimers(s0); if (s0.paraSala) s0.paraSala(); if (s0.c) s0.c.fechar(false);
+      S = null;
+      avisoFinal("A partida acabou enquanto você estava fora.");
+      redesenha();
+    }
+  }
+  // "Tentar de novo" na volta: outra ligação (o convidado avisa de novo pelo banco; o anfitrião oferece de novo)
+  function tentarVolta() {
+    if (!S || S.fase !== "volta" || !S.c) return;
+    S.volta = { fase: "ligando" };
+    S.c.voltar();
+    var u = {}; u[S.papel === "A" ? "voltaA" : "voltaC"] = agora().toString(36) + "-" + (u32() % 1000000).toString(36);
+    refSala(S.codigo).update(u);
+    redesenha();
+  }
+  function desistirVolta() {
+    var s0 = S;
+    if (!s0) return;
+    apagaMarca();
+    limpaTimers(s0); if (s0.paraSala) s0.paraSala(); if (s0.c) s0.c.fechar(false);
+    S = null;
+    redesenha();
   }
 
   /* ----- aceitar / recusar (anfitrião) ----- */
@@ -1072,6 +1387,7 @@
   /* ----- 7. resultado (a sala) ----- */
   function num(x) { x = Number(x); return isFinite(x) ? Math.max(0, Math.round(x)) : 0; }
   function fimJogo(fim) {
+    apagaMarca(); desarmaQueda(S); clearInterval(S.timers.marca);
     S.fim = { r3: fim.r3, online: fim.online, abandono: false };
     if (S.papel === "A") refSala(S.codigo).update({ estado: "fim" });
     gravaResultado();
@@ -1079,7 +1395,8 @@
     TM.ui.go("online3d");
   }
   function saiuJogo(fim) {
-    S.fim = { r3: null, online: fim.online, abandono: fim.abandono, semQuadro: fim.semQuadro };
+    apagaMarca(); desarmaQueda(S); clearInterval(S.timers.marca);
+    S.fim = { r3: null, online: fim.online, abandono: fim.abandono, semQuadro: fim.semQuadro, motivo: fim.motivo || null };
     if (fim.abandono) {
       var fp = null; try { fp = TM.fairplay ? TM.fairplay.recordAbandon() : null; } catch (e) {}
       S.fim.fp = fp;
@@ -1128,9 +1445,10 @@
     s = s || S;
     if (!s) return;
     if (S === s) S = null;
+    if (s.fase === "jogo" || s.fase === "volta") apagaMarca();
     limpaTimers(s);
     if (s.paraSala) s.paraSala();
-    s.c.fechar(true);
+    if (s.c) s.c.fechar(true);
     if (semBanco || !banco()) return;
     var r = refSala(s.codigo);
     try { r.onDisconnect().cancel(); } catch (e) {}
@@ -1151,10 +1469,13 @@
   /* ---------- telas ---------- */
   TM.ui.register("online3d", function (screen, params) {
     params = params || {};
+    // (item 44 do GOLAÇO) a página recarregada no meio da partida: voltar a ela (uma vez por carga)
+    if (params.volta && !S && !VIEW.voltaFeita) { VIEW.voltaFeita = true; voltar(); }
     if (params.codigo && !VIEW.autoFeito) VIEW.codigoAuto = limpaCodigo(params.codigo);
     screen.appendChild(TM.ui.topbar("Online 3D", function () {
       if (!S) { TM.ui.go("modes"); return; }
       if (emJogo()) return;
+      if (S.fase === "volta") { desistirVolta(); return; }
       confirmaSair(function () { TM.ui.go("online3d"); });
     }));
     var corpo = el("div", { class: "panel-narrow o3d" });
@@ -1175,6 +1496,7 @@
     else if (f === "falhou") desenhaFalhou(corpo);
     else if (f === "times") desenhaTimes(corpo);
     else if (f === "jogo") corpo.appendChild(cartao("Partida em andamento", "O estádio 3D está aberto por cima desta tela.", []));
+    else if (f === "volta") desenhaVolta(corpo);
     else if (f === "resultado") desenhaResultado(corpo);
   }
   function cartao(titulo, texto, botoes, cls) {
@@ -1230,6 +1552,25 @@
   function indisponivel(corpo, msg) {
     corpo.appendChild(cartao("Online indisponível", msg ? "Não foi possível conectar à conta online (" + msg + "). Confira a internet e tente de novo." : "Não foi possível conectar à conta online. Confira a internet e tente de novo.",
       [botao("Tentar de novo", function () { TM.ui.go("online3d"); }, "btn primary")]));
+  }
+
+  /* (item 44 do GOLAÇO) voltando à partida depois de recarregar */
+  function desenhaVolta(corpo) {
+    linhaSala(corpo);
+    var v = S.volta || {}, nome = S.outro ? S.outro.nome : "o outro jogador";
+    if (v.fase === "falhou") {
+      var bts = [botao("Sair", function () { desistirVolta(); }, "btn ghost")];
+      if (!v.recusada) bts.unshift(botao("Tentar de novo", tentarVolta, "btn primary"));
+      corpo.appendChild(cartao("Não deu para voltar", v.msg || TEXTO_FALHA, bts, "o3d-falha"));
+      return;
+    }
+    var txt = v.fase === "conta" ? "Conferindo a sua conta online…" : v.fase === "conferindo" ? "Ligado. Conferindo os dois aparelhos…" : "Ligando de novo com " + nome + "…";
+    corpo.appendChild(el("div", { class: "next-match o3d-cartao" }, [
+      el("div", { class: "nm-label", text: "Voltando à partida" }),
+      el("div", { class: "o3d-ligando", role: "status" }, [el("span", { class: "o3d-giro", "aria-hidden": "true" }), el("span", { text: txt })]),
+      el("p", { class: "intro-text o3d-txt", text: nome + " está esperando você. A partida continua de onde parou." }),
+      el("div", { class: "o3d-acoes" }, [botao("Sair", function () { desistirVolta(); }, "btn ghost")])
+    ]));
   }
 
   /* anfitrião: a sala criada, esperando alguém */
@@ -1410,6 +1751,8 @@
       return;
     }
     if (!F.r3) {
+      // (item 44 do GOLAÇO: o 3D de quem voltou não conseguiu a partida — o outro não respondeu, ela já tinha acabado)
+      if (F.motivo === "volta") { corpo.appendChild(cartao("Não deu para voltar à partida", on.volta === "recusada" ? "A partida já tinha acabado." : (S.outro ? S.outro.nome : "O outro jogador") + " não respondeu.", acoes)); return; }
       corpo.appendChild(cartao("A partida não aconteceu", F.semQuadro ? "O estádio 3D não abriu neste aparelho." : "A partida foi encerrada sem resultado.", acoes));
       return;
     }
@@ -1441,6 +1784,9 @@
     /** O QR (SVG) de um texto (o link do convite): o Leilão usa o mesmo. */
     qrSvg: qrSvg,
     criarSala: function () { criarSala(0); },
+    /** (item 44 do GOLAÇO) Esta aba tem uma partida para voltar (a marca no sessionStorage)? E voltar a ela. */
+    temVolta: temVolta,
+    voltar: function () { return voltar(); },
     entrar: function (codigo) { entrar(codigo, null); },
     /** (item 43 do GOLAÇO) o convite pela lista de amigos: o aceitar e o recusar da janela de convite (js/online.js). */
     aceitarConvite: aceitarConvite,
@@ -1449,11 +1795,14 @@
     /** Um retrato do estado deste aparelho (testes). */
     estado: function () {
       if (!S) return { fase: null, aviso: VIEW.aviso };
-      return { fase: S.fase, papel: S.papel, codigo: S.codigo, partidaN: S.partidaN, outro: S.outro, rtt: S.c.rtt, D0: S.c.D0,
-        lig: S.c.lig ? S.c.lig.info() : null, meu: S.c.meu && S.c.meu.info, dele: S.c.dele && S.c.dele.info, prontoEu: S.prontoEu, prontoEle: S.prontoEle,
-        pedido: S.c.pedido ? { id: S.c.pedido.id, online: S.c.pedido.online } : null, porta: !!S.c.porta, fim: S.fim, msg: S.msg, aviso: VIEW.aviso,
+      var c = S.c || {};
+      return { fase: S.fase, papel: S.papel, codigo: S.codigo, partidaN: S.partidaN, outro: S.outro, rtt: c.rtt, D0: c.D0,
+        lig: c.lig ? c.lig.info() : null, meu: c.meu && c.meu.info, dele: c.dele && c.dele.info, prontoEu: S.prontoEu, prontoEle: S.prontoEle,
+        pedido: S.c && S.c.pedido ? { id: S.c.pedido.id, online: S.c.pedido.online } : null, porta: !!(S.c && S.c.porta), fim: S.fim, msg: S.msg, aviso: VIEW.aviso,
         amigos: VIEW.amigos && VIEW.amigos.lista ? VIEW.amigos.lista.map(function (f) { return { uid: f.uid, nome: f.nome, online: f.online }; }) : null,
-        convites: (S.sala && S.sala.convites) || null };
+        convites: (S.sala && S.sala.convites) || null,
+        // (item 44 do GOLAÇO) a volta: a fase dela (quem volta), a do confronto (as chaves, emVolta, voltaOk) e a marca da aba
+        volta: S.volta, confronto: S.c ? S.c.estado().volta : null, marca: !!lerMarca() };
     }
   };
 })(window);

@@ -129,7 +129,8 @@ export const TEMPOS_NODE = {
   // online 1×1 (medidos aqui, máquina dividida; acertar pelo log do CI)
   'teste-math-proibido.mjs': 30,
   'teste-dois-humanos.mjs': 140,
-  'teste-online.mjs': 30,
+  // (item 44: + os R da volta — 6 quedas com dois aparelhos, como as 5 redes do O2 —: ~+35 s; 100 s aqui com a carga ~14)
+  'teste-online.mjs': 65,
   // ainda fora da main (ramo golaco/dominio-sem-passar): 687 s num processo só no CI
   'teste-nao-passa.mjs': 687,
 };
@@ -205,6 +206,9 @@ export const TEMPOS_NAVEGADOR = {
   // principal 305 s com a carga ~5; estimado ~+130 s; acertar pelo log do CI)
   'teste-online-tela.mjs --so principal,p8,p10': 460,
   'teste-online-tela.mjs --so p11': 330,
+  // (item 44: a volta — duas abas até o fim de uma partida de 2 × 24 s com as duas recargas; 800–900 s aqui com a carga ~25; acertar
+  // pelo log do CI)
+  'teste-online-tela.mjs --so volta': 420,
   // (item 42: o P12, uma sessão de duas abas com a rede de mentira — 67 s aqui com a carga ~17; item 98: + o P13, outra sessão
   // de duas abas no PC com as pausas e o Sair armado — 151 s aqui com a carga ~15; estimado; acertar pelo log do CI)
   'teste-online-tela.mjs --so p12,p13': 230,

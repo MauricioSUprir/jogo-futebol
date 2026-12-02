@@ -30,6 +30,9 @@
 //  O16 (o par do Modo Leilão) o bit E_SIMULAR do "Simular partida" da tela antes do jogo: livre e sem mexer na fase.
 //  O17 (a revisão do PR 5 do Leilão) o motivo do W.O.: o abandono 'saiu' (nada depois do apito), a ligação fechada 'caiu', 90 s 'sumiu'
 //      (online-pagina.js woDe, puro) e os textos da queda no par (a partida simulada) e na sala (o W.O.)
+//  R1–R4 (item 44) a volta depois de recarregar a página: o log das entradas (online.js logDaSessao/retomarSessao), o mesmo jogo
+//      depois da volta em 6 quedas, a dessincronia pelo log e o tamanho do log (ver blocoVolta, no fim do arquivo);
+//      `--so volta` roda só eles
 //  O18 (item 42) o sinal da conexão no HUD (online-pagina.js leituraSinal, proximoSinal e criarMedidorSinal, puros; a página usa o
 //      mesmo medidor): a) as faixas pela mediana E pelo p95 do RTT (a menor das duas) e a leitura que só sobe depois de 2
 //      seguidas (desce na hora; sem pacote, 'instavel' na hora); b) o medidor nas redes do O2, lendo a sessão de verdade 2 vezes
@@ -64,6 +67,14 @@ function linha(nome, medido, meta, ok) { linhas.push([nome, medido, meta, ok ? '
 function gerador(sem) {
   let s = (sem * 2654435761) >>> 0 || 1;
   return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+}
+
+// (item 44) --so volta: só os itens R da volta depois de recarregar (blocoVolta, no fim do arquivo)
+if (arg('--so', null) === 'volta') {
+  await blocoVolta();
+  console.log(tabelaTexto([['item', 'medido', 'meta', 'resultado'], ...linhas]));
+  console.log(`\nteste-online --so volta: ${reprovou ? `REPROVOU (${reprovou} itens)` : 'PASSOU'} em ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  process.exit(reprovou ? 1 : 0);
 }
 
 // ------------------------------------------------------------------ O1 formato
@@ -416,6 +427,277 @@ let xAusencia = null;
     tem ? `${m.map(x => x ?? 'nada').join(', ')}; par "${tPar.slice(0, 2).join(' ')}"; sala "${tSala.slice(0, 2).join(' ')}"` : 'sem woDe/textosQueda',
     'saiu, nada, caiu, sumiu, nada; simulada; W.O.',
     tem && m.join() === 'saiu,,caiu,sumiu,' && /simulada/.test(tPar[1]) && /simular/.test(tPar[2]) && /W\.O\./.test(tSala[1]) && /W\.O\./.test(tSala[2]) && /caiu/.test(tPar[0]));
+}
+
+// ------------------------------------------------------------------ R (item 44): a volta depois de recarregar a página
+// (os itens R e não O18+: a frente do sinal, do convite e da pausa do online — itens 42, 43 e 98 — usa O18 e O19)
+await blocoVolta();
+
+/**
+ * R (item 44; contrato "Online 1×1", parte "A volta depois de recarregar"): um aparelho CAI no meio da partida (a página
+ * recarregada: o mundo e a sessão somem, as mensagens para ele se perdem) e um aparelho NOVO volta no lugar dele, com um mundo
+ * recriado do pedido (a mesma semente) e uma sessão nova. Ele pede o log ('retomar', pelo canal confiável), quem ficou responde
+ * com o log (online.js logDaSessao → logParaTexto), o novo refaz os passos SEM desenhar (retomarSessao → passoOnline … →
+ * completarVolta), avisa ('retomado') e o jogo segue. Confere:
+ *  R1 o log pelo texto: logDoTexto(logParaTexto(log)) = o log (entradas sorteadas e repetidas, ações, hashes) e os logs ruins
+ *     recusados (lado errado, bit reservado, tamanho, ação do time trocado, hash fora do marco, base64 e contagem quebrados);
+ *  R2 o MESMO jogo depois da volta, em 6 quedas: o hash de quem ficou e o do aparelho novo (os passos refeitos e os jogados
+ *     depois) a cada 60 passos = o de uma REFERÊNCIA que roda as entradas e as ações que quem ficou rodou — 0 diferentes, sem
+ *     dessincronia, a partida segue até o fim do teste: (a) 15±10 ms; (b) 40±20 ms, 2% de perda e os últimos 150 ms de pacotes
+ *     do aparelho que caiu chegando DEPOIS do log (sem o esperaVolta do online.js eles gravariam entradas que o novo produz de
+ *     novo); (c) quem fica num replay local na hora da queda (ele tem entradas do outro à frente do passo dele); (d) edições do
+ *     time e uma ação do que cai marcada para um passo que ainda não rodou; (e) duas quedas; (f) cai o ANFITRIÃO (lado 0);
+ *  R3 dessincronia: um hash trocado no log — o aparelho novo acusa ao refazer o passo daquele marco;
+ *  R4 o tamanho do log de uma partida de 2 × 10 min (a mais longa: ~75 mil passos por lado) pela rede: com a pessoa do teste e
+ *     com o analógico mudando a cada passo (o pior caso), e o custo do passo refeito;
+ *  R5 os avisos da volta (online-pagina.js, puros): a queda com a contagem de 90 s sem W.O., o outro voltando com o andamento e
+ *     o texto de quem volta.
+ */
+async function blocoVolta() {
+  const fns = ['logDaSessao', 'logValido', 'retomarSessao', 'completarVolta', 'outroVoltou', 'logParaTexto', 'logDoTexto'];
+  const falta = fns.filter(f => typeof O[f] !== 'function');
+  if (falta.length) {
+    linha('R1–R4 a volta depois de recarregar (item 44): o log no online.js', `sem ${falta.join(', ')}`, 'as funções do log', false);
+    return;
+  }
+  // ---------------------------------------------------------------- R1 o log pelo texto e os logs ruins
+  {
+    const r = gerador(44);
+    const s = O.criarSessao({ lado: 0, D: 4 }), t = O.criarSessao({ lado: 1, D: 4 });
+    let e = { x: 0, z: 0, botoes: 0 };
+    for (let i = 0; i < 5000; i++) {
+      if (r() < 0.1) e = { x: r() * 2 - 1, z: r() * 2 - 1, mx: r() < 0.5 ? r() * 2 - 1 : null, mz: r() * 2 - 1, botoes: Math.floor(r() * 0x8000) | (r() < 0.05 ? BOTAO.PULINHO : 0), ia: r() < 0.1 };
+      const acao = i === 700 ? { tipo: 'editarTime', time: 0, base: 1 } : null;
+      O.produzir(s, { ...e, repete: r() < 0.3 }, acao);
+      O.produzir(t, e);
+    }
+    // as entradas de t chegam em s em ordem até ~2900 e um pacote depois de um BURACO (o protocolo não faz buraco — cada pacote
+    // começa no que o outro confirmou —, mas o log não confia: o que está além do remSeq é esquecido)
+    for (let k = 0; k < 180; k++) { t.ackDoOutro = s.remSeq; O.receber(s, O.pacote(t, k), k); }
+    const remAntes = s.remSeq;
+    t.ackDoOutro = s.remSeq + 5; O.receber(s, O.pacote(t, 999), 999);
+    const buraco = s.rem.tem[remAntes + 6] === 1 && s.remSeq === remAntes;
+    for (let n = 0; n < 1200; n++) { s.n = n; if (O.podePassar(s)) O.passou(s); }
+    O.registrarHash(s, 60, 123456); O.registrarHash(s, 120, 0xffffffff);
+    const log = O.logDaSessao(s), txt = JSON.parse(JSON.stringify(O.logParaTexto(log))), de = O.logDoTexto(txt);
+    const igual = !!de && de.loc.length === log.loc.length && de.loc.every((v, i) => v === log.loc[i]) && de.rem.every((v, i) => v === log.rem[i])
+      && JSON.stringify(de.acoes) === JSON.stringify(log.acoes) && JSON.stringify(de.hashes) === JSON.stringify(log.hashes) && de.n === log.n && de.D === log.D;
+    const ok1 = igual && O.logValido(de, 1) && !O.logValido(de, 0) && buraco && log.rem.length / O.BYTES === remAntes && s.rem.tem[remAntes + 6] === 0
+      && s.esperaVolta === true && log.acoes.some(([n, tm]) => n === 704 && tm === 0);
+    // os ruins
+    const ruim = f => { const x = { ...de, loc: de.loc.slice(), rem: de.rem.slice(), acoes: de.acoes.map(a => a.slice()), hashes: de.hashes.map(h => h.slice()) }; f(x); return O.logValido(x, 1); };
+    const ruins = [
+      ruim(x => { x.lado = 1; }), ruim(x => { x.loc[5] = 0x80; }), ruim(x => { x.rem = x.rem.slice(0, x.rem.length - 1); }),
+      ruim(x => { x.acoes.push([10, 0, { tipo: 'editarTime', time: 1 }]); }), ruim(x => { x.hashes.push([61, 5]); }),
+      ruim(x => { x.v = 2; }), ruim(x => { x.D = 40; }), ruim(x => { x.acoes.push([x.loc.length, 0, { time: 0 }]); }),
+    ].filter(Boolean).length;
+    const quebrados = [O.logDoTexto({ ...txt, loc: txt.loc.slice(0, -4) }), O.logDoTexto({ ...txt, nLoc: txt.nLoc + 1 }), O.logDoTexto({ ...txt, rem: '!!!!' }), O.logDoTexto(null)].filter(Boolean).length;
+    linha('R1 o log da volta pelo texto: igual ida e volta (entradas, ações, hashes), só as entradas confirmadas do outro (o que veio depois de um buraco é esquecido), e 12 logs ruins recusados',
+      `igual ${igual}, válido para o lado certo e sem o depois do buraco ${ok1}; ruins aceitos ${ruins}/8, quebrados lidos ${quebrados}/4; ${JSON.stringify(txt).length} caracteres`,
+      'sim, sim; 0/8, 0/4', ok1 && ruins === 0 && quebrados === 0);
+  }
+
+  // ---------------------------------------------------------------- R2 cai e volta: o mesmo jogo
+  function rodarVolta(cfg) {
+    const rede = criarRede({ semente: cfg.sem * 31, ...cfg.rede });
+    const D = O.atrasoPorRtt(2 * ((cfg.rede.lat ?? 40) + (cfg.rede.var ?? 20)));
+    const r = gerador(cfg.sem * 977);
+    const SEM = 400 + cfg.sem, Q = cfg.quem ?? 1;
+    let geracao = 0;
+    const mk = (lado, volta) => ({
+      lado, m: P.criarPartida({ semente: SEM, humanos: [0, 1], humano: lado, minutosPorTempo: 2 }), s: O.criarSessao({ lado, D }),
+      pessoa: criarPessoa(cfg.sem + 10 * geracao++, lado), prox: rede.agora, acum: 0, hashes: new Map(), vivo: true, edicoes: 0,
+      volta: volta ? { id: `v${geracao}`, pedido: -1e9, ok: false } : null, logs: new Map(), refeitos: 0, msRefazer: 0, segura: null, acaoForcada: false,
+    });
+    const devs = [mk(0), mk(1)];
+    const quedas = cfg.quedas.map(q => ({ ...q }));
+    let segurados = null, voltas = 0, refeitosTot = 0, msRef = 0, dessincs = 0, pedidos = 0, logsMandados = 0;
+    const fim = d => d.s.n >= PASSOS;
+    for (let ms = 0; ms < PASSOS * PASSO_MS * 4 && !(devs.every(d => d.vivo && !d.volta?.pendente && fim(d))); ms++) {
+      rede.agora = ms;
+      // a queda: o aparelho Q some (o mundo e a sessão); o que estava a caminho dele se perde
+      const q = quedas[0];
+      if (q && ms === q.em) { devs[Q].vivo = false; devs[Q].voltaEm = ms + q.fora; quedas.shift(); }
+      if (!devs[Q].vivo && ms === devs[Q].voltaEm) { devs[Q] = mk(Q, true); voltas++; }
+      for (const d of devs) {
+        const chegou = rede.entregar(d.lado);
+        if (!d.vivo) continue;
+        for (const msg of chegou) {
+          if (msg.tipo === 'j') { O.receber(d.s, msg.dado, ms); continue; }
+          const c = msg.dado;
+          if (c.tipo === 'acao') O.receberAcao(d.s, c.n, c.acao);
+          else if (c.tipo === 'hash') O.receberHash(d.s, c.n, c.h);
+          else if (c.tipo === 'retomar' && c.lado === 1 - d.lado) {
+            // quem ficou: o MESMO log para o mesmo pedido (o pedido repetido não esquece de novo o que o novo já mandou)
+            let lg = d.logs.get(c.id);
+            if (!lg) { lg = O.logParaTexto(O.logDaSessao(d.s)); d.logs.set(c.id, lg); logsMandados++; }
+            rede.controle(d.lado, { tipo: 'log', para: c.id, log: lg });
+            // (b) os pacotes do aparelho velho que estavam presos no caminho chegam DEPOIS do log
+            if (segurados) { for (const ab of segurados) rede.jogo(Q, ab); segurados = null; }
+          } else if (c.tipo === 'log' && d.volta && !d.volta.ok && c.para === d.volta.id) {
+            const t1 = performance.now();
+            if (!O.retomarSessao(d.s, O.logDoTexto(c.log))) continue;
+            while (O.podePassar(d.s)) {
+              const { e, acoes } = O.entradas(d.s);
+              O.passoOnline(d.m, e, acoes, FNS);
+              O.passou(d.s);
+              const n = d.s.n - 1;
+              if (n % O.HASH_CADA === 0) { const h = S.hashMundo(d.m); d.hashes.set(n, h); O.registrarHash(d.s, n, h); }
+              d.refeitos++;
+            }
+            refeitosTot += d.refeitos; msRef += performance.now() - t1;
+            O.completarVolta(d.s);
+            for (const [n, h] of d.s.hashesLoc) rede.controle(d.lado, { tipo: 'hash', n, h });
+            rede.controle(d.lado, { tipo: 'retomado', n: d.s.n });
+            d.volta.ok = true; d.prox = ms; d.acum = 0;
+          } else if (c.tipo === 'retomado') O.outroVoltou(d.s);
+        }
+        // o aparelho novo pedindo o log (a cada 1 s até chegar: no navegador a 1ª mensagem pode se perder antes do outro ouvir)
+        if (d.volta && !d.volta.ok) {
+          if (ms - d.volta.pedido >= 1000) { d.volta.pedido = ms; pedidos++; rede.controle(d.lado, { tipo: 'retomar', lado: d.lado, id: d.volta.id }); }
+          continue;
+        }
+        if (ms < d.prox || fim(d)) continue;
+        d.prox += PASSO_MS;
+        // (c) o "replay" local de quem fica, na hora da queda
+        if (cfg.replay && d.lado !== Q && ms === cfg.replay[0]) d.segura = cfg.replay[1];
+        if (d.segura != null && ms >= d.segura) d.segura = null;
+        let quer = 0;
+        if (d.segura == null) { d.acum += PASSO_MS; quer = O.passosDoQuadro(d.s, Math.min(5, Math.floor(d.acum / PASSO_MS)), ms); }
+        let rodou = 0;
+        const leitura = d.pessoa();
+        for (let i = 0; i < quer; i++) {
+          if (!O.podePassar(d.s)) break;
+          const { e, acoes } = O.entradas(d.s);
+          O.passoOnline(d.m, e, acoes, FNS);
+          O.passou(d.s);
+          O.ajustarAtraso(d.s, false);
+          const n = d.s.n - 1;
+          if (n % O.HASH_CADA === 0) { const h = S.hashMundo(d.m); d.hashes.set(n, h); O.registrarHash(d.s, n, h); rede.controle(d.lado, { tipo: 'hash', n, h }); }
+          let acao = null;
+          // (d) edições dos dois lados e uma ação do que cai, marcada para um passo que ainda não rodou quando ele cai
+          const qa = cfg.acaoAntes && d.lado === Q && !d.acaoForcada && quedas[0] && ms >= quedas[0].em - 100;
+          if ((qa || r() < (cfg.edicoes ?? 0.0015)) && d.m.partida.estado === 'jogo') { acao = edicao(d.m, d.lado, d.edicoes++); if (qa) d.acaoForcada = true; }
+          const nProd = O.produzir(d.s, { ...leitura, repete: i > 0 }, acao);
+          if (acao) rede.controle(d.lado, { tipo: 'acao', n: nProd, acao });
+          rodou++;
+        }
+        d.acum -= rodou * PASSO_MS;
+        if (rodou < quer) d.acum = Math.min(d.acum, PASSO_MS / 2);
+        O.marcarParado(d.s, quer > 0 && rodou === 0, ms);
+        const ab = O.pacote(d.s, ms, 0);
+        // (b) os últimos 150 ms do aparelho que vai cair ficam presos no caminho (chegam depois do log)
+        if (cfg.velhosDepois && d.lado === Q && quedas[0] && ms >= quedas[0].em - 150 && ms < quedas[0].em) (segurados ??= []).push(ab);
+        else rede.jogo(d.lado, ab);
+        if (d.s.dessinc) dessincs++;
+      }
+    }
+    // a REFERÊNCIA: o que quem ficou rodou (as entradas dele e as do outro, e as ações dele)
+    const V = devs[1 - Q], N = devs[Q];
+    const ref = P.criarPartida({ semente: SEM, humanos: [0, 1], humano: 0, minutosPorTempo: 2 });
+    const nMax = Math.min(V.s.n, N.s.n), refHash = new Map();
+    const acoesV = new Map();
+    for (const [n, t, a] of V.s.feitas) { if (!acoesV.has(n)) acoesV.set(n, []); acoesV.get(n).push(a); }
+    for (let n = 0; n < nMax; n++) {
+      const eV = O.decodificar(V.s.loc.buf, n * O.BYTES), eO = O.decodificar(V.s.rem.buf, n * O.BYTES);
+      O.passoOnline(ref, V.lado === 0 ? { 0: eV, 1: eO } : { 0: eO, 1: eV }, acoesV.get(n) ?? null, FNS);
+      if (n % O.HASH_CADA === 0) refHash.set(n, S.hashMundo(ref));
+    }
+    let difs = 0, comp = 0;
+    for (const d of [V, N]) for (const [n, h] of d.hashes) { if (!refHash.has(n)) continue; comp++; if (refHash.get(n) !== h) difs++; }
+    return { cfg, nV: V.s.n, nN: N.s.n, difs, comp, voltas, refeitos: refeitosTot, msRef, dessincs: dessincs + (V.s.dessinc ? 1 : 0) + (N.s.dessinc ? 1 : 0),
+      pedidos, logsMandados, descartadosV: V.s.descartados, acoes: V.s.feitas.length, depois: N.s.n - N.refeitos };
+  }
+  const QUEDAS = [
+    { nome: '(a) 15±10 ms, B cai aos 25 s e volta 4 s depois', rede: { lat: 15, var: 10 }, sem: 11, quedas: [{ em: 25000, fora: 4000 }] },
+    { nome: '(b) 40±20 ms, 2% de perda, os últimos 150 ms de B chegam DEPOIS do log', rede: { lat: 40, var: 20, perda: 0.02 }, sem: 12, quedas: [{ em: 38000, fora: 3000 }], velhosDepois: true },
+    { nome: '(c) A num replay local (3 s) que começa 1 s antes de B cair', rede: { lat: 30, var: 10 }, sem: 13, quedas: [{ em: 30000, fora: 2500 }], replay: [29000, 32000] },
+    { nome: '(d) edições dos dois e uma ação de B para um passo que ainda não rodou', rede: { lat: 30, var: 10 }, sem: 14, quedas: [{ em: 33000, fora: 3000 }], edicoes: 0.004, acaoAntes: true },
+    { nome: '(e) B cai duas vezes (aos 15 s e aos 42 s)', rede: { lat: 30, var: 15, perda: 0.01 }, sem: 15, quedas: [{ em: 15000, fora: 3000 }, { em: 42000, fora: 5000 }] },
+    { nome: '(f) cai o ANFITRIÃO (lado 0) aos 28 s', rede: { lat: 30, var: 10 }, sem: 16, quem: 0, quedas: [{ em: 28000, fora: 3500 }] },
+  ];
+  for (const cfg of QUEDAS) {
+    const x = rodarVolta(cfg);
+    const nq = cfg.quedas.length;
+    linha(`R2 cai e volta com o log: o MESMO jogo — ${cfg.nome}`,
+      `${x.difs} diferentes de ${x.comp} hashes; ${x.voltas}/${nq} voltas, ${x.refeitos} passos refeitos, ${x.depois} jogados depois; passos ${x.nV}/${x.nN}; dessincronia ${x.dessincs}; ${x.acoes} ações`,
+      `0 e ≥ 40 hashes; ${nq} volta(s); até ${PASSOS}`,
+      x.difs === 0 && x.comp >= 40 && x.voltas === nq && x.refeitos > 0 && x.nV >= PASSOS && x.nN >= PASSOS && x.dessincs === 0 && (!cfg.acaoAntes || x.acoes >= 2));
+    if (cfg.velhosDepois) linha('R2b os pacotes velhos que chegam depois do log não entram (esperaVolta)', `${x.descartadosV} descartados em quem ficou`, '≥ 1 (e o R2b igual)', x.descartadosV >= 1 && x.difs === 0);
+    if (cfg.sem === 11) linha('R2 custo do passo refeito (sem desenhar)', `${(x.msRef / Math.max(1, x.refeitos)).toFixed(3)} ms por passo (${x.refeitos} passos em ${(x.msRef / 1000).toFixed(2)} s)`, 'informativo', true);
+  }
+
+  // ---------------------------------------------------------------- R3 dessincronia pelo log
+  {
+    const cfg = { rede: { lat: 20, var: 5 }, sem: 21 };
+    const D = 4, A = { m: P.criarPartida({ semente: 421, humanos: [0, 1], humano: 0, minutosPorTempo: 2 }), s: O.criarSessao({ lado: 0, D }) };
+    const B = O.criarSessao({ lado: 1, D }), pA = criarPessoa(cfg.sem, 0), pB = criarPessoa(cfg.sem, 1);
+    // A joga 900 passos com as entradas de B chegando direto (sem rede: a sessão de B só produz)
+    for (let n = 0; n < 900; n++) {
+      O.receber(A.s, O.pacote(B, n), n); B.ackDoOutro = A.s.remSeq;
+      if (!O.podePassar(A.s)) { O.produzir(B, pB()); n--; continue; }
+      const { e, acoes } = O.entradas(A.s); O.passoOnline(A.m, e, acoes, FNS); O.passou(A.s);
+      if ((A.s.n - 1) % O.HASH_CADA === 0) O.registrarHash(A.s, A.s.n - 1, S.hashMundo(A.m));
+      O.produzir(A.s, pA());
+    }
+    const txt = O.logParaTexto(O.logDaSessao(A.s));
+    const tr = txt.hashes.findIndex(([n]) => n === 600);
+    txt.hashes[tr] = [600, (txt.hashes[tr][1] ^ 1) >>> 0];
+    const N = { m: P.criarPartida({ semente: 421, humanos: [0, 1], humano: 1, minutosPorTempo: 2 }), s: O.criarSessao({ lado: 1, D }) };
+    const ok = O.retomarSessao(N.s, O.logDoTexto(txt));
+    let acusou = null;
+    while (ok && O.podePassar(N.s)) {
+      const { e, acoes } = O.entradas(N.s); O.passoOnline(N.m, e, acoes, FNS); O.passou(N.s);
+      const n = N.s.n - 1;
+      if (n % O.HASH_CADA === 0) { O.registrarHash(N.s, n, S.hashMundo(N.m)); if (N.s.dessinc && acusou == null) acusou = N.s.dessinc.n; }
+    }
+    linha('R3 um hash trocado no log: o aparelho novo acusa a dessincronia ao refazer aquele marco', `acusou no passo ${acusou ?? '—'}`, '600', ok && acusou === 600);
+  }
+
+  // ---------------------------------------------------------------- R5 os avisos da volta (online-pagina.js, puros)
+  {
+    const OP = await imp('online-pagina.js');
+    const tem = ['textosEsperaVolta', 'textosVoltando', 'textoQuemVolta'].every(f => typeof OP[f] === 'function') && OP.VOLTA_MS === 90000;
+    let err = tem ? [] : ['sem as funções'];
+    if (tem) {
+      const ck = (x, re, rot) => { if (!re.test(x)) err.push(`${rot}: "${x}"`); };
+      const [t0, s0] = OP.textosEsperaVolta('Bia', 1500);
+      ck(t0, /^A ligação com Bia caiu\.$/, 'caiu'); ck(s0, /^Esperando Bia voltar · 1:29$/, 'contagem 1,5 s');
+      ck(OP.textosEsperaVolta('Bia', 89001)[1], /· 0:01$/, 'contagem 89 s');
+      ck(OP.textosEsperaVolta('Bia', 90000)[0], /^Bia não voltou\.$/, 'prazo');
+      ck(OP.textosEsperaVolta('Bia', 90000)[1], /W\.O\./, 'prazo W.O.');
+      ck(OP.textosEsperaVolta('Bia', 120000, 150000)[1], /· 0:30$/, '"Esperar mais"');
+      ck(OP.textosVoltando('Bia', null).join(' '), /^Bia está voltando à partida… Recarregando/, 'voltando sem andamento');
+      ck(OP.textosVoltando('Bia', 0.376)[1], /· 37%$/, 'voltando 37%');
+      ck(OP.textosVoltando('Bia', 1)[1], /· 99%$/, 'voltando nunca 100% antes de voltar');
+      ck(OP.textoQuemVolta('pedindo', 0, 'Bia'), /Conectando com Bia/, 'quem volta pedindo');
+      ck(OP.textoQuemVolta('refazendo', 0.5, 'Bia'), /50%$/, 'quem volta refazendo');
+      ck(OP.textoQuemVolta('recusada', 0, 'Bia'), /já acabou/, 'recusada');
+      ck(OP.textoQuemVolta('sem-resposta', 0, 'Bia'), /Bia não respondeu/, 'sem resposta');
+      const todos = [OP.textosEsperaVolta('Bia', 5000), OP.textosEsperaVolta('Bia', 95000), OP.textosVoltando('Bia', 0.2), OP.textoQuemVolta('pedindo', 0, 'Bia')].flat().join(' ');
+      if (/\p{Extended_Pictographic}/u.test(todos)) err.push('emoji');
+    }
+    linha('R5 os avisos da volta: a queda com a contagem de 90 s sem W.O., depois o W.O.; o outro voltando com o andamento; quem volta',
+      err.length ? `errados: ${err.slice(0, 3).join(' · ')}` : '13 textos certos, sem emoji', '0 errados', !err.length);
+  }
+
+  // ---------------------------------------------------------------- R4 o tamanho do log da partida mais longa
+  {
+    const PASSOS_10 = 2 * 10 * 60 * 60 + 2 * 60 * 6;   // 2 × 10 min a 60 por segundo + ~6 min de acréscimos e intervalo (folga)
+    const medir = gera => {
+      const s = O.criarSessao({ lado: 0, D: 4 }), t = O.criarSessao({ lado: 1, D: 4 });
+      const g0 = gera(0), g1 = gera(1);
+      for (let i = 0; i < PASSOS_10; i++) { O.produzir(s, g0()); O.produzir(t, g1()); }
+      for (let k = 0; t.ackDoOutro < t.prod; k++) { O.receber(s, O.pacote(t, k), k); t.ackDoOutro = s.remSeq; }
+      return JSON.stringify(O.logParaTexto(O.logDaSessao(s))).length;
+    };
+    const pessoa = medir(l => criarPessoa(77, l));
+    // o pior caso: o analógico muda a cada passo (o polegar nunca para) e um botão a cada ~10 passos
+    const tremido = medir(l => { const r = gerador(99 + l); return () => ({ x: r() * 2 - 1, z: r() * 2 - 1, botoes: r() < 0.1 ? BOTAO.PASSE : 0 }); });
+    linha('R4 o log da partida mais longa (2 × 10 min, ~75 mil passos por lado) pelo canal de controle: a pessoa do teste e o analógico mudando a cada passo',
+      `${(pessoa / 1024).toFixed(0)} KB e ${(tremido / 1024).toFixed(0)} KB (${Math.ceil(tremido / 16000)} pedaços de 16 mil caracteres no TM)`, '≤ 200 KB e ≤ 2 MB',
+      pessoa <= 200 * 1024 && tremido <= 2 * 1024 * 1024);
+  }
 }
 
 // O18 (item 42): o sinal da conexão no HUD

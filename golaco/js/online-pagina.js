@@ -98,6 +98,40 @@ export function textosQueda(quedaSimula, nomeOutro) {
     : [`${nomeOutro} saiu da partida.`, 'Vitória por W.O.', 'Encerrar com vitória por W.O.'];
 }
 
+// ------------------------------------------------------------------ a volta depois de recarregar (item 44; contrato "Online 1×1")
+// Quem recarrega a página no meio da partida volta a ela: o aparelho novo pede o log ('retomar', pelo canal confiável), quem ficou
+// responde ('log': online.js logDaSessao → logParaTexto; ou 'logNao' com a partida encerrada), o novo refaz os passos sem desenhar
+// (o main.js) mandando o andamento ('voltando' {p}) e avisa que voltou ('retomado'). Quem ficou PARA esperando (o lockstep) e vê
+// o aviso: a ligação caiu e o prazo de VOLTA_MS sem W.O.; o outro voltando, com o andamento. Na porta do TM a mensagem só chega
+// depois de o TM conferir quem voltou (a conta e a chave da partida: legacy-total-match/js/online3d.js); nos testes (o
+// BroadcastChannel), qualquer aba da sala.
+/** O prazo (ms) em que quem ficou espera o outro voltar SEM o W.O. (depois dele, o W.O. de sempre e o "Esperar mais"). */
+export const VOLTA_MS = 90000;
+/** Sem notícia do outro voltando (o 'voltando') por esse tempo: ele caiu de novo — a espera volta a ser a da queda. */
+export const VOLTA_SILENCIO_MS = 20000;
+/** Quem volta pede o log a cada PEDIDO_MS e desiste depois de PEDIDO_PRAZO_MS sem resposta. */
+export const PEDIDO_MS = 1000, PEDIDO_PRAZO_MS = 45000;
+/**
+ * O aviso de quem ficou com a ligação caída e a volta ligada (puro): [título, linha de baixo]. semNadaMs = há quanto tempo nada
+ * chega do outro. Dentro do prazo, a contagem; depois dele, o texto de sempre do W.O. (os botões são da página).
+ */
+export function textosEsperaVolta(nomeOutro, semNadaMs, prazoMs = VOLTA_MS) {
+  if (semNadaMs < prazoMs) return [`A ligação com ${nomeOutro} caiu.`, `Esperando ${nomeOutro} voltar · ${mmss(prazoMs - semNadaMs)}`];
+  return [`${nomeOutro} não voltou.`, 'Você pode encerrar com vitória por W.O. ou esperar mais.'];
+}
+/** O aviso de quem ficou com o outro voltando (puro): [título, linha de baixo]; p = o andamento (0–1) ou null. */
+export function textosVoltando(nomeOutro, p) {
+  return [`${nomeOutro} está voltando à partida…`, p == null ? 'Recarregando o jogo dele.' : `Refazendo a partida · ${Math.min(99, Math.floor(p * 100))}%`];
+}
+/** O texto de quem volta (puro): fase 'pedindo' | 'refazendo' | 'recusada' | 'sem-resposta' | 'log-ruim'. */
+export function textoQuemVolta(fase, p, nomeOutro) {
+  if (fase === 'pedindo') return `Voltando à partida… Conectando com ${nomeOutro}.`;
+  if (fase === 'refazendo') return `Voltando à partida… ${Math.min(99, Math.floor((p ?? 0) * 100))}%`;
+  if (fase === 'recusada') return 'A partida já acabou enquanto você estava fora.';
+  if (fase === 'log-ruim') return 'Não deu para voltar à partida: os dados vieram com erro.';
+  return `Não deu para voltar à partida: ${nomeOutro} não respondeu.`;
+}
+
 // ------------------------------------------------------------------ a pausa do online (item 98; contrato "Online 1×1", "A pausa do online")
 /**
  * Por qual meio veio o toque no "Sair da partida" (puro): ev = o que o aoTocar passa (o {toque: true} do dedo ou o evento click);
@@ -166,9 +200,9 @@ export function proximoSinal(ant, leitura, conexao) {
 /**
  * A conexão que o sinal lê (pura): a falta de pacote há semPacoteMs. Sem pacote há AGUARDANDO_MS (5 s) → 'aguardando'; há
  * INSTAVEL_MS (0,75 s) → 'instavel', MENOS quando o outro tem um motivo conhecido para mandar menos (a cena dele — E_CENA —, o
- * pré-jogo ou a tela antes do jogo dele, uma pausa combinada): a espera pela cena do outro não é conexão ruim (a regra do item 30;
- * o selo de antes nem aparecia com o aviso da espera na tela). Nunca o "parado" do online.js (o jogo esperando a entrada do outro
- * com os pacotes chegando: o aviso da espera já diz o motivo).
+ * pré-jogo ou a tela antes do jogo dele, uma pausa combinada; item 44: ele voltando à partida): a espera pela cena do outro não é
+ * conexão ruim (a regra do item 30; o selo de antes nem aparecia com o aviso da espera na tela). Nunca o "parado" do online.js (o
+ * jogo esperando a entrada do outro com os pacotes chegando: o aviso da espera já diz o motivo).
  */
 export function conexaoDoSinal(semPacoteMs, motivo) {
   if (semPacoteMs >= O.AGUARDANDO_MS) return 'aguardando';
@@ -270,7 +304,10 @@ const mmss = ms => { const s = seg(ms); return `${Math.floor(s / 60)}:${String(s
  * dois — {subst}; item 30), ao: {sair(motivo), wo(vencedor, motivo), dessinc(info), fase(f) — a fase do outro subiu, opcoes(m)
  * — as do anfitrião chegaram (só no convidado), simular() — o outro escolheu "Simular partida" (o par do Leilão; uma vez),
  * menuPausar(), menuRetomar() (item 98: o "Continuar a partida" da lista), menuSair(), meio() — o último meio de entrada usado
- * ('teclado' | 'pad' | 'toque'; item 98: o texto do Sair armado)}, redeTeste (item 42, só nos testes: {atraso, corte})}.
+ * ('teclado' | 'pad' | 'toque'; item 98: o texto do Sair armado); item 44: log(texto) — o log da volta chegou (quem volta refaz
+ * os passos), voltaFalhou(fase, motivo), voltaOutro(sim) — o outro começou a voltar (true) ou voltou (false)}, redeTeste (item
+ * 42, só nos testes: {atraso, corte}), volta (item 44): {aceita (responder ao 'retomar' do outro: a sala do Online 3D), retomar
+ * (ESTE aparelho volta à partida: pede o log em vez de começar do zero)}}.
  * Devolve a página do online (s = a sessão).
  */
 export function criarPaginaOnline(opc) {
@@ -285,8 +322,18 @@ export function criarPaginaOnline(opc) {
   const filaSaida = [];        // o que tentou sair antes da porta existir
   let estadoLig = { estado: 'ligando', rtt: null };
   const ctrlRecebidos = [];
+  // (item 44) a volta depois de recarregar: voltaEu = ESTE aparelho voltando ({id, fase: 'pedindo' | 'refazendo' | 'pronta' |
+  // 'recusada' | 'sem-resposta' | 'log-ruim', desde, pedido (ms do último 'retomar'), p}); voltaOutro = o OUTRO voltando ({desde,
+  // ultimo (a última notícia), p}); logsDados = o log já mandado a cada pedido (o pedido repetido recebe o MESMO: o online.js
+  // esquece o que veio depois do remSeq a cada log); pausasDoOutro = as pausas combinadas que restam ao outro (vão no log)
+  const volta = { aceita: !!opc.volta?.aceita, logs: 0, pedidos: 0, caiu: false, reabriuEm: null };
+  let voltaEu = opc.volta?.retomar ? { id: `v${Date.now().toString(36)}${Math.floor(Math.random() * 1e9).toString(36)}`, fase: 'pedindo', desde: null, pedido: -1e9, p: 0 } : null;
+  let voltaOutro = null;
+  const logsDados = new Map();
+  let pausasDoOutro = 3;
   function aoControle(m) {
     if (!m || typeof m !== 'object') return;
+    if (m.tipo === 'retomar' || m.tipo === 'log' || m.tipo === 'logNao' || m.tipo === 'voltando' || m.tipo === 'retomado') { controleVolta(m); return; }
     if (m.tipo === 'acao') O.receberAcao(s, m.n, m.acao);
     else if (m.tipo === 'hash') O.receberHash(s, m.n, m.h);
     // (item 30) as opções do anfitrião: na hora, só no convidado (o anfitrião manda; repetidas, quem recebe só copia)
@@ -320,7 +367,13 @@ export function criarPaginaOnline(opc) {
       }
     }
     else if (d.t === 'c') aoControle(d.m);
-    else if (d.t === 'estado') estadoLig = { estado: d.estado, rtt: d.rtt ?? null, motivo: d.motivo ?? null };
+    else if (d.t === 'estado') {
+      // (item 44) a ligação que fechou e abriu de novo (o TM religou com quem voltou): o 'religar' (restartIce) não vai por um
+      // tempo — sem pacotes enquanto o outro carrega o 3D e refaz a partida, ele mexeria numa ligação nova que está boa
+      if (d.estado === 'fechado') volta.caiu = true;
+      else if (d.estado === 'aberto' && volta.caiu) { volta.caiu = false; volta.reabriuEm = performance.now(); }
+      estadoLig = { estado: d.estado, rtt: d.rtt ?? null, motivo: d.motivo ?? null };
+    }
   }
   // (item 42, SÓ nos testes: o BroadcastChannel) a rede de mentira deste lado — o atraso de TUDO o que sai (em ordem: o canal de
   // controle continua ordenado) e o corte dos pacotes do jogo (o canal sem reenvio). A porta do TM nunca passa por aqui
@@ -362,7 +415,68 @@ export function criarPaginaOnline(opc) {
   const opcoes = lado === 0 && opc.opcoes ? { ...opc.opcoes } : null;
   function mandarOpcoes() { if (opcoes) enviarControle({ ...opcoes, tipo: 'opcoes' }); }
   mandarOpcoes();
+  // (item 44) a volta: as mensagens dela (as de quem volta só valem com o id do pedido dele)
+  function controleVolta(m) {
+    const agora = performance.now();
+    if (m.tipo === 'retomar') {
+      // o outro voltou e pede o log (só o OUTRO lado; com a volta ligada — a sala do Online 3D; o par do Leilão e as salas
+      // antigas do TM, não)
+      if (!volta.aceita || m.lado !== 1 - lado || typeof m.id !== 'string' || m.id.length > 64) return;
+      // (os dois recarregaram: este também está voltando e não tem a partida para mandar)
+      if (voltaEu && voltaEu.fase !== 'pronta') { enviarControle({ tipo: 'logNao', para: m.id, motivo: 'voltando' }); return; }
+      if (encerrado || s.dessinc) { enviarControle({ tipo: 'logNao', para: m.id, motivo: 'encerrada' }); return; }
+      let lg = logsDados.get(m.id);
+      if (!lg) {
+        lg = { ...O.logParaTexto(O.logDaSessao(s)), pausas: pausasDoOutro };
+        logsDados.set(m.id, lg); volta.logs++;
+        voltaOutro = { desde: agora, ultimo: agora, p: null };
+        // (a pausa combinada dele acabou com a página dele; a minha continua: ele fica sabendo dela de novo, logo abaixo)
+        pausaDele = null;
+        ao.voltaOutro?.(true);
+      }
+      enviarControle({ tipo: 'log', para: m.id, log: lg });
+      if (pausa && pausa.volta == null) enviarControle({ tipo: 'pausa', restam: pausasRestam });
+      return;
+    }
+    if (m.tipo === 'voltando') { if (voltaOutro && Number.isFinite(m.p)) { voltaOutro.p = Math.max(0, Math.min(1, m.p)); voltaOutro.ultimo = agora; } return; }
+    if (m.tipo === 'retomado') {
+      if (voltaOutro || s.esperaVolta) { O.outroVoltou(s); voltaOutro = null; avisoChave = ''; ao.voltaOutro?.(false); }
+      return;
+    }
+    // quem volta: a resposta ao MEU pedido
+    if (!voltaEu || voltaEu.fase !== 'pedindo' || m.para !== voltaEu.id) return;
+    // (os dois recarregaram: o outro também está voltando — ninguém tem a partida; para quem lê, ele "não respondeu")
+    if (m.tipo === 'logNao') { voltaEu.fase = m.motivo === 'voltando' ? 'sem-resposta' : 'recusada'; ao.voltaFalhou?.(voltaEu.fase, m.motivo); return; }
+    voltaEu.fase = 'refazendo';
+    if (Number.isInteger(m.log?.pausas) && m.log.pausas >= 0 && m.log.pausas <= PAUSAS) { pausasRestam = m.log.pausas; marcarMenu(); }
+    ao.log?.(m.log);
+  }
+  /** (item 44) Quem volta, a cada quadro antes dos passos refeitos: pede o log (a cada PEDIDO_MS) e desiste no prazo. A fase. */
+  function quadroVolta(agora) {
+    if (!voltaEu) return null;
+    if (voltaEu.desde == null) voltaEu.desde = agora;
+    if (voltaEu.fase === 'pedindo') {
+      if (agora - voltaEu.desde >= PEDIDO_PRAZO_MS) { voltaEu.fase = 'sem-resposta'; ao.voltaFalhou?.('sem-resposta'); }
+      else if ((porta || bc) && agora - voltaEu.pedido >= PEDIDO_MS) { voltaEu.pedido = agora; volta.pedidos++; enviarControle({ tipo: 'retomar', lado, id: voltaEu.id }); }
+    }
+    return voltaEu.fase;
+  }
+  /** (item 44) O andamento dos passos refeitos (0–1): o outro vê (no máximo ~3 avisos por segundo). */
+  function progressoVolta(agora, p) {
+    if (!voltaEu || voltaEu.fase !== 'refazendo') return;
+    voltaEu.p = p;
+    if (agora - (voltaEu.ultimoP ?? -1e9) >= 300) { voltaEu.ultimoP = agora; enviarControle({ tipo: 'voltando', p }); }
+  }
+  /** (item 44) Os passos refeitos acabaram: os pacotes do jogo voltam e o outro fica sabendo ('retomado'). */
+  function voltaPronta() {
+    if (!voltaEu || voltaEu.fase !== 'refazendo') return;
+    voltaEu.fase = 'pronta';
+    enviarControle({ tipo: 'retomado', n: s.n });
+  }
+
   function enviarPacote(agora, bits) {
+    // (item 44) voltando: nenhum pacote do jogo até os passos refeitos (a sessão ainda não é a da partida)
+    if (voltaEu && voltaEu.fase !== 'pronta') return;
     const ab = O.pacote(s, agora, bits);
     enviar({ t: 'j', b: ab }, porta ? [ab] : []);
   }
@@ -444,6 +558,11 @@ export function criarPaginaOnline(opc) {
     marcarMenu();
   }
 
+  /**
+   * (item 44) Há quanto tempo nada chega do outro: sem pacote — ou, com ele voltando (a página recarregada refazendo a partida, sem
+   * mandar pacote do jogo), desde a última notícia dele (o 'voltando'). O prazo do W.O. conta daí.
+   */
+  const semNadaDoOutro = (c, agora) => (voltaOutro ? Math.min(c.semPacoteMs, agora - voltaOutro.ultimo) : c.semPacoteMs);
   /** O texto de baixo do aviso de espera (textoEspera, puro). */
   const espera = (c, longa) => textoEspera({ nomeOutro, faseRemota, estadoRemoto: s.estadoRemoto, ultimoPacote: s.ultimoPacote, semPacoteMs: c.semPacoteMs }, longa);
   /**
@@ -453,13 +572,17 @@ export function criarPaginaOnline(opc) {
    */
   function quadro(agora, ctx = {}) {
     for (const m of ctrlRecebidos.splice(0)) {
-      if (m.tipo === 'pausa') pausaDele = { desde: agora };
+      if (m.tipo === 'pausa') { pausaDele = { desde: agora }; if (Number.isInteger(m.restam)) pausasDoOutro = m.restam; }
       else if (m.tipo === 'retoma') pausaDele = null;
       // (depois do apito, o placar de verdade vale: o abandono no pós-jogo não vira W.O. — revisão do PR 5 do Leilão, L1)
       else if (m.tipo === 'abandono' && !encerrado && woDe('abandono', ctx)) { encerrado = true; ao.wo?.(lado, woDe('abandono', ctx)); }
     }
     if (pausa && pausa.volta == null && agora - pausa.desde >= PAUSA_MS) retomar(agora);
     if (pausa && pausa.volta != null && agora >= pausa.volta) { pausa = null; marcarMenu(); }
+    // (item 44) a pausa do outro é só informativa: com a ligação fechada (ele caiu) ou passado o prazo dela sem o 'retoma' (ele
+    // sumiu no meio dela: o 'retoma' sai no começo da contagem, até PAUSA_MS), ela sai — o aviso da queda (a contagem da volta, o
+    // W.O.) não fica atrás de "Pausado por … 0:00"
+    if (pausaDele && (estadoLig.estado === 'fechado' || agora - pausaDele.desde > PAUSA_MS + 5000)) pausaDele = null;
     if (s.dessinc) {
       encerrado = true;
       sinalEl.hidden = true;
@@ -479,12 +602,25 @@ export function criarPaginaOnline(opc) {
         pausa.volta != null ? [] : [{ texto: 'Continuar a partida', primario: true, fn: () => retomar(performance.now()) }]);
     } else if (pausaDele) {
       mostrar('pausaDele', `Pausado por ${nomeOutro}`, `até ${mmss(PAUSA_MS - (agora - pausaDele.desde))}`);
+    } else if (voltaOutro && agora - voltaOutro.ultimo < VOLTA_SILENCIO_MS) {
+      // (item 44) o outro voltou e refaz a partida: o andamento, sem W.O. (o silêncio longo = caiu de novo: a espera de antes)
+      const tv = textosVoltando(nomeOutro, voltaOutro.p);
+      mostrar('voltando', tv[0], tv[1]);
+    } else if (estadoLig.estado === 'fechado' && s.ultimoPacote != null && volta.aceita && !quedaSimula) {
+      // (item 44) a ligação caiu com a volta ligada (a sala do Online 3D): VOLTA_MS de espera sem W.O. (a contagem desde o último
+      // pacote dele); depois, o W.O. de sempre e o "Esperar mais"
+      const semNada = semNadaDoOutro(c, agora);
+      const tv = textosEsperaVolta(nomeOutro, semNada, Math.max(VOLTA_MS, esperaWO));
+      mostrar('caiu', tv[0], tv[1], semNada < Math.max(VOLTA_MS, esperaWO) ? [] : [
+        { texto: textosQueda(false, nomeOutro)[2], primario: true, fn: () => { encerrado = true; ao.wo?.(lado, woDe('fechado')); } },
+        { texto: 'Esperar mais', fn: () => { esperaWO = semNada + 60000; avisoChave = ''; } },
+      ]);
     } else if (estadoLig.estado === 'fechado' && s.ultimoPacote != null) {
       // (a ligação fechou: o motivo 'caiu' — no Online 3D da sala é o W.O. de sempre; no par do Leilão, o simulado)
       const tq = textosQueda(quedaSimula, nomeOutro);
       mostrar('fechado', tq[0], tq[1], [{ texto: 'Voltar ao Total Match', primario: true, fn: () => { encerrado = true; ao.wo?.(lado, woDe('fechado')); } }]);
     } else if (c.estado === 'aguardando') {
-      const semNada = Math.max(c.semPacoteMs, s.ultimoPacote == null ? c.paradoMs : 0);
+      const semNada = Math.max(semNadaDoOutro(c, agora), s.ultimoPacote == null ? c.paradoMs : 0);
       const botoes = semNada >= esperaWO ? [
         { texto: textosQueda(quedaSimula, nomeOutro)[2], primario: true, fn: () => { encerrado = true; ao.wo?.(lado, woDe('sumiu')); } },
         { texto: 'Esperar mais', fn: () => { esperaWO = semNada + 60000; avisoChave = ''; } },
@@ -492,14 +628,17 @@ export function criarPaginaOnline(opc) {
       // (o outro ainda na tela antes do jogo, no pré-jogo ou vendo uma cena, com os pacotes chegando: é isso que o aviso diz —
       // "a conexão parou" enganava; o W.O. continua só sem pacote por 90 s)
       mostrar('aguardando', `Aguardando ${nomeOutro}…`, espera(c, true), botoes);
-      if (c.semPacoteMs >= O.AGUARDANDO_MS && porta && (Math.floor(c.semPacoteMs / 5000) !== quadro.ultReligar)) { quadro.ultReligar = Math.floor(c.semPacoteMs / 5000); enviar({ t: 'religar' }); }
+      if (c.semPacoteMs >= O.AGUARDANDO_MS && porta && !(volta.reabriuEm != null && agora - volta.reabriuEm < 60000) && (Math.floor(c.semPacoteMs / 5000) !== quadro.ultReligar)) { quadro.ultReligar = Math.floor(c.semPacoteMs / 5000); enviar({ t: 'religar' }); }
     } else if (c.paradoMs >= 900 && !ctx.antes) {
       mostrar('espera', `Aguardando ${nomeOutro}…`, espera(c, false));
     } else esconder();
     // (item 42) o sinal (antes: o selo "Conexão instável", só com o instável e sem aviso maior): sempre à vista no jogo, 2 leituras
     // por segundo; na tela antes do jogo ele mede, mas o #hud está escondido atrás dela. O instável é a FALTA DE PACOTE (não o
     // "parado" do online.js: esperar a cena do outro não é conexão ruim — item 30)
-    const motivo = !!pausa || !!pausaDele || (faseRemota >= 0 && faseRemota < 3) || !!(s.estadoRemoto & E_CENA);
+    // (item 44: o outro voltando — a página dele recarregada refazendo a partida, sem pacote do jogo até acabar — também é um motivo
+    // conhecido, enquanto as notícias dele chegam; a ligação caída não: o instável é verdade)
+    const motivo = !!pausa || !!pausaDele || (faseRemota >= 0 && faseRemota < 3) || !!(s.estadoRemoto & E_CENA)
+      || !!(voltaOutro && agora - voltaOutro.ultimo < VOLTA_SILENCIO_MS);
     atualizarSinal(agora, conexaoDoSinal(c.semPacoteMs, motivo), true);
     return !!pausa;
   }
@@ -600,6 +739,16 @@ export function criarPaginaOnline(opc) {
     get simularPendente() { return simularVisto && !simularRemoto; },
     reavisarSimular() { if (simularVisto && !simularRemoto) avisaSimular(); },
     get pausado() { return !!pausa; },
+    // (item 44) a volta depois de recarregar
+    quadroVolta, progressoVolta, voltaPronta,
+    /** O aviso no meio da tela (a volta que não deu: o texto e os botões são da página). */
+    mostrarAviso(chave, titulo, sub = '', botoes = []) { mostrar(chave, titulo, sub, botoes); },
+    /** Quem volta: a fase de agora (ou null) e o que deu errado com os passos refeitos ('log-ruim'). */
+    falhaVolta(fase) { if (voltaEu) voltaEu.fase = fase; },
+    /** {eu: a fase de quem volta | null, p, outro: {p} | null (o outro voltando), logs (mandados), pedidos, aceita}. */
+    get volta() {
+      return { eu: voltaEu?.fase ?? null, p: voltaEu?.p ?? null, outro: voltaOutro ? { p: voltaOutro.p } : null, logs: volta.logs, pedidos: volta.pedidos, aceita: volta.aceita, esperaVolta: !!s.esperaVolta };
+    },
     /** (item 98, testes) o texto do Sair armado por um meio (sem armar: nada sai no 2º toque); null volta ao de sempre. */
     sairArmadoDeTeste(meio) { sairArmado = 0; pintarSair(meio && TEXTO_SAIR[meio] ? meio : null); return bSair?.dataset.armado ?? null; },
     /** (item 98) a pausa combinada da vez: 'minha' | 'dele' | null e o texto do tempo à vista. */

@@ -44,6 +44,8 @@ const LISTA = [
   ['Online 1×1 na tela (duas abas pelo BroadcastChannel: o mesmo jogo, pausa combinada, menu sem parar, a partida inteira, a pausa no celular; a cena de substituição com a escolha do anfitrião, cada lado segurando só a sua — item 30; o menu aberto não pula a comemoração nem o replay — item 129)', 'teste-online-tela.mjs', { deploy: true, args: ['--so', 'principal,p8,p10'] }],
   // Itens 36 e 37: o mata-mata no online (as duas abas aos pênaltis, a semente achada em Node; ~5–10 min: numa linha própria)
   ['Online 1×1 na tela: o mata-mata (as duas abas aos pênaltis no tick do Node, a disputa com o placar, o vencedor e os hashes do Node — itens 36 e 37)', 'teste-online-tela.mjs', { deploy: true, args: ['--so', 'p11'] }],
+  // Item 44: a volta depois de recarregar (as duas abas, cada uma recarrega uma vez no meio e volta; ~5–8 min: numa linha própria)
+  ['Online 1×1 na tela: a volta depois de recarregar (B e depois A recarregam e voltam pelo log: o mesmo passo, o mesmo hash, a mesma súmula, sem W.O. — item 44)', 'teste-online-tela.mjs', { deploy: true, args: ['--so', 'volta'] }],
   // Itens 42 e 98: o sinal da conexão no HUD do online (a rede de mentira do BroadcastChannel; ~70 s aqui com a máquina dividida) e
   // a pausa nova no online (a pausa combinada com a pausa aberta, o "Continuar a partida", o Sair armado pelo meio; ~150 s)
   ['Online 1×1 na tela: o sinal da conexão (3 barras sem texto ao lado do ≡; a leitura segue o atraso e o corte da rede de mentira; as cores; some com a pausa e as cenas — item 42) e a pausa nova (os segundos da pausa combinada na pausa aberta, o "Continuar a partida", o Sair armado pelo mouse, o Enter e o controle — item 98)', 'teste-online-tela.mjs', { deploy: true, args: ['--so', 'p12,p13'] }],

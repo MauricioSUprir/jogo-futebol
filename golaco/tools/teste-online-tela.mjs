@@ -53,6 +53,16 @@
 //           simulação o tempo todo, então o pulso do J preso sem o limparPulsos do quadro sem passo reprova aqui sempre — na
 //           comemoração só reprova se o A cair depois do gol + 149 (a simulação ainda anda antes disso: depende do tempo);
 //      P10c o mesmo jogo nas duas abas (hashes a cada 60 passos) com as cenas e o menu.
+//   R (item 44, `--so volta`) a VOLTA depois de recarregar, numa sessão própria (844×390; ?min=0.4, a IA pelos dois): B usa uma pausa
+//      combinada e, no passo ~900, RECARREGA a aba (a marca da aba no sessionStorage: a partida já começou) e volta à partida:
+//      R1 B volta sozinho: pede o log, refaz os passos sem desenhar com a tela de carregar ("Voltando à partida…") e segue; as
+//         pausas que restavam a ele (2) voltam com o log;
+//      R2 A esperando: nenhum W.O. oferecido e, com B refazendo, "Lado 1 está voltando à partida…";
+//      R3 o MESMO passo e o MESMO hash: depois da volta as duas abas no mesmo passo (± D + 10) e os hashes a cada 60 passos
+//         iguais, também os dos passos REFEITOS por B (antes da recarga);
+//      R4 A (o anfitrião) recarrega também (no passo ~2100) e volta;
+//      R5 a partida inteira acaba nas duas com o mesmo placar, os mesmos hashes (a cada 60 passos, até depois do apito) e a MESMA
+//         súmula (a de quem voltou refeita pelos passos), sem dessincronia.
 //   P12 (item 42) o sinal da conexão no HUD (3 barras sem texto no lugar do selo "Conexão instável"), numa sessão própria (844×390,
 //      toque, entalhe; a rede de mentira do BroadcastChannel: __golaco.online.redeTeste, só nos testes):
 //      P12a lugar e forma em 844×390, 568×320 e 1280×720: dentro do #hud, 3 barras em SVG, 0 caracteres, role img com o nome,
@@ -74,7 +84,7 @@
 //           3 s e a pausa fecha) e os dois voltam a andar; o item volta a "Pausar a partida" com "2 restantes";
 //      P13c o Sair armado de A pelo meio de verdade: o clique do mouse ("Clique de novo: sair"), o Enter ("Enter de novo: sair") e o
 //           Ⓐ do controle ("Ⓐ de novo: sair", o disco), sem sair; o mesmo jogo nas duas (hashes).
-//   node tools/teste-online-tela.mjs [--so principal|p8|p10|p11|p12|p13]
+//   node tools/teste-online-tela.mjs [--so principal|p8|p10|p11|p12|p13|volta]
 import { servidor, abrir } from './lib/navegador.mjs';
 
 const args = process.argv.slice(2);
@@ -224,6 +234,7 @@ await s.navegador.close();
 if (roda('p8')) await secaoP8();
 if (roda('p10')) await secaoP10();
 if (roda('p11')) await secaoP11();
+if (roda('volta')) await secaoVolta();
 if (roda('p12')) await secaoP12();
 if (roda('p13')) await secaoP13();
 
@@ -760,6 +771,109 @@ async function secaoP11() {
       `${c.difs} diferentes de ${c.comuns} em comum (até o passo ${c.ultimo ?? '—'}); dessincronia ${a.dessinc ? 'SIM' : 'não'}/${b.dessinc ? 'SIM' : 'não'}`,
       c.comuns >= 20 && c.difs === 0 && !a.dessinc && !b.dessinc);
   } catch (e) { meta('P11 execução', String(e?.message ?? e).slice(0, 200), false); }
+  finally { await s.navegador.close(); }
+}
+
+// ------------------------------------------------------------------------------------------------ R (item 44)
+async function secaoVolta() {
+  const s = await abrir({ largura: 844, altura: 390, dpr: 1, toque: true });
+  try {
+    const sala = 'volta' + Date.now();
+    // (2 × 24 s de jogo: ~2900 passos; B recarrega no ~900, no 1º tempo, e A no ~2100, no 2º)
+    const url = lado => `${srv.url}index.html?online=${sala}&transporte=bc&lado=${lado}&ia=1&semente=7&min=0.4&q=baixa&replay=0&comemoracao=0&prejogo=0&D=4`;
+    const A = s.pagina, B = await s.contexto.newPage();
+    for (const [p, nome] of [[A, 'A'], [B, 'B']]) {
+      p.on('pageerror', e => erros.push(`${nome}: ${e.message}`));
+      p.on('console', m => { if (m.type() === 'error') erros.push(`${nome}: ${m.text()}`); });
+    }
+    await Promise.all([A.goto(url(0), { waitUntil: 'load' }), B.goto(url(1), { waitUntil: 'load' })]);
+    const pronto = p => p.waitForFunction(() => window.__golaco && window.__golaco.pronto && window.__golaco.online, null, { timeout: 180000 });
+    await Promise.all([pronto(A), pronto(B)]);
+    const ler = p => p.evaluate(() => { const o = window.__golaco.online; return { n: o.n, D: o.D, hashes: o.hashes, placar: o.placar, estado: o.estado, dessinc: o.dessinc, volta: o.volta, pausasRestam: o.pausasRestam, pausado: o.pausado }; });
+    const ate = (p, n, ms = 240000) => p.waitForFunction(k => (window.__golaco.online?.n ?? 0) >= k, n, { timeout: ms }).then(() => true, () => false);
+    // a pausa combinada de B (para ver as que restam voltarem com o log): pausa e continua já
+    await Promise.all([ate(A, 300), ate(B, 300)]);
+    await B.evaluate(() => { window.__golaco.online.pausar(); });
+    await esperar(400);
+    await B.evaluate(() => { window.__golaco.online.retomar(); });
+    await Promise.all([ate(A, 900), ate(B, 900)]);
+    const b0 = await ler(B);
+    /**
+     * Recarrega a aba `p` e acompanha a volta: o aviso de `outro` (a cada 150 ms) e a tela de carregar de `p`, até `p` voltar
+     * (a volta feita) ou o prazo. Devolve o que viu.
+     */
+    async function recarrega(p, outro, prazo = 180000) {
+      const visto = { avisos: new Set(), wo: 0, carregando: new Set() };
+      const t = Date.now();
+      let parar = false;
+      const vigia = (async () => {
+        while (!parar && Date.now() - t < prazo) {
+          const v = await outro.evaluate(() => {
+            const a = document.getElementById('online-aviso');
+            const txt = a && !a.hidden ? a.textContent : '';
+            const wo = a && !a.hidden ? [...a.querySelectorAll('button')].filter(b => /W\.O\./.test(b.textContent)).length : 0;
+            return { txt, wo };
+          }).catch(() => ({ txt: '', wo: 0 }));
+          if (v.txt) visto.avisos.add(v.txt.slice(0, 90));
+          visto.wo += v.wo;
+          const c = await p.evaluate(() => { const c = document.getElementById('carregando'); return c && !c.hidden && c.classList.contains('ocupado') ? document.getElementById('carregando-msg')?.textContent ?? '' : ''; }).catch(() => '');
+          if (c) visto.carregando.add(c.replace(/\d+%/, 'N%'));
+          await esperar(150);
+        }
+      })();
+      await p.reload({ waitUntil: 'load' });
+      await p.waitForFunction(() => window.__golaco && window.__golaco.pronto && window.__golaco.online, null, { timeout: prazo }).catch(() => {});
+      const voltou = await p.waitForFunction(() => !!window.__golaco.online?.volta?.feita, null, { timeout: prazo, polling: 200 }).then(() => true, () => false);
+      await esperar(800);
+      parar = true;
+      await vigia;
+      visto.segundos = (Date.now() - t) / 1000;
+      return { voltou, visto, depois: await ler(p) };
+    }
+    // R1–R3: B recarrega
+    const rb = await recarrega(B, A);
+    const fB = rb.depois.volta?.feita;
+    meta('R1 B recarrega no meio da partida e volta sozinho: pede o log, refaz os passos com a tela de carregar e segue; as pausas que restavam a ele voltam com o log',
+      `voltou ${rb.voltou} em ${rb.visto.segundos.toFixed(1)} s; retomar ${rb.depois.volta?.retomar}, ${fB?.refeitos ?? '—'} passos refeitos (B estava no ${b0.n}) em ${fB?.ms ?? '—'} ms; tela: ${[...rb.visto.carregando].join(' | ') || '—'}; pausas ${b0.pausasRestam} → ${rb.depois.pausasRestam}`,
+      rb.voltou && rb.depois.volta?.retomar === true && fB && fB.refeitos >= b0.n - 60 && [...rb.visto.carregando].some(x => /Voltando à partida/.test(x)) && b0.pausasRestam === 2 && rb.depois.pausasRestam === 2);
+    const avA = [...rb.visto.avisos];
+    meta('R2 A espera B sem W.O. oferecido e, com B refazendo os passos, "Lado 1 está voltando à partida…"',
+      `avisos de A: ${avA.map(x => `"${x}"`).join(' · ') || '—'}; botões de W.O.: ${rb.visto.wo}`,
+      rb.visto.wo === 0 && avA.some(x => /Lado 1 está voltando à partida/.test(x)));
+    // o mesmo passo e o mesmo hash depois da volta
+    const nAlvo = Math.max((await ler(A)).n, rb.depois.n) + 300;
+    await Promise.all([ate(A, nAlvo), ate(B, nAlvo)]);
+    const [a1, b1] = await Promise.all([ler(A), ler(B)]);
+    const c1 = comparar(a1, b1);
+    const refeitosComuns = b1.hashes.filter(([n]) => n < b0.n).length;
+    meta('R3 depois da volta, o MESMO passo e o MESMO hash nas duas abas (também os passos refeitos por B)',
+      `passos A ${a1.n} · B ${b1.n} (D ${a1.D}/${b1.D}); ${c1.difs} diferentes de ${c1.comuns} hashes em comum (${refeitosComuns} de passos refeitos); dessincronia ${a1.dessinc ? 'SIM' : 'não'}/${b1.dessinc ? 'SIM' : 'não'}`,
+      Math.abs(a1.n - b1.n) <= Math.max(a1.D, b1.D) + 10 && c1.comuns >= 10 && c1.difs === 0 && !a1.dessinc && !b1.dessinc);
+    // R4: A (o anfitrião) recarrega
+    await Promise.all([ate(A, 2100), ate(B, 2100)]);
+    const a2antes = await ler(A);
+    const ra = await recarrega(A, B);
+    const fA = ra.depois.volta?.feita;
+    meta('R4 A (o anfitrião) recarrega e volta também: B espera sem W.O. e vê A voltando',
+      `voltou ${ra.voltou} em ${ra.visto.segundos.toFixed(1)} s; ${fA?.refeitos ?? '—'} passos refeitos (A estava no ${a2antes.n}); W.O. em B: ${ra.visto.wo}; avisos de B: ${[...ra.visto.avisos].map(x => `"${x}"`).join(' · ') || '—'}`,
+      ra.voltou && fA && fA.refeitos >= a2antes.n - 60 && ra.visto.wo === 0 && [...ra.visto.avisos].some(x => /Lado 0 está voltando à partida/.test(x)));
+    // R5: a partida inteira
+    // (a súmula só se compara com as duas no fim: antes cada aba está no passo dela)
+    const fim = p => p.waitForFunction(() => window.__golaco.online?.estado === 'fim', null, { timeout: 600000, polling: 250 }).then(() => true, () => false);
+    const fins = await Promise.all([fim(A), fim(B)]);
+    await esperar(1000);
+    const [a3, b3] = await Promise.all([ler(A), ler(B)]);
+    // (o hash do mundo pelos marcos de 60 passos: no fim o lockstep segue andando o tick do 'fim', e cada aba lê num passo dela)
+    // (a súmula sem o `passos`: depois do apito o lockstep segue andando o tick do 'fim' e cada aba conta os passos dela; o
+    // resto — gols, cartões, chutes, posse, escanteios, faltas, os números de cada jogador, o 1º tempo — só muda com a bola rolando)
+    const sums = await Promise.all([A, B].map(p => p.evaluate(() => { const x = window.__golaco.cenas.sumula(); if (x) delete x.passos; return x; })));
+    const sum = sums.map(x => JSON.stringify(x));
+    const difSum = sums[0] && sums[1] ? Object.keys(sums[0]).filter(k => JSON.stringify(sums[0][k]) !== JSON.stringify(sums[1]?.[k])) : ['(sem súmula)'];
+    const c3 = comparar(a3, b3);
+    meta('R5 a partida inteira acaba nas duas com o mesmo placar, os mesmos hashes até depois do apito e a MESMA súmula (a de quem voltou, refeita pelos passos), sem dessincronia',
+      `fim ${fins.join('/')}; placar ${a3.placar.join('×')} / ${b3.placar.join('×')}; súmula ${sum[0] === sum[1] ? 'igual' : `DIFERENTE em ${difSum.join(', ')}`} (${sum[0].length} caracteres); ${c3.difs} diferentes de ${c3.comuns} hashes (o último no passo ${c3.ultimo})`,
+      fins.every(Boolean) && a3.placar.join() === b3.placar.join() && sum[0] === sum[1] && c3.difs === 0 && c3.comuns >= 20 && !a3.dessinc && !b3.dessinc);
+  } catch (e) { meta('R execução', String(e?.stack ?? e).slice(0, 300), false); }
   finally { await s.navegador.close(); }
 }
 

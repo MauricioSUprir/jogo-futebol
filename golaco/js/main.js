@@ -250,6 +250,13 @@ const PARAMS0 = new URLSearchParams(location.search);
 const ONLINE_BC = !ID_TM && !!PARAMS0.get('online') && PARAMS0.get('transporte') === 'bc';
 const ONLINE = ONLINE_TM || ONLINE_BC;
 const LADO_ONLINE = ONLINE_TM ? (PEDIDO_TM.online.lado === 1 ? 1 : 0) : ONLINE_BC && PARAMS0.get('lado') === '1' ? 1 : 0;
+// (item 44, contrato "Online 1×1", parte "A volta depois de recarregar") VOLTA_ACEITA = este aparelho responde ao pedido de log do
+// outro (o pedido do TM com online.volta; no BroadcastChannel, sempre); RETOMAR_ON = ESTE aparelho volta a uma partida em
+// andamento (o TM com online.retomar; no BroadcastChannel, a marca da aba gravada no 1º passo jogado; ?volta=0 desliga)
+const VOLTA_ACEITA = ONLINE_TM ? PEDIDO_TM.online.volta === true : ONLINE_BC;
+const MARCA_VOLTA_BC = ONLINE_BC ? `golaco.online.volta:${PARAMS0.get('online')}:${LADO_ONLINE}` : null;
+const RETOMAR_ON = ONLINE_TM ? PEDIDO_TM.online.retomar === true
+  : ONLINE_BC && PARAMS0.get('volta') !== '0' && (() => { try { return !!sessionStorage.getItem(MARCA_VOLTA_BC); } catch (_) { return false; } })();
 // o time do humano: 0 (o mandante) sem ?tm; com ?tm, o lado do usuário no TM (o time 0 é sempre o mandante do TM); no online, o
 // MEU lado (o anfitrião é o 0)
 const TIME_HUMANO = ONLINE ? LADO_ONLINE : TM ? TM.humano : 0;
@@ -266,7 +273,10 @@ const MOD_BANCO = BANCO_TM ? await import('./banco-tm.js') : null;
 if (ASSISTIR_TM) document.documentElement.classList.add('assistir-tm');
 let bancoMinHud = null; // (o minuto que a pausa mostra no "Avançar até entrar"; atualizarBancoHud)
 // online: a sessão (online.js, pura) e a página (online-pagina.js: transporte, avisos, pausa combinada) só por import dinâmico
-const [MOD_ON, MOD_PAG_ON] = ONLINE ? await Promise.all([import('./online.js'), import('./online-pagina.js')]) : [null, null];
+// (item 44: e, só no aparelho que volta a uma partida em andamento, a volta — online-volta.js)
+const [MOD_ON, MOD_PAG_ON, MOD_VOLTA] = ONLINE
+  ? await Promise.all([import('./online.js'), import('./online-pagina.js'), RETOMAR_ON ? import('./online-volta.js') : null])
+  : [null, null, null];
 let PAG_ONLINE = null;
 // a tela antes do jogo (item 64; o bloco "a tela antes do jogo" mais abaixo): o módulo DOM, as contas, a tela criada, o fundo, a
 // escalação do Personalizar (vale nos mundos novos desta página), a pausa/o editor por cima no quadro anterior e os 30 qps
@@ -3179,6 +3189,8 @@ function quadroCorpo(agoraMs, desenhar = true) {
   }
   // "Simular o resto" (Total Match): os passos rodam em pedaços fora daqui (simularResto), sem desenhar; o laço só espera
   if (simulandoTM) { laco.ultimo = agoraMs; entrada.ler(yawEntrada(), agoraMs); entrada.consumirAcoes(); return; }
+  // (item 44) voltando a uma partida online: os passos refeitos andam fora daqui (online-volta.js); o laço só espera
+  if (voltaPg?.ativo) { laco.ultimo = agoraMs; entrada.ler(yawEntrada(), agoraMs); entrada.consumirAcoes(); voltaPg.quadro(agoraMs); return; }
   const dt = Math.min(0.1, dtReal);
   ultimoAgora = agoraMs;
   const ent = entrada.ler(yawEntrada(), agoraMs);
@@ -3405,6 +3417,8 @@ function quadroOnline(dt, ent, agoraMs) {
   // ninguém mais limpa o aperto curto) — preso, o pulso do toque deixava o bit sempre "segurado" e o aperto novo do mesmo botão,
   // já com o menu fechado, não pulava a cena
   if (cenaMenu && rodou === 0) entrada.limparPulsos();
+  // (item 44, só nos testes do BroadcastChannel) a partida começou: recarregar esta aba volta a ela
+  if (rodou && !marcaVoltaGravada) gravarMarcaVolta();
   const parado = quer > 0 && rodou === 0 && !segurou;
   MOD_ON.marcarParado(s, parado, agoraMs);
   // parado esperando o outro: o tempo parado não é recuperado depois (correr para alcançar gasta a folga do atraso D)
@@ -3418,6 +3432,45 @@ function quadroOnline(dt, ent, agoraMs) {
   cenaPendOn = MOD_PAG_ON.marcaCena(cenaPendOn, cenaIni || emCenaLocal(), rodou);
   const emCena = cenaPendOn && !pausado();
   PAG_ONLINE.enviarPacote(agoraMs, (trintaQps() ? MOD_ON.E_30QPS : 0) | (ia ? MOD_ON.E_MENU : 0) | (emCena ? MOD_PAG_ON.E_CENA : 0));
+}
+
+// ------------------------------------------------------------------ a volta depois de recarregar (item 44)
+// Contrato "Online 1×1", parte "A volta depois de recarregar": o pedido do log e os passos refeitos moram no online-volta.js (sob
+// demanda, só no aparelho que volta); aqui, o passo refeito e o desenho que volta do estado do mundo no fim.
+let voltaPg = null, marcaVoltaGravada = false;
+function iniciarVolta() {
+  if (!PAG_ONLINE || !MOD_VOLTA) return;
+  voltaPg = MOD_VOLTA.criarVoltaPagina({
+    ON: MOD_ON, PAG: MOD_PAG_ON, pagina: () => PAG_ONLINE, hud, tm: !!TM, sairTM, passoRefeito, aoTerminar: depoisDaVolta,
+  });
+  voltaPg.iniciar();
+}
+/** Um passo refeito: a mesma conta do passo do online (passoOnline) e o que a página guarda dele (a súmula e o autor do gol). */
+function passoRefeito(s) {
+  const { e, acoes } = MOD_ON.entradas(s);
+  const ev = MOD_ON.passoOnline(mundo, e, acoes, FNS_ONLINE) ?? mundo.eventos ?? [];
+  MOD_ON.passou(s);
+  contPassos++; passosTotais++;
+  sumulaPasso(sumula, mundo, ev);
+  autorEventos(autorGol, ev, mundo.tick, timeDe);
+  const n = s.n - 1;
+  if (n % MOD_ON.HASH_CADA === 0) MOD_ON.registrarHash(s, n, hashMundo(mundo));
+}
+/** O fim dos passos refeitos: o desenho volta do estado do mundo (o placar e, com a partida acabada, a faixa do fim). */
+function depoisDaVolta() {
+  voltarDaSimulacao();
+  hud.placar(mundo.placar?.[0] ?? 0, mundo.placar?.[1] ?? 0);
+  if (mundo.partida?.estado === 'fim') {
+    hud.definirEstado({ fim: true });
+    hud.faixa({ titulo: 'Fim de jogo', placar: textoPlacar(), botao: !!TM, botaoTexto: 'Voltar ao Total Match', botaoCmd: 'voltar-tm', final: true });
+  }
+  gravarMarcaVolta();
+}
+/** (só nos testes do BroadcastChannel) a marca da aba: esta partida já começou — recarregar volta a ela. */
+function gravarMarcaVolta() {
+  if (!MARCA_VOLTA_BC || marcaVoltaGravada) return;
+  marcaVoltaGravada = true;
+  try { sessionStorage.setItem(MARCA_VOLTA_BC, String(Date.now())); } catch (_) { /* sem armazenamento: não volta */ }
 }
 
 // ------------------------------------------------------------------ o painel ?perf / ?qps (item 45, PLANO-GRAFICOS.md passo 6)
@@ -3881,6 +3934,8 @@ function trocarModo(v) {
  * (navigator.webdriver), nos prints e na demonstração; senão a preferência salva (padrão: completo — o dono pediu).
  */
 function modoPrejogo() {
+  // (item 44: quem volta a uma partida online em andamento entra direto nela)
+  if (RETOMAR_ON) return 'desligado';
   const p = params.get('prejogo');
   if (p === '0' || p === 'desligado') return 'desligado';
   if (p === '1') return 'completo';
@@ -3975,6 +4030,8 @@ function fimDoPrejogo() {
 const PP_PARAM = params.get('prepartida');
 function prepartidaLigada(m = mundo) {
   if (!m || !ehJogo(m)) return false;
+  // (item 44: quem volta a uma partida online em andamento entra direto nela)
+  if (RETOMAR_ON) return false;
   if (PP_PARAM === '1') return true;
   if (PP_PARAM === '0') return false;
   return !(navigator.webdriver || PRINTS || DEMO_ON);
@@ -5042,6 +5099,9 @@ async function iniciar() {
         fase: () => saidaOnlineTela(),
         // (o par do Leilão) o outro escolheu "Simular partida": eu saio também
         simular: () => simularOnlineTela(false),
+        // (item 44) a volta: o log chegou (refazer os passos) ou não deu
+        log: txt => voltaPg?.log(txt),
+        voltaFalhou: fase => voltaPg?.falhou(fase),
         // (item 30, só no convidado) as opções do anfitrião chegaram: a cena de substituição dele vale aqui também
         opcoes: m => {
           const v = MOD_PAG_ON.substOnline(LADO_ONLINE, substLigada, m.subst);
@@ -5050,7 +5110,10 @@ async function iniciar() {
       },
       // (item 30, só no anfitrião) o que ele decide pelos dois: a cena de substituição (a regra local dele, acima)
       opcoes: LADO_ONLINE === 0 ? { subst: substLigada } : null,
+      // (item 44) a volta depois de recarregar: responder ao pedido de log do outro e/ou voltar a esta partida
+      volta: { aceita: VOLTA_ACEITA, retomar: RETOMAR_ON },
     });
+
   }
   // TM: o "Simular partida" fora da tela (a "Gire o celular" e a abertura de texto da reserva — item 124, revisões A1/A6): já aqui,
   // com a tela cedo
@@ -5236,7 +5299,8 @@ async function iniciar() {
   pronto3d = true;
   api.carga = 'pronta';
   const comTela = pp?.aberta ? ligarFundo3D() : prepartidaLigada() && !!MOD_PP && abrirPrepartida();
-  if (!comTela && !comecarPrejogo(modoPrejogo(), true)) eventosIniciais();
+  // (item 44: quem volta a uma partida online não toca o começo dela — o apito, a torcida: a volta começa depois do pronto)
+  if (!comTela && !RETOMAR_ON && !comecarPrejogo(modoPrejogo(), true)) eventosIniciais();
   if (PAINEL_URL) mostrarPainel(true);
   hud.ajustarTopo();
   // primeiro quadro (compila os shaders) e some a tela de carregamento
@@ -5245,6 +5309,8 @@ async function iniciar() {
   RITMO.reiniciar(performance.now());
   hud.pronto();
   api.pronto = true;
+  // (item 44) a volta a uma partida online em andamento: a tela de carregar fica ("Voltando à partida…") até os passos refeitos
+  if (RETOMAR_ON) iniciarVolta();
   // as fotos da edição pro do TM (item 31): pedidas ociosas DEPOIS do pronto
   agendarFotosTM();
   // o replay e o "Editar time" (fora do download inicial): pré-carga no 1º gesto ou ociosa depois deste 1º quadro
@@ -5485,6 +5551,9 @@ const api = {
       // (o par do Leilão: o "Simular partida" — 'eu' | 'outro' | null — e o que o outro mandou)
       simular: ppOnline.simular ?? null, simularRemoto: PAG_ONLINE.simularRemoto, simularPendente: PAG_ONLINE.simularPendente, comSimular: simularOnline(),
       aviso: (() => { const a = document.getElementById('online-aviso'); return a && !a.hidden ? a.textContent : ''; })(),
+      // (item 44) a volta depois de recarregar: a da página do online (eu, outro, logs, pedidos), a desta página (fase, alvo, p) e a
+      // última feita (passos refeitos, ms deles e da espera toda)
+      volta: { ...PAG_ONLINE.volta, pagina: voltaPg?.estado ?? null, feita: voltaPg?.feita ?? null, retomar: RETOMAR_ON },
       // (item 42) o sinal à vista e a rede de mentira (só com o BroadcastChannel)
       sinal: PAG_ONLINE.sinal, redeTeste: v => PAG_ONLINE.redeTeste(v), sinalDeTeste: v => PAG_ONLINE.sinalDeTeste(v),
       pausaCombinada: PAG_ONLINE.pausaCombinada, sairArmadoDeTeste: m => PAG_ONLINE.sairArmadoDeTeste(m),
