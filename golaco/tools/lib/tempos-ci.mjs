@@ -127,12 +127,12 @@ export const TEMPOS_NODE = {
 export const TEMPOS_NAVEGADOR = {
   'teste-carga.mjs': 36,
   'teste-controles.mjs': 64,
-  'teste-editor-tela.mjs': 70, // item 125, revisão: + o item 16 (3 páginas com ?tm, ~+20 s)
+  'teste-editor-tela.mjs': 130, // item 125, revisão: + o item 16 (3 páginas com ?tm, ~+20 s); item 105: + o 18 (8 páginas, ~+60 s)
   'teste-estadio.mjs': 400, // item 69, PR 3: + o impostor (9c, 14d/14e nos 2 aparelhos e a página sem o modelo, 15: ~+60 s); item 46: + a sombra do estádio (16: 3 páginas do celular, ~+100 s; 357 s aqui com outro agente rodando)
   // (item 29: + o 4b em 11 telas do PC e no celular e o 15, uma página ?tm com nomes longos em 5 telas — estimado ~+90 s;
   // acertar pelo log do CI; a revisão somou 2 páginas no 15 — o pedido misto e a TM Cond bloqueada —, ~+40 s)
   // (item 109: 580,3 s no log do CI do #614, navegador)
-  'teste-prejogo.mjs': 580,
+  'teste-prejogo.mjs': 640, // item 110: + o 16 (3 páginas da edição pro com as fotos, ~+60 s)
   // (item 64: 498 s aqui com o online — 3 pares de abas —, a máquina dividida com o hash-partida; a revisão somou o E4b/E5b em 3
   // páginas × 7 telas, o E11b, o E19b e os Pênaltis do TM: 573 s aqui com outra página junto; acertar pelo log do CI)
   // (item 100: 440,6 s no log do 1º CI do #613, navegador 2 de 3)
@@ -153,7 +153,7 @@ export const TEMPOS_NAVEGADOR = {
   // (item 65: + H1c/H2c/H1d/H1e/H9c, a cobrança mirada de verdade em 4 páginas: 194 s aqui com a máquina dividida; acertar pelo
   // log do CI)
   // (item 92: 129,7 s no log do CI do #613)
-  'teste-hud-minimo.mjs': 130,
+  'teste-hud-minimo.mjs': 195, // item 83: + o H1g (a grade de 19 telas × 2 × 4 letras numa página só: ~65 s aqui)
   // (24/10, D1: + o C7, uma página até o impedimento do time 0, ~5300 passos; localmente 214 s com outra página junto)
   'teste-replay.mjs': 225,
   // medido aqui (máquina dividida, carga ~4 em 4 núcleos: 396 s, o online em tempo real ~285 s); acertar pelo log do CI
@@ -177,7 +177,7 @@ export const TEMPOS_NAVEGADOR = {
   // (item 93: 242,8 s no log do CI do #613)
   // (item 45, revisão do bloco 4: + o P14, a sessão nova com a queda gravada — base 306 → 328 s aqui)
   // (item 45, C15: 274–383 s nos logs do CI de 4a503804, 7a5337dc e 58f3377a, com o P15 e o P14 do Leilão; a mediana ~295)
-  'teste-pausa-tela.mjs': 300, // a mediana do C15 acima (~295 s); antes 260,8 s no log do CI do 38d6b243 (item 45, run 43187534503) e 249,5 no 1º CI do #618 (item 114)
+  'teste-pausa-tela.mjs': 420, // itens 94 e 96: + o P17 (9 telas e os 3 meios) e o P16 (os quadros contados, 2 páginas): ~+120 s; 582 s inteiro aqui com a carga 15–19 (02/12). a mediana do C15 acima (~295 s); antes 260,8 s no log do CI do 38d6b243 (item 45, run 43187534503) e 249,5 no 1º CI do #618 (item 114)
   // (item 30: + o P8, dois pares de abas a 568×320 com a cena de substituição — 96 s aqui com a máquina livre; 442 s o teste
   // inteiro dividindo a máquina com outro teste de navegador; estimado ~+120 s no CI sobre os 160; acertar pelo log do CI;
   // da revisão, o P8f–P8i na 1ª sessão — o menu de A, B em pé por 6 s e a espera mais longa de A —: o P8 147 s aqui com outro

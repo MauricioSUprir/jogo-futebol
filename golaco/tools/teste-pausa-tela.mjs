@@ -1198,6 +1198,10 @@ async function sessaoAjuda() {
       for (const meio of meios) {
         // (2 quadros com a pausa fechada: o 1º depois dela solta tudo o que estava apertado — main.js pausaAntes)
         await pg.evaluate(() => { const g = window.__golaco; g.fecharMenu(); document.activeElement?.blur?.(); for (let i = 0; i < 2; i++) g.relogio.avancar(16.7, { desenhar: false }); });
+        // (depois do toque, o controle espera a janela do toque-botao.js: o click do Ⓐ — o at.click() do navegarPad — que chega até
+        // 450 ms depois do último dedo é engolido como o click de compatibilidade do toque; com a máquina leve o fluxo do toque
+        // terminava antes e passava, com ela carregada não)
+        if (meio === 'pad' && toque) await pg.waitForTimeout(600);
         await quadros(pg, 2);
         const kb = pg.keyboard;
         // o controle: um getGamepads falso (o padrão "standard": 0 Ⓐ, 1 Ⓑ, 9 Start, 12–15 a cruz), apertado com o relógio manual — o
