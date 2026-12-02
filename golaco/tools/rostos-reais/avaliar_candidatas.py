@@ -16,7 +16,7 @@
 #     nitidez do Laplaciano sobe com o GRÃO da foto pequena — o Luiz Gustavo de 2018, nitidez 306, saía o 9º); entre as que
 #     passam, a de maior SFace. Depois, OLHAR a textura e o close (o Fagner de 2022, de cabeça baixa: as órbitas pretas).
 # Uso: python -I avaliar_candidatas.py <golaco> <busca.json> <pasta do índice publicado (assets/rostos-reais)> <modelos> <trabalho>
-#        <saida.json> [--par 3]
+#        <saida.json> [--par 3] [--liga br]   (item 54: a liga das candidatas; a do índice publicado e da galeria do SFace)
 #   (o processo da textura precisa do molde: ROSTO_MOLDE=<molde.npz> — o mesmo do processar_liga.py; ROSTO_FOTOS_TM = a pasta
 #   das fotos do TM; a saída lista cada candidata medida e a escolha de cada jogador, com o manifesto pronto para a liga)
 import sys, os, json, subprocess, shutil, glob
@@ -24,10 +24,11 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np, cv2
 G, busca, pub, modelos, trab, saida = [os.path.abspath(x) for x in sys.argv[1:7]]
 PAR = int(sys.argv[sys.argv.index('--par') + 1]) if '--par' in sys.argv else 3
+LIGA = sys.argv[sys.argv.index('--liga') + 1] if '--liga' in sys.argv else 'br'
 AQUI = os.path.dirname(os.path.abspath(__file__)); PY = sys.executable
 MOLDE = os.path.abspath(os.environ['ROSTO_MOLDE']); FOTOS_TM = os.path.abspath(os.environ['ROSTO_FOTOS_TM'])
 TOL_SFACE, NITIDEZ, MANCHA_NOVO, SFACE_NOVO = 0.005, 60, 0.08, 0.25
-B = json.load(open(busca)); idx = json.load(open(os.path.join(pub, 'br.json')))
+B = json.load(open(busca)); idx = json.load(open(os.path.join(pub, LIGA + '.json'))) if os.path.exists(os.path.join(pub, LIGA + '.json')) else {}
 os.makedirs(trab, exist_ok=True)
 MEDE = r'''
 import fs from 'node:fs'; import path from 'node:path';
@@ -55,7 +56,7 @@ def manchas(webp, pele):
 
 def sface(pasta, out=None):
     out = out or os.path.join(pasta, 'sface.json')
-    subprocess.run([PY, '-I', os.path.join(AQUI, 'avaliar_sface.py'), G, pasta, modelos, out], check=True, capture_output=True)
+    subprocess.run([PY, '-I', os.path.join(AQUI, 'avaliar_sface.py'), G, pasta, modelos, out, '--liga', LIGA], check=True, capture_output=True)
     return json.load(open(out))['jogadores']
 
 
@@ -65,14 +66,14 @@ def medir(arq, n, cand):
     out = os.path.join(d, 'out'); os.makedirs(out, exist_ok=True)
     shutil.copy(os.path.join(G, 'assets/rostos-reais/forma-molde.json'), out)
     man = os.path.join(d, 'manifesto.json'); json.dump({arq: {'jogador': B[arq]['jogador'], 'escolhida': cand}}, open(man, 'w'), ensure_ascii=False)
-    subprocess.run([PY, '-I', os.path.join(AQUI, 'processar_liga.py'), man, 'br', MOLDE, G, os.path.join(modelos, 'canonical_face_model.obj'),
+    subprocess.run([PY, '-I', os.path.join(AQUI, 'processar_liga.py'), man, LIGA, MOLDE, G, os.path.join(modelos, 'canonical_face_model.obj'),
                     os.path.join(modelos, 'face_landmarker.task'), os.path.join(modelos, 'selfie_multiclass_256x256.tflite'), os.path.join(d, 'rasc'), out],
                    env={**os.environ, 'ROSTO_FOTOS_TM': FOTOS_TM, 'ROSTO_PAR': '1'}, capture_output=True, check=True, cwd=os.path.dirname(G))
-    ind = json.load(open(os.path.join(out, 'br.json')))
+    ind = json.load(open(os.path.join(out, LIGA + '.json')))
     if chave not in ind: r = {'erro': 'a foto não passou no portão do processar_liga.py (torta ou sem marcos)'}
     else:
         sf = sface(out)[chave]
-        r = {**manchas(os.path.join(out, 'br', chave + '.rosto.webp'), ind[chave]['pele']), 's': sf.get('s'), 'rank': sf.get('rank'),
+        r = {**manchas(os.path.join(out, LIGA, chave + '.rosto.webp'), ind[chave]['pele']), 's': sf.get('s'), 'rank': sf.get('rank'),
              'qualidade': ind[chave]['foto']['qualidade']}
     r.update({'titulo': cand['titulo'], 'n': n}); json.dump(r, open(m, 'w'))
     return r
@@ -80,11 +81,11 @@ def medir(arq, n, cand):
 
 def base(chave):
     if chave not in idx: return None
-    m = manchas(os.path.join(pub, 'br', chave + '.rosto.webp'), idx[chave]['pele'])
+    m = manchas(os.path.join(pub, LIGA, chave + '.rosto.webp'), idx[chave]['pele'])
     return {**m, 's': sface_pub.get(chave, {}).get('s'), 'qualidade': idx[chave]['foto']['qualidade']}
 
 
-sface_pub = sface(pub, os.path.join(trab, 'sface-publicado.json'))  # (nunca dentro da pasta publicada)
+sface_pub = sface(pub, os.path.join(trab, 'sface-publicado.json')) if idx else {}  # (nunca dentro da pasta publicada; liga nova: nada publicado)
 tarefas = [(arq, n, c) for arq, e in B.items() for n, c in enumerate(e.get('boas', []))]
 with ThreadPoolExecutor(PAR) as ex: medidas = list(ex.map(lambda t: medir(*t), tarefas))
 res = {}
