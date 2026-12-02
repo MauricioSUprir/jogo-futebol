@@ -360,8 +360,13 @@ if (!RA || !RR) {
       const ri = roteiroImpedimento(S.a, { fotoTick: e.tickFoto, apitoTick: apito, linhaX: e.linhaX, idImpedido: e.id, time: e.time, lado: im.lado, defensor: e.defensor, por: e.por });
       const imp0 = jogadorNoTick(S.a, e.tickFoto, e.id);
       const def = defensorDaLinha(S.a, e.tickFoto, 1 - e.time, e.linhaX, 1.5);
-      const alem = imp0 ? (imp0.x - e.linhaX) * im.lado : NaN;
-      reg('C7 no quadro do passe o impedido está além da linha', `impedido ${e.id} a ${fmt(alem, 2)} m além; linha em x ${fmt(e.linhaX, 2)}${def ? `, defensor ${def.id} em x ${fmt(def.x, 2)}` : ' (linha da bola/meio)'}`, '> 0,1 m (tolerância)', imp0 && alem > C.IMPEDIMENTO.tolerancia);
+      // (02/12) pela PARTE que conta mais adiantada da pose gravada no quadro do passe (a regra pelas partes do corpo, item 57,
+      // #670: a mesma parteMaisAvancada), não pelo centro — na semente 2 da partida dos itens 26 e 27 o centro do impedido
+      // ficava 0,42 m atrás da linha e a ponta do pé esticado, 0,14 m além. Sem a conta das partes (a lógica de antes), o centro
+      const poseImp = RA.parteMaisAvancada ? RA.poseNoTick(S.a, e.tickFoto, e.id, new Float32Array(S.a.P)) : null;
+      const parteImp = poseImp ? RA.parteMaisAvancada(poseImp, im.lado) : null;
+      const alem = parteImp ? (parteImp.x - e.linhaX) * im.lado : imp0 ? (imp0.x - e.linhaX) * im.lado : NaN;
+      reg('C7 no quadro do passe o impedido está além da linha (a parte que conta mais adiantada, na pose gravada)', `impedido ${e.id} a ${fmt(alem, 2)} m além${parteImp ? ` (a junta ${parteImp.junta}; o centro a ${fmt((imp0.x - e.linhaX) * im.lado, 2)} m)` : ''}; linha em x ${fmt(e.linhaX, 2)}${def ? `, defensor ${def.id} em x ${fmt(def.x, 2)}` : ' (linha da bola/meio)'}`, '> 0,1 m (tolerância)', imp0 && alem > C.IMPEDIMENTO.tolerancia);
       // até o apito (o toque do impedido) se ele vier até depoisMax × velDepoisMax s depois do passe
       const I = REPLAY.impedimento, cabe = (apito - e.tickFoto) / 60 <= I.depoisMax * I.velDepoisMax;
       const fimEsp = cabe ? apito : e.tickFoto + Math.round(I.depoisMax * I.velDepoisMax * 60);
