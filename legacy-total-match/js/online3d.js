@@ -1079,6 +1079,8 @@
   function desarmaQueda(s) {
     if (!banco()) return;
     var r = refSala(s.codigo);
+    // (o anfitrião caiu e não voltou — o convidado terminou pelo W.O.: a sala dele ficaria no banco sem dono, com a marca; sai)
+    if (s.papel === "C" && s.sala && s.sala.caiuA && !s.sala.voltaA) { try { r.onDisconnect().cancel(); r.remove(); } catch (e) {} return; }
     try {
       r.onDisconnect().cancel();
       if (s.papel === "A") r.onDisconnect().remove();

@@ -564,14 +564,18 @@ async function casoVolta() {
     }
     return null;
   };
-  const lerG = g => g.evaluate(() => { const o = window.__golaco.online; return { n: o.n, hashes: o.hashes, dessinc: o.dessinc, volta: o.volta, placar: o.placar }; });
+  const lerG = g => g.evaluate(() => { const o = window.__golaco.online; return { n: o.n, hashes: o.hashes, dessinc: o.dessinc, volta: o.volta, placar: o.placar, aviso: o.aviso, conexao: o.conexao, estado: o.estado, tm: new URLSearchParams(location.search).get("tm") }; }).catch(e => ({ n: -1, hashes: [], erro: String(e).slice(0, 200) }));
   const ateG = (g, n, ms = 360000) => g.waitForFunction(k => (window.__golaco.online?.n ?? 0) >= k, n, { timeout: ms }).then(() => true, () => false);
   async function voltaComGolaco() {
+    // (a Ana é um celular com toque: em pé o 3D para — "Gire o celular" —, então deitado)
+    await A.p.setViewportSize({ width: 844, height: 390 });
     const [gA, gB] = await Promise.all([quadroG(A), quadroG(B)]);
     confere("WG1 os dois GOLAÇOs abrem com o pedido online (com online.volta)", !!gA && !!gB && await gA.evaluate(() => window.__golaco.tm.pedido.online.volta === true));
     if (!gA || !gB) return;
     for (const g of [gA, gB]) await g.evaluate(() => window.__golaco.abrirMenu());
-    await Promise.all([ateG(gA, 600), ateG(gB, 600)]);
+    const andou = await Promise.all([ateG(gA, 600), ateG(gB, 600)]);
+    if (!andou.every(Boolean)) console.log("  (WG) a partida não chegou ao passo 600:", JSON.stringify([await lerG(gA), await lerG(gB)].map(x => ({ ...x, hashes: x.hashes.length }))));
+    confere("WG1b a partida anda nos dois até o passo 600 antes da recarga", andou.every(Boolean));
     const idB0 = await gB.evaluate(() => new URLSearchParams(location.search).get("tm"));
     const nB0 = (await lerG(gB)).n;
     await B.p.reload({ waitUntil: "load" });
@@ -589,7 +593,9 @@ async function casoVolta() {
     const mh = new Map(a.hashes), com = b.hashes.filter(([n]) => mh.has(n)), dif = com.filter(([n, h]) => mh.get(n) !== h).length;
     confere("WG3 depois da volta, o mesmo passo e o mesmo hash nos dois (também os passos refeitos), sem dessincronia",
       Math.abs(a.n - b.n) <= 20 && com.length >= 10 && dif === 0 && !a.dessinc && !b.dessinc && com.some(([n]) => n < nB0),
-      { n: [a.n, b.n], comuns: com.length, dif, dessinc: [!!a.dessinc, !!b.dessinc] });
+      { n: [a.n, b.n], comuns: com.length, dif, dessinc: [!!a.dessinc, !!b.dessinc], a: { ...a, hashes: a.hashes.length }, b: { ...b, hashes: b.hashes.length },
+        tmA: await A.p.evaluate(() => TM.online3d.estado()).catch(() => null), tmB: await B.p.evaluate(() => TM.online3d.estado()).catch(() => null),
+        quadrosA: A.p.frames().map(f => f.url().slice(-40)), quadrosB: B.p.frames().map(f => f.url().slice(-40)) });
   }
   const marca = cl => cl.p.evaluate(() => { try { return JSON.parse(sessionStorage.getItem("tm:online3d:volta") || "null"); } catch (e) { return null; } }).catch(() => null);
   const conversa = async (fa, fb, rot) => {
