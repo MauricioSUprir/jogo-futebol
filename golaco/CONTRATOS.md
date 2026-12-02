@@ -5311,8 +5311,9 @@ esquecido nele separaria os dois mundos em silêncio. As escolhas no "Depende do
   voltar, o mesmo passo e o mesmo hash — também os passos refeitos —, A recarrega também, a partida inteira com a mesma súmula) e
   `legacy-total-match/ferramentas/testar-online3d.mjs --caso volta` (W1–W8 no banco falso com o WebRTC de verdade: as chaves fora
   do banco, a marca caiuC, a volta do convidado e a da anfitriã, a mesma conta com a chave errada recusada pela anfitriã, a marca
-  certa com outra conta recusada no aparelho, o aviso falso no banco que não derruba a partida, o fim que limpa as marcas). Sem a
-  volta, `hash-igual` e `hash-partida` IGUAIS.
+  certa com outra conta recusada no aparelho, o aviso falso no banco que não derruba a partida, o fim que limpa as marcas; com
+  `--golaco`, WG1–WG3: o GOLAÇO de verdade nos dois aparelhos, o Bruno recarrega e o 3D dele volta pelo log que passa pela porta
+  do TM, no mesmo passo e hash). Sem a volta, `hash-igual` e `hash-partida` IGUAIS.
 
 ### As salas antigas do TM jogadas em 3D (item 40, categoria G; 01/12)
 O Online de salas do TM (`legacy-total-match/js/online.js`: a sala por código com os amigos) e o Duelo por código do Ultimate

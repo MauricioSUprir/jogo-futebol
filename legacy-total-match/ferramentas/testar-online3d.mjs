@@ -51,7 +51,7 @@
      W8 o fim: os dois quadros mandam 'tm3d:fim', o resultado aparece nos dois, as marcas das abas e as de volta/queda no banco
         saem; nenhum erro de página.
    --caso volta --golaco: com o GOLAÇO de verdade nos quadros (a IA pelos dois pelo bit IA do menu aberto): WG1 a partida anda nos
-     dois; WG2 o Bruno recarrega no passo ~600 e o 3D dele VOLTA pelo log que vem pela porta do TM (o pedido com online.retomar, os
+     dois (WG1b: até o passo 300); WG2 o Bruno recarrega e o 3D dele VOLTA pelo log que vem pela porta do TM (o pedido com online.retomar, os
      passos refeitos); WG3 o mesmo passo e o mesmo hash nos dois depois da volta (também os passos refeitos); nenhum erro. */
 import fs from "fs";
 import path from "path";
@@ -573,9 +573,10 @@ async function casoVolta() {
     confere("WG1 os dois GOLAÇOs abrem com o pedido online (com online.volta)", !!gA && !!gB && await gA.evaluate(() => window.__golaco.tm.pedido.online.volta === true));
     if (!gA || !gB) return;
     for (const g of [gA, gB]) await g.evaluate(() => window.__golaco.abrirMenu());
-    const andou = await Promise.all([ateG(gA, 600), ateG(gB, 600)]);
-    if (!andou.every(Boolean)) console.log("  (WG) a partida não chegou ao passo 600:", JSON.stringify([await lerG(gA), await lerG(gB)].map(x => ({ ...x, hashes: x.hashes.length }))));
-    confere("WG1b a partida anda nos dois até o passo 600 antes da recarga", andou.every(Boolean));
+    // (300 passos: com a máquina dividida — carga ~30 — dois GOLAÇOs andavam ~1 passo por segundo)
+    const andou = await Promise.all([ateG(gA, 300), ateG(gB, 300)]);
+    if (!andou.every(Boolean)) console.log("  (WG) a partida não chegou ao passo 300:", JSON.stringify([await lerG(gA), await lerG(gB)].map(x => ({ ...x, hashes: x.hashes.length }))));
+    confere("WG1b a partida anda nos dois até o passo 300 antes da recarga", andou.every(Boolean));
     const idB0 = await gB.evaluate(() => new URLSearchParams(location.search).get("tm"));
     const nB0 = (await lerG(gB)).n;
     await B.p.reload({ waitUntil: "load" });
