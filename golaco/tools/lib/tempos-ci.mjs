@@ -81,7 +81,10 @@ export const TEMPOS_NODE = {
   // (item 33: 4 níveis × 4 roteiros × 8 sementes = 128 partidas de 2 × 4 min + ~30 cenas de hash de 2 × 1 min; localmente 732 s
   // com 2 processos numa máquina de 4 vCPU; estimado com 3)
   'teste-dificuldade.mjs': 1190, // 791,9 s no log do 1º CI do #618 (item 114) × 1,5: o D5 ganhou 64 partidas (Normal e Lenda até a semente 16; #670) — aqui 570 s com --par 2, 192 partidas
-  'teste-classico.mjs': 600, // item 35 (revisão): 160 partidas de 2 × 4 min + 21 cenas de hash em 3 processos (463 s aqui com 2 e a máquina livre; 390–690 s antes, com ela dividida; estimado — corrigir pelo log do 1º CI, FILA 123)
+  // item 35 (revisão): 160 partidas de 2 × 4 min + 21 cenas de hash em 3 processos. Item 123, pelos logs do job testes-golaco do
+  // deploy da main: 313,5 / 314,2 / 321,2 / 327,2 s (5016ddb2, ba57c550, 2a4bc9db, a25c2233) e 563,2 / 563,5 / 571,1 s com o runner
+  // LENTO (929e1bd4, 61c25be8, b22c69f9: os outros testes do mesmo job ~1,6–1,8× também). Era 600, estimado
+  'teste-classico.mjs': 320,
   'teste-goleiro-regras.mjs': 160, // (item 11: o G5e, 8 cenas do indireto perto do gol)
   'teste-reposicao.mjs': 150, // C5: 12 partidas da demo (31/10: eram 6; o canhão de ~200 reposições) + 4 cenas do gesto; estimado
   'teste-goleiro-realista.mjs': 150, // (estimado: 8 sementes do canhão do goleiro em 4 processos, ~100 s na máquina de dev)
