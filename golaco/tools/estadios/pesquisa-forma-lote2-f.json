@@ -1,0 +1,2031 @@
+[
+ {
+  "chave": "complexe sportif de fes",
+  "nome_oficial": "Stade du Complexe Sportif de Fès",
+  "capacidade": 45000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune officielle",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com a marquise (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Virage",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 30,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Virage",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 30,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e7e8",
+   "sustentacao": "balanco",
+   "altura_m": 28,
+   "notas": "Só a tribuna oficial coberta."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#c9d3d8",
+   "cor2": "#d8cfb9",
+   "descricao": "Fachada de vidro da reforma recente com a arquitetura marroquina (Wikipédia).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#6cace4"
+   ],
+   "padrao": "setores",
+   "texto": "Verde e azul-claro (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor nos cantos",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Na periferia de Fès, entre áreas verdes e o complexo esportivo.",
+   "marcos": []
+  },
+  "orientacao_graus": 164.3,
+  "foto_confere": true,
+  "notas": "Pista de atletismo (OSM e foto do TM). Reforma para a CAN 2025; ampliação para 55,8 mil até 2028 (Wikipédia). O contorno do OSM é o complexo: medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Fez_Stadium",
+   "http://www.wikidata.org/wiki/Q1479283",
+   "https://www.openstreetmap.org/way/1497653777",
+   "https://www.openstreetmap.org/way/541173734",
+   "foto do TM (ma-mas-fez.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "grand stade de marrakech",
+  "nome_oficial": "Grand Stade de Marrakech",
+  "capacidade": 45240,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 16,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Ouest",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Est",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Virage Nord",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Virage Sud",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e7e8",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Tetos sobre os dois lados compridos."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#c97b5a",
+   "cor2": "#e2c79a",
+   "descricao": "Muros cor de ocre-rosado de Marrakech (Gregotti Associati), com arcos.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1f7a3a"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho e verde (as cores do Marrocos)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Na periferia de Marrakech, com o Alto Atlas no horizonte.",
+   "marcos": [
+    "Alto Atlas"
+   ]
+  },
+  "orientacao_graus": 178.6,
+  "foto_confere": true,
+  "notas": "Pista de atletismo; as arquibancadas longe dela (Wikipédia). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Marrakesh_Stadium",
+   "http://www.wikidata.org/wiki/Q1578430",
+   "https://www.openstreetmap.org/way/387508076",
+   "https://www.openstreetmap.org/way/127587439",
+   "foto do TM (ma-kac-marrakech.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "grand stade de tanger",
+  "nome_oficial": "Grand Stade de Tanger (Ibn Batouta)",
+  "capacidade": 75500,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Ouest",
+    "aneis": 3,
+    "altura_m": 40,
+    "profundidade_m": 60,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Anel de baixo refeito junto do campo (2023–25)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Est",
+    "aneis": 3,
+    "altura_m": 40,
+    "profundidade_m": 60,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Virage Nord",
+    "aneis": 2,
+    "altura_m": 34,
+    "profundidade_m": 56,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Virage Sud",
+    "aneis": 2,
+    "altura_m": 34,
+    "profundidade_m": 56,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e8e8e6",
+   "sustentacao": "trelica",
+   "altura_m": 48,
+   "notas": "Cobertura total nova (2025) com a treliça à mostra (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e6e7e8",
+   "cor2": "#1d4f91",
+   "descricao": "A fachada nova branca da reforma de 2025.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul e branco (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "telao",
+    "descricao": "Telões nas curvas",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Na periferia sul de Tânger, entre morros.",
+   "marcos": []
+  },
+  "orientacao_graus": 164.1,
+  "foto_confere": true,
+  "notas": "Reforma de 2023–25 para a CAN: sem a pista, coberto e com 75,5 mil lugares (Wikipédia). O contorno do OSM é o complexo: medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Tangier_Grand_Stadium",
+   "http://www.wikidata.org/wiki/Q3107495",
+   "https://www.openstreetmap.org/way/611766030",
+   "https://www.openstreetmap.org/way/1368376794",
+   "foto do TM (ma-ittihad-tanger.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade adrar",
+  "nome_oficial": "Stade Adrar",
+  "capacidade": 45480,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Virage",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 32,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Virage",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 32,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e7e8",
+   "sustentacao": "trelica",
+   "altura_m": 30,
+   "notas": "Tetos sobre os lados compridos."
+  },
+  "fachada": {
+   "estilo": "talude",
+   "cor": "#8b6a4f",
+   "cor2": "#c9b79c",
+   "descricao": "A fachada em degraus de pedra como uma pirâmide escalonada (Wikipédia).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1f7a3a"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho e verde (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Na periferia de Agadir, com os morros do Anti-Atlas.",
+   "marcos": []
+  },
+  "orientacao_graus": 6.8,
+  "foto_confere": true,
+  "notas": "A fachada de pedra em degraus é a marca do estádio. Pista de atletismo em volta (Wikipédia); reformas de 2023–25 e 2026–28.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Adrar_Stadium",
+   "http://www.wikidata.org/wiki/Q1579227",
+   "https://www.openstreetmap.org/way/91645660",
+   "https://www.openstreetmap.org/way/293123326",
+   "foto do TM (ma-hassania-agadir.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade mohammed v",
+  "nome_oficial": "Stade Mohammed V",
+  "capacidade": 45000,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune d'honneur",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 50,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 50,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Virage",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 52,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Virage",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 52,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e7e8",
+   "sustentacao": "balanco",
+   "altura_m": 34,
+   "notas": "Teto só na tribuna de honra."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e2dccb",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro com o vermelho e verde.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#fde100"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul e amarelo em mosaico (foto do TM, de antes da reforma)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "cupula",
+    "descricao": "O ginásio coberto do complexo ao lado, atrás de um fundo",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Maârif, no centro de Casablanca.",
+   "marcos": []
+  },
+  "orientacao_graus": 14.7,
+  "foto_confere": true,
+  "notas": "A reforma de 2024–25 tirou a pista de atletismo e trouxe as arquibancadas para perto do campo (Wikipédia). O contorno do OSM inclui o complexo: medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Mohammed_V",
+   "http://www.wikidata.org/wiki/Q1783824",
+   "https://www.openstreetmap.org/way/1349843482",
+   "https://www.openstreetmap.org/way/186193476",
+   "foto do TM (ma-wydad-ac.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "de grolsch veste",
+  "nome_oficial": "De Grolsch Veste",
+  "capacidade": 30205,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tegenover",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Noord",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Zuid",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e1e4e6",
+   "sustentacao": "trelica",
+   "altura_m": 30,
+   "notas": "Teto contínuo."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c8102e",
+   "cor2": "#f2f2f0",
+   "descricao": "Painéis vermelhos e brancos.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "liso",
+   "texto": "Vermelho do Twente"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Enschede, perto da universidade.",
+   "marcos": [
+    "University of Twente"
+   ]
+  },
+  "orientacao_graus": 135.4,
+  "foto_confere": true,
+  "notas": "Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/De_Grolsch_Veste",
+   "http://www.wikidata.org/wiki/Q727389",
+   "https://www.openstreetmap.org/way/166822622",
+   "https://www.openstreetmap.org/way/185039569",
+   "foto do TM (nl-twente.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "de kuip",
+  "nome_oficial": "Stadion Feijenoord (De Kuip)",
+  "capacidade": 47500,
+  "tipo": "tigela",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "O anel de cima pendurado na estrutura de aço por fora."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tegenover",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Vak S",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Vak R",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "anel",
+   "material": "policarbonato",
+   "cor": "#e8ecee",
+   "sustentacao": "trelica",
+   "altura_m": 34,
+   "notas": "Teto translúcido de 1994 sobre a \"banheira\"."
+  },
+  "fachada": {
+   "estilo": "trelica",
+   "cor": "#8c9096",
+   "cor2": "#c8102e",
+   "descricao": "A estrutura de aço aparente por fora (1937), com as escadas.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho e branco do Feyenoord"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Rotterdam-Zuid, entre a ferrovia e o rio Maas.",
+   "marcos": [
+    "rio Maas"
+   ]
+  },
+  "orientacao_graus": 152.2,
+  "foto_confere": true,
+  "notas": "A \"banheira\": dois anéis contínuos e cantos redondos. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/De_Kuip",
+   "http://www.wikidata.org/wiki/Q330298",
+   "https://www.openstreetmap.org/way/54096891",
+   "https://www.openstreetmap.org/way/136861540",
+   "foto do TM (nl-feyenoord.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "philips stadion",
+  "nome_oficial": "Philips Stadion",
+  "capacidade": 35000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Zuidtribune",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Noordtribune",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Oosttribune",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Westtribune",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e1e4e6",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Teto contínuo."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c8102e",
+   "cor2": "#f2f2f0",
+   "descricao": "Painéis vermelhos e brancos.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "liso",
+   "texto": "Vermelho do PSV"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "No centro de Eindhoven, perto do rio Dommel.",
+   "marcos": [
+    "rio Dommel"
+   ]
+  },
+  "orientacao_graus": 126.8,
+  "foto_confere": true,
+  "notas": "Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Philips_Stadion",
+   "http://www.wikidata.org/wiki/Q500972",
+   "https://www.openstreetmap.org/way/270383267",
+   "https://www.openstreetmap.org/way/185034347",
+   "foto do TM (nl-psv.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "estadio d afonso henriques",
+  "nome_oficial": "Estádio D. Afonso Henriques",
+  "capacidade": 30029,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bancada Poente",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Bancada Nascente",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Topo Norte",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Topo Sul",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#f2f2f0",
+   "sustentacao": "trelica",
+   "altura_m": 30,
+   "notas": "Teto branco contínuo (Euro 2004)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#f2f2f0",
+   "cor2": "#1c1c1c",
+   "descricao": "Painéis brancos e pretos.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Preto e branco do Vitória"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Guimarães, com a serra da Penha ao fundo.",
+   "marcos": [
+    "Penha"
+   ]
+  },
+  "orientacao_graus": 171.0,
+  "foto_confere": true,
+  "notas": "Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Est%C3%A1dio_D._Afonso_Henriques",
+   "http://www.wikidata.org/wiki/Q1057274",
+   "https://www.openstreetmap.org/way/211693383",
+   "https://www.openstreetmap.org/way/189966626",
+   "foto do TM (pt-vitoria-de-guimaraes.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio municipal de braga",
+  "nome_oficial": "Estádio Municipal de Braga (A Pedreira)",
+  "capacidade": 30286,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bancada Poente",
+    "aneis": 2,
+    "altura_m": 40,
+    "profundidade_m": 60,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Paredão íngreme encostado na rocha."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Bancada Nascente",
+    "aneis": 2,
+    "altura_m": 40,
+    "profundidade_m": 60,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Rocha (fundo)",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Atrás de um gol, a parede de rocha da pedreira, sem arquibancada."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Aberto",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Atrás do outro gol, aberto para a cidade."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "concreto",
+   "cor": "#cfccc4",
+   "sustentacao": "cabos",
+   "altura_m": 46,
+   "notas": "As duas marquises de concreto ligadas por dezenas de cabos de aço, como as pontes incas (Wikipédia)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#bdbab3",
+   "cor2": "#5b6266",
+   "descricao": "Concreto aparente e a rocha de granito (Eduardo Souto de Moura).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Escavado na pedreira do Monte Castro, no parque desportivo de Dume.",
+   "marcos": [
+    "Monte Castro"
+   ]
+  },
+  "orientacao_graus": 130.1,
+  "foto_confere": true,
+  "notas": "Só os dois lados compridos têm arquibancada (OSM: nada atrás dos gols). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Est%C3%A1dio_Municipal_de_Braga",
+   "http://www.wikidata.org/wiki/Q849239",
+   "https://www.openstreetmap.org/way/116650252",
+   "https://www.openstreetmap.org/way/166248899",
+   "foto do TM (pt-braga.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "ak bars arena",
+  "nome_oficial": "Ak Bars Arena (Kazan Arena)",
+  "capacidade": 45105,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zapad",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Vostok",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Sever",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Yug",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e1e4e6",
+   "sustentacao": "trelica",
+   "altura_m": 38,
+   "notas": "Teto contínuo (2013)."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#c3cdd3",
+   "cor2": "#2b2f33",
+   "descricao": "Vidro e a tela de mídia gigante (4 mil m²) na fachada.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1f7a3a"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho e verde do Rubin"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "telao",
+    "descricao": "A tela de LED gigante na fachada, virada para o rio",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Na margem do rio Kazanka, em Kazan.",
+   "marcos": [
+    "rio Kazanka"
+   ]
+  },
+  "orientacao_graus": 40.2,
+  "foto_confere": true,
+  "notas": "O contorno do OSM é o parque: medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Ak_Bars_Arena",
+   "http://www.wikidata.org/wiki/Q33993",
+   "https://www.openstreetmap.org/relation/3840572",
+   "foto do TM (rus-rubin-kazan.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "akhmat arena",
+  "nome_oficial": "Akhmat-Arena",
+  "capacidade": 30597,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e1e4e6",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Teto contínuo (2011)."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#c3cdd3",
+   "cor2": "#1f7a3a",
+   "descricao": "Vidro e painéis.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e branco do Akhmat"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "rio",
+   "descricao": "Em Grozny, perto do rio Sunzha, com o Cáucaso ao sul.",
+   "marcos": [
+    "rio Sunzha",
+    "Cáucaso"
+   ]
+  },
+  "orientacao_graus": 176.6,
+  "foto_confere": true,
+  "notas": "Medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Akhmat-Arena",
+   "http://www.wikidata.org/wiki/Q340551",
+   "https://www.openstreetmap.org/way/137823017",
+   "https://www.openstreetmap.org/way/400818525",
+   "foto do TM (rus-akhmat-grozny.jpg)"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "lukoil arena",
+  "nome_oficial": "Lukoil Arena (Otkritie Arena)",
+  "capacidade": 45360,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zapad",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Vostok",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Sever",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Yug",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e1e4e6",
+   "sustentacao": "trelica",
+   "altura_m": 38,
+   "notas": "Teto contínuo (2014)."
+  },
+  "fachada": {
+   "estilo": "membrana",
+   "cor": "#c8102e",
+   "cor2": "#f2f2f0",
+   "descricao": "A pele de losangos vermelhos e brancos que acende à noite.",
+   "led": "#c8102e"
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho e branco do Spartak"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "pele_led",
+    "descricao": "A pele de losangos que muda de cor à noite",
+    "posicao": ""
+   },
+   {
+    "tipo": "estatua",
+    "descricao": "A estátua do gladiador Spartacus",
+    "posicao": "principal"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "canal",
+   "descricao": "Tushino, Moscou, perto do canal de Moscou.",
+   "marcos": [
+    "canal de Moscou"
+   ]
+  },
+  "orientacao_graus": 166.1,
+  "foto_confere": true,
+  "notas": "O contorno do OSM inclui a praça: medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Lukoil_Arena",
+   "http://www.wikidata.org/wiki/Q1190634",
+   "https://www.openstreetmap.org/relation/4006864",
+   "https://www.openstreetmap.org/way/301438346",
+   "foto do TM (rus-spartak-moscou.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "ozon arena",
+  "nome_oficial": "Ozon Arena (Estádio de Krasnodar)",
+  "capacidade": 34291,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 10
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zapad",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Vostok",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Sever",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Yug",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "anel",
+   "material": "metal",
+   "cor": "#e1e4e6",
+   "sustentacao": "trelica",
+   "altura_m": 40,
+   "notas": "Teto contínuo com a tela panorâmica de 360° por dentro (Wikipédia)."
+  },
+  "fachada": {
+   "estilo": "aberto",
+   "cor": "#e2d9c4",
+   "cor2": "#1f7a3a",
+   "descricao": "A colunata de arcos de travertino claro como um coliseu.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e preto do Krasnodar"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "colunas",
+    "descricao": "A colunata de travertino em volta, 80 colunas",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Dentro do Parque Krasnodar (Parque Galitsky), com os jardins e o anfiteatro.",
+   "marcos": [
+    "Parque Galitsky"
+   ]
+  },
+  "orientacao_graus": 0.0,
+  "foto_confere": false,
+  "notas": "A colunata e a tela de 360° são a marca do estádio. A foto do TM é do antigo estádio Kuban (com pista), não deste. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Krasnodar_Stadium",
+   "http://www.wikidata.org/wiki/Q3080082",
+   "https://www.openstreetmap.org/relation/6390568",
+   "https://www.openstreetmap.org/way/429394720",
+   "foto do TM (rus-krasnodar.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "rostekh arena",
+  "nome_oficial": "Rostekh Arena (Kaliningrad Stadium)",
+  "capacidade": 35212,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zapad",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Vostok",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Sever",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Yug",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e8e8e6",
+   "sustentacao": "trelica",
+   "altura_m": 36,
+   "notas": "Teto contínuo (Copa de 2018)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e6e7e8",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis brancos.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Baltika"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Na ilha Oktyabrsky, no rio Pregolya.",
+   "marcos": [
+    "rio Pregolya"
+   ]
+  },
+  "orientacao_graus": 164.6,
+  "foto_confere": false,
+  "notas": "A foto do TM é do antigo estádio Baltika (pequeno, de cadeiras azuis), não deste da Copa de 2018. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Kaliningrad_Stadium",
+   "http://www.wikidata.org/wiki/Q4439098",
+   "https://www.openstreetmap.org/relation/8940837",
+   "https://www.openstreetmap.org/way/623571034",
+   "foto do TM (rus-baltika.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "rostov arena",
+  "nome_oficial": "Rostov Arena",
+  "capacidade": 45000,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 10
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zapad",
+    "aneis": 2,
+    "altura_m": 32,
+    "profundidade_m": 48,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Vostok",
+    "aneis": 2,
+    "altura_m": 32,
+    "profundidade_m": 48,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Sever",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Yug",
+    "aneis": 1,
+    "altura_m": 22,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Mais baixa, aberta para a vista do Don."
+   }
+  ],
+  "cobertura": {
+   "tipo": "anel",
+   "material": "metal",
+   "cor": "#e8e8e6",
+   "sustentacao": "trelica",
+   "altura_m": 40,
+   "notas": "Teto contínuo em onda (Copa de 2018)."
+  },
+  "fachada": {
+   "estilo": "trelica",
+   "cor": "#f2f2f0",
+   "cor2": "#e2c79a",
+   "descricao": "A estrutura branca de pilares e treliças por fora, iluminada à noite (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e azul do Rostov"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "colunas",
+    "descricao": "Os pilares brancos da estrutura em volta, 60 colunas",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Na margem esquerda do rio Don, de frente para a cidade.",
+   "marcos": [
+    "rio Don"
+   ]
+  },
+  "orientacao_graus": 162.5,
+  "foto_confere": true,
+  "notas": "Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Rostov_Arena",
+   "http://www.wikidata.org/wiki/Q4439101",
+   "https://www.openstreetmap.org/relation/5379619",
+   "https://www.openstreetmap.org/way/361352677",
+   "foto do TM (rus-rostov.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "solidarnost samara arena",
+  "nome_oficial": "Solidarnost Samara Arena (Cosmos Arena)",
+  "capacidade": 44918,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 10
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zapad",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Vostok",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Sever",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Yug",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "vidro",
+   "cor": "#cfe0ea",
+   "sustentacao": "trelica",
+   "altura_m": 60,
+   "notas": "A cúpula de vidro com as 32 treliças que sobem por fora (o \"disco voador\")."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#cfe0ea",
+   "cor2": "#8c9096",
+   "descricao": "Vidro e as 32 treliças radiais.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Krylia Sovetov"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "colunas",
+    "descricao": "As 32 treliças radiais que sobem pela fachada até a cúpula",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na periferia norte de Samara, entre terrenos abertos.",
+   "marcos": []
+  },
+  "orientacao_graus": 166.9,
+  "foto_confere": true,
+  "notas": "Todos os lugares cobertos (Wikipédia). O contorno do OSM é o terreno: medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Solidarnost_Samara_Arena",
+   "http://www.wikidata.org/wiki/Q4439099",
+   "https://www.openstreetmap.org/way/572625474",
+   "https://www.openstreetmap.org/way/572625509",
+   "foto do TM (rus-krylia-sovetov.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "tsentralny stadion profsoyuzov",
+  "nome_oficial": "Tsentralny Stadion Profsoyuzov (Fakel)",
+  "capacidade": 32000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 9.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zapad",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Vostok",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Sever",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Yug",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "pilares",
+   "altura_m": 16,
+   "notas": "Só a principal coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto pintado.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#c8102e"
+   ],
+   "padrao": "setores",
+   "texto": "Azul e vermelho (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No centro de Voronezh, com prédios altos em volta (foto do TM) e obras (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 9.4,
+  "foto_confere": true,
+  "notas": "As 4 arquibancadas separadas pelo OSM (96 × 18 m nos lados, 57 × 16 nos fundos); a Wikipédia dá 10 mil lugares e o TM 32 mil (a reconstrução). Confiança baixa.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Fakel_Stadium",
+   "https://www.openstreetmap.org/way/190586801",
+   "foto do TM (rus-fakel.jpg)"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "veb arena",
+  "nome_oficial": "VEB Arena (Arena CSKA)",
+  "capacidade": 30000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zapad",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Vostok",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Sever",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Yug",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e1e4e6",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Teto contínuo (2016)."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#3a4b63",
+   "cor2": "#c8102e",
+   "descricao": "Vidro escuro com o vermelho e azul do CSKA; torres de escritórios nos cantos.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1d4f91"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho e azul"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Khoroshyovsky, Moscou, entre prédios.",
+   "marcos": []
+  },
+  "orientacao_graus": 73.3,
+  "foto_confere": true,
+  "notas": "O contorno do OSM é o complexo inteiro: medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/VEB_Arena",
+   "http://www.wikidata.org/wiki/Q2608102",
+   "https://www.openstreetmap.org/relation/3868694",
+   "https://www.openstreetmap.org/way/111479402",
+   "foto do TM (rus-cska-moscou.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "prince mohamed bin fahd stadium",
+  "nome_oficial": "Prince Mohamed bin Fahd Stadium",
+  "capacidade": 35000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com a marquise."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Opposite Stand",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 30,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 28,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 28,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "concreto",
+   "cor": "#e6e2d6",
+   "sustentacao": "balanco",
+   "altura_m": 26,
+   "notas": "Marquise só na tribuna principal."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e4d3b4",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto cor de areia.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#c8102e"
+   ],
+   "padrao": "setores",
+   "texto": "Verde e vermelho do Al-Ettifaq"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "Em Damã, perto do Golfo Pérsico.",
+   "marcos": [
+    "Golfo Pérsico"
+   ]
+  },
+  "orientacao_graus": 167.3,
+  "foto_confere": true,
+  "notas": "Pista de atletismo (OSM). Capacidade 26 mil na Wikipédia; o TM dá 35 mil. Medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Prince_Mohamed_bin_Fahd_Stadium",
+   "http://www.wikidata.org/wiki/Q2650633",
+   "https://www.openstreetmap.org/way/945488272",
+   "https://www.openstreetmap.org/way/707484229",
+   "foto do TM (sa-al-ettifaq.jpg)"
+  ],
+  "confianca": "baixa"
+ }
+]

@@ -1,0 +1,2342 @@
+[
+ {
+  "chave": "allianz stadium",
+  "nome_oficial": "Allianz Stadium (Juventus Stadium)",
+  "capacidade": 41507,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Ovest",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Est",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Sud",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Nord",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#f2f2f0",
+   "sustentacao": "cabos",
+   "altura_m": 36,
+   "notas": "Teto branco suspenso por cabos de dois mastros altos sobre os lados compridos (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e9ebec",
+   "cor2": "#1c1c1c",
+   "descricao": "Painéis brancos e pretos; as arquibancadas a 7,5 m do campo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Preto e branco da Juventus"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "mastros",
+    "descricao": "Os 2 mastros brancos que seguram o teto pelos cabos, 2 mastros de 85 m",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Vallette, na periferia norte de Turim, com os Alpes ao longe.",
+   "marcos": [
+    "Alpes"
+   ]
+  },
+  "orientacao_graus": 163.3,
+  "foto_confere": true,
+  "notas": "Construído (2011) onde ficava o Delle Alpi. Medidas pelo OSM (56 m de cada lado).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Juventus_Stadium",
+   "http://www.wikidata.org/wiki/Q62149",
+   "https://www.openstreetmap.org/relation/1642536",
+   "https://www.openstreetmap.org/way/119509430",
+   "foto do TM (it-juventus.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stadio artemio franchi",
+  "nome_oficial": "Stadio Artemio Franchi",
+  "capacidade": 43147,
+  "tipo": "tigela",
+  "planta": "ferradura",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 22
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna (Nervi)",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A tribuna reta com a marquise de concreto em balanço de Pier Luigi Nervi (1931)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Maratona",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 30,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Com a Torre di Maratona de 70 m."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Fiesole",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A curva sendo reconstruída na reforma de 2023 em diante."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Ferrovia",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "concreto",
+   "cor": "#cfccc4",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "Só a marquise de concreto de Nervi sobre a tribuna."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d1c4",
+   "cor2": "#5b2a86",
+   "descricao": "Concreto armado modernista com as escadas helicoidais de Nervi por fora.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#5b2a86",
+    "#d0cdd6"
+   ],
+   "padrao": "misto",
+   "texto": "Violeta e cinza (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres",
+    "descricao": "A Torre di Maratona de 70 m",
+    "posicao": "oposta"
+   },
+   {
+    "tipo": "rampas_espiral",
+    "descricao": "As escadas helicoidais de Nervi por fora, 2 torres",
+    "posicao": "principal"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Campo di Marte, Florença, ao lado da ferrovia e com as colinas de Fiesole ao fundo.",
+   "marcos": [
+    "colinas de Fiesole",
+    "ferrovia de Campo di Marte"
+   ]
+  },
+  "orientacao_graus": 37.9,
+  "foto_confere": true,
+  "notas": "Planta em D (a tribuna reta e as curvas). As curvas longe do gol (OSM: 82 m nos fundos). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Artemio_Franchi",
+   "http://www.wikidata.org/wiki/Q270474",
+   "https://www.openstreetmap.org/way/28653500",
+   "https://www.openstreetmap.org/way/124109940",
+   "foto do TM (it-fiorentina.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stadio comunale euganeo",
+  "nome_oficial": "Stadio Euganeo",
+  "capacidade": 32420,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 16,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Ovest",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Est",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "anel",
+   "material": "metal",
+   "cor": "#3a3d40",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Teto contínuo escuro (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#cfccc4",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto cinza de 1994.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#4a8fd0",
+    "#1f7a3a"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e verde (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na periferia de Pádua, entre campos e estacionamentos.",
+   "marcos": []
+  },
+  "orientacao_graus": 3.0,
+  "foto_confere": true,
+  "notas": "Pista de atletismo e as arquibancadas longe do campo (OSM: ~90 m de contorno). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Euganeo",
+   "http://www.wikidata.org/wiki/Q115585",
+   "https://www.openstreetmap.org/way/39501912",
+   "https://www.openstreetmap.org/way/159148334",
+   "foto do TM (it2-padova.jpg)"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "stadio comunale luigi ferraris",
+  "nome_oficial": "Stadio Luigi Ferraris (Marassi)",
+  "capacidade": 33205,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Distinti",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Gradinata Nord",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Gradinata Sud",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e6e7e8",
+   "sustentacao": "cabos",
+   "altura_m": 30,
+   "notas": "O teto contínuo de 1990 com as treliças e os cabos (Vittorio Gregotti)."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#b5562f",
+   "cor2": "#d8cfb9",
+   "descricao": "Paredão de tijolo cor de terracota com as 4 torres de canto (Gregotti, 1990).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "liso",
+   "texto": "Azul (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres",
+    "descricao": "As 4 torres de tijolo nos cantos, 4 torres",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Marassi, Gênova, colado no rio Bisagno e cercado de prédios nos morros (foto do TM).",
+   "marcos": [
+    "rio Bisagno",
+    "presídio de Marassi"
+   ]
+  },
+  "orientacao_graus": 141.0,
+  "foto_confere": true,
+  "notas": "O estádio da Sampdoria e do Genoa (o mesmo estádio nas duas chaves). As torres de tijolo dos cantos e o teto são a marca. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Luigi_Ferraris",
+   "http://www.wikidata.org/wiki/Q271568",
+   "https://www.openstreetmap.org/way/379998036",
+   "https://www.openstreetmap.org/way/124113467",
+   "foto do TM (it2-u-c-sampdoria.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stadio luigi ferraris",
+  "nome_oficial": "Stadio Luigi Ferraris (Marassi)",
+  "capacidade": 36599,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Distinti",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Gradinata Nord",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Gradinata Sud",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e6e7e8",
+   "sustentacao": "cabos",
+   "altura_m": 30,
+   "notas": "O teto contínuo de 1990 com as treliças e os cabos (Vittorio Gregotti)."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#b5562f",
+   "cor2": "#d8cfb9",
+   "descricao": "Paredão de tijolo cor de terracota com as 4 torres de canto (Gregotti, 1990).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#c8102e"
+   ],
+   "padrao": "setores",
+   "texto": "Azul e o vermelho do Genoa"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres",
+    "descricao": "As 4 torres de tijolo nos cantos, 4 torres",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Marassi, Gênova, colado no rio Bisagno e cercado de prédios nos morros.",
+   "marcos": [
+    "rio Bisagno"
+   ]
+  },
+  "orientacao_graus": 141.0,
+  "foto_confere": true,
+  "notas": "O mesmo estádio da outra chave (Sampdoria); medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Luigi_Ferraris",
+   "http://www.wikidata.org/wiki/Q271568",
+   "https://www.openstreetmap.org/way/379998036",
+   "https://www.openstreetmap.org/way/124113467",
+   "foto do TM (it-genoa.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stadio marcantonio bentegodi",
+  "nome_oficial": "Stadio Marcantonio Bentegodi",
+  "capacidade": 39211,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Ovest",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Est",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "anel",
+   "material": "metal",
+   "cor": "#d4d7d9",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Anel de teto contínuo (1990) sobre o oval (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#cfccc4",
+   "cor2": "#1d4f91",
+   "descricao": "O oval de concreto com as costelas da cobertura de 1990.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#fde100"
+   ],
+   "padrao": "setores",
+   "texto": "Azul e amarelo do Verona"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Bairro Stadio, em Verona, com as colinas ao norte.",
+   "marcos": []
+  },
+  "orientacao_graus": 154.7,
+  "foto_confere": true,
+  "notas": "Pista de atletismo em volta (OSM e foto do TM). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Marcantonio_Bentegodi",
+   "http://www.wikidata.org/wiki/Q737093",
+   "https://www.openstreetmap.org/relation/1695721",
+   "https://www.openstreetmap.org/way/124262144",
+   "foto do TM (it2-hellas-verona.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stadio renato dall ara",
+  "nome_oficial": "Stadio Renato Dall'Ara",
+  "capacidade": 38279,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 18
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Maratona",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Com a Torre di Maratona de tijolo."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Bulgarelli",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 40,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Andrea Costa",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 40,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Só a tribuna coberta."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#a9472f",
+   "cor2": "#d8cfb9",
+   "descricao": "Tijolo vermelho com os arcos (1927) e a torre de Maratona.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1d4f91"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho e azul do Bologna (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres",
+    "descricao": "A Torre di Maratona de tijolo, 42 m",
+    "posicao": "oposta"
+   },
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Bolonha, com as colinas de San Luca ao fundo (foto do TM).",
+   "marcos": [
+    "colina de San Luca"
+   ]
+  },
+  "orientacao_graus": 173.8,
+  "foto_confere": true,
+  "notas": "O oval antigo sem a pista; a torre é a marca do estádio. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Renato_Dall%27Ara",
+   "http://www.wikidata.org/wiki/Q757182",
+   "https://www.openstreetmap.org/way/823094953",
+   "https://www.openstreetmap.org/way/79824333",
+   "foto do TM (it-bologna.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stadio renzo barbera",
+  "nome_oficial": "Stadio Renzo Barbera",
+  "capacidade": 36365,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 16
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Coperta",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A única coberta (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gradinata",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 40,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 40,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "concreto",
+   "cor": "#cfccc4",
+   "sustentacao": "balanco",
+   "altura_m": 30,
+   "notas": "Marquise só na tribuna."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d1c4",
+   "cor2": "#e75480",
+   "descricao": "Concreto claro com o rosa e preto do Palermo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#2f8f8f",
+    "#9fb5c4"
+   ],
+   "padrao": "misto",
+   "texto": "Verde-água e azul-claro (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Bairro La Favorita, ao pé do Monte Pellegrino.",
+   "marcos": [
+    "Monte Pellegrino",
+    "Parco della Favorita"
+   ]
+  },
+  "orientacao_graus": 151.7,
+  "foto_confere": true,
+  "notas": "Oval de dois anéis; cores pela foto do TM. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Renzo_Barbera",
+   "http://www.wikidata.org/wiki/Q28500",
+   "https://www.openstreetmap.org/way/353225089",
+   "https://www.openstreetmap.org/way/124120092",
+   "foto do TM (it2-palermo.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stadio via del mare",
+  "nome_oficial": "Stadio Via del Mare (Ettore Giardiniero)",
+  "capacidade": 31533,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 12,
+   "fundo": 18
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Est",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com o teto marrom (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Ovest",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 32,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 36,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 36,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#8b5a3c",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Teto marrom só na tribuna."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8cfb9",
+   "cor2": "#fde100",
+   "descricao": "Concreto claro com o amarelo e vermelho do Lecce.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#c8102e",
+    "#1d4f91"
+   ],
+   "padrao": "setores",
+   "texto": "Amarelo, vermelho e azul em setores (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "pista",
+    "descricao": "Faixa azul em volta do campo, a antiga pista",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na saída de Lecce para o mar (a Via del Mare), entre oliveiras e campos.",
+   "marcos": []
+  },
+  "orientacao_graus": 159.7,
+  "foto_confere": true,
+  "notas": "Faixa azul em volta do campo (a antiga pista). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Via_del_mare",
+   "http://www.wikidata.org/wiki/Q684727",
+   "https://www.openstreetmap.org/relation/5719245",
+   "https://www.openstreetmap.org/way/124114965",
+   "foto do TM (it-lecce.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "ajinomoto stadium",
+  "nome_oficial": "Ajinomoto Stadium (Tokyo Stadium)",
+  "capacidade": 49970,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 12,
+   "fundo": 18
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 50,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Stand",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 50,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Home Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Away Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "anel",
+   "material": "metal",
+   "cor": "#d4d6d8",
+   "sustentacao": "trelica",
+   "altura_m": 38,
+   "notas": "Anel de teto sobre as arquibancadas, as fileiras da frente descobertas (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#c4c4bf",
+   "cor2": "#7b8087",
+   "descricao": "Concreto claro e metal.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#b9bec4",
+    "#6d7f99"
+   ],
+   "padrao": "faixas",
+   "texto": "Cinza e azul em faixas"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "telao",
+    "descricao": "Telão no alto do fundo",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Chofu, ao lado da base aérea antiga e do parque Musashino no Mori.",
+   "marcos": [
+    "Musashino no Mori Park",
+    "aeródromo de Chofu"
+   ]
+  },
+  "orientacao_graus": 163.3,
+  "foto_confere": true,
+  "notas": "Oval sem pista (o anel verde em volta do campo). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Ajinomoto_Stadium",
+   "http://www.wikidata.org/wiki/Q412824",
+   "https://www.openstreetmap.org/way/155530939",
+   "https://www.openstreetmap.org/way/254331509",
+   "foto do TM (jp-fc-tokyo.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "kashima soccer stadium",
+  "nome_oficial": "Kashima Soccer Stadium (Mercari Stadium)",
+  "capacidade": 40728,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Stand",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e9ebec",
+   "sustentacao": "trelica",
+   "altura_m": 34,
+   "notas": "O teto sustentado pela treliça branca em arcos por fora (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "trelica",
+   "cor": "#e6e7e8",
+   "cor2": "#9aa1a6",
+   "descricao": "A treliça branca do teto à mostra por cima da fachada de concreto.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#7b1f2a",
+    "#c9cdd0"
+   ],
+   "padrao": "misto",
+   "texto": "Grená do Kashima Antlers"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "lago",
+   "descricao": "Em Kashima, entre campos e os lagos de Ibaraki, perto do mar.",
+   "marcos": [
+    "lago Kitaura"
+   ]
+  },
+  "orientacao_graus": 10.2,
+  "foto_confere": true,
+  "notas": "Ampliado para a Copa de 2002 com o teto de treliça. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Kashima_Soccer_Stadium",
+   "http://www.wikidata.org/wiki/Q494769",
+   "https://www.openstreetmap.org/way/175922114",
+   "https://www.openstreetmap.org/way/616856500",
+   "foto do TM (jp-kashima-antlers.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "noevir stadium kobe",
+  "nome_oficial": "Noevir Stadium Kobe (Misaki Park)",
+  "capacidade": 30132,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Home Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Away Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "retratil",
+   "material": "membrana",
+   "cor": "#eeeeea",
+   "sustentacao": "arco",
+   "altura_m": 36,
+   "notas": "Teto retrátil de membrana em arco (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#c9cdd0",
+   "cor2": "#c8102e",
+   "descricao": "Metal cinza com o grená do Vissel.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "No parque Misaki, perto do porto de Kobe.",
+   "marcos": [
+    "porto de Kobe"
+   ]
+  },
+  "orientacao_graus": 173.2,
+  "foto_confere": true,
+  "notas": "Teto retrátil (2003). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Noevir_Stadium_Kobe",
+   "http://www.wikidata.org/wiki/Q494766",
+   "https://www.openstreetmap.org/relation/1721297",
+   "https://www.openstreetmap.org/way/127050360",
+   "foto do TM (jp-vissel-kobe.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "panasonic stadium suita",
+  "nome_oficial": "Panasonic Stadium Suita",
+  "capacidade": 39694,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Stand",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Home Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Away Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Teto contínuo."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#3a3d40",
+   "cor2": "#9aa1a6",
+   "descricao": "A pele de metal escuro em placas inclinadas (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#1c1c1c"
+   ],
+   "padrao": "faixas",
+   "texto": "Azul e preto do Gamba Osaka"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No Expo Commemorative Park de Suita, onde foi a Expo 70.",
+   "marcos": [
+    "Expo Commemorative Park",
+    "Torre do Sol"
+   ]
+  },
+  "orientacao_graus": 15.3,
+  "foto_confere": true,
+  "notas": "Arena retangular de 2015. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Suita_City_Football_Stadium",
+   "http://www.wikidata.org/wiki/Q16714657",
+   "https://www.openstreetmap.org/way/685986996",
+   "https://www.openstreetmap.org/way/498223892",
+   "foto do TM (jp-gamba-osaka.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "toyota stadium",
+  "nome_oficial": "Toyota Stadium",
+  "capacidade": 44692,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 34,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Stand",
+    "aneis": 2,
+    "altura_m": 34,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Stand",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Stand",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "retratil",
+   "material": "membrana",
+   "cor": "#eeeeea",
+   "sustentacao": "mastros",
+   "altura_m": 48,
+   "notas": "Teto retrátil de membrana sustentado por 4 mastros altos (Kisho Kurokawa)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d4d6d8",
+   "cor2": "#c8102e",
+   "descricao": "Concreto e vidro, à beira do rio Yahagi.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#9aa1a6"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho do Nagoya Grampus"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "mastros",
+    "descricao": "Os 4 mastros altos que seguram o teto, 4 mastros de 90 m",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Na margem do rio Yahagi, em Toyota, com a ponte Toyota Ohashi.",
+   "marcos": [
+    "rio Yahagi",
+    "ponte Toyota Ohashi"
+   ]
+  },
+  "orientacao_graus": 91.7,
+  "foto_confere": false,
+  "notas": "A foto do TM é do Toyota Stadium de Frisco (Texas, FC Dallas), não do de Toyota (Japão). Medidas estimadas (o contorno do OSM não fechou).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Toyota_Stadium_(Japan)",
+   "http://www.wikidata.org/wiki/Q613227",
+   "https://www.openstreetmap.org/way/170450653",
+   "https://www.openstreetmap.org/way/499519397",
+   "foto do TM (jp-nagoya-grampus.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio akron",
+  "nome_oficial": "Estadio Akron",
+  "capacidade": 49850,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 11,
+   "fundo": 14
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Lateral poniente",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lateral oriente",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera norte",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera sur",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "anel",
+   "material": "membrana",
+   "cor": "#f2f2f0",
+   "sustentacao": "anel_compressao",
+   "altura_m": 36,
+   "notas": "A \"nuvem\" branca que flutua sobre o vulcão (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "talude",
+   "cor": "#5f8a3e",
+   "cor2": "#f2f2f0",
+   "descricao": "O estádio-vulcão: o talude de grama do chão até o anel da cobertura (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0",
+    "#1d4f91"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho, branco e azul do Guadalajara"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Zapopan, na borda do Bosque de la Primavera.",
+   "marcos": [
+    "Bosque de la Primavera"
+   ]
+  },
+  "orientacao_graus": 170.6,
+  "foto_confere": true,
+  "notas": "O talude verde (o \"vulcão\") e a nuvem branca são a marca do estádio. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Akron",
+   "http://www.wikidata.org/wiki/Q666183",
+   "https://www.openstreetmap.org/way/133439454",
+   "https://www.openstreetmap.org/way/1173806728",
+   "foto do TM (mx-guadalajara.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "estadio ciudad de los deportes",
+  "nome_oficial": "Estadio Ciudad de los Deportes",
+  "capacidade": 33000,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 14
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Lateral",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 36,
+    "coberta": false,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lateral",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 36,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "nenhuma",
+   "material": "nenhum",
+   "cor": null,
+   "sustentacao": "nenhuma",
+   "altura_m": null,
+   "notas": "Sem teto; a tigela fica afundada abaixo do nível da rua."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto pintado de azul e amarelo, metade enterrado.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "faixas",
+   "texto": "Amarelo e azul em faixas (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Colonia Ciudad de los Deportes, ao lado da Plaza México (a praça de touros).",
+   "marcos": [
+    "Plaza México"
+   ]
+  },
+  "orientacao_graus": 160.4,
+  "foto_confere": true,
+  "notas": "Tigela oval afundada (foto do TM). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Ciudad_de_los_Deportes",
+   "http://www.wikidata.org/wiki/Q1369097",
+   "https://www.openstreetmap.org/way/25337335",
+   "https://www.openstreetmap.org/way/672028335",
+   "foto do TM (mx-atlante.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio corona",
+  "nome_oficial": "Estadio Corona (Territorio Santos Modelo)",
+  "capacidade": 30000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Lateral poniente",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lateral oriente",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera norte",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera sur",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e7e8",
+   "sustentacao": "trelica",
+   "altura_m": 30,
+   "notas": "Tetos sobre os lados compridos."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#1f7a3a",
+   "descricao": "Painéis e o verde e branco do Santos Laguna.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Verde e branco"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Na periferia de Torreón, com as serras do deserto em volta.",
+   "marcos": []
+  },
+  "orientacao_graus": 9.8,
+  "foto_confere": false,
+  "notas": "Inaugurado em 2009 no lugar do antigo Corona; a foto do TM é do estádio antigo. Medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Corona",
+   "https://www.openstreetmap.org/way/548207030",
+   "foto do TM (mx-santos-laguna.jpg)"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio corregidora",
+  "nome_oficial": "Estadio Corregidora",
+  "capacidade": 33162,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 11,
+   "fundo": 16
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Lateral",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lateral",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 46,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 50,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 50,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "balanco",
+   "altura_m": 32,
+   "notas": "Teto sobre a lateral principal (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto pintado.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e preto do Querétaro"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Na periferia de Querétaro, com os morros ao fundo (foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 179.9,
+  "foto_confere": true,
+  "notas": "Oval da Copa de 1986. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Corregidora",
+   "http://www.wikidata.org/wiki/Q713216",
+   "https://www.openstreetmap.org/way/162246990",
+   "https://www.openstreetmap.org/way/622163187",
+   "foto do TM (mx-queretaro.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio cuauhtemoc",
+  "nome_oficial": "Estadio Cuauhtémoc",
+  "capacidade": 42648,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 11,
+   "fundo": 16
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Lateral",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lateral",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 48,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 48,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#f2f2f0",
+   "sustentacao": "trelica",
+   "altura_m": 36,
+   "notas": "Tetos sobre os lados (reforma de 2015)."
+  },
+  "fachada": {
+   "estilo": "membrana",
+   "cor": "#f2f2f0",
+   "cor2": "#1d4f91",
+   "descricao": "A primeira fachada de ETFE da América Latina (2015), branca com a luz azul.",
+   "led": "#2a7de1"
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Azul e branco do Puebla"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "pele_led",
+    "descricao": "A fachada de ETFE que acende em azul à noite",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Puebla, com os vulcões Popocatépetl e Iztaccíhuatl no horizonte.",
+   "marcos": [
+    "Popocatépetl"
+   ]
+  },
+  "orientacao_graus": 11.3,
+  "foto_confere": true,
+  "notas": "A fachada de ETFE é a marca da reforma de 2015 (Wikipédia). Capacidade 51,7 mil na Wikipédia; o TM dá 42,6 mil.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Cuauht%C3%A9moc",
+   "http://www.wikidata.org/wiki/Q124769",
+   "https://www.openstreetmap.org/way/665861984",
+   "https://www.openstreetmap.org/way/613803575",
+   "foto do TM (mx-puebla.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio hidalgo",
+  "nome_oficial": "Estadio Hidalgo",
+  "capacidade": 30000,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 14
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Lateral",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lateral",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "anel",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "trelica",
+   "altura_m": 30,
+   "notas": "Anel de teto (foto do TM, de dentro)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto com o azul e branco do Pachuca.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Azul e branco em faixas (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Pachuca, entre os morros de Hidalgo.",
+   "marcos": []
+  },
+  "orientacao_graus": 7.6,
+  "foto_confere": true,
+  "notas": "Medidas estimadas (o contorno do OSM inclui o complexo). Capacidade 25,9 mil na Wikipédia.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Hidalgo",
+   "http://www.wikidata.org/wiki/Q1369255",
+   "https://www.openstreetmap.org/way/473611576",
+   "https://www.openstreetmap.org/way/103732616",
+   "foto do TM (mx-pachuca.jpg)"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio leon",
+  "nome_oficial": "Estadio León (Nou Camp)",
+  "capacidade": 31297,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 14
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Lateral",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lateral",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 32,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 30,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 30,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "balanco",
+   "altura_m": 26,
+   "notas": "Teto só na lateral principal."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#f2f2f0",
+   "cor2": "#1f7a3a",
+   "descricao": "Paredão branco com o letreiro ESTADIO LEÓN em verde (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Verde e branco"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "León, Guanajuato, perto do Bulevar Adolfo López Mateos.",
+   "marcos": []
+  },
+  "orientacao_graus": 21.0,
+  "foto_confere": true,
+  "notas": "Oval de 1967 (Wikipédia). Medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Le%C3%B3n",
+   "http://www.wikidata.org/wiki/Q1369510",
+   "https://www.openstreetmap.org/way/1014988419",
+   "https://www.openstreetmap.org/way/31336124",
+   "foto do TM (mx-leon.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio nemesio diez",
+  "nome_oficial": "Estadio Nemesio Díez (La Bombonera)",
+  "capacidade": 30000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Lateral",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lateral",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e7e8",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Tetos da reforma de 2015–17."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e6e7e8",
+   "cor2": "#c8102e",
+   "descricao": "Painéis brancos e o vermelho do Toluca.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "liso",
+   "texto": "Vermelho"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "No centro de Toluca, a 2.670 m de altitude, com o Nevado de Toluca ao longe.",
+   "marcos": [
+    "Nevado de Toluca"
+   ]
+  },
+  "orientacao_graus": 88.6,
+  "foto_confere": true,
+  "notas": "Retangular e colado no campo (OSM). Reforma de 2015–17 (Wikipédia).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Nemesio_Diez_Stadium",
+   "http://www.wikidata.org/wiki/Q604859",
+   "https://www.openstreetmap.org/way/204164581",
+   "https://www.openstreetmap.org/way/623568816",
+   "foto do TM (mx-toluca.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio universitario",
+  "nome_oficial": "Estadio Universitario (El Volcán)",
+  "capacidade": 41615,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 11,
+   "fundo": 16
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Lateral",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lateral",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 44,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 44,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 44,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "balanco",
+   "altura_m": 32,
+   "notas": "Teto só na lateral principal."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#fde100",
+   "descricao": "Concreto com o amarelo e azul do Tigres.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "faixas",
+   "texto": "Amarelo e azul (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campus",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Na Cidade Universitária da UANL, com as montanhas de Monterrey (o Cerro de la Silla).",
+   "marcos": [
+    "Cerro de la Silla",
+    "UANL"
+   ]
+  },
+  "orientacao_graus": 9.0,
+  "foto_confere": true,
+  "notas": "Oval de dois anéis (foto do TM). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Universitario_(UANL)",
+   "http://www.wikidata.org/wiki/Q771800",
+   "https://www.openstreetmap.org/way/65072408",
+   "https://www.openstreetmap.org/way/65072407",
+   "foto do TM (mx-tigres-uanl.jpg)"
+  ],
+  "confianca": "media"
+ }
+]

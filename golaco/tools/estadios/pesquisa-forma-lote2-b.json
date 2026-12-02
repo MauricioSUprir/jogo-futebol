@@ -1,0 +1,1364 @@
+[
+ {
+  "chave": "atanasio girardot",
+  "nome_oficial": "Estadio Atanasio Girardot",
+  "capacidade": 40000,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 11,
+   "fundo": 16
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Occidental",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, com o teto em balanço (OSM: telhado de 151 × 36 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oriental",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 42,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Norte",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Curva atrás do gol (a \"Popular Norte\")."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Sur",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 36,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Curva atrás do gol."
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "balanco",
+   "altura_m": 32,
+   "notas": "Só a occidental coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d7d4cc",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto aparente do complexo esportivo de 1953, com as escadas por fora.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "setores",
+   "texto": "Setores verdes e vermelhos (os dois clubes da cidade) e brancos"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor",
+    "posicao": ""
+   },
+   {
+    "tipo": "cupula",
+    "descricao": "Os coliseus do complexo esportivo ao lado (Coliseo de Gimnasia), atrás de um fundo",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "campus",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Dentro da Unidad Deportiva Atanasio Girardot, com o estádio de atletismo e os coliseus; as montanhas do vale de Aburrá em volta.",
+   "marcos": [
+    "Unidad Deportiva Atanasio Girardot",
+    "Estadio Alfonso Galvis Duque (atletismo)",
+    "Cerro El Volador"
+   ]
+  },
+  "orientacao_graus": 158.9,
+  "foto_confere": true,
+  "notas": "Oval sem pista (o OSM só tem as pistas do estádio de atletismo ao lado); a foto do TM é aérea do complexo. Medidas pelo OSM (contorno 54–66 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Atanasio_Girardot_Sports_Complex",
+   "http://www.wikidata.org/wiki/Q963264",
+   "https://www.openstreetmap.org/way/28669265",
+   "https://www.openstreetmap.org/way/28669268",
+   "foto do TM (co-atletico-nacional.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "el campin",
+  "nome_oficial": "Estadio Nemesio Camacho El Campín",
+  "capacidade": 36000,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 16
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Occidental",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com o teto e as cabines; reformada em 2010–11."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oriental",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "As cadeiras com o nome IDRD BOGOTÁ (foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Norte",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 46,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Curva funda atrás do gol."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Sur",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 46,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Curva funda atrás do gol."
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d6d9db",
+   "sustentacao": "balanco",
+   "altura_m": 30,
+   "notas": "Só a occidental coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d9d4c9",
+   "cor2": "#c8102e",
+   "descricao": "Concreto pintado, com as escadas helicoidais por fora (1938, Federico Leder Müller).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#c8102e",
+    "#1d4f91"
+   ],
+   "padrao": "mosaico",
+   "texto": "Amarelo, vermelho e azul (a bandeira da Colômbia) com o letreiro IDRD BOGOTÁ"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Bairro Galerías de Bogotá, com os Cerros Orientais ao fundo (foto do TM), a 2.553 m de altitude.",
+   "marcos": [
+    "Cerros Orientais",
+    "Movistar Arena ao lado"
+   ]
+  },
+  "orientacao_graus": 6.6,
+  "foto_confere": true,
+  "notas": "Oval com os fundos curvos e fundos (OSM: 65 m nos fundos, 44–52 nos lados); sem pista. Cores pela foto do TM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_El_Camp%C3%ADn",
+   "http://www.wikidata.org/wiki/Q179027",
+   "https://www.openstreetmap.org/way/24020167",
+   "https://www.openstreetmap.org/way/226327160",
+   "foto do TM (co-millonarios.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio deportivo cali",
+  "nome_oficial": "Estadio Deportivo Cali",
+  "capacidade": 42000,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 11,
+   "fundo": 16
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Occidental",
+    "aneis": 3,
+    "altura_m": 34,
+    "profundidade_m": 48,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "O paredão de camarotes em andares com a marquise curva por cima (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oriental",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 46,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Com as cadeiras de 2018."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Norte",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Sur",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "concreto",
+   "cor": "#cfcfcb",
+   "sustentacao": "balanco",
+   "altura_m": 40,
+   "notas": "Marquise curva de concreto só sobre a occidental."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d6cf",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto aparente com os andares de camarotes envidraçados da occidental.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Verde e branco do Deportivo Cali (as cadeiras de 2018 nos lados)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Palmira, entre canaviais e a estrada para o aeroporto de Cali.",
+   "marcos": [
+    "canaviais do vale do Cauca"
+   ]
+  },
+  "orientacao_graus": 90.2,
+  "foto_confere": true,
+  "notas": "O maior estádio de clube da Colômbia; a capacidade com as cadeiras é 42 mil (Wikipédia). O OSM não tem o campo: medidas pelo contorno (206 × 203 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Deportivo_Cali",
+   "http://www.wikidata.org/wiki/Q54793",
+   "https://www.openstreetmap.org/way/1019253593",
+   "foto do TM (co-deportivo-cali.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio general santander",
+  "nome_oficial": "Estadio General Santander",
+  "capacidade": 42000,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 14
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Occidental",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oriental",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Norte",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Sur",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d0d3d5",
+   "sustentacao": "balanco",
+   "altura_m": 28,
+   "notas": "Teto só na occidental."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#c8102e",
+   "descricao": "Concreto pintado de vermelho e preto, as cores do Cúcuta Deportivo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "faixas",
+   "texto": "Vermelho e preto"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor",
+    "posicao": ""
+   },
+   {
+    "tipo": "cupula",
+    "descricao": "O Coliseo Toto Hernández ao lado, atrás de um fundo",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Cúcuta, ao lado do Coliseo Toto Hernández e de casas de dois andares (OSM).",
+   "marcos": [
+    "Coliseo Toto Hernández"
+   ]
+  },
+  "orientacao_graus": 169.2,
+  "foto_confere": true,
+  "notas": "O OSM não tem o campo: medidas pelo contorno (207 × 153 m). Capacidade na Wikipédia 32 mil (com cadeiras); o TM dá 42 mil.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_General_Santander",
+   "http://www.wikidata.org/wiki/Q1369214",
+   "https://www.openstreetmap.org/way/120371882",
+   "foto do TM (co-cucuta-deportivo.jpg)"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio hernan ramirez villegas",
+  "nome_oficial": "Estadio Hernán Ramírez Villegas",
+  "capacidade": 30000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Occidental",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oriental",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Norte",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Curva da pista."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Sur",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Curva da pista."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e8e9",
+   "sustentacao": "trelica",
+   "altura_m": 30,
+   "notas": "Os 4 tetos planos (OSM: 189 × 70 nos lados e 137 × 41 nos fundos) de 2011, para o Mundial Sub-20."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d4d2cc",
+   "cor2": "#c8102e",
+   "descricao": "Concreto com o amarelo e o vermelho do Deportivo Pereira.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#fde100"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho e amarelo"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Pereira, no eixo cafeeiro, com as montanhas em volta.",
+   "marcos": []
+  },
+  "orientacao_graus": 1.2,
+  "foto_confere": true,
+  "notas": "Pista de atletismo azul (foto do TM e OSM). Os 4 tetos separados por arquibancada. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Hern%C3%A1n_Ram%C3%ADrez_Villegas_Stadium",
+   "http://www.wikidata.org/wiki/Q1369239",
+   "https://www.openstreetmap.org/relation/6797360",
+   "https://www.openstreetmap.org/way/460067449",
+   "foto do TM (co-deportivo-pereira.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio metropolitano roberto melendez",
+  "nome_oficial": "Estadio Metropolitano Roberto Meléndez",
+  "capacidade": 65000,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 9,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Occidental",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Coberta; desceu até o campo na reforma de 2026."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oriental",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 44,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Norte (Vietnam)",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 50,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Curva; desceu até o campo em 2026."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Sur (Corea)",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 50,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "balanco",
+   "altura_m": 36,
+   "notas": "Teto sobre a occidental."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d4ce",
+   "cor2": "#c8102e",
+   "descricao": "Concreto com o vermelho e branco do Junior; telões novos.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0",
+    "#1d4f91"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho, branco e azul (o Junior e a seleção)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "telao",
+    "descricao": "Dois telões LED nas curvas",
+    "posicao": "fundo"
+   },
+   {
+    "tipo": "torres_luz",
+    "descricao": "Iluminação nova em postes",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Ciudadela 20 de Julio, no sul de Barranquilla.",
+   "marcos": []
+  },
+  "orientacao_graus": 0.2,
+  "foto_confere": true,
+  "notas": "Reforma de jan. a out. de 2026 (Wikipédia): tiraram a pista de atletismo, rebaixaram o gramado e as arquibancadas desceram até o campo; capacidade 46,7 → 65 mil. A foto do TM é de antes (com a pista).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Metropolitano_Roberto_Mel%C3%A9ndez",
+   "http://www.wikidata.org/wiki/Q1369387",
+   "https://www.openstreetmap.org/way/201775192",
+   "https://www.openstreetmap.org/way/201771753",
+   "foto do TM (co-junior.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "pascual guerrero",
+  "nome_oficial": "Estadio Olímpico Pascual Guerrero",
+  "capacidade": 33000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 13,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Occidental",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com os camarotes de 2011."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oriental",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 28,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Norte",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 26,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Curva."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Sur",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 30,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Curva."
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e3e5e6",
+   "sustentacao": "balanco",
+   "altura_m": 30,
+   "notas": "Teto só na occidental."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d9d7d1",
+   "cor2": "#c8102e",
+   "descricao": "Concreto pintado; arquibancadas com cadeiras azuis.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#6cace4"
+   ],
+   "padrao": "misto",
+   "texto": "Cadeiras azuis (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Bairro San Fernando, no centro de Cali, com os Farallones ao fundo.",
+   "marcos": [
+    "Farallones de Cali"
+   ]
+  },
+  "orientacao_graus": 143.4,
+  "foto_confere": true,
+  "notas": "Pista de atletismo de tartan azul (foto do TM; a Wikipédia conta as trocas da pista). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Ol%C3%ADmpico_Pascual_Guerrero",
+   "http://www.wikidata.org/wiki/Q1369545",
+   "https://www.openstreetmap.org/way/196949057",
+   "https://www.openstreetmap.org/way/196949058",
+   "foto do TM (co-america-de-cali.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio george capwell",
+  "nome_oficial": "Estadio George Capwell (Banco del Pacífico Capwell)",
+  "capacidade": 40020,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 3,
+    "altura_m": 30,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Três níveis com camarotes; muito colada no campo."
+   },
+   {
+    "lado": "oposta",
+    "nome": "General",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Preferencia norte",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Atrás do gol, a 7 m da linha (OSM: o contorno a 13–15 m do campo)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Preferencia sur",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "anel",
+   "material": "metal",
+   "cor": "#dcdfe1",
+   "sustentacao": "trelica",
+   "altura_m": 34,
+   "notas": "Anel de cobertura com os refletores pendurados (foto do TM, de dentro)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#1d4f91",
+   "cor2": "#f2f2f0",
+   "descricao": "Paredão de concreto azul, colado nas ruas do bairro Centenario.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#6cace4"
+   ],
+   "padrao": "misto",
+   "texto": "Azul do Emelec"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Bairro Centenario, no sul de Guayaquil, perto do estuário do rio Guayas.",
+   "marcos": [
+    "rio Guayas"
+   ]
+  },
+  "orientacao_graus": 105.1,
+  "foto_confere": true,
+  "notas": "Arquibancadas muito íngremes e coladas no campo (OSM: 13–15 m nos fundos). Cobertura pela foto do TM (reforma de 2017). Medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_George_Capwell",
+   "http://www.wikidata.org/wiki/Q3319102",
+   "https://www.openstreetmap.org/way/1537511505",
+   "https://www.openstreetmap.org/way/560256793",
+   "foto do TM (ec-emelec.jpg)"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio olimpico atahualpa",
+  "nome_oficial": "Estadio Olímpico Atahualpa",
+  "capacidade": 35742,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com o teto (OSM: 69 × 44 m) e a torre da entrada."
+   },
+   {
+    "lado": "oposta",
+    "nome": "General",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 32,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Cadeiras laranja."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Preferencia norte",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 30,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Curva da pista."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Preferencia sur",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 30,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Curva da pista."
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "concreto",
+   "cor": "#cfcac0",
+   "sustentacao": "balanco",
+   "altura_m": 28,
+   "notas": "Marquise só no centro da tribuna."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e7e3d9",
+   "cor2": "#a8763e",
+   "descricao": "Concreto claro de 1951 com a torre do placar na entrada (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#e0a030",
+    "#8b5a2b"
+   ],
+   "padrao": "setores",
+   "texto": "Laranja-amarelo e marrom (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres",
+    "descricao": "A torre do placar na entrada, de concreto branco",
+    "posicao": "principal"
+   },
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Bairro Batán, no centro-norte de Quito, cercado de prédios, com o Pichincha ao fundo.",
+   "marcos": [
+    "vulcão Pichincha"
+   ]
+  },
+  "orientacao_graus": 11.9,
+  "foto_confere": true,
+  "notas": "Pista de atletismo (OSM e foto do TM). A 2.800 m de altitude. Marquise só no centro: cob.comp na revisão.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Atahualpa_Olympic_Stadium",
+   "http://www.wikidata.org/wiki/Q2020768",
+   "https://www.openstreetmap.org/way/24611185",
+   "https://www.openstreetmap.org/way/62346255",
+   "foto do TM (ec-universidad-catolica.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio rodrigo paz delgado",
+  "nome_oficial": "Estadio Rodrigo Paz Delgado (Casa Blanca)",
+  "capacidade": 41575,
+  "tipo": "inglesa",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Occidental",
+    "aneis": 3,
+    "altura_m": 32,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Três níveis de camarotes com o teto comprido (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Oriental",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 30,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Norte",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 40,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Sur",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 40,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#2f3337",
+   "sustentacao": "trelica",
+   "altura_m": 40,
+   "notas": "Teto escuro só sobre a occidental."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#f2f2f0",
+   "cor2": "#c8102e",
+   "descricao": "A \"Casa Blanca\": concreto branco com faixas vermelhas e azuis da LDU.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2f2f0",
+    "#c8102e",
+    "#1d4f91"
+   ],
+   "padrao": "faixas",
+   "texto": "Branco com faixas vermelhas e azuis"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Ponceano, no norte de Quito, com os Andes em volta.",
+   "marcos": [
+    "vulcão Pichincha"
+   ]
+  },
+  "orientacao_graus": 13.5,
+  "foto_confere": true,
+  "notas": "Cantos cheios e arredondados (OSM). Medidas estimadas pelo contorno (221 × 170 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Rodrigo_Paz_Delgado",
+   "http://www.wikidata.org/wiki/Q1369320",
+   "https://www.openstreetmap.org/relation/4104543",
+   "https://www.openstreetmap.org/way/63051050",
+   "foto do TM (ec-ldu-quito.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio general pablo rojas",
+  "nome_oficial": "Estadio General Pablo Rojas (La Nueva Olla)",
+  "capacidade": 45000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Norte (anel de cima de 2017)",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 48,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A tribuna demolida virou um anel de cima de 5 mil lugares (Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Sur",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 30,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Anel de cima menor (Wikipédia)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Este",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 38,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Anel de cima menor."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Oeste",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e2e4e5",
+   "sustentacao": "trelica",
+   "altura_m": 34,
+   "notas": "Teto sobre a norte."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#1d4f91",
+   "cor2": "#c8102e",
+   "descricao": "Concreto azul e vermelho do Cerro Porteño.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#c8102e"
+   ],
+   "padrao": "faixas",
+   "texto": "Azul e vermelho em faixas"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "telao",
+    "descricao": "Telão no fundo",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Bairro Obrero, em Assunção.",
+   "marcos": []
+  },
+  "orientacao_graus": 35.8,
+  "foto_confere": true,
+  "notas": "Retangular de cantos cheios (OSM). A reforma de 2015–17 (Wikipédia). Medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_General_Pablo_Rojas",
+   "http://www.wikidata.org/wiki/Q1369223",
+   "https://www.openstreetmap.org/way/752705556",
+   "https://www.openstreetmap.org/way/273261560",
+   "foto do TM (py-cerro-porteno.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio campeon del siglo",
+  "nome_oficial": "Estadio Campeón del Siglo",
+  "capacidade": 40000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Frank Henderson (principal)",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com os camarotes e o teto."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Gastón Güelfi",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Descoberta, cadeiras amarelas e pretas (foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Washington Cataldi",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna José Pedro Damiani",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e8e8e6",
+   "sustentacao": "trelica",
+   "altura_m": 30,
+   "notas": "Teto só sobre a principal (foto do TM: as outras descobertas, refletores em postes)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#f2f2f0",
+   "cor2": "#fde100",
+   "descricao": "Concreto branco com o amarelo e preto do Peñarol.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1c1c1c"
+   ],
+   "padrao": "faixas",
+   "texto": "Amarelo e preto em faixas"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "telao",
+    "descricao": "Telão LED no fundo",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na periferia nordeste de Montevidéu, no Camino Manganga, entre campos abertos.",
+   "marcos": []
+  },
+  "orientacao_graus": 49.2,
+  "foto_confere": true,
+  "notas": "Inaugurado em 2016. O OSM não tem o contorno do estádio: medidas pelo prédio (208 × 177 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Campe%C3%B3n_del_Siglo",
+   "http://www.wikidata.org/wiki/Q16564746",
+   "https://www.openstreetmap.org/way/591439204",
+   "foto do TM (uy-penarol.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "gran parque central",
+  "nome_oficial": "Estadio Gran Parque Central",
+  "capacidade": 34000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna José María Delgado",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Abdón Porte",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Atilio García",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 36,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Héctor Scarone",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "pilares",
+   "altura_m": 24,
+   "notas": "Só a principal coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#f2f2f0",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto branco com o azul e o vermelho do Nacional.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2f2f0",
+    "#1d4f91",
+    "#c8102e"
+   ],
+   "padrao": "faixas",
+   "texto": "Branco, azul e vermelho"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "La Blanqueada, em Montevidéu, cercado de quarteirões.",
+   "marcos": []
+  },
+  "orientacao_graus": 39.6,
+  "foto_confere": true,
+  "notas": "As 4 tribunas separadas em alguns cantos (OSM: diagonais de 12–34 m). Medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Gran_Parque_Central",
+   "http://www.wikidata.org/wiki/Q786149",
+   "https://www.openstreetmap.org/way/37578954",
+   "https://www.openstreetmap.org/way/180467264",
+   "foto do TM (uy-nacional.jpg)"
+  ],
+  "confianca": "media"
+ }
+]
