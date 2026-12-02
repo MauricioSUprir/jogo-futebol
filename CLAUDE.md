@@ -1206,6 +1206,11 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   - **As máscaras dos patrocínios** ficam sem névoa e com margem de 8 px (`tools/patrocinios/borda.mjs`): o logo encolhe
     dentro da máscara pela `escala` e a caixa cresce, então fica do mesmo tamanho na camisa. A rampa da névoa NÃO é
     idempotente: o registro `bordas` do índice diz quem já passou.
+  - **O logo por cima do acabamento** (02/12, #673): o recorte lateral da camisa (a região 10 do `regioes.png`, z ≈ ±0,09 m)
+    entrava em degraus de texel no desenho dos logos largos do peito e cortava a ponta (o "a" do agibank, no C11b); os patrocínios
+    passam a ser pintados por cima dele (`humano3d.js`: `decais(cor, 1)` também na região 10). A regra da frente (`nR.x < 0,25`)
+    não corta nenhum logo (no maior de cada posição a normal fica em 0,63 ou mais). A faixa do C11b conta só dentro do corpo de um
+    jogador.
   - **A mão de apoio do carrinho no chão**, só no desenho (`render/apoio-mao.js`, peso pela pose): a mão desce no máximo
     0,1 m além da do jogo (levar "até o chão pelo peso" dava estalo na queda). Manequim 0,073 → 0,003 m; corpo novo
     0,063 → 0,001 m, com a palma no chão. A manga comprida do goleiro cobre o braço inteiro.
