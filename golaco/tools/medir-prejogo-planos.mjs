@@ -1,7 +1,8 @@
 // O custo de cada plano do pré-jogo no celular (844×390, dpr 2, Média, de dia): chamadas de desenho e triângulos (o item 7 do
 // teste-prejogo, sozinho e rápido; ferramenta de medida, informativa). `--raiz <pasta do jogo>` mede outra versão; `--extra
-// '&fotografos=0'` acrescenta parâmetros à página; `--tm <chave do estádio>` abre com a edição pro e o estádio da base.
-//   node tools/medir-prejogo-planos.mjs [--raiz <pasta>] [--extra '&x=y'] [--tm 'allianz arena'] [--hora noite]
+// '&fotografos=0'` acrescenta parâmetros à página; `--tm <chave do estádio>` abre com a edição pro e o estádio da base;
+// `--publica` abre com a edição PÚBLICA do Total Match (o Estádio Total Match).
+//   node tools/medir-prejogo-planos.mjs [--raiz <pasta>] [--extra '&x=y'] [--tm 'allianz arena' | --publica] [--hora noite]
 import fs from 'node:fs';
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
@@ -12,6 +13,7 @@ const raiz = path.resolve(arg('--raiz', RAIZ));
 const extra = arg('--extra', '');
 const tm = arg('--tm');
 const hora = arg('--hora', 'dia');
+const publica = args.includes('--publica');
 const srv = await servidor(0, raiz);
 const { navegador, contexto, pagina: pg, erros } = await abrir({ largura: 844, altura: 390, dpr: 2, toque: true });
 try {
@@ -20,6 +22,10 @@ try {
     const E = JSON.parse(fs.readFileSync(path.join(raiz, 'assets/tm/estadios.json'), 'utf8'));
     const { PED_A } = await import(new URL('./lib/pedidos-tm.mjs', import.meta.url).href);
     await contexto.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch (_) { /* nada */ } }, ['tm3d:pedido:medir', JSON.stringify({ ...PED_A, id: 'medir', edicao: 'pro', home: { ...PED_A.home, stadium: E.estadios[tm].nome } })]);
+    url += '&tm=medir';
+  } else if (publica) {
+    const { PED_A } = await import(new URL('./lib/pedidos-tm.mjs', import.meta.url).href);
+    await contexto.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch (_) { /* nada */ } }, ['tm3d:pedido:medir', JSON.stringify({ ...PED_A, id: 'medir', edicao: 'public' })]);
     url += '&tm=medir';
   }
   await pg.goto(url, { waitUntil: 'load' });

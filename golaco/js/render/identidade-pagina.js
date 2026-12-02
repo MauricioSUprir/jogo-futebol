@@ -4,7 +4,8 @@
 // ESPERA_ESCUDO_MS (os dois em paralelo); o escudo que não carregou (endereço quebrado, sem rede, outra origem sem
 // CORS) vira o de reserva — a sigla num escudo nas cores do time (identidade.js urlEscudoSigla).
 // Estádio (15/10): na pro sem jogo neutro a base assets/tm/estadios.json vem junto (≤ ESPERA_BASE_MS; sem ela, o Estádio
-// Total Match) e, com o estádio achado, render/fachada-estilos.js; no genérico, o símbolo do TM vai para a placa.
+// Total Match) e, com o estádio achado, render/fachada-estilos.js; no genérico, o símbolo do TM vai para a placa e (02/12) a
+// forma própria do Estádio Total Match (estadio-tm.js, render/estadio-tm.js, a marca do TM: só aqui, por import()).
 // Sem ?tm: null na hora (os desenhos de hoje) e identidade.js nem é baixado (import dinâmico: o download inicial não
 // cresce — tools/teste-carga.mjs, ≤ 4 MB).
 import { PEDIDO_TM } from '../ponte-tm.js';
@@ -12,6 +13,7 @@ import { mascaraGolaco, mascaraTexto } from './texturas.js';
 
 export const ESPERA_ESCUDO_MS = 1500;
 const ESPERA_BASE_MS = 2500;
+const TM_LIGADO = (() => { try { return new URLSearchParams(location.search).get('estadioTM') !== '0'; } catch (_) { return true; } })();
 const urlTm = f => new URL('../../assets/tm/' + f, import.meta.url).href;
 let modulo = null;   // identidade.js, depois de carregado (só com ?tm)
 
@@ -87,6 +89,15 @@ export async function identidadeDaPagina(pedido = PEDIDO_TM) {
         if (planta) { ident.forma3d = { planta, real }; real.ligarForma(planta); }
       }, e => console.warn('forma do estádio:', e)))
     : null;
+  // o Estádio Total Match (02/12: a "Arena icônica TM", forma própria: estadio-tm.js + render/estadio-tm.js) e a marca dele;
+  // ?estadioTM=0 volta ao Estádio Golaço com o nome do TM
+  const formaTM = !ident.estadio.real && TM_LIGADO
+    ? Promise.all([import('../estadio-tm.js'), import('./estadio-tm.js'), carregar(urlTm('logo.png'), ESPERA_ESCUDO_MS)]).then(([P, real, logo]) => {
+      ident.estadio.logoImg = logo;
+      const planta = P.criarPlantaTM(ident.torcida);
+      if (planta) { ident.forma3d = { planta, real }; ident.estadio.tm = true; real.ligarForma(planta); }
+    }, e => console.warn('Estádio Total Match:', e))
+    : null;
   await Promise.all(ident.times.map(async T => {
     let img = await carregar(T.escudo.url, ESPERA_ESCUDO_MS);
     if (!img && T.escudo.url !== T.escudo.gerado) {
@@ -98,6 +109,7 @@ export async function identidadeDaPagina(pedido = PEDIDO_TM) {
   }));
   await est;
   await forma;
+  await formaTM;
   ident.msEscudos = Math.round(performance.now() - t0);
   return ident;
 }
