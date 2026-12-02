@@ -1190,7 +1190,10 @@
   "cantos": "fechados"
  },
  "fritz walter stadion": {
-  "cantos": "fechados"
+  "cantos": "fechados",
+  "fach": {
+   "cor2": "#a89097"
+  }
  },
  "parc des princes": {
   "marcas": [
@@ -1227,5 +1230,140 @@
     "cor": "#e2dccb"
    }
   ]
+ },
+ "avnet arena": {
+  "fach": {
+   "cor2": "#87929e"
+  }
+ },
+ "bayarena": {
+  "fach": {
+   "cor2": "#bea5a7"
+  }
+ },
+ "bbbank wildpark": {
+  "fach": {
+   "cor2": "#8b95a1"
+  }
+ },
+ "bet365 stadium": {
+  "fach": {
+   "cor2": "#836e76"
+  }
+ },
+ "cardiff city stadium": {
+  "fach": {
+   "cor2": "#798592"
+  }
+ },
+ "city ground": {
+  "fach": {
+   "cor2": "#ad949a"
+  }
+ },
+ "coventry building society arena": {
+  "fach": {
+   "cor2": "#929faa"
+  }
+ },
+ "diyarbakir stadium": {
+  "fach": {
+   "cor2": "#b69da2"
+  }
+ },
+ "elland road": {
+  "fach": {
+   "cor2": "#74808c"
+  }
+ },
+ "estadio corona": {
+  "fach": {
+   "cor2": "#8b9b94"
+  }
+ },
+ "estadio nemesio diez": {
+  "fach": {
+   "cor2": "#b69da2"
+  }
+ },
+ "ewood park": {
+  "fach": {
+   "cor2": "#959da8"
+  }
+ },
+ "grand stade de tanger": {
+  "fach": {
+   "cor2": "#9ea6b0"
+  }
+ },
+ "kocaeli stadium": {
+  "fach": {
+   "cor2": "#9faca4"
+  }
+ },
+ "konya buyuksehir stadyumu": {
+  "fach": {
+   "cor2": "#a7b3a9"
+  }
+ },
+ "mewa arena": {
+  "fach": {
+   "cor2": "#b69da2"
+  }
+ },
+ "prezero arena": {
+  "fach": {
+   "cor2": "#8b95a1"
+  }
+ },
+ "rcde stadium": {
+  "fach": {
+   "cor2": "#9ea6b0"
+  }
+ },
+ "riazor": {
+  "fach": {
+   "cor2": "#9ea6b0"
+  }
+ },
+ "riverside stadium": {
+  "fach": {
+   "cor2": "#b69da2"
+  }
+ },
+ "rostekh arena": {
+  "fach": {
+   "cor2": "#9ea6b0"
+  }
+ },
+ "rudolf harbig stadion": {
+  "fach": {
+   "cor2": "#aaaa8d"
+  }
+ },
+ "st mary s stadium": {
+  "fach": {
+   "cor2": "#b69da2"
+  }
+ },
+ "stade bollaert delelis": {
+  "fach": {
+   "cor2": "#b69da2"
+  }
+ },
+ "stadium of light": {
+  "fach": {
+   "cor2": "#988289"
+  }
+ },
+ "stamford bridge": {
+  "fach": {
+   "cor2": "#949da8"
+  }
+ },
+ "weserstadion": {
+  "fach": {
+   "cor2": "#8f9f98"
+  }
  }
 }
