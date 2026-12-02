@@ -50,7 +50,8 @@
 //   E18 em pé: o #girar cobre, o fundo para; deitado de novo, o mesmo foco
 //   E19 voltas: "Jogar de novo" mostra a tela; "Reiniciar partida" no meio não; a troca de modo mostra a do modo novo; E19b o
 //       "Pré-jogo da partida" mudado pelo ≡ vale no Jogar (desligado = o apito; curto = o curto; com o webdriver de um usuário)
-//   E20 as proporções do FC 24 no PC 16:9 (±1,5 ponto)
+//   E20 as proporções do FC 24 no PC 16:9 (±1,5 ponto); E20b (item 104) o selo da competição de 5% a 11% da altura no PC e o nome ≥ 2,6%
+//       da altura (na base, o ícone de 3,2% e o nome a 2%: reprova)
 //   E21 a reserva: com o módulo bloqueado, a abertura de texto de hoje (e o jogo começa como hoje)
 //   E22 (item 31) a FOTO da edição pro nas fichas (o PED_A pro com as fotos pela rota /__fotos/ — JPGs de verdade do TM —, um titular
 //       de cada lado SEM foto): E22a em 844×390 com toque e 1280×720, em ≤ 3 s depois do pronto, 10/11 fichas do time mostrado com a
@@ -359,6 +360,16 @@ if (faz('pc')) {
       const perto = (v, a) => Math.abs(v - a) <= 1.5;
       const okProp = perto(prop.barra[0], 15.5) && perto(prop.barra[1], 22) && perto(prop.info[0], 24.6) && perto(prop.campo[0], 32) && perto(prop.campo[1], 78) && perto(prop.abas[0], 83.5) && perto(prop.abas[1], 90.8) && perto(prop.abasX[0], 5) && perto(prop.abasX[1], 95) && Math.abs(prop.cmd[0] - 95.4) <= 2.5;
       meta('E20 as proporções do FC 24 no PC 16:9 (% da altura; abas de 5% a 95%)', Object.entries(prop).map(([k, v]) => `${k} ${v.map(x => x.toFixed(1)).join('–')}`).join(' · '), 'barra 15,5–22, info 24,6, campinho 32–78, abas 83,5–90,8 e 5–95, comandos 95,4', okProp);
+      // (item 104) o SELO da competição grande no alto (o FC 24: a logo da competição a 5–11% da altura): o escudo desenhado com ≥ 5% da
+      // altura, entre 4% e 12%, o nome ≥ 2,6% da altura (antes um ícone de 3,2% e o nome a 2%), sem encostar no ≡ nem na barra (o E4)
+      const sl = await pg.evaluate(() => {
+        const c = document.querySelector('#prepartida .pp-comp'), sv = c?.querySelector('svg'), t = c?.querySelector('.pp-comp-txt');
+        if (!c || !sv || !t) return null;
+        const r = sv.getBoundingClientRect();
+        return { y0: r.top / innerHeight * 100, y1: r.bottom / innerHeight * 100, h: r.height / innerHeight * 100, letra: parseFloat(getComputedStyle(t).fontSize) / innerHeight * 100, selo: c.classList.contains('selo') };
+      });
+      meta('E20b (item 104) o selo da competição no alto do PC 16:9: o escudo desenhado de 5% a 11% da altura e o nome grande', sl ? `${sl.selo ? 'selo' : 'ícone'} ${sl.y0.toFixed(1)}–${sl.y1.toFixed(1)}% (${sl.h.toFixed(1)}%), o nome ${sl.letra.toFixed(1)}%` : 'sem a competição',
+        'o escudo ≥ 5% entre 4% e 12%; o nome ≥ 2,6%', !!sl && sl.selo && sl.h >= 5 && sl.y0 >= 4 && sl.y1 <= 12 && sl.letra >= 2.6);
       // E13 Personalizar: o editor no modo antes do jogo e o PRONTO de volta à tela
       await pg.evaluate(() => window.__golaco.sobDemanda.ja());
       await pg.waitForFunction(() => window.__golaco.sobDemanda.estado.editor, null, { timeout: 60000 });

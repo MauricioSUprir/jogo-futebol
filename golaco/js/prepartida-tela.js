@@ -21,6 +21,13 @@ const txtClassico = textoClassico;
 
 // ícones (SVG de linha; nada de emoji)
 const IC = {
+  // (item 104) o SELO da competição no PC (o FC 24 põe a logo da competição grande no alto, a 5–11% da altura; o pedido do TM manda
+  // o nome, não a logo): um escudo desenhado com a taça, na cara do TM — o contorno e a taça no verde, o miolo escuro
+  selo: '<svg class="pp-selo-comp" viewBox="0 0 40 48" aria-hidden="true"><defs><linearGradient id="pp-selo-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/></linearGradient></defs>'
+    + '<path d="M20 2.5 36.5 8.2V24c0 10.6-7.4 17.6-16.5 21.5C10.9 41.6 3.5 34.6 3.5 24V8.2z" fill="#0b130e" stroke="url(#pp-selo-g)" stroke-width="2.6" stroke-linejoin="round"/>'
+    + '<path d="M20 7.6 32 11.8V24c0 7.6-5.1 13.1-12 16.4C13.1 37.1 8 31.6 8 24V11.8z" fill="none" stroke="#22c55e" stroke-opacity=".35" stroke-width="1"/>'
+    + '<path d="M13.6 14.2h12.8v5.4c0 4.1-2.8 7-6.4 7s-6.4-2.9-6.4-7zM13.6 16h-3c0 4 1.9 6 4.4 6.2M26.4 16h3c0 4-1.9 6-4.4 6.2M20 26.6v4.6M15.6 34.6h8.8v-2.4h-8.8z" fill="none" stroke="url(#pp-selo-g)" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>'
+    + '<path d="m20 16.3.9 1.9 2 .2-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.2z" fill="#4ade80"/></svg>',
   marca: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.2l3.7 2.7-1.4 4.3H9.7L8.3 9.9z" fill="currentColor"/></svg>',
   jogar: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.2v7.6l6-3.8z" fill="currentColor"/></svg>',
   tatica: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4v16M6.5 9l3 3M9.5 9l-3 3M14.5 15l3-3m0 0h-2.5m2.5 0v2.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
@@ -148,7 +155,8 @@ export function criarPrepartida(opc) {
     h += `<h1 id="pp-titulo" class="pp-sr">Antes do jogo: ${esc(T[0].nome)} × ${esc(T[1].nome)}, ${esc(d.hora)}</h1>`;
     // a competição (o chip do clássico no PC; no celular entra no começo da info)
     const comp = d.competicao + (pc && d.classico ? '' : '');
-    h += `<div class="pp-comp" style="left:${r1(L.comp.x)}px;top:${r1(L.comp.y)}px;height:${r1(L.comp.h)}px;font-size:${r1(L.comp.letra)}px${L.comp.centro ? ';right:0;justify-content:center' : ''}">${IC.marca}<span class="pp-comp-txt">${esc(comp)}</span>${pc && d.classico ? `<span class="pp-classico">${esc(txtClassico(d.classico))}</span>` : ''}</div>`;
+    // (item 104) no PC o selo grande da competição (5–11% da altura, como o FC 24) e o nome maior, branco; no celular o ícone de sempre
+    h += `<div class="pp-comp${pc ? ' selo' : ''}" style="left:${r1(L.comp.x)}px;top:${r1(L.comp.y)}px;height:${r1(L.comp.h)}px;font-size:${r1(L.comp.letra)}px${L.comp.centro ? ';right:0;justify-content:center' : ''}">${pc ? IC.selo : IC.marca}<span class="pp-comp-txt">${esc(comp)}</span>${pc && d.classico ? `<span class="pp-classico">${esc(txtClassico(d.classico))}</span>` : ''}</div>`;
     // o ≡ e o canto [<]
     h += `<button type="button" class="pp-menu pp-btn" data-pp="menu" aria-label="Opções" style="left:${r1(L.menu.x)}px;top:${r1(L.menu.y)}px;width:${L.menu.lado}px;height:${L.menu.lado}px">${IC.menu}</button>`;
     if (st.canto && L.canto) h += `<button type="button" class="pp-canto pp-btn" data-pp="canto" aria-label="${esc(st.canto.texto)}" style="left:${r1(L.canto.x)}px;top:${r1(L.canto.y)}px;width:${L.canto.lado}px;height:${L.canto.lado}px">${IC.voltar}</button>`;

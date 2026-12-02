@@ -115,7 +115,8 @@ export function layoutPrepartida(W, H, sa = {}, formacao = '4-3-3', nAbas = 3, o
     L.xL = Math.max(0.05 * W, sa.l + 12); L.xR = Math.min(0.95 * W, W - sa.r - 12);
     L.usavel = L.xR - L.xL;
     const esc = Math.max(30, 5.8 * vh);
-    L.comp = { x: 0, y: 5 * vh, h: 6 * vh, letra: Math.max(13, 2 * vh), centro: true };
+    // (item 104: o selo da competição a 5–11% da altura e o nome a 2,9vh — antes um ícone de 1,6 em e o nome a 2vh)
+    L.comp = { x: 0, y: 5 * vh, h: 6 * vh, letra: Math.max(16, 2.9 * vh), centro: true };
     L.menu = { lado: 44, x: L.xR - 44, y: 5 * vh + (6 * vh - 44) / 2 };
     const hb = Math.max(40, 6.5 * vh);
     L.barra = { y: 15.5 * vh, h: hb, escudo: esc, camisa: Math.max(28, 5.8 * vh), ctl: Math.max(28, 5.8 * vh), hora: Math.max(20, 3.75 * vh), g: Math.round(H * 0.011), nomes: true, letraNome: Math.max(14, 2.1 * vh) };

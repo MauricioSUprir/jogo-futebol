@@ -78,6 +78,9 @@ html.prepartida .hud, html.prepartida .toque, html.prepartida .dica, html.prepar
 #prepartida .pp-comp.duas .pp-comp-txt {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; line-height: 1.12;
 }
+/* (item 104) o selo da competição no PC: o escudo desenhado com a altura inteira da faixa (6vh, de 5% a 11% da altura) e o nome branco */
+#prepartida .pp-comp.selo { gap: 0.55em; color: #f4f7f5; letter-spacing: 0.06em; }
+#prepartida .pp-comp.selo > svg.pp-selo-comp { width: auto; height: 100%; aspect-ratio: 40 / 48; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55)); }
 #prepartida .pp-classico { margin-left: 0.6em; padding: 0.15em 0.6em; border-radius: 999px; border: 1px solid rgba(250, 204, 21, 0.5); color: #fde68a; font-size: 0.85em; letter-spacing: 0.04em; }
 
 /* ------------------------------------------------------------------ a barra (controle, camisas, escudos, horário) */
