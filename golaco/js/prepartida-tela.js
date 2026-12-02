@@ -11,7 +11,7 @@
 // itinerante — APG Toolbar; depois os dois times, o ≡ e o canto [<]); ←/→ nas abas e na barra de cima, ↑/↓ entre as duas (e
 // nos discos da Visão tática); Enter/Espaço agem; Esc volta um nível; Q/E o time mostrado; P o ≡. O controle chega pelas ações
 // menu-* (entrada.js lerMenuPad) e o resto aqui no atualizar(): Y Personalizar, X/R3 a vista, LB/RB o time, Start o ≡ ('pausa').
-import { layoutPrepartida, linhasCampinho, layoutVisao, pontosVisao, linhaInfo, textoTatica, textoClassico, PREPARTIDA, SEP_INFO } from './prepartida.js';
+import { layoutPrepartida, linhasCampinho, layoutVisao, pontosVisao, etiquetasVisao, linhaInfo, textoTatica, textoClassico, PREPARTIDA, SEP_INFO } from './prepartida.js';
 import { aoTocar, engolirClique } from './toque-botao.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -289,15 +289,22 @@ export function criarPrepartida(opc) {
     let h = '';
     const ce = raiz.querySelector('.pp-canto-esq'), cd = raiz.querySelector('.pp-canto-dir');
     if (st.V) {
-      // a Visão tática: discos na cor do uniforme com o número; o nome só do disco com o foco (ou tocado)
+      // a Visão tática: discos na cor do uniforme com o número e (item 103) o nome embaixo de cada um onde ele cabe sem encostar em
+      // nada (prepartida.js etiquetasVisao: no PC e nos celulares de ≥ 370 px de altura útil; com "…" quando não cabe inteiro); o
+      // nome inteiro do disco com o foco (ou tocado)
       const V = st.V;
+      const nomesV = V.discos.map(q => T.fichas.find(f => f.vaga === q.vaga)?.nome ?? '');
+      const EV = etiquetasVisao(L, V, nomesV);
+      fichasEl.style.setProperty('--etq-f', `${EV.letra}px`);
       T.fichas.forEach((f, i) => {
-        const q = V.discos.find(x => x.vaga === f.vaga);
+        const k = V.discos.findIndex(x => x.vaga === f.vaga);
+        const q = V.discos[k];
         if (!q) return;
         const cam = f.gol ? T.camisaGol : T.camisa;
+        const e = EV.etiquetas[k];
         // (o disco recebe o foco do teclado e do controle: papel e nome para o leitor de tela — revisão A6)
         h += `<div class="pp-disco${f.gol ? ' gol' : ''}${st.discoFoco === i ? ' com-nome' : ''}" role="button" tabindex="-1" aria-label="${esc(`${f.num} ${f.nome}, ${f.pos}`)}" data-vaga="${esc(f.vaga)}" data-i="${i}" style="left:${r1(q.x)}px;top:${r1(q.y)}px;--d:${V.d}px;--dl:${V.letra}px;--cor:${esc(cam?.corpo ?? '#22c55e')};--cor-txt:${esc(cam?.texto ?? '#050807')}">`
-          + `<b>${esc(f.num)}</b><span class="pp-etq">${esc(f.nome)}</span></div>`;
+          + `<b>${esc(f.num)}</b><span class="pp-etq${e?.mostra ? ` fixo${e.cima ? ' cima' : ''}${e.lado ? ` lado-${e.lado}` : ''}` : ''}"${e?.mostra ? ` style="--etq-w:${e.w}px"` : ''}>${esc(f.nome)}</span></div>`;
       });
       ce.innerHTML = ''; cd.innerHTML = '';
     } else if (d.disputa) {

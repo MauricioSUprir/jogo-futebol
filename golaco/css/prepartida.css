@@ -205,8 +205,20 @@ html.prepartida .hud, html.prepartida .toque, html.prepartida .dica, html.prepar
   position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%); display: none; padding: 1px 6px; border-radius: 4px;
   background: rgba(5, 8, 7, 0.9); border: 1px solid var(--pp-verde); font: 800 max(11px, var(--dl)) / 1.2 var(--pp-cond); text-transform: uppercase; color: #fff; white-space: nowrap;
 }
+/* (item 103) o nome de cada disco à vista (prepartida.js etiquetasVisao: a largura que sobra sem encostar; "…" quando não cabe), numa
+   plaquinha escura embaixo do disco — ou em cima (.cima) — como os nomes do cartão da pausa; o disco com o foco mostra o nome
+   inteiro com a borda verde, por cima */
+#prepartida .pp-etq.fixo {
+  display: block; box-sizing: border-box; max-width: var(--etq-w); overflow: hidden; text-overflow: ellipsis; padding: 1px 4px; border: 0; border-radius: 3px;
+  background: rgba(5, 8, 7, 0.78); font-size: var(--etq-f, 11px); line-height: 1.15; letter-spacing: 0; pointer-events: none;
+}
+#prepartida .pp-etq.fixo.cima { top: auto; bottom: calc(100% + 2px); }
+/* (ao lado do disco, na altura do meio dele: quem não coube embaixo nem em cima) */
+#prepartida .pp-etq.fixo.lado-dir { top: 50%; left: calc(100% + 2px); transform: translateY(-50%); }
+#prepartida .pp-etq.fixo.lado-esq { top: 50%; left: auto; right: calc(100% + 2px); transform: translateY(-50%); }
 #prepartida .pp-disco.com-nome { box-shadow: 0 0 0 2px var(--pp-verde-cl); z-index: 2; }
 #prepartida .pp-disco.com-nome .pp-etq { display: block; }
+#prepartida .pp-disco.com-nome .pp-etq.fixo { max-width: none; padding: 0 5px; border: 1px solid var(--pp-verde); background: rgba(5, 8, 7, 0.94); }
 #prepartida .pp-disco:focus { outline: none; }
 
 /* ------------------------------------------------------------------ as abas */

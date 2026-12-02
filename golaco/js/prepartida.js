@@ -9,7 +9,7 @@ import { PASSO } from './config.js';
 import { FORMACOES } from './formacoes.js';
 import { ELENCOS, fichaDe, notaExibida, notaTime, estrelas, h32 } from './elenco.js';
 import { posicaoTatica, TATICA_PADRAO } from './tatica.js';
-import { larguraCond } from './letra-cond.js';
+import { larguraCond, larguraCondInteira } from './letra-cond.js';
 
 /** As constantes da tela (medidas da maquete da proposta FC e as contas da proposta do celular; spec §1). */
 export const PREPARTIDA = Object.freeze({
@@ -30,6 +30,10 @@ export const PREPARTIDA = Object.freeze({
   disco: Object.freeze({ celMin: 21, celMax: 25, pc: 32, piso: 18, folga: 1, afasta: 4 }),
   // a janela da Visão tática: o bloco ± janela m
   janela: 6,
+  // (item 103) o nome embaixo de cada disco da Visão tática: só no PC e nos celulares com a tela de altura ≥ altMin (no 568×320 e no
+  // 640×360, só o número); a letra (celular 11; PC pelo disco, ≥ 12), a plaquinha (padX de cada lado, padY em cima e embaixo), a
+  // folga até o vizinho e o mínimo para mostrar (minEm letras de largura; abaixo disso o nome sai e fica o número)
+  etiqueta: Object.freeze({ altMin: 370, celLetra: 11, pcMin: 12, pcK: 0.42, padX: 4, padY: 1, linha: 1.15, folga: 2, minEm: 2.2, maxEm: 6.2 }),
   // o 3D atrás da tela: 30 qps
   qps: 30,
   // a reserva: o módulo que não chega até reservaMs depois do 3D pronto → a abertura de texto de hoje
@@ -282,6 +286,91 @@ export function layoutVisao(L, pontos) {
   let afastamento = 0;
   for (const q of discos) afastamento = Math.max(afastamento, Math.hypot(q.x - q.x0, q.y - q.y0));
   return { janela, d, letra: Math.max(10, Math.round(d * 0.55)), discos, afastamento };
+}
+
+/**
+ * (item 103; o "nome, função e posição em cada ficha" da vista com/sem a bola do FC 25) Os NOMES embaixo dos discos da Visão
+ * tática, sem encostar em nada: cada um numa plaquinha centrada no disco, embaixo dele (ou em cima, quando embaixo não cabe: o
+ * goleiro no pé do campinho), da largura do nome até o lugar que sobra — ≥ folga dos outros discos e das outras plaquinhas na
+ * mesma altura (duas plaquinhas na mesma linha dividem o vão ao meio), dentro do trapézio do campinho —; o nome que não cabe ganha
+ * "…" (a tela) e, com menos de minEm letras de lugar, tenta ao lado do disco e, sem lugar, sai (fica o número). No celular com a tela
+ * de altura < altMin, nenhum (só o número, como antes). V = layoutVisao; nomes = o nome de camisa de cada disco (a ordem de V.discos); medir(texto, px) → px (a
+ * TM Cond 800 em caixa alta: larguraCondInteira, a conta que erra para o lado seguro). Puro.
+ * Devolve {letra, h, etiquetas: [{mostra, cima, lado ('dir' | 'esq' | null), w (a caixa, px), x (o centro), y (o topo), wNome}]}.
+ */
+export function etiquetasVisao(L, V, nomes, medir = larguraCondInteira) {
+  const E = PREPARTIDA.etiqueta;
+  const nada = () => V.discos.map(() => ({ mostra: false, cima: false, lado: null, w: 0, x: 0, y: 0, wNome: 0 }));
+  // (a altura da TELA: o iPhone deitado, 390 px com o entalhe embaixo, mostra; o Android de 360 dp e o 568×320, não)
+  if (!L.pc && L.H < E.altMin) return { letra: 0, h: 0, etiquetas: nada() };
+  const letra = L.pc ? Math.max(E.pcMin, Math.round(V.d * E.pcK)) : E.celLetra;
+  const h = Math.ceil(letra * E.linha) + 2 * E.padY;
+  const C = L.campo, r = V.d / 2, fo = E.folga, minW = letra * E.minEm + 2 * E.padX;
+  const caixaDisco = q => ({ x0: q.x - r, x1: q.x + r, y0: q.y - r, y1: q.y + r });
+  const sobreV = (a0, a1, b0, b1) => a0 < b1 + fo && b0 < a1 + fo;
+  const out = [];
+  // a ordem: de baixo para cima (o goleiro e a defesa primeiro); na mesma linha, da esquerda para a direita
+  const ordem = V.discos.map((q, i) => i).sort((a, b) => (V.discos[b].y - V.discos[a].y) || (V.discos[a].x - V.discos[b].x));
+  const postas = [];
+  for (const i of ordem) {
+    const q = V.discos[i];
+    const wNome = Math.ceil(medir(String(nomes[i] ?? ''), letra)) + 2 * E.padX;
+    const quer = Math.min(wNome, Math.round(letra * E.maxEm) + 2 * E.padX);
+    let melhor = null;
+    for (const cima of [false, true]) {
+      const y0 = cima ? q.y - r - 2 - h : q.y + r + 2, y1 = y0 + h;
+      if (y0 < C.top - 0.01 || y1 > C.top + C.h + 0.01) continue;
+      // dentro do trapézio (a largura no ponto mais estreito da caixa: o alto dela)
+      const lw = larguraEm(C, y0), esq = C.cx - lw / 2 + 2, dir = C.cx + lw / 2 - 2;
+      let lim = 2 * Math.min(q.x - esq, dir - q.x);
+      for (let j = 0; j < V.discos.length; j++) {
+        if (j === i) continue;
+        const b = caixaDisco(V.discos[j]);
+        if (sobreV(y0, y1, b.y0, b.y1)) lim = Math.min(lim, 2 * (Math.abs(V.discos[j].x - q.x) - r - fo));
+        // (o próprio disco do outro e a plaquinha DELE ainda por pôr na mesma altura: o vão dividido ao meio)
+        const yj0 = V.discos[j].y + r + 2;
+        if (!postas.some(p => p.i === j) && sobreV(y0, y1, yj0, yj0 + h)) lim = Math.min(lim, Math.abs(V.discos[j].x - q.x) - fo);
+      }
+      for (const p of postas) if (sobreV(y0, y1, p.y, p.y + h)) lim = Math.min(lim, 2 * (Math.abs(p.x - q.x) - p.w / 2 - fo));
+      const w = Math.floor(Math.min(quer, lim));
+      if (w >= Math.min(minW, wNome) && (!melhor || w > melhor.w)) melhor = { cima, w, y: y0 };
+      if (melhor && melhor.w >= quer) break;
+    }
+    const e = melhor ? { mostra: true, cima: melhor.cima, lado: null, w: melhor.w, x: q.x, y: melhor.y, wNome } : { mostra: false, cima: false, lado: null, w: 0, x: q.x, y: 0, wNome, quer };
+    out[i] = e;
+    if (e.mostra) postas.push({ i, x: q.x, y: e.y, w: e.w });
+  }
+  // 2ª passada: quem não coube embaixo nem em cima tenta AO LADO do disco (à direita, depois à esquerda), na altura do meio dele — o
+  // centroavante do 4-2-3-1 logo acima do meia, os volantes do 4-4-2 entre os atacantes —, contra tudo o que já está posto
+  for (const i of ordem) {
+    const e = out[i];
+    if (e.mostra) continue;
+    const q = V.discos[i];
+    const y0 = q.y - h / 2, y1 = y0 + h;
+    if (y0 < C.top - 0.01 || y1 > C.top + C.h + 0.01) continue;
+    const lw = larguraEm(C, y0), esq = C.cx - lw / 2 + 2, dir = C.cx + lw / 2 - 2;
+    let melhor = null;
+    for (const lado of ['dir', 'esq']) {
+      const xa = lado === 'dir' ? q.x + r + 2 : q.x - r - 2;
+      let lim = lado === 'dir' ? dir - xa : xa - esq;
+      const ob = [];
+      for (let j = 0; j < V.discos.length; j++) if (j !== i) ob.push(caixaDisco(V.discos[j]));
+      for (const p of postas) ob.push({ x0: p.x - p.w / 2, x1: p.x + p.w / 2, y0: p.y, y1: p.y + h });
+      for (const b of ob) {
+        if (!sobreV(y0, y1, b.y0, b.y1)) continue;
+        if (lado === 'dir') { if (b.x1 > xa - 0.01) lim = Math.min(lim, b.x0 - fo - xa); }
+        else if (b.x0 < xa + 0.01) lim = Math.min(lim, xa - fo - b.x1);
+      }
+      const w = Math.floor(Math.min(e.quer, lim));
+      if (w >= Math.min(minW, e.wNome) && (!melhor || w > melhor.w)) melhor = { lado, w, x: lado === 'dir' ? xa + w / 2 : xa - w / 2 };
+    }
+    if (melhor) {
+      out[i] = { mostra: true, cima: false, lado: melhor.lado, w: melhor.w, x: melhor.x, y: y0, wNome: e.wNome };
+      postas.push({ i, x: melhor.x, y: y0, w: melhor.w });
+    }
+  }
+  for (const e of out) delete e.quer;
+  return { letra, h, etiquetas: out };
 }
 
 // ------------------------------------------------------------------------------------------------ linha de informação
