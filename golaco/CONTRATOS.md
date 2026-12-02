@@ -5167,8 +5167,8 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   fora do online): o lockstep faz quem acabou antes esperar o outro; o "Pular" pula só a minha; a troca pelo editor do outro
   jogador chega como ação e abre a cena no mesmo tick nos dois. A minha pausa combinada, o celular em pé e a aba escondida
   congelam a cena; o menu, a Ajuda e o editor NÃO (como na comemoração), mas com eles abertos nenhum aperto pula a cena (a
-  regra "O menu nas cenas", abaixo — desde o item 129 vale também para o replay e a comemoração). Com a cena, o selo "Conexão instável" fica
-  escondido (`html.em-substituicao`, como na comemoração). A espera pela cena do outro não é conexão ruim: o W.O. e o selo
+  regra "O menu nas cenas", abaixo — desde o item 129 vale também para o replay e a comemoração). Com a cena, o selo "Conexão instável" (desde o item 42, o
+  sinal da conexão) fica escondido (`html.em-substituicao`, como na comemoração). A espera pela cena do outro não é conexão ruim: o W.O. e o selo
   continuam só pela falta de pacote (na espera os pacotes chegam a cada quadro) e, com a cena, o `quadroOnline` não marca
   "parado" (`quer` 0); o D não sobe por ela (o freio e o D que só sobe agem como na espera pelo replay e pela comemoração).
   As escolhas (S1 a do anfitrião, S2 cada um pula a sua, S3 a troca do outro abre a cena nos dois) e as alternativas estão no
@@ -5223,8 +5223,26 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   lockstep. Com a tela aberta, `PAG_ONLINE.quadro(agora, {antes: true})` (só abandono, ligação fechada e 5 s sem pacote
   valem); no jogo, com pacotes chegando e o outro ainda na tela ou no pré-jogo, o aviso de espera diz "{nome} ainda está antes
   do jogo." / "{nome} ainda está no pré-jogo." no lugar de "A conexão parou". Sem Personalizar no online (v1; item 107).
-- Avisos (`#online-aviso`, no meio da tela; `#online-selo` "Conexão instável" no canto de cima à direita, dentro de `--sa-r`/
-  `--sa-t`, e fora de cena com a pausa aberta — o X da pausa mora nesse canto): "Aguardando <nome>…", "Pausado por
+- **O sinal da conexão (item 42, 02/12; no lugar do selo de texto "Conexão instável")**: `#online-sinal[data-caixa="sinal"]` DENTRO
+  do `#hud` (o orçamento do HUD o conta; some com o HUD no pré-jogo e na tela antes do jogo; inert com a pausa), 3 barras em SVG sem
+  texto (`role="img"`, o `aria-label` "Sinal da conexão: bom | razoável | fraco | instável | medindo"), 14×14 px (16 no PC) a 6 px à
+  esquerda do ícone do ≡, na altura dele, dentro do alvo de 44 px do ≡ e sem pegar toque. As barras (`online-pagina.js`, puras:
+  `leituraSinal`, `proximoSinal`, `criarMedidorSinal`, `SINAL`) = a MENOR de duas réguas do RTT dos últimos 3 s (o `s.rtts` do
+  `online.js`, as amostras dos pacotes que chegaram na janela, no mínimo as 6 últimas): a mediana pelas faixas da linha "Conexão
+  boa/razoável/lenta" do lobby do TM (≤ 80 / ≤ 160 ms) e o p95 pelo atraso D que o lockstep consegue esconder (≤ 160 ms: D ≤ 6;
+  ≤ 300: o teto D 10). Verde com 3, âmbar com 2, vermelho com 1, as que faltam apagadas; sem pacote há 0,75 s ('instavel') ou 5 s
+  ('aguardando'): 1 barra, a 1ª piscando a 1 Hz (parada com "reduzir movimento"). Uma leitura a cada 0,5 s; descer vale na hora,
+  subir só com 2 leituras seguidas acima (vale a menor), a 1ª leitura e a 1ª depois do instável na hora; o DOM só quando muda. Some
+  com a pausa aberta, o replay, a comemoração, a substituição, a cena e a faixa do fim (como o ≡) e no fim do jogo/dessincronia. Só
+  página e leitura da sessão: o `online.js` e o mundo intocados (fecho 0, hashes IGUAIS). Testes: `teste-online` O18 (a régua, a
+  histerese e o medidor nas redes do O2: 15±10 ms = 3 barras, 40±20 = 2, 80±40 = 1, o degrau 20 → 120 → 20 = 3 → 1 → 3, a ausência
+  = instável em ≤ 1,3 s), `teste-online-tela --so p12` (a rede de mentira do BroadcastChannel: `?atrasoRede=<ms>` e
+  `__golaco.online.redeTeste({atraso, corte})`, SÓ no transporte dos testes; o sinal forçado por `__golaco.online.sinalDeTeste`) e
+  `teste-hud-minimo --so-online` (H15: a área com ele nas 4 telas ≤ 11/12%, nada encosta nele com os botões de 70 a 140%, 0
+  caracteres, o PC ≤ 2,5%). Achado: o degrau do O2 ("20 → 120 → 20 ms") só mudava a latência se um quadro caísse naquele ms exato —
+  a volta para 20 ms nunca acontecia (o degrau agora é no relógio da rede).
+- Avisos (`#online-aviso`, no meio da tela; até o item 42 o `#online-selo` "Conexão instável" no canto de cima à direita, dentro de
+  `--sa-r`/`--sa-t`, e fora de cena com a pausa aberta — o X da pausa mora nesse canto): "Aguardando <nome>…", "Pausado por
   <nome> · 0:52", "Você pausou" com "Continuar a partida" e a contagem de 3 s, "<nome> saiu da partida. Vitória por W.O.",
   W.O. oferecido (não automático) depois de 90 s sem nada do outro ("Esperar mais" adia 60 s), dessincronia ("Os dois
   aparelhos ficaram diferentes por um erro do jogo… nada conta").
@@ -5240,10 +5258,10 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   568×320, a semente achada em Node com as duas trocas cedo — hoje a 16, tick 380 —, cada aba pede a troca do SEU time):
   P8a a escolha do anfitrião nos dois (A `?substituicao=1`, B `=0`: as duas abrem a cena no tick do Node, 2 pares, a faixa),
   P8b cada aba segura só a sua (0 passos com a cena) e a cena anda, P8c o "Pular" de A só pula a dele (A espera parada ≤ o
-  passo de B + D + 2, com "Lado 1 ainda está vendo a cena", nunca "A conexão parou", W.O. nem o selo por ≥ 1 s), P8d hashes
+  passo de B + D + 2, com "Lado 1 ainda está vendo a cena", nunca "A conexão parou", W.O. nem o selo — desde o item 42, o sinal "instável" — por ≥ 1 s), P8d hashes
   iguais, P8e desligada no anfitrião (nenhuma cena, só a faixa, hashes iguais) e, da revisão, P8f o menu de A aberto na cena
   (a cena anda; nem o J segurado nem o H a pulam, o H abre a Ajuda), P8g B em pé na cena (a de B congela; A não lê "vendo a
-  cena"), P8h o fim da espera sem piscar "ainda não voltou ao jogo" e P8i o selo aceso à força na cena com display none; P10
+  cena"), P8h o fim da espera sem piscar "ainda não voltou ao jogo" e P8i o selo aceso à força (desde o item 42, o sinal) na cena com display none; P10
   (item 129; `--so p10`; uma sessão de 568×320, a semente achada em Node com o 1º gol cedo do time de A — hoje a 62, tick
   1239 —, A com `?comemoracao=1&replay=1`, B com os dois desligados): o menu de A aberto (pela API) em cada cena, uma tecla
   ou botão por vez com o menu reaberto antes — P10a a comemoração (P fecha o menu; J segurado, H, Esc, Enter e o A do

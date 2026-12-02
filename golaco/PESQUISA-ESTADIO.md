@@ -575,6 +575,29 @@ cartão acima dele), o `teste-comemoracao-tela` H15 dá 0 quadros sobre os outro
   legibilidade conferida no Chromium daqui (sem GPU, sem posição subpixel do texto), não num celular de verdade — o espaçamento da
   TM Cond pequena em caixa normal ("Per sonalizar") pode ser do rasterizador; a margem de 5% da TV × a margem do HUD.
 
+### 7.7 O sinal da conexão no HUD do online (item 42, 02/12; `js/online-pagina.js`, `js/main.js`)
+- **EA SPORTS FC, "Connection monitoring"** (help.ea.com/en/articles/ea-sports-fc/connection-monitoring/): os ícones de ping alto,
+  perda de pacote e *jitter* ("uma mudança súbita e grande do ping numa janela curta") aparecem na partida quando um limiar é
+  passado; laranja = "alguma perda na qualidade", vermelho = "perda maior"; a opção "Ping only" mostra o RTT em ms atualizado a cada
+  segundo. **Aproveitado**: duas réguas — a latência de sempre (a MEDIANA) e os picos da janela curta (o P95, o "jitter") —, as cores
+  de alerta (âmbar e vermelho) e a atualização curta (aqui 2 vezes por segundo, como o plano pedia). **Não aproveitado**: o número em
+  ms na tela (texto: a "tela limpa" do dono) e os ícones que só aparecem no problema (as barras ficam sempre, como o plano do item
+  42; a alternativa está no "Depende do dono" 52).
+- **Brawl Stars** (relatos: pingpackettest.com/game/brawl-stars, lagx.app/blog/brawl-stars-fix-lag/): o ícone de Wi-Fi do jogo
+  muda de verde para vermelho pela rota até o servidor, não pelo sinal do rádio ("full Wi-Fi bars can still mean a poor match").
+  **Aproveitado**: as barras medem o RTT do canal do jogo (o eco dos pacotes do lockstep), nunca a rede do aparelho.
+- **O próprio Total Match**: a linha "Conexão boa / razoável / lenta (N ms)" do lobby do Online 3D, com 3 barras de 5/9/13 px
+  (`online3d.js faixa`: ≤ 80 / ≤ 160 ms) — as mesmas faixas na mediana, a mesma forma, para a pessoa ler igual antes e durante o jogo;
+  e o atraso D do lockstep (`online.js atrasoPorRtt`) para o p95: até 160 ms o D fica em ≤ 6 passos, até 300 o teto D 10 ainda
+  esconde a rede, acima disso o jogo para esperando.
+- **Status bar dos celulares** (as barras de sinal): 3 barras crescendo da esquerda para a direita, as que faltam apagadas — a
+  leitura que todo mundo já tem; o "piscando" do instável a 1 Hz (WCAG 2.3.1: bem abaixo de 3 por segundo), parado com "reduzir
+  movimento".
+- **Medido** (`teste-online` O18 e `teste-online-tela` P12): nas redes de mentira do O2, 15±10 ms → 3 barras em 100% das leituras,
+  40±20 → 2, 80±40 → 1, o degrau 20 → 120 → 20 ms → 3 → 1 → 3 sem nenhum "instável", a ausência de 20 s → "instável" em 1,0 s; no
+  Chromium daqui com duas abas o RTT do BroadcastChannel fica em ~300–700 ms (o desenho por software segura as mensagens no fio da
+  página): 1 barra, e a rede de mentira dele (`?atrasoRede`) move a mediana como devia.
+
 ## 8. Rede véu de noiva e branca (pedido de 11/10; `js/rede-forma.js`, `js/bola.js`, `js/render/rede-onda.js`, `js/render/campo.js`)
 
 Pedido do dono: "as redes têm que ser brancas, e ter uma movimentação na rede quando a bola toca nela, quero que seja

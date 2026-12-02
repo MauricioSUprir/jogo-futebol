@@ -23,7 +23,8 @@
 //      P8b cada aba segura só a SUA simulação (0 passos com a cena) e a cena anda (não congela): a de B até o fim, sozinha;
 //          depois as duas seguem;
 //      P8c o "Pular" de A (aos ~1 s da cena) só pula a de A: B termina a sua; A espera parada no passo de B + D + 2 no máximo,
-//          com "{B} ainda está vendo a cena" e nunca "A conexão parou", W.O. nem o selo "Conexão instável" aceso por ≥ 1 s;
+//          com "{B} ainda está vendo a cena" e nunca "A conexão parou", W.O. nem o sinal "instável" (desde o item 42; antes o selo
+//          "Conexão instável") por ≥ 1 s;
 //      P8d os hashes a cada 60 passos iguais (nenhuma dessincronia);
 //      P8e com a opção desligada no anfitrião (A ?substituicao=0, B ?substituicao=1): nenhuma das duas abre a cena, as duas
 //          mostram só a faixa ENTRA/SAI no mesmo tick e o jogo não para; hashes iguais;
@@ -35,8 +36,8 @@
 //      P8h o fim da espera de A pela cena de B sem piscar: do último quadro da cena de B até o aviso de A sumir, nenhum
 //          "ainda não voltou ao jogo" (a marca vai até o 1º passo de B depois da cena; com a entrada de B chegada o aviso sai
 //          no mesmo quadro); e o aviso some;
-//      P8i o selo "Conexão instável" escondido com a cena (html.em-substituicao): aceso à força dentro da cena, nas duas
-//          abas, o estilo calculado dele é display: none.
+//      P8i o sinal da conexão (item 42; antes o selo "Conexão instável", aceso à força) escondido com a cena
+//          (html.em-substituicao): dentro da cena, nas duas abas, o estilo calculado dele é display: none.
 //   P11 (itens 36 e 37) o mata-mata no online (?mataMata=pen nas duas abas, a semente achada em Node com o jogo empatado):
 //      P11a os pênaltis no mesmo tick do Node, com as bolinhas e "Pênaltis" no relógio nas duas; P11b o fim da disputa com o
 //      placar, o vencedor e o hash do Node, a faixa com os dois placares e "Fim"; P11c os hashes iguais, sem dessincronia.
@@ -52,7 +53,20 @@
 //           simulação o tempo todo, então o pulso do J preso sem o limparPulsos do quadro sem passo reprova aqui sempre — na
 //           comemoração só reprova se o A cair depois do gol + 149 (a simulação ainda anda antes disso: depende do tempo);
 //      P10c o mesmo jogo nas duas abas (hashes a cada 60 passos) com as cenas e o menu.
-//   node tools/teste-online-tela.mjs [--so principal|p8|p10]
+//   P12 (item 42) o sinal da conexão no HUD (3 barras sem texto no lugar do selo "Conexão instável"), numa sessão própria (844×390,
+//      toque, entalhe; a rede de mentira do BroadcastChannel: __golaco.online.redeTeste, só nos testes):
+//      P12a lugar e forma em 844×390, 568×320 e 1280×720: dentro do #hud, 3 barras em SVG, 0 caracteres, role img com o nome,
+//           na altura do ícone do ≡ (± 1 px), a 4–8 px dele, dentro da área segura, sem pegar toque;
+//      P12b a leitura segue a rede: A atrasa tudo o que sai 700 ms — a mediana do RTT de B sobe ≥ 500 ms e as duas mostram 1 barra
+//           (sem piscar: 'ok'); sem o atraso, a mediana volta;
+//      P12c sem pacote: A corta os pacotes do jogo — B mostra 'instavel' (a 1ª barra piscando: a animação) em ≤ 2,5 s (o
+//           'instavel' do online.js com 0,75 s + a leitura a cada 0,5 s + o quadro lento) e sai dele quando A volta;
+//      P12d 2 leituras por segundo (≤ 2,2 por segundo de relógio) e o DOM escrito só quando muda (nenhuma escrita do mesmo valor);
+//      P12e as cores pelo estado (forçado: __golaco.online.sinalDeTeste): 3 verdes; 2 âmbar + 1 apagada; 1 vermelha + 2 apagadas;
+//           'instavel' com a 1ª piscando e, com "reduzir movimento", parada; 'medindo' todas apagadas;
+//      P12f some com a pausa aberta, o replay, a comemoração, a substituição, a cena e a faixa do fim (como o ≡);
+//      P12g o mesmo jogo nas duas com a rede de mentira (hashes a cada 60 passos), sem dessincronia.
+//   node tools/teste-online-tela.mjs [--so principal|p8|p10|p11|p12]
 import { servidor, abrir } from './lib/navegador.mjs';
 
 const args = process.argv.slice(2);
@@ -202,6 +216,7 @@ await s.navegador.close();
 if (roda('p8')) await secaoP8();
 if (roda('p10')) await secaoP10();
 if (roda('p11')) await secaoP11();
+if (roda('p12')) await secaoP12();
 
 meta('erros no console', erros.length ? erros.slice(0, 3).join(' | ') : '0', erros.length === 0);
 await srv.fechar();
@@ -244,7 +259,8 @@ async function sementeSubst(min) {
  * Duas abas (568×320, toque; a tela pequena anda mais passos por segundo) jogando a semente com a IA pelos dois controlados.
  * Um vigia em cada aba (addInitScript: desde o 1º quadro) pede a troca do SEU time no 1º quadro com o jogo pronto (passo 0;
  * pela API de teste, o mesmo caminho do editor: edicaoNaFila) e anota por quadro [Date.now(), passo, tick, cena ativa,
- * tempo da cena, tick da cena, pares, aviso, selo aceso, faixa ENTRA/SAI (pares na faixa)]; em A, com `pularA`, pula a
+ * tempo da cena, tick da cena, pares, aviso, sinal "instável" à vista (item 42; antes o selo), faixa ENTRA/SAI (pares na faixa)]; em A,
+ * com `pularA`, pula a
  * própria cena pela API (o pularSubst do "Pular") quando o tempo dela passa de pularA s.
  */
 async function sessaoSubst({ semente, min, substA, substB, pularA = null, tick, roteiro = null }) {
@@ -263,11 +279,12 @@ async function sessaoSubst({ semente, min, substA, substB, pularA = null, tick, 
       if (e && V.total == null) V.total = e.total;
       // (com o roteiro, A só pula depois dele: window.__roteiroA)
       if (lado === '0' && cfg.pularA != null && e && V.pulou == null && e.tempo >= cfg.pularA && (!cfg.roteiro || window.__roteiroA)) { V.pulou = { t: Date.now(), tempo: e.tempo, n: o.n }; cs.pular(); e = cs.estado; }
-      const av = document.getElementById('online-aviso'), sel = document.getElementById('online-selo'), fx = cs.faixa();
-      // P8i: na cena, o selo aceso à força (no mesmo quadro, sem desenhar): o estilo calculado dele
+      const av = document.getElementById('online-aviso'), sel = document.getElementById('online-sinal'), fx = cs.faixa();
+      // P8i: na cena, o estilo calculado do sinal (item 42: ele fica sempre no #hud; a cena o esconde pelo CSS)
       if (cs.ativo && sel && V.sonda == null) { const h = sel.hidden; sel.hidden = false; V.sonda = getComputedStyle(sel).display; sel.hidden = h; }
+      const instavel = !!sel && !sel.hidden && sel.dataset.estado === 'instavel' && getComputedStyle(sel).display !== 'none';
       V.log.push([Date.now(), o.n, o.tick, cs.ativo ? 1 : 0, e ? e.tempo : null, e ? e.tick : null, e ? e.pares.length : 0,
-        av && !av.hidden ? av.textContent.trim().slice(0, 120) : '', sel && !sel.hidden ? 1 : 0, fx.visivel ? fx.n : 0,
+        av && !av.hidden ? av.textContent.trim().slice(0, 120) : '', instavel ? 1 : 0, fx.visivel ? fx.n : 0,
         emPe.matches && document.documentElement.classList.contains('com-toque') ? 1 : 0]);
     };
     requestAnimationFrame(volta);
@@ -391,7 +408,7 @@ async function secaoP8() {
       !!ja[0] && !!jb[0] && passos(LA, ja[0]) === 0 && passos(LB, jb[0]) === 0 && !!a.V.pulou && maxA >= 1.0 && distA >= 3
       && !b.V.pulou && totB != null && maxB >= totB - 0.2 && distB >= 10 && r.ok.every(Boolean) && a.n >= ca[5] + 120 && b.n >= cb[5] + 120);
     // P8c: A pulou e espera a cena de B (do pulo ao fim da de B): parada no passo de B + D + 2 no máximo; o aviso diz que B
-    // ainda está vendo a cena e nunca "A conexão parou" nem W.O.; o selo "Conexão instável" nunca aceso por ≥ 1 s
+    // ainda está vendo a cena e nunca "A conexão parou" nem W.O.; o sinal "instável" (item 42; antes o selo) nunca por ≥ 1 s
     let p8c = { ok: false, txt: 'sem as duas cenas' };
     if (ja[0] && jb[0] && a.V.pulou) {
       const tIni = a.V.pulou.t, tFim = jb[0].t1;
@@ -401,7 +418,7 @@ async function secaoP8() {
       const avisos = [...new Set(janA.map(l => l[7]).filter(Boolean))];
       const ruins = avisos.filter(t => /conexão parou|W\.O\./i.test(t));
       const cena = avisos.some(t => /Lado 1 ainda está vendo a cena/.test(t));
-      // o selo aceso por mais tempo seguido (ms) — fora do giro de B (P8g: o redimensionamento do Chromium sem GPU segura os
+      // o sinal "instável" por mais tempo seguido (ms) — fora do giro de B (P8g: o redimensionamento do Chromium sem GPU segura os
       // quadros de B por segundos — sem pacote; o giro é perturbação do teste, não a espera pela cena), que fica informativo
       const G = R?.retrato, noGiro = l => !!G && G.t00 != null && l[0] >= G.t00 - 500 && l[0] <= (G.t11 ?? G.t1 ?? G.t00) + 3000;
       const seloRun = L => {
@@ -414,10 +431,10 @@ async function secaoP8() {
       const seloQ = fora.filter(l => l[8]).length;
       p8c = {
         ok: maxNA != null && maxNA <= nB + Dmax + 2 && !ruins.length && cena && seloMax < 1000 && (tFim - tIni) >= 2000,
-        txt: `espera de A ${f1((tFim - tIni) / 1000)} s: passo de A até ${maxNA ?? '—'} (B parado no ${nB}, D ${a.D}/${b.D}); avisos ${avisos.map(t => `"${t}"`).join(' · ') || 'nenhum'}; selo aceso em ${seloQ} quadros fora do giro de B (o maior trecho ${f1(seloMax / 1000)} s; no giro, informativo, ${f1(seloGiro / 1000)} s em ${giro.filter(l => l[8]).length} quadros)`,
+        txt: `espera de A ${f1((tFim - tIni) / 1000)} s: passo de A até ${maxNA ?? '—'} (B parado no ${nB}, D ${a.D}/${b.D}); avisos ${avisos.map(t => `"${t}"`).join(' · ') || 'nenhum'}; sinal instável em ${seloQ} quadros fora do giro de B (o maior trecho ${f1(seloMax / 1000)} s; no giro, informativo, ${f1(seloGiro / 1000)} s em ${giro.filter(l => l[8]).length} quadros)`,
       };
     }
-    meta('P8c o "Pular" de A só pula a dele: A espera a cena de B parada (≤ o passo de B + D + 2), com "Lado 1 ainda está vendo a cena", nunca "A conexão parou" nem W.O., e sem o selo "Conexão instável" por ≥ 1 s', p8c.txt, p8c.ok);
+    meta('P8c o "Pular" de A só pula a dele: A espera a cena de B parada (≤ o passo de B + D + 2), com "Lado 1 ainda está vendo a cena", nunca "A conexão parou" nem W.O., e sem o sinal "instável" por ≥ 1 s', p8c.txt, p8c.ok);
     // P8d: hashes iguais passando do tick da cena
     const c = comparar(a, b);
     meta('P8d o mesmo jogo nas duas com a cena (hashes a cada 60 passos)', `${c.difs} diferentes de ${c.comuns} em comum (até o passo ${c.ultimo ?? '—'}); dessincronia ${a.dessinc ? 'SIM' : 'não'}/${b.dessinc ? 'SIM' : 'não'}`,
@@ -462,8 +479,8 @@ async function secaoP8() {
       }
       meta('P8h o fim da espera de A pela cena de B: nenhum "ainda não voltou ao jogo" do último quadro da cena de B até o aviso sumir, e o aviso some', txt, ok);
     }
-    // P8i: o selo escondido na cena (nas duas abas)
-    meta('P8i o selo "Conexão instável" aceso à força dentro da cena: display none nas duas abas (html.em-substituicao)', `A ${a.V.sonda ?? '—'} · B ${b.V.sonda ?? '—'}`, a.V.sonda === 'none' && b.V.sonda === 'none');
+    // P8i: o sinal escondido na cena (nas duas abas)
+    meta('P8i o sinal da conexão (item 42; antes o selo "Conexão instável") dentro da cena: display none nas duas abas (html.em-substituicao)', `A ${a.V.sonda ?? '—'} · B ${b.V.sonda ?? '—'}`, a.V.sonda === 'none' && b.V.sonda === 'none');
   } catch (e) { meta('P8a–P8d execução', String(e?.message ?? e).slice(0, 200), false); }
   // ---- P8e: a cena desligada no anfitrião
   try {
@@ -734,5 +751,143 @@ async function secaoP11() {
       `${c.difs} diferentes de ${c.comuns} em comum (até o passo ${c.ultimo ?? '—'}); dessincronia ${a.dessinc ? 'SIM' : 'não'}/${b.dessinc ? 'SIM' : 'não'}`,
       c.comuns >= 20 && c.difs === 0 && !a.dessinc && !b.dessinc);
   } catch (e) { meta('P11 execução', String(e?.message ?? e).slice(0, 200), false); }
+  finally { await s.navegador.close(); }
+}
+
+// ------------------------------------------------------------------------------------------------ P12 (item 42)
+/** O sinal da conexão no HUD: duas abas (844×390, toque, entalhe), a IA pelos dois, a rede de mentira do BroadcastChannel. */
+async function secaoP12() {
+  const s = await abrir({ largura: 844, altura: 390, dpr: 1, toque: true });
+  const sala = 'sinal' + Date.now();
+  const q = lado => `${srv.url}index.html?online=${sala}&transporte=bc&lado=${lado}&ia=1&semente=7&min=2&q=baixa&replay=0&comemoracao=0&prejogo=0&D=4&toque=1&entalhe=1`;
+  const A = s.pagina, B = await s.contexto.newPage();
+  for (const [p, nome] of [[A, 'A'], [B, 'B']]) {
+    p.on('pageerror', e => erros.push(`P12 ${nome}: ${e.message}`));
+    p.on('console', m => { if (m.type() === 'error') erros.push(`P12 ${nome}: ${m.text()}`); });
+  }
+  const f0 = v => (v == null ? '—' : Math.round(v));
+  const quadrosDe = (p, k) => p.evaluate(k => new Promise(ok => { let q = 0; const f = () => (++q >= k ? ok() : requestAnimationFrame(f)); requestAnimationFrame(f); }), k);
+  try {
+    await Promise.all([A.goto(q(0), { waitUntil: 'load' }), B.goto(q(1), { waitUntil: 'load' })]);
+    await Promise.all([A, B].map(p => p.waitForFunction(() => window.__golaco && window.__golaco.pronto && window.__golaco.online && (window.__golaco.online.n ?? 0) >= 120, null, { timeout: 300000 })));
+    const sinal = p => p.evaluate(() => ({ ...window.__golaco.online.sinal, n: window.__golaco.online.n }));
+    // P12a: o lugar e a forma
+    const forma = () => B.evaluate(() => {
+      const e = document.getElementById('online-sinal'), m = document.querySelector('#btn-menu svg');
+      if (!e) return { falta: true };
+      const r = e.getBoundingClientRect(), rm = m.getBoundingClientRect(), cs = getComputedStyle(document.documentElement);
+      const sa = ['--sa-t', '--sa-r'].map(v => parseFloat(cs.getPropertyValue(v)) || 0);
+      let texto = 0;
+      for (const n of e.querySelectorAll('*')) for (const c of n.childNodes) if (c.nodeType === 3) texto += c.textContent.trim().length;
+      for (const c of e.childNodes) if (c.nodeType === 3) texto += c.textContent.trim().length;
+      return { noHud: !!e.closest('#hud'), vis: getComputedStyle(e).display !== 'none' && r.width > 0, barras: e.querySelectorAll('svg rect').length, texto,
+        papel: e.getAttribute('role'), nome: e.getAttribute('aria-label') ?? '', eventos: getComputedStyle(e).pointerEvents,
+        dy: (r.top + r.bottom) / 2 - (rm.top + rm.bottom) / 2, gap: rm.left - r.right, w: r.width, h: r.height,
+        dentro: r.right <= innerWidth - sa[1] + 0.5 && r.top >= sa[0] - 0.5 };
+    });
+    const formas = [];
+    for (const [w, h] of [[844, 390], [568, 320], [1280, 720]]) {
+      await B.setViewportSize({ width: w, height: h });
+      await quadrosDe(B, 3);
+      formas.push([`${w}×${h}`, await forma()]);
+    }
+    await B.setViewportSize({ width: 844, height: 390 });
+    await quadrosDe(B, 3);
+    const okForma = x => !x.falta && x.noHud && x.vis && x.barras === 3 && x.texto === 0 && x.papel === 'img' && /^Sinal da conexão/.test(x.nome)
+      && x.eventos === 'none' && Math.abs(x.dy) <= 1 && x.gap >= 4 && x.gap <= 8 && x.dentro;
+    meta('P12a o sinal no #hud: 3 barras, 0 caracteres, role img com o nome, na altura do ≡ (± 1 px) e a 4–8 px dele, dentro da área segura, sem pegar toque (844×390, 568×320, 1280×720)',
+      formas.map(([t, x]) => (x.falta ? `${t}: SEM o sinal` : `${t}: ${x.w}×${x.h} px, ${x.barras} barras, ${x.texto} caracteres, "${x.nome}", Δy ${x.dy.toFixed(1)}, a ${x.gap.toFixed(1)} px do ≡${x.dentro ? '' : ', FORA da área segura'}${x.noHud ? '' : ', fora do #hud'}`)).join(' · '),
+      formas.every(([, x]) => okForma(x)));
+    // P12d: a cadência (2 leituras por segundo) e as escritas (só quando muda), em B por 8 s de relógio
+    await B.evaluate(() => {
+      const e = document.getElementById('online-sinal');
+      // (as escritas: as tarefas que mexeram no sinal — um callback por tarefa — e as que escreveram o MESMO valor de antes)
+      window.__p12 = { escritas: 0, iguais: 0 };
+      if (!e) return;
+      new MutationObserver(l => { window.__p12.escritas++; if (l.some(r => r.oldValue === e.getAttribute(r.attributeName))) window.__p12.iguais++; })
+        .observe(e, { attributes: true, attributeOldValue: true, attributeFilter: ['data-barras', 'data-estado'] });
+    });
+    const c0 = await sinal(B), t0d = Date.now();
+    // P12b: a mediana antes e com o atraso de 700 ms no que A manda
+    const base = c0.mediana;
+    await A.evaluate(() => window.__golaco.online.redeTeste({ atraso: 700 }));
+    const subiu = await B.waitForFunction(m => { const x = window.__golaco.online.sinal; return x.mediana != null && x.mediana >= (m ?? 0) + 500; }, base, { timeout: 60000, polling: 200 }).then(() => true, () => false);
+    await Promise.all([quadrosDe(A, 4), quadrosDe(B, 4)]);
+    const [cA, cB] = await Promise.all([sinal(A), sinal(B)]);
+    await A.evaluate(() => window.__golaco.online.redeTeste({ atraso: 0 }));
+    const voltou = await B.waitForFunction(m => { const x = window.__golaco.online.sinal; return x.mediana != null && x.mediana < (m ?? 0) + 250; }, base, { timeout: 60000, polling: 200 }).then(() => true, () => false);
+    const c2 = await sinal(B);
+    meta('P12b a leitura segue a rede: A atrasa o que sai 700 ms — a mediana do RTT de B sobe ≥ 500 ms e as duas mostram 1 barra (ok, sem piscar); sem o atraso, a mediana volta',
+      `mediana de B ${f0(base)} → ${f0(cB.mediana)} ms (p95 ${f0(cB.p95)}); à vista A ${cA.aVista?.estado}/${cA.aVista?.barras}, B ${cB.aVista?.estado}/${cB.aVista?.barras}; depois ${f0(c2.mediana)} ms`,
+      subiu && cA.aVista?.estado === 'ok' && cA.aVista?.barras === 1 && cB.aVista?.estado === 'ok' && cB.aVista?.barras === 1 && voltou);
+    // P12c: A corta os pacotes do jogo
+    await B.waitForFunction(() => window.__golaco.online.sinal.aVista.estado === 'ok', null, { timeout: 30000, polling: 200 }).catch(() => {});
+    const tCorte = Date.now();
+    await A.evaluate(() => window.__golaco.online.redeTeste({ corte: true }));
+    const inst = await B.waitForFunction(() => window.__golaco.online.sinal.aVista.estado === 'instavel', null, { timeout: 20000, polling: 100 }).then(() => true, () => false);
+    const tInst = Date.now() - tCorte;
+    const pisca = await B.evaluate(() => {
+      const r = document.querySelector('#online-sinal rect');
+      return { nome: r ? getComputedStyle(r).animationName : null, barras: document.getElementById('online-sinal')?.dataset.barras };
+    });
+    await A.evaluate(() => window.__golaco.online.redeTeste({ corte: false }));
+    const tVolta = Date.now();
+    const saiu = await B.waitForFunction(() => window.__golaco.online.sinal.aVista.estado === 'ok', null, { timeout: 30000, polling: 100 }).then(() => true, () => false);
+    const tSaiu = Date.now() - tVolta;
+    meta('P12c sem pacote: A corta os pacotes do jogo — B em "instável" (1 barra, a 1ª piscando) em ≤ 2,5 s e sai dele quando A volta',
+      `instável ${inst ? `em ${(tInst / 1000).toFixed(1)} s` : 'NÃO'} (barras ${pisca.barras}, animação "${pisca.nome}"); a volta ${saiu ? `em ${(tSaiu / 1000).toFixed(1)} s` : 'NÃO'}`,
+      inst && tInst <= 2500 && pisca.barras === '1' && pisca.nome === 'online-sinal-pisca' && saiu);
+    // P12d (a janela do P12b e do P12c: 2 leituras por segundo no máximo; o DOM só quando muda)
+    const c1 = await sinal(B), t1d = Date.now();
+    const { escritas, iguais } = await B.evaluate(() => window.__p12 ?? { escritas: -1, iguais: -1 });
+    const seg = (t1d - t0d) / 1000, leituras = c1.leituras - c0.leituras, porSeg = leituras / seg;
+    meta('P12d a leitura 2 vezes por segundo (≤ 2,2 por segundo de relógio) e o DOM só quando muda (nenhuma escrita do mesmo valor; menos escritas que leituras)',
+      `${leituras} leituras em ${seg.toFixed(1)} s (${porSeg.toFixed(2)}/s); ${escritas} escritas no DOM (${iguais} com o mesmo valor)`,
+      porSeg > 0 && porSeg <= 2.2 && escritas >= 2 && iguais === 0 && escritas < leituras);
+    // P12e: as cores pelo estado (forçado)
+    const cores = await B.evaluate(async () => {
+      const g = window.__golaco, out = {};
+      const espera = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      for (const [k, v] of [['3', { estado: 'ok', barras: 3 }], ['2', { estado: 'ok', barras: 2 }], ['1', { estado: 'ok', barras: 1 }], ['inst', { estado: 'instavel', barras: 1 }], ['medindo', { estado: 'medindo', barras: 0 }]]) {
+        g.online.sinalDeTeste(v); await espera();
+        out[k] = [...document.querySelectorAll('#online-sinal rect')].map(r => ({ fill: getComputedStyle(r).fill, anim: getComputedStyle(r).animationName }));
+      }
+      return out;
+    });
+    await B.emulateMedia({ reducedMotion: 'reduce' });
+    const reduz = await B.evaluate(async () => { window.__golaco.online.sinalDeTeste({ estado: 'instavel', barras: 1 }); await new Promise(ok => requestAnimationFrame(ok)); return getComputedStyle(document.querySelector('#online-sinal rect')).animationName; });
+    await B.emulateMedia({ reducedMotion: null });
+    await B.evaluate(() => window.__golaco.online.sinalDeTeste(null));
+    const VERDE = 'rgb(34, 197, 94)', AMBAR = 'rgb(245, 165, 36)', VERM = 'rgb(240, 82, 82)', APAG = /rgba\(255, 255, 255, 0\.3/;
+    const f = (k, i) => cores[k]?.[i]?.fill ?? '';
+    const okCores = cores['3']?.length === 3 && [0, 1, 2].every(i => f('3', i) === VERDE)
+      && f('2', 0) === AMBAR && f('2', 1) === AMBAR && APAG.test(f('2', 2))
+      && f('1', 0) === VERM && APAG.test(f('1', 1)) && APAG.test(f('1', 2))
+      && cores.inst?.[0]?.anim === 'online-sinal-pisca' && cores['1']?.[0]?.anim === 'none'
+      && [0, 1, 2].every(i => APAG.test(f('medindo', i))) && reduz === 'none';
+    meta('P12e as cores pelo estado: 3 verdes; 2 âmbar + 1 apagada; 1 vermelha + 2 apagadas; "instável" com a 1ª piscando (parada com "reduzir movimento"); "medindo" apagadas',
+      Object.entries(cores).map(([k, v]) => `${k}: ${v.map(x => `${x.fill.replace(/\s/g, '')}${x.anim !== 'none' ? ' pisca' : ''}`).join(' ')}`).join(' · ') + ` · reduzir movimento: ${reduz}`, okCores);
+    // P12f: some com a pausa e as cenas (como o ≡)
+    const some = await B.evaluate(async () => {
+      const e = document.getElementById('online-sinal'), h = document.documentElement, out = {};
+      for (const c of ['pausa-aberta', 'em-replay', 'em-comemoracao', 'em-substituicao', 'em-cena', 'fim-faixa']) {
+        h.classList.add(c); out[c] = getComputedStyle(e).display; h.classList.remove(c);
+      }
+      window.__golaco.abrirMenu(); await new Promise(ok => requestAnimationFrame(ok));
+      out.menu = getComputedStyle(e).display === 'none' || getComputedStyle(e).visibility === 'hidden' ? 'escondido' : 'À VISTA';
+      window.__golaco.fecharMenu(); await new Promise(ok => requestAnimationFrame(ok));
+      out.depois = getComputedStyle(e).display;
+      return out;
+    });
+    meta('P12f o sinal some com a pausa aberta, o replay, a comemoração, a substituição, a cena e a faixa do fim (e volta com a pausa fechada)',
+      Object.entries(some).map(([k, v]) => `${k} ${v}`).join(' · '),
+      ['pausa-aberta', 'em-replay', 'em-comemoracao', 'em-substituicao', 'em-cena', 'fim-faixa'].every(k => some[k] === 'none') && some.menu === 'escondido' && some.depois !== 'none');
+    // P12g: o mesmo jogo
+    await Promise.all([A, B].map(async p => { const n = (await sinal(p)).n; await p.waitForFunction(k => window.__golaco.online.n >= k, n + 120, { timeout: 120000 }).catch(() => {}); }));
+    const [ha, hb] = await Promise.all([A, B].map(p => p.evaluate(() => ({ hashes: window.__golaco.online.hashes, dessinc: window.__golaco.online.dessinc }))));
+    const c = comparar(ha, hb);
+    meta('P12g o mesmo jogo nas duas com a rede de mentira (atraso, corte e volta): hashes a cada 60 passos, sem dessincronia',
+      `${c.difs} diferentes de ${c.comuns} em comum; dessincronia ${ha.dessinc ? 'SIM' : 'não'}/${hb.dessinc ? 'SIM' : 'não'}`, c.comuns >= 5 && c.difs === 0 && !ha.dessinc && !hb.dessinc);
+  } catch (e) { meta('P12 execução', String(e?.stack ?? e).slice(0, 300), false); }
   finally { await s.navegador.close(); }
 }

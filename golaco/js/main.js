@@ -4894,6 +4894,8 @@ async function iniciar() {
       // (o par do Leilão: a ligação que cai é o simulado, não o W.O. — os textos do aviso)
       quedaSimula: simularOnline(),
       transporte: ONLINE_TM ? 'porta' : 'bc', sala: on ? on.sala : params.get('online'),
+      // (item 42, só nos testes do BroadcastChannel) ?atrasoRede=<ms>: a rede de mentira deste lado
+      redeTeste: ONLINE_BC ? { atraso: +params.get('atrasoRede') || 0 } : null,
       ao: {
         menuPausar: () => { if (PAG_ONLINE.pausar(performance.now())) hud.fecharMenu(); },
         // sair no meio = derrota (fair play no TM); o 'abandono' vai antes, para o outro ver o W.O. na hora
@@ -5347,6 +5349,8 @@ const api = {
       // (o par do Leilão: o "Simular partida" — 'eu' | 'outro' | null — e o que o outro mandou)
       simular: ppOnline.simular ?? null, simularRemoto: PAG_ONLINE.simularRemoto, simularPendente: PAG_ONLINE.simularPendente, comSimular: simularOnline(),
       aviso: (() => { const a = document.getElementById('online-aviso'); return a && !a.hidden ? a.textContent : ''; })(),
+      // (item 42) o sinal à vista e a rede de mentira (só com o BroadcastChannel)
+      sinal: PAG_ONLINE.sinal, redeTeste: v => PAG_ONLINE.redeTeste(v), sinalDeTeste: v => PAG_ONLINE.sinalDeTeste(v),
       pausar: () => PAG_ONLINE.pausar(performance.now()), retomar: () => PAG_ONLINE.retomar(performance.now()) };
   },
   /** Carrega o Livre (livre.js + livre-pagina.js) antes de um reiniciar({modo: 'livre'}) — o trocarModo já carrega. */

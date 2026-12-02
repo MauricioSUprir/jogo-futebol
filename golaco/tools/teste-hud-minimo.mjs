@@ -102,7 +102,14 @@
 //     do nome e dos nomes dos botões (na base o rótulo ALTA/CHUTE); H1d nenhum botão CURVA; H1e nada encosta (folga ≥ 4 px; na
 //     base o painel invadia o CORRER em 11 px em 568×320); H9c os chevrons ‹ › do gesto da curva (no CHUTE e no LANÇAMENTO)
 //     dentro do círculo (≥ 2 px da borda) e sem encostar no nome do botão (≥ 1 px)
-//   node tools/teste-hud-minimo.mjs [--raiz <pasta do jogo>] [--so-placar] [--so-mirada]   (--raiz: mede outra cópia, ex.: a
+//  H15 (item 42, o sinal da conexão no online: 3 barras sem texto ao lado do ≡, no lugar do selo "Conexão instável") o online de
+//     verdade (duas abas pelo BroadcastChannel, ?online=…&transporte=bc), o sinal à vista (forçado: o tamanho não muda com o
+//     estado) — H15a a área do HUD com ele, nas 4 telas com entalhe, sem e com a cara do TM, nos 4 estados do relógio do H1 e nos
+//     4 mais largos × ataque, defesa e a cobrança do pênalti, com o nome mais largo: ≤ 11% em 844×390, 667×375 e 640×360 e ≤ 12%
+//     em 568×320 (a régua do H1); H15b nada encosta no sinal (folga ≥ 4 px de toda peça do HUD e de todo botão) com os botões a
+//     70, 80, 100 e 140%; H15c 0 caracteres fora do placar, do nome e dos nomes dos botões (o sinal não tem texto); H15d PC
+//     1280×720 ≤ 2,5% (a régua do H5) com o sinal
+//   node tools/teste-hud-minimo.mjs [--raiz <pasta do jogo>] [--so-placar] [--so-mirada] [--so-online]   (--raiz: mede outra cópia, ex.: a
 //   base; --so-placar: só as telas do H1/H7/H9, o H5 com o H10 e o H14, sem os 2 min de jogo nem as opções salvas — para iterar
 //   no placar; --so-mirada: só a cobrança mirada, H1c/H2c/H1d/H1e/H9c)
 import path from 'node:path';
@@ -112,6 +119,7 @@ const args = process.argv.slice(2);
 const raiz = path.resolve(args.includes('--raiz') ? args[args.indexOf('--raiz') + 1] : RAIZ);
 const soPlacar = args.includes('--so-placar');
 const soMirada = args.includes('--so-mirada');
+const soOnline = args.includes('--so-online');
 const res = [];
 const meta = (nome, medido, alvo, ok) => res.push({ nome, medido, alvo, ok: !!ok });
 const srv = await servidor(0, raiz);
@@ -564,7 +572,7 @@ const MEDIR_MIRADA = async ([FS, AS, ES, MP, gols, rel]) => {
   }
   return { area: area(x.f, innerWidth, innerHeight), fora: x.fora, txt: x.txt, enc: encosta(x.f), curvas, chev, pecas: x.f.length };
 };
-{
+if (!soOnline) {
   const linhasMir = [], falhasMir = { h1c: 0, h2c: 0, h1d: 0, h1e: 0, h9c: 0 }, txtMir = new Set(), encMir = [], chevMir = [];
   let medidas = 0;
   for (const [w, h] of TELAS_CEL) {
@@ -625,6 +633,91 @@ const MEDIR_MIRADA = async ([FS, AS, ES, MP, gols, rel]) => {
   meta('H1e nada encosta na cobrança mirada (folga ≥ 4 px entre as peças do HUD)', encMir.join('; ') || 'nada encosta', 'nada', nTelas && medidas > 0 && falhasMir.h1e === 0);
   meta('H9c os chevrons ‹ › do gesto da curva no CHUTE e no LANÇAMENTO: dentro do círculo (≥ 2 px da borda) e sem encostar no nome (≥ 1 px)',
     chevMir.join('; ') || 'ok', 'borda ≥ 2 px, nome ≥ 1 px', nTelas && medidas > 0 && falhasMir.h9c === 0);
+}
+// H15 (item 42): o online com o sinal da conexão no orçamento do HUD
+if (!soPlacar && !soMirada) {
+  const sess = await abrir({ largura: 844, altura: 390, dpr: 1, toque: true });
+  const linhas15 = [], falhas15 = { area: 0, enc: [], texto: 0, sem: 0 }, txt15 = new Set();
+  let pc15 = null;
+  try {
+    const sala = 'hud' + Date.now();
+    const q = lado => `${srv.url}index.html?online=${sala}&transporte=bc&lado=${lado}&ia=1&semente=4&q=baixa&replay=0&comemoracao=0&prejogo=0&D=4&toque=1&entalhe=1`;
+    const A = sess.pagina, B = await sess.contexto.newPage();
+    await Promise.all([A.goto(q(0), { waitUntil: 'load' }), B.goto(q(1), { waitUntil: 'load' })]);
+    await Promise.all([A, B].map(p => p.waitForFunction(() => window.__golaco && window.__golaco.pronto && window.__golaco.online && (window.__golaco.online.n ?? 0) >= 60, null, { timeout: 240000 })));
+    // o relógio de B parado (o laço não reescreve o placar forçado; A espera sozinho) e o sinal forçado à vista
+    await B.evaluate(() => { const g = window.__golaco; g.relogio.usarManual(true); g.online.sinalDeTeste?.({ estado: 'ok', barras: 3 }); });
+    for (const [w, h] of TELAS_CEL) {
+      await B.setViewportSize({ width: w, height: h });
+      await B.evaluate(() => { document.documentElement.classList.add('entalhe-simulado'); dispatchEvent(new Event('resize')); });
+      await B.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))));
+      const porCara = [];
+      for (const tm of [false, true]) {
+        await B.evaluate(([CT, tm]) => eval(CT)(tm), [CARA_TM.toString(), tm]);
+        let pior = { a: 0 }; let comSinal = true;
+        for (const [estado, gols, rel] of [...ESTADOS_H1, ...ESTADOS_H1_LARGOS]) {
+          await B.evaluate(([MP, gols, rel]) => eval(MP)(gols, rel), [MEDIR_PLACAR.toString(), gols, rel]);
+          const r = await B.evaluate(([AF, FS, AS]) => {
+            const out = eval(AF)([FS, AS]);
+            const x = eval(FS)();
+            out.sinal = x.f.some(s => s.nome === 'sinal'); out.fora = x.fora; out.txt = x.txt;
+            return out;
+          }, [AREA_FASES.toString(), FORMAS.toString(), AREA.toString()]);
+          if (!r.sinal) comSinal = false;
+          if (r.fora > 0) { falhas15.texto++; r.txt.forEach(t => txt15.add(t)); }
+          for (const fase of ['ataque', 'defesa', 'penalti']) if (r[fase].area > pior.a) pior = { a: r[fase].area, fase, estado };
+        }
+        if (!comSinal) falhas15.sem++;
+        if (pior.a > metaH1(h)) falhas15.area++;
+        porCara.push(`${tm ? 'TM' : 'sem TM'} ${(pior.a * 100).toFixed(2)}% (${pior.estado}, ${pior.fase})${comSinal ? '' : ' SEM o sinal'}`);
+      }
+      await B.evaluate(CT => eval(CT)(false), CARA_TM.toString());
+      // H15b: o sinal × todas as peças, nas 2 fases, com os botões a 70, 80, 100 e 140%
+      const enc = await B.evaluate(async ([FS, ES]) => {
+        const g = window.__golaco, out = [];
+        const espera = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+        for (const t of [0.7, 0.8, 1, 1.4]) {
+          g.toqueTamanho(t); await espera();
+          for (const fase of ['ataque', 'defesa']) {
+            const tq = document.getElementById('toque');
+            tq.classList.toggle('fase-ataque', fase === 'ataque'); tq.classList.toggle('fase-defesa', fase === 'defesa');
+            const f = eval(FS)().f;
+            if (!f.some(x => x.nome === 'sinal')) { out.push(`${Math.round(t * 100)}% ${fase}: SEM o sinal`); continue; }
+            for (const par of eval(ES)(f)) if (/(^| )sinal( |$)/.test(par)) out.push(`${Math.round(t * 100)}% ${fase}: ${par}`);
+          }
+          g.sincronizarFase?.();
+        }
+        g.toqueTamanho(0.8); await espera();
+        return out;
+      }, [FORMAS.toString(), ENCOSTA.toString()]);
+      falhas15.enc.push(...enc.map(x => `${w}×${h} ${x}`));
+      linhas15.push(`${w}×${h} (meta ${Math.round(metaH1(h) * 100)}%): ${porCara.join('; ')}${enc.length ? `; encosta ${enc.slice(0, 3).join(', ')}` : ''}`);
+    }
+    // H15d: o PC
+    await B.evaluate(() => { document.documentElement.classList.remove('entalhe-simulado'); });
+    await B.setViewportSize({ width: 1280, height: 720 });
+    await B.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))));
+    pc15 = await B.evaluate(([FS, AS, ES]) => {
+      // (a aba é de toque: no PC ficam só as caixas do #hud — sem os botões de toque e o analógico, como no H5 — e sem a dica)
+      const x = eval(FS)(), f = x.f.filter(s => s.ret && s.nome !== 'dica'), a = eval(AS)(f, innerWidth, innerHeight);
+      return { area: a, sinal: f.some(s => s.nome === 'sinal'), enc: eval(ES)(f).filter(p => /(^| )sinal( |$)/.test(p)) };
+    }, [FORMAS.toString(), AREA.toString(), ENCOSTA.toString()]);
+  } catch (e) { falhas15.sem++; linhas15.push(`execução: ${String(e?.message ?? e).slice(0, 200)}`); }
+  finally { await sess.navegador.close(); }
+  const n15 = linhas15.length === TELAS_CEL.length;
+  meta('H15a o online com o sinal da conexão (item 42): a área do HUD com ele (4 telas com entalhe, sem e com a cara do TM, os 4 estados do relógio do H1 e os 4 mais largos × ataque, defesa e pênalti, o nome mais largo)',
+    linhas15.join(' | '), '≤ 11% em 844×390, 667×375 e 640×360, ≤ 12% em 568×320; o sinal em todas', n15 && falhas15.area === 0 && falhas15.sem === 0);
+  meta('H15b nada encosta no sinal (folga ≥ 4 px de toda peça do HUD e de todo botão; botões a 70, 80, 100 e 140%, ataque e defesa)', falhas15.enc.slice(0, 6).join('; ') || 'nada encosta', 'nada', n15 && falhas15.sem === 0 && falhas15.enc.length === 0);
+  meta('H15c texto na tela do online fora do placar, do nome e dos nomes dos botões (o sinal sem texto)', falhas15.texto ? `${falhas15.texto} medidas com texto: ${JSON.stringify([...txt15])}` : '0 caracteres', '0', n15 && falhas15.texto === 0);
+  meta('H15d PC 1280×720 no online: a área do HUD com o sinal (sem a dica)', pc15 ? `${(pc15.area * 100).toFixed(2)}%${pc15.sinal ? '' : ' SEM o sinal'}${pc15.enc.length ? `; encosta ${pc15.enc.join(', ')}` : ''}` : '—', '≤ 2,5%; o sinal; nada encosta', !!pc15 && pc15.sinal && pc15.area <= 0.025 && !pc15.enc.length);
+}
+if (soOnline) {
+  await srv.fechar();
+  const lg = Math.max(...res.map(r => r.nome.length));
+  for (const r of res) console.log(`${r.ok ? 'PASSOU  ' : 'REPROVOU'}  ${r.nome.padEnd(lg)}  ${r.medido}   (alvo: ${r.alvo})`);
+  const okM = res.every(r => r.ok);
+  console.log(okM ? '\nteste-hud-minimo: PASSOU' : '\nteste-hud-minimo: REPROVOU');
+  process.exit(okM ? 0 : 1);
 }
 if (soMirada) {
   await srv.fechar();

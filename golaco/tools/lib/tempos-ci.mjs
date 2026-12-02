@@ -155,7 +155,9 @@ export const TEMPOS_NAVEGADOR = {
   // (item 65: + H1c/H2c/H1d/H1e/H9c, a cobrança mirada de verdade em 4 páginas: 194 s aqui com a máquina dividida; acertar pelo
   // log do CI)
   // (item 92: 129,7 s no log do CI do #613)
-  'teste-hud-minimo.mjs': 130,
+  // (item 42: + o H15, o online com o sinal — duas abas, 4 telas × 2 caras × 8 estados e 4 tamanhos dos botões: ~95 s aqui sozinho
+  // com a carga ~15; estimado ~+60 s no CI; acertar pelo log do CI)
+  'teste-hud-minimo.mjs': 190,
   // (24/10, D1: + o C7, uma página até o impedimento do time 0, ~5300 passos; localmente 214 s com outra página junto)
   'teste-replay.mjs': 225,
   // medido aqui (máquina dividida, carga ~4 em 4 núcleos: 396 s, o online em tempo real ~285 s); acertar pelo log do CI
@@ -190,6 +192,8 @@ export const TEMPOS_NAVEGADOR = {
   // principal 305 s com a carga ~5; estimado ~+130 s; acertar pelo log do CI)
   'teste-online-tela.mjs --so principal,p8,p10': 460,
   'teste-online-tela.mjs --so p11': 330,
+  // (item 42: o P12, uma sessão de duas abas com a rede de mentira — 67 s aqui com a carga ~17; estimado)
+  'teste-online-tela.mjs --so p12': 80,
   // +C9 (os closes da nuca) e C10 (as 161 máscaras lidas): ~+40 s (itens 62/63; 258 s aqui com carga 9–11); +C9b e C11 (16
   // quadros a mais, 4 variantes do shader): 221 s aqui com carga ~3; +C12–C14 da forma da cabeça (F1: 12 quadros a mais, 3
   // variantes do vertex shader): ~+40 s; +C12–C16 do cabelo 3D (28/11: o close, o cabeceio e o mergulho achados andando a
