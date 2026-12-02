@@ -121,7 +121,7 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   da simulação), depois A, F, H e I. Feito no PR #670 (01/12): as REGRAS da B (itens 57, 11, 74, 127, 73 e 78), as correções curtas e os testes da B
   (itens 8, 9, 10, 71, 72, 108, 81, 101, 113, 115 e 128); o que espera o dono no "Depende do dono" 44. A G começou junto com a E
   (dono: "o resto" depois): a G2 (itens 38–41) no PR #671 (01/12); a G1 (36 e 37, a prorrogação e os pênaltis no 3D) no PR #672: a G
-  FEITA (01/12).
+  FEITA (01/12). A E1 (itens 26 e 27, o volume de ataque e os gols) no PR #673; a E2/E3 (itens 75 e 28) em andamento.
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -1147,6 +1147,22 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   mudam junto (o P10 confere); o `sim.js` soma o gol da cobrança no `m.placar`, então o placar do jogo volta a cada passo
   (`D.placarJogo`); o cartão pendente só sai na bola morta; no online, comparar pelos hashes a cada 60 passos com o Node (a
   semente com os passos neutros do atraso D), não pelo tick do quadro.
+- **Volume de ataque e o chute da partida** (itens 26 e 27, categoria E, PR #673; contrato "Volume de ataque e o chute da partida",
+  `PESQUISA-ETAPA4.md` §20; as escolhas no "Depende do dono" 47). Só na partida (`m.times`): o treino bit a bit igual (`hash-igual`
+  IGUAL), a partida muda. Entraram: o passador da IA confere a linha no TOQUE no último terço (`acoes.js linhaFechadaNoToque`,
+  `IA_ATAQUE.confereLinha`); o passe de lá × 0,8 (`utilidade.passeTerco`); o CORRER com 6 m livres e a Média a 72 m (só IA × IA);
+  `posseMeuCampo` 0,015; o erro do chute da bola rolando × 1,6 com pressão, corpo de lado e corrida (`erroChutePartida`,
+  `ACOES.chute.partida`; a IA, a pessoa e a demo; nunca pênalti, barreira, cobrança mirada, cavadinha nem treino); o goleiro (`c0`
+  −1,15, `erroLonge` 0,065); e a bola solta ao alcance da mão do goleiro (`sim.js bolaLivre`). Painel de 144 contra o #670: chutes
+  8,6 → 12,2, no alvo 55 → 41–44%, gols 1,70 → 2,05, goleiro 6–16,5 m 60 → 59–60%, impedimentos 0,89 → 1,07. `teste-volume` no CI;
+  `tools/volume-ataque.mjs` e `tools/pesquisa/chutes_sb.py` (StatsBomb). Lições: em 2 × 4 min o volume é limitado pelo TEMPO, não
+  pela decisão (o que chega à zona já chuta 88%, real 36%: mais peso no chute troca o de perto pelo de longe; o volume vem de mais
+  chegadas por minuto); medir a decisão contra o desfecho numa cópia instrumentada (a conta dava ~100% aos passes do último terço
+  que chegavam 69%); precisão, gols e goleiro andam juntos (com ~12 chutes, cada 5 pontos a menos no alvo custam ~0,25 gol; o `c0` é
+  alavanca fraca); uma meta de fração total muda com a MISTURA (comparar por faixa, ou com a mistura da base, antes de chamar de
+  recuo); um teste que reprova com estados novos pode achar um defeito antigo (o B4 achou a bola solta que o domínio marcado de
+  longe segurava); nunca editar `golaco/js` com um painel rodando (os filhos importam os arquivos a cada partida); a triagem de 24
+  partidas tem ±0,3 gol: decidir no painel de 144 com duas levas de sementes.
 - **Etapa 5 — corpo humano realista** (dono, 22/10: "vamos trabalhar intensivamente no corpo e face dos jogadores"; plano e
   pesquisa em `golaco/PESQUISA-ETAPA5.md`, contrato "Corpo humano realista — Etapa 5.1" no `CONTRATOS.md`): o Rocketbox
   `Sports_Male_02` (MIT) encaixado nas medidas do jogo (`tools/humano/`, README), 25 ossos do desenho pelas juntas

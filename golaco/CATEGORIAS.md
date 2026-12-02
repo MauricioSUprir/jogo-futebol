@@ -80,12 +80,12 @@
 
 ---
 
-## ⚖️ E. Equilíbrio — ~38 h ⚙️ *(escolhida em 01/12)*
+## ⚖️ E. Equilíbrio — ~18 h a fazer ⚙️ *(escolhida em 01/12)*
 
 | nº | o que é | horas |
 |---|---|---|
-| 26 | Mais chutes e menos precisos (hoje poucos e certeiros demais) | 16 |
-| 27 | Gols por partida: de ~1,8 para 2,3–3,5 | 4 |
+| 26 | ✅ Mais chutes e menos precisos: 8,6 → 12,2 chutes por partida e 55% → 41–44% no alvo (o real é 33%). A IA não solta o passe que bateria no adversário perto da área, arranca com espaço, sai jogando mais direto e o chute de jogo erra como o de verdade (#673) | 16 |
+| 27 | ✅ Gols por partida: 1,70 → 2,05 com o goleiro nas faixas; os 2,3 só chegam com o goleiro defendendo menos (a escolha é sua) (#673) | 4 |
 | 28 | Faltas que ainda não existem (duelo pelo alto, segurar no escanteio) | 6 |
 | 75 | 🔎 A IA também dar carrinho (2–5,5 por time por partida, como no real) | 12 |
 
@@ -335,10 +335,38 @@
     - nos carecas, o alto da cabeça fica no tom da foto (dá para levar ao do rosto);
     - nos sem rosto real, a cor da pele e do cabelo vêm da foto do TM; o penteado continua sorteado.
 
+42. 🛠️ As regras, as correções e os testes da categoria B (#670): três metas de teste esperam você (nada muda no jogo):
+    - a dificuldade: hoje o teste pede que o Lenda crie ≥ 15% mais chances que o Normal e a diferença de verdade é 18–21% (reprova por
+      sorte de vez em quando); recomendo reprovar só quando o Lenda criar MENOS que o Normal;
+    - a CPU da comemoração no celular: recomendo medir por fase (só a cena já gasta menos que o jogo);
+    - o download do 3D pelo TM (4,14 MB na pública; a meta era 3,85): recomendo deixar o logo do TM mais leve e a meta da pública
+      em 4,0 MB;
+    - e tirar do CLAUDE.md a linha antiga "PRIMEIRA COISA: gerar os rostos pelo ChatGPT" (é do GOLAÇO antigo).
+43. 🔁 Mais partidas em 3D (#671): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - no Rumo ao Estrelato no banco, você entra na 1ª parada depois do minuto do técnico (dá para parar o jogo no minuto exato), e
+      sem parada até o apito você não entra (dá para montar a troca antes, para sempre entrar);
+    - até entrar, você vê o jogo do banco ou avança (dá para comandar o time até entrar);
+    - o Palpite é para assistir (dá para voltar ao 2D);
+    - nas salas antigas o 3D é automático quando os dois aparelhos podem (dá para uma chave "Jogar em 3D / Simular"); o W.O. vale 3 × 0.
+44. ⚽ A prorrogação e os pênaltis no 3D (#672): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - a prorrogação tem 15 min de jogo por tempo no ritmo do relógio (dá para fixa ou igual ao tempo normal);
+    - as pausas são só a faixa, sem cena (dá para a cena do intervalo);
+    - o "Simular o resto" vai até o fim dos pênaltis (dá para parar antes, para você bater);
+    - só as Competições têm prorrogação, os outros modos vão direto aos pênaltis, como hoje no TM (dá para prorrogação em todos);
+    - o Modo Leilão fica com o gol de ouro simulado (dá para levar ao 3D).
+45. ⚽ O volume de ataque e os gols (#673): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - os gols ficaram em ~2,1 com o goleiro nas faixas; dá para ir a ~2,3 com o goleiro defendendo menos (63%), ou deixar o goleiro
+      mais parado na hora do chute (~6 h, categoria C) e aí subir os gols;
+    - o goleiro no total caiu de 68% para 65% só porque há mais chutes de perto (por distância ele está na meta); recomendo a meta
+      por distância;
+    - o seu chute erra como o da IA na partida (no treino, igual); dá para deixar o erro novo só para a IA;
+    - contra você a IA marca um pouco menos (~11%, sem prova); dá para devolver.
+
 ---
 
 ## ✅ Entregue nesta rodada
 
+- ⚽ Mais chutes e mais gols: a IA não solta mais o passe perto da área que bateria no adversário, arranca quando tem espaço e sai jogando mais direto; o chute de jogo erra como no jogo de verdade (com marcação, de corpo de lado e em disparada); o goleiro não empurra mais a bola solta para o próprio gol. Chutes 8,6 → 12,2 por partida, no alvo 55% → 41–44%, gols 1,70 → 2,05 (itens 26 e 27, #673).
 - ⚽ O mata-mata decide no 3D: o empate vai à prorrogação (dois tempos de 15 minutos de jogo) e aos pênaltis no mesmo jogo, com quem estava em campo; nas Competições, na carreira, no Ultimate, na Copa e no Online de salas o Total Match usa o resultado do 3D (antes simulava a prorrogação e os pênaltis no 2D); na Partida rápida o empate abre os Pênaltis 3D (itens 36 e 37, #672).
 - 🔁 Mais partidas em 3D: no Rumo ao Estrelato, quando você começa no banco, você vê o jogo do banco (ou avança) e entra no minuto que o técnico escolheu; o Palpite da Arena agora é em 3D, só para assistir; o Online de salas e o Duelo do Ultimate são jogados em 3D, cada um no seu celular (sem ligação, a partida é simulada como antes); e uma checagem nova reprova qualquer partida sua sem 3D (faltam só a prorrogação e os pênaltis) (itens 38–41, #671).
 - 🛠️ As correções curtas e os testes da categoria B: o Centenário de Caxias do Sul com forma própria, o mergulho do goleiro e o pulo do cabeceio param no apito, o nome de camisa longo do TM não sai mais cortado ("Lucas Evangelista" → "Lucas"), os textos que contradiziam o código e os testes que oscilavam ou não mediam nada; conferidos o online, o Livre e os Pênaltis do TM com as fotos e com o tempo de jogo e a dificuldade (itens 8, 9, 10, 71, 72, 108, 81, 101, 113, 115, 128, #670).
