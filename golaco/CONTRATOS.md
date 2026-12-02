@@ -5256,6 +5256,64 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   com a cena ligada e o Bruno desligada: `ligada()` verdadeiro nos dois quadros, pela porta do TM) completam. (O Chromium sem
   GPU daqui desenha ~6 quadros/s com duas abas: o teste espera passos, não tempo.)
 
+### A volta depois de recarregar (item 44, categoria H; 02/12)
+Pedido na FILA (item 44): recarregar a página no meio da partida online acabava o jogo (o W.O. ou a dessincronia; nada era
+guardado e o `onDisconnect` do TM apagava a sala ou tirava o convidado). Agora quem recarrega VOLTA à partida pelo replay das
+entradas; quem ficou espera parado (o lockstep) e vê o aviso. Só na sala do Online 3D (o pedido com `online.volta`); o par do
+Modo Leilão e as salas antigas do TM continuam como antes (a ligação que cai é o simulado). Pesquisa: o "catch up" do Factorio
+(FFF #147 e #415: as ações guardadas enquanto quem entra baixa o mapa, ele avança mais rápido que o tempo real até alcançar; a
+pausa até ele carregar), o espectador do GGPO/GGRS (o anfitrião manda só as entradas CONFIRMADAS e o espectador refaz o estado) e o
+"Recover Game" do StarCraft II (o replay até o ponto da queda e a partida continua dali) — nunca um retrato do mundo: um campo
+esquecido nele separaria os dois mundos em silêncio. As escolhas no "Depende do dono" 54 da `FILA.md`.
+- **O log (`online.js`, puro; no fecho do hash, sem mudar a partida)**: `passou` guarda as ações que rodaram (`s.feitas`);
+  `logDaSessao(s)` (quem ficou) = `{v, lado, n, D, loc (as minhas entradas desde o passo 0), rem (as do outro, só as CONFIRMADAS:
+  até o remSeq — o que veio depois de um buraco é esquecido), acoes: [[n, time, ação]…] (as que rodaram e as que esperam), hashes}`
+  e liga o `s.esperaVolta` (até o `outroVoltou`, nenhum pacote do jogo entra: um pacote VELHO do aparelho que caiu gravaria
+  entradas que o novo produz de novo — R2b); `logValido`; `retomarSessao(s, log)` (quem volta: a sessão vira a do log, o passo no
+  0, o atraso o maior dos dois); `completarVolta` (as entradas até n + D, neutras); `logParaTexto`/`logDoTexto` (as repetições
+  compactadas — contagem + 9 bytes — e base64: a partida mais longa, 2 × 10 min, ~46 KB com a pessoa do teste e ~1,9 MB com o
+  analógico mudando a cada passo, ~120 pedaços de 16 mil caracteres na porta do TM).
+- **A página (`online-pagina.js`)**, pelo canal confiável: quem volta manda `{tipo: 'retomar', lado, id}` a cada 1 s (até 45 s);
+  quem ficou (com `volta.aceita`) responde `{tipo: 'log', para: id, log}` — o MESMO log para o mesmo pedido, com as pausas
+  combinadas que restavam ao outro — ou `{tipo: 'logNao', motivo}` (a partida encerrada; os dois voltando); quem volta manda o
+  andamento `{tipo: 'voltando', p}` (~3 por segundo), os hashes dos marcos refeitos e `{tipo: 'retomado', n}`. Nenhum pacote do jogo
+  de quem volta antes do fim dos passos refeitos. Os avisos de quem ficou (`textosEsperaVolta`, `textosVoltando`, puros): a
+  ligação caída com a volta ligada — "A ligação com {nome} caiu." · "Esperando {nome} voltar · 1:28" por `VOLTA_MS` 90 s SEM
+  W.O. (a contagem desde o último pacote); depois "{nome} não voltou." com o W.O. de sempre e o "Esperar mais" —; o outro voltando
+  — "{nome} está voltando à partida…" · "Refazendo a partida · 37%" (sem notícia dele por 20 s, a espera de antes). Depois de a
+  ligação reabrir, o 'religar' (restartIce) não vai por 60 s.
+- **A página que volta (`main.js`, `RETOMAR_ON`)**: o pedido do TM com `online.retomar` (nos testes do BroadcastChannel, a marca
+  da aba no sessionStorage, gravada no 1º passo jogado; `?volta=0` desliga): sem a tela antes do jogo nem o pré-jogo, o mundo nasce
+  do pedido no tick 0 e a tela de carregar fica por cima ("Voltando à partida… N%"); com o log, os passos são REFEITOS sem desenhar
+  em pedaços de 40 ms (um MessageChannel: com a aba escondida o rAF para) — `passoOnline`, a súmula e o autor do gol, como o
+  "Simular o resto" —, com o hash conferido a cada 60 passos contra os do outro (a diferença = a dessincronia de sempre); no fim,
+  `completarVolta`, os hashes e o 'retomado', e o desenho volta do estado do mundo (os replays e as cenas do que passou não
+  existem; com o fim já apitado, a faixa do fim). Não deu (o outro não respondeu, a partida acabou, o log com erro): o aviso e, no
+  TM, `tm3d:sair {motivo: 'volta', online: {volta}}`. Medido no Node: ~0,45–0,75 ms por passo refeito (uma partida de 2 × 4 min
+  inteira, ~31 mil passos, ~15–25 s; no celular, mais).
+- **No TM (`online3d.js`)**: a CHAVE de cada aparelho (128 bits, `crypto.getRandomValues`) sorteada quando o 3D abre e trocada pela
+  ligação DIRETA (`{c: 'sala', tipo: 'chave'}`; nunca pelo banco); a aba lembra a partida no sessionStorage
+  (`tm:online3d:volta`: o código, o papel, a partida, a conta e as duas chaves; até 30 min); na partida, o `onDisconnect` deixa a
+  MARCA `caiuA`/`caiuC` (a hora do servidor) no lugar de apagar a sala ou tirar o convidado (a marca que ficou com a conexão do
+  banco caindo e voltando sai e ele se arma de novo). A página recarregada (`app.js` → a tela do Online 3D com `{volta: true}`)
+  confere a conta (o uid do lado dela na sala), a sala jogando a mesma partida e as chaves, escreve `voltaA`/`voltaC` e liga de
+  novo (`confronto` `voltar()`: o anfitrião oferece, a 1ª oferta pela hora; o convidado espera a oferta de quem ficou, que religa
+  ao ver o aviso: `religarVolta()`). Com a ligação nova aberta, quem volta manda `{tipo: 'volta', chave, uid, versaoTM}`; quem ficou
+  só deixa a ligação chegar ao 3D depois de conferir a chave que ele mandou quando o 3D abriu, a conta e a versão
+  (`{tipo: 'voltaOk', chave}` + o `pedido` da partida com `retomar`; senão `voltaNao` e a ligação fecha); quem volta confere a chave
+  de quem ficou e abre o 3D com o pedido (`online.retomar`). Antes da chave conferida nada passa entre a ligação nova e o 3D
+  (pacotes, controle, estado). A ligação conferida ABERTA não sai por um aviso no banco (quem só tem o código não derruba a
+  partida); a volta fica pendente até ela cair. No fim (ou ao sair), a marca da aba e as do banco saem e o `onDisconnect` do saguão
+  volta.
+- **Testes**: `teste-online` R1–R4 (`--so volta`: o log pelo texto e 12 logs ruins; o mesmo jogo depois da volta em 6 quedas —
+  perda, pacotes velhos depois do log, quem fica num replay, edições e uma ação pendente, duas quedas, o anfitrião —; a
+  dessincronia pelo log; o tamanho), `teste-online-tela --so volta` (R1–R5: B recarrega e volta, A espera sem W.O. vendo B
+  voltar, o mesmo passo e o mesmo hash — também os passos refeitos —, A recarrega também, a partida inteira com a mesma súmula) e
+  `legacy-total-match/ferramentas/testar-online3d.mjs --caso volta` (W1–W8 no banco falso com o WebRTC de verdade: as chaves fora
+  do banco, a marca caiuC, a volta do convidado e a da anfitriã, a mesma conta com a chave errada recusada pela anfitriã, a marca
+  certa com outra conta recusada no aparelho, o aviso falso no banco que não derruba a partida, o fim que limpa as marcas). Sem a
+  volta, `hash-igual` e `hash-partida` IGUAIS.
+
 ### As salas antigas do TM jogadas em 3D (item 40, categoria G; 01/12)
 O Online de salas do TM (`legacy-total-match/js/online.js`: a sala por código com os amigos) e o Duelo por código do Ultimate
 (`js/utonline.js`) simulavam a partida no aparelho do anfitrião e os dois assistiam ao resultado no 2D. Com os DOIS aparelhos podendo

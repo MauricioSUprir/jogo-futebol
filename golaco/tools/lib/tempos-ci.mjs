@@ -190,6 +190,9 @@ export const TEMPOS_NAVEGADOR = {
   // principal 305 s com a carga ~5; estimado ~+130 s; acertar pelo log do CI)
   'teste-online-tela.mjs --so principal,p8,p10': 460,
   'teste-online-tela.mjs --so p11': 330,
+  // (item 44: a volta — duas abas até o fim de uma partida de 2 × 30 s com as duas recargas; medido aqui com a carga ~15; acertar
+  // pelo log do CI)
+  'teste-online-tela.mjs --so volta': 420,
   // +C9 (os closes da nuca) e C10 (as 161 máscaras lidas): ~+40 s (itens 62/63; 258 s aqui com carga 9–11); +C9b e C11 (16
   // quadros a mais, 4 variantes do shader): 221 s aqui com carga ~3; +C12–C14 da forma da cabeça (F1: 12 quadros a mais, 3
   // variantes do vertex shader): ~+40 s; +C12–C16 do cabelo 3D (28/11: o close, o cabeceio e o mergulho achados andando a

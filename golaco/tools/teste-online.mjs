@@ -430,7 +430,9 @@ await blocoVolta();
  *     time e uma ação do que cai marcada para um passo que ainda não rodou; (e) duas quedas; (f) cai o ANFITRIÃO (lado 0);
  *  R3 dessincronia: um hash trocado no log — o aparelho novo acusa ao refazer o passo daquele marco;
  *  R4 o tamanho do log de uma partida de 2 × 10 min (a mais longa: ~75 mil passos por lado) pela rede: com a pessoa do teste e
- *     com o analógico mudando a cada passo (o pior caso), e o custo do passo refeito.
+ *     com o analógico mudando a cada passo (o pior caso), e o custo do passo refeito;
+ *  R5 os avisos da volta (online-pagina.js, puros): a queda com a contagem de 90 s sem W.O., o outro voltando com o andamento e
+ *     o texto de quem volta.
  */
 async function blocoVolta() {
   const fns = ['logDaSessao', 'logValido', 'retomarSessao', 'completarVolta', 'outroVoltou', 'logParaTexto', 'logDoTexto'];
@@ -631,6 +633,33 @@ async function blocoVolta() {
       if (n % O.HASH_CADA === 0) { O.registrarHash(N.s, n, S.hashMundo(N.m)); if (N.s.dessinc && acusou == null) acusou = N.s.dessinc.n; }
     }
     linha('R3 um hash trocado no log: o aparelho novo acusa a dessincronia ao refazer aquele marco', `acusou no passo ${acusou ?? '—'}`, '600', ok && acusou === 600);
+  }
+
+  // ---------------------------------------------------------------- R5 os avisos da volta (online-pagina.js, puros)
+  {
+    const OP = await imp('online-pagina.js');
+    const tem = ['textosEsperaVolta', 'textosVoltando', 'textoQuemVolta'].every(f => typeof OP[f] === 'function') && OP.VOLTA_MS === 90000;
+    let err = tem ? [] : ['sem as funções'];
+    if (tem) {
+      const ck = (x, re, rot) => { if (!re.test(x)) err.push(`${rot}: "${x}"`); };
+      const [t0, s0] = OP.textosEsperaVolta('Bia', 1500);
+      ck(t0, /^A ligação com Bia caiu\.$/, 'caiu'); ck(s0, /^Esperando Bia voltar · 1:29$/, 'contagem 1,5 s');
+      ck(OP.textosEsperaVolta('Bia', 89001)[1], /· 0:01$/, 'contagem 89 s');
+      ck(OP.textosEsperaVolta('Bia', 90000)[0], /^Bia não voltou\.$/, 'prazo');
+      ck(OP.textosEsperaVolta('Bia', 90000)[1], /W\.O\./, 'prazo W.O.');
+      ck(OP.textosEsperaVolta('Bia', 120000, 150000)[1], /· 0:30$/, '"Esperar mais"');
+      ck(OP.textosVoltando('Bia', null).join(' '), /^Bia está voltando à partida… Recarregando/, 'voltando sem andamento');
+      ck(OP.textosVoltando('Bia', 0.376)[1], /· 37%$/, 'voltando 37%');
+      ck(OP.textosVoltando('Bia', 1)[1], /· 99%$/, 'voltando nunca 100% antes de voltar');
+      ck(OP.textoQuemVolta('pedindo', 0, 'Bia'), /Conectando com Bia/, 'quem volta pedindo');
+      ck(OP.textoQuemVolta('refazendo', 0.5, 'Bia'), /50%$/, 'quem volta refazendo');
+      ck(OP.textoQuemVolta('recusada', 0, 'Bia'), /já acabou/, 'recusada');
+      ck(OP.textoQuemVolta('sem-resposta', 0, 'Bia'), /Bia não respondeu/, 'sem resposta');
+      const todos = [OP.textosEsperaVolta('Bia', 5000), OP.textosEsperaVolta('Bia', 95000), OP.textosVoltando('Bia', 0.2), OP.textoQuemVolta('pedindo', 0, 'Bia')].flat().join(' ');
+      if (/\p{Extended_Pictographic}/u.test(todos)) err.push('emoji');
+    }
+    linha('R5 os avisos da volta: a queda com a contagem de 90 s sem W.O., depois o W.O.; o outro voltando com o andamento; quem volta',
+      err.length ? `errados: ${err.slice(0, 3).join(' · ')}` : '13 textos certos, sem emoji', '0 errados', !err.length);
   }
 
   // ---------------------------------------------------------------- R4 o tamanho do log da partida mais longa
