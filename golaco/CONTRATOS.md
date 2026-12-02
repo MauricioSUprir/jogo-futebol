@@ -1987,6 +1987,47 @@ Pedido do dono (seção 8). Tudo só com `m.partida`: o treino fica bit a bit ig
   contato do ataque 35–62%, gol ≤ 12%, chute ≥ 12%), D barreira (canhão de 160: na barreira 15–40%, gol 2–12%, no alvo
   18–36%), E 8 partidas IA × IA (as quatro acontecem, nenhuma parada passa de 8 s, o time fica com a bola
   em ≥ 55% dos laterais). `teste-estadio` (navegador) confere os marcadores do lateral.
+### Volume de ataque e o chute da partida (itens 26 e 27, categoria E; 01/12)
+
+Pesquisa e números: `PESQUISA-ETAPA4.md` §20. Tudo só na PARTIDA (`m.times`): o treino segue bit a bit igual (`hash-igual`
+IGUAL); a partida IA × IA muda (`hash-partida` DIFERENTE).
+
+- **O passador da IA confere a linha no toque** (`acoes.js linhaFechadaNoToque`, `IA_ATAQUE.confereLinha {u, s, lat}`): no
+  último terço (a bola a ≥ `u` m do meio, no campo de ataque), com a bola rolando, o passe e a enfiada da IA (nunca os da pessoa:
+  `ehHumano`) não saem se um adversário de linha está a menos de `lat` m da linha do passe entre `s[0]` e `s[1]` m de quem passa —
+  o `executarAcao` devolve `false` (o pedido some e o `sim.js` segue com a bola no pé: `controlarComBola`), e o condutor decide de
+  novo no próximo tick de avaliação. Nem de primeira (`primeira`) nem na bola parada. No meio-campo não vale (as interceptações da
+  defesa do pedido de 12/10 ficam).
+- **A chance do passe do último terço** (`ia-ataque.js decidir`, `IA_ATAQUE.utilidade.passeTerco`): o P do passe que sai de
+  u ≥ `TATICA.terco` (fora da cobrança) × `passeTerco` — a conta da linha (`riscoCaminho`) dava ~95% e chegavam ~75%. Vale também
+  contra a pessoa (o `UTIL_P` herda) e na dificuldade.
+- **CORRER com espaço no campo de ataque** (`IA_ATAQUE.utilidade.correrLivre` 10 → 6 m, `correrAte` 25 → 52 m): o condutor da IA
+  arranca com 6 m livres à frente em qualquer lugar. Contra a pessoa, os do `IA_PESSOA.utilidade` (14 e 35) por cima: o jogo contra
+  a pessoa não muda nisso.
+- **A saída de bola mais direta** (`IA_ATAQUE.utilidade.posseMeuCampo` 0,025 → 0,015) e **a Média sai do bloco mais alto na
+  IA × IA** (`IA_DEFESA.engaja` [42, 66, 105] → [42, 72, 105]; contra a pessoa vale o `IA_PESSOA.engaja`, e os companheiros da
+  pessoa o `IA_PESSOA.companheiros.engaja`): mais posses por partida. O `posseMeuCampo` vale também contra a pessoa (o `UTIL_P`
+  herda).
+- **O erro do chute da partida** (`acoes.js erroChutePartida`, `ACOES.chute.partida {base, pressao {r, k}, corpo {v, ang, k},
+  corrida {v, k}}`, `base` 1,6): o erro do chute da bola rolando × `base` × (1 + `pressao.k` × a pressão do adversário mais perto (cheia a
+  `r[0]` m, zero a `r[1]`) + `corpo.k` × o corpo de lado (a direção do gol a mais de `ang[0]` rad da corrida, cheio em `ang[1]`,
+  embalado acima de `v` m/s) + `corrida.k` × a corrida (de `v[0]` a `v[1]` m/s)). Vale para TODOS os chutes da bola rolando da
+  partida (a IA, a pessoa e a demo); não vale no pênalti, no tiro livre com barreira, na cobrança mirada nem na cavadinha (as
+  calibrações próprias), nem no treino (o `teste-chutes` e a referência gravada do chute fora do canto não mudam). `null` = o de
+  antes.
+- **O goleiro da partida** (`GOLEIRO.realista.c0` −1,4 → −1,15 e `erroLonge` 0,09 → 0,065): com o chute mais espalhado e mais
+  contra-ataques, as faixas do goleiro voltam às metas do dono (55–60% de 6 a 16,5 m, 80–90% de fora da área); o total (66–72%)
+  fica ~1 ponto abaixo pela MISTURA de distâncias (mais chutes no alvo de 6 a 16,5 m; com a mistura da main, 67%: §20.5).
+- **A bola solta ao alcance da mão do goleiro** (`sim.js bolaLivre`, só na partida): o jogador de linha que só MARCOU o domínio
+  para depois (`cond.toque` 'dominio' com o tick no futuro) não segura mais a vez — o goleiro com a bola a menos de 1 m, na área
+  e nas regras da mão, a pega no mesmo passo. Antes o atacante a 4–5 m que marcou o domínio para dali a ~0,5 s segurava a vez a
+  cada passo, e o goleiro, indo na bola solta (a espalmada que voltou da trave), a empurrava com o corpo para o próprio gol
+  (`teste-goleiro-realista` B4). O treino não muda.
+- **Testes**: `teste-volume` (padrão, CI; 64 partidas IA × IA, sementes 5001–5064, pela conta do painel: V1 chutes ≥ 10,5 por
+  partida, V2 no alvo ≤ 45%, V3 gols ≥ 2,1 por partida, V4 goleiro 62–76%; cada meta reprova só quando a amostra prova, p < 5%);
+  ferramentas `tools/volume-ataque.mjs` (o diagnóstico por faixa e por posse) e `tools/pesquisa/chutes_sb.py` (a mesma conta na
+  StatsBomb).
+
 ## Tela limpa (11/10) — HUD mínimo e linha de impedimento só no apito (contrato)
 Pedido do dono (11/10): "quero menos informação na tela", "tem muita coisa na tela", "não quero a linha de impedimento
 durante o jogo; quando o jogo parar por impedimento, aí no replay vai mostrar a linha". Pesquisa em `PESQUISA-ESTADIO.md`

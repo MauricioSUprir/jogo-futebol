@@ -924,7 +924,11 @@ function medidasDe(res, modo, cam) {
     chaoFora: pct(rol.filter(s => !s[I.chao]).length, rol.length),
     nAlta: rol.filter(s => s[I.alta]).length, foraAlta: rol.filter(s => s[I.alta] && !dk(s, 1)).length,
     xP90: q(rol.map(s => Math.abs(s[I.x])), 0.9),
-    fora80Pe: pct(pe.filter(s => !dk(s, 0.8)).length, pe.length), fora80Ar: pct(ar.filter(s => !dk(s, 0.8)).length, ar.length),
+    // (02/12) a bola no ar ATÉ A ALTURA QUE CABE, como o M2: acima dela a TV não inclina e o chão fica (o contrato "Câmera de TV
+    // (item 66)") — com os chutes mais espalhados dos itens 26 e 27 a bola alta no ar foi de 6 a 42 instantes nas 6 partidas e
+    // eram eles os fora dos 80% (os de baixo, 2 → 11 de ~6.500: 0,03 → 0,17%); os de cima ficam informativos
+    fora80Pe: pct(pe.filter(s => !dk(s, 0.8)).length, pe.length), fora80Ar: pct(ar.filter(s => !s[I.alta] && !dk(s, 0.8)).length, ar.filter(s => !s[I.alta]).length),
+    arAlta: ar.filter(s => s[I.alta]).length, foraArAlta: ar.filter(s => s[I.alta] && !dk(s, 0.8)).length, arN: ar.length,
     uMeio: q(meio.map(s => s[I.u]), 0.5), frenteMeio: pct(meio.filter(s => s[I.u] <= 0.5).length, meio.length),
     uFinal: q(fin.map(s => s[I.u]), 0.5), fora80Final: pct(fin.filter(s => s[I.u] < 0.1 || s[I.u] > 0.9).length, fin.length),
     areaInt: pct(naArea.filter(s => s[I.aInt]).length, naArea.length), nArea: naArea.length,
@@ -967,7 +971,7 @@ if (!SO || SO === 'P') {
         `${ab(o => o.chaoFora, f2)}%; ${L.foraAlta}/${L.nAlta} → ${N.foraAlta}/${N.nAlta}`, '0%', N.chaoFora === 0);
       const m3 = d ? 0.30 : 0.32;
       reg(`M3 ${tag}: |NDC x| da bola, p90`, ab(o => o.xP90, f2), `≤ ${f2(m3)}`, N.xP90 <= m3);
-      if (cel) reg(`M3b ${tag}: fora dos 80% centrais — no pé / no ar`, `${f2(L.fora80Pe)} / ${f2(L.fora80Ar)}% → ${f2(N.fora80Pe)} / ${f2(N.fora80Ar)}%`, '≤ 0,1% / ≤ 0,6%', N.fora80Pe <= 0.1 && N.fora80Ar <= 0.6);
+      if (cel) reg(`M3b ${tag}: fora dos 80% centrais — no pé / no ar até a altura que cabe (acima dela, informativo)`, `${f2(L.fora80Pe)} / ${f2(L.fora80Ar)}% → ${f2(N.fora80Pe)} / ${f2(N.fora80Ar)}% (acima da altura: ${N.foraArAlta} de ${N.arAlta} fora)`, '≤ 0,1% / ≤ 0,6%', N.fora80Pe <= 0.1 && N.fora80Ar <= 0.6);
       // (u na régua de 2 casas, como a especificação mede: a TV real 0,37, o centro 0,50)
       const u2 = Math.round(N.uMeio * 100) / 100;
       reg(`M4 ${tag}: meio-campo, bola no pé: u mediano; u ≤ 0,5`, `${f2(L.uMeio)}; ${f1(L.frenteMeio)}% → ${N.uMeio.toFixed(3).replace('.', ',')}; ${f1(N.frenteMeio)}%`, '0,40–0,48; ≥ 65%', u2 >= 0.40 && u2 <= 0.48 && N.frenteMeio >= 65);

@@ -401,6 +401,10 @@ export function criarCenaCartao(plano, m) {
  * A pré-rolagem do IFAB: até n ticks, cada um a menos de CENA_CARTAO.ifab + 0,4 m do ponto onde o árbitro para sai
  * dele (radial; de lado quando o punido está no caminho), na velocidade de quem afasta. Acaba antes se ninguém sobrou.
  */
+// (02/12) a freada de quem chega correndo (m/s²; a locomoção freia ~9 m/s² do sprint ao parado): a pré-rolagem olha onde ele
+// PARA, não onde está — quem vinha em disparada de 5,7 m do ponto do árbitro (o estado 5 do teste-cenas com a partida dos itens
+// 26 e 27, a 7,8 m/s) parava a 2,1 m dele e só saía da roda de 4 m depois do cartão no alto + 1 s
+const FREIA_IFAB = 8;
 function isolar(c, A, n) {
   const pun = c.punido.j, lim = K.ifab + 0.4;
   for (let i = 0; i < n; i++) {
@@ -408,7 +412,8 @@ function isolar(c, A, n) {
     for (const a of c.atores) {
       if (!a.ativo || a === c.arbitro || a === c.punido || a === c.apoio || a.tipo === 'tecnico') continue;
       if (a.j.carrinho && carrinhoAtivo(a.j, c.mF.tick + 1)) continue; // (no carrinho: termina o deslize pelo quadro)
-      const j = a.j, ex = j.x - A.x1, ez = j.z - A.z1, d = Math.hypot(ex, ez);
+      const j = a.j, fb = Math.hypot(j.vx, j.vz) / (2 * FREIA_IFAB);
+      const ex = j.x + j.vx * fb - A.x1, ez = j.z + j.vz * fb - A.z1, d = Math.hypot(ex, ez);
       if (d >= lim) continue;
       algum = true;
       // (27/10: quem ficou FIXO no assentar da vantagem que virou gol anda aqui — solto antes, como o apoio da pré-rolagem:
@@ -565,7 +570,23 @@ function desejo(c, a, t) {
         }
       }
     }
-    a.alvoX = rx + ux * (lim + 0.7); a.alvoZ = rz + uz * (lim + 0.7);
+    // (02/12) nas cenas do IFAB, quem ainda está dentro da roda (a < ifab + 0,6 m) com u de lado (fora da reta do lance, fora
+    // do caminho do capitão) ia a um alvo a lim + 0,7 m do árbitro tão de lado que o caminho até ele não se afastava do árbitro
+    // (R·cos ≤ d): dava a volta nele a ~4 m (o estado 17 do teste-cenas na partida dos itens 26 e 27, A1). O lado fica, mas u
+    // gira para fora até o caminho se afastar ≥ 1 m dele (cos ≥ (d + 1)/R)
+    const R = lim + 0.7;
+    if (IFAB[c.plano.variante] && d > 0.05 && d < K.ifab + 0.6) {
+      const rxu = ex / d, rzu = ez / d, cAt = ux * rxu + uz * rzu, cMin = Math.min(1, (d + 1) / R);
+      if (cAt < cMin) {
+        let tx = ux - cAt * rxu, tz = uz - cAt * rzu;
+        // (o lado: longe da reta da lente do plano do árbitro, quando ele está perto dela — saindo pela reta, tapava o cartão)
+        const lado = ladoDaLente(c, a);
+        if (lado) { const s0 = tx * lado.nx + tz * lado.nz; if (s0 * lado.sg < 0) { tx = -tx; tz = -tz; } }
+        const lt = Math.hypot(tx, tz), sn = Math.sqrt(1 - cMin * cMin);
+        ux = rxu * cMin + (lt > 1e-6 ? tx / lt * sn : 0); uz = rzu * cMin + (lt > 1e-6 ? tz / lt * sn : 0);
+      }
+    }
+    a.alvoX = rx + ux * R; a.alvoZ = rz + uz * R;
     return desviar(c, a, irPara(c, a, a.alvoX, a.alvoZ, K.velAfasta, Math.atan2(-ez, -ex), 0.1, 3));
   }
   a.afasta = false; a.sgAfasta = null;
@@ -579,6 +600,18 @@ function desejo(c, a, t) {
  * sai de lado — o cartão no alto nunca fica atrás de ninguém (perto do árbitro, a menos de minArb m, manda a roda do
  * IFAB). Devolve o desejo ou null.
  */
+/** De que lado da reta da lente do plano do árbitro (c.camDe → árbitro) ele está, quando está a < 1,5 m dela entre as duas
+ * pontas: {nx, nz (a normal), sg (o lado)}; senão null. */
+function ladoDaLente(c, a) {
+  if (!c.camDe) return null;
+  const ar = c.arbitro.j, cx = c.camDe.x, cz = c.camDe.z, sx = ar.x - cx, sz = ar.z - cz, l2 = sx * sx + sz * sz;
+  if (l2 < 1) return null;
+  const j = a.j, w = ((j.x - cx) * sx + (j.z - cz) * sz) / l2;
+  if (w <= 0.0 || w >= 1.0) return null;
+  const l = Math.sqrt(l2), nx = -sz / l, nz = sx / l, e = (j.x - cx - sx * w) * nx + (j.z - cz - sz * w) * nz;
+  return Math.abs(e) < 1.5 ? { nx, nz, sg: e >= 0 ? 1 : -1 } : null;
+}
+
 function foraDaLinha(c, a, minArb = c.limAfasta + 0.6) {
   if (!c.camDe || c.planoAgora !== 'arbitro') return null;
   const ar = c.arbitro.j, cx = c.camDe.x, cz = c.camDe.z;
@@ -797,8 +830,13 @@ function gestos(c, a, t) {
         break;
       }
       case 'cabeca': case 'cabisbaixo': {
-        const t0 = v === 'cabeca' ? T.reacao + 1.2 : T.reacao + 0.5;
+        const tMin = v === 'cabeca' ? T.reacao + 1.2 : T.reacao + 0.5;
         const d = Math.hypot(a.j.x - pun.j.x, a.j.z - pun.j.z);
+        // (02/12) os tapinhas começam quando ele CHEGA (a menos de 1 m), nunca antes de tMin: o companheiro que vinha de 2,5 m
+        // atrás do punido, que já saía a 1 m/s, chegava aos 3,7 s e a janela fixa (2,5–3,9 s) dava 0,05 s de tapinha (o goleiro
+        // expulso no teste-cenas V1, a semente 19 da partida dos itens 26 e 27); quem chega antes de tMin, como sempre
+        if (c.tapinha0 == null && t >= tMin && d < 1.0) c.tapinha0 = t;
+        const t0 = c.tapinha0 ?? tMin;
         const w = suave((1.0 - d) / 0.25) * janela(t, t0, t0 + 1.4, 0.2, 0.25);
         gTapinha(o, h, -c.ladoApoio, pun.atu, pun.j.rumo, t, w);
         break;
@@ -1074,7 +1112,11 @@ function cameraReacao(c) {
       cands.push({ x: mx + Math.cos(a0) * dist, y: C.reacao3.altura, z: mz + Math.sin(a0) * dist, pref: (s === sg ? 0 : 1.2) + Math.abs(da) * 0.5 + (dist - C.reacao3.dist) * 0.5 });
     }
     _a.length = 0; _a.push(pun, arb); if (c.apoio) _a.push(c.apoio);
-    return { ...melhorCamera(c, cands, _a), tres: true };
+    // (02/12) a câmera da 2ª distância (+1,2 m) fecha o fov na mesma proporção: o mesmo enquadramento do plano de três (o
+    // caberNoQuadro abre se alguém sair); com o fov de sempre o punido ficava abaixo de 25% da altura do quadro (o 2º amarelo
+    // 'segurado' do estado 97:3200, a amostra alternativa 3 do teste-cenas, na partida dos itens 26 e 27)
+    const r = melhorCamera(c, cands, _a), dr = Math.hypot(r.x - mx, r.z - mz);
+    return { ...r, tres: true, zoom: dr > C.reacao3.dist + 0.6 ? C.reacao3.dist / dr : 1 };
   }
   // de frente para ele (o rumo em que vai andar) ou a steadicam do A3: a câmera anda com ele (o lado com menos gente)
   let dx, dz;
@@ -1136,7 +1178,8 @@ function planoIndice(c, ip, t, opc, out) {
       if (cam.tres) {
         _g.length = 0; _g.push(px, pz, ax, az);
         if (c.apoio && Math.hypot(c.apoio.j.x - pun.j.x, c.apoio.j.z - pun.j.z) < 4) _g.push(lerp(c.apoio.x0, c.apoio.x1, al), lerp(c.apoio.z0, c.apoio.z1, al));
-        definirPlanoGrupo(out, 'reacao', cam.x, cam.y, cam.z, _g, 0.95, C.reacao3.fov, opc);
+        const fov3 = cam.zoom < 1 ? (Math.atan(Math.tan((C.reacao3.fov * Math.PI) / 360) * cam.zoom) * 360) / Math.PI : C.reacao3.fov;
+        definirPlanoGrupo(out, 'reacao', cam.x, cam.y, cam.z, _g, 0.95, fov3, opc);
         _cab.length = 0; _cab.push(pun.atu);
         return caberNoQuadro(out, opc, _cab);
       }
@@ -1170,7 +1213,9 @@ function planoIndice(c, ip, t, opc, out) {
 }
 const _cp = {}, _g = [], _cab = [];
 const _opcLente = { pequena: false, aspecto: 16 / 9 }, _pcLente = criarPlanoCena(), _camDe = { x: 0, z: 0 }, _camDe2 = { x: 0, z: 0 };
-const LENTE_LIVRE = { arbitro: true, reacao: true, anota: true, saida: true };
+// (02/12: + 'torcida' — a câmera do trilho da torcida começa na linha lateral, e quem estava parado ali ficava a 2,49 m da lente
+// no 1º quadro do plano: o estado 17 do teste-cenas com a partida dos itens 26 e 27; agora sai 0,9 s antes do corte, como nos outros)
+const LENTE_LIVRE = { arbitro: true, reacao: true, anota: true, saida: true, torcida: true };
 export { criarPlanoCena as criarPlanoCameraCartao };
 
 /**

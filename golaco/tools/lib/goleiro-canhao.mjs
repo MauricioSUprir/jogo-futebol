@@ -95,7 +95,7 @@ export async function medirSemente(sem, o = {}) {
   const N = Math.round(2 * MIN * 3600 + 3600);
   const estados = [];
   let ultCap = -1e9;
-  const mov = [0, 1].map(() => ({ ticks: 0, v: [], acimaDe3: 0, acimaDe4: 0, inv: 0, vzAnt: 0, cruz: 0, lateral: 0, saltoPos: 0, saltoRumo: 0, erroAlvo: 0, xAnt: null, zAnt: null, rAnt: null, armado: 0, armadoSet: 0 }));
+  const mov = [0, 1].map(() => ({ ticks: 0, v: [], acimaDe3: 0, acimaDe4: 0, inv: 0, vzAnt: 0, cruz: 0, lateral: 0, cruzLento: 0, lateralLento: 0, saltoPos: 0, saltoRumo: 0, erroAlvo: 0, xAnt: null, zAnt: null, rAnt: null, armado: 0, armadoSet: 0 }));
   const naturais = [];          // chutes da partida
   let aberto = null;
   const esc = { n: 0, gols: 0, gkToca: 0, chutes: 0 }, cruz = { n: 0, gols: 0, gkToca: 0, chutes: 0 };
@@ -133,7 +133,9 @@ export async function medirSemente(sem, o = {}) {
         if (Math.abs(g.vz) > 0.3) R.vzAnt = g.vz;
         const dir = Math.atan2(g.vz, g.vx);
         let da = Math.abs(dir - g.rumo) % (2 * Math.PI); if (da > Math.PI) da = 2 * Math.PI - da;
-        if (v > 1 && da > 1.05 && da < 2.1) { R.lateral++; if (pesCruzados(g)) R.cruz++; }
+        // (itens 26 e 27: também o passo de lado de 1 a 2 m/s — o deslocamento curto de lado, em que o pé não cruza; acima
+        // disso o passo cruzado é a técnica de verdade e a fração total anda com a mistura das velocidades)
+        if (v > 1 && da > 1.05 && da < 2.1) { const cz = pesCruzados(g); R.lateral++; if (cz) R.cruz++; if (v < 2) { R.lateralLento++; if (cz) R.cruzLento++; } }
         if (Math.hypot(g.x - R.xAnt, g.z - R.zAnt) > 0.13) R.saltoPos++;
         let dr = Math.abs(g.rumo - R.rAnt) % (2 * Math.PI); if (dr > Math.PI) dr = 2 * Math.PI - dr;
         if (dr > 0.35) R.saltoRumo++;
@@ -427,7 +429,7 @@ export async function medirSemente(sem, o = {}) {
   const movR = mov.map(R => {
     const v = R.v.slice().sort((a, b) => a - b);
     const p = f => v.length ? v[Math.min(v.length - 1, Math.floor(f * v.length))] : 0;
-    return { ticks: R.ticks, p50: p(0.5), p90: p(0.9), p99: p(0.99), acimaDe3: R.acimaDe3, acimaDe4: R.acimaDe4, inv: R.inv, lateral: R.lateral, cruz: R.cruz, saltoPos: R.saltoPos, saltoRumo: R.saltoRumo, erroAlvo: R.erroAlvo, armado: R.armado, armadoSet: R.armadoSet };
+    return { ticks: R.ticks, p50: p(0.5), p90: p(0.9), p99: p(0.99), acimaDe3: R.acimaDe3, acimaDe4: R.acimaDe4, inv: R.inv, lateral: R.lateral, cruz: R.cruz, lateralLento: R.lateralLento, cruzLento: R.cruzLento, saltoPos: R.saltoPos, saltoRumo: R.saltoRumo, erroAlvo: R.erroAlvo, armado: R.armado, armadoSet: R.armadoSet };
   });
   return { sem, naturais, canhao, finais, contra, pose, mov: movR, esc, cruz, saidas, bloqs, gols: [m.placar[0], m.placar[1]] };
 

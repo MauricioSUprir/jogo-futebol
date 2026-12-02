@@ -3336,29 +3336,36 @@ else {
   // ---- G9: o ASSENTAR da cena do cartão (a vantagem que virou gol: o relógio da cena anda e volta ao do cartão) volta também os
   // relógios do MERGULHO do goleiro e do pulo do cabeceio das cópias, como o do carrinho: o 1º passo da cena não salta o centro
   // da cópia do goleiro (o fixarMergulho a levava ao quadro do tick de antes do assentar). Montado: um goleiro no meio da
-  // defesa desenhada (semente 7003), o estado forçado a 'gol' (o assentar liga), o amarelo de um jogador de linha do outro time
+  // defesa desenhada (semente 7003), o estado forçado a 'gol' (o assentar liga), o amarelo de um jogador de linha do outro time.
+  // (itens 26 e 27, 02/12: o assentar anda até 2 s com o relógio da cena; a defesa que ACABA nele — a 'peito' de ~1 s achada
+  // primeiro com a partida nova, 48 ticks depois — termina fora do quadro e a cópia volta a ser jogador de linha, sem nada
+  // para voltar: o lance que vale é a 1ª defesa ainda em andamento DEPOIS do assentar, a condição do próprio teste)
   {
     const GO = await imp('goleiro.js');
     const m9 = P.criarPartida({ semente: 7003, minutosPorTempo: 4 });
-    let g = null;
-    for (let i = 0; i < 12000 && !g; i++) {
+    let g = null, plano = null, c = null, a = null, ativo = false, tentou = null, vistos = 0;
+    for (let i = 0; i < 2 * 4 * 3600 + 3600 && !g && m9.partida.estado !== 'fim'; i++) {
       P.passoPartida(m9, P.entradaDemoPartida(m9));
       if (m9.partida.estado !== 'jogo') continue;
-      g = m9.jogadores.find(o => o.posicao === 'GOL' && o.mergulho && GO.mergulhoAtivo(o, m9.tick) && m9.tick - o.mergulho.tick0 > 8 && o.mergulho.fim - m9.tick > 30) ?? null;
-    }
-    if (!g) reg('G9 o assentar e o mergulho', 'nenhum goleiro no meio da defesa achado', 'achado', false);
-    else {
+      const gg = m9.jogadores.find(o => o.posicao === 'GOL' && o.mergulho && o.mergulho !== tentou && GO.mergulhoAtivo(o, m9.tick) && m9.tick - o.mergulho.tick0 > 8 && o.mergulho.fim - m9.tick > 30) ?? null;
+      if (!gg) continue;
+      tentou = gg.mergulho; vistos++;
       const w = SIM.copiarMundo(m9);
       w.partida.estado = 'gol';
-      const pun = w.jogadores.find(o => o.posicao !== 'GOL' && o.time !== g.time);
-      const plano = CCt.planejarCartao(w, { id: pun.id, time: pun.time, cor: 'amarelo', segundo: false, motivo: 'temerario', outros: [] }, {});
-      const c = CCt.criarCenaCartao(plano, w);
-      const a = c.porId.get(g.id);
-      const ativo = !!a.j.mergulho && GO.mergulhoAtivo(a.j, c.mF.tick), x0 = a.j.x, z0 = a.j.z;
+      const pun = w.jogadores.find(o => o.posicao !== 'GOL' && o.time !== gg.time);
+      const pl = CCt.planejarCartao(w, { id: pun.id, time: pun.time, cor: 'amarelo', segundo: false, motivo: 'temerario', outros: [] }, {});
+      const cc = CCt.criarCenaCartao(pl, w);
+      const aa = cc.porId.get(gg.id);
+      if (!(aa.j.mergulho && GO.mergulhoAtivo(aa.j, cc.mF.tick))) continue;
+      g = gg; plano = pl; c = cc; a = aa; ativo = true;
+    }
+    if (!g) reg('G9 o assentar e o mergulho', `nenhuma defesa desenhada ainda em andamento depois do assentar (${vistos} vistas)`, 'achada', false);
+    else {
+      const x0 = a.j.x, z0 = a.j.z;
       CCt.passoCenaCartao(c);
       const salto = Math.hypot(a.j.x - x0, a.j.z - z0);
       reg('G9 o assentar da cena do cartão volta também o relógio do mergulho: o centro da cópia do goleiro não salta no 1º passo',
-        `@${m9.tick}: assentar ${plano.assentar ? 'sim' : 'NÃO'}, mergulho ${ativo ? 'ativo' : 'NÃO ativo'} na cena; o centro andou ${f3(salto)} m no 1º passo`,
+        `@${m9.tick} (${vistos}ª defesa vista): assentar ${plano.assentar ? 'sim' : 'NÃO'}, mergulho ${ativo ? 'ativo' : 'NÃO ativo'} na cena; o centro andou ${f3(salto)} m no 1º passo`,
         'sim; ativo; ≤ 0,1 m', plano.assentar && ativo && salto <= 0.1);
     }
   }

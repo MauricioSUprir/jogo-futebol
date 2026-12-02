@@ -46,6 +46,7 @@ export const TEMPOS_NODE = {
   'teste-aereo-troca.mjs --so natural': 400, // (31/10: com a cobrança das bolas paradas no laço dos dois humanos, ~5,5 disputas por partida: as 120 em ~22 partidas, eram 44–69; estimado)
   'teste-transicao.mjs': 685,
   'teste-defesa-corrida.mjs': 449,
+  'teste-volume.mjs': 330, // itens 26 e 27: 64 partidas de 2 × 4 min em 4 processos (~15 s de CPU cada); estimado
   'teste-intercepta.mjs': 560, // C1: parte A 12 → 96 partidas (10–18 s de CPU cada, 4 processos) + a parte B (~125 s de CPU); estimado
   'teste-rede.mjs': 1,
   'teste-rede-veu.mjs': 3,

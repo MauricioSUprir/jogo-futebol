@@ -972,6 +972,10 @@ function bolaLivre(m) {
     if (tentarDominio(m, j, primeira)) {
       if (m.posse === j.id && antes !== j.id) ganhouPosse(m, j);
       if (vooCorte && m.posse == null && m.voo === vooCorte && vooCorte.tickChave === chave) { soMarcou = true; continue; }
+      // (partida) ele só MARCOU o domínio para depois: o goleiro com a bola ao alcance da mão AGORA ainda a pega (abaixo).
+      // Antes o atacante a 4–5 m que marcou o domínio para dali a ~0,5 s segurava a vez, e o goleiro, indo na bola solta que
+      // voltou da trave, a empurrava com o corpo para o próprio gol (teste-goleiro-realista B4, semente 1006; itens 26 e 27)
+      if (m.partida && m.posse == null && j.cond?.toque?.tipo === 'dominio' && j.cond.toque.tick > m.tick) break;
       return;
     }
   }

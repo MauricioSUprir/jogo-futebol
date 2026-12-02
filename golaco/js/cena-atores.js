@@ -274,6 +274,14 @@ export function recriarAtor(c, a, x, z, rumo, anda = null) {
   // (os pontos dos clipes no lugar novo, sem interpolar do de antes; o parado recomeça quando ele parar de novo)
   const CL = clipes();
   if (CL) CL.recriar(a);
+  // (02/12) o 1º quadro do plano novo com os gestos do papel, como os seguintes (passoAtores: a pose, a camada, os gestos): sem
+  // eles a mão saltava 3 cm (sem a camada) a 5 cm (com ela) do 1º para o 2º quadro — o expulso recriado na boca do túnel na cena
+  // do cartão (teste-marcha G2; a semente 13 da partida dos itens 26 e 27)
+  if (c.gestosCena) {
+    c.gestosCena(c, a, c.k * PASSO);
+    if (CL) CL.depois(a);
+    a.ant.set(a.atu); if (a.ext && a.extAnt) a.extAnt.set(a.ext); // (nada a interpolar do quadro sem os gestos)
+  }
   return a;
 }
 
@@ -448,6 +456,7 @@ export function marcarBola(c) {
  * locomoção, a pose de base (a da locomoção, sem gestos) com a respiração e os gestos por cima. desejo(c, a, t) → {dx, dz, vel, rumo} (c._d).
  */
 export function passoAtores(c, desejo, gestos) {
+  c.gestosCena = gestos; // (o 1º quadro de quem a elipse recria tem os gestos do papel: recriarAtor)
   const t = c.k * PASSO, mF = c.mF, at = c.atores;
   for (let i = 0; i < at.length; i++) {
     const a = at[i];
@@ -993,6 +1002,16 @@ export function fugirDaLente(c, a, raio = CENAS.lente + 0.9, evitar = null) {
   a.fugindo = true; soltar(a);
   let ux = d > 0.05 ? ex / d : 1, uz = d > 0.05 ? ez / d : 0;
   a.alvoX = cd.x + ux * (raio + 0.6); a.alvoZ = cd.z + uz * (raio + 0.6);
+  // (02/12) fugindo de uma lente, sem entrar na roda da OUTRA (a do plano de agora e a do próximo): quem fugia da lente do
+  // próximo plano pela reta ia para a do plano de agora e ficava a 2,4 m dela no fim do plano (o amarelo 'aceita' do estado
+  // 31:3100, a amostra alternativa 1 do teste-cenas, na partida dos itens 26 e 27); o alvo vai para o lado que se afasta das duas
+  const co = cd === c.camDe ? c.camDe2 : c.camDe;
+  if (co && Math.hypot(a.alvoX - co.x, a.alvoZ - co.z) < raio + 0.6) {
+    const ox = a.j.x - co.x, oz = a.j.z - co.z, ol = Math.hypot(ox, oz) || 1;
+    ux += ox / ol; uz += oz / ol; const l = Math.hypot(ux, uz);
+    if (l > 1e-3) { ux /= l; uz /= l; } else { ux = -oz / ol; uz = ox / ol; }
+    a.alvoX = a.j.x + ux * (raio + 0.6); a.alvoZ = a.j.z + uz * (raio + 0.6);
+  }
   // sem entrar na roda de quem não pode ser invadido (o árbitro do IFAB): sai de lado, para o lado que se afasta dele
   if (evitar && Math.hypot(a.alvoX - evitar.x, a.alvoZ - evitar.z) < evitar.r) {
     const sg = (evitar.x - cd.x) * -uz + (evitar.z - cd.z) * ux >= 0 ? -1 : 1;

@@ -6,7 +6,7 @@
 // Com a bola, a ação sai no próximo toque possível (toque marcado com tipo 'acao', o pé de apoio
 // no chão); com a bola chegando, sai de primeira no tick do domínio.
 
-import { ACOES, BOTAO, CAMPO, PASSO, JOGADOR, GOLEIRO, LATERAL, AEREO, RECEPCAO, CABECEIO, MIRA, BOLA, DIFICULDADE } from './config.js';
+import { ACOES, BOTAO, CAMPO, PASSO, JOGADOR, GOLEIRO, LATERAL, AEREO, RECEPCAO, CABECEIO, MIRA, BOLA, DIFICULDADE, IA_ATAQUE } from './config.js';
 import { nivelContra } from './tatica.js';
 import { MD } from './matdet.js';
 import { clamp, lerp, difAng } from './mat.js';
@@ -426,6 +426,63 @@ function pressaoSobre(m, j) {
 }
 
 /**
+ * O passador da IA confere a linha no TOQUE (itens 26 e 27, categoria E; PESQUISA-ETAPA4.md §20; IA_ATAQUE.confereLinha): no
+ * último terço da partida, com a bola rolando, o passe ou a enfiada que a IA decidiu ~0,3–0,9 s antes (a carga do botão e o
+ * pé de apoio) não sai se um adversário de linha está NO caminho dos primeiros metros — a até `lat` m da linha, entre `s[0]` e
+ * `s[1]` m de quem passa: a bola bateria nele no mesmo instante. Medido na main (16 partidas, cópia
+ * instrumentada): metade dos passes perdidos do último terço eram esses — o defensor que apertava entrou na linha durante a
+ * carga, a bola o acertou em ≤ 0,08 s, e a conta da decisão dava ~100% de chance ao passe. Quem passa olha a linha antes de
+ * soltar (Jordet et al. 2020: o jogador olha em volta mais antes de passar do que antes de qualquer outra ação, e quem olha
+ * mais acerta mais o passe). Só a IA (a pessoa solta o passe que pediu) e só no último terço: no meio-campo esses passes
+ * são as interceptações que a defesa da partida pede (§7.1: desistindo no campo todo as interceptações voltavam ao nível
+ * de antes do pedido de 12/10 e as posses ficavam mais longas, sem chegar mais vezes perto do gol).
+ */
+function linhaFechadaNoToque(m, j, p) {
+  const C = IA_ATAQUE.confereLinha;
+  if (!C || !m.times || !p.dir || ehHumano(m, j) || (m.parada && !m.parada.rolou)) return false;
+  const b = m.bola.p;
+  if (b.x * ataca(m, j.time) < C.u) return false;
+  const dl = MD.hypot(p.dir.x, p.dir.z) || 1, ux = p.dir.x / dl, uz = p.dir.z / dl;
+  for (const o of m.jogadores) {
+    if (o.time === j.time || o.posicao === 'GOL' || o.papel === 'parado' || o.papel === 'marcador') continue;
+    const ox = o.x - b.x, oz = o.z - b.z, s = ox * ux + oz * uz;
+    if (s < C.s[0] || s > C.s[1]) continue;
+    if (Math.abs(ox * uz - oz * ux) < C.lat) return true;
+  }
+  return false;
+}
+
+/**
+ * O erro do chute da bola rolando na PARTIDA (itens 26 e 27, categoria E; PESQUISA-ETAPA4.md §20; ACOES.chute.partida):
+ * o multiplicador do erro pela situação do chute — no jogo de verdade, metade dos chutes que não são bloqueados vai no alvo,
+ * de qualquer distância (StatsBomb Open Data, 275 partidas: 57% de 0 a 6 m, 45–52% de 6 a 25 m), e não ~80% como no chute
+ * de treino. Pesa: a PRESSÃO de quem está perto (o adversário a menos de pressao.r[1] m; Stats Perform 2019: com pouca
+ * visão do gol 82% fora ou bloqueado, com muita 61% no alvo), o CORPO DE LADO (a direção do chute contra a da corrida:
+ * bater cruzado embalado) e a CORRIDA (a velocidade de quem chuta; Hunter et al. 2018, J. Biomech.: a variância do erro do
+ * chute cresce com a velocidade, na horizontal e na vertical; Andersen & Dörge 2011: a corrida de aproximação × a precisão).
+ * Vale para todo chute da bola rolando da partida (a IA, a pessoa e a demo). Sem ACOES.chute.partida: 1 (o jogo de antes).
+ */
+function erroChutePartida(m, j, b) {
+  const C = ACOES.chute.partida;
+  if (!C) return 1;
+  let dm = Infinity;
+  for (const o of m.jogadores) {
+    if (o.time === j.time || o.papel === 'parado' || o.papel === 'marcador') continue;
+    const d = MD.hypot(o.x - j.x, o.z - j.z);
+    if (d < dm) dm = d;
+  }
+  const pr = clamp((C.pressao.r[1] - dm) / (C.pressao.r[1] - C.pressao.r[0]), 0, 1);
+  const lado = ataca(m, j.time), v = MD.hypot(j.vx, j.vz);
+  let corpo = 0;
+  if (v > C.corpo.v) {
+    const aC = MD.atan2(j.vz, j.vx), aG = MD.atan2(-b.p.z, lado * CAMPO.meioX - b.p.x);
+    corpo = clamp((Math.abs(difAng(aC, aG)) - C.corpo.ang[0]) / (C.corpo.ang[1] - C.corpo.ang[0]), 0, 1) * clamp((v - C.corpo.v) / 2, 0, 1);
+  }
+  const corre = clamp((v - C.corrida.v[0]) / (C.corrida.v[1] - C.corrida.v[0]), 0, 1);
+  return C.base * (1 + C.pressao.k * pr + C.corpo.k * corpo + C.corrida.k * corre);
+}
+
+/**
  * Perna ruim: mais dispersão e menos velocidade. Pesquisa da Etapa 2: erro +40% (Carlsson 2018)
  * e velocidade a 84% (Nunome 2006) em jogadores bons de perna ruim mediana.
  */
@@ -532,11 +589,17 @@ export function executarAcao(m, j, pe, primeira = false) {
     // a dificuldade (item 33): o erro do CHUTE da IA contra a pessoa, maior (só no Fácil; config.js DIFICULDADE.erroChute)
     const nv = nivelContra(m, j.time), en = nv && DIFICULDADE[nv].erroChute;
     if (en) em *= en;
+    // o chute da bola rolando na partida (itens 26 e 27): a pressão de quem está perto, o corpo de lado e a corrida
+    // (erroChutePartida; o treino, o pênalti e as cobranças como antes)
+    if (m.times && !p.penalti && !p.barreira && !p.mirada && !p.cavadinha) em *= erroChutePartida(m, j, b);
     if (p.mirada && !p.cavadinha && m.parada?.mira) return cobrancaMirada(m, j, pe, p, em);
     return chute(m, j, pe, p, em);
   }
   const erroMult = (primeira ? ACOES.primeiraErro : 1) * (1 + 0.8 * pressaoSobre(m, j)) * multPeFraco(j, pe);
   if (p.mirada && m.parada?.mira) return cobrancaMirada(m, j, pe, p, erroMult);
+  // o passe da IA no último terço com um corpo adversário na linha no toque: ela confere e não solta (o condutor segue com a
+  // bola e decide de novo; linhaFechadaNoToque)
+  if (!primeira && (p.tipo === 'passe' || p.tipo === 'enfiada') && linhaFechadaNoToque(m, j, p)) return false;
   switch (p.tipo) {
     case 'passe': return passeRasteiro(m, j, pe, p, erroMult);
     case 'enfiada': return enfiada(m, j, pe, p, erroMult);

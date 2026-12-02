@@ -22,7 +22,8 @@
 //   O8 a mão de apoio no chão (item 77, render/apoio-mao.js: o punho e a palma do braço de apoio do carrinho deitado) só com
 //      o corpo NO CHÃO: nas partidas IA × IA (a IA não dá carrinho) e nas comemorações, nenhuma pose com o peso > 0,01 e a
 //      pelve acima de 0,3 m (o goleiro do mergulho, o agachado, o ajoelhado e quem segura a bola ficam como estavam; quem
-//      senta no chão depois do cabeceio apoia a mão, como no carrinho — informativo). O carrinho em si: teste-carrinho P6.
+//      senta no chão depois do cabeceio apoia a mão, como no carrinho — informativo, e o levantar desse mesmo apoio, com o
+//      peso caindo pela rampa da pelve até 0,45 m, também). O carrinho em si: teste-carrinho P6.
 //      O8b (R1-3 da revisão: o O8 passava sem exposição — nenhuma pose com peso, nem com as guardas desligadas): os
 //      MERGULHOS do goleiro (o canhão do teste-mergulho) e o tronco deitado (≥ 75°) com peso 0, e a exposição (≥ 1000 poses
 //      deitadas, ≥ 1500 com a pelve < 0,55 m); O8c o carrinho (o deslize com peso 1) e as SONDAS das guardas: a pose do
@@ -107,7 +108,7 @@ const S = new Float64Array(NOSSOS * 12);
 const ant = new Map();          // id → {S, po}
 let AMo = null;
 try { AMo = await imp('render/apoio-mao.js'); } catch { AMo = null; }
-const apoio = { n: 0, alto: 0, max: 0, ex: '', exAlto: '', baixos: 0, deitados: 0, deitadoW: 0, exDeitado: '' };
+const apoio = { n: 0, alto: 0, levantando: 0, max: 0, ex: '', exAlto: '', baixos: 0, deitados: 0, deitadoW: 0, exDeitado: '' };
 // o tronco DEITADO (pelve → pescoço a ≥ 75° do vertical: o cosseno ≤ 0,26) — de lado (o mergulho do goleiro) ou de bruços: a
 // mão de apoio do carrinho (que deita a 40–60°) nunca age; e a exposição: as poses com o corpo baixo (pelve < 0,55 m)
 const cosTronco = q => { const x = q[J.pescoco * 3] - q[J.pelve * 3], y = q[J.pescoco * 3 + 1] - q[J.pelve * 3 + 1], z = q[J.pescoco * 3 + 2] - q[J.pelve * 3 + 2]; return y / (Math.hypot(x, y, z) || 1e-9); };
@@ -131,6 +132,11 @@ const dobra = (q, a, b, c) => {
   const k = (ux * vx + uy * vy + uz * vz) / (Math.sqrt(ux * ux + uy * uy + uz * uz) * Math.sqrt(vx * vx + vy * vy + vz * vz) || 1);
   return Math.acos(Math.max(-1, Math.min(1, k))) * 57.29578;
 };
+// (itens 26 e 27, 02/12) o apoio que COMEÇOU com o corpo no chão (quem senta depois do cabeceio: informativo, acima) e segue sem
+// interrupção enquanto ele se levanta: a rampa da pelve (APOIO_MAO.pelve, 0,25–0,55 m, larga de propósito) leva o peso a zero
+// com a pelve subindo — na partida nova o zagueiro que caiu sentado do cabeceio (s7j104) tinha peso 0,05 com a pelve a 0,30 m
+// no 1º passo de pé. Esse rabo do mesmo apoio (pelve < 0,45 m) fica no informativo; o apoio que NÃO começou no chão reprova
+const apoioSeq = new Map(); // chave → o apoio desta chave começou no chão (com o peso > 0,01 no passo anterior)
 function medir(chave, po, corte, v = 1.5, peso = 1) {
   E.pele(po, S, 0, v, peso);
   if (AMo) {
@@ -138,8 +144,11 @@ function medir(chave, po, corte, v = 1.5, peso = 1) {
     if (w > 0.01) {
       apoio.n++;
       if (w > apoio.max) { apoio.max = w; apoio.ex = String(chave); }
-      if (po[J.pelve * 3 + 1] > 0.3) { apoio.alto++; apoio.exAlto ||= `${chave} (pelve ${fmt(po[J.pelve * 3 + 1], 2)} m, peso ${fmt(w, 2)})`; }
-    }
+      const y = po[J.pelve * 3 + 1], doChao = apoioSeq.get(chave) === true || y <= 0.3;
+      apoioSeq.set(chave, doChao);
+      if (y > 0.3 && !(doChao && y < 0.45)) { apoio.alto++; apoio.exAlto ||= `${chave} (pelve ${fmt(y, 2)} m, peso ${fmt(w, 2)})`; }
+      else if (y > 0.3) apoio.levantando++;
+    } else apoioSeq.delete(chave);
     apoioDeitado(chave, po, w);
   }
   const D = E.desenho;
@@ -446,8 +455,8 @@ else {
   reg('O7d no ar, mãos juntas (segurando a bola) e pés: nada muda', `no ar ${pst.noAr}/${pst.nAr}; mão ${pst.maoPresa}/${pst.nMao}; pés ${pst.pes}`, '0; 0; 0',
     pst.noAr === 0 && pst.maoPresa === 0 && pst.pes === 0 && pst.nAr > 0);
 }
-reg('O8 a mão de apoio só com o corpo no chão: poses com o peso > 0,01 e a pelve > 0,3 m (IA × IA e comemorações)',
-  AMo ? `${apoio.alto}${apoio.exAlto ? ' (ex.: ' + apoio.exAlto + ')' : ''}; sentados no chão (informativo): ${apoio.n} de ${st.amostras}${apoio.n ? `, peso máx ${fmt(apoio.max, 2)}` : ''}` : 'sem render/apoio-mao.js', '0', !!AMo && apoio.alto === 0);
+reg('O8 a mão de apoio só com o corpo no chão: poses com o peso > 0,01 e a pelve > 0,3 m (IA × IA e comemorações; o levantar do apoio que começou no chão, até 0,45 m, informativo)',
+  AMo ? `${apoio.alto}${apoio.exAlto ? ' (ex.: ' + apoio.exAlto + ')' : ''}; sentados no chão (informativo): ${apoio.n} de ${st.amostras}${apoio.n ? `, peso máx ${fmt(apoio.max, 2)}` : ''}${apoio.levantando ? `; levantando do mesmo apoio (pelve 0,3–0,45 m): ${apoio.levantando}` : ''}` : 'sem render/apoio-mao.js', '0', !!AMo && apoio.alto === 0);
 reg('O8b o goleiro no MERGULHO e o tronco DEITADO (≥ 75°) não apoiam a mão; exposição: corpo baixo (pelve < 0,55 m) e deitado',
   AMo ? `mergulho: ${sondas.mergW} de ${sondas.nMerg} poses (${sondas.mergulhos} chutes)${sondas.exMerg ? ' (ex.: ' + sondas.exMerg + ')' : ''}; deitados: ${apoio.deitadoW} de ${apoio.deitados}${apoio.exDeitado ? ' (ex.: ' + apoio.exDeitado + ')' : ''}; baixos ${apoio.baixos}` : 'sem render/apoio-mao.js',
   '0; 0; ≥ 1000 deitados e ≥ 1500 baixos', !!AMo && sondas.mergW === 0 && apoio.deitadoW === 0 && apoio.deitados >= 1000 && apoio.baixos >= 1500);

@@ -514,7 +514,7 @@ if (!SEM_CENAS) {
    */
   const _Pl = new Float32Array(NJ * 3);
   function medirCena(c, passo, atores, acabou, maxTicks, sai = null, minN = 30) {
-    const R = new Map(), Rs = new Map(), estado = new Map(), saltos = [];
+    const R = new Map(), Rs = new Map(), estado = new Map(), saltos = [], quem = [];
     const primeiro = new Map();
     for (const a of atores()) if (a.j && a.atu) { primeiro.set(a.id, Float32Array.from(a.atu)); estado.set(a.id, { fase: a.j.fase, ant: Float32Array.from(a.atu), ant2: null }); }
     let pertoN = 0, pertoIg = 0, coxaN = 0, coxa = 0;
@@ -532,7 +532,7 @@ if (!SEM_CENAS) {
         // num tick: um plano novo)
         const cortou = a.recriado != null && (a.recriado === c.k || a.recriado === c.k - 1);
         const d1 = e.ant ? maoTick(a.atu, e.ant) : Infinity;
-        saltos.push(e.ant2 && !cortou && d1 <= 0.3 && e.d1 <= 0.3 ? tranco(a.atu, e.ant, e.ant2) : -1);
+        saltos.push(e.ant2 && !cortou && d1 <= 0.3 && e.d1 <= 0.3 ? tranco(a.atu, e.ant, e.ant2) : -1); quem.push(`${a.id}@${c.k ?? k}`);
         e.d1 = d1; e.ant2 = e.ant; e.ant = Float32Array.from(a.atu);
         if (v >= 0.8 && v <= 2.4) { coxaN++; if (folgaMaoCoxa(a.atu, J) < 0) coxa++; }
         // (depois da rampa de entrada da camada, MARCHA.rampa s, e andando PARA A FRENTE — de lado e de costas o balanço é outro;
@@ -556,7 +556,7 @@ if (!SEM_CENAS) {
       }
     }
     const coordDe = mp => [...mp.values()].filter(r => r.v.length >= minN).map(r => (correl(r.bE, r.kD) + correl(r.bD, r.kE)) / 2);
-    return { pertoN, pertoIg, coords: coordDe(R), coordsSai: coordDe(Rs), saltos, primeiro, coxaN, coxa, livres: [...R.values()].reduce((n, r) => n + r.v.length, 0) };
+    return { pertoN, pertoIg, coords: coordDe(R), coordsSai: coordDe(Rs), saltos, quem, primeiro, coxaN, coxa, livres: [...R.values()].reduce((n, r) => n + r.v.length, 0) };
   }
   /** Roda a montagem com a camada ligada e (com marcha.js) desligada: a mesma locomoção, a mão por tick das duas. */
   function comESem(montar) {
@@ -566,13 +566,13 @@ if (!SEM_CENAS) {
     return { com, sem };
   }
   function juntar(lista) {
-    const o = { pertoN: 0, pertoIg: 0, coords: [], coordsSai: [], saltos: [], primeiros: [], coxaN: 0, coxa: 0, livres: 0 };
+    const o = { pertoN: 0, pertoIg: 0, coords: [], coordsSai: [], saltos: [], quem: [], primeiros: [], coxaN: 0, coxa: 0, livres: 0 };
     for (const x of lista) {
       if (!x) continue;
       o.pertoN += x.pertoN; o.pertoIg += x.pertoIg; o.coxaN += x.coxaN; o.coxa += x.coxa; o.livres += x.livres;
       for (const v of x.coords) o.coords.push(v);
       for (const v of x.coordsSai) o.coordsSai.push(v);
-      o.saltos.push(x.saltos); o.primeiros.push(x.primeiro);
+      o.saltos.push(x.saltos); o.quem.push(x.quem ?? []); o.primeiros.push(x.primeiro);
     }
     return o;
   }
@@ -580,17 +580,17 @@ if (!SEM_CENAS) {
    * O tranco da mão, com × sem a camada, no MESMO ator e tick (a locomoção é a mesma), desde o 1º quadro: a maior diferença,
    * fora dos cortes.
    */
-  function saltosMao(com, sem) {
-    let pior = -Infinity, mc = 0, ms = 0, igual = com.length === sem.length;
+  function saltosMao(com, sem, quem = []) {
+    let pior = -Infinity, mc = 0, ms = 0, ex = '', igual = com.length === sem.length;
     for (let q = 0; q < Math.min(com.length, sem.length); q++) {
       const a = com[q], b = sem[q];
       if (a.length !== b.length) igual = false;
       for (let i = 0; i < Math.min(a.length, b.length); i++) {
         if (a[i] < 0 || b[i] < 0) continue;
-        if (a[i] - b[i] > pior) { pior = a[i] - b[i]; mc = a[i]; ms = b[i]; }
+        if (a[i] - b[i] > pior) { pior = a[i] - b[i]; mc = a[i]; ms = b[i]; ex = `cena ${q + 1}, ator ${quem[q]?.[i] ?? '?'}`; }
       }
     }
-    return { pior, mc, ms, igual };
+    return { pior, mc, ms, ex, igual };
   }
   /** O 1º quadro de cada ator, com × sem a camada: a maior diferença. */
   function primeiroQuadro(com, sem) {
@@ -707,8 +707,8 @@ if (!SEM_CENAS) {
     if (y) {
       const pq = primeiroQuadro(x.primeiros, y.primeiros);
       reg(`S3 ${nome}: o 1º quadro com × sem a camada (todos os atores)`, `${fmt(pq * 1000, 3)} mm`, '≤ 0,1 mm', pq <= 1e-4);
-      const g = saltosMao(x.saltos, y.saltos);
-      reg(`G2 ${nome}: o tranco da mão com × sem a camada, por ator e por tick, desde o 1º quadro (a maior diferença)`, `+${fmt(g.pior * 100, 2)} cm/tick² (${fmt(g.mc * 100, 2)} × ${fmt(g.ms * 100, 2)})${g.igual ? '' : ' (as rodadas andaram diferente!)'}`, '≤ +2,5 cm/tick²', g.pior <= 0.025 && g.igual);
+      const g = saltosMao(x.saltos, y.saltos, x.quem);
+      reg(`G2 ${nome}: o tranco da mão com × sem a camada, por ator e por tick, desde o 1º quadro (a maior diferença)`, `+${fmt(g.pior * 100, 2)} cm/tick² (${fmt(g.mc * 100, 2)} × ${fmt(g.ms * 100, 2)}; ${g.ex})${g.igual ? '' : ' (as rodadas andaram diferente!)'}`, '≤ +2,5 cm/tick²', g.pior <= 0.025 && g.igual);
       const cc = x.coxa / Math.max(1, x.coxaN), cs = y.coxa / Math.max(1, y.coxaN);
       reg(`S4 ${nome}: a mão ou o antebraço dentro da coxa (andando 0,8–2,4 m/s; com × sem a camada)`, `${pc(cc)} × ${pc(cs)} (${x.coxaN} amostras)`, 'com ≤ sem + 0,3 ponto', cc <= cs + 0.003);
     }

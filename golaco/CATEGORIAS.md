@@ -80,12 +80,12 @@
 
 ---
 
-## ⚖️ E. Equilíbrio — ~38 h ⚙️ *(escolhida em 01/12)*
+## ⚖️ E. Equilíbrio — ~18 h a fazer ⚙️ *(escolhida em 01/12)*
 
 | nº | o que é | horas |
 |---|---|---|
-| 26 | Mais chutes e menos precisos (hoje poucos e certeiros demais) | 16 |
-| 27 | Gols por partida: de ~1,8 para 2,3–3,5 | 4 |
+| 26 | ✅ Mais chutes e menos precisos: 8,6 → 12,2 chutes por partida e 55% → 41–44% no alvo (o real é 33%). A IA não solta o passe que bateria no adversário perto da área, arranca com espaço, sai jogando mais direto e o chute de jogo erra como o de verdade (#673) | 16 |
+| 27 | ✅ Gols por partida: 1,70 → 2,05 com o goleiro nas faixas; os 2,3 só chegam com o goleiro defendendo menos (a escolha é sua) (#673) | 4 |
 | 28 | Faltas que ainda não existem (duelo pelo alto, segurar no escanteio) | 6 |
 | 75 | 🔎 A IA também dar carrinho (2–5,5 por time por partida, como no real) | 12 |
 
@@ -338,6 +338,33 @@
     - nos carecas, o alto da cabeça fica no tom da foto (dá para levar ao do rosto);
     - nos sem rosto real, a cor da pele e do cabelo vêm da foto do TM; o penteado continua sorteado.
 
+42. 🛠️ As regras, as correções e os testes da categoria B (#670): três metas de teste esperam você (nada muda no jogo):
+    - a dificuldade: hoje o teste pede que o Lenda crie ≥ 15% mais chances que o Normal e a diferença de verdade é 18–21% (reprova por
+      sorte de vez em quando); recomendo reprovar só quando o Lenda criar MENOS que o Normal;
+    - a CPU da comemoração no celular: recomendo medir por fase (só a cena já gasta menos que o jogo);
+    - o download do 3D pelo TM (4,14 MB na pública; a meta era 3,85): recomendo deixar o logo do TM mais leve e a meta da pública
+      em 4,0 MB;
+    - e tirar do CLAUDE.md a linha antiga "PRIMEIRA COISA: gerar os rostos pelo ChatGPT" (é do GOLAÇO antigo).
+43. 🔁 Mais partidas em 3D (#671): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - no Rumo ao Estrelato no banco, você entra na 1ª parada depois do minuto do técnico (dá para parar o jogo no minuto exato), e
+      sem parada até o apito você não entra (dá para montar a troca antes, para sempre entrar);
+    - até entrar, você vê o jogo do banco ou avança (dá para comandar o time até entrar);
+    - o Palpite é para assistir (dá para voltar ao 2D);
+    - nas salas antigas o 3D é automático quando os dois aparelhos podem (dá para uma chave "Jogar em 3D / Simular"); o W.O. vale 3 × 0.
+44. ⚽ A prorrogação e os pênaltis no 3D (#672): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - a prorrogação tem 15 min de jogo por tempo no ritmo do relógio (dá para fixa ou igual ao tempo normal);
+    - as pausas são só a faixa, sem cena (dá para a cena do intervalo);
+    - o "Simular o resto" vai até o fim dos pênaltis (dá para parar antes, para você bater);
+    - só as Competições têm prorrogação, os outros modos vão direto aos pênaltis, como hoje no TM (dá para prorrogação em todos);
+    - o Modo Leilão fica com o gol de ouro simulado (dá para levar ao 3D).
+45. ⚽ O volume de ataque e os gols (#673): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - os gols ficaram em ~2,1 com o goleiro nas faixas; dá para ir a ~2,3 com o goleiro defendendo menos (63%), ou deixar o goleiro
+      mais parado na hora do chute (~6 h, categoria C) e aí subir os gols;
+    - o goleiro no total caiu de 68% para 65% só porque há mais chutes de perto (por distância ele está na meta); recomendo a meta
+      por distância;
+    - o seu chute erra como o da IA na partida (no treino, igual); dá para deixar o erro novo só para a IA;
+    - contra você a IA marca um pouco menos (~11%, sem prova); dá para devolver.
+
 46. 🎬 Os cortes da torcida e do treinador no gol (#674): feito com as escolhas recomendadas. Cada uma tem alternativa:
     - a torcida aparece 0,8–1,5 s no fim do abraço (dá para um corte fixo de 2 s, com a cena mais longa); o treinador, 1,5 s antes da
       reação de quem sofreu (dá para mais tempo ou dentro do abraço);
@@ -377,6 +404,7 @@
 
 ## ✅ Entregue nesta rodada
 
+- ⚽ Mais chutes e mais gols: a IA não solta mais o passe perto da área que bateria no adversário, arranca quando tem espaço e sai jogando mais direto; o chute de jogo erra como no jogo de verdade (com marcação, de corpo de lado e em disparada); o goleiro não empurra mais a bola solta para o próprio gol. Chutes 8,6 → 12,2 por partida, no alvo 55% → 41–44%, gols 1,70 → 2,05 (itens 26 e 27, #673).
 - 🔁 A volta à partida online: se a página do jogo recarregar no meio de uma partida do Online 3D, quem caiu volta para o mesmo jogo, no mesmo minuto e com o mesmo placar (o celular refaz a partida em segundos com o que o outro aparelho guardou); quem ficou espera até 90 segundos vendo um aviso com a contagem e o andamento, sem perder por W.O.; ninguém mais entra no lugar de quem caiu (item 44, #674).
 - 📸 Os fotógrafos atrás do gol: 20 fotógrafos de campo atrás das placas do fundo, sentados ou de joelhos, com a teleobjetiva e o colete; eles acompanham a bola com a cabeça e a lente, erguem a câmera no lance perto do gol e na comemoração, e de noite o flash pisca; não atrapalham a câmera do gol nem os replays e não pesam no celular; só desenho, o jogo continua igual (item 48, #674).
 - 🛠️ Miúdos de teste e de tela: o Editar time no celular pequeno sem cartas encostadas, o botão A do controle logo depois de um toque, o teste do estádio que esperava pouco a torcida carregar, o teste do pré-jogo na tela cheia, o teste da pressão com o clássico e os tempos do CI (itens 119, 123, 137–140, #674).
