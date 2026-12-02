@@ -3571,8 +3571,15 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
 - **Testes**: `teste-estadio-generico` (Node, padrão; os 5 de exemplo + a base inteira: G1 forma válida/quina/túnel, G2
   lugares no degrau e fora dos sólidos, G3 festa, G4 câmera de TV, G5 trilhos do pré-jogo, G6 clássico, G7 desempenho, G8 sem
   forma nada muda, G9 os homônimos: o da mesma cidade com a forma da principal e os do Brasil com forma válida — os de outra
-  cidade com forma entram em G1–G7 como "<chave>|<cidade>"); `teste-prejogo` item 14 com os Aflitos; prints de conferência
-  `tools/prints-estadios.mjs`.
+  cidade com forma entram em G1–G7 como "<chave>|<cidade>"; G10 os lotes entregues do item 55, a lista FIXA de cada lote em
+  `tools/estadios/lotes.json`, e toda entrada com ≥ 30 mil lugares com forma válida); `teste-prejogo` item 14 com os Aflitos;
+  prints de conferência `tools/prints-estadios.mjs` (`--retomar`, `--dpr`).
+- **O forro da cobertura** (revisão do lote 2 do item 55): a face virada para baixo só recebe a luz do hemisfério de baixo, a
+  cor da grama (`cena.js hemiChao`), e o forro saía verde-escuro. `render/estadio-generico.js comForroNeutro` (nos materiais
+  da chapa, da estrutura e da malha de cá, encadeado com a luz falsa e a sombra do estádio) troca no `lights_fragment_begin` a
+  cor de baixo pela luminância dela (o mesmo brilho, cinza) nas faces com a normal do mundo para baixo (y < −0,25; inteira
+  abaixo de −0,7); o resto igual. `FORRO.uNeutro` (1; 0 = como antes) e a troca que não acha o trecho avisa no console.
+  Só desenho (fecho 0); as mesmas chamadas. Teste: `teste-estadio` item 17 (`--so-forro`).
 - **Homônimo de outra cidade com forma própria** (item 8 da FILA: o Estádio Centenário de Caxias do Sul, do Caxias, ×
   o Estadio Centenario de Montevidéu): a entrada da pesquisa (`tools/estadios/pesquisa-forma-homonimos.json`) leva `cidade`; o
   `gerar-formas.mjs` grava a forma no homônimo daquela cidade (`homonimos[chave]`) e o ajuste à mão dele é a chave

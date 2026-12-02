@@ -130,7 +130,7 @@ export const TEMPOS_NAVEGADOR = {
   'teste-carga.mjs': 36,
   'teste-controles.mjs': 64,
   'teste-editor-tela.mjs': 70, // item 125, revisão: + o item 16 (3 páginas com ?tm, ~+20 s)
-  'teste-estadio.mjs': 400, // item 69, PR 3: + o impostor (9c, 14d/14e nos 2 aparelhos e a página sem o modelo, 15: ~+60 s); item 46: + a sombra do estádio (16: 3 páginas do celular, ~+100 s; 357 s aqui com outro agente rodando)
+  'teste-estadio.mjs': 440, // item 69, PR 3: + o impostor (9c, 14d/14e nos 2 aparelhos e a página sem o modelo, 15: ~+60 s); item 46: + a sombra do estádio (16: 3 páginas do celular, ~+100 s; 357 s aqui com outro agente rodando) Lote 2 do item 55: + o forro (17: 1 página do celular com o pré-jogo, ~+40 s).
   // (item 29: + o 4b em 11 telas do PC e no celular e o 15, uma página ?tm com nomes longos em 5 telas — estimado ~+90 s;
   // acertar pelo log do CI; a revisão somou 2 páginas no 15 — o pedido misto e a TM Cond bloqueada —, ~+40 s)
   // (item 109: 580,3 s no log do CI do #614, navegador)
