@@ -5233,7 +5233,10 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   `online.js`, as amostras dos pacotes que chegaram na janela, no mínimo as 6 últimas): a mediana pelas faixas da linha "Conexão
   boa/razoável/lenta" do lobby do TM (≤ 80 / ≤ 160 ms) e o p95 pelo atraso D que o lockstep consegue esconder (≤ 160 ms: D ≤ 6;
   ≤ 300: o teto D 10). Verde com 3, âmbar com 2, vermelho com 1, as que faltam apagadas; sem pacote há 0,75 s ('instavel') ou 5 s
-  ('aguardando'): 1 barra, a 1ª piscando a 1 Hz (parada com "reduzir movimento"). Uma leitura a cada 0,5 s; descer vale na hora,
+  ('aguardando'): 1 barra, a 1ª piscando a 1 Hz (parada com "reduzir movimento"). O instável é só a FALTA DE PACOTE
+  (`conexaoDoSinal(semPacoteMs, motivo)`, pura), nunca o "parado" do `online.js` (o jogo esperando a entrada do outro com os pacotes
+  chegando: o aviso da espera já diz o motivo), e antes dos 5 s não vale com um motivo conhecido do outro para mandar menos (a cena
+  dele, E_CENA; o pré-jogo ou a tela antes do jogo dele; uma pausa combinada) — esperar a cena do outro não é conexão ruim (item 30). Uma leitura a cada 0,5 s; descer vale na hora,
   subir só com 2 leituras seguidas acima (vale a menor), a 1ª leitura e a 1ª depois do instável na hora; o DOM só quando muda. Some
   com a pausa aberta, o replay, a comemoração, a substituição, a cena e a faixa do fim (como o ≡) e no fim do jogo/dessincronia. Só
   página e leitura da sessão: o `online.js` e o mundo intocados (fecho 0, hashes IGUAIS). Testes: `teste-online` O18 (a régua, a

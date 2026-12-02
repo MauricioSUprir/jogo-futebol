@@ -243,7 +243,8 @@ function rodar(cfg) {
       rede.jogo(d.lado, ab);
       const est = O.estadoConexao(d.s, ms);
       d.msSessao += performance.now() - tp;
-      if (d.med && d.med.ler(ms, d.s.rtts, d.s.recebidos, est.estado)) d.sinais.push([ms, d.med.sinal.estado, d.med.sinal.barras, d.med.leitura?.mediana ?? null, d.med.leitura?.p95 ?? null]);
+      // (a conexão que a página dá ao sinal: a falta de pacote — conexaoDoSinal —, nunca o "parado" do online.js)
+      if (d.med && d.med.ler(ms, d.s.rtts, d.s.recebidos, typeof OPG.conexaoDoSinal === 'function' ? OPG.conexaoDoSinal(est.semPacoteMs, false) : est.estado)) d.sinais.push([ms, d.med.sinal.estado, d.med.sinal.barras, d.med.leitura?.mediana ?? null, d.med.leitura?.p95 ?? null]);
       if (d === A && cfg.ausencia && est.estado === 'aguardando' && viuAguardando == null && ms >= cfg.ausencia.de) viuAguardando = ms - cfg.ausencia.de;
       if (d.s.dessinc && d === A && dessincA == null) dessincA = d.s.n;
       if (d.s.dessinc && d === B && dessincB == null) dessincB = d.s.n;
@@ -452,9 +453,15 @@ let xAusencia = null;
       for (const [lb, c] of seq) v = OPG.proximoSinal(v, L(lb), c);
       if (v.estado !== e || v.barras !== b) erros.push(`${nome}: ${v.estado}/${v.barras} (esperado ${e}/${b})`);
     }
+    // a conexão que o sinal lê: a falta de pacote, menos com um motivo do outro (a cena, o pré-jogo, a pausa) antes dos 5 s
+    if (typeof OPG.conexaoDoSinal !== 'function') erros.push('sem conexaoDoSinal');
+    else for (const [sp, mot, esp] of [[100, false, 'ok'], [O.INSTAVEL_MS, false, 'instavel'], [O.INSTAVEL_MS + 500, true, 'ok'], [O.AGUARDANDO_MS - 1, true, 'ok'], [O.AGUARDANDO_MS, true, 'aguardando'], [O.AGUARDANDO_MS, false, 'aguardando']]) {
+      const r = OPG.conexaoDoSinal(sp, mot);
+      if (r !== esp) erros.push(`conexão ${sp} ms ${mot ? 'com' : 'sem'} motivo: ${r} (esperado ${esp})`);
+    }
   }
-  linha('O18a o sinal: as faixas pela mediana (≤ 80 / ≤ 160 ms) e pelo p95 (≤ 160 / ≤ 300), a menor das duas; sobe só com 2 leituras seguidas, desce na hora, sem pacote "instável" na hora',
-    tem ? (erros.length ? erros.slice(0, 4).join('; ') : '9 faixas e 11 sequências certas') : 'sem leituraSinal/proximoSinal/criarMedidorSinal', '0 erradas', tem && !erros.length);
+  linha('O18a o sinal: as faixas pela mediana (≤ 80 / ≤ 160 ms) e pelo p95 (≤ 160 / ≤ 300), a menor das duas; sobe só com 2 leituras seguidas, desce na hora, sem pacote "instável" na hora (menos com a cena, o pré-jogo ou a pausa do outro antes dos 5 s)',
+    tem ? (erros.length ? erros.slice(0, 4).join('; ') : '9 faixas, 11 sequências e 6 casos da conexão certos') : 'sem leituraSinal/proximoSinal/criarMedidorSinal', '0 erradas', tem && !erros.length);
   // b) o medidor nas redes de verdade (o que fica à vista: a fração das leituras depois dos primeiros 3 s)
   const fr = (sin, de, ate, f) => { const x = sin.filter(r => r[0] >= de && r[0] < ate); return x.length ? x.filter(f).length / x.length : NaN; };
   const trocas = sin => sin.reduce((n, r, i) => n + (i && (r[1] !== sin[i - 1][1] || r[2] !== sin[i - 1][2]) ? 1 : 0), 0);

@@ -163,6 +163,17 @@ export function proximoSinal(ant, leitura, conexao) {
   const n = (ant.n | 0) + 1, pend = ant.n > 0 ? Math.min(ant.pend, b) : b;
   return n >= SINAL.sobe ? { estado: 'ok', barras: pend, pend: 0, n: 0 } : { ...ant, pend, n };
 }
+/**
+ * A conexão que o sinal lê (pura): a falta de pacote há semPacoteMs. Sem pacote há AGUARDANDO_MS (5 s) → 'aguardando'; há
+ * INSTAVEL_MS (0,75 s) → 'instavel', MENOS quando o outro tem um motivo conhecido para mandar menos (a cena dele — E_CENA —, o
+ * pré-jogo ou a tela antes do jogo dele, uma pausa combinada): a espera pela cena do outro não é conexão ruim (a regra do item 30;
+ * o selo de antes nem aparecia com o aviso da espera na tela). Nunca o "parado" do online.js (o jogo esperando a entrada do outro
+ * com os pacotes chegando: o aviso da espera já diz o motivo).
+ */
+export function conexaoDoSinal(semPacoteMs, motivo) {
+  if (semPacoteMs >= O.AGUARDANDO_MS) return 'aguardando';
+  return semPacoteMs >= O.INSTAVEL_MS && !motivo ? 'instavel' : 'ok';
+}
 /** O nome do sinal para o leitor de tela (o aria-label; na tela, só as barras). */
 export function rotuloSinal(sinal) {
   if (!sinal || sinal.estado === 'medindo') return 'Sinal da conexão: medindo';
@@ -486,8 +497,10 @@ export function criarPaginaOnline(opc) {
       mostrar('espera', `Aguardando ${nomeOutro}…`, espera(c, false));
     } else esconder();
     // (item 42) o sinal (antes: o selo "Conexão instável", só com o instável e sem aviso maior): sempre à vista no jogo, 2 leituras
-    // por segundo; na tela antes do jogo ele mede, mas o #hud está escondido atrás dela
-    atualizarSinal(agora, c.estado, true);
+    // por segundo; na tela antes do jogo ele mede, mas o #hud está escondido atrás dela. O instável é a FALTA DE PACOTE (não o
+    // "parado" do online.js: esperar a cena do outro não é conexão ruim — item 30)
+    const motivo = !!pausa || !!pausaDele || (faseRemota >= 0 && faseRemota < 3) || !!(s.estadoRemoto & E_CENA);
+    atualizarSinal(agora, conexaoDoSinal(c.semPacoteMs, motivo), true);
     return !!pausa;
   }
 
