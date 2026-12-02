@@ -169,7 +169,7 @@ import { criarPartida, passoPartida, entradaDemoPartida, minutoDeJogo, acrescimo
 // o tempo de jogo e a dificuldade (item 33; puro, fora do fecho do hash: os ciclos da pausa, os textos, o pedido do TM)
 import { ajustesDoPedido, classicoDoPedido, notasOcultasDoPedido, minutosValidos, nivelValido, proximaDuracao, proximoNivel, duracaoAnterior, nivelAnterior, maisFacil, nivelDoPasso, textoDuracao, textoNivel, resultadoComAjustes } from './ajustes-partida.js';
 // o relógio do placar em MM:SS (item 32): a conta pura FORA do fecho do hash (só lê m.tick e m.partida)
-import { segundoDeJogo } from './relogio-placar.js';
+import { segundoDeJogo, textoMinuto } from './relogio-placar.js';
 import { montarFalta } from './faltas.js';
 import { pressionadorVisivel } from './defesa.js';
 // a bola alta (o mesmo predicado que barra o disparo do carrinho): na defesa, o L e o X apertados com ela ficam LANÇAMENTO
@@ -207,7 +207,7 @@ import { registrarElenco } from './elenco.js';
 // replays nas paradas: o classificador de lances (puro; fora do fecho do hash: só lê o mundo e os eventos)
 import { criarLances, lancesPasso, decidirReplay, registrarReplay, montaNoProximoPasso, REPLAY_PARADA } from './lances.js';
 // a súmula da partida (o resultado do TM e as estatísticas das cenas; puro, só lê: fora do fecho do hash)
-import { criarSumula, sumulaPasso, resultadoTM, minutoTM, estatisticas as estatisticasDaSumula, autoresPorTime, melhorEmCampo } from './sumula.js';
+import { criarSumula, sumulaPasso, resultadoTM, minutoTM, acrescimoTM, estatisticas as estatisticasDaSumula, autoresPorTime, melhorEmCampo } from './sumula.js';
 // a pausa do item 58: o cartão do meu time lê o rascunho da escalação (o time que VAI valer, com a edição na fila) — puros, só
 // leem; a cor do time sem o TM é a da escalação do pré-jogo
 import { rascunhoDe } from './escalacao.js';
@@ -4364,7 +4364,8 @@ function mostrarSimulando() {
   // minuto (o hud.relogio sai cedo e só escreve o que mudou). A disputa não tem relógio: o placar dela fica sem ele também
   // enquanto simula
   hud.relogio(mundo.disputa ? null : lerRelogio());
-  const t = mundo.disputa ? textoPlacar() : `${minutoTM(mundo)}' · ${textoPlacar()}`;
+  // (o minuto nos acréscimos "45+2'", como a tarja das cenas: item 82)
+  const t = mundo.disputa ? textoPlacar() : `${textoMinuto(minutoTM(mundo), acrescimoTM(mundo))} · ${textoPlacar()}`;
   if (t === textoSimulando) return;
   textoSimulando = t;
   hud.faixa({ titulo: mundo.disputa ? 'Simulando o resto da disputa…' : 'Simulando o resto da partida…', placar: t });
@@ -4495,7 +4496,7 @@ function atualizarBancoHud() {
 }
 function mostrarAvancando() {
   hud.relogio(lerRelogio());
-  const t = `${minutoTM(mundo)}' · ${textoPlacar()}`;
+  const t = `${textoMinuto(minutoTM(mundo), acrescimoTM(mundo))} · ${textoPlacar()}`;
   if (t === textoSimulando) return;
   textoSimulando = t;
   hud.faixa({ titulo: 'Avançando até a sua entrada…', placar: t });

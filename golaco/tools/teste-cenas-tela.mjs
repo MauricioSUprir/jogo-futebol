@@ -1209,6 +1209,14 @@ async function caixasSinteticas(pg) {
     const assentar = () => { for (const a of document.getAnimations()) { try { a.finish(); } catch { /* (infinita) */ } } };
     const nova = () => { for (const id of ['tarja-placar', 'painel-est', 'tarja-cena']) document.getElementById(id)?.remove(); return T.criarTelaCenas({ raiz: document.getElementById('hud') }); };
     const out = { tela: `${W}×${H}`, toque: document.documentElement.classList.contains('com-toque'), online: [], cena: [] };
+    // I2b (item 82): os gols nos acréscimos na tarja ("45+2'", "90+3' (p)"), pelo `acrescimo` que a súmula passa
+    {
+      const tela = nova();
+      tela.placar({ times, gols: [2, 1], autores: { 0: [{ nome: 'Albuquerque', gols: [{ minuto: 12, penalti: false, contra: false }, { minuto: 45, acrescimo: 2, penalti: false, contra: false }] }], 1: [{ nome: 'Vasconcelos', gols: [{ minuto: 90, acrescimo: 3, penalti: true, contra: false }] }] } });
+      assentar();
+      out.acrescimos = [...document.querySelectorAll('#tarja-placar .tp-autores > *')].map(e => e.textContent.replace(/\s+/g, ' ').trim());
+      tela.placar(null);
+    }
     // I13: o online (a faixa do intervalo no meio, os botões de toque como no jogo)
     const fx = document.getElementById('faixa');
     for (const n of [1, 2, 3]) {
@@ -1287,7 +1295,9 @@ if (roda('I')) try {
     a.cena ? `tick ${a.tick0}; fases ${a.fases.join(' → ')}; o tick mudou em ${a.tickMudou} quadros antes do geral; ${a.quadros} quadros` : 'nenhuma cena (só a faixa)',
     'apito → campo → tunel → torcida → [lances] → estatisticas → geral; 0', a.cena && a.tickMudou === 0 && a.fases[0] === 'apito' && a.fases.includes('estatisticas') && a.fases.at(-1) === 'geral');
   const gols1 = (a.sumula?.gols ?? []).filter(x => x.minuto <= 45);
-  const autOk = a.tarjaTexto && gols1.every(x => (a.tarjaTexto.autores[x.time] ?? []).some(t => t.includes(`${x.minuto}'`)));
+  // (o minuto como a tarja escreve: "45+2'" nos acréscimos, item 82)
+  const minTxt = x => `${x.minuto}${x.acrescimo > 0 ? `+${x.acrescimo}` : ''}'`;
+  const autOk = a.tarjaTexto && gols1.every(x => (a.tarjaTexto.autores[x.time] ?? []).some(t => t.includes(minTxt(x))));
   meta('I2 a tarja do placar com os autores do 1º tempo (os minutos da súmula) aparece na cena',
     a.tarjaTexto ? `${a.tarjaPlacar} quadros; "${a.tarjaTexto.gols}" · ${JSON.stringify(a.tarjaTexto.autores)} × súmula ${gols1.map(x => `${x.time}:${x.minuto}'`).join(', ')}` : 'não apareceu',
     '≥ 1 s; os autores certos', a.tarjaPlacar >= 60 && !!autOk && gols1.length > 0);
@@ -1316,6 +1326,10 @@ if (roda('I')) try {
   meta('I8 a tarja do placar e o painel não encostam no placar nem no "Pular" e ficam na tela (844×390 e 568×320)',
     `${enc.length} medidas; ${ruins.length} ruins${ruins.length ? ` (${ruins[0].tela} ${ruins[0].k}: dentro ${ruins[0].dentro}, placar ${ruins[0].placarHud.toFixed(0)} px, Pular ${ruins[0].pular.toFixed(0)} px)` : ''}`,
     '0 (folga ≥ 4 px)', enc.length > 0 && ruins.length === 0);
+  const acr = sint.map(x => (x.acrescimos ?? []).join(' / '));
+  const acrOk = acr.length > 0 && acr.every(t => /Albuquerque\s*12', 45\+2'/.test(t) && /Vasconcelos\s*90\+3' \(p\)/.test(t));
+  meta('I2b (item 82) os gols nos acréscimos na tarja do placar: "45+2\'" e "90+3\' (p)" (o `acrescimo` da súmula), o do tempo regulamentar "12\'"',
+    `${acr[0] || '(sem a tarja)'}${acr.some(t => t !== acr[0]) ? ` (difere em ${acr.filter(t => t !== acr[0]).length} telas)` : ''}`, "Albuquerque 12', 45+2' / Vasconcelos 90+3' (p), em todas as telas", acrOk);
   const cenaS = sint.flatMap(x => x.cena.map(c => ({ ...c, tela: x.tela, toque: x.toque })));
   const ruinsS = cenaS.filter(c => !c.painel || !c.dentro || (c.entre != null && c.entre < 4) || c.painelPlacar < 4 || c.painelPular < 4 || c.painelMenu < 4 || c.tarjaPlacar < 4 || c.tarjaPular < 4);
   const cedeu = cenaS.filter(c => !c.tarja).map(c => `${c.tela}${c.toque ? '' : ' PC'} ${c.n}`);
@@ -1758,7 +1772,8 @@ if (roda('F')) try {
       const golsTxt = tp?.ultimo?.gols ?? '';
       const nums = golsTxt.match(/\d+/g)?.map(Number) ?? [];
       const aut = tp?.ultimo?.autores ?? [[], []];
-      const golsOk = !!S1 && S1.gols.every(x => (aut[x.time] ?? []).some(t => t.includes(`${x.minuto}'`))) && [0, 1].every(t => (aut[t] ?? []).join(' ').split("'").length - 1 === S1.gols.filter(x => x.time === t).length);
+      const minTxt = x => `${x.minuto}${x.acrescimo > 0 ? `+${x.acrescimo}` : ''}'`;
+      const golsOk = !!S1 && S1.gols.every(x => (aut[x.time] ?? []).some(t => t.includes(minTxt(x)))) && [0, 1].every(t => (aut[t] ?? []).join(' ').split("'").length - 1 === S1.gols.filter(x => x.time === t).length);
       meta('F3 a tarja do placar final: o placar do mundo e os autores da súmula (cada gol com o minuto, do lado do time), só no plano do placar',
         tp?.n ? `${tp.n} quadros em ${JSON.stringify(tp.fases)}; "${golsTxt}" · ${JSON.stringify(aut)} × súmula ${S1?.gols.map(x => `${x.time}:${x.minuto}'${x.contra ? '(c)' : ''}`).join(', ') || 'sem gols'}, placar ${S1?.placar.join('–')}` : 'não apareceu',
         `${f2(8)} s no plano placar; iguais`, !!tp?.n && Object.keys(tp.fases).join() === 'placar' && Math.abs(tp.n / 60 - 8) <= 0.1 && nums.join() === (S1?.placar ?? []).join() && golsOk && (S1?.gols.length ?? 0) > 0);

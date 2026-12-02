@@ -1,6 +1,7 @@
 // O relógio do placar em MM:SS (item 32 da FILA; dono, 17/10: "o placar com mais a cara do Total Match, um pouco MAIOR e o
 // relógio com os SEGUNDOS além dos minutos"). PURO: sem DOM, sem three.js, sem rng e SEM import — fica FORA do fecho do hash
-// (tools/fecho-hash.mjs): só o main.js e o hud.js o importam e ele só LÊ os campos do mundo (m.tick, m.partida). Contrato
+// (tools/fecho-hash.mjs): só o main.js, o hud.js e o cenas-tela.js (o textoMinuto, item 82) o importam e ele só LÊ os campos
+// do mundo (m.tick, m.partida). Contrato
 // "Placar (17/10)" no CONTRATOS.md; teste: tools/teste-relogio-placar.mjs.
 //
 // O tempo de jogo anda 45 min por tempo (2 × 4 min reais viram 2 × 45: 11,25 segundos de jogo por segundo real). O minuto
@@ -47,4 +48,14 @@ export function textoRelogio(r) {
   s = Math.max(0, Math.floor(s));
   const texto = `${dois(Math.floor(s / 60))}:${dois(s % 60)}`;
   return ac ? { texto, extra: `+${ac.anunciado}`, formato: 'acrescimo' } : { texto, extra: '', formato: 'jogo' };
+}
+
+/**
+ * O minuto de um lance na tarja das cenas e nas faixas do meio (item 82 da FILA): "12'", e nos acréscimos "45+2'" / "90+3'",
+ * como na TV. minuto = o minutoTM da súmula (1–45 / 46–90: o que vai ao TM); acrescimo = os minutos de acréscimo JÁ
+ * decorridos no lance (a mesma conta do "decorrido" do acrescimoDeJogo: floor; 0, null ou ausente = sem o "+"). Na mesma
+ * régua do minuto do jogo (o minuto que COMEÇOU, como o "47:13" do relógio): o gol dos 47:13 é "45+2'". Puro.
+ */
+export function textoMinuto(minuto, acrescimo = 0) {
+  return `${minuto}${acrescimo > 0 ? `+${acrescimo}` : ''}'`;
 }
