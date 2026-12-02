@@ -11,7 +11,7 @@
 // minimapa fica EMBAIXO no meio, entre o analógico e os botões (ajustarBaixo; no PC ele já ficava), e o nome do jogador com a
 // bola fica nos CANTOS de baixo — o do time da esquerda do placar à esquerda, o da direita à direita (nomeCanto).
 
-import { aoTocar, engolirClique } from './toque-botao.js';
+import { aoTocar, engolirClique, clicarPeloControle } from './toque-botao.js';
 // o texto do relógio do placar em MM:SS (item 32): a conta pura, fora do fecho do hash
 import { textoRelogio } from './relogio-placar.js';
 
@@ -1067,7 +1067,8 @@ export function criarHud(opc) {
       if (!lista.length) return;
       const at = document.activeElement, i = lista.indexOf(at);
       if (acao === 'ok') {
-        if (i >= 0 && at.tagName === 'BUTTON') at.click();
+        // (item 140) o click do controle leva a marca da origem: o toque de antes não o engole
+        if (i >= 0 && at.tagName === 'BUTTON') clicarPeloControle(at);
         else if (i < 0) focar(lista[0]);
         return;
       }

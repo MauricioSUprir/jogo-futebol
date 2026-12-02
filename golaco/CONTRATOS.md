@@ -3002,7 +3002,10 @@ e de perto).
   as camadas que somem no `pointerdown` (pular o replay, a comemoração, avançar o pré-jogo, o fundo da pausa) engolem o
   click do mesmo toque (senão ele caía no ≡ e reabria a pausa) — com o evento, enquanto AQUELE dedo está na tela e até
   450 ms depois de ele sair (o click vem depois do pointerup, por mais que o dedo demore; um dedo cujo pointerup nunca
-  veio deixa de valer em 8 s); sem o evento, nos próximos 450 ms.
+  veio deixa de valer em 8 s); sem o evento, nos próximos 450 ms. Só o click SEM a marca da origem é engolido (item 140): o
+  do controle (o Ⓐ na pausa e na Ajuda, `hud.js navegarPad`) sai por `clicarPeloControle(el)`, que marca o elemento durante o
+  `el.click()` — antes, o Ⓐ até 450 ms depois de um toque que agiu (o ≡, um item da pausa) era engolido como o click do toque
+  (`teste-pausa-tela` P16, `--so toque`). Click de controle novo passa por ela, nunca pelo `el.click()` direto.
 - **Entrada**: `definirFase(visivel, agora, posseRival)` — `agora` (a do mundo no passo, sem a histerese de 0,25 s dos
   botões visíveis) fixa o sentido de J/K/O/G e A/B/Y/RB no aperto; com `posseRival` (o adversário com a bola no pé), o toque
   no botão grande ainda visível como CHUTE vale pelo TROCAR (`botaoQueVale`; só o grande — nas outras vagas o da defesa é

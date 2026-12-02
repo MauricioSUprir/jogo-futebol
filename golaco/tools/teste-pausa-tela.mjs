@@ -54,10 +54,14 @@
 //       tentar de novo)" à vista nas Opções — também no celular, onde a linha da qualidade some sem a queda —, numa linha só e
 //       inteira de 844×390 a 568×320, e as Opções sem rolar (o P2); no PC ("Agora: Média … a Alta") em 1280×720 e nas janelas
 //       baixas (1366×600, 1280×520, 1000×520, 800×600). Sem a queda (a base) reprova
+//   (item 140)
+//   P16 no celular (844×390, toque) o Ⓐ do controle 200 ms depois de um toque que agiu (o ≡ abre a pausa; o click que o navegador
+//       gera depois do toque é engolido por 450 ms) aperta o botão em foco (o "Voltar ao jogo": a pausa fecha) — o click do
+//       controle leva a marca da origem (toque-botao.js clicarPeloControle); na base ele era engolido. E 700 ms depois, o de controle
 //   S1  o mundo parado com a pausa aberta (0 passos em 60 quadros; 10 em 10 fechada); no online o jogo anda (de propósito: ≥ 1 passo
 //       e ≥ 40% dos passos POR QUADRO do rAF de B da janela fechada — item 45, C15)
 //   S2  0 erros no console        S5  a menor letra ≥ 11 px (o campinho ≥ 10 em 568×320)
-//   node tools/teste-pausa-tela.mjs [--raiz <pasta golaco>] [--so cel|pc|tm|online|notas|queda]
+//   node tools/teste-pausa-tela.mjs [--raiz <pasta golaco>] [--so cel|pc|tm|online|notas|queda|toque]
 // (--raiz: mede outra cópia do jogo — a base a5abaa4e tem de REPROVAR)
 import path from 'node:path';
 import { servidor, abrir, RAIZ as RAIZ_PADRAO } from './lib/navegador.mjs';
@@ -80,7 +84,7 @@ const res = [];
 const meta = (nome, medido, alvo, ok) => { res.push({ nome, medido, alvo, ok: !!ok }); console.log(`${ok ? 'PASSOU  ' : 'REPROVOU'}  ${nome}\n          ${medido}  (alvo: ${alvo})`); };
 const erros = [];
 // as coletas das metas (cada sessão soma aqui; as metas saem no fim)
-const P = { p1: [], p1n: 0, p2: [], p2n: 0, p6: [], p6n: 0, s5: [], s5n: 0, p3: [], p4: [], p5: [], p7: [], p8: [], p9: [], p10: [], p10custo: [], s1: [], p11: [], p11n: 0, p12: [], p13: [], p15: [] };
+const P = { p1: [], p1n: 0, p2: [], p2n: 0, p6: [], p6n: 0, s5: [], s5n: 0, p3: [], p4: [], p5: [], p7: [], p8: [], p9: [], p10: [], p10custo: [], s1: [], p11: [], p11n: 0, p12: [], p13: [], p15: [], p16: [] };
 // (item 125) a área do campo da BASE (29d67bad; o mapa do item 125, a mesma pausa, com o entalhe no celular) e a meta de cada tela
 const CAMPO_BASE = { '1920x1010': [554, 444, 1.30], '1280x720': [362, 290, 1.30], '1024x768': [285, 228, 1.30], '844x390': [282, 226, 1.30], '667x375': [282, 226, 1.15], '568x320': [220, 173, 1.10] };
 const CORTADOS_MAX = { '1920x1010': 0, '1280x720': 0, '1024x768': 0, '844x390': 0, '667x375': 1, '568x320': 5 };
@@ -1087,8 +1091,53 @@ async function sessaoQueda() {
   }
 }
 
+/**
+ * P16 (item 140) o Ⓐ do controle logo depois de um toque: o toque no ≡ abre a pausa (aoTocar: o click que o navegador gera depois
+ * desse toque é engolido por 450 ms) e, 200 ms depois do pointerup (marcado na própria página, sem depender da volta do
+ * Playwright), o foco no "Voltar ao jogo" e o Ⓐ (a ação menu-ok, como o entrada.js manda: hud.navegarPad → o click do botão
+ * em foco). O botão tem de agir: o comando 'continuar' chega e a pausa fecha. Antes, o click do controle era engolido como se fosse
+ * o do toque (a pausa ficava aberta). O de controle: o Ⓐ 700 ms depois do toque (fora da janela) também age.
+ */
+async function sessaoControleToque() {
+  const s = await abrir({ largura: 844, altura: 390, dpr: 1, toque: true });
+  const pg = s.pagina;
+  try {
+    await pg.goto(`${srv.url}index.html?${Q}&toque=1&entalhe=1`, { waitUntil: 'load' });
+    await pronta(pg);
+    await carregarPausa(pg);
+    await manual(pg);
+    for (const ms of [200, 700]) {
+      await pg.evaluate(() => { const g = window.__golaco; g.fecharMenu(); g.limparComandosVistos?.(); document.activeElement?.blur?.(); });
+      await quadros(pg, 2);
+      await pg.evaluate(ms => {
+        window.__p16 = null;
+        addEventListener('pointerup', e => {
+          const tUp = e.timeStamp;
+          setTimeout(() => {
+            const g = window.__golaco, abertoAntes = g.estado().menuAberto, b = document.getElementById('btn-continuar');
+            b?.focus();
+            const focado = document.activeElement === b;
+            g.acao('menu-ok');
+            window.__p16 = { dt: performance.now() - tUp, abertoAntes, focado, abertoDepois: g.estado().menuAberto, vistos: g.comandosVistos.map(x => x[0]) };
+          }, ms);
+        }, { capture: true, once: true });
+      }, ms);
+      const m = await centro(pg, '#btn-menu');
+      if (!m) { P.p16.push({ ok: false, medido: `${ms} ms: sem o ≡` }); continue; }
+      await pg.touchscreen.tap(m.x, m.y);
+      await pg.waitForFunction(() => window.__p16 != null, null, { timeout: 10000 }).catch(nada);
+      await pg.waitForTimeout(100);
+      const r = await pg.evaluate(() => ({ ...window.__p16, aberto: window.__golaco.estado().menuAberto }));
+      const ok = !!r.abertoAntes && r.focado && !r.abertoDepois && !r.aberto && r.vistos?.includes('continuar') && (ms > 450 || r.dt < 450);
+      P.p16.push({ ok, medido: `Ⓐ ${Math.round(r.dt ?? -1)} ms depois do toque: a pausa ${r.abertoAntes ? 'aberta' : 'FECHADA'} pelo toque, o foco ${r.focado ? 'no Voltar ao jogo' : 'FORA'}, depois do Ⓐ ${r.abertoDepois || r.aberto ? 'AINDA ABERTA' : 'fechada'} (comandos: ${(r.vistos ?? []).join(', ') || 'nenhum'})` });
+    }
+  } catch (e) { erros.push(`P16: ${e.stack ?? e}`); }
+  finally { erros.push(...s.erros.map(x => `P16: ${x}`)); await s.navegador.close(); }
+}
+
 // ------------------------------------------------------------------ as sessões
 const t0 = Date.now();
+if (!SO || SO === 'cel' || SO === 'toque') await sessaoControleToque();
 if (!SO || SO === 'cel') await sessaoCelular();
 if (!SO || SO === 'pc') await sessaoPC();
 if (!SO || SO === 'tm') {
@@ -1122,6 +1171,7 @@ if (P.p7.length) meta('P7 leitor de tela: "Pausa: …", grupos das Opções com 
 if (P.p8.length) meta('P8 a cara do TM sem ?tm (a TM Cond 600/800 carregada nos itens, barra #22c55e, contraste ≥ 4,5:1 e ≥ 3:1)', P.p8.map(x => x.medido).join(' | '), 'tudo certo', P.p8.every(x => x.ok));
 if (P.p12.length) meta('P12 nomes cortados ("…") no campinho (PC 0; 844 0; 667 ≤ 1; 568 ≤ 5)', P.p12.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'nos limites', P.p12.every(x => x.ok));
 if (P.p13.length) meta('P13 PC 1920×1010: a letra mínima dos submenus (rótulos ≥ 14, títulos ≥ 20, valores ≥ 20)', P.p13.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'todas', P.p13.every(x => x.ok));
+if (P.p16.length) meta('P16 o Ⓐ do controle 200 ms depois de um toque que agiu (o ≡) aperta o botão em foco (item 140; e 700 ms depois, o de controle)', P.p16.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'a pausa fecha e o continuar chega nos dois', P.p16.every(x => x.ok));
 if (P.p9.length) meta('P9 o toque: o X no lugar do ≡ fecha e não reabre; tocar no jogo fecha; a faixa vazia não', P.p9.map(x => `${x.ok ? 'ok' : 'FALHA'} ${x.nome}: ${x.medido}`).join(' | '), 'tudo certo', P.p9.every(x => x.ok));
 if (P.p10custo.length || P.p10.length) {
   const custo = (meio, nome) => P.p10custo.find(x => x.meio === meio && x.nome === nome)?.n ?? null;
