@@ -499,9 +499,10 @@ function yawEntrada() { return mundo.disputa && MOD_DISP ? MOD_DISP.yawDisputa(m
 // bola parada no estilo FIFA (render/bola-parada.js, sob demanda): câmera atrás do cobrador (bp.yaw) e a mira (a linha, o anel
 // do alvo e o arco da curva). O programa da mira (um ShaderMaterial) compila na CARGA do módulo (renderer.compile, sem esperar;
 // item 65): a 1ª cobrança mirada da pessoa não paga a compilação
-const bp = { tela: null, carga: null, yaw: null, plano: null, linha: true };
+const bp = { tela: null, carga: null, yaw: null, plano: null, linha: true, baixaPx: 0 };
 const carregarBP = () => (bp.carga ??= import('./render/bola-parada.js').then(md => {
   bp.tela = md.criarTelaBolaParada(cena3d.cena);
+  bp.baixaPx = md.TELA_BAIXA;
   aquecerMira();
 }));
 /**
@@ -1087,6 +1088,10 @@ function tempoAteBola(j, b) {
 function faseDoMundo() {
   const m = mundo;
   if (m.posse != null) return timeDe(m.posse) === TIME_HUMANO ? 'ataque' : 'defesa';
+  // a bola parada do meu time, da bola morta até rolar (item 90): o ataque desde o apito — na montagem a posse fica sem dono
+  // até o cobrador pegar a bola (~1 s na falta e no escanteio) e os botões eram os da DEFESA (o grande, TROCAR); a do
+  // adversário segue defesa. Só a página: cada botão manda o bit dele (o mundo não lê a fase)
+  if (m.parada && !m.parada.rolou) return m.parada.time === TIME_HUMANO ? 'ataque' : 'defesa';
   if (m.voo && timeDe(m.voo.de) === TIME_HUMANO) return 'ataque';
   const c = jogadorPorId(m, idControlado());
   if (c && c.recebe) return 'ataque';
@@ -1688,7 +1693,9 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   else if (mundo.disputa) cam.definirCinema(MOD_DISP.planoCameraDisputa(mundo, planoDisputa, posDesenhada));
   if (!bp.carga && mundo.partida && /^(esc|tiro|pen)/.test(mundo.parada?.tipo)) carregarBP();
   // (assistindo, item 39: nenhuma cobrança é da pessoa — a TV de sempre, sem a câmera atrás do cobrador)
-  bp.plano = bp.tela && !cenaSub && !cenaGol && !cenaCartao && !cenaFim && !ASSISTIR_TM ? bp.tela.camera(mundo, TIME_HUMANO) : null;
+  // (a tela baixa com toque, item 88: o tiro de meta com a bola mais alta no quadro, fora da faixa dos botões)
+  bp.plano = bp.tela && !cenaSub && !cenaGol && !cenaCartao && !cenaFim && !ASSISTIR_TM
+    ? bp.tela.camera(mundo, TIME_HUMANO, window.innerHeight <= bp.baixaPx && document.documentElement.classList.contains('com-toque')) : null;
   bp.yaw = bp.plano?.yaw ?? null;
   cam.bolaParada(bp.plano?.plano);
   cam.atualizar(dt, alvoCam, corteCamera);
@@ -1734,12 +1741,12 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
     marcasLat.atualizar(mundo, semPosicao, agoraMs / 1000, dt);
     linhaImped.mostrar(null);
   } else {
-    marcas.atualizar(mundo, _bp, agoraMs / 1000, dt);
+    marcas.atualizar(mundo, _bp, agoraMs / 1000, dt, cam.camera);
     // a linha do lance já passou (congelada) no replay do impedimento: não fica parada de novo no jogo
     const ui = mundo.partida?.ultimoImped;
     if (linhaNoReplay != null && ui && ui.tick === linhaNoReplay && mundo.partida.estado !== 'jogo') linhaImped.mostrar(null);
     else linhaImped.atualizar(mundo, dt, renderizar);
-    marcasLat.atualizar(mundo, posDesenhada, agoraMs / 1000, dt);
+    marcasLat.atualizar(mundo, posDesenhada, agoraMs / 1000, dt, cam.camera);
   }
   if (bp.tela) {
     const cena = cenaGol || cenaSub || cenaCartao || cenaFim || ASSISTIR_TM, v = bp.tela.desenhar(cena ? null : mundo, cam.camera, dt, bp.linha);
@@ -1767,7 +1774,8 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   const cp = cam.camera.position;
   render.camera.x = cp.x; render.camera.y = cp.y; render.camera.z = cp.z;
   render.alfa = alfa;
-  if (marcas.grupo.visible) { _queda.x = marcas.grupo.position.x; _queda.z = marcas.grupo.position.z; render.queda = _queda; }
+  const aq = marcas.alvo;
+  if (aq) { _queda.x = aq.x; _queda.z = aq.z; render.queda = _queda; }
   else render.queda = null;
   render.quadros++;
   // HUD

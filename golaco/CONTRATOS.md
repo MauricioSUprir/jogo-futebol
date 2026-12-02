@@ -3860,9 +3860,22 @@ acusa o `config.js`, só o `CAMERA`, que a simulação não lê) e todo o resto 
   Livre (lê o foco; com a Altura e a Distância dele a geometria dos limites é a da pose que ele desenha — `perfilAjustado`,
   altura × fa, distância e largura × fd — e a lente presa pelo `segurarPose` perto do foco de agora — `camera-livre.js
   segurarTV`: z ≤ 70 e a caixa da arquibancada de cá; revisão R3: com a geometria da TV padrão, a Altura 20 e a Distância 0
-  deixavam a bola alta fora do quadro em 62% dos instantes na página, antes do item 66 34%). O foco de hoje fica na aproximada, no retrato, na transição de 0,6 s e no plano 'fechada' (o V11 do
-  teste-replay-paradas-tela intacto); a troca parte do estado (E.ok falso: a mola começa de onde está, sem salto). Não mudam:
-  a câmera do gol, a comemoração, as cenas, o plano geral, o pré-jogo, a disputa e as 5 câmeras próprias do Livre.
+  deixavam a bola alta fora do quadro em 62% dos instantes na página, antes do item 66 34%). Desde o item 85 também a
+  aproximada, o retrato (a janela em pé do PC), a transição de 0,6 s entre elas e o plano 'fechada' do replay (a bola com a
+  velocidade gravada à frente, o lance puxando como o controlado, o lado do lance; o olhar desviado para o lance e o fov do
+  plano por cima, como antes): a geometria é a do perfil de agora (`perfilCamera` com a mistura e o formato). O foco de antes
+  (`alvoLegado`/`molaLegada`) fica só no efeito do gol do treino e com `alvo.legado`; a troca parte do estado (E.ok falso: a
+  mola começa de onde está, sem salto). Não mudam: a câmera do gol, a comemoração, as cenas, o plano geral, o pré-jogo, a
+  disputa e as 5 câmeras próprias do Livre.
+- **Os planos fechados (item 85).** O que depende do tamanho do plano: a área — o plano que não põe a área inteira (as 6
+  pontas, |NDC| ≤ 0,94) e vê menos de `larguraArea` 30 m no foco fica com o gol (o pé e o alto das 2 traves:
+  `PONTOS_GOL`); nem ele, nada da área (antes o "meio" do intervalo vazio levava o foco para longe da bola; a TV, com 42 e
+  47,7 m, segue com o de antes) —; o limite de x perto do gol (`E.limX` só cresce: a aproximada já chega a 49,5) e a caixa da
+  freada (`max(area.limX, E.limX)`); o teto de aceleração × `min(1, n / acelDist)` (n = a distância da lente ao foco, `acelDist`
+  46 m: o mesmo giro do olhar em °/s² — a aproximada, a 18 m, com 150 m/s² ia a 480°/s² no p99,9); a zona morta de 2 m com ≥
+  `fechadaAte` 41,9 m vistos até `zonaFechada` 3 m com ≤ `fechadaDe` 23 m (com 2 m a aproximada ia e voltava mais que a de
+  antes com a pessoa passiva). A TV (42 e 47,7 m vistos, 47–50 m da lente) fica igual bit a bit; o Livre com a Distância baixa
+  (menos de 41,9 m vistos) passa a usar a zona morta maior, o teto menor e a área só pelo gol.
 - **A TV nova, por quadro (`focoTV`).** (1) A bola andando > `salto` 6 m num quadro = corte. (2) O ponto da bola P: no voo,
   bola + (queda − bola)·min(1, 0,5/tRest); no pé, o condutor + metade do caminho até a bola + a velocidade dele filtrada
   (0,15 s) × 0,3 s (≤ 6 m); solta, bola + a velocidade dela filtrada × 0,3 s. (3) O lado do ataque com histerese de 0,5 s e o
@@ -3920,12 +3933,14 @@ acusa o `config.js`, só o `CAMERA`, que a simulação não lê) e todo o resto 
   no Golaço. Na página (`teste-camera-tela`): J1 ≤ 1,5 px da projeção e ≤ 0,2 m do Node, J2 a bola atrás do HUD 0, J3 a
   torcida com ≥ 1% da tela em ≥ 95% dos instantes, J4 ≥ 34 px, J5 ≤ a base + 2 chamadas e ≤ × 1,10 triângulos, A1 12/12, E2 a
   faixa da área ≥ 18%, E3 os jogadores na área ≥ 18 / 32 px, E7 ≤ 40 chamadas e ≤ 130 mil triângulos, E8 e F1.
-- **Fica** (FILA itens 85–87; as escolhas no "Depende do dono" 16): a mesma TV na aproximada, no retrato e no plano 'fechada';
-  o `enquadrar` do Livre com a bola alta; o tiro livre a 30–35 m no celular sem a área inteira; a TV que gira (D5).
+- **Fica** (FILA item 87; as escolhas no "Depende do dono" 16): o tiro livre a 30–35 m no celular sem a área inteira; a TV que
+  gira (D5). Os itens 85 (a mesma TV na aproximada, no retrato e no plano 'fechada') e 86 (o `enquadrar` do Livre com a bola
+  alta) estão FEITOS (acima e no contrato "Modo Livre").
 - **Testes.** `teste-camera` (Node, padrão; S sintético a 60 e 30 qps — S8 a bola alta: o chão debaixo dela nunca sai do
   quadro —, G geometria — a área, o escanteio e o tiro livre na TV, a projeção, o escanteio da pessoa em 106 estádios —, P 10
   partidas com o legado lado a lado, T o travado do Rumo ao Estrelato em 8 partidas, L a TV do Livre com a Altura e a
-  Distância nas pontas; `--rastro` confere com a página),
+  Distância nas pontas, P2 a aproximada e a janela em pé do PC com o legado lado a lado — item 85 —, L2 o Livre de verdade com
+  a pessoa parada — item 86; `--rastro` confere com a página),
   `teste-camera-tela` (navegador, CI: J a página × a projeção e × o Node, HUD, torcida, controlado, custo; A a área; E o
   escanteio da pessoa; F a bola parada da IA na TV; N noite) e `teste-tm-tela` 5c (o travado parado na tela da página). As
   cópias da pose (teste-tecnicos, teste-livre-tela, teste-rede-tela, prints) importam o módulo.
@@ -4018,6 +4033,29 @@ de meta; a linha da trajetória com mira, força e curva no escanteio e na falta
   `entra` s (o corte da montagem entra direto) e volta em `sai` s no chute (posição, direção do olhar e fov misturados:
   sem salto). Com ela o analógico vira mundo pelo rumo dela (`yawEntrada` = a direção bola → alvo padrão): direita da
   tela = direita de quem bate (no pênalti contra, o goleiro escolhe o lado pela tela).
+- **O tiro de meta nas telas baixas (item 88).** Nas telas com toque de até `TELA_BAIXA` 375 px de altura (667×375, 812×375,
+  640×360, 568×320; `main.js` passa `baixa` ao `camera()` do módulo) o tiro de meta da pessoa usa `CAMERA_META_BAIXA`: a bola
+  em 0,64 da altura do quadro e o alvo em 0,30 (no resto, 0,76 e 0,40) — a lente fica à esquerda do goleiro (o desempate do
+  lado), a bola na metade da direita e, com 0,76, debaixo do CORRER em 667×375 e em 568×320 com o entalhe (à direita da bola
+  fica o PASSE: para o lado não há saída). O fov fica perto do de antes (59 → 62°; só a bola em 0,68 abria a 72°); o cobrador,
+  à esquerda, sobe junto (a cabeça a ~35% da altura: a seção 1 do `teste-bola-parada-tela` aceita até 28% nesse caso). Meta
+  (`teste-bola-parada-tela` 8): a bola (o disco + 6 px) e os primeiros 3 m da linha (+ 4 px) fora dos botões e das caixas do
+  HUD em 844×390, 667×375 e 568×320 com e sem o entalhe e 640×360, com o cobrador inteiro e o alvo no quadro.
+- **Os botões na montagem (item 90).** Da bola morta até rolar, a fase dos botões e das teclas é a do time que cobra
+  (`main.js faseDoMundo`: a bola parada da pessoa = ataque, o CHUTE no botão grande desde o apito; a do adversário = defesa).
+  Antes a posse ficava sem dono até o cobrador pegar a bola (~1 s) e, passada a histerese de 0,25 s, eram os da defesa. Só a
+  página (cada botão manda o bit dele). `teste-bola-parada-tela` 5b.
+- **As outras marcas no gramado (item 91).** O traço da mira mora em `render/traco-tm.js` (o shader, as cores e as larguras em
+  px: `TRACO_TM`, `criarTraco`, `pxTela`) e vale também na marca de queda da bola alta (`render/marcas.js`: o anel VERDE do TM
+  de 0,9 m com o contorno, o miolo de 2,5 px no celular, e a onda do mesmo traço que abre e apaga; sem o ponto do meio) e nas
+  3 opções do lateral (`render/marcas-lateral.js`: a escolhida VERDE, maior, pulsando e com a onda; as outras BRANCAS a 80%;
+  nada amarelo). O contorno das marcas tem ≥ 2 pixels do aparelho (`contornoMarca`: no PC, dpr 1, com 1 px o verde do miolo
+  não chegava a 3:1 contra o gramado claro de noite). Uma malha cada: 1 chamada de desenho (antes 3 e até 4). No gramado com o teste de profundidade (os
+  pés de quem pisa na marca ficam na frente): a faixa virada para a câmera teria metade por baixo do chão, então o vértice
+  abaixo de `chao` (1,2 cm) anda pelo raio até a câmera até essa altura (o mesmo pixel; só a profundidade muda). A mira segue
+  sem o teste de profundidade (por cima do cobrador). As marcas recebem a câmera do quadro (`atualizar(…, cam)`); o ponto da
+  queda é `marcas.alvo` (o `render.queda` da página). Meta (`teste-bola-parada-tela` 9): ≤ 1 chamada cada, nenhum pixel
+  amarelo posto pela marca, o miolo ou o contorno ≥ 3:1 com o fundo em ≥ 95% dos pontos à vista dos anéis (dia e noite), a escolhida verde.
 - **Metas do desenho e do gesto** (item 65; a régua é a máscara com × sem a mira no MESMO quadro, q=media, celular dpr 2 com
   o entalhe, dia e noite; os números de antes são os do mapa do item 65 na 2a13ca14, pela mesma régua): L1 a largura da linha
   p95 ≤ 4,8 px no celular e ≤ 7,5 no PC; L2 constante ao longo dela (p95/p5 ≤ 1,35 por tipo); L4 a área da mira (linha +
@@ -5057,6 +5095,13 @@ já, no mundo do tick 0 recriado (`trocarMundo(…, {antesDoJogo: true})`); no T
   ≥ 3,2 m de altura; depois sobe até sair de qualquer sólido (`estadio-forma.js solidoEm`). Enquadramento (`enquadrar`, em
   todas as 6): a bola e o controlado (pés e cabeça) dentro de `QUADRO` (|x| ≤ 0,92, y de −0,7 — acima do minimapa do PC — a
   0,9); fora disso o ponto olhado anda para eles o mínimo que basta (Atrás perto do meu gol, a Distância baixa nas bordas);
+  os pontos são os de `pontosDoQuadro` (item 86): nas câmeras de lado a bola pela altura dela até a que cabe nas margens com
+  o chão debaixo dela (`enquadramento.js alturaQueCabe` com a geometria da pose) e o chão debaixo dela, os dois com a
+  prioridade da bola (`enquadrar(…, nBola)`: se tudo não cabe, só eles); Atrás e Jogador, o ponto da bola no gramado, como
+  antes. Antes só o ponto no gramado entrava e, com a Altura alta e a Distância baixa, o enquadrar girava a câmera para baixo
+  até o controlado e a bola alta saía por cima (`teste-camera` L2: no Livre de verdade com a pessoa parada, Altura 20 e
+  Distância 0, a bola acima de 3 m fora 4,6 → 0,5% no celular e 1,4 → 0,0% no PC; o controlado fora 18,0 → 15,2% e 16,4 →
+  12,5%);
   os limites do foco de Ampla/Alta encolhem com a Distância (`limitesLateral`). Jogador: a troca de controlado para longe
   (o alvo pula > 3 m e fica a > 8 m do foco: `CORTE_JOGADOR`) corta. Os cantos do lado de cá (`render/cantos-livre.js`,
   só no Livre, pelo `livre-pagina.js`): o degrau de `FORA.canto` e as paredes de trás com o material dos fundos do jogo

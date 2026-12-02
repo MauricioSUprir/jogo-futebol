@@ -51,7 +51,7 @@ export const TEMPOS_NODE = {
   'teste-rede-veu.mjs': 3,
   'teste-gramado.mjs': 5, // item 45, C4: medido 4,5 s aqui sozinho (a maior parte no GLSL interpretado em 140 mil x)
   'teste-ritmo-desenho.mjs': 1, // item 45, C12 e C13: medido 0,35 s aqui sozinho
-  'teste-camera.mjs': 186, // item 66: S ~1 s, G ~17 s (o G5 com as 32 bandeiras de mastro e os sinalizadores — a fumaça de toda a queima — nos 106 estádios: revisão R2 do item 65), P 10 partidas inteiras em 2 processos (~56 s aqui numa máquina de 4 vCPU sozinha), T 8 do Rumo ao Estrelato (~40 s), L 3 do Livre (~20 s)
+  'teste-camera.mjs': 270, // item 66: S ~1 s, G ~17 s (o G5 com as 32 bandeiras de mastro e os sinalizadores — a fumaça de toda a queima — nos 106 estádios: revisão R2 do item 65), P 10 partidas inteiras em 2 processos (~56 s aqui numa máquina de 4 vCPU sozinha), T 8 do Rumo ao Estrelato (~40 s), L 3 do Livre (~20 s); + P2 a aproximada e o PC em pé (item 85: 10 partidas, ~45 s) e L2 o Livre de verdade (item 86: 6 × 3 min, ~40 s)
   'teste-torcida.mjs': 12, // item 69, PR 3: + H (o assamento 2×, o Banorte: ~+1,5 s aqui)
   'teste-replay-anel.mjs': 715, // (C3: + G18, o canhão de 60 cruzamentos gravado no anel: ~25 s)
   'teste-replay-paradas.mjs': 680, // 28/10: 24 → 48 partidas (localmente 623–640 s com 2 processos; as 24, 285–315 s)
@@ -206,7 +206,7 @@ export const TEMPOS_NAVEGADOR = {
   // (item 65: + a seção 7, a mira pelos pixels em 3 páginas na Média, e o arrasto com toque de verdade; a base com o teste novo
   // 188 s — reprova cedo —, o teste inteiro ~280 s aqui com a máquina dividida; acertar pelo log do CI)
   // (item 92: 286,5 s no log do CI do #613)
-  'teste-bola-parada-tela.mjs': 287, // (+ o escanteio de lá e as bandeiras em pixels; + os sinalizadores de noite em 3 escanteios: revisão R2 do item 65)
+  'teste-bola-parada-tela.mjs': 390, // (+ o escanteio de lá e as bandeiras em pixels; + os sinalizadores de noite em 3 escanteios: revisão R2 do item 65; + 5b os botões na montagem, 8 o tiro de meta em 6 telas e 9 as marcas no gramado: itens 90, 88 e 91)
   // (item 45, C14: os dois testes dos gráficos do celular entram no CI; medidos aqui inteiros, um teste de navegador por vez, com o
   // Chromium 141 do CI: o celular 126 s com a carga 0,1–2,3; a página 339 s com a carga 1,7–3,5, com a CPU pareada contra a base —
   // a P 49 s (sem a base, ~20 s), o R5 26 s, a P2 do toque 11 s; acertar pelo log do CI)

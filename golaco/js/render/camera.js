@@ -274,7 +274,9 @@ export function criarCamera(aspecto) {
       if (est.corte) { corte = true; est.corte = false; }
       est.corteBP = false;
       atualizarBP(dt, corte, p);
-      const novo = est.mistura === 0 && p.retrato === 0 && !(g.ativo && !g.fechado) && !alvo.legado;
+      // (item 85: também na aproximada, no retrato e na transição entre elas — a geometria é a do perfil de agora; o foco de
+      // antes fica no efeito do gol do treino e com alvo.legado)
+      const novo = !(g.ativo && !g.fechado) && !alvo.legado;
       if (novo) {
         // a TV nova (item 66): a bola teletransportada também corta (E.cortou). No Livre, a geometria com a Altura e a
         // Distância dele (a pose que a câmera dele desenha: render/camera-livre.js poseLateral; revisão R3)

@@ -1447,6 +1447,48 @@ câmera "agitada": o `acelMax` a ~120. O custo no celular (teste-desempenho-celu
 simulação não lê): tirar as medidas da TV dele deixaria o `CAMERA` com os valores velhos ao lado dos novos no
 enquadramento.js (e os testes de estádio leem o `CAMERA`) — ficou; `hash-igual` e `hash-partida` IGUAIS.
 
+### 18.1 A mesma TV na aproximada, no retrato e no plano 'fechada', e a bola alta no Livre (itens 85 e 86, categoria F)
+
+O que faltava do item 66: a câmera aproximada, a janela em pé do PC e o plano 'fechada' do replay das paradas seguiam no foco
+de antes (`alvoLegado`), e o `enquadrar` do Modo Livre, com a Altura alta e a Distância baixa, girava a câmera para baixo até
+o controlado e deixava a bola alta sair por cima. Contratos: "Câmera de TV (item 66)", parte "Os planos fechados (item 85)", e
+"Modo Livre" (`pontosDoQuadro`).
+
+| Fonte | O que diz | O que foi aproveitado |
+|---|---|---|
+| StreamGeeks, "Setting Up for Different Types of Sports – Chapter 11" (streamgeeks.us/setting-up-for-different-types-of-sports-chapter-11/) | A câmera 2 do futebol ("Tight Follow") é um plano de corpo inteiro do jogador com a bola e de 1–2 marcadores; segue o lance como a principal | A aproximada é a MESMA TV fechada: o mesmo foco (a bola pesando, o condutor, a velocidade à frente), não outra regra |
+| r/VIDEOENGINEERING, "Best budget setup for streaming 11v11 soccer" (reddit.com/r/VIDEOENGINEERING/comments/1sdafzm/) e Sports Camera Planner (sportscameraplanner.com) | A aberta (câmera 1) mostra de 1/2 a 2/3 do campo; a fechada fica na mesma posição, com outra lente (55° na aberta) | O que depende da lente vira conta da LARGURA VISTA: a área só quando cabe, senão as traves; a zona morta pela largura (2 m na TV, 3 m abaixo de 23 m vistos) |
+| §18 acima: Kato (o limite confortável ~200°/s² no giro de câmera), Keren GDC 2015 e Cinemachine (a zona morta) | O desconforto vem da aceleração ANGULAR, e a zona morta segura o vai e volta | O teto de aceleração × min(1, distância / 46 m): o mesmo giro em °/s² perto e longe (a aproximada a 18 m ia a 480°/s² no p99,9; agora ~185); a zona morta maior no plano fechado |
+| Reddit r/fut, "Tele broadcast is NOT the best camera angle", e r/EASportsFC, "What camera setting are you using and why" (as discussões das câmeras do FC; só os títulos e resumos da busca) | Quem joga troca a câmera pelo quanto do campo vê; a fechada é escolha de quem quer ver o jogador | Nada da forma; reforça que a aproximada tem de seguir a bola tão bem quanto a TV (é escolha de jogo, não de cena) |
+
+Medido (`teste-camera` P2: 4 partidas da demo e 6 com a pessoa passiva; o foco de antes → o novo, as mesmas partidas):
+
+| | antes | depois | meta |
+|---|---|---|---|
+| bola fora do quadro, aproximada (celular · PC; demo) | 9,10 · 5,76% | 0,31 · 0,14% | ≤ 2% |
+| bola fora, aproximada no PC em pé (demo · passiva) | 10,96 · 14,47% | 0,98 · 1,68% | ≤ 2% |
+| bola fora, TV no PC em pé (demo · passiva) | 0,77 · 1,58% | 0,01 · 0,03% | ≤ 0,25% |
+| atraso no sentido da bola a ≥ 8 m/s, p90 (aproximada no celular, demo) | 10,0 m | 6,2 m | ≤ 8 m |
+| vai e volta do foco (aproximada no celular, demo · passiva) | 18,9 · 10,0/min | 14,7 · 9,6/min | ≤ o de antes + 1 |
+| aceleração do olhar, p99,9 da pior partida (aproximada no celular) | 274°/s² | 185°/s² | ≤ 200 |
+| as 2 traves no quadro com a bola na área (aproximada no celular; informativo) | 24,5% | 75,5% | — |
+| a bola no miolo 50% × 50% (TV no PC em pé; informativo) | 87,5% | 83,8% | — |
+
+A TV larga (deitada) fica bit a bit igual (`teste-camera` P sem mudança). O que NÃO entrou (medido): a zona morta de 2 m na
+aproximada (o vai e volta com a pessoa passiva 11,3/11,8 por minuto, acima do de antes + 1) e 2,5 m (10,5/10,9); a mola mais
+dura (ômega 3,6), a antecipação de 3 m e o avanço de 0,35 não seguraram o vai e volta. A TV do item 66 sem os ajustes do plano
+fechado (a área pelo intervalo vazio e o teto em m/s² fixo) reprovava o M11 (480–559°/s²) nas 8 linhas. No PC em pé a bola sai
+um pouco do miolo (87,5 → 83,8%, informativo): a TV nova põe espaço à frente da bola, e a janela estreita tem pouca largura.
+
+**A bola alta no Modo Livre (item 86).** O `enquadrar` recebia só o ponto da bola no gramado: com a Altura 20 e a Distância 0
+(a câmera alta e perto), a bola subindo saía por cima. Agora os pontos são os de `pontosDoQuadro`: nas câmeras de lado, a bola
+na altura dela até a que cabe nas margens com o chão debaixo dela (`alturaQueCabe`, a mesma régua da TV do §18) e o chão
+debaixo dela, os dois com a prioridade (`nBola`: se tudo não cabe, só eles). No Livre de verdade com a pessoa parada (6
+partidas de 3 min, `teste-camera` L2): a bola acima de 3 m fora 4,6 → 0,5% no celular (sem o enquadrar, 0,6%) e 1,4 → 0,0% no
+PC; o controlado fora 18,0 → 15,2% e 16,4 → 12,5%; nas 3 partidas da demo (`teste-camera` L, a mesma Altura e Distância)
+28,6 → 0,0% no celular e 12,5 → 0,0% no PC; na página (?modo=livre no celular, Altura 20 e Distância 0, sementes 4 e 5) a bola
+alta fora 3,1 → 0,0% e 7,3 → 0,5%.
+
 ## 19. Gráficos do celular (item 45 da FILA; plano em `PLANO-GRAFICOS.md`; `js/render/cena.js`, `render/campo.js`, `render/texturas.js`, `render/gramado.js`, `render/bandeiras.js`, `render/torcida.js`, `render/impostor.js`, `main.js`, `hud.js`, `tools/lib/cor-aces.mjs`)
 Pedido do dono (fila antiga, "Urgente"): "melhora extrema dos gráficos no celular (qualidade baixa/média)"; na FILA (item 45,
 categoria I, aprovada): "AA barato na Média, gramado e cor de dia ... teste-graficos-celular no navegador (serrilhado nas
