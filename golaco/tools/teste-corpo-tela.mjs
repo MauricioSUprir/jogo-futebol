@@ -395,7 +395,8 @@ async function nucaDeCostas(pg) {
  * o pontinho cinza no canto da caixa e a linha pontilhada na manga, e os BLOCOS mais claros, o decalque de cima apagando o
  * de baixo em quads): ≥ 5 px diferentes (a sonda mostra o defeito neste navegador) e, nos pontos, o A = a camisa (= Dvz,
  * |ΔL*| ≤ 3). Voltar ao texture() faz A = B: nada difere — reprova; na base (7cb052ad), o mesmo (o shader dela é o
- * implícito). (A faixa inteira
+ * implícito). (02/12) A faixa conta só dentro do corpo de um jogador (a parte, P, a ≥ 2 px da silhueta): o fundo não tem logo
+ * e a torcida que muda um pixel entre as fotos punha "sujos" nela. (A faixa inteira
  * NÃO se compara com a caixa vazia: de perto a margem de 8 texels da máscara é 1–2 px na tela e o mip grosso traz o logo
  * até a borda.) O logo encostado na borda da máscara é o C10.
  */
@@ -465,18 +466,38 @@ async function bordasDecalques(pg) {
     await varianteCorpo(pg, pref ? 'c11-' + nome : null, pref ?? '');
     for (const v of vistas) img[v.nome][nome] = await foto(v);
   }
+  // (02/12) e a parte (P): os pixels dos jogadores — a faixa da borda dos logos fica no corpo
+  await varianteCorpo(pg, 'c11-P', '', MASCARA_PARTE);
+  for (const v of vistas) img[v.nome].P = await foto(v);
   await varianteCorpo(pg, null);
   if (PRINTS) { fs.mkdirSync(PRINTS, { recursive: true }); for (const v of vistas) for (const [n, b] of Object.entries(img[v.nome])) fs.writeFileSync(path.join(PRINTS, `decal-${v.nome.replace(/\W+/g, '-')}-${n}.png`), Buffer.from(b, 'base64')); }
   const res = [];
   for (const v of vistas) {
-    const r = await pg.evaluate(async ([a, b, ch, vz, borda]) => {
+    const r = await pg.evaluate(async ([a, b, ch, vz, pm, borda]) => {
       const ler = async s => {
         const im = new Image(); im.src = 'data:image/png;base64,' + s; await im.decode();
         const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
         const g2 = cv.getContext('2d'); g2.drawImage(im, 0, 0);
         return { d: g2.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, h: cv.height };
       };
-      const A = await ler(a), B = await ler(b), CH = await ler(ch), VZ = await ler(vz), W = A.w, H = A.h;
+      const A = await ler(a), B = await ler(b), CH = await ler(ch), VZ = await ler(vz), PM = await ler(pm), W = A.w, H = A.h;
+      // (02/12) a faixa da borda dos logos conta só DENTRO do corpo de um jogador (a parte, P; a ≥ 2 px da silhueta): o fundo
+      // não tem logo, e a torcida que muda um pixel entre a 1ª foto (o de sempre) e as outras punha "sujos" na faixa (o 1001
+      // do #673: (307, 45), a borda de uma faixa da torcida, |ΔL*| 26,9 — e a caixa cheia × vazia também difere ali)
+      const corpo = new Uint8Array(W * H);
+      for (let i = 0; i < W * H; i++) {
+        const r0 = PM.d[i * 4], g0 = PM.d[i * 4 + 1], b0 = PM.d[i * 4 + 2];
+        if (((r0 > 200 && g0 < 60) || (g0 > 200 && r0 < 60)) && b0 < 60) corpo[i] = 1;
+      }
+      let foraCorpo = 0;
+      const noCorpo = i => {
+        const x = i % W, y = (i / W) | 0;
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+          const yy = y + dy, xx = x + dx;
+          if (yy >= 0 && yy < H && xx >= 0 && xx < W && !corpo[yy * W + xx]) return false;
+        }
+        return true;
+      };
       const lin = x => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
       const L = (d, i) => { const Y = 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]); return Y > 0.008856 ? 116 * Math.cbrt(Y) - 16 : 903.3 * Y; };
       const caixa = new Uint8Array(W * H);
@@ -503,6 +524,7 @@ async function bordasDecalques(pg) {
           if (dd > 2) longeRuim++;
           if (dd > longeMax) longeMax = dd;
         } else if (borda) {
+          if (!noCorpo(i)) { foraCorpo++; continue; }
           faixa++;
           // o defeito do implícito na faixa: onde o B difere do A — os PONTOS (o B mais escuro: ali o A tem de ser a camisa,
           // = a caixa vazia) e os BLOCOS (o B mais claro: o decalque de cima lido no mip errado apaga o de baixo em blocos de
@@ -517,8 +539,8 @@ async function bordasDecalques(pg) {
           }
         }
       }
-      return { nCaixa, longe, longeRuim, longeMax, faixa, difer, apaga, pontos, sujos, sujoMax, ex };
-    }, [img[v.nome].A, img[v.nome].B, img[v.nome].Dch, img[v.nome].Dvz, v.borda]);
+      return { nCaixa, longe, longeRuim, longeMax, faixa, difer, apaga, pontos, sujos, sujoMax, ex, foraCorpo };
+    }, [img[v.nome].A, img[v.nome].B, img[v.nome].Dch, img[v.nome].Dvz, img[v.nome].P, v.borda]);
     res.push({ nome: v.nome, borda: v.borda, ...r });
   }
   return { id: alvo.id, sexto: alvo.sexto, passos: alvo.passos, vistas: res };
@@ -1564,7 +1586,7 @@ meta('C6 patrocínios na edição pro (versão de teste): os logos das camisas r
     vs.length ? vs.map(v => `${v.nome}: ${v.longeRuim} de ${v.longe} px com |ΔL*| > 2 (máx ${v.longeMax.toFixed(1)}; caixas ${v.nCaixa} px)`).join('; ') : (dc?.erro ?? 'não mediu'),
     '≤ 0,01% em cada vista', okA);
   meta('C11b o tracejado: na faixa de ±2 px da borda de cada logo o de sempre ≠ o implícito (≥ 5 px nas vistas de 1 m) e, nos pontos que o implícito escurece, = a camisa',
-    vs.length ? `jogador ${dc.id} (${dc.sexto ? 'o 6º' : 'outro'} da casa, sem outro jogador no quadro, ${dc.passos} passos depois): ` + vb.map(v => `${v.nome}: ${v.difer} de ${v.faixa} px da faixa diferem (${v.pontos} pontos, ${v.apaga} em blocos), ${v.sujos} sujos no de sempre (máx |ΔL*| ${v.sujoMax.toFixed(1)})${v.ex ? ' ex. ' + v.ex : ''}`).join('; ') : (dc?.erro ?? 'não mediu'),
+    vs.length ? `jogador ${dc.id} (${dc.sexto ? 'o 6º' : 'outro'} da casa, sem outro jogador no quadro, ${dc.passos} passos depois): ` + vb.map(v => `${v.nome}: ${v.difer} de ${v.faixa} px da faixa diferem (${v.pontos} pontos, ${v.apaga} em blocos), ${v.sujos} sujos no de sempre (máx |ΔL*| ${v.sujoMax.toFixed(1)}; ${v.foraCorpo ?? 0} px da faixa fora do corpo)${v.ex ? ' ex. ' + v.ex : ''}`).join('; ') : (dc?.erro ?? 'não mediu'),
     '≥ 5 px; 0 sujos', okB);
 }
 meta('C7 na edição pública nada de patrocínio é pedido',
