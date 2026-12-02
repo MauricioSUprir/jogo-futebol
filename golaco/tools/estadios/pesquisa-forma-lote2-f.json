@@ -1413,8 +1413,8 @@
    ]
   },
   "orientacao_graus": 0.0,
-  "foto_confere": false,
-  "notas": "A colunata e a tela de 360° são a marca do estádio. A foto do TM é do antigo estádio Kuban (com pista), não deste. Medidas pelo OSM.",
+  "foto_confere": true,
+  "notas": "A colunata e a tela de 360° são a marca do estádio. A foto do TM era a do antigo estádio Kuban (com pista); trocada neste lote pela do Commons (a colunata, 2022, Andrey Butko, CC BY-SA 4.0). Medidas pelo OSM.",
   "fontes": [
    "https://en.wikipedia.org/wiki/Krasnodar_Stadium",
    "http://www.wikidata.org/wiki/Q3080082",
@@ -1512,8 +1512,8 @@
    ]
   },
   "orientacao_graus": 164.6,
-  "foto_confere": false,
-  "notas": "A foto do TM é do antigo estádio Baltika (pequeno, de cadeiras azuis), não deste da Copa de 2018. Medidas pelo OSM.",
+  "foto_confere": true,
+  "notas": "A foto do TM era a do antigo estádio Baltika; trocada neste lote pela do Commons (a fachada de 2018, Dmitry Rozhkov, CC BY-SA 4.0). Medidas pelo OSM.",
   "fontes": [
    "https://en.wikipedia.org/wiki/Kaliningrad_Stadium",
    "http://www.wikidata.org/wiki/Q4439098",

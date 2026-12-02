@@ -1423,8 +1423,8 @@
    ]
   },
   "orientacao_graus": 151.7,
-  "foto_confere": false,
-  "notas": "A foto do TM é do Estádio da Luz de Lisboa (Benfica), não do de Sunderland. Medidas pelo OSM.",
+  "foto_confere": true,
+  "notas": "A foto do TM era a do Estádio da Luz de Lisboa (Benfica); trocada neste lote pela do Commons (aérea de 2023, Arne Müseler, CC BY-SA 2.0). Medidas pelo OSM.",
   "fontes": [
    "https://en.wikipedia.org/wiki/Stadium_of_Light_Metro_station",
    "http://www.wikidata.org/wiki/Q7596509",

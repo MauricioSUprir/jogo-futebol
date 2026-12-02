@@ -1439,8 +1439,8 @@
    ]
   },
   "orientacao_graus": 91.7,
-  "foto_confere": false,
-  "notas": "A foto do TM é do Toyota Stadium de Frisco (Texas, FC Dallas), não do de Toyota (Japão). Medidas estimadas (o contorno do OSM não fechou).",
+  "foto_confere": true,
+  "notas": "A foto do TM era a do Toyota Stadium de Frisco (Texas, FC Dallas); trocada neste lote pela do Commons (a de dentro, de 2010, Umako, CC0: as cadeiras vermelhas e o teto em arco). Medidas estimadas (o contorno do OSM não fechou).",
   "fontes": [
    "https://en.wikipedia.org/wiki/Toyota_Stadium_(Japan)",
    "http://www.wikidata.org/wiki/Q613227",
@@ -1735,8 +1735,8 @@
    "marcos": []
   },
   "orientacao_graus": 9.8,
-  "foto_confere": false,
-  "notas": "Inaugurado em 2009 no lugar do antigo Corona; a foto do TM é do estádio antigo. Medidas estimadas.",
+  "foto_confere": true,
+  "notas": "Inaugurado em 2009 no lugar do antigo Corona. A foto do TM era a do estádio antigo; trocada neste lote pela do Commons (2015, Asturkian, CC BY-SA 4.0: as cadeiras verdes). Medidas estimadas.",
   "fontes": [
    "https://en.wikipedia.org/wiki/Estadio_Corona",
    "https://www.openstreetmap.org/way/548207030",
