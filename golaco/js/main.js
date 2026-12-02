@@ -5038,6 +5038,8 @@ async function iniciar() {
   prejogo = criarPrejogo({
     cena3d, cam, jog3d, bola3d, campo, torcida, som: () => som, mundo: () => mundo, hora: () => hora, qualidade: () => qAtual,
     comToque: () => document.documentElement.classList.contains('com-toque'), aoFim: fimDoPrejogo, identidade: IDENT,
+    // (item 110) a foto da edição pro nas cartas da escalação (no PC): só a já decodificada
+    fotoDe: id => fotoPronta(id),
   });
   marcarPrejogo();
   marcarSubst();

@@ -16,7 +16,8 @@ const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 
 /**
  * opc = {aoProximo(), aoPularTudo(), aoComecar(), comToque: () => bool, identidade? (identidade.js: com ?tm, os escudos
- * ao lado dos nomes e o nome do estádio na abertura; a escalação com o escudo e a cor de cada time)}. Devolve {raiz, escalacao, mostrar(v),
+ * ao lado dos nomes e o nome do estádio na abertura; a escalação com o escudo e a cor de cada time), fotoDe? (item 110: id → a foto
+ * já decodificada da edição pro, para as cartas da escalação no PC)}. Devolve {raiz, escalacao, mostrar(v),
  * abertura(times | null), faixas(k), preto(a), modo(nome), atualizar(agoraMs), pularVisivel}.
  */
 export function criarPrejogoTela(opc) {
@@ -30,7 +31,8 @@ export function criarPrejogoTela(opc) {
     + '<i class="pj-esc-fundo" aria-hidden="true"></i>';
   document.body.appendChild(raiz);
   const ident = opc.identidade && opc.identidade.tm ? opc.identidade : null;
-  const escalacao = criarEscalacaoTela(raiz, ident);
+  // (item 110: a foto da edição pro nas cartas da escalação, no PC)
+  const escalacao = criarEscalacaoTela(raiz, ident, { fotoDe: opc.fotoDe ?? null });
   const preto = document.createElement('i');
   preto.className = 'pj-preto';
   preto.setAttribute('aria-hidden', 'true');

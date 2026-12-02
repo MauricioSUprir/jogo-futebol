@@ -46,7 +46,7 @@ export function criarPrejogo(ctx) {
   const vao = criarVaoPlacas(ctx);
   const tela = criarPrejogoTela({
     aoProximo: () => proximo(), aoPularTudo: () => pularTudo(), aoComecar: () => comecar(), comToque: () => ctx.comToque(),
-    identidade: ctx.identidade ?? null,
+    identidade: ctx.identidade ?? null, fotoDe: ctx.fotoDe ?? null,
   });
   const st = {
     ativo: false, fase: 'parado', modo: null, r: null, t: 0, tAb: 0, i: -1, c: null, previa: null, fotos: new Map(),
