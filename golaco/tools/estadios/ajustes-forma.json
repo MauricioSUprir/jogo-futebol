@@ -1365,5 +1365,26 @@
   "fach": {
    "cor2": "#8f9f98"
   }
+ },
+ "toyota stadium": {
+  "marcas": [
+   {
+    "tipo": "mastros",
+    "n": 4,
+    "alto": 90,
+    "cor": "#e6e8e9"
+   }
+  ]
+ },
+ "new samsun 19 mayis stadium": {
+  "fach": {
+   "cor": "#dcdfe1",
+   "cor2": "#a9898e"
+  }
+ },
+ "de kuip": {
+  "fach": {
+   "cor2": "#6b7177"
+  }
  }
 }
