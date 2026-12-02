@@ -348,7 +348,12 @@ if (PE && MC.olharJogo) {
   reg('O5 a palma: pontos sem NaN; o peso p50; o ângulo com o antebraço p5–p95; saltos > 25° num passo (a pose calma)',
     `${ol.nanPalma} NaN; w ${f2(pe(ol.wPalma, 0.5))}; ${f1(pe(ol.angPalma, 0.05))}–${f1(pe(ol.angPalma, 0.95))}°; ${ol.saltoPalma} de ${ol.angPalma.length}`,
     '0 NaN; ⟂ (60–120°); 0', ol.nanPalma === 0 && pe(ol.angPalma, 0.05) >= 60 && pe(ol.angPalma, 0.95) <= 120 && ol.saltoPalma === 0);
-  reg('O6 custo do olhar por passo para 22 jogadores (Node)', `${f3(ol.msOl * 22 / ol.nOl)} ms (${f1(ol.msOl * 1000 / ol.nOl)} µs cada)`, '≤ 0,1 ms (o plano)', ol.msOl * 22 / ol.nOl <= 0.1);
+  // (02/12) como o G7: o custo absoluto depende da máquina — no deploy do #673 o runner do CI levou a pose do jogo a 23,1 µs (~7×
+  // a daqui) e o olhar a 5,6 µs (0,122 ms para 22: reprovava o "≤ 0,1 ms" sem nada ter mudado) —; a meta reprova pela RAZÃO com a
+  // pose do jogo medida no mesmo laço (0,24 no runner lento; 0,31 aqui com a máquina livre; 0,46 com ela a carga 40 — o relógio em
+  // volta de uma chamada de ~1 µs pesa mais com a máquina cheia): a meta no DOBRO do pior medido, o absoluto do plano informativo
+  const usOl = ol.msOl * 1000 / ol.nOl, usPoseO = g.msPose * 1000 / g.chamadas;
+  reg('O6 custo do olhar por passo para 22 jogadores (Node): o olhar ÷ a pose do jogo', `${f3(usOl * 22 / 1000)} ms (${f1(usOl)} µs cada; a pose ${f1(usPoseO)} µs: ${f2(usOl / usPoseO)}×)`, '≤ ~0,1 ms (o plano, informativo); ≤ 1,0× a pose', usOl / usPoseO <= 1.0);
 }
 console.log(tabelaTexto(linhas));
 console.log(falhas ? `\nREPROVOU (${falhas})` : '\nPASSOU');
