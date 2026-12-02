@@ -17,7 +17,8 @@
 //      o último replay automático (gol, impedimento ou parada; contado aqui, por fora); um por parada; ≤ 5 por partida (o
 //      piso de 2 saiu: não tinha fonte); o ar em replay (gol + impedimento + paradas) entre 8% e 16% do tempo de jogo
 //      (SoccerNet-v2: 13,3%) com os gols do real (2,3–3,5 por partida; os segundos de replay por gol medidos) — o medido
-//      também ≤ 16% —, reprovando quando a amostra prova (abaixo); e a FIDELIDADE À TV POR SITUAÇÃO (TV_SIT abaixo) ≥ a da
+//      também ≤ 16% —, reprovando quando a amostra prova (abaixo), menos a FOLGA DA TV (02/12: as bolas mortas a mais que a
+//      TV repetiria, na fidelidade da versão publicada; TV_MAIN); e a FIDELIDADE À TV POR SITUAÇÃO (TV_SIT abaixo) ≥ a da
 //      versão publicada na mesma amostra (FID_MAIN; reprova quando a contagem prova);
 //   P4 pureza: o hashMundo é o mesmo com e sem o classificador lendo cada passo, e ler o passo (lancesPasso,
 //      montaNoProximoPasso) não muda o hash;
@@ -29,7 +30,8 @@
 // 201–248) e, no goleiro realista, a fidelidade do P3 (40,6% contra 57,6% da main em 1–48, z −3,30; 43,1% contra 61,3% em
 // 201–248, z −3,59).
 //   node tools/teste-replay-paradas.mjs [--js <pasta da lógica>] [--n 48] [--sem0 1] [--par 4] [--fid-main <% da versão
-//        publicada na amostra>] [--json <arquivo: o resumo por partida>]
+//        publicada na amostra>] [--tv-main <os replays da TV por minuto na versão publicada na amostra>] [--json <arquivo:
+//        o resumo por partida>]
 // (28/10) A amostra padrão é de 48 partidas: com 24 o veredito do P3 dependia da amostra — o goleiro realista passava o ar
 // em 1–24 e reprovava em 25–48 (16,1%), e a versão sem as classes novas reprovava a fidelidade em 1–24 (z −3,17) e passava
 // em 25–48 (z −1,19); a fidelidade da main ia de 51,1% a 67,6% nas 4 amostras de 24 (1–24, 25–48, 201–224, 225–248). Com
@@ -120,6 +122,11 @@ function situacaoTV(q, longe) {
 // replays (48% → 33%; a TV 69%) —, e o orçamento das classe B (≤ 3 por tempo, ≥ 30 s de bola rolando) segura o resto.
 const N_PADRAO = 48, S0_PADRAO = 1;
 const FID_MAIN = 0.6153;
+// (02/12, itens 28 e 75) Os replays de parada que a TV faria (a soma das taxas de TV_SIT nas bolas mortas) por minuto de jogo
+// na versão publicada, nestas sementes: a régua da FOLGA DA TV do teto do ar (P3, abaixo). A main de 02/12 (9dff2513, a do
+// #673): 219,48 replays da TV nas 392 bolas mortas em 415,74 min de jogo = 0,5279 por minuto (os replays de parada dela: 127,
+// 6,53 s em média, 3,33% do tempo). Outra amostra: --tv-main <a da publicada nela> (a linha do P3 mostra "a TV repetiria X por minuto").
+const TV_MAIN = 0.5279;
 
 /** O árbitro independente: a bola morta classificada pelo que aconteceu desde a anterior. */
 function criarArbitro(K) {
@@ -513,10 +520,30 @@ const epAr = (() => {
   };
 })();
 const [eLo, eHi, eMed] = nGol > 0 ? [epAr(2.3), epAr(3.5), epAr(null)] : [{}, {}, {}];
-const zLo = (arLo - 8) / eLo.e, zHi = (arHi - 16) / eHi.e, zMed = (fat - 16) / eMed.e;
+// (02/12, itens 28 e 75: o carrinho da IA e as faltas no alto e no escanteio) O TETO REFEITO PELA FIDELIDADE. Os replays de
+// parada valem pela FIDELIDADE À TV (decisão do dono de 28/10, abaixo): a partida com mais faltas de verdade (0,31 → 0,36 por
+// minuto de bola rolando; o real ~0,40) tem mais bolas mortas que a TV repetiria — nas sementes 1–48, os replays que a TV
+// faria nelas iam de 219,5 a 254,3 (+16%) — e os replays de parada sobem junto (127 → 143) com a fidelidade igual (57,9 →
+// 56,2%: a 2ª leva de bolas mortas é repetida MENOS que a 1ª). Esse ar a mais é o da TV, não um excesso nosso: o teto
+// (3,5 gols) e o medido descontam a FOLGA DA TV = os replays que a versão publicada (FID_MAIN) faria nas bolas mortas que a
+// TV repetiria A MAIS que nela (por minuto de jogo, TV_MAIN), cada um com a duração média dos replays de parada daqui:
+// 100 × max(0, tv − TV_MAIN) × FID_MAIN × d̄ ÷ 60 pontos. Sem a régua da publicada (outra amostra sem --fid-main e
+// --tv-main), a folga é 0: a regra de antes. O que a folga NÃO cobre continua reprovando: o replay do gol e o do impedimento
+// mais longos, mais replays por bola morta que a publicada (a fidelidade sobe e a folga não), e bolas mortas a mais que a TV
+// não repetiria. Sem ela o PR reprovava o teto (16,80%, z 2,79; a E1 16,29%, z 0,87).
+const longeTV = (await imp('config.js')).BARREIRA.longe;
+const tvEsp = res.reduce((a, r) => a + r.mortas.reduce((b, q) => { const st = situacaoTV(q, longeTV); return b + (st ? st.p : 0); }, 0), 0);
+const tvMin = tvEsp / (jogoS / 60);
+const fmPub = arg('--fid-main', null), tmPub = arg('--tv-main', null);
+const fidPub = fmPub != null ? (v => (v > 3 ? v / 100 : v))(+String(fmPub).replace(',', '.')) : PADRAO ? FID_MAIN : null;
+const tvPub = tmPub != null ? +String(tmPub).replace(',', '.') : PADRAO ? TV_MAIN : null;
+const dPar = nEsp ? res.reduce((a, r) => a + r.durPar, 0) / nEsp : 0;
+const folgaTV = fidPub != null && tvPub != null ? 100 * Math.max(0, tvMin - tvPub) * fidPub * dPar / 60 : 0;
+const zLo = (arLo - 8) / eLo.e, zHi = (arHi - folgaTV - 16) / eHi.e, zMed = (fat - folgaTV - 16) / eMed.e;
+const f3 = v => (Number.isFinite(v) ? v.toFixed(3).replace('.', ',') : '—');
 reg('P3 o ar em replay (gol + impedimento + paradas) / o tempo de jogo, com 2,3–3,5 gols por partida',
-  `${f2(arLo)}–${f2(arHi)}% (z do piso ${f2(zLo)}, do teto ${f2(zHi)}; ep entre partidas ${f2(eLo.ep)} / ${f2(eHi.ep)} pt, piso das durações ${f2(eLo.piso)} / ${f2(eHi.piso)}; medido ${f1(fat)}% com ${nGol} gols, ${f1(segGol)} s por gol, z ${f2(zMed)}; paradas ${f1(pPar)}%)`,
-  '8–16% (SoccerNet 13,3%; reprova quando prova: z > 1,645)',
+  `${f2(arLo)}–${f2(arHi)}% (z do piso ${f2(zLo)}, do teto ${f2(zHi)}; ep entre partidas ${f2(eLo.ep)} / ${f2(eHi.ep)} pt, piso das durações ${f2(eLo.piso)} / ${f2(eHi.piso)}; medido ${f1(fat)}% com ${nGol} gols, ${f1(segGol)} s por gol, z ${f2(zMed)}; paradas ${f2(pPar)}%; folga da TV ${f2(folgaTV)} pt: a TV repetiria ${f3(tvMin)} por minuto${tvPub != null ? ` × ${f3(tvPub)} na publicada` : ' (sem a régua da publicada)'}, ${f1(dPar)} s por replay de parada)`,
+  '8–16% (SoccerNet 13,3%; o teto e o medido menos a folga da TV; reprova quando prova: z > 1,645)',
   nGol > 0 && zLo >= -1.645 && zHi <= 1.645 && zMed <= 1.645);
 // (28/10, decisão do dono) A FIDELIDADE À TV POR SITUAÇÃO: os replays de parada ÷ os que a TV faria nas mesmas bolas
 // mortas (sem gol, sem impedimento, sem a saída), cada uma pela taxa do SoccerNet-v2 da SITUAÇÃO dela (TV_SIT: o recomeço e o
