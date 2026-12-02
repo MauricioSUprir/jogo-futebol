@@ -542,7 +542,7 @@ async function casoVolta() {
   // (a página recarregada volta à partida já na carga, antes de o teste trocar a pasta do 3D: o endereço do GOLAÇO também vira o
   // quadro de ensaio)
   const ecoNoGolaco = cx => cx.route(/golaco\/index\.html/, r => r.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: ECO_HTML }));
-  for (const cl of [A, B, C]) await ecoNoGolaco(cl.cx);
+  if (!GOLACO) for (const cl of [A, B, C]) await ecoNoGolaco(cl.cx);
   const QUADRO = /(__eco3d|golaco\/index)\.html\?tm=/;
   const quadroNovo = async (cl, idAntes, ms = 30000) => {
     const t0 = Date.now();
@@ -622,7 +622,12 @@ async function casoVolta() {
     }
     await ate(A, () => !!TM.online3d.estado().dele, null, 8000);
     await clica(B, "^Pronto$"); await espera(300); await clica(A, "^Pronto$");
-    if (GOLACO) { await voltaComGolaco(); return; }
+    if (GOLACO) await voltaComGolaco();
+    else await voltaComEnsaio(cod);
+  } catch (e) {
+    confere("o caso volta rodou até o fim", false, String(e && e.stack || e).slice(0, 600));
+  }
+  async function voltaComEnsaio(cod) {
     const [fA, fB0] = await Promise.all([quadroDe(A), quadroDe(B)]);
     if (!fA || !fB0) throw new Error("os quadros da partida não abriram");
     const pedA = await fA.evaluate(() => __eco.pedido), pedB0 = await fB0.evaluate(() => __eco.pedido);
@@ -683,6 +688,7 @@ async function casoVolta() {
     await C.p.waitForFunction(() => window.TM && TM.online3d, null, { timeout: 60000 });
     const recusadoC = await ate(C, () => /a conta online deste aparelho mudou/.test(document.body.innerText), null, 30000);
     const marcaC = await marca(C);
+    await print(D2, "W5-recusado"); await nadaSobreNada(D2, "volta-recusada");
     confere("W5 a mesma conta com a chave errada: a Ana recusa e nada chega ao quadro dela; a marca certa com OUTRA conta: recusada no próprio aparelho",
       recusadoD2 && !quadroD2 && !depoisA.slice(antesA).includes("aberto") && ctrlDepois === ctrlAntes && recusadoC && marcaC == null,
       { recusadoD2, quadroD2, estadosNovosA: depoisA.slice(antesA), ctrl: [ctrlAntes, ctrlDepois], recusadoC, marcaC: !!marcaC });
@@ -727,12 +733,14 @@ async function casoVolta() {
     confere("W8 o fim depois das voltas: o resultado (1 × 1) nas duas telas, as marcas das abas e as de volta/queda no banco fora",
       rA && rB && /1 × 1/.test(tA) && /1 × 1/.test(tB) && mA2 == null && mB2 == null && !!salaFim && !salaFim.caiuA && !salaFim.caiuC && !salaFim.voltaA && !salaFim.voltaC,
       { rA, rB, mA2: !!mA2, mB2: !!mB2, sala: salaFim && { caiuA: salaFim.caiuA, caiuC: salaFim.caiuC, voltaA: salaFim.voltaA, voltaC: salaFim.voltaC } });
-  } catch (e) {
-    confere("o caso volta rodou até o fim", false, String(e && e.stack || e).slice(0, 600));
   }
   for (const cl of [A, B, C]) {
     const e = await cl.p.evaluate(() => window.__errosPagina ? window.__errosPagina.slice() : []).catch(() => []);
     erros.push(...e.map(x => cl.nome + ": " + x));
+  }
+  if (!GOLACO) {
+    const ruinsV = nadaSobre.filter(x => x.sobre.length || x.fora.length || x.rolaLado);
+    confere("W8 nada sobre nada na tela da volta recusada (360, 390, 844×390, 1280)", nadaSobre.length >= 4 && !ruinsV.length, ruinsV.length ? ruinsV : nadaSobre.length);
   }
   confere("W8 nenhum erro de página", erros.length === 0, erros.slice(0, 6));
   console.log(`\nOK: ${ok.length}${falhas.length ? `  FALHAS: ${falhas.length}\n` + falhas.join("\n") : ""}`);

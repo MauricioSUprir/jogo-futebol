@@ -299,7 +299,8 @@ export function criarPaginaOnline(opc) {
     }
     // quem volta: a resposta ao MEU pedido
     if (!voltaEu || voltaEu.fase !== 'pedindo' || m.para !== voltaEu.id) return;
-    if (m.tipo === 'logNao') { voltaEu.fase = 'recusada'; ao.voltaFalhou?.('recusada', m.motivo); return; }
+    // (os dois recarregaram: o outro também está voltando — ninguém tem a partida; para quem lê, ele "não respondeu")
+    if (m.tipo === 'logNao') { voltaEu.fase = m.motivo === 'voltando' ? 'sem-resposta' : 'recusada'; ao.voltaFalhou?.(voltaEu.fase, m.motivo); return; }
     voltaEu.fase = 'refazendo';
     if (Number.isInteger(m.log?.pausas) && m.log.pausas >= 0 && m.log.pausas <= PAUSAS) { pausasRestam = m.log.pausas; marcarMenu(); }
     ao.log?.(m.log);
@@ -377,6 +378,11 @@ export function criarPaginaOnline(opc) {
     enviarControle({ tipo: 'retoma' });
   }
 
+  /**
+   * (item 44) Há quanto tempo nada chega do outro: sem pacote — ou, com ele voltando (a página recarregada refazendo a partida, sem
+   * mandar pacote do jogo), desde a última notícia dele (o 'voltando'). O prazo do W.O. conta daí.
+   */
+  const semNadaDoOutro = (c, agora) => (voltaOutro ? Math.min(c.semPacoteMs, agora - voltaOutro.ultimo) : c.semPacoteMs);
   /** O texto de baixo do aviso de espera (textoEspera, puro). */
   const espera = (c, longa) => textoEspera({ nomeOutro, faseRemota, estadoRemoto: s.estadoRemoto, ultimoPacote: s.ultimoPacote, semPacoteMs: c.semPacoteMs }, longa);
   /**
@@ -416,7 +422,7 @@ export function criarPaginaOnline(opc) {
     } else if (estadoLig.estado === 'fechado' && s.ultimoPacote != null && volta.aceita && !quedaSimula) {
       // (item 44) a ligação caiu com a volta ligada (a sala do Online 3D): VOLTA_MS de espera sem W.O. (a contagem desde o último
       // pacote dele); depois, o W.O. de sempre e o "Esperar mais"
-      const semNada = Math.max(c.semPacoteMs, voltaOutro ? agora - voltaOutro.ultimo : 0);
+      const semNada = semNadaDoOutro(c, agora);
       const tv = textosEsperaVolta(nomeOutro, semNada, Math.max(VOLTA_MS, esperaWO));
       mostrar('caiu', tv[0], tv[1], semNada < Math.max(VOLTA_MS, esperaWO) ? [] : [
         { texto: textosQueda(false, nomeOutro)[2], primario: true, fn: () => { encerrado = true; ao.wo?.(lado, woDe('fechado')); } },
@@ -427,7 +433,7 @@ export function criarPaginaOnline(opc) {
       const tq = textosQueda(quedaSimula, nomeOutro);
       mostrar('fechado', tq[0], tq[1], [{ texto: 'Voltar ao Total Match', primario: true, fn: () => { encerrado = true; ao.wo?.(lado, woDe('fechado')); } }]);
     } else if (c.estado === 'aguardando') {
-      const semNada = Math.max(c.semPacoteMs, s.ultimoPacote == null ? c.paradoMs : 0);
+      const semNada = Math.max(semNadaDoOutro(c, agora), s.ultimoPacote == null ? c.paradoMs : 0);
       const botoes = semNada >= esperaWO ? [
         { texto: textosQueda(quedaSimula, nomeOutro)[2], primario: true, fn: () => { encerrado = true; ao.wo?.(lado, woDe('sumiu')); } },
         { texto: 'Esperar mais', fn: () => { esperaWO = semNada + 60000; avisoChave = ''; } },

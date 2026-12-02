@@ -121,7 +121,8 @@ export const TEMPOS_NODE = {
   // online 1×1 (medidos aqui, máquina dividida; acertar pelo log do CI)
   'teste-math-proibido.mjs': 30,
   'teste-dois-humanos.mjs': 140,
-  'teste-online.mjs': 30,
+  // (item 44: + os R da volta — 6 quedas com dois aparelhos, como as 5 redes do O2 —: ~+35 s; 100 s aqui com a carga ~14)
+  'teste-online.mjs': 65,
   // ainda fora da main (ramo golaco/dominio-sem-passar): 687 s num processo só no CI
   'teste-nao-passa.mjs': 687,
 };
