@@ -5372,7 +5372,8 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   celular e no PC com o toque, e no fim da linha dos comandos (`.pausa-comandos .pc-pausa-online`) no PC com o teclado ou o
   controle (`html.online-pausa`). Com a MINHA pausa correndo o item "Pausar a partida" vira "Continuar a partida" (o botão do aviso
   sumiu com ele): continua (a contagem de 3 s) e fecha a pausa (`ao.menuRetomar`). Testes: `teste-online` O19, `teste-pausa-tela`
-  P1/P2 (o online também em 1440×900, 1280×800 e 1280×1024; os 4 textos do Sair com o foco) e P18, `teste-online-tela --so p13`. sem Replay da pausa, Simular o resto,
+  P1/P2 (o online também em 1440×900, 1280×800 e 1280×1024; os 4 textos do Sair com o foco) e P18 (as 9 telas num laço próprio com a MINHA pausa correndo: a de menos de 15 s dá lugar a
+  outra e as 3 do jogador voltam pela `__golaco.online.pausasDeTeste(n)`, só no BroadcastChannel dos testes), `teste-online-tela --so p13`. sem Replay da pausa, Simular o resto,
   Reiniciar e Modo de jogo/Cenas (a cena de substituição vale desde o item 30: a opção do anfitrião, acima). Fim: 'tm3d:fim'
   {resultado (a súmula: a mesma nos dois), online: {hashFinal | wo: {vencedor, motivo} | dessinc}} (`fimTM(resultado, extra)`).
 - **Teste `teste-online-tela`** (navegador, CI e deploy): duas abas do mesmo Chromium jogando a mesma partida (IA nos dois

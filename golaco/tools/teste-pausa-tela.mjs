@@ -974,7 +974,8 @@ async function sessaoOnline() {
     // (também no PC: o online do TM roda no computador; o "Sair" armado — o 1º toque — é o texto mais longo da lista dele. Item 98:
     // também as telas 16:10 — 1440×900 e 1280×800 — e 5:4 — 1280×1024 — do PC, como as outras sessões do P1/P2)
     let primeiro = true, pausasMedidas = 0;
-    for (const [W, H] of [[844, 390], [667, 375], [640, 360], [568, 320], [1280, 720], [1024, 768], [1440, 900], [1280, 800], [1280, 1024]]) {
+    const TELAS_ON = [[844, 390], [667, 375], [640, 360], [568, 320], [1280, 720], [1024, 768], [1440, 900], [1280, 800], [1280, 1024]];
+    for (const [W, H] of TELAS_ON) {
       const pc = H > 480;
       await B.setViewportSize({ width: W, height: H });
       await B.waitForTimeout(150);
@@ -1032,6 +1033,16 @@ async function sessaoOnline() {
       const aOn = await B.evaluate(() => { const b = document.getElementById('btn-modos'), l = document.getElementById('linha-ajustes'); const v = e => !!e && !e.hidden && e.getClientRects().length > 0; return { modos: v(b), linha: v(l) }; });
       P.p11n++;
       if (aOn.modos || aOn.linha) P.p11.push(`online ${W}×${H}: ${aOn.modos ? 'o Modo de jogo à vista' : 'a linha à vista'}`);
+      await B.evaluate(() => window.__golaco.fecharMenu());
+    }
+    // P18 (item 98) num laço PRÓPRIO, depois do P1: as 9 telas seguidas, cada uma abrindo a pausa com a MINHA pausa combinada correndo
+    // (a 1ª começa com a pausa aberta; a que tem menos de 15 s é trocada por outra, com as 3 do jogador renovadas pela API de teste)
+    for (const [W, H] of TELAS_ON) {
+      const pc = H > 480;
+      await B.setViewportSize({ width: W, height: H });
+      await B.waitForTimeout(150);
+      await B.evaluate(() => window.__golaco.abrirMenu());
+      await quadros(B, 2);
       // (item 98) a MINHA pausa combinada com a pausa aberta: o aviso dela sai; os segundos (m:ss, com o ícone) no título da faixa no
       // celular e na linha dos comandos no PC (teclado e controle), sem cortar o título nem encostar na pílula; o item "Pausar a
       // partida" vira "Continuar a partida" e cabe com o foco
@@ -1039,9 +1050,16 @@ async function sessaoOnline() {
         const g = window.__golaco, espera = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
         let pc0 = g.online.pausaCombinada;
         if (!pc0) return { falta: 'sem a pausa combinada na API' };
-        if (pc0.contagem) { const t0 = performance.now(); while (performance.now() - t0 < 6000 && g.online.pausaCombinada.de) await espera(); }
-        if (!g.online.pausaCombinada.de && !g.online.pausar()) return { falta: 'sem pausas restantes' };
+        // (a MINHA pausa dura 60 s: a que tem menos de 15 s volta — a contagem de 3 s — e outra começa; sem isso a pausa acabava NO
+        // MEIO da medida — "os segundos não aparecem" — e, com a máquina carregada, as 3 de 60 s acabavam antes da 9ª tela)
+        const seg = t => { const m = /^(\d+):(\d\d)$/.exec(t ?? ''); return m ? +m[1] * 60 + +m[2] : 0; };
+        if (pc0.de === 'minha' && !pc0.contagem && pc0.tempo && seg(pc0.tempo) < 15) g.online.retomar();
+        if (g.online.pausaCombinada.contagem) { const t0 = performance.now(); while (performance.now() - t0 < 8000 && g.online.pausaCombinada.de) await espera(); }
+        // (as 3 de volta antes de cada pausa nova — pausasDeTeste, só no BroadcastChannel dos testes: a regra das 3 pausas é do
+        // teste-online-tela, não desta medida)
+        if (!g.online.pausaCombinada.de) { g.online.pausasDeTeste?.(3); if (!g.online.pausar()) return { falta: `sem pausas restantes (${g.online.pausasRestam ?? '?'})` }; }
         await espera(); await espera();
+        if (g.online.pausaCombinada.de !== 'minha') return { falta: `a pausa acabou antes da medida (${JSON.stringify(g.online.pausaCombinada)})` };
         pc0 = g.online.pausaCombinada;
         const R = e => { if (!e) return null; const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 ? { l: r.left, t: r.top, r: r.right, b: r.bottom, txt: e.textContent.trim() } : null; };
         const h2 = document.querySelector('#menu .janela-topo h2');

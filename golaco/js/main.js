@@ -5453,6 +5453,7 @@ const api = {
       // (item 42) o sinal à vista e a rede de mentira (só com o BroadcastChannel)
       sinal: PAG_ONLINE.sinal, redeTeste: v => PAG_ONLINE.redeTeste(v), sinalDeTeste: v => PAG_ONLINE.sinalDeTeste(v),
       pausaCombinada: PAG_ONLINE.pausaCombinada, sairArmadoDeTeste: m => PAG_ONLINE.sairArmadoDeTeste(m),
+      pausasRestam: PAG_ONLINE.pausasRestam, pausasDeTeste: n => PAG_ONLINE.pausasDeTeste(n),
       pausar: () => PAG_ONLINE.pausar(performance.now()), retomar: () => PAG_ONLINE.retomar(performance.now()) };
   },
   /** Carrega o Livre (livre.js + livre-pagina.js) antes de um reiniciar({modo: 'livre'}) — o trocarModo já carrega. */

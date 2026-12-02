@@ -615,6 +615,9 @@ export function criarPaginaOnline(opc) {
     /** (item 42, testes) força o sinal à vista ({estado, barras}) até sinalDeTeste(null). */
     sinalDeTeste(v) { sinalForcado = v ? { estado: String(v.estado ?? 'ok'), barras: v.barras | 0 } : null; pintarSinal(sinalForcado ?? medidor.sinal); return true; },
     /** (item 42, só nos testes: o BroadcastChannel) a rede de mentira deste lado: {atraso (ms, tudo o que sai), corte (os pacotes do jogo)}. */
+    /** (item 98, só nos testes: o BroadcastChannel) as pausas combinadas deste lado de volta a n (0–3): o teste-pausa-tela mede 9 telas
+     *  com a MINHA pausa correndo, e com a máquina carregada as 3 de 60 s acabavam antes da 9ª. Devolve as que restam (false fora dos testes). */
+    pausasDeTeste(n) { if (!bc) return false; pausasRestam = Math.max(0, Math.min(PAUSAS, n | 0)); marcarMenu(); return pausasRestam; },
     redeTeste(v = {}) { if (!bc) return false; if (v.atraso != null) rede.atraso = Math.max(0, +v.atraso || 0); if (v.corte != null) rede.corte = !!v.corte; return { atraso: rede.atraso, corte: rede.corte }; },
   };
 }
