@@ -1027,8 +1027,8 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   `hash-igual` IGUAIS. Cena de substituição (item 30, PR #622): a opção do anfitrião nos dois (`{tipo: 'opcoes', subst}`; sem a
   mensagem, "só a faixa": a cena é desenho e nunca dessincroniza); o `quadroOnline` segura só o meu lado e o pacote leva a
   marca E_CENA (bit 64 do byte 19; `online-pagina.js marcaCena`/`textoEspera`/`conexaoNoQuadro`, puros); W.O. e selo só pela
-  falta de pacote; com o menu aberto nada pula a cena; `teste-online-tela` P8a–P8i e `teste-online` O13–O15. Pendente (fora da v1): convite pela lista de amigos, indicador de sinal no HUD, reconexão depois de
-  recarregar, TURN (precisa de conta de adulto), rollback.
+  falta de pacote; com o menu aberto nada pula a cena; `teste-online-tela` P8a–P8i e `teste-online` O13–O15. Pendente (fora da v1): TURN (precisa de conta de adulto) e
+  rollback (o convite pela lista de amigos, o sinal no HUD e a volta depois de recarregar entraram no PR #674).
 - **Bolas paradas no estilo FIFA** (pedido de 16/10; item 65, PR #601; `mira.js` na lógica; `render/bola-parada.js` +
   `mira-linha.js` SOB DEMANDA; PESQUISA-ETAPA4.md §12/§12.1, contrato "Cobrança mirada" no CONTRATOS.md): câmera atrás do
   cobrador no escanteio (alta, #600), falta, pênalti e tiro de meta do humano (e no pênalti contra), o analógico pela câmera
@@ -1190,6 +1190,25 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   mentira (`?atrasoRede`, `redeTeste`); degrau de latência de teste mora no relógio da rede; o `#menu[data-entrada]` só muda no fim
   do quadro (o texto que depende do meio lê o `entrada.ultimoMeio` de agora); o 'aguardando' do `online.js` inclui o jogo PARADO
   esperando a cena do outro; peça nova de HUD se mede com a letra do CI (a DejaVu do H1g), não só com a desta máquina.
+- **A volta depois de recarregar** (item 44, categoria H, PR #674; contrato "Online 1×1", parte "A volta depois de recarregar"; as
+  escolhas no "Depende do dono" 54): só na sala do Online 3D (o pedido com `online.volta`). Quem ficou manda o log das entradas pelo
+  canal confiável (`online.js logDaSessao`: as minhas, as do outro só até o `remSeq` e as ações); quem volta (`main.js RETOMAR_ON` +
+  `js/online-volta.js`, sob demanda só nele) refaz os passos sem desenhar, em fatias de 40 ms por MessageChannel, com o hash
+  conferido a cada 60 — nunca um retrato do mundo (um campo esquecido separa os dois em silêncio). Quem ficou espera 90 s sem W.O. e
+  vê o andamento ("Esperando {nome} voltar · 1:28", "Refazendo a partida · 37%"); com o outro voltando, o instável do sinal só depois
+  dos 5 s, e a pausa combinada de quem caiu sai com a ligação fechada. No TM: a chave de 128 bits de cada aparelho só pela ligação
+  direta, o `onDisconnect` da partida grava `caiuA`/`caiuC` em vez de apagar, a ligação nova travada até as duas chaves conferirem e
+  a aba lembrando a partida no sessionStorage por 30 min. O fecho acusa só o `online.js` (acréscimos; hashes IGUAIS). Testes:
+  `teste-online` R1–R5, `teste-online-tela --so volta`, `testar-online3d --caso volta` (e `--golaco`). Lições:
+  - um pacote VELHO do aparelho que caiu chega depois do log e grava entradas que o novo produz diferente: quem ficou descarta tudo
+    do jogo até o 'retomado' (`esperaVolta`);
+  - com a aba escondida o rAF para: trabalho em fatias vai por MessageChannel;
+  - depois do apito o lockstep segue andando o tick do 'fim': comparar as abas pelos hashes dos marcos e pela súmula SEM o `passos`;
+  - o `onDisconnect` que apaga a sala transforma qualquer recarga em fim de jogo: marcar a queda com a hora do servidor e decidir
+    pelo prazo; um aviso no banco nunca derruba uma ligação já conferida pelas chaves;
+  - um aviso informativo (a pausa do outro) não pode ficar na frente do aviso da queda;
+  - com a máquina carregada, seções antigas do online reprovam por relógio igual na base: comparar com a base na mesma carga antes
+    de concluir.
 - **Miúdos de teste e de tela** (itens 119, 123, 137, 138, 139 e 140; PR #674): o `teste-pressao --classico` (pareado, informativo;
   o PPDA daqui não conta a falta, a Wyscout conta — ler o PPDA junto com as faltas e as ações por minuto); os tempos do CI pelo runner
   NORMAL (o mesmo teste leva ~315 ou ~565 s conforme o runner; o job inteiro anda junto); a espera do impostor da torcida no
