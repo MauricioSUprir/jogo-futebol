@@ -52,15 +52,32 @@
         saem; nenhum erro de página.
    --caso volta --golaco: com o GOLAÇO de verdade nos quadros (a IA pelos dois pelo bit IA do menu aberto): WG1 a partida anda nos
      dois (WG1b: até o passo 300); WG2 o Bruno recarrega e o 3D dele VOLTA pelo log que vem pela porta do TM (o pedido com online.retomar, os
-     passos refeitos); WG3 o mesmo passo e o mesmo hash nos dois depois da volta (também os passos refeitos); nenhum erro. */
+     passos refeitos); WG3 o mesmo passo e o mesmo hash nos dois depois da volta (também os passos refeitos); nenhum erro.
+   --caso convite (item 43 do GOLAÇO: o convite pela lista de amigos; só ele, e o teste acaba ali) — Ana amiga de Bruno e de Dani
+   (offline), Carla de ninguém:
+     V1 a sala esperando mostra "Chamar um amigo" com os amigos da Ana — o Bruno online com "Chamar", a Dani offline sem botão —
+        e nunca a Carla;
+     V2 "Chamar" no Bruno: users/uidBruno/invite com tipo online3d, o código e o from; convites/uidBruno na sala; a linha diz
+        "Convite enviado";
+     V3 o Bruno, noutra tela, vê a janela "Convite para o Online 3D" com Aceitar e Recusar — sem campo de texto (sem chat) e sem
+        emoji;
+     V4 o Bruno recusa: o convite some, a sala marca convites/uidBruno/recusou e a Ana vê "Bruno recusou o convite." e
+        "Chamar de novo";
+     V5 o convite FORJADO pela Carla (não é amiga: gravado direto no banco, as regras deixam) não aparece no Bruno e some do banco;
+        o sendInvite da Ana para a Carla é recusado ("Só amigos…") e nada é gravado;
+     V6 a Dani fica online (a lista muda ao vivo) e a Ana chama a Dani e o Bruno de novo; o Bruno ACEITA: vai ao Online 3D e entra
+        na sala esperando o aceite; a Ana vê "Bruno entrou na sala" com Aceitar e Recusar (nada aceito sozinho: a sala continua
+        privada); o convite do Bruno some;
+     V7 a Ana aceita o Bruno: o convite que ainda esperava na Dani é apagado (o do mesmo código), e os dois começam a ligar;
+     V8 nada sobre nada na sala esperando com a lista (360, 390, 844×390, 1280) e nenhum erro de página. */
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const { playwright, rotearCdn } = await import(path.join(AQUI, "../../golaco/tools/lib/navegador.mjs"));
-// (--caso <nome>: o valor não é a BASE nem a pasta)
+const CASO = (() => { const i = process.argv.indexOf("--caso"); return i >= 0 ? process.argv[i + 1] : null; })();
+const CASO_VOLTA = CASO === "volta";
 const args = process.argv.slice(2).filter((a, i, l) => !a.startsWith("--") && l[i - 1] !== "--caso");
-const CASO_VOLTA = process.argv.includes("--caso") && process.argv[process.argv.indexOf("--caso") + 1] === "volta";
 const BASE = (args[0] || "http://127.0.0.1:8283").replace(/\/$/, "");
 const PASTA = args[1] || "/tmp/testar-online3d";
 const SENHA = process.env.TM_SENHA_VIVERDE || "";
@@ -189,6 +206,7 @@ async function nadaSobreNada(cl, rotulo) {
   await espera(200);
 }
 
+if (CASO === "convite") await casoConvite();
 if (CASO_VOLTA) await casoVolta();
 
 try {
@@ -534,6 +552,103 @@ console.log("\nOK: " + ok.length + "\n" + (falhas.length ? "FALHOU:\n  " + falha
 console.log((falhas.length ? "testar-online3d: REPROVOU" : "testar-online3d: PASSOU") + " (" + ok.length + " ok, " + falhas.length + " falhas) · prints em " + PASTA);
 await nav.close();
 process.exit(falhas.length ? 1 : 0);
+
+/* ---------------- --caso convite (item 43 do GOLAÇO): o convite pela lista de amigos ---------------- */
+async function casoConvite() {
+  const C = "uidCarla", D = "uidDani";
+  banco.gravar("users/uidAna/friends", { uidBruno: true, [D]: true });
+  banco.gravar("users/uidBruno/friends", { uidAna: true });
+  banco.gravar("users/" + D, { name: "Dani", number: "2222-3333", online: false, friends: { uidAna: true } });
+  banco.gravar("users/" + C, { name: "Carla", number: "4444-5555", online: true });
+  const emoji = t => /\p{Extended_Pictographic}/u.test(t);
+  for (const cl of [A, B]) await cl.p.evaluate(() => { const o = TM.ui.toast; window.__toasts = []; TM.ui.toast = function (m) { window.__toasts.push(String(m)); return o.apply(this, arguments); }; });
+  const linhas = () => A.p.evaluate(() => [...document.querySelectorAll(".o3d-amigo")].map(r => ({
+    nome: r.querySelector(".friend-name")?.textContent ?? "", sub: r.querySelector(".friend-sub")?.textContent ?? "",
+    botao: r.querySelector("button")?.textContent.trim() ?? null, desl: r.querySelector("button")?.getAttribute("aria-disabled") === "true", on: !!r.querySelector(".online-dot.on") })));
+  const linha = async nome => (await linhas()).find(x => x.nome === nome) ?? null;
+  const clicaAmigo = (nome, rx) => A.p.evaluate(([n, rx]) => { const r = [...document.querySelectorAll(".o3d-amigo")].find(x => x.querySelector(".friend-name")?.textContent === n); const b = r && r.querySelector("button"); if (b && new RegExp(rx).test(b.textContent.trim())) { b.click(); return true; } return false; }, [nome, rx]);
+  const pop = () => B.p.evaluate(() => { const p = document.querySelector(".invite-pop"); if (!p) return null; return { titulo: p.querySelector(".ip-title")?.textContent ?? "", sub: p.querySelector(".ip-sub")?.textContent ?? "", botoes: [...p.querySelectorAll("button")].map(b => b.textContent.trim()), campos: p.querySelectorAll("input, textarea").length }; });
+  try {
+    await A.p.evaluate(() => TM.ui.go("online3d"));
+    await ate(A, () => [...document.querySelectorAll("button")].some(b => b.textContent.trim() === "Criar sala"), null, 20000);
+    await clica(A, "^Criar sala$");
+    await fase(A, "esperando");
+    const cod = (await est(A)).codigo;
+    await ate(A, () => { const e = TM.online3d.estado(); return !!e.amigos && e.amigos.length >= 2 && e.amigos.some(f => f.uid === "uidBruno" && f.online); }, null, 15000);
+    const bru = await linha("Bruno"), dan = await linha("Dani"), todas = await linhas();
+    confere("V1 a sala esperando mostra os amigos da Ana: o Bruno online com \"Chamar\", a Dani offline sem botão; a Carla (não é amiga) não aparece",
+      !!bru && bru.on && bru.botao === "Chamar" && !!dan && !dan.on && dan.botao === null && /Offline/.test(dan.sub) && !todas.some(x => x.nome === "Carla") && todas.length === 2, todas);
+    await print(A, "V1-amigos");
+    await nadaSobreNada(A, "convite");
+    await B.p.evaluate(() => TM.ui.go("modes"));
+    // V2: chamar o Bruno
+    await clicaAmigo("Bruno", "^Chamar$");
+    const gravou = await ate(A, () => { const e = TM.online3d.estado(); return !!(e.convites && e.convites.uidBruno); }, null, 8000);
+    const inv = banco.ler("users/uidBruno/invite");
+    await ate(A, () => /Convite enviado/.test([...document.querySelectorAll(".o3d-amigo")].find(r => /Bruno/.test(r.textContent))?.textContent ?? ""), null, 5000);
+    const bru2 = await linha("Bruno");
+    confere("V2 \"Chamar\" no Bruno: o convite com tipo online3d, o código e o from no banco; convites/uidBruno na sala; a linha \"Convite enviado\"",
+      gravou && !!inv && inv.tipo === "online3d" && inv.code === cod && inv.from === "uidAna" && inv.fromName === "Ana" && !!banco.ler("salas3d/" + cod + "/convites/uidBruno") && /Convite enviado/.test(bru2?.sub ?? "") && bru2?.desl === true, { inv, bru2 });
+    // V3: a janela no Bruno
+    await ate(B, () => !!document.querySelector(".invite-pop"), null, 10000);
+    const p1 = await pop();
+    confere("V3 o Bruno vê \"Convite para o Online 3D\" com Aceitar e Recusar, sem campo de texto (sem chat) e sem emoji",
+      !!p1 && p1.titulo === "Convite para o Online 3D" && /Ana/.test(p1.sub) && p1.botoes.some(b => /Aceitar/.test(b)) && p1.botoes.some(b => /Recusar/.test(b)) && p1.campos === 0 && !emoji(p1.titulo + p1.sub + p1.botoes.join("")), p1);
+    await print(B, "V3-convite-bruno");
+    // V4: recusar
+    await B.p.evaluate(() => [...document.querySelectorAll(".invite-pop button")].find(b => /Recusar/.test(b.textContent)).click());
+    const marcou = await ate(A, () => { const e = TM.online3d.estado(); return !!(e.convites && e.convites.uidBruno && e.convites.uidBruno.recusou); }, null, 10000);
+    await ate(A, () => (window.__toasts || []).some(t => /Bruno recusou o convite/.test(t)), null, 5000);
+    const toastsA = await A.p.evaluate(() => window.__toasts.slice());
+    const bru3 = await linha("Bruno");
+    const semPop = await ate(B, () => !document.querySelector(".invite-pop"), null, 3000);
+    confere("V4 o Bruno recusa: o convite some do banco, a sala marca a recusa e a Ana vê \"Bruno recusou o convite.\" e \"Chamar de novo\"",
+      marcou && banco.ler("users/uidBruno/invite") == null && banco.ler("salas3d/" + cod + "/convites/uidBruno/recusou") === true && toastsA.some(t => t === "Bruno recusou o convite.") && bru3?.botao === "Chamar de novo" && semPop, { bru3, toastsA, semPop, inv: banco.ler("users/uidBruno/invite"), rec: banco.ler("salas3d/" + cod + "/convites/uidBruno") });
+    // V5: o forjado e o de quem não é amigo
+    banco.gravar("users/uidBruno/invite", { from: C, fromName: "Carla", code: cod, ts: Date.now(), tipo: "online3d" });
+    await espera(2500);
+    const p2 = await pop(), forj = banco.ler("users/uidBruno/invite");
+    const envio = await A.p.evaluate(([c, cod]) => new Promise(ok => TM.net.sendInvite(c, cod, (r, e) => ok({ r, e }), { tipo: "online3d" })), [C, cod]);
+    confere("V5 o convite forjado pela Carla (não é amiga) não aparece no Bruno e some do banco; o sendInvite da Ana para a Carla é recusado e nada é gravado",
+      !p2 && forj == null && envio.r === false && /Só amigos/.test(envio.e || "") && banco.ler("users/" + C + "/invite") == null, { p2, forj, envio });
+    // V6: a Dani online (ao vivo); a Ana chama a Dani e o Bruno de novo; o Bruno aceita
+    banco.gravar("users/" + D + "/online", true);
+    await ate(A, () => (TM.online3d.estado().amigos || []).some(f => f.uid === "uidDani" && f.online), null, 8000);
+    await clicaAmigo("Dani", "^Chamar$");
+    await ate(A, () => { const e = TM.online3d.estado(); return !!(e.convites && e.convites.uidDani); }, null, 8000);
+    await clicaAmigo("Bruno", "^Chamar de novo$");
+    await ate(B, () => !!document.querySelector(".invite-pop"), null, 10000);
+    await B.p.evaluate(() => [...document.querySelectorAll(".invite-pop button")].find(b => /Aceitar/.test(b.textContent)).click());
+    const bEntrou = await fase(B, "aguardaAceite", 20000), aViu = await fase(A, "entrou", 15000);
+    await espera(600);
+    const tA6 = await tela(A);
+    confere("V6 o Bruno aceita: vai ao Online 3D e entra na sala esperando o aceite; a Ana vê \"Bruno entrou na sala\" com Aceitar e Recusar (nada aceito sozinho); o convite do Bruno some; o da Dani espera",
+      bEntrou && aViu && (await est(B)).codigo === cod && /Bruno entrou na sala/i.test(tA6) && /Aceitar/.test(tA6) && /Recusar/.test(tA6) && banco.ler("salas3d/" + cod + "/aceito") == null
+        && banco.ler("users/uidBruno/invite") == null && banco.ler("users/" + D + "/invite")?.code === cod, { bEntrou, aViu, tA6: tA6.slice(0, 160), dani: banco.ler("users/" + D + "/invite"), bru: banco.ler("users/uidBruno/invite"), aceito: banco.ler("salas3d/" + cod + "/aceito"), codB: (await est(B)).codigo, cod });
+    await print(A, "V6-entrou");
+    // V7: a Ana aceita
+    await clica(A, "^Aceitar$");
+    await espera(1500);
+    const ligando = ["ligando", "times", "falhou"].includes((await est(A)).fase);
+    confere("V7 a Ana aceita o Bruno: o convite que esperava na Dani é apagado (o do mesmo código) e os dois começam a ligar",
+      banco.ler("users/" + D + "/invite") == null && banco.ler("salas3d/" + cod + "/aceito") === "uidBruno" && ligando, { dani: banco.ler("users/" + D + "/invite"), fase: (await est(A)).fase });
+    await clica(B, "^Sair da sala$"); await confirmaSheet(B, "Sair");
+    await A.p.evaluate(() => TM.online3d.sair());
+  } catch (e) {
+    confere("o caso convite rodou até o fim", false, String(e && e.stack || e).slice(0, 600));
+  }
+  const ruins = nadaSobre.filter(x => x.sobre.length || x.fora.length || x.rolaLado);
+  confere("V8 nada sobre nada na sala esperando com a lista de amigos (360, 390, 844×390, 1280)", ruins.length === 0 && nadaSobre.length >= 4, ruins.length ? ruins : nadaSobre.length);
+  for (const cl of [A, B]) {
+    const e = await cl.p.evaluate(() => window.__errosPagina.slice()).catch(() => []);
+    erros.push(...e.map(x => cl.nome + ": " + x));
+  }
+  confere("V8 nenhum erro de página (nos dois aparelhos)", erros.length === 0, erros);
+  console.log("\nOK: " + ok.length + "\n" + (falhas.length ? "FALHOU:\n  " + falhas.join("\n  ") + "\n" : ""));
+  console.log((falhas.length ? "testar-online3d --caso convite: REPROVOU" : "testar-online3d --caso convite: PASSOU") + " (" + ok.length + " ok, " + falhas.length + " falhas) · prints em " + PASTA);
+  await nav.close();
+  process.exit(falhas.length ? 1 : 0);
+}
 
 
 /* ---------------- --caso volta (item 44 do GOLAÇO): a volta à partida depois de recarregar ---------------- */

@@ -47,11 +47,23 @@
 //    deu 33,4% de 359 nas 48 sementes; com 192, a main 36,5% (527/1444) e a corrida 34,7% (501/1445) — empate, as duas perto do
 //    piso; a amostra passa a 96 sementes.)
 //   node tools/teste-pressao.mjs --humano [--sementes 96] [--roteiros espelho] [--js <pasta>] [--set CONST.caminho=valor]
+//
+// VARIANTE --classico (item 119 da FILA; o clássico pegado do item 35, PESQUISA-CLASSICO.md §3.4 C9): as MESMAS medidas, PAREADAS —
+// as mesmas sementes sem e com `criarPartida({classico: true})`, como o `--classico` do painel —, só INFORMATIVAS (não reprova; sai
+// com 0): a IA × IA dos 3 níveis (24 sementes × 1,5 min, um processo por braço) ou, com --humano, a IA contra o espelho (96 × 4 min,
+// os 2 braços × 3 fatias em até --procs processos, padrão 3). A tabela: sem → com, a diferença e o IC de 95% por bootstrap das
+// SEMENTES (a mesma semente nos dois braços). O PPDA NÃO serve de guarda "não sobe" (FILA 119): no real ele CAI ~7–10% no
+// clássico, mas a Wyscout conta a FALTA como ação defensiva e o contador daqui (lib/partida-medidas.mjs) não — com o clássico parte
+// das roubadas vira falta e o PPDA daqui pode até subir; a tabela mostra também o PPDA contando as faltas, os passes e as ações por
+// minuto. O volume, a disparada e a presença (a guarda da intensidade) são o C9 do teste-classico.
+//   node tools/teste-pressao.mjs --classico [--sementes 24] [--js <pasta>]
+//   node tools/teste-pressao.mjs --humano --classico [--sementes 96] [--procs 3]
 import * as T from './lib/partida-tatica.mjs';
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 if (process.argv.includes('--humano')) await varianteHumano();
+if (process.argv.includes('--classico')) await varianteClassico();
 
 // 24 sementes (eram 8: ~50–60 perdas por nível; entre conjuntos de sementes a contrapressão variava
 // 34–70%, o PPDA 6,9–10,1 e a retomada por nível ±10 pontos — o "Alta ≥ Média + 5" era sorteio)
@@ -124,12 +136,46 @@ async function varianteHumano() {
       }
     }
     const L = await T.carregar(a.js);
-    const R = T.medirJogos(L, a.sementes.filter((_, k) => k % 3 === +val('--fatia', 0)), { humano: val('--roteiro', 'espelho'), min: 4 });
+    const sems = a.sementes.filter((_, k) => k % 3 === +val('--fatia', 0));
+    if (argv.includes('--braco')) {
+      // --classico (item 119): semente por semente (a soma é a mesma do medirJogos com todas: cada semente é independente), para o
+      // bootstrap pareado
+      const porSemente = sems.map(s => {
+        const R = T.medirJogos(L, [s], { humano: val('--roteiro', 'espelho'), min: 4, classico: val('--braco') === 'com' });
+        return { sem: s, ...R.porTime[1], minutos: R.minutos };
+      });
+      process.send({ porSemente }, () => process.exit(0));
+      return await new Promise(() => {});
+    }
+    const R = T.medirJogos(L, sems, { humano: val('--roteiro', 'espelho'), min: 4 });
     process.send({ porTime: R.porTime, minutos: R.minutos, chutes: R.chutes, gols: R.gols }, () => process.exit(0));
     return await new Promise(() => {});
   }
   const ROT = val('--roteiros', 'espelho').split(',').filter(Boolean);
   const t0 = Date.now();
+  if (argv.includes('--classico')) {
+    // --humano --classico (item 119): os 2 braços × os roteiros × 3 fatias, até --procs processos de cada vez; só informativo
+    const tarefasC = ['sem', 'com'].flatMap(b => ROT.flatMap(r => [0, 1, 2].map(f => [b, r, f])));
+    const resC = await emFila(tarefasC, +val('--procs', 3), ([b, r, f]) =>
+      [...argv.filter(x => x !== '--roteiros' && x !== '--classico'), '--filho', '--braco', b, '--roteiro', r, '--fatia', String(f)]);
+    const braco = b => resC.filter((_, k) => tarefasC[k][0] === b).flatMap(x => x.porSemente);
+    const S = braco('sem'), C = braco('com');
+    const linhas = [['a IA contra a pessoa (espelho), Média', 'sem o clássico', 'com o clássico', 'diferença (IC 95%)']];
+    const soma = (lista, k, idx) => idx.reduce((s, i) => s + lista[i][k], 0);
+    const pares = parear(S, C);
+    const linha = (nome, conta, tipo, casas = 2) => linhas.push([nome, ...comparar(pares, conta, tipo, casas)]);
+    linha('PPDA da IA (Wyscout)', (L2, idx) => soma(L2, 'passesAdv', idx) / Math.max(1, soma(L2, 'acoes', idx)), 'razao');
+    linha('PPDA da IA contando também as faltas', (L2, idx) => soma(L2, 'passesAdv', idx) / Math.max(1, soma(L2, 'acoes', idx) + soma(L2, 'faltas', idx)), 'razao');
+    linha('passes da pessoa no campo de ataque por minuto', (L2, idx) => soma(L2, 'passesAdv', idx) / Math.max(1e-9, soma(L2, 'minutos', idx)), 'razao');
+    linha('ações defensivas da IA por minuto', (L2, idx) => soma(L2, 'acoes', idx) / Math.max(1e-9, soma(L2, 'minutos', idx)), 'razao');
+    linha('faltas da IA na faixa do PPDA por minuto', (L2, idx) => soma(L2, 'faltas', idx) / Math.max(1e-9, soma(L2, 'minutos', idx)), 'razao');
+    linha('agressão: recepção da pessoa com a IA a ≤ 4,6 m em ≤ 2 s', (L2, idx) => 100 * soma(L2, 'agressao', idx) / Math.max(1, soma(L2, 'recepcoes', idx)), 'pontos', 1);
+    linha('retomada da IA em ≤ 5 s depois da perda', (L2, idx) => 100 * soma(L2, 'retomada5', idx) / Math.max(1, soma(L2, 'perdas', idx)), 'pontos', 1);
+    console.log(`teste-pressao --humano --classico — lógica: ${a.js} · ${ROT.join(', ')} × ${pares.length} sementes pareadas × 4 min, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+    imprimir(linhas);
+    console.log('\nteste-pressao --humano --classico: INFORMATIVO (não reprova; no real o PPDA cai ~7–10% no clássico, contando as faltas; a guarda da intensidade é o C9 do teste-classico)');
+    process.exit(0);
+  }
   const tarefas = ROT.flatMap(r => [0, 1, 2].map(f => [r, f]));
   const res = await Promise.all(tarefas.map(([r, f]) => new Promise((ok, erro) => {
     const c = fork(fileURLToPath(import.meta.url), [...argv.filter(x => x !== '--roteiros'), '--filho', '--roteiro', r, '--fatia', String(f)]);
@@ -154,6 +200,106 @@ async function varianteHumano() {
   console.log(linhas.map(l => l.map((x, c) => String(x).padEnd(larg[c])).join(' | ')).join('\n'));
   console.log(falhas ? `\nteste-pressao --humano: REPROVOU (${falhas})` : '\nteste-pressao --humano: PASSOU');
   process.exit(falhas ? 1 : 0);
+}
+
+// --------------------------------------------------------------------------- variante --classico (item 119)
+async function varianteClassico() {
+  const argv = process.argv.slice(2), val = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
+  const a = T.argumentos(24);
+  const NIVEIS = [0, 1, 2];
+  if (argv.includes('--filho')) {
+    const L = await T.carregar(a.js);
+    const ATQ = T.parte3Presente(L) ? 'jogo' : 'substituto';
+    const classico = val('--braco') === 'com';
+    // semente por semente (a soma é a do medirJogos com todas: cada semente é independente), para o bootstrap pareado
+    const niveis = NIVEIS.map(p => {
+      const tat = { mentalidade: 0, pressao: p, largura: 1, linha: 1 };
+      return a.sementes.map(s => {
+        const R = T.medirJogos(L, [s], { antes: a.antes, min: 1.5, ataque: ATQ, times: { 0: { tatica: tat }, 1: { tatica: tat } }, classico });
+        return { sem: s, passes: R.passes, acoes: R.acoes, faltas: R.faltasPPDA, perdas: R.perdas, retomada5: R.retomada5, chega2: R.chega2, recepcoes: R.recepcoes,
+          agressao: R.agressao, perto3: R.perto3, porta: R.porta, minutos: R.minutos, chutes: R.chutes, m1: R.m1 };
+      });
+    });
+    process.send({ niveis, ataque: ATQ }, () => process.exit(0));
+    return await new Promise(() => {});
+  }
+  const t0 = Date.now();
+  // um processo por braço (2 processos)
+  const [rs, rc] = await emFila(['sem', 'com'], 2, b => [...argv, '--filho', '--braco', b]);
+  const soma = (lista, k, idx) => idx.reduce((s, i) => s + lista[i][k], 0);
+  const linhas = [['IA × IA (os dois times no mesmo nível)', 'sem o clássico', 'com o clássico', 'diferença (IC 95%)']];
+  const NOMES = ['Baixa', 'Média', 'Alta'];
+  const linha = (pares, nome, conta, tipo, casas = 2) => linhas.push([nome, ...comparar(pares, conta, tipo, casas)]);
+  const P = NIVEIS.map(n => parear(rs.niveis[n], rc.niveis[n]));
+  for (const n of NIVEIS) linha(P[n], `PPDA (Wyscout) — ${NOMES[n]}`, (L2, idx) => soma(L2, 'passes', idx) / Math.max(1, soma(L2, 'acoes', idx)), 'razao');
+  // o contador do jogo não conta a falta como ação defensiva (a Wyscout conta): com o clássico parte das roubadas vira falta
+  for (const n of NIVEIS) linha(P[n], `PPDA contando também as faltas — ${NOMES[n]}`, (L2, idx) => soma(L2, 'passes', idx) / Math.max(1, soma(L2, 'acoes', idx) + soma(L2, 'faltas', idx)), 'razao');
+  const M = P[1];
+  linha(M, 'Média: passes no campo de ataque por minuto (os dois times)', (L2, idx) => soma(L2, 'passes', idx) / Math.max(1e-9, soma(L2, 'minutos', idx)), 'razao');
+  linha(M, 'Média: ações defensivas por minuto (os dois times)', (L2, idx) => soma(L2, 'acoes', idx) / Math.max(1e-9, soma(L2, 'minutos', idx)), 'razao');
+  linha(M, 'Média: faltas na faixa do PPDA por minuto (os dois times)', (L2, idx) => soma(L2, 'faltas', idx) / Math.max(1e-9, soma(L2, 'minutos', idx)), 'razao');
+  linha(M, 'Média: agressão (recepção com defensor a ≤ 4,6 m em ≤ 2 s)', (L2, idx) => 100 * soma(L2, 'agressao', idx) / Math.max(1, soma(L2, 'recepcoes', idx)), 'pontos', 1);
+  linha(M, 'Média: retomada em ≤ 5 s depois da perda', (L2, idx) => 100 * soma(L2, 'retomada5', idx) / Math.max(1, soma(L2, 'perdas', idx)), 'pontos', 1);
+  linha(M, 'Média: alguém (≠ quem perdeu) a ≤ 2 m da bola em ≤ 3 s', (L2, idx) => 100 * soma(L2, 'chega2', idx) / Math.max(1, soma(L2, 'perdas', idx)), 'pontos', 1);
+  linha(M, 'Média: marcador a ≤ 3 m do condutor (% do tempo)', (L2, idx) => 100 * soma(L2, 'perto3', idx) / Math.max(1, soma(L2, 'porta', idx)), 'pontos', 1);
+  // a mediana do 1º marcador sem IC (o bootstrap das amostras juntas pesa); a diferença só informa
+  const med1 = l => T.mediana(l.flatMap(x => x.m1));
+  linhas.push(['Média: 1º marcador até o condutor (mediana)', `${T.fmt(med1(rs.niveis[1]))} m`, `${T.fmt(med1(rc.niveis[1]))} m`, `${T.fmt(med1(rc.niveis[1]) - med1(rs.niveis[1]), 2)} m`]);
+  console.log(`teste-pressao --classico — lógica: ${a.js} · ataque ${rs.ataque} · ${M.length} sementes pareadas (${a.sementes[0]}–${a.sementes[a.sementes.length - 1]}) × 1,5 min × 3 níveis × 2 braços, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  imprimir(linhas);
+  console.log('\nteste-pressao --classico: INFORMATIVO (não reprova; no real o PPDA cai ~7–10% no clássico, contando as faltas; a guarda da intensidade é o C9 do teste-classico)');
+  process.exit(0);
+}
+
+/** Roda os filhos (este arquivo com `args(t)`) até `procs` de cada vez; devolve as mensagens na ordem das tarefas. */
+function emFila(tarefas, procs, args) {
+  return new Promise((ok, erro) => {
+    const res = new Array(tarefas.length);
+    let prox = 0, feitas = 0, falhou = false;
+    const lanca = () => {
+      if (falhou || prox >= tarefas.length) return;
+      const k = prox++;
+      let msg = null;
+      const c = fork(fileURLToPath(import.meta.url), args(tarefas[k]));
+      c.on('message', x => { msg = x; });
+      c.on('error', e => { falhou = true; erro(e); });
+      c.on('exit', cod => {
+        if (cod || !msg) { falhou = true; erro(new Error(`tarefa ${JSON.stringify(tarefas[k])}: saiu com ${cod}`)); return; }
+        res[k] = msg;
+        if (++feitas === tarefas.length) ok(res); else lanca();
+      });
+    };
+    for (let i = 0; i < Math.max(1, Math.min(procs, tarefas.length)); i++) lanca();
+  });
+}
+
+/** As sementes dos dois braços, pareadas pela semente: [{s, c}] (a mesma semente sem e com o clássico). */
+function parear(S, C) {
+  const porSem = new Map(C.map(x => [x.sem, x]));
+  return S.filter(x => porSem.has(x.sem)).map(x => ({ s: x, c: porSem.get(x.sem) }));
+}
+
+/**
+ * [sem, com, diferença (IC 95%)] de uma conta sobre as sementes (`conta(lista, idx)`). 'razao' = com ÷ sem − 1 em %; 'pontos' =
+ * com − sem. O IC é o bootstrap das SEMENTES pareadas (2000 reamostras, semente fixa: a mesma saída a cada rodada).
+ */
+function comparar(pares, conta, tipo, casas) {
+  const S = pares.map(p => p.s), C = pares.map(p => p.c), tudo = pares.map((_, i) => i);
+  const dif = idx => { const vs = conta(S, idx), vc = conta(C, idx); return tipo === 'razao' ? 100 * (vc / vs - 1) : vc - vs; };
+  let st = 0x1190b5;
+  const rnd = () => { st = (st + 0x6d2b79f5) | 0; let t = Math.imul(st ^ (st >>> 15), 1 | st); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const amostra = [];
+  for (let b = 0; b < 2000; b++) amostra.push(dif(tudo.map(() => Math.floor(rnd() * tudo.length))));
+  const am = amostra.filter(Number.isFinite).sort((x, y) => x - y), q = f => am[Math.min(am.length - 1, Math.floor(f * am.length))];
+  const un = tipo === 'razao' ? '%' : ' pontos';
+  const d = dif(tudo), sinal = v => (v > 0 ? '+' : '') + T.fmt(v, 1);
+  const val = l => T.fmt(conta(l, tudo), casas) + (tipo === 'pontos' ? '%' : '');
+  return [val(S), val(C), `${sinal(d)}${un} [${am.length ? `${sinal(q(0.025))}; ${sinal(q(0.975))}` : '—'}]`];
+}
+
+function imprimir(linhas) {
+  const larg = linhas[0].map((_, c) => Math.max(...linhas.map(l => String(l[c]).length)));
+  console.log(linhas.map(l => l.map((x, c) => String(x).padEnd(larg[c])).join(' | ')).join('\n'));
 }
 
 /** P(X ≤ k) para X ~ Binomial(n, p) (termos em log: n de milhares sem estourar). */

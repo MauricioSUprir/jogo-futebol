@@ -33,6 +33,15 @@
 //  R1–R4 (item 44) a volta depois de recarregar a página: o log das entradas (online.js logDaSessao/retomarSessao), o mesmo jogo
 //      depois da volta em 6 quedas, a dessincronia pelo log e o tamanho do log (ver blocoVolta, no fim do arquivo);
 //      `--so volta` roda só eles
+//  O18 (item 42) o sinal da conexão no HUD (online-pagina.js leituraSinal, proximoSinal e criarMedidorSinal, puros; a página usa o
+//      mesmo medidor): a) as faixas pela mediana E pelo p95 do RTT (a menor das duas) e a leitura que só sobe depois de 2
+//      seguidas (desce na hora; sem pacote, 'instavel' na hora); b) o medidor nas redes do O2, lendo a sessão de verdade 2 vezes
+//      por segundo: 15±10 ms (RTT ~30–50) com 3 barras, 40±20 (RTT ~80–120) com 2, 80±40 (RTT ~160–240) com 1 — sem piscar
+//      (as trocas do que fica à vista contadas) —; no degrau 20 → 120 → 20 ms, 3 → 1 → 3 barras, e a rajada de 300 ms sem
+//      'instavel'; c) na ausência do O9 (B some 20 s), A em 'instavel' em ≤ 1,3 s e de volta às 3 barras em ≤ 4,5 s depois
+//  O19 (item 98) a pausa do online (online-pagina.js meioDoSair, TEXTO_SAIR e relogioPausa, puras): o Sair armado pelo meio que
+//      armou — o toque ("Toque de novo: sair"), o clique do mouse (detail ≥ 1: "Clique…"), o teclado (detail 0: "Enter…") e o
+//      controle (o #menu[data-entrada] 'pad': "Ⓐ de novo: sair") —; o m:ss da pausa combinada (para cima, nunca negativo)
 //   node tools/teste-online.mjs [--passos 3600]
 import { tabelaTexto } from './lib/medidas.mjs';
 import { criarRede } from './lib/rede-memoria.mjs';
@@ -47,6 +56,8 @@ const P = await imp('partida.js');
 const S = await imp('sim.js');
 const { BOTAO } = await imp('config.js');
 const FNS = { passoPartida: P.passoPartida, entradaDemoPartida: P.entradaDemoPartida };
+// (item 42) a página do online carrega em Node (o DOM só em criarPaginaOnline): o medidor do sinal, se existir (a base não tem)
+const OPG = await imp('online-pagina.js');
 const PASSO_MS = 1000 / 60;
 const t0 = Date.now();
 const linhas = [];
@@ -169,6 +180,8 @@ function rodar(cfg) {
     s: O.criarSessao({ lado, D }), pessoa: criarPessoa(cfg.sem, lado), qps, fator,
     prox: 0, acum: 0, hashes: [], ent: [], acoes: new Map(), segura: null, edicoes: 0, paradasFora: 0, msSessao: 0, msPasso: 0, quadros: 0, bytes: 0,
     estados: [],
+    // (item 42) o medidor do sinal da página, lendo a sessão de verdade: [ms, estado, barras, mediana, p95] a cada leitura
+    med: typeof OPG.criarMedidorSinal === 'function' ? OPG.criarMedidorSinal() : null, sinais: [],
   });
   const A = mk(0, 60, 1), B = mk(1, cfg.qpsB ?? 60, cfg.relogioB ?? 1);
   const devs = [A, B];
@@ -176,6 +189,9 @@ function rodar(cfg) {
   let viuAguardando = null, dessincA = null, dessincB = null;
   for (let ms = 0; !(fim(A) && fim(B)) && ms < PASSOS * PASSO_MS * 6; ms++) {
     rede.agora = ms;
+    // (o degrau no relógio da rede, uma vez por ms: dentro do laço dos aparelhos ele só valia se um quadro caísse naquele ms
+    // exato — a volta para 20 ms nunca acontecia, achado no O18b do item 42)
+    if (cfg.degrau) { if (ms === cfg.degrau[0]) rede.definirLatencia(120); if (ms === cfg.degrau[1]) rede.definirLatencia(20); }
     for (const d of devs) {
       // o que chegou
       const tq = performance.now();
@@ -238,10 +254,11 @@ function rodar(cfg) {
       rede.jogo(d.lado, ab);
       const est = O.estadoConexao(d.s, ms);
       d.msSessao += performance.now() - tp;
+      // (a conexão que a página dá ao sinal: a falta de pacote — conexaoDoSinal —, nunca o "parado" do online.js)
+      if (d.med && d.med.ler(ms, d.s.rtts, d.s.recebidos, typeof OPG.conexaoDoSinal === 'function' ? OPG.conexaoDoSinal(est.semPacoteMs, false) : est.estado)) d.sinais.push([ms, d.med.sinal.estado, d.med.sinal.barras, d.med.leitura?.mediana ?? null, d.med.leitura?.p95 ?? null]);
       if (d === A && cfg.ausencia && est.estado === 'aguardando' && viuAguardando == null && ms >= cfg.ausencia.de) viuAguardando = ms - cfg.ausencia.de;
       if (d.s.dessinc && d === A && dessincA == null) dessincA = d.s.n;
       if (d.s.dessinc && d === B && dessincB == null) dessincB = d.s.n;
-      if (cfg.degrau) { if (ms === cfg.degrau[0]) rede.definirLatencia(120); if (ms === cfg.degrau[1]) rede.definirLatencia(20); }
     }
   }
   // a REFERÊNCIA: as mesmas entradas (as que cada um produziu), sem rede
@@ -264,7 +281,8 @@ function rodar(cfg) {
   if (process.env.DIAG) console.log('DIAG', cfg.nome, 'D', D, '→', A.s.D, B.s.D, 'freios', A.s.freios, B.s.freios, 'vant', A.s.vantagem?.toFixed(2), B.s.vantagem?.toFixed(2), 'rtt', A.s.rtt?.toFixed(0), B.s.rtt?.toFixed(0), 'paradasTot', A.s.paradas, B.s.paradas, 'fora', A.paradasFora, B.paradasFora);
   return { cfg, D, Df: [A.s.D, B.s.D], nA: A.s.n, nB: B.s.n, difs, comparados, paradas: [A.paradasFora, B.paradasFora], segJogo, viuAguardando, dessincA, dessincB,
     dessincEm: cfg.dessinc, msPorQuadro: (A.msSessao + B.msSessao) / (A.quadros + B.quadros), fracPasso: (A.msSessao + B.msSessao) / Math.max(1e-9, A.msPasso + B.msPasso), kbs: A.bytes / 1024 / (A.quadros / A.qps),
-    edic, aplic, rtt: A.s.rtt, descartados: A.s.descartados + B.s.descartados, perdidos: rede.perdidos, enviados: rede.enviados };
+    edic, aplic, rtt: A.s.rtt, descartados: A.s.descartados + B.s.descartados, perdidos: rede.perdidos, enviados: rede.enviados,
+    sinais: [A.sinais, B.sinais], comMedidor: !!A.med };
 }
 
 const REDES = [
@@ -289,8 +307,9 @@ for (const x of res) {
   linha('O7 ação do time trocado recusada (a do outro aceita)', `outro ${okOutro} · meu time ${okMeu}`, 'true · false', okOutro === true && okMeu === false);
 }
 // O9 ausência
+let xAusencia = null;
 {
-  const x = rodar({ nome: 'ausência', rede: { lat: 30, var: 10 }, sem: 6, ausencia: { de: 10000, ate: 30000 } });
+  const x = xAusencia = rodar({ nome: 'ausência', rede: { lat: 30, var: 10 }, sem: 6, ausencia: { de: 10000, ate: 30000 } });
   linha('O9 B some 20 s: A mostra "aguardando" e o jogo segue igual depois', `aguardando em ${x.viuAguardando == null ? '—' : (x.viuAguardando / 1000).toFixed(2) + ' s'}; ${x.difs} diferentes de ${x.comparados}; ${x.nA}/${x.nB} passos`, '≤ 5,5 s e 0 diferentes', x.viuAguardando != null && x.viuAguardando <= 5500 && x.difs === 0 && x.comparados >= 30);
 }
 // O10 dessincronia
@@ -679,6 +698,108 @@ async function blocoVolta() {
       `${(pessoa / 1024).toFixed(0)} KB e ${(tremido / 1024).toFixed(0)} KB (${Math.ceil(tremido / 16000)} pedaços de 16 mil caracteres no TM)`, '≤ 200 KB e ≤ 2 MB',
       pessoa <= 200 * 1024 && tremido <= 2 * 1024 * 1024);
   }
+}
+
+// O18 (item 42): o sinal da conexão no HUD
+{
+  const tem = typeof OPG.leituraSinal === 'function' && typeof OPG.proximoSinal === 'function' && typeof OPG.criarMedidorSinal === 'function';
+  // a) as faixas e a leitura que só sobe com 2 seguidas
+  const erros = [];
+  if (tem) {
+    const rep = (v, n) => Array.from({ length: n }, () => v);
+    // [amostras, barras esperadas (null = sem leitura)]
+    const casos = [
+      [rep(30, 20), 3], [[...rep(70, 19), 160], 3], [rep(81, 20), 2], [rep(160, 20), 2], [rep(161, 20), 1],
+      // o p95 (os picos): mediana boa, mas 2 de 20 acima de 160 → 2 barras; acima de 300 → 1
+      [[...rep(40, 18), 200, 220], 2], [[...rep(40, 18), 310, 400], 1], [[...rep(40, 19), 400], 3],
+      [rep(30, 5), null],
+    ];
+    casos.forEach(([a, b], i) => { const l = OPG.leituraSinal(a); if ((l?.barras ?? null) !== b) erros.push(`faixa ${i}: ${l?.barras ?? 'null'} (esperado ${b})`); });
+    // as sequências de leituras [barras da leitura | null, conexão] → [estado, barras] à vista
+    const L = b => (b == null ? null : { barras: b });
+    const seqs = [
+      ['desce na hora', [[3, 'ok'], [1, 'ok']], ['ok', 1]],
+      ['sobe com 2 seguidas', [[1, 'ok'], [3, 'ok']], ['ok', 1]],
+      ['sobe com 2 seguidas (2ª)', [[1, 'ok'], [3, 'ok'], [3, 'ok']], ['ok', 3]],
+      ['sobe pela menor das 2', [[1, 'ok'], [3, 'ok'], [2, 'ok']], ['ok', 2]],
+      ['a que cai no meio zera', [[1, 'ok'], [3, 'ok'], [1, 'ok'], [3, 'ok']], ['ok', 1]],
+      ['sem pacote: instável na hora', [[3, 'ok'], [3, 'instavel']], ['instavel', 1]],
+      ['aguardando também', [[3, 'ok'], [null, 'aguardando']], ['instavel', 1]],
+      ['volta sem leitura: 1 parada', [[3, 'ok'], [null, 'instavel'], [null, 'ok']], ['ok', 1]],
+      ['volta do instável com leitura: vale na hora', [[1, 'ok'], [null, 'instavel'], [3, 'ok']], ['ok', 3]],
+      ['medindo', [[null, 'ok']], ['medindo', 0]],
+      ['a 1ª leitura vale na hora', [[null, 'ok'], [2, 'ok']], ['ok', 2]],
+    ];
+    for (const [nome, seq, [e, b]] of seqs) {
+      let v = null;
+      for (const [lb, c] of seq) v = OPG.proximoSinal(v, L(lb), c);
+      if (v.estado !== e || v.barras !== b) erros.push(`${nome}: ${v.estado}/${v.barras} (esperado ${e}/${b})`);
+    }
+    // a conexão que o sinal lê: a falta de pacote, menos com um motivo do outro (a cena, o pré-jogo, a pausa) antes dos 5 s
+    if (typeof OPG.conexaoDoSinal !== 'function') erros.push('sem conexaoDoSinal');
+    else for (const [sp, mot, esp] of [[100, false, 'ok'], [O.INSTAVEL_MS, false, 'instavel'], [O.INSTAVEL_MS + 500, true, 'ok'], [O.AGUARDANDO_MS - 1, true, 'ok'], [O.AGUARDANDO_MS, true, 'aguardando'], [O.AGUARDANDO_MS, false, 'aguardando']]) {
+      const r = OPG.conexaoDoSinal(sp, mot);
+      if (r !== esp) erros.push(`conexão ${sp} ms ${mot ? 'com' : 'sem'} motivo: ${r} (esperado ${esp})`);
+    }
+  }
+  linha('O18a o sinal: as faixas pela mediana (≤ 80 / ≤ 160 ms) e pelo p95 (≤ 160 / ≤ 300), a menor das duas; sobe só com 2 leituras seguidas, desce na hora, sem pacote "instável" na hora (menos com a cena, o pré-jogo ou a pausa do outro antes dos 5 s)',
+    tem ? (erros.length ? erros.slice(0, 4).join('; ') : '9 faixas, 11 sequências e 6 casos da conexão certos') : 'sem leituraSinal/proximoSinal/criarMedidorSinal', '0 erradas', tem && !erros.length);
+  // b) o medidor nas redes de verdade (o que fica à vista: a fração das leituras depois dos primeiros 3 s)
+  const fr = (sin, de, ate, f) => { const x = sin.filter(r => r[0] >= de && r[0] < ate); return x.length ? x.filter(f).length / x.length : NaN; };
+  const trocas = sin => sin.reduce((n, r, i) => n + (i && (r[1] !== sin[i - 1][1] || r[2] !== sin[i - 1][2]) ? 1 : 0), 0);
+  const pct = v => (Number.isNaN(v) ? '—' : `${(100 * v).toFixed(0)}%`);
+  const ESP = [['15±10 ms', 3, 0.95], ['40±20 ms, 2% de perda', 2, 0.9], ['80±40 ms, 5% de perda', 1, 0.9]];
+  for (const [nome, b, min] of ESP) {
+    const x = res.find(r => r.cfg.nome === nome);
+    const f = x?.comMedidor ? x.sinais.map(sin => fr(sin, 3000, Infinity, r => r[1] === 'ok' && r[2] === b)) : [NaN, NaN];
+    const tr = x?.comMedidor ? x.sinais.map(trocas) : [NaN, NaN];
+    const meds = x?.comMedidor ? x.sinais.map(sin => { const v = sin.filter(r => r[3] != null).map(r => r[3]).sort((p, q) => p - q); return v.length ? v[v.length >> 1] : NaN; }) : [NaN, NaN];
+    linha(`O18b o sinal na rede ${nome}: ${b} barra${b > 1 ? 's' : ''} (A / B, depois dos primeiros 3 s) sem piscar`,
+      `${f.map(pct).join(' / ')} das leituras; trocas ${tr.join(' / ')}; mediana do RTT ${meds.map(v => (Number.isNaN(v) ? '—' : v.toFixed(0))).join(' / ')} ms`,
+      `≥ ${(100 * min).toFixed(0)}% nos dois; ≤ 4 trocas`, x?.comMedidor && f.every(v => v >= min) && tr.every(t => t <= 4));
+  }
+  {
+    const x = res.find(r => r.cfg.degrau);
+    const sin = x?.comMedidor ? x.sinais[0] : [];
+    const [d0, d1] = x?.cfg.degrau ?? [0, 0];
+    const antes = fr(sin, 3000, d0, r => r[2] === 3), meio = fr(sin, d0 + 3500, d1, r => r[2] === 1), depois = fr(sin, d1 + 4500, Infinity, r => r[2] === 3);
+    const inst = sin.filter(r => r[1] === 'instavel').length;
+    linha('O18b o degrau 20 → 120 → 20 ms (e a rajada de 300 ms sem nada): 3 barras, 1 depois de ≤ 3,5 s, 3 de novo em ≤ 4,5 s; nenhum "instável"',
+      `antes ${pct(antes)} com 3; no degrau ${pct(meio)} com 1; depois ${pct(depois)} com 3; ${inst} leituras "instável"; trocas ${trocas(sin)}`,
+      '≥ 90% em cada trecho; 0 instável; ≤ 8 trocas', x?.comMedidor && antes >= 0.9 && meio >= 0.9 && depois >= 0.9 && inst === 0 && trocas(sin) <= 8);
+  }
+  // c) a ausência do O9: A em "instável" e a volta
+  {
+    const x = xAusencia, sin = x?.comMedidor ? x.sinais[0] : [], de = x?.cfg.ausencia.de ?? 0, ate = x?.cfg.ausencia.ate ?? 0;
+    const entra = sin.find(r => r[0] >= de && r[1] === 'instavel'), sai = sin.find(r => r[0] >= ate && r[1] !== 'instavel');
+    const volta3 = sin.find(r => r[0] >= ate && r[1] === 'ok' && r[2] === 3);
+    const durante = fr(sin, de + 1300, ate, r => r[1] === 'instavel');
+    const t = r => (r ? `${((r[0] - (r[0] >= ate ? ate : de)) / 1000).toFixed(2)} s` : '—');
+    linha('O18c a ausência do O9 (B some 20 s): A em "instável" (1 barra piscando) em ≤ 1,3 s e o tempo todo; na volta sai em ≤ 1,3 s e volta às 3 barras em ≤ 4,5 s',
+      `instável em ${t(entra)} (${pct(durante)} do tempo depois); volta: sai em ${t(sai)}, 3 barras em ${t(volta3)}`, '≤ 1,3 s; ≥ 95%; ≤ 1,3 s; ≤ 4,5 s',
+      x?.comMedidor && entra && entra[0] - de <= 1300 && durante >= 0.95 && sai && sai[0] - ate <= 1300 && volta3 && volta3[0] - ate <= 4500);
+  }
+}
+
+// O19 (item 98): o Sair armado pelo meio e o relógio da pausa combinada
+{
+  const tem = typeof OPG.meioDoSair === 'function' && !!OPG.TEXTO_SAIR && typeof OPG.relogioPausa === 'function';
+  const erros = [];
+  if (tem) {
+    // [o que o aoTocar passa, o #menu[data-entrada], o meio esperado]
+    const casos = [
+      [{ toque: true }, 'teclado', 'toque'], [{ toque: true }, 'pad', 'toque'],
+      [{ detail: 1, pointerType: 'mouse' }, 'teclado', 'mouse'], [{ detail: 2, pointerType: '' }, 'teclado', 'mouse'], [{ detail: 1, pointerType: 'mouse' }, 'pad', 'mouse'],
+      [{ detail: 0, pointerType: '' }, 'teclado', 'teclado'], [{ detail: 0 }, 'pad', 'pad'], [{ detail: 0 }, 'toque', 'toque'], [{ detail: 1, pointerType: 'touch' }, 'teclado', 'toque'],
+      [null, undefined, 'teclado'],
+    ];
+    casos.forEach(([ev, ent, m], i) => { const r = OPG.meioDoSair(ev, ent); if (r !== m) erros.push(`meio ${i}: ${r} (esperado ${m})`); });
+    const T = OPG.TEXTO_SAIR;
+    if (T.toque !== 'Toque de novo: sair' || T.mouse !== 'Clique de novo: sair' || T.teclado !== 'Enter de novo: sair' || T.pad !== 'de novo: sair') erros.push(`textos ${JSON.stringify(T)}`);
+    for (const [ms, t] of [[60000, '1:00'], [59001, '1:00'], [41200, '0:42'], [3000, '0:03'], [1, '0:01'], [0, '0:00'], [-500, '0:00']]) if (OPG.relogioPausa(ms) !== t) erros.push(`relógio ${ms}: ${OPG.relogioPausa(ms)} (esperado ${t})`);
+  }
+  linha('O19 a pausa do online: o Sair armado pelo meio (toque, clique, Enter, Ⓐ do controle) e o m:ss da pausa combinada',
+    tem ? (erros.length ? erros.slice(0, 4).join('; ') : '10 casos do meio, os 4 textos e 7 relógios certos') : 'sem meioDoSair/TEXTO_SAIR/relogioPausa', '0 errados', tem && !erros.length);
 }
 
 console.log(tabelaTexto([['item', 'medido', 'meta', 'resultado'], ...linhas]));

@@ -36,6 +36,7 @@ import { parametrosMarcha, espalharFase, marchar, filtrarMarcha, MARCHA } from '
 import { PASSO, ESTADIO } from './config.js';
 import { ELENCOS, fichaDe, atributosDe } from './elenco.js';
 import { FORMACOES } from './formacoes.js';
+import { capitaoDe } from './capitao.js';
 
 export const CORTEJO = {
   vel: 1.45,              // m/s — o passo da entrada em campo (caminhada de cerimônia)
@@ -98,12 +99,8 @@ export function ordemDaColuna(tm) {
   const ids = FORMACOES[tm.formacao].vagas.map(v => tm.vagas[v.id]).filter(id => id != null);
   const ficha = id => fichaDe(id) ?? { pos: 'MEI', nivel: 0, num: 99 };
   const gol = ids.find(id => ficha(id).pos === 'GOL');
-  let cap = null;
-  for (const id of ids) {
-    if (id === gol) continue;
-    const f = ficha(id), c = cap == null ? null : ficha(cap);
-    if (!c || f.nivel > c.nivel || (f.nivel === c.nivel && f.num < c.num)) cap = id;
-  }
+  // (o capitão pela regra comum com o cartão da pausa: capitao.js, item 97)
+  const cap = capitaoDe(ids, ficha, gol);
   const resto = ids.filter(id => id !== gol && id !== cap);
   return [cap, gol, ...resto].filter(id => id != null);
 }

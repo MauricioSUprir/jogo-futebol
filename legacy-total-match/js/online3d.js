@@ -12,6 +12,7 @@
           estado: 'esperando' | 'ligando' | 'conectado' | 'jogando' | 'fim'          (informativo)
           convidado?, nomeC?, versaoC?, naSalaC? (= partidaN: o convidado está na sala esperando essa partida),
           aceito? (uid do convidado aceito), recusados?: { uid: true }, pedeLigar? (contador: o convidado pede outra ligação),
+          convites?: { uid: { nome, ts, recusou? } }   (item 43 do GOLAÇO: os amigos que o anfitrião chamou; o amigo marca recusou),
           rtc?: { rodada, nova, oferta: {type, sdp}, resposta?: {r, type, sdp}, iceA?: {chave: {r, c}}, iceC?: {chave: {r, c}} },
           caiuA?/caiuC? (a hora do SERVIDOR em que o aparelho caiu NA PARTIDA: o onDisconnect dela, no lugar de apagar a sala /
           tirar o convidado — item 44 do GOLAÇO), voltaA?/voltaC? (um valor novo a cada volta: quem recarregou está voltando) }
@@ -26,6 +27,16 @@
       crypto.getRandomValues; criada por transação, com onDisconnect().remove() do anfitrião. O convidado entra por
       transação (só um), com onDisconnect que tira os campos dele. Sala sem convidado expira em 15 min.
       O nó rtc (que tem os IPs na SDP) é apagado assim que os aparelhos ligam, e também no onDisconnect dos dois.
+      O CONVITE pela lista de amigos (item 43 do GOLAÇO, 02/12): na sala esperando, o anfitrião vê os amigos dele do Total Match (só
+      amigos: users/{eu}/friends, ao vivo, os online primeiro) e chama um: o net.sendInvite de sempre, que confere a amizade, grava
+      users/{amigo}/invite = { from, fromName, fromNumber, fromPhoto, code, ts, tipo: "online3d" } (o mesmo nó dos convites do online
+      de salas; só um por vez) e o anfitrião anota convites/{amigo} na sala. No aparelho do amigo o net.js só entrega um convite
+      "online3d" de um AMIGO (o de outro some: as regras do banco deixam qualquer um gravar ali) e a janela de convite do js/online.js
+      diz "Convite para o Online 3D": Aceitar = aceitarConvite (a mesma entrada pelo código do link ?online3d=; o anfitrião ainda
+      aceita ou recusa quem entrou, a sala continua privada); Recusar = recusarConvite (apaga o convite e marca convites/{eu}/recusou,
+      por transação: só com a sala de pé, do mesmo anfitrião e sem convidado). O anfitrião vê "{nome} recusou o convite." e pode
+      chamar de novo. Fechar a sala ou aceitar alguém apaga os convites que ainda esperavam (os do mesmo código). Sem chat: o convite
+      não leva texto nenhum.
 
    2. SINAL (A1, sinalFirebase): Sinal = { publicar(tipo, dados), aoReceber(fn(tipo, dados)), limpar(), fechar() }
         'oferta'   { rodada, nova, sdp }  só do anfitrião (nova: true = ligação nova; false = restartIce na mesma)
@@ -844,7 +855,7 @@
 
   /* ---------- a sala do Online 3D (estado deste aparelho) ---------- */
   var S = null;        // a sala em que estou (null = tela de entrada)
-  var VIEW = { corpo: null, aviso: null, codigoAuto: null, autoFeito: false, linhaCon: null, ticker: null };
+  var VIEW = { corpo: null, aviso: null, codigoAuto: null, autoFeito: false, linhaCon: null, ticker: null, amigos: null, listaAmigos: null };
 
   function emJogo() { return S && (S.fase === "jogo"); }
   function noLobby() { return S && ["esperando", "entrou", "aguardaAceite", "ligando", "falhou", "times"].indexOf(S.fase) >= 0; }
@@ -852,7 +863,7 @@
     var s = { papel: papel, codigo: codigo, fase: papel === "A" ? "esperando" : "aguardaAceite", eu: { uid: me.uid, nome: me.name || "Jogador" },
       outro: null, sala: null, partidaN: 1, c: null,
       fonte: "club", prontoEu: false, prontoEle: false,
-      fim: null, gravado: {}, msg: null, pedeLigarVisto: 0, timers: {}, voltaVisto: null, volta: null };
+      fim: null, gravado: {}, msg: null, pedeLigarVisto: 0, timers: {}, convidei: {}, recusaVista: {}, voltaVisto: null, volta: null };
     s.c = confrontoDaSala(s);
     return s;
   }
@@ -1008,6 +1019,12 @@
       if (noLobby()) { var s0 = S; sairDaSala(true, s0); avisoFinal("A sala foi encerrada."); redesenha(); }
       return;
     }
+    // (item 43) o amigo chamado recusou o convite: um aviso por recusa
+    var cv = v.convites || {};
+    Object.keys(cv).forEach(function (uid) {
+      var c = cv[uid];
+      if (c && c.recusou && !S.recusaVista[uid]) { S.recusaVista[uid] = true; TM.ui.toast((c.nome || "Seu amigo") + " recusou o convite.", "alerta"); pintaAmigos(); }
+    });
     if (v.convidado) {
       if (!S.outro || S.outro.uid !== v.convidado) {
         if (emJogo()) return;
@@ -1185,6 +1202,7 @@
   function aceitar() {
     if (!S || S.papel !== "A" || !S.outro) return;
     refSala(S.codigo).update({ aceito: S.outro.uid });
+    cancelaConvites(S, S.outro.uid);
   }
   function recusar() {
     if (!S || S.papel !== "A" || !S.outro) return;
@@ -1195,6 +1213,121 @@
     refSala(S.codigo).update(upd);
     armaExpira();
     redesenha();
+  }
+
+  /* ----- o convite pela lista de amigos (item 43 do GOLAÇO; protocolo na seção 1) ----- */
+  // os amigos ao vivo (users/{eu}/friends e o nó de cada um: nome, número, online), só com a sala esperando
+  function ouvirAmigos() {
+    if (VIEW.amigos) return;
+    var n = N(), me = n && n.me, db = banco();
+    if (!me || !db) return;
+    var A = VIEW.amigos = { ids: [], porId: {}, hs: {}, lista: null, stop: null };
+    var rf = db.ref("users/" + me.uid + "/friends");
+    function atualiza() {
+      A.lista = A.ids.filter(function (id) { return A.porId[id]; }).map(function (id) { return A.porId[id]; })
+        .sort(function (a, b) { return (b.online ? 1 : 0) - (a.online ? 1 : 0) || a.nome.localeCompare(b.nome); });
+      pintaAmigos();
+    }
+    var hf = rf.on("value", function (snap) {
+      var v = snap.val() || {};
+      A.ids = Object.keys(v).filter(function (id) { return !!v[id]; });
+      Object.keys(A.hs).forEach(function (id) {
+        if (A.ids.indexOf(id) < 0) { try { db.ref("users/" + id).off("value", A.hs[id]); } catch (e) {} delete A.hs[id]; delete A.porId[id]; }
+      });
+      A.ids.forEach(function (id) {
+        if (A.hs[id]) return;
+        A.hs[id] = db.ref("users/" + id).on("value", function (s2) {
+          var u = s2.val() || {};
+          A.porId[id] = { uid: id, nome: String(u.name || "Jogador").slice(0, 24), numero: u.number || null, online: !!u.online };
+          atualiza();
+        });
+      });
+      atualiza();
+    });
+    A.stop = function () {
+      try { rf.off("value", hf); } catch (e) {}
+      Object.keys(A.hs).forEach(function (id) { try { db.ref("users/" + id).off("value", A.hs[id]); } catch (e) {} });
+    };
+  }
+  function paraAmigos() { if (VIEW.amigos) { VIEW.amigos.stop(); VIEW.amigos = null; } VIEW.listaAmigos = null; }
+  function iniciais(nome) { return String(nome || "?").replace(/[^A-Za-zÀ-ÿ0-9]/g, "").slice(0, 1).toUpperCase() || "?"; }
+  // a lista (só ela é redesenhada a cada mudança: o resto da tela fica)
+  function pintaAmigos() {
+    var box = VIEW.listaAmigos;
+    if (!box || !box.isConnected || !S || S.fase !== "esperando") return;
+    TM.ui.clear(box);
+    var A = VIEW.amigos, lista = A && A.lista;
+    if (!lista) { box.appendChild(el("p", { class: "o3d-nota", text: "Carregando os seus amigos…" })); return; }
+    if (!lista.length) { box.appendChild(el("p", { class: "o3d-nota", text: "Você ainda não tem amigos no Total Match. Adicione na Central de amigos (Online) para chamar daqui." })); return; }
+    var cv = (S.sala && S.sala.convites) || {};
+    lista.forEach(function (f) {
+      var c = cv[f.uid], recusou = !!(c && c.recusou), chamado = !!(c && !c.recusou) || !!S.convidei[f.uid] && !recusou;
+      var sub = recusou ? "Recusou o convite" : chamado ? "Convite enviado" : f.online ? "Online" : "Offline";
+      var acao = null;
+      if (f.online) {
+        acao = botao(recusou ? "Chamar de novo" : chamado ? "Chamado" : "Chamar", function () { chamarAmigo(f); }, "btn small" + (chamado ? " ghost is-off" : " primary"));
+        if (chamado) acao.setAttribute("aria-disabled", "true");
+        acao.setAttribute("aria-label", (recusou ? "Chamar de novo " : chamado ? "Convite enviado a " : "Chamar ") + f.nome);
+      }
+      box.appendChild(el("div", { class: "friend-row o3d-amigo" + (f.online ? "" : " off") }, [
+        el("div", { class: "friend-ava-wrap" }, [el("span", { class: "o3d-ava", "aria-hidden": "true", text: iniciais(f.nome) }), el("span", { class: "online-dot" + (f.online ? " on" : "") })]),
+        el("div", { class: "friend-info" }, [el("div", { class: "friend-name", text: f.nome }), el("div", { class: "friend-sub", text: (f.numero ? "#" + f.numero + " · " : "") + sub })]),
+        acao
+      ]));
+    });
+  }
+  function chamarAmigo(f) {
+    if (!S || S.papel !== "A" || S.fase !== "esperando" || !f) return;
+    var cv = (S.sala && S.sala.convites) || {};
+    if (cv[f.uid] && !cv[f.uid].recusou) return;
+    // (o 2º toque antes de a sala anotar o 1º: um convite só)
+    if (S.convidei[f.uid] && !(cv[f.uid] && cv[f.uid].recusou)) return;
+    if (!f.online) { TM.ui.toast(f.nome + " está offline: precisa estar no Total Match para receber o convite.", "alerta"); return; }
+    var meu = S, cod = S.codigo;
+    S.convidei[f.uid] = true; pintaAmigos();
+    N().sendInvite(f.uid, cod, function (ok, err) {
+      if (S !== meu) return;
+      if (!ok) { delete S.convidei[f.uid]; pintaAmigos(); TM.ui.toast(err || "Não foi possível chamar.", "erro"); return; }
+      S.recusaVista[f.uid] = false;
+      var upd = {}; upd["convites/" + f.uid] = { nome: f.nome, ts: agora() };
+      refSala(cod).update(upd);
+      TM.ui.toast("Convite enviado a " + f.nome + ".", "ok");
+    }, { tipo: "online3d" });
+  }
+  // o anfitrião apaga os convites desta sala que ainda esperavam (menos o de `menos`): só os do mesmo código e de mim
+  function cancelaConvites(s, menos) {
+    var db = banco(), uids = Object.keys(s.convidei || {});
+    if (!db) return;
+    uids.forEach(function (uid) {
+      if (uid === menos) return;
+      db.ref("users/" + uid + "/invite").transaction(function (cur) {
+        if (!cur) return cur;
+        return cur.tipo === "online3d" && cur.code === s.codigo && cur.from === s.eu.uid ? null : undefined;
+      });
+    });
+    s.convidei = {};
+  }
+  // o amigo aceitou (a janela de convite do js/online.js): a mesma entrada do link ?online3d= — o anfitrião ainda aceita ou recusa
+  function aceitarConvite(inv) {
+    var cod = limpaCodigo(inv && inv.code);
+    try { N().clearInvite(); } catch (e) {}
+    if (cod.length !== 5) return;
+    if (S && S.codigo === cod) { TM.ui.go("online3d"); return; }
+    if (S && emJogo()) { TM.ui.toast("Termine a partida antes de entrar em outra sala.", "alerta"); return; }
+    function vai() { VIEW.aviso = null; VIEW.autoFeito = false; TM.ui.go("online3d", { codigo: cod }); }
+    if (S) confirmaSair(vai); else vai();
+  }
+  // o amigo recusou: apaga o convite e marca a recusa na sala (só a sala de pé, do mesmo anfitrião, que me chamou e sem convidado)
+  function recusarConvite(inv) {
+    try { N().clearInvite(); } catch (e) {}
+    var n = N(), me = n && n.me, cod = limpaCodigo(inv && inv.code);
+    if (!me || !banco() || cod.length !== 5 || !inv.from) return;
+    refSala(cod).transaction(function (cur) {
+      if (!cur) return cur;   // (a 1ª rodada vem do cache: com null o servidor confere e roda de novo com a sala de verdade)
+      if (cur.anfitriao !== inv.from || cur.convidado || !cur.convites || !cur.convites[me.uid]) return;
+      cur.convites[me.uid].recusou = true;
+      return cur;
+    });
   }
 
   /* ----- ligar os aparelhos (o confronto da sala) ----- */
@@ -1319,7 +1452,7 @@
     if (semBanco || !banco()) return;
     var r = refSala(s.codigo);
     try { r.onDisconnect().cancel(); } catch (e) {}
-    if (s.papel === "A") { r.remove(); return; }
+    if (s.papel === "A") { cancelaConvites(s, null); r.remove(); return; }
     var uid = s.eu.uid;
     r.once("value").then(function (snap) {
       var v = snap.val();
@@ -1353,6 +1486,7 @@
 
   function desenha(corpo) {
     clearInterval(VIEW.ticker); VIEW.ticker = null; VIEW.linhaCon = null;
+    if (!S || S.fase !== "esperando") paraAmigos();
     if (!S) { desenhaEntrada(corpo); return; }
     var f = S.fase;
     if (f === "esperando") desenhaEsperando(corpo);
@@ -1459,6 +1593,16 @@
       qr,
       el("div", { class: "waiting-line", text: "Aguardando o seu amigo entrar…" })
     ]));
+    // (item 43) ou chame um amigo da sua lista: só amigos, sem chat; quem entrar ainda precisa do seu aceite
+    var lista = el("div", { class: "friend-list o3d-lista" });
+    VIEW.listaAmigos = lista;
+    corpo.appendChild(el("section", { class: "o3d-amigos", "aria-label": "Chamar um amigo" }, [
+      el("div", { class: "setting-label", text: "Chamar um amigo" }),
+      lista,
+      el("p", { class: "o3d-nota", text: "Só os seus amigos do Total Match. O convite aparece na tela dele; quando ele entrar, você aceita." })
+    ]));
+    ouvirAmigos();
+    pintaAmigos();
     corpo.appendChild(el("div", { class: "o3d-acoes" }, [botao("Fechar a sala", function () { confirmaSair(function () { redesenha(); }); }, "btn ghost")]));
   }
   /* anfitrião: alguém entrou — aceitar ou recusar */
@@ -1644,6 +1788,9 @@
     temVolta: temVolta,
     voltar: function () { return voltar(); },
     entrar: function (codigo) { entrar(codigo, null); },
+    /** (item 43 do GOLAÇO) o convite pela lista de amigos: o aceitar e o recusar da janela de convite (js/online.js). */
+    aceitarConvite: aceitarConvite,
+    recusarConvite: recusarConvite,
     sair: function () { sairDaSala(); redesenha(); },
     /** Um retrato do estado deste aparelho (testes). */
     estado: function () {
@@ -1652,6 +1799,8 @@
       return { fase: S.fase, papel: S.papel, codigo: S.codigo, partidaN: S.partidaN, outro: S.outro, rtt: c.rtt, D0: c.D0,
         lig: c.lig ? c.lig.info() : null, meu: c.meu && c.meu.info, dele: c.dele && c.dele.info, prontoEu: S.prontoEu, prontoEle: S.prontoEle,
         pedido: S.c && S.c.pedido ? { id: S.c.pedido.id, online: S.c.pedido.online } : null, porta: !!(S.c && S.c.porta), fim: S.fim, msg: S.msg, aviso: VIEW.aviso,
+        amigos: VIEW.amigos && VIEW.amigos.lista ? VIEW.amigos.lista.map(function (f) { return { uid: f.uid, nome: f.nome, online: f.online }; }) : null,
+        convites: (S.sala && S.sala.convites) || null,
         // (item 44 do GOLAÇO) a volta: a fase dela (quem volta), a do confronto (as chaves, emVolta, voltaOk) e a marca da aba
         volta: S.volta, confronto: S.c ? S.c.estado().volta : null, marca: !!lerMarca() };
     }

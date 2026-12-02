@@ -7,6 +7,9 @@
 //      (compacto e mínimo), ≥ 11 (normal e PC baixo), ≥ 13 (PC ≥ 720 de altura); as abas nos alvos do E6
 //   L2 Visão tática — 6 formações × sem/com × 17 táticas (as 16 extremas + a padrão) × 13 telas: 0 disco sobreposto (≥ 1 px), o
 //      número ≥ 10 px, o afastamento ≤ 4 px
+//   L2b (item 103) os NOMES embaixo dos discos da Visão tática (etiquetasVisao): 0 plaquinha sobre um disco ou outra, todas dentro do
+//      trapézio, letra ≥ 11/12; à vista ≥ 95% (o elenco) e ≥ 85% (os mais largos do TM) no PC e nos celulares de ≥ 370 px de altura
+//      (o 844×390 com o entalhe também); nenhuma no 568×320 e no 640×360 (só o número). Reprova na base (sem a conta)
 //   L3 info — a ordem do corte (período → "Árb. R. Salgado" → sem árbitro → sem data → o estádio com "…"); a duração nunca sai;
 //      só o estádio ganha "…"; os textos da duração de cada modo
 //   L3b a dificuldade (item 33) — {curta: "Difícil", longa: "Dificuldade: Difícil"} nos dados (nada no online, no Livre e nos
@@ -195,6 +198,59 @@ const letraMin = L => (L.pc ? (L.H >= 720 ? 13 : 11) : L.regime === 'normal' ? 1
       if (!(V.janela.f0 > 0 && quer >= 1 && embaixo.length === quer && dentro)) ok = false;
     }
     reg('L2 Visão tática: a grande e a pequena área recortadas pela janela (o bloco começa antes da linha de fundo)', out.join(' · '), 'a grande (e a pequena antes dos 5,5 m) embaixo, dentro do campinho', ok);
+  }
+}
+
+// ------------------------------------------------------------------------------------------------ L2b (item 103) os nomes nos discos
+// O nome embaixo de cada disco da Visão tática (prepartida.js etiquetasVisao): as 13 telas × 6 formações × sem/com × 17 táticas × (os
+// 11 do elenco fictício | os 11 mais largos do TM): nenhuma plaquinha sobre um disco ou outra plaquinha (≥ 1 px), todas dentro do
+// trapézio do campinho, a letra ≥ 11 no celular e ≥ 12 no PC; no PC e no celular de ≥ 370 px de altura os nomes à vista (≥ 95%
+// com os do elenco, ≥ 85% com os mais largos), no 568×320/640×360 nenhum (só o número); "…" informativo. Na base (sem a conta) reprova
+{
+  const fn = PP.etiquetasVisao;
+  if (typeof fn !== 'function') reg('L2b (item 103) os nomes embaixo dos discos da Visão tática', 'prepartida.js sem etiquetasVisao (só o número; o nome só do disco com o foco)', 'existe', false);
+  else {
+    const { larguraCondInteira } = await imp('letra-cond.js');
+    const taticas = [{ mentalidade: 0, pressao: 1, largura: 1, linha: 1 }];
+    for (const me of [-2, 2]) for (const pr of [0, 2]) for (const la of [0, 2]) for (const li of [0, 2]) taticas.push({ mentalidade: me, pressao: pr, largura: la, linha: li });
+    const prob = [], porTela = {};
+    let casos = 0, minLetra = Infinity, cortados = 0;
+    const sob = (a, b) => a.x0 < b.x1 - 1e-3 && b.x0 < a.x1 - 1e-3 && a.y0 < b.y1 - 1e-3 && b.y0 < a.y1 - 1e-3;
+    for (const tela of TELAS) {
+      const [W, H, sa = {}] = tela;
+      const nt = nomeTela(tela);
+      porTela[nt] ??= { mostra: { f: 0, l: 0 }, n: { f: 0, l: 0 }, pc: false, alto: false };
+      for (const formacao of ORDEM_FORMACOES) {
+        const L = PP.layoutPrepartida(W, H, sa, formacao, 3);
+        porTela[nt].pc = L.pc; porTela[nt].alto = L.pc || H >= PP.PREPARTIDA.etiqueta.altMin;
+        for (const fase of ['sem', 'com']) for (const t of taticas) for (const [k, lista] of [['f', FICTICIOS(0)], ['l', LARGOS]]) {
+          casos++;
+          const V = PP.layoutVisao(L, PP.pontosVisao(formacao, t, fase));
+          const nomes = V.discos.map((q, i) => lista[i % lista.length]);
+          const E = fn(L, V, nomes, larguraCondInteira);
+          const r = V.d / 2, C = L.campo;
+          const cx = V.discos.map(q => ({ x0: q.x - r, x1: q.x + r, y0: q.y - r, y1: q.y + r }));
+          const ex = E.etiquetas.map((e, i) => (e.mostra ? { x0: e.x - e.w / 2, x1: e.x + e.w / 2, y0: e.y, y1: e.y + E.h, i } : null));
+          porTela[nt].n[k] += V.discos.length;
+          for (const e of ex) {
+            if (!e) continue;
+            porTela[nt].mostra[k]++;
+            minLetra = Math.min(minLetra, E.letra);
+            if (E.etiquetas[e.i].w < E.etiquetas[e.i].wNome) cortados++;
+            const lw = (y) => C.T + (C.B - C.T) * (y - C.top) / C.h;
+            if (e.y0 < C.top - 0.5 || e.y1 > C.top + C.h + 0.5 || e.x0 < C.cx - lw(e.y0) / 2 - 0.5 || e.x1 > C.cx + lw(e.y0) / 2 + 0.5) prob.push(`${nt} ${formacao} ${fase}: ${V.discos[e.i].vaga} fora do campinho`);
+            for (let j = 0; j < cx.length; j++) if (j !== e.i && sob(e, cx[j])) prob.push(`${nt} ${formacao} ${fase}: o nome de ${V.discos[e.i].vaga} × o disco ${V.discos[j].vaga}`);
+            for (const o of ex) if (o && o.i > e.i && sob(e, o)) prob.push(`${nt} ${formacao} ${fase}: ${V.discos[e.i].vaga} × ${V.discos[o.i].vaga}`);
+          }
+          if (E.etiquetas.some(e => e.mostra) && E.letra < (L.pc ? 12 : 11)) prob.push(`${nt}: letra ${E.letra}`);
+        }
+      }
+    }
+    const cob = Object.entries(porTela).map(([nt, v]) => ({ nt, alto: v.alto, f: v.mostra.f / v.n.f, l: v.mostra.l / v.n.l }));
+    const ruins = cob.filter(c => (c.alto ? c.f < 0.95 || c.l < 0.85 : c.f > 0 || c.l > 0));
+    reg('L2b (item 103) os nomes embaixo dos discos da Visão tática: 13 telas × 6 formações × sem/com × 17 táticas × 2 elencos',
+      `${prob.length ? `${prob.length} problemas: ${prob.slice(0, 3).join(' · ')}; ` : '0 encosto, todos dentro; '}à vista: ${cob.map(c => `${c.nt} ${Math.round(c.f * 100)}/${Math.round(c.l * 100)}%`).join(', ')}; letra ≥ ${minLetra}; com "…" ${cortados} (informativo)`,
+      '0 encosto e fora; PC e ≥ 370 px: ≥ 95% (elenco) e ≥ 85% (os mais largos); abaixo de 370: 0; letra ≥ 11/12', prob.length === 0 && ruins.length === 0);
   }
 }
 

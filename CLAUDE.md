@@ -121,7 +121,9 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   da simulação), depois A, F, H e I. Feito no PR #670 (01/12): as REGRAS da B (itens 57, 11, 74, 127, 73 e 78), as correções curtas e os testes da B
   (itens 8, 9, 10, 71, 72, 108, 81, 101, 113, 115 e 128); o que espera o dono no "Depende do dono" 44. A G começou junto com a E
   (dono: "o resto" depois): a G2 (itens 38–41) no PR #671 (01/12); a G1 (36 e 37, a prorrogação e os pênaltis no 3D) no PR #672: a G
-  FEITA (01/12).
+  FEITA (01/12). Do "resto": a A (item 7) e da F a câmera
+  (85, 86, 88–91) e as telas (82, 83, 94, 96, 97, 103–105, 110) no PR #674 (02/12), junto com a H (42, 43 e 98:
+  o sinal, o convite e a pausa do online; TM v396) e os miúdos (119, 123, 137–140).
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -1147,6 +1149,56 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   mudam junto (o P10 confere); o `sim.js` soma o gol da cobrança no `m.placar`, então o placar do jogo volta a cada passo
   (`D.placarJogo`); o cartão pendente só sai na bola morta; no online, comparar pelos hashes a cada 60 passos com o Node (a
   semente com os passos neutros do atraso D), não pelo tick do quadro.
+- **Cortes da torcida e do treinador no gol** (item 7, categoria A; pedido do dono de 12/10: "quando sai gol, pode ter cenas de
+  torcida e treinador comemorando" — até aqui só na branch `golaco/cenas-jogo`, 20d2e906; PR #674; contrato "Comemoração do gol",
+  parte "Os cortes da torcida e do treinador"; `PESQUISA-ESTADIO.md` §10.2; "Depende do dono" 49): com as "Cenas" ligadas (fora do
+  online, do Livre, da disputa e da cena curta) a fase 'torcida' no fim do abraço (os atores e o fim da cena IGUAIS) nos trilhos de
+  torcida do pré-jogo do estádio (`js/comemoracao-cortes.js`, fora do fecho: a página manda as amostras; o `comemoracao.js` é do
+  fecho e não importa o pré-jogo) e a 'treinador' (1,5 s antes da reação): a cópia do `treinadorDoTime` de frente para o campo,
+  desenhada só nesse plano, sem o vivo do mesmo time (`anexarTecnicos(…, pular)`); o cartão do autor sai antes do 1º corte. Hashes
+  IGUAIS. Lições: trocar o vivo pela cópia num CORTE torna a troca invisível; o estado do treinador vivo no corte (≥ 6,5 s) já passou
+  da comemoração — para um plano de reação, o roteiro da cena controla a cópia; enquadramento digitado para um estádio erra nos de
+  forma própria (reaproveitar os trilhos da planta); módulo do fecho recebe dados, não código de fora; toda escolha de câmera de um
+  corte é feita no tick em que ele começa; a CPU da 1ª cena medida sai ~2× pelo JIT (aquecer antes de comparar).
+- **Câmera e marcas da categoria F** (itens 85, 86, 88, 89, 90 e 91; PR #674; contratos "Câmera de TV (item 66)", "Modo Livre" e
+  "Cobrança mirada"; `PESQUISA-ESTADIO.md` §18.1, `PESQUISA-ETAPA4.md` §12.2; "Depende do dono" 50): a TV nova vale em toda mistura,
+  com as regras dos planos fechados (a área só quando cabe, senão as traves; zona morta de 3 m; o teto da aceleração pela
+  distância); o Livre enquadra a bola alta pelo `pontosDoQuadro`; o `CAMERA_META_BAIXA` nas telas com toque de até 375 px; a fase
+  dos botões na montagem é a do time que cobra; o traço da mira em `render/traco-tm.js`, também nas marcas do gramado. Só desenho e
+  página. Lições: teto de câmera em m/s² vira °/s² com a lente perto (a aproximada ia a 480°/s²); uma restrição que não cabe se troca
+  ou se tira, nunca se tira a média; malha transparente dos dois lados = 2 chamadas, menos no ShaderMaterial; com 1 px de contorno no
+  dpr 1 o contraste não chega a 3:1 (2 pixels do aparelho); marca no gramado com teste de profundidade leva os vértices pelo raio até
+  a câmera; o `hash-igual` sem `--ref` usa a base 980b0b0.
+- **As telas da categoria F** (itens 82, 83, 94, 96, 97, 103, 104, 105 e 110; PR #674; contrato "As telas da categoria F"; "Depende
+  do dono" 51): a Ajuda virou um submenu da pausa (abas por meio, só a lista rola); com a pausa, a Ajuda ou o editor abertos o 3D só
+  redesenha no `main.js redesenharPausa()` — peça nova da pausa que muda o que se vê atrás dela chama ele; o capitão é o `capitao.js
+  capitaoDe`; a súmula leva o `acrescimo` opcional (na prorrogação, a conta dos 15 minutos) e o texto é o `textoMinuto` ("45+2'"; o
+  `resultadoTM` igual); as etiquetas da Visão tática (`prepartida.js etiquetasVisao`), o selo da competição no PC, a foto nas cartas da
+  escalação no PC (`fotoNaCarta`) e a carta do TM no Editar time (`carta-tm.js`, sob demanda); o H1g do `teste-hud-minimo` mede 19
+  telas em 4 letras. Lições: o system-ui desta máquina é a Inter (no CI, a DejaVu) — medida que depende da letra nomeia a letra; o
+  `document.fonts.check` diz true para uma letra do sistema que não existe (medir o texto contra duas reservas); o CSS do Google
+  Fonts servido sem text/css é recusado em silêncio; o Ⓐ do controle é um `at.click()` e o `toque-botao.js` engole o click até 450 ms
+  depois do último dedo; com a máquina carregada os testes de tempo reprovam também na base (comparar com a base na mesma hora).
+- **O sinal, o convite e a pausa do online** (itens 42, 43 e 98, categoria H, PR #674; contrato "Online 1×1", `PESQUISA-ESTADIO.md`
+  §7.7; "Depende do dono" 52): o sinal é o `#online-sinal`, 3 barras sem texto ao lado do ≡ (a caixa do ≡ justa, 18 × 12, o desenho
+  igual), pela menor de duas réguas do RTT dos últimos 3 s (a mediana pelas faixas do lobby, ≤ 80/160 ms; o p95 pelo atraso D, ≤
+  160/300); 2 leituras por segundo, desce na hora e sobe com 2; o instável é a falta de pacote (`conexaoDoSinal`), nunca o "parado"
+  do `online.js`. O convite: `net.sendInvite(…, {tipo: 'online3d'})`; o `net.js` de quem recebe apaga o convite de quem não é amigo.
+  A pausa: o m:ss da pausa combinada na pausa aberta, o "Continuar a partida" e o Sair armado por `meioDoSair`/`TEXTO_SAIR`. Só
+  página e leitura (fecho 0, hashes IGUAIS). Lições: no Chromium daqui, com duas abas, o RTT do BroadcastChannel fica em ~300–700
+  ms (o desenho por software segura as mensagens) — a régua do sinal se prova em Node com a `rede-memoria` e a página com a rede de
+  mentira (`?atrasoRede`, `redeTeste`); degrau de latência de teste mora no relógio da rede; o `#menu[data-entrada]` só muda no fim
+  do quadro (o texto que depende do meio lê o `entrada.ultimoMeio` de agora); o 'aguardando' do `online.js` inclui o jogo PARADO
+  esperando a cena do outro; peça nova de HUD se mede com a letra do CI (a DejaVu do H1g), não só com a desta máquina.
+- **Miúdos de teste e de tela** (itens 119, 123, 137, 138, 139 e 140; PR #674): o `teste-pressao --classico` (pareado, informativo;
+  o PPDA daqui não conta a falta, a Wyscout conta — ler o PPDA junto com as faltas e as ações por minuto); os tempos do CI pelo runner
+  NORMAL (o mesmo teste leva ~315 ou ~565 s conforme o runner; o job inteiro anda junto); a espera do impostor da torcida no
+  `teste-estadio` (espera por trabalho do tempo ocioso não desenha a cada volta: no SwiftShader carregado o quadro come o ocioso);
+  as cartas do Editar time em 568×320 (encolher por JS um elemento com `min-height` no CSS: o mínimo do CSS segura — conferir na
+  tela); o `teste-prejogo` sai da tela cheia antes de girar (o toque de teste põe o Chromium headless em tela cheia de verdade); o
+  `toque-botao.js clicarPeloControle` (o `element.click()` e o click sintético do toque são iguais no ouvinte: quem engole clicks
+  precisa de uma marca de origem para os programáticos). Na pausa, os testes P16 (o 3D parado), P17 (a Ajuda), P18 (a pausa combinada
+  do online, num laço próprio com a API de teste `__golaco.online.pausasDeTeste`) e P19 (o Ⓐ depois do toque).
 - **Etapa 5 — corpo humano realista** (dono, 22/10: "vamos trabalhar intensivamente no corpo e face dos jogadores"; plano e
   pesquisa em `golaco/PESQUISA-ETAPA5.md`, contrato "Corpo humano realista — Etapa 5.1" no `CONTRATOS.md`): o Rocketbox
   `Sports_Male_02` (MIT) encaixado nas medidas do jogo (`tools/humano/`, README), 25 ossos do desenho pelas juntas
@@ -1611,6 +1663,34 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   - **o que um teste de navegador compara pixel a pixel não pode depender do tempo ocioso**: com webdriver a máscara sai de uma vez;
   - **o ponto de comparação de uma sombra fica na MESMA faixa de corte** (o gramado muda de faixa pelo x): o chão "ao lado" da
     sombra do jogador no mesmo x.
+- **Fotógrafos atrás do gol** (item 48, categoria I, PR #674; a fila antiga: "fotógrafos atrás do gol (hoje péssimos)"; contrato
+  "Fotógrafos atrás do gol (item 48)", `PESQUISA-ESTADIO.md` §21; as escolhas no "Depende do dono" 53): só desenho (fecho 0, hashes
+  IGUAIS). `js/render/fotografos-dados.js` (PURO, fora do fecho: os lugares pela planta, a pose, a reação e o modelo) +
+  `render/fotografos.js` (sob demanda: `main.js SOB.fotografos`, `?fotografos=0`; API `__golaco.estadio.fotografos`). 12/20/28 por
+  qualidade atrás das placas do fundo (UEFA art. 87, CBF cap. 5): por ponta, perto do gol e da bandeira no lado de cá e da bandeira no
+  de lá; a zona das câmeras baixas da TV no lado de lá do gol fica VAZIA (a câmera do gol do jogo vê o fundo pela boca). Uma malha
+  montada na CPU a cada quadro só com quem está no quadro (`InstancedBufferGeometry` de 1 instância; com 0 o three r170 não desenha
+  nem conta a chamada: a pré-carga compila sem desenhar) + o brilho do flash (+1 chamada só enquanto dispara; a luz do flash num
+  uniform só do material deles, nunca `PointLight`); dois níveis pela distância (~270 triângulos até 38 m, 30 até 76 m, depois nada).
+  A câmera do gol e o plano "atrás" do replay com a conta pura (`render/enquadramento.js poseCameraGol`, `render/replay-roteiro.js
+  poseAtrasReplay`): o teste usa as mesmas funções do desenho. Testes: `teste-fotografos` (Node, padrão) e `teste-estadio` 17
+  (`--so-fotografos`); o custo do pré-jogo plano a plano: `tools/medir-prejogo-planos.mjs`. Lições:
+  - o `solidoEm` responde 'chão' abaixo de 0,3 m + metade da folga: perguntar "dentro de um sólido?" perto do chão pede uma versão
+    sem o chão (`solidoSemChao`), senão nenhum lugar vale;
+  - com o pré-jogo no limite (128,9 mil de 130 mil triângulos no pior plano), peça nova no estádio entra com nível pela distância e se
+    mede plano a plano antes e depois;
+  - "não aparece na câmera" depende do que a câmera mostra: a do gol mostra a rede e a torcida pela boca (o cone pela boca); as de
+    trás do gol mostram o lance com o estádio atrás (da lente até o lance e a boca) — o quadro inteiro de uma câmera atrás do gol
+    sempre tem placas e fotógrafos dos lados, como na TV;
+  - a câmera do gol do jogo fica sempre em ±meioX (`main.js efeitoGol`): teste de cone com o gol em outro x mede uma câmera que não
+    existe;
+  - chamadas de desenho se comparam no MESMO `evaluate` (entre dois, as cadeiras 3D chegam depois de um corte e mudam a conta);
+  - filtro por nome casa mais do que devia: `/fotografos/` casava o `?fotografos=0` da URL e o nome da worktree — filtrar pelo
+    caminho (`/\/render\/fotografos/`) e pelo nome do arquivo;
+  - `hash-igual` e `hash-partida` de duas frentes ao mesmo tempo dividem a base extraída em `os.tmpdir()`: `TMPDIR` próprio;
+  - o flash aponta para o campo: a luz dele só no material de quem está na frente (iluminar a torcida atrás dele era errado);
+  - a tampa de um prisma precisa dos próprios vértices (com os da lateral, a normal escurece a tampa), e os triângulos se conferem
+    virados para fora NO MUNDO (M2).
 - Testes da Etapa 1 (Node, `node golaco/tools/rodar-testes.mjs`, ~30 s): bola, determinismo, entrada/zona morta,
   laço, resposta (≤ 0,1 s), condução (16 cenas + 4), cortes/giro/puxada, perda (60 s × 20 sementes), patinação,
   domínio, proteção, dribles. Navegador (`golaco/tools/`): `teste-carga.mjs` (erros, download ≤ 4 MB, hash Node =

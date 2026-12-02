@@ -111,14 +111,12 @@ export const VOLTA_MS = 90000;
 export const VOLTA_SILENCIO_MS = 20000;
 /** Quem volta pede o log a cada PEDIDO_MS e desiste depois de PEDIDO_PRAZO_MS sem resposta. */
 export const PEDIDO_MS = 1000, PEDIDO_PRAZO_MS = 45000;
-/** m:ss para cima, nunca negativo (puro). */
-const mmssPara = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 /**
  * O aviso de quem ficou com a ligação caída e a volta ligada (puro): [título, linha de baixo]. semNadaMs = há quanto tempo nada
  * chega do outro. Dentro do prazo, a contagem; depois dele, o texto de sempre do W.O. (os botões são da página).
  */
 export function textosEsperaVolta(nomeOutro, semNadaMs, prazoMs = VOLTA_MS) {
-  if (semNadaMs < prazoMs) return [`A ligação com ${nomeOutro} caiu.`, `Esperando ${nomeOutro} voltar · ${mmssPara(prazoMs - semNadaMs)}`];
+  if (semNadaMs < prazoMs) return [`A ligação com ${nomeOutro} caiu.`, `Esperando ${nomeOutro} voltar · ${mmss(prazoMs - semNadaMs)}`];
   return [`${nomeOutro} não voltou.`, 'Você pode encerrar com vitória por W.O. ou esperar mais.'];
 }
 /** O aviso de quem ficou com o outro voltando (puro): [título, linha de baixo]; p = o andamento (0–1) ou null. */
@@ -134,6 +132,117 @@ export function textoQuemVolta(fase, p, nomeOutro) {
   return `Não deu para voltar à partida: ${nomeOutro} não respondeu.`;
 }
 
+// ------------------------------------------------------------------ a pausa do online (item 98; contrato "Online 1×1", "A pausa do online")
+/**
+ * Por qual meio veio o toque no "Sair da partida" (puro): ev = o que o aoTocar passa (o {toque: true} do dedo ou o evento click);
+ * entrada = o `#menu[data-entrada]` ('teclado' | 'pad' | 'toque', pelo último meio usado). O clique do mouse tem `detail` ≥ 1 (o
+ * do teclado e o `.click()` do Ⓐ do controle, 0): 'toque' | 'mouse' | 'teclado' | 'pad'.
+ */
+export function meioDoSair(ev, entrada) {
+  if (ev?.toque || ev?.pointerType === 'touch') return 'toque';
+  if (ev?.pointerType === 'mouse' || (ev?.detail ?? 0) > 0) return 'mouse';
+  return entrada === 'pad' ? 'pad' : entrada === 'toque' ? 'toque' : 'teclado';
+}
+/** O texto do Sair armado pelo meio (o do controle leva o disco Ⓐ da linha dos comandos antes: `disco`). */
+export const TEXTO_SAIR = { toque: 'Toque de novo: sair', mouse: 'Clique de novo: sair', teclado: 'Enter de novo: sair', pad: 'de novo: sair' };
+/** m:ss de uma duração em ms (para cima: "0:42" ainda com 41,2 s; nunca negativo; puro). */
+export function relogioPausa(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+
+// ------------------------------------------------------------------ o sinal da conexão (item 42; contrato "Online 1×1", "O sinal")
+/**
+ * O indicador de sinal no HUD: 3 barras, sem texto, no lugar do selo "Conexão instável". As faixas vêm de duas réguas que o jogo
+ * já tinha:
+ *  - a MEDIANA do RTT (a latência de sempre) com as da linha "Conexão boa / razoável / lenta" do lobby do Online 3D
+ *    (legacy-total-match/js/online3d.js faixa: ≤ 80 e ≤ 160 ms);
+ *  - o P95 (os picos: o "jitter" do EA FC) pelo atraso D do lockstep (online.js atrasoPorRtt, D = ⌈(p95/2 + 16,7)/16,7⌉): até
+ *    160 ms o D fica em ≤ 6 (≤ 100 ms de atraso no controle); até 300 ms o teto D 10 ainda esconde a rede; acima disso o jogo
+ *    para esperando.
+ * As barras são a MENOR das duas. Sem pacote há 0,75 s (o 'instavel' do online.js) ou 5 s ('aguardando'): 1 barra piscando.
+ * A janela é a dos últimos janelaMs (as amostras que chegaram nela: online.js guarda até 300, sem a hora de cada uma); a leitura
+ * é refeita a cada cadaMs (2 por segundo) e só sobe depois de `sobe` leituras seguidas acima (1 s; descer é na hora), para não
+ * piscar entre duas faixas.
+ */
+export const SINAL = { medianaMax: [80, 160], p95Max: [160, 300], janelaMs: 3000, cadaMs: 500, minAmostras: 6, sobe: 2 };
+/** As últimas k amostras de RTT (k = os pacotes que chegaram na janela; puro). */
+export function janelaRtt(rtts, k) {
+  if (!rtts || !(k > 0)) return [];
+  return rtts.slice(Math.max(0, rtts.length - Math.floor(k)));
+}
+/** A leitura das amostras (puro): {barras 1–3, mediana, p95} ou null com menos de SINAL.minAmostras. */
+export function leituraSinal(amostras) {
+  if (!amostras || amostras.length < SINAL.minAmostras) return null;
+  const o = amostras.slice().sort((a, b) => a - b);
+  const mediana = o[(o.length - 1) >> 1], p95 = o[Math.max(0, Math.ceil(0.95 * o.length) - 1)];
+  const faixa = (v, lim) => (v <= lim[0] ? 3 : v <= lim[1] ? 2 : 1);
+  return { barras: Math.min(faixa(mediana, SINAL.medianaMax), faixa(p95, SINAL.p95Max)), mediana, p95 };
+}
+/**
+ * O próximo sinal à vista (puro). ant = o de agora ({estado, barras, pend, n}) ou null; leitura = leituraSinal ou null; conexao =
+ * o estado do online.js ('ok' | 'instavel' | 'aguardando' | 'dessinc'). Devolve {estado: 'medindo' | 'ok' | 'instavel', barras
+ * (0 medindo; 1 no instável), pend, n}: sem pacote → 'instavel' na hora; sem leitura ainda → 'medindo' (depois do instável, 1 barra
+ * parada); a 1ª leitura (também a 1ª depois do instável) e a MENOR ou igual valem na hora; a maior só depois de SINAL.sobe leituras
+ * seguidas acima (vale a menor delas).
+ */
+export function proximoSinal(ant, leitura, conexao) {
+  if (conexao === 'instavel' || conexao === 'aguardando') return { estado: 'instavel', barras: 1, pend: 0, n: 0 };
+  // (sem leitura ainda: fica como está; a volta do instável sem leitura é 1 barra parada — os pacotes voltaram, o RTT ainda não)
+  if (!leitura) {
+    if (ant && ant.estado === 'ok') return { ...ant, pend: 0, n: 0 };
+    return ant && ant.estado === 'instavel' ? { estado: 'ok', barras: 1, pend: 0, n: 0 } : { estado: 'medindo', barras: 0, pend: 0, n: 0 };
+  }
+  const b = leitura.barras;
+  // (a 1ª leitura e a 1ª depois do instável valem na hora: o instável não é uma medida do RTT, é a falta de pacote)
+  if (!ant || ant.estado === 'medindo' || ant.estado === 'instavel') return { estado: 'ok', barras: b, pend: 0, n: 0 };
+  if (b <= ant.barras) return { estado: 'ok', barras: b, pend: 0, n: 0 };
+  const n = (ant.n | 0) + 1, pend = ant.n > 0 ? Math.min(ant.pend, b) : b;
+  return n >= SINAL.sobe ? { estado: 'ok', barras: pend, pend: 0, n: 0 } : { ...ant, pend, n };
+}
+/**
+ * A conexão que o sinal lê (pura): a falta de pacote há semPacoteMs. Sem pacote há AGUARDANDO_MS (5 s) → 'aguardando'; há
+ * INSTAVEL_MS (0,75 s) → 'instavel', MENOS quando o outro tem um motivo conhecido para mandar menos (a cena dele — E_CENA —, o
+ * pré-jogo ou a tela antes do jogo dele, uma pausa combinada; item 44: ele voltando à partida): a espera pela cena do outro não é
+ * conexão ruim (a regra do item 30; o selo de antes nem aparecia com o aviso da espera na tela). Nunca o "parado" do online.js (o
+ * jogo esperando a entrada do outro com os pacotes chegando: o aviso da espera já diz o motivo).
+ */
+export function conexaoDoSinal(semPacoteMs, motivo) {
+  if (semPacoteMs >= O.AGUARDANDO_MS) return 'aguardando';
+  return semPacoteMs >= O.INSTAVEL_MS && !motivo ? 'instavel' : 'ok';
+}
+/** O nome do sinal para o leitor de tela (o aria-label; na tela, só as barras). */
+export function rotuloSinal(sinal) {
+  if (!sinal || sinal.estado === 'medindo') return 'Sinal da conexão: medindo';
+  if (sinal.estado === 'instavel') return 'Sinal da conexão: instável';
+  return `Sinal da conexão: ${sinal.barras >= 3 ? 'bom' : sinal.barras === 2 ? 'razoável' : 'fraco'}`;
+}
+/**
+ * O medidor do sinal (puro: a página e o teste-online em Node usam o mesmo). ler(agora, rtts, recebidos, conexao) — a cada
+ * quadro, com as amostras de RTT da sessão (online.js s.rtts), o contador de pacotes recebidos (s.recebidos) e o estado da
+ * conexão — faz uma leitura a cada SINAL.cadaMs (devolve true quando leu) com as amostras que chegaram nos últimos
+ * SINAL.janelaMs (no mínimo as SINAL.minAmostras últimas, com algum pacote na janela: com poucos quadros por segundo a janela
+ * ficava sem leitura). Em `sinal` o que está à vista; em `leitura` a última; em `leituras` quantas.
+ */
+export function criarMedidorSinal() {
+  let sinal = { estado: 'medindo', barras: 0, pend: 0, n: 0 }, leitura = null, prox = -Infinity, leituras = 0;
+  const marcas = [];   // [agora, recebidos] de cada leitura
+  return {
+    ler(agora, rtts, recebidos, conexao) {
+      if (agora < prox) return false;
+      prox = agora + SINAL.cadaMs;
+      marcas.push([agora, recebidos]);
+      while (marcas.length > 1 && agora - marcas[1][0] >= SINAL.janelaMs) marcas.shift();
+      let k = recebidos - marcas[0][1] || (agora - marcas[0][0] < SINAL.janelaMs ? recebidos : 0);
+      if (k > 0 && k < SINAL.minAmostras) k = SINAL.minAmostras;
+      leitura = leituraSinal(janelaRtt(rtts, k));
+      sinal = proximoSinal(sinal, leitura, conexao);
+      leituras++;
+      return true;
+    },
+    get sinal() { return sinal; },
+    get leitura() { return leitura; },
+    get leituras() { return leituras; },
+  };
+}
+
 const CSS = `
 #online-aviso{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;min-width:min(86vw,360px);max-width:92vw;
   background:rgba(5,8,7,.92);color:#fff;border:1px solid rgba(34,197,94,.45);border-radius:14px;padding:14px 18px;text-align:center;
@@ -144,16 +253,41 @@ const CSS = `
 #online-aviso button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);
   color:#fff;font:600 14px var(--p-fonte,var(--fonte));cursor:pointer}
 #online-aviso button.primario{background:linear-gradient(180deg,#22c55e,#16a34a);border-color:transparent;color:#04130a}
-#online-selo{position:fixed;right:calc(var(--sa-r,env(safe-area-inset-right,0px)) + 10px);top:calc(var(--sa-t,env(safe-area-inset-top,0px)) + 8px);
-  z-index:40;font:800 13px var(--f-disp,var(--fonte));letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(5,8,7,.75);border-radius:999px;padding:4px 10px;pointer-events:none}
-#online-selo[hidden]{display:none}
-html.pausa-aberta #online-selo{display:none}
-/* (a comemoração do gol: como os avisos do jogo, o selo espera a cena — item 31, revisão R3; desde o item 126 o cartão do autor fica
-   no canto de BAIXO à direita, então o canto de cima não é mais disputado: a regra fica pela tela limpa da cena, não pelo cartão) */
-html.em-comemoracao #online-selo{display:none}
-/* (a cena de substituição, item 30: do HUD fica só o placar e a faixa ENTRA/SAI; com a minha simulação segurada, o atraso do
-   outro não me atrasa — o selo enganava) */
-html.em-substituicao #online-selo{display:none}
+/* (item 42) o sinal da conexão: 3 barras sem texto DENTRO do #hud (o orçamento do HUD do celular o conta: teste-hud-minimo H15),
+   ao lado do ≡ — a 6 px do ícone, na altura dele, dentro do alvo de toque de 44 px do ≡ (não pega toque: tocar nele abre o menu,
+   como tocar no ≡). Verde com 3, âmbar com 2, vermelho com 1; as que faltam, apagadas; sem pacote, a 1ª pisca (sem a animação com
+   "reduzir movimento"). Some com as cenas e a pausa (como o ≡) e no fim. No lugar do selo "Conexão instável" (texto) de antes */
+#online-sinal{position:absolute;top:calc(var(--sa-t,0px) + var(--m,14px) + 15px);right:calc(var(--sa-r,0px) + var(--m,14px) + 39px);width:14px;height:14px;
+  pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
+#online-sinal[hidden]{display:none}
+#online-sinal svg{display:block;width:100%;height:100%}
+#online-sinal rect{fill:rgba(255,255,255,.32)}
+#online-sinal[data-barras="3"] rect{fill:#22c55e}
+#online-sinal[data-barras="2"] rect:nth-of-type(-n+2){fill:#f5a524}
+#online-sinal[data-barras="1"] rect:nth-of-type(1){fill:#f05252}
+#online-sinal[data-estado="instavel"] rect:nth-of-type(1){animation:online-sinal-pisca 1s steps(1,end) infinite}
+@keyframes online-sinal-pisca{50%{fill:rgba(255,255,255,.32)}}
+@media (prefers-reduced-motion:reduce){#online-sinal[data-estado="instavel"] rect:nth-of-type(1){animation:none}}
+@media (min-width:1001px){#online-sinal{width:16px;height:16px;top:calc(var(--sa-t,0px) + var(--m,14px) + 14px)}}
+html.pausa-aberta #online-sinal,html.em-replay #online-sinal,html.em-comemoracao #online-sinal,html.em-substituicao #online-sinal,
+html.em-cena #online-sinal,html.fim-faixa #online-sinal{display:none}
+/* (item 98) a pausa combinada com a pausa aberta: o aviso dela (no meio da tela, por cima da lista e do cartão) sai e os segundos vão
+   para a pausa — no título da faixa no celular (e no PC com o toque: a linha dos comandos some com ele), na linha dos comandos no PC
+   (teclado e controle); só o ícone de pausa e m:ss, sem narração. Os outros avisos (a espera, a queda, o W.O., a dessincronia)
+   continuam por cima */
+html.pausa-aberta #online-aviso[data-tipo="pausa"],html.pausa-aberta #online-aviso[data-tipo="pausaDele"]{display:none}
+#menu .online-pausa-tempo{display:none;flex:none;align-items:center;gap:5px;font:800 15px/1 var(--f-disp,var(--fonte));
+  font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--p-verde-cl,#4ade80)}
+#menu .online-pausa-tempo svg,#menu .pc-pausa-online svg{flex:none;width:8px;height:10px;fill:currentColor}
+html.online-pausa #menu .online-pausa-tempo{display:inline-flex}
+#menu .pausa-comandos .pc-pausa-online{display:none;font-variant-numeric:tabular-nums;color:var(--p-verde-cl,#4ade80)}
+@media (max-height:480px) and (max-width:600px){#menu .online-pausa-tempo{font-size:14px}}
+@media (min-height:481px){
+  #menu .online-pausa-tempo{font-size:min(3vh,30px)}
+  #menu .online-pausa-tempo svg{width:calc(min(3vh,30px)*.5);height:calc(min(3vh,30px)*.62)}
+  html.online-pausa #menu:not([data-entrada="toque"]) .online-pausa-tempo{display:none}
+  html.online-pausa #menu .pausa-comandos .pc-pausa-online{display:inline-flex}
+}
 `;
 
 function el(tag, attrs = {}, filhos = []) {
@@ -168,10 +302,12 @@ const mmss = ms => { const s = seg(ms); return `${Math.floor(s / 60)}:${String(s
 /**
  * opc: {lado, D, nomes: [anfitrião, convidado], transporte: 'porta' | 'bc', sala, opcoes (só o anfitrião: o que ele decide pelos
  * dois — {subst}; item 30), ao: {sair(motivo), wo(vencedor, motivo), dessinc(info), fase(f) — a fase do outro subiu, opcoes(m)
- * — as do anfitrião chegaram (só no convidado), simular() — o outro escolheu "Simular partida" (o par do Leilão; uma vez);
- * item 44: log(texto) — o log da volta chegou (quem volta refaz os passos), voltaFalhou(fase, motivo), voltaOutro(sim) — o outro
- * começou a voltar (true) ou voltou (false)}, volta (item 44): {aceita (responder ao 'retomar' do outro: a sala do Online 3D),
- * retomar (ESTE aparelho volta à partida: pede o log em vez de começar do zero)}}.
+ * — as do anfitrião chegaram (só no convidado), simular() — o outro escolheu "Simular partida" (o par do Leilão; uma vez),
+ * menuPausar(), menuRetomar() (item 98: o "Continuar a partida" da lista), menuSair(), meio() — o último meio de entrada usado
+ * ('teclado' | 'pad' | 'toque'; item 98: o texto do Sair armado); item 44: log(texto) — o log da volta chegou (quem volta refaz
+ * os passos), voltaFalhou(fase, motivo), voltaOutro(sim) — o outro começou a voltar (true) ou voltou (false)}, redeTeste (item
+ * 42, só nos testes: {atraso, corte}), volta (item 44): {aceita (responder ao 'retomar' do outro: a sala do Online 3D), retomar
+ * (ESTE aparelho volta à partida: pede o log em vez de começar do zero)}}.
  * Devolve a página do online (s = a sessão).
  */
 export function criarPaginaOnline(opc) {
@@ -239,9 +375,19 @@ export function criarPaginaOnline(opc) {
       estadoLig = { estado: d.estado, rtt: d.rtt ?? null, motivo: d.motivo ?? null };
     }
   }
+  // (item 42, SÓ nos testes: o BroadcastChannel) a rede de mentira deste lado — o atraso de TUDO o que sai (em ordem: o canal de
+  // controle continua ordenado) e o corte dos pacotes do jogo (o canal sem reenvio). A porta do TM nunca passa por aqui
+  const rede = { atraso: Math.max(0, +opc.redeTeste?.atraso || 0), corte: !!opc.redeTeste?.corte, ate: 0 };
   function enviar(msg, transf) {
     if (porta) { try { porta.postMessage(msg, transf ?? []); } catch (_) { /* a porta fechou */ } return; }
-    if (bc) { try { bc.postMessage({ de: lado, ...msg }); } catch (_) { /* fechado */ } return; }
+    if (bc) {
+      if (rede.corte && msg.t === 'j') return;
+      const manda = () => { try { bc.postMessage({ de: lado, ...msg }); } catch (_) { /* fechado */ } };
+      // (na ordem de saída também quando o atraso diminui: nada passa na frente do que já está esperando)
+      const agora = performance.now(), quando = Math.max(agora + rede.atraso, rede.ate);
+      if (quando > agora) { rede.ate = quando; setTimeout(manda, quando - agora); } else manda();
+      return;
+    }
     if (filaSaida.length < 64) filaSaida.push([msg, transf]);
   }
   if (opc.transporte === 'bc' && typeof BroadcastChannel !== 'undefined') {
@@ -338,13 +484,46 @@ export function criarPaginaOnline(opc) {
   // ------------------------------------------------------------------ tela
   if (!document.getElementById('online-css')) document.head.append(el('style', { id: 'online-css', texto: CSS }));
   const aviso = el('div', { id: 'online-aviso', role: 'status', 'aria-live': 'polite', hidden: '' });
-  const selo = el('div', { id: 'online-selo', hidden: '' });
-  document.body.append(aviso, selo);
+  document.body.append(aviso);
+  // (item 42) o sinal: dentro do #hud (some com ele no pré-jogo, na tela antes do jogo e com o HUD escondido; o hud.js o deixa
+  // inert com a pausa aberta), três barras em SVG
+  const NS = 'http://www.w3.org/2000/svg';
+  const sinalEl = el('div', { id: 'online-sinal', class: 'online-sinal', 'data-caixa': 'sinal', role: 'img', 'aria-label': rotuloSinal(null), 'data-barras': '0', 'data-estado': 'medindo' });
+  {
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 14 14'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+    for (const [x, y] of [[0, 9], [5.5, 5], [11, 1]]) {
+      const r = document.createElementNS(NS, 'rect');
+      for (const [k, v] of [['x', x], ['y', y], ['width', 3], ['height', 14 - y], ['rx', 0.8]]) r.setAttribute(k, String(v));
+      svg.append(r);
+    }
+    sinalEl.append(svg);
+  }
+  (document.getElementById('hud') ?? document.body).append(sinalEl);
+  const medidor = criarMedidorSinal();
+  let sinalEscritas = 0, sinalForcado = null;
+  /** O sinal à vista: escreve no DOM só quando muda. */
+  function pintarSinal(v) {
+    const b = String(v.barras);
+    if (sinalEl.dataset.barras === b && sinalEl.dataset.estado === v.estado) return;
+    if (sinalEl.dataset.barras !== b) sinalEl.dataset.barras = b;
+    if (sinalEl.dataset.estado !== v.estado) sinalEl.dataset.estado = v.estado;
+    const nome = rotuloSinal(v);
+    if (sinalEl.getAttribute('aria-label') !== nome) sinalEl.setAttribute('aria-label', nome);
+    sinalEscritas++;
+  }
+  /** A leitura do sinal a cada SINAL.cadaMs (o medidor puro) e o que fica à vista. */
+  function atualizarSinal(agora, conexao, visivel) {
+    if (sinalEl.hidden !== !visivel) sinalEl.hidden = !visivel;
+    if (medidor.ler(agora, s.rtts, s.recebidos, conexao) && !sinalForcado) pintarSinal(medidor.sinal);
+  }
   let avisoChave = '';
   function mostrar(chave, titulo, sub = '', botoes = []) {
     const k = chave + '|' + titulo + '|' + sub;
     if (k === avisoChave) return;
     avisoChave = k;
+    // (item 98: o tipo, para o CSS tirar o da pausa combinada com a pausa aberta)
+    if (aviso.dataset.tipo !== chave) aviso.dataset.tipo = chave;
     aviso.replaceChildren(el('div', { texto: titulo }));
     if (sub) aviso.append(el('small', { texto: sub }));
     if (botoes.length) {
@@ -376,6 +555,7 @@ export function criarPaginaOnline(opc) {
     if (!pausa || pausa.volta != null) return;
     pausa.volta = agora + CONTAGEM_MS;
     enviarControle({ tipo: 'retoma' });
+    marcarMenu();
   }
 
   /**
@@ -399,16 +579,23 @@ export function criarPaginaOnline(opc) {
     }
     if (pausa && pausa.volta == null && agora - pausa.desde >= PAUSA_MS) retomar(agora);
     if (pausa && pausa.volta != null && agora >= pausa.volta) { pausa = null; marcarMenu(); }
+    // (item 44) a pausa do outro é só informativa: com a ligação fechada (ele caiu) ou passado o prazo dela sem o 'retoma' (ele
+    // sumiu no meio dela: o 'retoma' sai no começo da contagem, até PAUSA_MS), ela sai — o aviso da queda (a contagem da volta, o
+    // W.O.) não fica atrás de "Pausado por … 0:00"
+    if (pausaDele && (estadoLig.estado === 'fechado' || agora - pausaDele.desde > PAUSA_MS + 5000)) pausaDele = null;
     if (s.dessinc) {
       encerrado = true;
-      selo.hidden = true;
+      sinalEl.hidden = true;
+      marcarTempoPausa(null);
       mostrar('dessinc', 'Os dois aparelhos ficaram diferentes por um erro do jogo.', 'A partida foi encerrada sem resultado: nada conta.',
         [{ texto: 'Voltar ao Total Match', primario: true, fn: () => ao.dessinc?.(s.dessinc) }]);
       return true;
     }
-    if (encerrado || ctx.fim) { esconder(); selo.hidden = true; return false; }
+    if (encerrado || ctx.fim) { esconder(); sinalEl.hidden = true; marcarTempoPausa(null); return false; }
     // (item 30) a entrada do outro para o meu próximo passo já chegou: a espera acabou neste quadro
     const c = conexaoNoQuadro(O.estadoConexao(s, agora), O.podePassar(s));
+    // (item 98) os segundos da pausa combinada também dentro da pausa aberta (o aviso dela sai com a pausa aberta: CSS)
+    marcarTempoPausa(pausa ? (pausa.volta != null ? pausa.volta - agora : PAUSA_MS - (agora - pausa.desde)) : pausaDele ? PAUSA_MS - (agora - pausaDele.desde) : null);
     if (pausa) {
       const falta = pausa.volta != null ? `Voltando em ${seg(pausa.volta - agora)}…` : `Você pausou · ${mmss(PAUSA_MS - (agora - pausa.desde))}`;
       mostrar('pausa', falta, pausa.volta != null ? '' : `${pausasRestam} ${pausasRestam === 1 ? 'pausa restante' : 'pausas restantes'}`,
@@ -445,15 +632,33 @@ export function criarPaginaOnline(opc) {
     } else if (c.paradoMs >= 900 && !ctx.antes) {
       mostrar('espera', `Aguardando ${nomeOutro}…`, espera(c, false));
     } else esconder();
-    // selo pequeno de conexão instável (só quando não há aviso maior)
-    const instavel = c.estado === 'instavel' && aviso.hidden;
-    selo.hidden = !instavel;
-    if (instavel) selo.textContent = 'Conexão instável';
+    // (item 42) o sinal (antes: o selo "Conexão instável", só com o instável e sem aviso maior): sempre à vista no jogo, 2 leituras
+    // por segundo; na tela antes do jogo ele mede, mas o #hud está escondido atrás dela. O instável é a FALTA DE PACOTE (não o
+    // "parado" do online.js: esperar a cena do outro não é conexão ruim — item 30)
+    // (item 44: o outro voltando — a página dele recarregada refazendo a partida, sem pacote do jogo até acabar — também é um motivo
+    // conhecido, enquanto as notícias dele chegam; a ligação caída não: o instável é verdade)
+    const motivo = !!pausa || !!pausaDele || (faseRemota >= 0 && faseRemota < 3) || !!(s.estadoRemoto & E_CENA)
+      || !!(voltaOutro && agora - voltaOutro.ultimo < VOLTA_SILENCIO_MS);
+    atualizarSinal(agora, conexaoDoSinal(c.semPacoteMs, motivo), true);
     return !!pausa;
   }
 
   // ------------------------------------------------------------------ o menu (pausa) do online: Pausar e Sair
-  let bPausar = null, bSair = null, sairArmado = 0;
+  let bPausar = null, bSair = null, txSair = null, sairArmado = 0, tempoTit = null, tempoCmd = null, tempoTxt = null;
+  /** (item 98) O texto do Sair: armado pelo meio ('toque' | 'mouse' | 'teclado' | 'pad') ou o de sempre (null). */
+  function pintarSair(meio) {
+    if (!txSair) return;
+    if (!meio) { txSair.textContent = 'Sair da partida'; txSair.removeAttribute('aria-label'); delete bSair.dataset.armado; return; }
+    bSair.dataset.armado = meio;
+    if (meio === 'pad') { txSair.replaceChildren(el('i', { classe: 'pc-disco pc-a', 'aria-hidden': 'true', texto: 'A' }), ' ' + TEXTO_SAIR.pad); txSair.setAttribute('aria-label', 'A de novo: sair'); }
+    else { txSair.textContent = TEXTO_SAIR[meio]; txSair.removeAttribute('aria-label'); }
+  }
+  const icPausa = () => {
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 8 10'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+    for (const x of [0, 5]) { const r = document.createElementNS(NS, 'rect'); for (const [k, v] of [['x', x], ['y', 0], ['width', 3], ['height', 10], ['rx', 0.6]]) r.setAttribute(k, String(v)); svg.append(r); }
+    return svg;
+  };
   function montarMenu() {
     const acoes = document.getElementById('menu-acoes');
     if (!acoes || document.getElementById('btn-online-pausar')) return;
@@ -462,29 +667,58 @@ export function criarPaginaOnline(opc) {
     bPausar.append(el('span', { classe: 'item-txt', texto: 'Pausar a partida' }), ' ', el('small', { classe: 'estado', texto: `${pausasRestam} restantes` }));
     bSair = el('button', { type: 'button', classe: 'btn', id: 'btn-online-sair' });
     const descSair = el('small', { classe: 'desc', id: 'desc-online-sair', texto: 'conta como derrota' });
-    const txSair = el('span', { classe: 'item-txt', texto: 'Sair da partida' });
+    txSair = el('span', { classe: 'item-txt', texto: 'Sair da partida' });
     bSair.append(txSair, ' ', descSair);
     bSair.setAttribute('aria-describedby', 'desc-online-sair');
-    // pelo toque, no pointerup do MESMO dedo (aoTocar: com outro dedo parado na tela o click não vem); mouse e teclado pelo click
-    aoTocar(bPausar, () => { if (!bPausar.disabled) ao.menuPausar?.(); });
-    // sair pede confirmação: o 1º toque arma (3 s), o 2º sai
-    aoTocar(bSair, () => {
+    // pelo toque, no pointerup do MESMO dedo (aoTocar: com outro dedo parado na tela o click não vem); mouse e teclado pelo click.
+    // (item 98) com a MINHA pausa combinada correndo o item vira "Continuar a partida" (o aviso com o botão dela sai com a pausa
+    // aberta): continua e fecha a pausa
+    aoTocar(bPausar, () => {
+      if (bPausar.disabled) return;
+      if (pausa && pausa.volta == null) { retomar(performance.now()); ao.menuRetomar?.(); return; }
+      ao.menuPausar?.();
+    });
+    // sair pede confirmação: o 1º toque arma (3 s), o 2º sai. (item 98) O texto armado pelo meio que armou: "Toque de novo: sair"
+    // (o toque), "Clique de novo: sair" (o mouse), "Enter de novo: sair" (o teclado), "Ⓐ de novo: sair" (o controle, com o disco
+    // da linha dos comandos). Curto: "Toque de novo para sair" passava da linha com o foco no PC e em 667×375 (F1 do item 58)
+    aoTocar(bSair, ev => {
       const agora = performance.now();
       if (agora - sairArmado < 3000) { sairArmado = 0; ao.menuSair?.(); return; }
       sairArmado = agora;
-      // (curto: "Toque de novo para sair" passava da linha com o foco no PC e em 667×375 — F1 da revisão do item 58)
-      txSair.textContent = 'Toque de novo: sair';
-      setTimeout(() => { if (performance.now() - sairArmado >= 2900) txSair.textContent = 'Sair da partida'; }, 3000);
+      // (o último meio usado AGORA, pela entrada — ao.meio —: o #menu[data-entrada] só muda no fim do quadro, e o 1º Ⓐ do controle
+      // depois do teclado chegava aqui com o 'teclado' de antes)
+      pintarSair(meioDoSair(ev, ao.meio?.() ?? document.getElementById('menu')?.dataset.entrada));
+      setTimeout(() => { if (performance.now() - sairArmado >= 2900) pintarSair(null); }, 3000);
     });
     // a pausa do item 58: o Pausar logo depois do "Voltar ao jogo" e o Sair por último
     const cont = document.getElementById('btn-continuar');
     if (cont && cont.parentElement === acoes) cont.after(bPausar); else acoes.prepend(bPausar);
     acoes.append(bSair);
+    // (item 98) os lugares dos segundos da pausa combinada: no título da faixa (depois do nome da competição, que cede o lugar) e
+    // no fim da linha dos comandos do PC
+    const topo = document.querySelector('#menu .pausa-faixa .janela-topo');
+    if (topo) { tempoTit = el('span', { classe: 'online-pausa-tempo', 'aria-hidden': 'true' }); tempoTit.append(icPausa(), el('b')); topo.append(tempoTit); }
+    const cmds = document.querySelector('#menu .pausa-comandos');
+    if (cmds) { tempoCmd = el('span', { classe: 'pc-pausa-online' }); tempoCmd.append(icPausa(), el('b')); cmds.append(tempoCmd); }
   }
   function marcarMenu() {
     if (!bPausar) return;
-    bPausar.querySelector('small').textContent = pausasRestam ? `${pausasRestam} ${pausasRestam === 1 ? 'restante' : 'restantes'}` : 'nenhuma restante';
-    bPausar.disabled = pausasRestam <= 0 || !!pausa || encerrado;
+    const minha = !!pausa && pausa.volta == null && !encerrado;
+    const tx = bPausar.querySelector('.item-txt'), est = bPausar.querySelector('small');
+    const texto = minha ? 'Continuar a partida' : 'Pausar a partida';
+    if (tx.textContent !== texto) tx.textContent = texto;
+    est.textContent = minha ? '' : pausasRestam ? `${pausasRestam} ${pausasRestam === 1 ? 'restante' : 'restantes'}` : 'nenhuma restante';
+    est.hidden = minha;
+    bPausar.disabled = minha ? false : pausasRestam <= 0 || !!pausa || encerrado;
+  }
+  /** (item 98) Os segundos da pausa combinada (a minha, a contagem da volta ou a do outro; null = nenhuma) nos dois lugares da pausa. */
+  function marcarTempoPausa(ms) {
+    const raiz = document.documentElement, com = ms != null;
+    if (raiz.classList.contains('online-pausa') !== com) raiz.classList.toggle('online-pausa', com);
+    const t = com ? relogioPausa(ms) : '';
+    if (t === tempoTxt) return;
+    tempoTxt = t;
+    for (const e of [tempoTit, tempoCmd]) if (e) e.lastChild.textContent = t;
   }
   montarMenu();
 
@@ -515,7 +749,24 @@ export function criarPaginaOnline(opc) {
     get volta() {
       return { eu: voltaEu?.fase ?? null, p: voltaEu?.p ?? null, outro: voltaOutro ? { p: voltaOutro.p } : null, logs: volta.logs, pedidos: volta.pedidos, aceita: volta.aceita, esperaVolta: !!s.esperaVolta };
     },
+    /** (item 98, testes) o texto do Sair armado por um meio (sem armar: nada sai no 2º toque); null volta ao de sempre. */
+    sairArmadoDeTeste(meio) { sairArmado = 0; pintarSair(meio && TEXTO_SAIR[meio] ? meio : null); return bSair?.dataset.armado ?? null; },
+    /** (item 98) a pausa combinada da vez: 'minha' | 'dele' | null e o texto do tempo à vista. */
+    get pausaCombinada() { return { de: pausa ? 'minha' : pausaDele ? 'dele' : null, contagem: !!pausa && pausa.volta != null, tempo: tempoTxt || null }; },
     get encerrado() { return encerrado; },
     get estadoLigacao() { return estadoLig; },
+    /** (item 42) o sinal à vista: {estado, barras, mediana, p95 (da última leitura; null sem ela), escritas (no DOM)}. */
+    get sinal() {
+      const v = medidor.sinal, l = medidor.leitura;
+      return { estado: v.estado, barras: v.barras, mediana: l?.mediana ?? null, p95: l?.p95 ?? null, leituras: medidor.leituras, escritas: sinalEscritas,
+        aVista: { estado: sinalEl.dataset.estado, barras: +sinalEl.dataset.barras }, forcado: !!sinalForcado };
+    },
+    /** (item 42, testes) força o sinal à vista ({estado, barras}) até sinalDeTeste(null). */
+    sinalDeTeste(v) { sinalForcado = v ? { estado: String(v.estado ?? 'ok'), barras: v.barras | 0 } : null; pintarSinal(sinalForcado ?? medidor.sinal); return true; },
+    /** (item 42, só nos testes: o BroadcastChannel) a rede de mentira deste lado: {atraso (ms, tudo o que sai), corte (os pacotes do jogo)}. */
+    /** (item 98, só nos testes: o BroadcastChannel) as pausas combinadas deste lado de volta a n (0–3): o teste-pausa-tela mede 9 telas
+     *  com a MINHA pausa correndo, e com a máquina carregada as 3 de 60 s acabavam antes da 9ª. Devolve as que restam (false fora dos testes). */
+    pausasDeTeste(n) { if (!bc) return false; pausasRestam = Math.max(0, Math.min(PAUSAS, n | 0)); marcarMenu(); return pausasRestam; },
+    redeTeste(v = {}) { if (!bc) return false; if (v.atraso != null) rede.atraso = Math.max(0, +v.atraso || 0); if (v.corte != null) rede.corte = !!v.corte; return { atraso: rede.atraso, corte: rede.corte }; },
   };
 }
