@@ -20,12 +20,18 @@
 // Câmera (planoCamera): função pura das posições guardadas por tick (média do autor nos últimos 0,3 s): steadicam à
 // frente e de lado do autor (do lado da câmera de TV), contraplano no gramado atrás do grupo com a torcida no fundo e
 // plano médio de quem sofreu. Nada é alocado por tick neste módulo (vetores e objetos reaproveitados).
+// CORTES da transmissão (pedido do dono de 12/10: "quando sai gol, pode ter cenas de torcida e treinador comemorando"; o
+// plano pede `cortes`; a cena curta não tem): no fim do abraço, um corte para a TORCIDA do time que marcou — só a câmera,
+// nos trilhos de torcida do pré-jogo do estádio que a página manda no plano (os atores e o fim da cena são os de sem o
+// corte, tick a tick) — e, com o gancho dos treinadores (tecnicos.js treinadorDoTime → `opc.treinador`), um plano de
+// COMEMORACAO.treinador.dur s do TREINADOR do time que marcou comemorando na área técnica antes da reação: a cópia dele anda
+// à parte (fora de c.atores: nenhum ator muda) e a página o desenha só nesse plano, no lugar do vivo.
 // Quem estava num CARRINHO no tick do gol (carrinho.js; item 34) termina o deslize, o chão e o levantar pelo MESMO quadro da
 // simulação, no relógio da cena (a cópia do plano, sem o `congela` do apito), sem gestos e sem ser empurrado (a.noCarrinho,
 // zerado a cada passo como o a.mergulha); os gestos dele entram em RAMPA_CARRINHO s depois de ficar de pé (misturarPose).
 import { PASSO, CAMPO, JOGADOR, COMEMORACAO } from './config.js';
 import { difAng } from './mat.js';
-import { passoCorpo, passoPassada, passoPeDesenhado } from './jogador.js';
+import { criarJogador, passoCorpo, passoPassada, passoPeDesenhado } from './jogador.js';
 import { pose, alturaQuadril, J, NJ, ik, ikBraco } from './anim.js';
 import { mergulhoAtivo, passoMergulho, fixarMergulho, pesMergulho } from './goleiro.js';
 import { passoCorpoNoAr, pesNoAr } from './cabeceio.js';
@@ -41,12 +47,15 @@ const GRAV = 9.81;
 export const FINAIS = ['joelhos', 'pulo', 'ceu', 'bracos', 'giro'];
 export const FINAIS_CURTA = ['bracos', 'ceu'];
 export const CORRIDAS = ['aviao', 'punho', 'peito'];
-export const FASES = ['rede', 'corrida', 'final', 'abraco', 'reacao', 'fim'];
+// ('torcida' e 'treinador' são fases de CÂMERA: na 'torcida' os atores seguem abraçados; o 'treinador' só com o gancho)
+export const FASES = ['rede', 'corrida', 'final', 'abraco', 'torcida', 'treinador', 'reacao', 'fim'];
+/** Gestos do treinador no plano dele (os da comemoração dos treinadores vivos: tecnicos.js 'comemora'), sem repetir o último. */
+export const GESTOS_TREINADOR = ['socos', 'v', 'ceu'];
 /** Papéis dos atores. */
 export const PAPEIS = ['autor', 'colega', 'resto', 'sofreu', 'goleiroSofreu', 'contra'];
 const AUTOR = 0, COLEGA = 1, RESTO = 2, SOFREU = 3, GOLEIRO_SOFREU = 4, CONTRA = 5;
 
-const NHIST = 640;   // ticks guardados da posição do autor (10,6 s; a cena dura ≤ 8,5 s)
+const NHIST = 640;   // ticks guardados da posição do autor (10,6 s; a cena dura ≤ 8,5 s; com o treinador, ≤ 10 s)
 const s60 = s => Math.round(s / PASSO);
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function suave(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
@@ -108,7 +117,11 @@ function escolherAlvo(autor, s, min, max) {
 /**
  * Plano da comemoração (no tick do gol; só LÊ o mundo). gol = {tick, time (que marcou), id (autor de verdade:
  * render/autor-gol.js), contra}. opc = {timeHumano (gol do outro time = cena curta), ultima (a finalização do gol
- * anterior), variante (força uma: testes e prints)}.
+ * anterior), variante (força uma: testes e prints), cortes (false = sem os cortes: a câmera de antes), torcidas (os
+ * enquadramentos da torcida do time que marcou, na ordem de preferência: [{nome, n, dt, de, para, fov}] — as amostras da
+ * câmera a cada dt s do corte, js/comemoracao-cortes.js candidatosTorcida), treinador ({id, time, x, z, rumo, kit} do time
+ * que marcou: o gancho tecnicos.js treinadorDoTime; null = sem o plano dele), ultimoTreinador (o gesto do plano dele no
+ * gol anterior)}. A cena curta não tem cortes.
  */
 export function planejarComemoracao(m, gol, opc = {}) {
   const time = gol.time === 1 ? 1 : 0;
@@ -159,10 +172,23 @@ export function planejarComemoracao(m, gol, opc = {}) {
       if (d < dm) { dm = d; reacaoId = j.id; }
     }
   }
+  // os cortes (só a câmera e o desenho; a cena curta, o gol da IA contra a pessoa, não tem): a torcida e o treinador
+  const cortes = !curta && opc.cortes !== false;
+  const torcidas = cortes && Array.isArray(opc.torcidas) && opc.torcidas.length ? opc.torcidas : null;
+  const tr = cortes ? opc.treinador : null;
+  const treinador = tr && Number.isFinite(tr.x) && Number.isFinite(tr.z)
+    ? { id: tr.id, time: tr.time === 1 ? 1 : 0, x: tr.x, z: tr.z, rumo: Number.isFinite(tr.rumo) ? tr.rumo : -Math.PI / 2, kit: tr.kit ?? null } : null;
+  const gestoTreinador = treinador ? escolherGesto(gol.tick, treinador.id, opc.ultimoTreinador ?? null) : null;
   return {
     golTick: gol.tick, time, s, curta, autorId: autor.id, contraId, contra: !!gol.contra || contraId != null,
-    alvo, variante, corrida, colegas, colegasPerto: cand.length, reacaoId, hash: h,
+    alvo, variante, corrida, colegas, colegasPerto: cand.length, reacaoId, hash: h, cortes, torcidas, treinador, gestoTreinador,
   };
+}
+
+/** O gesto do treinador no plano dele pelo hash do (tick do gol, treinador), nunca o do gol anterior (ultimo). */
+export function escolherGesto(tick, id, ultimo = null) {
+  const lista = GESTOS_TREINADOR.filter(g => g !== ultimo);
+  return lista[hashGol(tick, (id | 0) + 1000) % lista.length];
 }
 
 // ------------------------------------------------------------------------------------------------ atores
@@ -230,8 +256,13 @@ export function criarCena(plano, m) {
     alvo: plano.alvo, s: plano.s, time: plano.time, curta: plano.curta, variante: plano.variante, corrida: plano.corrida,
     k: 0, acum: 0, alfa: 0, acabou: false,
     kFinal: -1, kFimFinal: -1, kFimAbraco: -1,
+    // os cortes (iniciarFinal): o começo da torcida (−1 = sem; escolhida no próprio tick: passoCena), o primeiro corte para
+    // longe do autor planejado (o cartão do autor sai antes dele: corteCena) e o começo da reação (= fim do abraço sem o
+    // treinador)
+    kTorcida: -1, kCorte: -1, kReacao: -1, torcida: null, camTr: null,
     // fim provisório (a finalização ainda não começou): o pior caso
-    kFim: s60(plano.curta ? Math.max(C.curta.duracao, C.chegadaMax + C.curta.final + C.curta.reacao) : C.chegadaMax + C.final + C.abracoMin + C.reacao),
+    kFim: s60(plano.curta ? Math.max(C.curta.duracao, C.chegadaMax + C.curta.final + C.curta.reacao) : C.chegadaMax + C.final + C.abracoMin + C.reacao)
+      + (plano.treinador ? s60(C.treinador.dur) : 0),
     kPulo: -1, rumoFinal: Math.atan2(plano.alvo.uz, plano.alvo.ux), ladoContra: null, giroReacao: 0,
     olhoY: 1.25,
     hx: new Float32Array(NHIST), hz: new Float32Array(NHIST),
@@ -258,7 +289,28 @@ export function criarCena(plano, m) {
   for (const a of c.ordem) a.noCarrinho = !!(a.j.carrinho && carrinhoAtivo(a.j, mF.tick));
   for (const a of c.ordem) { poseAtor(c, a, 0); a.ant.set(a.atu); }
   c.olhoY = c.autor.atu[J.peito * 3 + 1] - 0.1;
+  // o treinador do gancho: a cópia anda À PARTE (fora de c.atores e de mF.jogadores: nenhum ator, nenhuma separação muda)
+  c.tr = plano.treinador ? criarTreinadorCena(plano.treinador, mF) : null;
   return c;
+}
+
+/**
+ * A cópia do treinador (o gancho tecnicos.js treinadorDoTime: onde o vivo está no tick do gol) com a locomoção do jogo:
+ * {j (o corpo, posição 'TEC'), id, time, kit, gesto, ant/atu (a pose), x0/z0/r0 → x1/z1/r1 (para interpolar)}.
+ */
+function criarTreinadorCena(T, mF) {
+  const j = criarJogador(T.id, T.x, T.z, T.rumo, {}, T.time);
+  j.posicao = 'TEC';
+  j.giroParado = 7;   // o do treinador vivo (tecnicos.js)
+  j.quadril = alturaQuadril(j, mF);
+  const tr = {
+    j, id: T.id, time: T.time, kit: T.kit, gesto: null,
+    ant: new Float32Array(NJ * 3), atu: new Float32Array(NJ * 3),
+    x0: j.x, z0: j.z, r0: j.rumo, x1: j.x, z1: j.z, r1: j.rumo,
+  };
+  pose(j, mF, tr.atu);
+  tr.ant.set(tr.atu);
+  return tr;
 }
 
 // ------------------------------------------------------------------------------------------------ desejos
@@ -281,10 +333,17 @@ function iniciarFinal(c, a) {
   c.kFimFinal = c.kFinal + s60(fin);
   if (c.curta) {
     c.kFimAbraco = c.kFimFinal;
+    c.kReacao = c.kFimAbraco;
     c.kFim = Math.max(s60(C.curta.duracao), c.kFimFinal + s60(C.curta.reacao));
   } else {
     c.kFimAbraco = Math.max(s60(C.abracoAte), c.kFimFinal + s60(C.abracoMin));
-    c.kFim = c.kFimAbraco + s60(C.reacao);
+    // os cortes: a torcida no fim do abraço (só a câmera: os atores seguem abraçados e o fim não muda; o enquadramento sai no
+    // próprio tick, passoCena) e o treinador entre o abraço e a reação (+dur s)
+    const T = C.torcida, k0 = Math.max(c.kFimFinal + s60(T.depoisFinal), c.kFimAbraco - s60(T.max));
+    if (c.plano.torcidas && c.kFimAbraco - k0 >= s60(T.min)) c.kTorcida = k0;
+    c.kReacao = c.kFimAbraco + (c.tr ? s60(C.treinador.dur) : 0);
+    c.kCorte = c.kTorcida >= 0 ? c.kTorcida : c.tr ? c.kFimAbraco : -1;
+    c.kFim = c.kReacao + s60(C.reacao);
   }
   if (c.variante === 'joelhos') {
     // deslize de joelhos: desacelera até parar no alvo
@@ -451,9 +510,18 @@ export function passoCena(c) {
     passoPassada(a.j, false, PASSO, null, null);
   }
   for (const a of c.ordem) if (!a.mergulha && !a.noCarrinho && !a.desliza && !a.ajoelhado && !a.voa) passoPeDesenhado(a.j, mF, PASSO);
+  // o treinador do gancho (à parte, depois dos atores: nada deles muda)
+  const tr = c.tr;
+  if (tr) {
+    const d = desejoTreinador(c, tr);
+    passoCorpo(tr.j, d.dx, d.dz, d.vel, d.rumo, tr.j.par, PASSO, false);
+    passoPassada(tr.j, false, PASSO, null, null);
+    passoPeDesenhado(tr.j, mF, PASSO);
+  }
   mF.tick++;
   c.k++;
   for (const a of c.ordem) if (!a.desliza && !a.ajoelhado) a.j.quadril = alturaQuadril(a.j, mF);
+  if (tr) tr.j.quadril = alturaQuadril(tr.j, mF);
   const tk = c.k * PASSO;
   // o pulo/giro começa quando o autor parou de frente para a torcida (ou depois de pulo.espera s)
   if ((c.variante === 'pulo' || c.variante === 'giro') && c.kFinal >= 0 && c.kPulo < 0) {
@@ -471,6 +539,12 @@ export function passoCena(c) {
     poseAtor(c, a, tk);
     a.x1 = a.j.x; a.z1 = a.j.z; a.r1 = a.j.rumo;
   }
+  if (tr) {
+    tr.ant.set(tr.atu);
+    tr.x0 = tr.x1; tr.z0 = tr.z1; tr.r0 = tr.r1;
+    poseTreinador(c, tr, tk);
+    tr.x1 = tr.j.x; tr.z1 = tr.j.z; tr.r1 = tr.j.rumo;
+  }
   // o autor ajoelhado: os pés ficam plantados onde a pose os desenha (a régua do pé plantado vale)
   const au = c.autor;
   if (au.ajoelhado && au.kGolpe >= 0 && !au.noAr) {
@@ -485,9 +559,24 @@ export function passoCena(c) {
   c.olhoY += (py - c.olhoY) * (1 - Math.exp(-PASSO / 0.25));
   if (c.k < NHIST) { c.hx[c.k] = au.j.x; c.hz[c.k] = au.j.z; }
   if (c.k === c.kFimFinal && !c.curta) c.ladoContra = escolherLadoContra(c);
-  if (c.k === c.kFimAbraco) c.giroReacao = escolherGiroReacao(c);
+  // os cortes, decididos no tick em que começam (o desenho nunca está à frente de c.k): o enquadramento da torcida com a
+  // lente livre (nenhum: o abraço segue no contraplano) e a câmera do treinador
+  if (c.k === c.kTorcida) { c.torcida = escolherTorcida(c); if (!c.torcida) c.kTorcida = -1; }
+  if (tr && c.k === c.kFimAbraco && !c.curta) c.camTr = escolherCameraTreinador(c);
+  if (c.k === c.kReacao) c.giroReacao = escolherGiroReacao(c);
   if (c.k >= c.kFim) c.acabou = true;
   return true;
+}
+
+/**
+ * O treinador do gancho: vai para a frente da área técnica (z ≤ COMEMORACAO.treinador.zFrente, andando: o recuo para não
+ * tapar a TV o deixava no fundo) e fica de frente para o campo.
+ */
+function desejoTreinador(c, tr) {
+  const T = C.treinador, j = tr.j;
+  const tz = Math.min(j.z, T.zFrente), dz = tz - j.z;
+  if (dz < -0.15) return para(c, Math.min(T.vel, -dz * 1.2 + 0.3), -Math.PI / 2);
+  return para(c, 0, -Math.PI / 2);
 }
 
 /**
@@ -513,13 +602,19 @@ export function faseEm(c, tk) {
   if (tk * PASSO < C.rede) return 'rede';
   if (c.kFinal < 0 || tk < c.kFinal) return 'corrida';
   if (tk < c.kFimFinal) return 'final';
-  if (tk < c.kFimAbraco) return 'abraco';
+  if (tk < c.kFimAbraco) return c.kTorcida >= 0 && c.torcida && tk >= c.kTorcida ? 'torcida' : 'abraco';
+  if (tk < c.kReacao) return 'treinador';
   return 'reacao';
 }
 /** Fase do estado desenhado. */
 export function faseCena(c) { return c.acabou ? 'fim' : faseEm(c, Math.max(0, c.k - 1 + c.alfa)); }
 /** Duração da cena (s); antes da finalização começar, a do pior caso. */
 export function duracaoCena(c) { return c.kFim * PASSO; }
+/**
+ * O instante (s da cena) do primeiro corte para LONGE do autor (a torcida ou o treinador), o planejado no começo da
+ * finalização; Infinity sem corte (ou antes de saber). O cartão do autor sai antes dele (autor-cartao.js faseCartao).
+ */
+export function corteCena(c) { return c.kCorte >= 0 ? c.kCorte * PASSO : Infinity; }
 
 // ------------------------------------------------------------------------------------------------ poses e gestos
 const SUP = [J.pelve, J.lombar, J.peito, J.pescoco, J.cabeca, J.ombroE, J.cotoveloE, J.maoE, J.ombroD, J.cotoveloD, J.maoD, J.quadrilE, J.quadrilD];
@@ -853,6 +948,35 @@ function poseColega(c, a, t) {
   if (dy > 0) { moverTudo(o, dy); a.noAr = true; }
 }
 
+/**
+ * O treinador do gancho: a pose da locomoção e, a partir de `gesto.antes` s antes do plano dele (o corte pega a comemoração
+ * andando), o gesto do plano (GESTOS_TREINADOR, os da comemoração dos vivos — tecnicos.js 'comemora'): 'socos' (o punho
+ * direito socando o ar a `socos` Hz, o esquerdo cerrado), 'v' (os braços em V com pulinhos de `pulo` m) ou 'ceu' (os dois
+ * punhos para o céu); a cabeça um pouco para trás (o grito).
+ */
+function poseTreinador(c, tr, t) {
+  const o = tr.atu, j = tr.j, h = j.rumo, G = C.treinador.gesto;
+  pose(j, c.mF, o);
+  if (c.kFimAbraco < 0 || c.curta) return;
+  const t0 = c.kFimAbraco * PASSO - G.antes, w = suave((t - t0) / G.entra);
+  if (w <= 0) return;
+  const u = t - t0, onda = 0.5 - 0.5 * Math.cos(2 * Math.PI * G.socos * u);
+  const g = c.plano.gestoTreinador;
+  if (g === 'v') {
+    gesto(o, h, -1, G_V, null, 0, w); gesto(o, h, 1, G_V, null, 0, w);
+    cabeca(o, h, -0.4 * w);
+    const dy = G.pulo * Math.max(0, Math.sin(2 * Math.PI * G.socos * u)) * w;
+    if (dy > 0) moverTudo(o, dy);
+  } else if (g === 'ceu') {
+    const soco = 0.07 * onda;
+    gesto(o, h, -1, G_CEU, null, 0, w, soco); gesto(o, h, 1, G_CEU, null, 0, w, soco);
+    cabeca(o, h, -0.6 * w);
+  } else {
+    gesto(o, h, 1, G_SOCO, null, 0, w, -0.22 * onda); gesto(o, h, -1, G_PUNHO, null, 0, w);
+    cabeca(o, h, -0.3 * w);
+  }
+}
+
 // ------------------------------------------------------------------------------------------------ câmera
 const _p = { x: 0, z: 0 }, _q = { x: 0, z: 0 };
 /** Sinal (±1) da perpendicular (−uz, ux) que aponta para o lado da câmera de TV (z +). */
@@ -1028,6 +1152,72 @@ function escolherGiroReacao(c) {
   }
   return melhor;
 }
+/**
+ * A câmera do corte da torcida no instante e (s desde o começo do corte): as amostras do candidato q ({n, dt, de, para, fov}:
+ * a câmera do trilho a cada dt s; js/comemoracao-cortes.js) interpoladas em linha. Em out.de, out.para e out.fov.
+ */
+export function cameraTorcida(q, e, out) {
+  const f = clamp(e / q.dt, 0, q.n - 1), k0 = Math.min(q.n - 2, Math.floor(f)), u = f - k0;
+  for (let i = 0; i < 3; i++) {
+    out.de[i] = lerp(q.de[k0 * 3 + i], q.de[(k0 + 1) * 3 + i], u);
+    out.para[i] = lerp(q.para[k0 * 3 + i], q.para[(k0 + 1) * 3 + i], u);
+  }
+  out.fov = lerp(q.fov[k0], q.fov[k0 + 1], u);
+  return out;
+}
+const _ct = { de: [0, 0, 0], para: [0, 0, 0], fov: 0 };
+/**
+ * O enquadramento da torcida (no tick do corte): o primeiro candidato do plano (a ordem de preferência: o do gol anterior por
+ * último) com a lente a ≥ COMEMORACAO.torcida.lente m, no chão, de todo ator durante o corte inteiro (cada um andando reto
+ * para o destino dele: preverAtores). Nenhum: null (o abraço segue no contraplano).
+ */
+function escolherTorcida(c) {
+  const lista = c.plano.torcidas;
+  if (!lista) return null;
+  const dur = (c.kFimAbraco - c.k) * PASSO, n = c.atores.length, lim2 = C.torcida.lente ** 2;
+  const ns = preverAtores(c, dur, DT_GIRO);
+  for (const q of lista) {
+    let livre = true;
+    for (let k = 0; k < ns && livre; k++) {
+      cameraTorcida(q, k * DT_GIRO, _ct);
+      for (let i = 0; i < n; i++) {
+        const dx = _prev[(k * n + i) * 2] - _ct.de[0], dz = _prev[(k * n + i) * 2 + 1] - _ct.de[2];
+        if (dx * dx + dz * dz < lim2) { livre = false; break; }
+      }
+    }
+    if (livre) return q;
+  }
+  return null;
+}
+/**
+ * A câmera do plano do treinador (no tick do corte): no gramado, de frente para ele (COMEMORACAO.treinador.camera: a `dist`
+ * m e `ang` graus fora da frente dele, para o meio do campo primeiro), o primeiro lugar sem ninguém colado na lente
+ * (custoLente: o corpo dentro do quadro do PC ou do celular a < 2,2 m) e com ≤ 0,03 m·s de gente na linha de visão no plano
+ * inteiro; senão o de menos gente colada e, no empate, menos gente na linha. Devolve {de: [x, y, z], dx, dz (a direção do
+ * avanço, unitária)}.
+ */
+function escolherCameraTreinador(c) {
+  const K = C.treinador.camera, j = c.tr.j, n = c.atores.length;
+  const ns = preverAtores(c, C.treinador.dur, DT_GIRO);
+  const s0 = j.x > 0 ? -1 : 1;
+  let melhor = null, menorL = Infinity, menor = Infinity;
+  for (const dist of K.dist) for (const ang of K.ang) for (const sg of [s0, -s0]) {
+    const a = ang * Math.PI / 180, cx = j.x + sg * dist * Math.sin(a), cz = j.z - dist * Math.cos(a);
+    const ex = j.x - cx, ez = j.z - cz, el2 = ex * ex + ez * ez, el = Math.sqrt(el2);
+    const fx = ex / el, fz = ez / el;
+    let lente = 0, custo = 0;
+    for (let k = 0; k < ns; k++) for (let i = 0; i < n; i++) {
+      const px = _prev[(k * n + i) * 2], pz = _prev[(k * n + i) * 2 + 1];
+      const cl = custoLente(px - cx, pz - cz, fx, fz) * DT_GIRO;
+      lente += cl; custo += cl;
+      const u = ((px - cx) * ex + (pz - cz) * ez) / el2, lat = Math.hypot(px - cx - ex * u, pz - cz - ez * u);
+      if (u > 0.05 && u < 1.1 && lat < 0.8) custo += (0.8 - lat) * DT_GIRO;
+    }
+    if (lente <= 0 && custo <= 0.03) return { de: [cx, K.altura, cz], dx: fx, dz: fz };
+    if (lente < menorL - 1e-9 || (lente <= menorL + 1e-9 && custo < menor - 1e-9)) { menorL = lente; menor = custo; melhor = { de: [cx, K.altura, cz], dx: fx, dz: fz }; }
+  }
+  return melhor;
+}
 function posAutor(c, tk, out) {
   const k = clamp(tk, 0, Math.min(c.k, NHIST - 1));
   const k0 = Math.floor(k), k1 = Math.min(k0 + 1, Math.min(c.k, NHIST - 1)), f = k - k0;
@@ -1062,15 +1252,36 @@ export function ajustarCelular(out, opc) {
 }
 
 /**
- * Plano de câmera do estado desenhado: out = {nome ('rede' | 'steadicam' | 'contraplano' | 'reacao' | 'fim'), de:[x,y,z],
- * para:[x,y,z], fov (vertical, graus, para 16:9)}. 'rede': a página usa a câmera do gol do jogo. opc = {pequena,
- * aspecto}. Pura: só lê a cena (posições guardadas por tick e as poses).
+ * Plano de câmera do estado desenhado: out = {nome ('rede' | 'steadicam' | 'contraplano' | 'torcida' | 'treinador' | 'reacao'
+ * | 'fim'), de:[x,y,z], para:[x,y,z], fov (vertical, graus, para 16:9), torcida (o enquadramento, no corte da torcida)}.
+ * 'rede': a página usa a câmera do gol do jogo. opc = {pequena, aspecto}. Pura: só lê a cena (posições guardadas por tick,
+ * as poses e as câmeras dos cortes escolhidas no tick em que eles começam).
  */
 export function planoCamera(c, opc, out) {
   const tk = Math.max(0, c.k - 1 + c.alfa);
   const fase = c.acabou ? 'fim' : faseEm(c, tk);
-  out.fase = fase;
+  out.fase = fase; out.torcida = null;
   if (fase === 'rede' || fase === 'fim') { out.nome = fase; return out; }
+  if (fase === 'torcida') {
+    // a torcida do time que marcou: o trilho do pré-jogo do estádio (as amostras do plano), andando desde o começo do corte
+    cameraTorcida(c.torcida, (tk - c.kTorcida) * PASSO, out);
+    out.nome = 'torcida'; out.torcida = c.torcida.nome;
+    return out;
+  }
+  if (fase === 'treinador') {
+    // o treinador comemorando: a câmera parada no gramado na frente dele (escolhida no corte), chegando avanca m mais perto
+    const K = C.treinador.camera, tr = c.tr, cm = c.camTr, u = clamp((tk - c.kFimAbraco) / Math.max(1, c.kReacao - c.kFimAbraco), 0, 1);
+    const av = K.avanca * u;
+    out.nome = 'treinador';
+    out.de[0] = cm.de[0] + cm.dx * av; out.de[1] = cm.de[1]; out.de[2] = cm.de[2] + cm.dz * av;
+    out.para[0] = lerp(tr.x0, tr.x1, c.alfa); out.para[1] = K.olharY; out.para[2] = lerp(tr.z0, tr.z1, c.alfa);
+    out.fov = K.fov;
+    limitarCamera(out);
+    // (no celular, só o terço esquerdo: o quadro de 2,16:1 já é mais baixo — fechado como os outros, cortava os pés)
+    ajustarCelular(out, opc);
+    out.fov = K.fov;
+    return out;
+  }
   const K = C.camera;
   if (fase === 'corrida' || fase === 'final' || (c.curta && fase !== 'reacao')) {
     const S = K.steadicam;
@@ -1128,7 +1339,13 @@ export function planoCamera(c, opc, out) {
 }
 
 /** Objeto de saída do planoCamera (um por página/teste, reaproveitado). */
-export function criarPlanoCamera() { return { nome: 'rede', fase: 'rede', de: [0, 0, 0], para: [0, 0, 0], fov: 34 }; }
+export function criarPlanoCamera() { return { nome: 'rede', fase: 'rede', de: [0, 0, 0], para: [0, 0, 0], fov: 34, torcida: null }; }
+
+/** O treinador do gancho (testes e API): {id, time, kit, gesto, x, z, rumo, v} ou null. */
+export function infoTreinador(c) {
+  const tr = c.tr;
+  return tr ? { id: tr.id, time: tr.time, kit: tr.kit, gesto: c.plano.gestoTreinador, x: tr.j.x, z: tr.j.z, rumo: tr.j.rumo, v: Math.hypot(tr.j.vx, tr.j.vz) } : null;
+}
 
 /** Informação para testes e API: por ator {id, time, papel, x, z, rumo, noAr, desliza, ajoelhado, agacha, noCarrinho}. */
 export function infoAtores(c) {

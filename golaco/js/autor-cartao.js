@@ -47,11 +47,15 @@ export function janelaCartao({ rede, duracao, curta }) {
 
 /**
  * A fase do cartão no instante t (s da cena) com a duração de AGORA: 'antes' | 'entra' | 'fica' | 'sai' | 'fora'. O começo da
- * saída efetivo é min(janela.sai, duracao − folgaFim): a duração só encurta, então a fase só anda para a frente.
+ * saída efetivo é min(janela.sai, duracao − folgaFim, corte − saida): a duração só encurta, então a fase só anda para a frente.
+ * corte (opcional; comemoracao.js corteCena) = o 1º corte da cena para LONGE do autor (a torcida ou o treinador, pedido de
+ * 12/10): o cartão do autor termina de sair nele — o nome dele não fica em cima da torcida nem do treinador. Ele só aparece no
+ * começo da finalização (≤ 4,3 s), antes de qualquer saída (≥ 4,8 s: o corte vem ≥ 1,0 s depois do fim da finalização).
  */
-export function faseCartao(janela, t, duracao) {
+export function faseCartao(janela, t, duracao, corte = Infinity) {
   if (!janela) return 'fora';
-  const sai = Number.isFinite(duracao) ? Math.min(janela.sai, duracao - AUTOR_GOL.folgaFim) : janela.sai;
+  let sai = Number.isFinite(duracao) ? Math.min(janela.sai, duracao - AUTOR_GOL.folgaFim) : janela.sai;
+  if (Number.isFinite(corte)) sai = Math.min(sai, corte - AUTOR_GOL.saida);
   if (t < janela.entra) return 'antes';
   if (sai <= janela.entra) return 'fora';
   if (t < sai) return t < janela.entra + AUTOR_GOL.entrada ? 'entra' : 'fica';

@@ -188,8 +188,11 @@ import { criarTecnicos, criarLeitura, leituraDoMundo, passoTecnicos, afastarDeTe
 import { OCULTA, KITS } from './render/jogador3d.js';
 import {
   planejarComemoracao, criarCena as criarCenaComemoracao, passoCena as passoCenaComemoracao, planoCamera, criarPlanoCamera, faseCena,
-  tempoCena, duracaoCena, infoAtores,
+  tempoCena, duracaoCena, infoAtores, infoTreinador, corteCena,
 } from './comemoracao.js';
+// os cortes da torcida e do treinador no gol (pedido de 12/10): os enquadramentos da torcida pelos trilhos do pré-jogo do
+// estádio (fora do fecho: o comemoracao.js não importa o pré-jogo)
+import { candidatosTorcida } from './comemoracao-cortes.js';
 // a passada natural na comemoração (item 61; marcha.js, fora do fecho do hash): o braço e o tronco de quem anda, depois de
 // cada passo da cena (comemoracao.js é do fecho: a camada vem por fora, só no desenho)
 import { avancarComMarcha, ligarMocap, ligarClipes } from './marcha.js';
@@ -714,6 +717,9 @@ let cenaGol = null, cenaEstado = null, cenaRapida = false, cenaCortou = false;
 let cenaBotoes = 0;          // botões segurados no começo (ou apertados antes de poder pular): só valem soltos e de novo
 let ultimaFinal = null;      // a finalização do gol anterior (a próxima não repete)
 let forcarFinal = null;      // testes e prints: a finalização do próximo gol
+// os cortes do gol (pedido de 12/10; com as "Cenas" ligadas, fora do Livre, da disputa e do online, fora da cena curta): o
+// enquadramento da torcida e o gesto do treinador do gol anterior (o próximo não repete)
+let ultimaTorcida = null, ultimoTreinador = null;
 const planoCam = criarPlanoCamera();
 const custoCena = { n: 0, ms: 0 };
 // O cartão do autor (item 31; js/autor-cartao.js): {id, time, janela, fase, mostrado} da cena em andamento ou null; ?autorGol=0
@@ -1517,6 +1523,7 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   const rel = mundo.partida && !ASSISTIR_TM ? relogioMao(mundo, TIME_HUMANO) : null;
   let n = 0;
   let hx = 0, hz = 0, achou = false;
+  let trDaCena = -1;   // o time cujo treinador está desenhado pela cena da comemoração (o plano do treinador): o vivo sai
   if (cenaCartao || cenaFim) {
     // cartão e intervalo: os atores da cena (as cópias dos 22, o expulso, o árbitro, os assistentes e os treinadores parados
     // na área técnica), sem anel do controlado; o árbitro com o uniforme dele e os treinadores com o deles. No intervalo,
@@ -1564,6 +1571,21 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
       it.v = Math.hypot(a.x1 - a.x0, a.z1 - a.z0) / PASSO;
       n++;
     }
+    // o plano do treinador (os cortes do gol): a cópia dele comemorando, no lugar do vivo (que segue andando e volta no corte
+    // seguinte); só nesse plano: nos outros, o vivo
+    const tr = cenaGol.tr;
+    if (tr && faseCena(cenaGol) === 'treinador') {
+      const des = tr.des ?? (tr.des = new Float32Array(NJX * 3));
+      poseDesenho(tr, al, des);
+      const it = lista[n] ?? (lista[n] = {});
+      it.id = tr.id; it.time = tr.time; it.pose = des; it.controlado = false; it.goleiro = false; it.proximo = false;
+      it.pressiona = false; it.relogio = -1; it.tecnico = true; it.ocultar = 0; it.grito = 1;
+      it.kit = tr.kit ?? kitTecnico(tr.time);
+      it.x = lerp(tr.x0, tr.x1, al); it.z = lerp(tr.z0, tr.z1, al); it.rumo = lerpAng(tr.r0, tr.r1, al);
+      it.v = Math.hypot(tr.x1 - tr.x0, tr.z1 - tr.z0) / PASSO;
+      n++;
+      trDaCena = tr.time;
+    }
   } else for (const j of mundo.jogadores) {
     const e = estJ.get(j.id);
     if (!e) continue;
@@ -1583,7 +1605,7 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   // os treinadores (na partida; também com as cenas da comemoração e da substituição no lugar dos jogadores: os últimos
   // passos deles vieram da cena, que interpola com o alfa dela)
   // (nas cenas do cartão e do intervalo os vivos ficam fora: quem aparece é a cópia da cena — no intervalo, até a saída)
-  if (!cenaCartao && !cenaFim) n = anexarTecnicos(lista, n, tecAlfaCena && cenaGol ? cenaGol.alfa : tecAlfaCena && cenaSub ? cenaSub.alfa : alfa);
+  if (!cenaCartao && !cenaFim) n = anexarTecnicos(lista, n, tecAlfaCena && cenaGol ? cenaGol.alfa : tecAlfaCena && cenaSub ? cenaSub.alfa : alfa, tecnicos, trDaCena);
   lista.length = n;
   const tl1 = performance.now();
   const h = controlado();
@@ -1744,9 +1766,11 @@ function poseDesenho(a, al, des) {
  * Acrescenta os 2 treinadores à lista do desenho a partir de n (interpolados por al; o kit deles e o estilo de treinador):
  * os ramos do jogo, da comemoração e do pré-jogo usam esta mesma função. Devolve o novo n.
  */
-function anexarTecnicos(L, n, al, T = tecnicos) {
+function anexarTecnicos(L, n, al, T = tecnicos, pular = -1) {
   if (!T || !tecVisiveis) return n;
   for (const tc of T.tecs) {
+    // (o do time `pular` está na cena: a cópia do plano do treinador da comemoração no lugar dele)
+    if (tc.time === pular) continue;
     const it = L[n] ?? (L[n] = {});
     const des = tc.des ?? (tc.des = new Float32Array(NJX * 3));
     poseDesenho(tc, al, des);
@@ -1763,9 +1787,18 @@ function anexarTecnicos(L, n, al, T = tecnicos) {
 function iniciarComemoracao(ev) {
   const g = autorGol.gol, deAgora = g.ativo && g.tick === mundo.tick;
   const gol = { tick: mundo.tick, time: deAgora ? g.time : ev.time, id: deAgora ? g.id : (ev.autor ?? null), contra: deAgora ? g.contra : false };
-  const plano = planejarComemoracao(mundo, gol, { timeHumano: TIME_HUMANO, ultima: ultimaFinal, variante: forcarFinal });
+  // os cortes da torcida e do treinador (só desenho; as "Cenas" do Modo de jogo: desligadas com webdriver, prints, demo e no
+  // online); o treinador pelo gancho dos treinadores vivos (onde ele está agora)
+  const cortes = cenasLigadas() && !mundo.livre && !mundo.disputa;
+  const planta = IDENT?.forma3d?.planta ?? null;
+  const plano = planejarComemoracao(mundo, gol, {
+    timeHumano: TIME_HUMANO, ultima: ultimaFinal, variante: forcarFinal, cortes,
+    torcidas: cortes ? candidatosTorcida(gol.time, { ultima: ultimaTorcida, ajuste: planta?.ajustarPlano ?? null, dividida: !!IDENT?.torcida?.dividida }) : null,
+    treinador: cortes && tecnicos && tecVisiveis ? treinadorDoTime(tecnicos, gol.time) : null, ultimoTreinador,
+  });
   forcarFinal = null;
   ultimaFinal = plano.variante;
+  if (plano.gestoTreinador) ultimoTreinador = plano.gestoTreinador;
   cenaGol = criarCenaComemoracao(plano, mundo);
   cenaEstado = 'rodando'; cenaRapida = false; cenaCortou = false;
   // o que já está segurado (o chute do gol) não pula: só um aperto novo, depois de COMEM.pularDepois
@@ -1792,7 +1825,7 @@ function iniciarComemoracao(ev) {
 function quadroCartaoAutor(c) {
   const ca = cartaoAutor;
   if (!ca || !c) return;
-  const f = faseCartao(ca.janela, tempoCena(c), duracaoCena(c));
+  const f = faseCartao(ca.janela, tempoCena(c), duracaoCena(c), corteCena(c));
   if (f === ca.fase) return;
   if ((f === 'entra' || f === 'fica') && !ca.mostrado) {
     if (!cenaCortou) return;
@@ -1844,6 +1877,7 @@ function quadroComemoracao(dt, ent, semPulo = false) {
   const segura = seguraSimulacao();
   const nCena = avancarComMarcha(c, dt, passoCenaComemoracao);
   custoCena.n += nCena;
+  if (c.torcida) ultimaTorcida = c.torcida.nome;
   quadroCartaoAutor(c);
   if (segura && tecnicos && nCena > 0) {
     leituraDoMundo(mundo, _leituraVazia, leituraTec);
@@ -5787,15 +5821,23 @@ const api = {
         cartao: cartaoAutor ? { id: cartaoAutor.id, entra: cartaoAutor.janela.entra, sai: cartaoAutor.janela.sai, fase: cartaoAutor.fase, mostrado: cartaoAutor.mostrado, foto: cartaoAutor.foto } : null,
         plano: cam?.cinema ?? (cam?.planoGol === 'fechado' ? 'rede' : null),
         kFinal: c.kFinal, kFimFinal: c.kFimFinal, kFimAbraco: c.kFimAbraco, kFim: c.kFim, kPulo: c.kPulo,
+        // os cortes do gol (pedido de 12/10): pedidos no plano, o enquadramento da torcida (no tick do corte), os ticks do
+        // corte da torcida (−1 = sem), do 1º corte para longe do autor e da reação, e o treinador da cena (infoTreinador)
+        cortes: !!c.plano.cortes, torcidas: c.plano.torcidas ? c.plano.torcidas.map(q => q.nome) : null,
+        torcida: c.torcida ? c.torcida.nome : null, kTorcida: c.kTorcida, kCorte: c.kCorte, kReacao: c.kReacao,
+        treinador: infoTreinador(c), camTreinador: c.camTr ? { de: [...c.camTr.de] } : null,
       };
     },
     atores() { return cenaGol ? infoAtores(cenaGol) : null; },
+    /** O plano de câmera do último quadro (comemoracao.js planoCamera) e a câmera de verdade (posição e fov do three). */
+    get camera() { return cenaGol ? { nome: planoCam.nome, fase: planoCam.fase, torcida: planoCam.torcida, de: [...planoCam.de], para: [...planoCam.para], fov: planoCam.fov, posicao: cam ? { x: cam.camera.position.x, y: cam.camera.position.y, z: cam.camera.position.z } : null, fovReal: cam ? cam.camera.fov : null } : null; },
     /** O cartão do autor na tela (hud.js autorGolEstado: visível, saindo, foto, número, nome, caixas, letras). */
     get cartaoTela() { return hud.autorGolEstado; },
     /** Caixa (px CSS) da pose DESENHADA de um ator (o autor, por padrão): {x0, y0, x1, y1, altura, dentro, atras}. */
     naTela(id) {
       if (!cenaGol || !cam) return null;
-      const a = cenaGol.atores.find(q => q.id === (id ?? cenaGol.plano.autorId));
+      // (o treinador da cena: o id dele, 210 | 211, no plano dele)
+      const a = cenaGol.tr && id === cenaGol.tr.id ? cenaGol.tr : cenaGol.atores.find(q => q.id === (id ?? cenaGol.plano.autorId));
       if (!a || !a.des) return null;
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, atras = false;
       for (let i = 0; i < NJ; i++) {
