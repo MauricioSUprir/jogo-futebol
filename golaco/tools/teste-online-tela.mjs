@@ -52,7 +52,7 @@
 //           simulação o tempo todo, então o pulso do J preso sem o limparPulsos do quadro sem passo reprova aqui sempre — na
 //           comemoração só reprova se o A cair depois do gol + 149 (a simulação ainda anda antes disso: depende do tempo);
 //      P10c o mesmo jogo nas duas abas (hashes a cada 60 passos) com as cenas e o menu.
-//   R (item 44, `--so volta`) a VOLTA depois de recarregar, numa sessão própria (844×390; ?min=0.5, a IA pelos dois): B usa uma pausa
+//   R (item 44, `--so volta`) a VOLTA depois de recarregar, numa sessão própria (844×390; ?min=0.4, a IA pelos dois): B usa uma pausa
 //      combinada e, no passo ~900, RECARREGA a aba (a marca da aba no sessionStorage: a partida já começou) e volta à partida:
 //      R1 B volta sozinho: pede o log, refaz os passos sem desenhar com a tela de carregar ("Voltando à partida…") e segue; as
 //         pausas que restavam a ele (2) voltam com o log;
@@ -753,7 +753,8 @@ async function secaoVolta() {
   const s = await abrir({ largura: 844, altura: 390, dpr: 1, toque: true });
   try {
     const sala = 'volta' + Date.now();
-    const url = lado => `${srv.url}index.html?online=${sala}&transporte=bc&lado=${lado}&ia=1&semente=7&min=0.5&q=baixa&replay=0&comemoracao=0&prejogo=0&D=4`;
+    // (2 × 24 s de jogo: ~2900 passos; B recarrega no ~900, no 1º tempo, e A no ~2100, no 2º)
+    const url = lado => `${srv.url}index.html?online=${sala}&transporte=bc&lado=${lado}&ia=1&semente=7&min=0.4&q=baixa&replay=0&comemoracao=0&prejogo=0&D=4`;
     const A = s.pagina, B = await s.contexto.newPage();
     for (const [p, nome] of [[A, 'A'], [B, 'B']]) {
       p.on('pageerror', e => erros.push(`${nome}: ${e.message}`));
@@ -831,7 +832,8 @@ async function secaoVolta() {
       `voltou ${ra.voltou} em ${ra.visto.segundos.toFixed(1)} s; ${fA?.refeitos ?? '—'} passos refeitos (A estava no ${a2antes.n}); W.O. em B: ${ra.visto.wo}; avisos de B: ${[...ra.visto.avisos].map(x => `"${x}"`).join(' · ') || '—'}`,
       ra.voltou && fA && fA.refeitos >= a2antes.n - 60 && ra.visto.wo === 0 && [...ra.visto.avisos].some(x => /Lado 0 está voltando à partida/.test(x)));
     // R5: a partida inteira
-    const fim = p => p.waitForFunction(() => window.__golaco.online?.estado === 'fim', null, { timeout: 420000, polling: 250 }).then(() => true, () => false);
+    // (a súmula só se compara com as duas no fim: antes cada aba está no passo dela)
+    const fim = p => p.waitForFunction(() => window.__golaco.online?.estado === 'fim', null, { timeout: 600000, polling: 250 }).then(() => true, () => false);
     const fins = await Promise.all([fim(A), fim(B)]);
     await esperar(1000);
     const [a3, b3] = await Promise.all([ler(A), ler(B)]);

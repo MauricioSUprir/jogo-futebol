@@ -5282,7 +5282,8 @@ esquecido nele separaria os dois mundos em silêncio. As escolhas no "Depende do
   W.O. (a contagem desde o último pacote); depois "{nome} não voltou." com o W.O. de sempre e o "Esperar mais" —; o outro voltando
   — "{nome} está voltando à partida…" · "Refazendo a partida · 37%" (sem notícia dele por 20 s, a espera de antes). Depois de a
   ligação reabrir, o 'religar' (restartIce) não vai por 60 s.
-- **A página que volta (`main.js`, `RETOMAR_ON`)**: o pedido do TM com `online.retomar` (nos testes do BroadcastChannel, a marca
+- **A página que volta (`main.js` `RETOMAR_ON` + `js/online-volta.js`, sob demanda só nesse aparelho; no `main.js` ficam o passo
+  refeito e o desenho do fim)**: o pedido do TM com `online.retomar` (nos testes do BroadcastChannel, a marca
   da aba no sessionStorage, gravada no 1º passo jogado; `?volta=0` desliga): sem a tela antes do jogo nem o pré-jogo, o mundo nasce
   do pedido no tick 0 e a tela de carregar fica por cima ("Voltando à partida… N%"); com o log, os passos são REFEITOS sem desenhar
   em pedaços de 40 ms (um MessageChannel: com a aba escondida o rAF para) — `passoOnline`, a súmula e o autor do gol, como o
