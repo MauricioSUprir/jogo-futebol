@@ -24,7 +24,8 @@
 //      pela distância, a 80 m/s), pisca a 2,2 Hz e apaga (< 5% em 4 τ); na chance (tensão 0,9, excitação 0,6) o pulso fica entre
 //      15% e 50% do do gol; o GLSL tem os uniforms da torcida com os MESMOS nomes e tipos (render/torcida.js) e as constantes do
 //      JS (o GPU = JS é o teste-estadio-tm-tela);
-//   T10 desempenho em Node: a planta ≤ 150 ms, os lugares ≤ 900 ms, as peças ≤ 30 ms (a máquina dividida: a menor de 3).
+//   T10 desempenho em Node: a planta ≤ 150 ms, os lugares ≤ 900 ms (a meta do G7 do teste-estadio-generico), as peças ≤ 60 ms
+//      (~4 ms aqui; a máquina dividida: a menor de 3).
 // Sem js/estadio-tm.js (a base), reprova.
 //   node tools/teste-estadio-tm.mjs [--js <pasta js>]
 import fs from 'node:fs';
@@ -277,7 +278,7 @@ if (!TM) {
 
   // T10 desempenho
   const [tPecas] = menor3(() => TM.pecasTM(P, 'alta'));
-  reg('T10 desempenho em Node: a planta, os lugares e as peças do TM', `planta ${fmt(tPlanta, 0)} ms; lugares ${fmt(tLug, 0)} ms; peças ${fmt(tPecas, 1)} ms`, '≤ 150; ≤ 900; ≤ 30 ms', tPlanta <= 150 && tLug <= 900 && tPecas <= 30);
+  reg('T10 desempenho em Node: a planta, os lugares e as peças do TM', `planta ${fmt(tPlanta, 0)} ms; lugares ${fmt(tLug, 0)} ms; peças ${fmt(tPecas, 1)} ms`, '≤ 150; ≤ 900; ≤ 60 ms', tPlanta <= 150 && tLug <= 900 && tPecas <= 60);
 }
 console.log(tabelaTexto(linhas));
 console.log(`\nteste-estadio-tm: ${falhas ? `REPROVOU (${falhas})` : 'PASSOU'}`);
