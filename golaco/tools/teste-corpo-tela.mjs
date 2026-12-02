@@ -54,7 +54,8 @@
 //   C21 o RETÂNGULO DO ROSTO em resolução maior: cada rosto carregado chega com o dele (detalhes = carregados) e o molde com o
 //      retângulo; no close de frente o rosto fica mais nítido com ele que sem ele (a variante do shader que não o lê: a
 //      energia do Laplaciano do L* no meio do rosto ≥ 1,15×); a VRAM dos rostos ≤ 1,5× a de antes (Média: 40 camadas de 256²);
-//   C22 o PISO DE LUZ da cabeça: no close de frente de um jogador da casa no começo (de costas para o sol: o rosto na sombra),
+//   C22 o PISO DE LUZ da cabeça: no close de frente de um jogador da casa com o rosto na sombra (de costas para o sol ou na
+//      sombra do estádio, achado no instante: condição do teste desde 02/12),
 //      o L* mediano do meio do rosto com o piso ≥ 30 e ≥ o sem ele + 8 (a variante sem o PISO_F); o corpo (os pixels da parte
 //      do corpo no mesmo quadro) igual com e sem (|ΔL*| p99 ≤ 1); na edição pública o piso fica 0 (C5).
 //   O ROSTO VIVO (Etapa 5.3; contrato "O rosto vivo — Etapa 5.3"), no mesmo pedido pro:
@@ -667,13 +668,25 @@ async function manchasNosRostos(pg) {
  * meio da máscara da cabeça): o L* mediano e a energia do Laplaciano do L*; no corpo, o |ΔL*| com e sem o piso.
  */
 async function rostoCopiaECola(pg) {
+  // (itens 26 e 27, 02/12) o rosto NA SOMBRA é condição do teste, não premissa do instante (como o C32): esta seção roda depois
+  // do cabelo, que anda a partida até o lance que serve ao C13, e o 3º da casa "de costas para o sol no começo" já estava ao
+  // sol (o 1003: L* 66,9 com o piso, 64,8 sem). Na sombra: o rosto de costas para o sol (o rumo a ≥ 120° dele no chão) ou a
+  // cabeça na sombra do estádio (sombra-estadio.js solEm, a máscara do chão). O 3º da casa quando ele serve; senão o que mais serve
   const alvo = await pg.evaluate(async () => {
     const g = window.__golaco, A = await import(new URL('js/anim.js', location.href).href);
+    const { SOL_DIA, solEm } = await import(new URL('js/sombra-estadio.js', location.href).href);
+    const M = g.sombraEstadio?.estado?.mascara ?? null, c = A.J.cabeca * 3;
+    const sl = Math.hypot(SOL_DIA[0], SOL_DIA[2]), sx = SOL_DIA[0] / sl, sz = SOL_DIA[2] / sl;
     const js = g.mundo.jogadores.filter(j => j.time === 0 && !j.goleiro);
-    const j = js[Math.min(2, js.length - 1)];
-    if (!j) return null;
-    const po = A.pose(j, g.mundo, new Float32Array(A.NJ * 3)), c = A.J.cabeca * 3;
-    return { id: j.id, x: po[c], y: po[c + 1], z: po[c + 2], rumo: j.rumo };
+    if (!js.length) return null;
+    const cand = js.map(j => {
+      const po = A.pose(j, g.mundo, new Float32Array(A.NJ * 3)), x = po[c], y = po[c + 1], z = po[c + 2];
+      const dot = Math.cos(j.rumo) * sx + Math.sin(j.rumo) * sz, sol = M ? solEm(M, x, y, z) : 1;
+      return { id: j.id, x, y, z, rumo: j.rumo, serve: dot <= -0.5 || sol < 0.5, nota: -dot + (sol < 0.5 ? 1 : 0), dot: +dot.toFixed(2), sol: +sol.toFixed(2) };
+    });
+    const terceiro = cand[Math.min(2, cand.length - 1)];
+    const j = terceiro.serve ? terceiro : cand.reduce((a, b) => (b.nota > a.nota ? b : a));
+    return { ...j, terceiro: j === terceiro };
   });
   if (!alvo) return { erro: 'sem jogador' };
   const variante = nome => pg.evaluate(nome => {
@@ -742,7 +755,7 @@ async function rostoCopiaECola(pg) {
     return { n: meio.length, Lcom: med(LC), LsemPiso: med(LSP), nitidez: lap[0] / Math.max(1e-9, lap[1]), corpoN: dc.length, corpoP99: dc.length ? dc[Math.floor(0.99 * (dc.length - 1))] : NaN };
   }, img);
   await variante(null);
-  return { id: alvo.id, ...r };
+  return { id: alvo.id, sombra: { serve: alvo.serve, dot: alvo.dot, sol: alvo.sol, terceiro: alvo.terceiro }, ...r };
 }
 /** O cabelo 3D de todos os desenhados desligado (o penteado 'nenhum': a cabeça como antes) — os testes da PELE da cabeça. */
 /**
@@ -1481,9 +1494,9 @@ meta('C4 rostos reais na edição pro: cada jogador com rosto pede a textura e t
   meta('C21 o retângulo do rosto em resolução maior: detalhes = carregados, o retângulo no molde, o rosto ≥ 1,15× mais nítido com ele (Laplaciano do L*) e a VRAM dos rostos ≤ 1,5× a de antes',
     r && c && !c.erro ? `${r.detalhes ?? '-'} de ${r.carregados} com o retângulo (${(r.retangulo ?? []).join(', ')}); nitidez ${c.nitidez.toFixed(2)}× (${c.n} px no meio do rosto); VRAM ${((r.bytesRostos ?? 0) / 1048576).toFixed(1)} MB (antes ${(antes / 1048576).toFixed(1)}; cabeça ${r.ladoCabeca}², rosto ${r.ladoRosto}²)` : (c?.erro ?? 'não mediu'),
     '= carregados; ≥ 1,15×; ≤ 1,5×', r && c && !c.erro && r.detalhes === r.carregados && r.carregados >= 3 && r.retangulo?.[2] > 0 && c.n > 500 && c.nitidez >= 1.15 && r.bytesRostos > 0 && r.bytesRostos <= 1.5 * antes);
-  meta('C22 o piso de luz da cabeça: o rosto na sombra (o jogador da casa no começo) com L* mediano ≥ 30 e ≥ o sem o piso + 8; a roupa (o corpo fora da pele) igual com e sem (|ΔL*| p99 ≤ 1)',
-    c && !c.erro ? `jogador ${c.id}: L* ${c.Lcom.toFixed(1)} (sem o piso ${c.LsemPiso.toFixed(1)}); a roupa p99 ${c.corpoP99.toFixed(2)} (${c.corpoN} px); piso ${r?.piso}` : (c?.erro ?? 'não mediu'),
-    '≥ 30 e ≥ sem + 8; ≤ 1', c && !c.erro && c.Lcom >= 30 && c.Lcom >= c.LsemPiso + 8 && c.corpoN > 300 && c.corpoP99 <= 1 && r?.piso > 0);
+  meta('C22 o piso de luz da cabeça: o rosto na sombra (um jogador da casa de costas para o sol ou na sombra do estádio) com L* mediano ≥ 30 e ≥ o sem o piso + 8; a roupa (o corpo fora da pele) igual com e sem (|ΔL*| p99 ≤ 1)',
+    c && !c.erro ? `jogador ${c.id}${c.sombra ? ` (${c.sombra.terceiro ? 'o 3º, ' : ''}o rosto a ${c.sombra.dot} do sol, sol na cabeça ${c.sombra.sol}${c.sombra.serve ? '' : ', NÃO SERVE'})` : ''}: L* ${c.Lcom.toFixed(1)} (sem o piso ${c.LsemPiso.toFixed(1)}); a roupa p99 ${c.corpoP99.toFixed(2)} (${c.corpoN} px); piso ${r?.piso}` : (c?.erro ?? 'não mediu'),
+    '≥ 30 e ≥ sem + 8; ≤ 1 (o rosto na sombra achado)', c && !c.erro && c.Lcom >= 30 && c.Lcom >= c.LsemPiso + 8 && c.corpoN > 300 && c.corpoP99 <= 1 && r?.piso > 0 && (!c.sombra || c.sombra.serve));
 }
 {
   const v = rPro?.vivo, c = v?.custo, R = v?.rosto, H = v?.cabelo, ch = v?.chamadas;
