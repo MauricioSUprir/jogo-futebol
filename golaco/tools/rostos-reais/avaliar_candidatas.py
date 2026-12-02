@@ -72,7 +72,11 @@ def medir(arq, n, cand):
     ind = json.load(open(os.path.join(out, LIGA + '.json')))
     if chave not in ind: r = {'erro': 'a foto não passou no portão do processar_liga.py (torta ou sem marcos)'}
     else:
-        sf = sface(out)[chave]
+        # (o render sem rosto achado, ou a foto do TM que saiu: o avaliar_sface.py não tem a quem comparar — a candidata fica de fora)
+        try: sf = sface(out)[chave]
+        except (subprocess.CalledProcessError, KeyError): sf = {'s': None}
+    if chave in ind and sf.get('s') is None: r = {'erro': 'o SFace não mediu (sem rosto no render ou sem a foto do TM)'}
+    elif chave in ind:
         r = {**manchas(os.path.join(out, LIGA, chave + '.rosto.webp'), ind[chave]['pele']), 's': sf.get('s'), 'rank': sf.get('rank'),
              'qualidade': ind[chave]['foto']['qualidade']}
     r.update({'titulo': cand['titulo'], 'n': n}); json.dump(r, open(m, 'w'))
