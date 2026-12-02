@@ -9,7 +9,7 @@
 // CPU por quadro da análise semiautomática do impedimento no replay (12/10) e (item 128) a da comemoração por fase — os quadros
 // com a simulação ainda andando (até o gol + 149: o mundo, a pose dos 22 com o mocap e o anel do replay, mais a cena) × os da
 // cena sozinha: o excesso da comemoração mora nos primeiros (aqui, carga ~13: andando méd 7,6 ms, segurada 3,3, jogo 4,4); (item 96) o
-// quadro inteiro com a pausa fechada × aberta (o 3D parado com ela aberta).
+// quadro inteiro com a pausa fechada × aberta (o 3D parado com ela aberta); (item 83) o relógio do placar por quadro.
 //   node tools/teste-desempenho-celular.mjs [--raiz <pasta do jogo>] [--segundos 30] [--cpu 4]
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
@@ -192,6 +192,27 @@ try {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     meta(`INFO (item 96) a pausa aberta (CPU ${CPU}×): o quadro inteiro com o desenho, fechada × aberta`,
       `fechada méd ${f2(pz.fechada.media)} · p95 ${f2(pz.fechada.p95)} ms → aberta méd ${f2(pz.aberta.media)} · p95 ${f2(pz.aberta.p95)} ms`, 'informativo (a aberta ~0: só o som)', true);
+  }
+  // INFORMATIVO (item 83): o custo do relógio do placar no celular (CPU 4×) — o hud.relogio a cada quadro, com o segundo andando
+  // 11,25 por segundo real (a escrita no DOM ~11 vezes por segundo) e o layout que ela pede (forçado no mesmo quadro: o pior caso)
+  {
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+    const rel = await pg.evaluate(() => {
+      const g = window.__golaco, ms = [];
+      let seg = 1200;
+      for (let i = 0; i < 600; i++) {
+        seg += 11.25 / 60;
+        const t0 = performance.now();
+        g.placarDeTeste(null, { segundo: Math.floor(seg), tempo: 1, estado: 'jogo', acrescimo: null });
+        void document.body.offsetWidth;
+        ms.push(performance.now() - t0);
+      }
+      // (o laço reescreve o relógio de verdade no próximo quadro: a chave do hud muda)
+      const b = ms.slice().sort((a, c) => a - c);
+      return { media: b.reduce((a, c) => a + c, 0) / b.length, p95: b[Math.floor(b.length * 0.95)], max: b[b.length - 1] };
+    });
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    meta(`INFO (item 83) o relógio do placar por quadro (CPU ${CPU}×, com o layout forçado)`, `méd ${f2(rel.media)} · p95 ${f2(rel.p95)} · máx ${f2(rel.max)} ms em 600 quadros`, 'méd ≤ 0,1 ms (informativo)', true);
   }
   meta('Sem erro no console', erros.length ? erros.slice(0, 3).join(' | ') : '0', '0', erros.length === 0);
 } catch (e) {
