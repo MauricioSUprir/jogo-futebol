@@ -163,14 +163,14 @@
 
 ---
 
-## 🌐 H. Online — ~34 h
+## 🌐 H. Online — ~24 h a fazer (o rollback fora da fila ativa)
 
 | nº | o que é | horas |
 |---|---|---|
-| 42 | Indicador de sinal no HUD | 3 |
-| 43 | Convite pela lista de amigos | 5 |
+| 42 | ✅ O sinal da conexão no online: 3 barrinhas ao lado do menu (verde, amarela, vermelha; uma piscando quando o outro aparelho parou de mandar sinal), no lugar do aviso escrito (#674) | 3 |
+| 43 | ✅ Chamar um amigo da sua lista do TM direto da sala do Online 3D (só amigos, sem conversa; você ainda aceita quando ele entra) (#674) | 5 |
 | 44 | Voltar à partida depois de recarregar a página | 20 |
-| 98 | 🔎 A pausa nova no online: o tempo da pausa combinada dentro dela, "Toque de novo: sair" também com o mouse e o teclado, e as telas largas do PC no teste | 1,5 |
+| 98 | ✅ A pausa nova no online: o tempo da pausa combinada sem tapar o menu, "Continuar a partida" e o "sair" pelo jeito que você apertou (#674) | 1,5 |
 | 107 | 🔎 ⏳ Personalizar o time na tela antes do jogo também no online (hoje só fora dele) | 4 |
 | 56 | Rollback (fora da fila ativa: só se houver reclamação medida) | 40 |
 
@@ -353,10 +353,16 @@
     - com a pausa aberta o 3D fica parado, com a torcida parada (dá para ela continuar mexendo, gastando bateria);
     - o "45+2'" só na tela (o TM continua recebendo 45/90).
 
+49. 🌐 O sinal, o convite e a pausa do online (#674): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - as 3 barrinhas do sinal sempre à vista no online (dá para só quando a conexão piora);
+    - o convite só de amigos, só no Online 3D (dá para filtrar também a revanche das salas); depois de uma recusa dá para chamar de
+      novo (dá para um convite por amigo por sala); quem aceita ainda passa por você, como pelo link.
+
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🌐 O online: o aviso escrito "Conexão instável" virou 3 barrinhas ao lado do menu, como as do celular (verde, amarela, vermelha, e uma piscando quando o outro aparelho parou de mandar sinal); no Online 3D dá para chamar um amigo da sua lista do Total Match direto da sala (só amigos, sem conversa, e você ainda aceita quando ele entra); e na pausa do online o tempo da pausa aparece sem tapar o menu, tem "Continuar a partida", e o "sair" avisa pelo jeito que você apertou (itens 42, 43 e 98, #674).
 - 🎬 Os cortes do gol: depois do abraço a transmissão corta para a torcida do time que marcou (no estádio de cada clube) e para o treinador comemorando na área técnica, antes da reação de quem sofreu; o nome do autor sai antes do corte (item 7, #674).
 - 📷 Câmera e marcas: a câmera aproximada e a da janela em pé do PC seguem a bola como a TV; no Modo Livre a bola alta não sai do quadro; no tiro de meta do celular pequeno a bola não fica debaixo dos botões; na sua falta ou escanteio o CHUTE aparece desde o apito; as marcas do gramado ficaram verdes e com contorno, sem amarelo (itens 85, 86, 88–91, #674).
 - 📋 As telas: a Ajuda dentro da pausa com abas, o 3D parado com a pausa aberta (economiza bateria), o "C" do capitão, o nome nos discos da Visão tática, o selo da competição, o Editar time com as cartas do TM, a foto nas cartas da escalação no PC, o "45+2'" nos acréscimos e o espaço da tela medido em 19 celulares (itens 82, 83, 94, 96, 97, 103–105, 110, #674).
