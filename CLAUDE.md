@@ -120,7 +120,8 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   fechados) — a ordem em vigor: as categorias B (correções e regras) e E (equilíbrio) em paralelo, depois a G (o 3D no lugar
   da simulação), depois A, F, H e I. Feito no PR #670 (01/12): as REGRAS da B (itens 57, 11, 74, 127, 73 e 78), as correções curtas e os testes da B
   (itens 8, 9, 10, 71, 72, 108, 81, 101, 113, 115 e 128); o que espera o dono no "Depende do dono" 44. A G começou junto com a E
-  (dono: "o resto" depois): a G2 (itens 38–41) no PR #671 (01/12); a G1 (36 e 37, a prorrogação e os pênaltis no 3D) em andamento.
+  (dono: "o resto" depois): a G2 (itens 38–41) no PR #671 (01/12); a G1 (36 e 37, a prorrogação e os pênaltis no 3D) no PR #672: a G
+  FEITA (01/12).
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -1135,6 +1136,17 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   de um módulo antes da declaração quebra o módulo inteiro (TDZ); teste de 3D online com a máquina cheia não chega aos 900
   passos em 6 min — rodar a main lado a lado antes de concluir; uma auditoria por registro só protege se a chamada nova sem
   registro reprovar e se a regra vier do código de verdade, não de uma cópia.
+- **Prorrogação e pênaltis no jogo** (itens 36 e 37, G1, PR #672; contrato "Prorrogação e pênaltis no jogo", `PESQUISA-ETAPA4.md`
+  §19; as escolhas no "Depende do dono" 45): `criarPartida({mataMata: {diferenca, prorrogacao, fora?}})` (AUSENTE = o jogo de
+  hoje, hashes IGUAIS): no apito empatado, a moeda, 2 × 15 min de jogo no ritmo do relógio (os tempos 3 e 4), troca de lado,
+  acréscimos e 6 substituições em 4 paradas; depois a disputa NO MESMO mundo (`disputa.js iniciarDisputaNoJogo` pelo gancho
+  `ganchosDisputa`; Regra 10.3), também com duas pessoas no online. O TM manda o mata-mata pela forma do empate do modo
+  (`tm3d.js formaDoEmpate`: a linha ou um placar só, sondada de 0×0 a 9×9) e pula a prorrogação e os pênaltis dele
+  (`result.mata3d`). Lições: o `disputa.js` entra pelo gancho (sem ciclo de import com o `partida.js`) e a página o carrega antes do
+  1º passo com o mata-mata; as cópias da conta do relógio fora do fecho (`relogio-placar.js`, `lances.js montaNoProximoPasso`)
+  mudam junto (o P10 confere); o `sim.js` soma o gol da cobrança no `m.placar`, então o placar do jogo volta a cada passo
+  (`D.placarJogo`); o cartão pendente só sai na bola morta; no online, comparar pelos hashes a cada 60 passos com o Node (a
+  semente com os passos neutros do atraso D), não pelo tick do quadro.
 - **Etapa 5 — corpo humano realista** (dono, 22/10: "vamos trabalhar intensivamente no corpo e face dos jogadores"; plano e
   pesquisa em `golaco/PESQUISA-ETAPA5.md`, contrato "Corpo humano realista — Etapa 5.1" no `CONTRATOS.md`): o Rocketbox
   `Sports_Male_02` (MIT) encaixado nas medidas do jogo (`tools/humano/`, README), 25 ossos do desenho pelas juntas
@@ -1807,9 +1819,9 @@ O Chromium headless não passa pelo proxy: os testes usam `tools/cdn-route.mjs`
   a janela "Jogar em 3D / Simular" saiu no item 124 (dono, 05/11: "essa tela pré jogo é no lugar daqueles dois botões de
   jogar 3d ou simular; quando clica em jogar, já entra essa tela, e é em todos os modos"). Config → "Partidas do seu time": Tela
   antes do jogo / Sempre simular (`settings.partidasTela`; o `partidas3d` antigo é ignorado: a migração foi única). Sem WebGL 2,
-  simula com um aviso por sessão. Fora do 3D: os pênaltis e a prorrogação do TM (itens 36 e 37), o
+  simula com um aviso por sessão. Fora do 3D: o Leilão (o gol de ouro e os pênaltis simulados), o
   Estrelato no banco o jogo todo, o "só pênaltis" das salas e a Base com < 11 (desde o PR #671 o Online de salas, o Duelo, o Estrelato que
-  entra do banco e o Palpite, este para ASSISTIR, são 3D; `ferramentas/auditar-jogavel.mjs`, no CI do TM, reprova partida do usuário sem 3D) (contrato "Ponte com o Total Match", parte "A tela no
+  entra do banco e o Palpite, este para ASSISTIR, são 3D; desde o PR #672 a prorrogação e os pênaltis do mata-mata também; `ferramentas/auditar-jogavel.mjs`, no CI do TM, reprova partida do usuário sem 3D) (contrato "Ponte com o Total Match", parte "A tela no
   lugar da janela"); para ficar fora do 3D, `sem3d: true` (a Base com < 11; na Partida rápida o "Jogar" abre a tela — item 130, dono, 10/11:
   o "Simular direto" sem a tela saiu); mexeu no fluxo?
   `testar-3d` (e `--publica`). O 3D (`golaco/index.html?tm=<id>`,
@@ -1818,7 +1830,8 @@ O Chromium headless não passa pelo proxy: os testes usam `tools/cdn-route.mjs`
   `TM.img.clubImg/nationImg` em endereço absoluto — Ultimate: `TM.ut._i.escudoSvg`, o escudo desenhado —, bandeira, liga,
   técnico, estádio com nome/capacidade/foto) e a `partida` (neutro, público, clássico, pelo `cfg.simOpts`). Devolve placar,
   gols (autor, minuto, pênalti, contra, assistência), cartões e estatísticas, aplicados no MESMO `result` — o modo segue o
-  fluxo normal (pênaltis/prorrogação continuam no TM). Rumo ao Estrelato: titular joga controlando só o próprio jogador
+  fluxo normal (desde o PR #672 o mata-mata vai no pedido e a prorrogação e os pênaltis saem do 3D: `result.mata3d`, `shootout {em3d}`; o
+  Leilão segue com o gol de ouro simulado). Rumo ao Estrelato: titular joga controlando só o próprio jogador
   (`rae.js` preparaPartida/timesDaPartida; nota, gols e assistências vêm do 3D). O service worker não guarda nada de
   `golaco/` nem de `futebol3d/`. Teste de ponta a ponta: `node ferramentas/testar-3d.mjs` (como montar o site no topo do
   arquivo; `--publica` para a edição pública).

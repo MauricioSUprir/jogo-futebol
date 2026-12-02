@@ -29,7 +29,11 @@
    entraMin; ele entra pela substituição e só então é controlado — o resultado traz jogador.entrou, o minuto da entrada, ou, sem
    ele entrar, banco: { entrou: false } e nenhum jogador) | { assistir: true } (o Palpite da Arena, item 39: ninguém joga; o
    cfg do TM.matchview.play com assistir3d: true, sem pauseSide).
-   O 3D cuida só dos 90 minutos; prorrogação e pênaltis continuam com o Total Match.
+   O 3D cuida dos 90 minutos; a prorrogação e os pênaltis continuam com o Total Match — menos no modo que manda cfg.mataMata
+   (itens 36 e 37 do GOLAÇO): o pedido leva partida.mataMata {diferenca, prorrogacao, fora?} e o 3D joga a prorrogação (2 × 15 min de
+   jogo) e a disputa de pênaltis no MESMO jogo; o resultado volta com prorrogacao (true) e penaltis {vencedor, placar,
+   cobrancas} e o aplicaResultado põe no result score (o final, com a prorrogação), score90, prorrogacao, shootout (o formato do
+   TM.engine.shootout) e mata3d (true: o 3D decidiu o confronto — o modo pula a prorrogação e os pênaltis dele).
    O tempo de jogo e a dificuldade (item 33; dono, 17/10): partida.minutosPorTempo (3 | 4 | 5 | 6 | 8 | 10: os minutos reais de
    cada tempo, da Config "Duração em 3D"), partida.dificuldade ("facil" | "normal" | "dificil" | "lenda": a IA adversária no 3D;
    a do simOpts.dificuldade3d — as Batalhas do Ultimate — senão a Config "Dificuldade") e partida.ajustesFixos (true: a pausa do
@@ -318,6 +322,43 @@
     }
     return r;
   }
+  /* O mata-mata no 3D (itens 36 e 37 do GOLAÇO): o modo manda cfg.mataMata = { prorrogacao: true | false } (a prorrogação dele
+     antes dos pênaltis, ou direto aos pênaltis, como o modo faz no 2D) e o empate que continua sai do empateContinua(casa, fora)
+     dele, sondado de 0×0 a 9×9 (formaDoEmpate): vai ao 3D quando os placares que continuam são exatamente os de casa − fora = d
+     (o jogo único: d = 0; a volta: o agregado) ou um placar só (a volta com o gol fora da carreira: o mesmo placar da ida
+     invertido — { diferenca: d, fora: os gols do visitante }). Outra forma, ou nenhum empate que continua: null — o 3D cuida dos
+     90 minutos e o modo faz a prorrogação e os pênaltis no 2D, como antes. */
+  function formaDoEmpate(v) {
+    if (v === true) return { diferenca: 0 };
+    if (typeof v !== "function") return null;
+    var d = null, pts = [];
+    try {
+      for (var a = 0; a <= 9; a++) for (var b = 0; b <= 9; b++) {
+        if (!v(a, b)) continue;
+        if (d === null) d = a - b; else if (d !== a - b) return null;
+        pts.push(b);
+      }
+      if (d === null) return null;
+      var linha = true;
+      for (var c = 0; c <= 9; c++) { var h = c + d; if (h >= 0 && h <= 9 && !v(h, c)) { linha = false; break; } }
+      if (linha) return { diferenca: d };
+      // (o gol fora: um placar só continua)
+      return pts.length === 1 ? { diferenca: d, fora: pts[0] } : null;
+    } catch (e) { return null; }
+  }
+  /* A diferença do empate que continua (a forma da linha casa − fora = d; o gol fora não entra): d ou null. */
+  function diferencaDoEmpate(v) {
+    var f = formaDoEmpate(v);
+    return f && f.fora == null ? f.diferenca : null;
+  }
+  function mataMataDe(mm, empate) {
+    if (!mm || typeof mm !== "object") return null;
+    var f = formaDoEmpate(empate);
+    if (!f) return null;
+    var r = { diferenca: f.diferenca, prorrogacao: mm.prorrogacao !== false };
+    if (f.fora != null) r.fora = f.fora;
+    return r;
+  }
   // contexto da partida (v2): mando neutro, público (0,1–1) e clássico, pelo simOpts do modo; empateContinua (o empate vai a
   // prorrogação/pênaltis no TM: a cena do pós-jogo curta) só quando o modo sabe
   function partidaDe(o, home, away) {
@@ -343,6 +384,9 @@
     // as notas escondidas do Modo Leilão (PR 6): o 3D mostra os jogadores sem a nota, os números da carta e o GERAL (só a tela;
     // sem o campo, nada muda)
     if (so.notasOcultas) r.notasOcultas = true;
+    // o mata-mata no 3D (itens 36 e 37): só com o cfg.mataMata do modo e o empate que continua na forma da diferença
+    var mm = mataMataDe(o.mataMata, o.empateContinua);
+    if (mm) r.mataMata = mm;
     return r;
   }
   /* time = time do motor do TM ({ id, name, short?, players, club?, nation?, colors?, kitVariant? }) */
@@ -392,7 +436,8 @@
     for (var j = 0; j < ps.length; j++) if (nomeCurto(ps[j].name) === g.nome || ps[j].name === g.nome) return ps[j];
     return null;
   }
-  function minuto(m) { return Math.max(1, Math.min(90, Math.round(m || 1))); }
+  // (a prorrogação do 3D, item 36: os minutos 91–120)
+  function minuto(m) { return Math.max(1, Math.min(120, Math.round(m || 1))); }
   function aplicaResultado(result, r3, teamA, teamB) {
     var gols = (r3.gols || []).slice().sort(function (a, b) { return (a.minuto || 0) - (b.minuto || 0); });
     var placar = [0, 0], ev = [], expulsos = [];
@@ -416,12 +461,30 @@
       if (verm) expulsos.push({ id: pl ? pl.id : null, name: quem, side: lado, minute: minuto(c.minuto) });
     });
     var h = r3.homeGoals != null ? r3.homeGoals : placar[0], a = r3.awayGoals != null ? r3.awayGoals : placar[1];
-    var meio = ev.filter(function (e) { return e.minute <= 45 && (e.type === "goal" || e.type === "pengoal"); });
-    var intervalo = [meio.filter(function (e) { return e.team === 0; }).length, meio.filter(function (e) { return e.team === 1; }).length];
-    ev.push({ minute: 45, type: "half", score: intervalo, text: "Fim do 1º tempo" });
-    ev.sort(function (x, y) { return x.minute - y.minute || (x.type === "half" ? 1 : 0) - (y.type === "half" ? 1 : 0); });
-    ev.push({ minute: 90, type: "full", score: [h, a], text: "Fim de jogo! (partida jogada em 3D)" });
+    function placarAte(min) {
+      var gs = ev.filter(function (e) { return e.minute <= min && (e.type === "goal" || e.type === "pengoal"); });
+      return [gs.filter(function (e) { return e.team === 0; }).length, gs.filter(function (e) { return e.team === 1; }).length];
+    }
+    var pror = !!r3.prorrogacao;
+    ev.push({ minute: 45, type: "half", score: placarAte(45), text: "Fim do 1º tempo" });
+    // a prorrogação do 3D (item 36): o fim do tempo normal, o intervalo dela e o fim aos 120'
+    if (pror) {
+      ev.push({ minute: 90, type: "et", score: placarAte(90), text: "Fim do tempo normal: prorrogação" });
+      ev.push({ minute: 105, type: "half", score: placarAte(105), text: "Fim do 1º tempo da prorrogação" });
+    }
+    ev.sort(function (x, y) { return x.minute - y.minute || (x.type === "half" || x.type === "et" ? 1 : 0) - (y.type === "half" || y.type === "et" ? 1 : 0); });
+    ev.push({ minute: pror ? 120 : 90, type: "full", score: [h, a], text: pror ? "Fim da prorrogação! (partida jogada em 3D)" : "Fim de jogo! (partida jogada em 3D)" });
     result.score = [h, a];
+    // o mata-mata do 3D (itens 36 e 37): o placar dos 90, a prorrogação e a disputa no formato do TM.engine.shootout
+    if (pror) { result.prorrogacao = true; result.score90 = placarAte(90); } else { delete result.prorrogacao; delete result.score90; }
+    var P3 = r3.penaltis;
+    if (P3 && (P3.vencedor === 0 || P3.vencedor === 1) && P3.placar) {
+      result.shootout = { winner: P3.vencedor, score: [P3.placar[0] | 0, P3.placar[1] | 0], em3d: true,
+        kicks: (P3.cobrancas || []).map(function (k) {
+          var lado = k.lado === 1 ? 1 : 0, pl = achaJogador(lado === 0 ? teamA : teamB, k);
+          return { side: lado, name: pl ? pl.name : (k.nome || "Jogador"), scored: k.resultado === "gol", player: pl || null };
+        }) };
+    } else delete result.shootout;
     result.events = ev;
     var st = r3.stats || {};
     result.stats = {
@@ -747,8 +810,11 @@
   }
   function jogarCfg(screen, cfg, playOrig) {
     // (assistir3d — o Palpite da Arena, item 39 do GOLAÇO: quem aposta não joga — o pedido com controle {assistir: true})
+    // (o gancho gravar — o Modo Leilão — não leva o mata-mata: o gol de ouro e os pênaltis dele são simulados com a semente, e o
+    // resultado gravado é conferido por todos os aparelhos)
     var pedido = novoPedido({ teamA: cfg.teamA, teamB: cfg.teamB, formation: cfg.formation, formationB: cfg.formationB,
-      userSide: cfg.pauseSide === 1 ? 1 : 0, controle: cfg.assistir3d ? { assistir: true } : cfg.controle, title: cfg.title, simOpts: cfg.simOpts, empateContinua: cfg.empateContinua });
+      userSide: cfg.pauseSide === 1 ? 1 : 0, controle: cfg.assistir3d ? { assistir: true } : cfg.controle, title: cfg.title, simOpts: cfg.simOpts, empateContinua: cfg.empateContinua,
+      mataMata: typeof cfg.gravar === "function" ? null : cfg.mataMata });
     if (typeof cfg.gravar === "function") {
       abre3d(pedido, {
         // (com o 3D aberto, a guarda do resultado: o limpaSobras do próximo 3D não o apaga enquanto o modo não o soltar —
@@ -778,6 +844,9 @@
     abre3d(pedido, {
       fim: function (r3) {
         aplicaResultado(cfg.result, r3, cfg.teamA, cfg.teamB);
+        // o mata-mata (itens 36 e 37): o 3D decidiu o confronto (no tempo normal, na prorrogação ou nos pênaltis) — o modo pula a
+        // prorrogação e os pênaltis dele (cfg.result.prorrogacao / shootout)
+        if (pedido.partida && pedido.partida.mataMata) cfg.result.mata3d = true; else delete cfg.result.mata3d;
         var s2 = Object.assign({}, cfg.settings || TM.storage.settings(), { matchSpeed: "instantaneo" });
         playOrig(screen, Object.assign({}, cfg, { settings: s2, ja3d: true }));
       },
@@ -821,6 +890,8 @@
   api.novoPedido = novoPedido;
   api.aplicaResultado = aplicaResultado;
   api.empateContinuaDe = empateContinuaDe;
+  api.diferencaDoEmpate = diferencaDoEmpate;   // (testes: golaco/tools/teste-ponte-tm.mjs P18 — o mata-mata no pedido)
+  api.formaDoEmpate = formaDoEmpate;
   api.jogarCfg = jogarCfg;
   api.jogar3d = jogar3d;
   api.jogarPenaltis = jogarPenaltis;

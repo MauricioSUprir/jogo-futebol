@@ -3703,6 +3703,83 @@ módulos novos (`disputa.js`, `disputa-tela.js`) só por import dinâmico (fora 
   `legacy-total-match/ferramentas/testar-penaltis.mjs` (ponta a ponta no site montado: menu, seletor, Viverde com a senha de
   `TM_SENHA_VIVERDE`, 3D, Simular o resto, resultado no TM, Jogar de novo, nada sobre nada).
 
+## Prorrogação e pênaltis no jogo (itens 36 e 37; 01/12; contrato)
+Pedido do dono (fila antiga, categoria G; ordem de 01/12: "B e E, depois G, e o resto"): o mata-mata jogado no 3D decide no
+próprio 3D — a prorrogação (item 36) e a disputa de pênaltis do MESMO jogo (item 37), em vez de o TM simular as duas no 2D.
+Escolhas pelas recomendadas (FILA "Depende do dono" 45). **Sem a opção nada muda**: os campos abaixo não existem,
+`hash-partida`/`hash-igual --ref origin/main` IGUAIS, o `misturarPartida` só mistura o mata-mata quando ele existe.
+- **A opção** (`partida.js criarPartida({mataMata})`, com 1 ou 2 humanos — 2: o Online de salas do TM; no Livre e nos Pênaltis
+  nunca): `true` =
+  `{diferenca: 0, prorrogacao: true}`; `{diferenca, prorrogacao}` — o empate que continua é `placar[0] − placar[1] ===
+  diferenca` (`empateContinua(m)`: 0 no jogo único; na volta de ida e volta, o que iguala o agregado; inteiro, |d| ≤ 30) e
+  `prorrogacao: false` vai direto aos pênaltis (o modo do TM que não tem prorrogação); `fora` (inteiro 0–30, opcional) é o gol
+  fora da volta (Regra 10.2, "away goals rule"): o empate só continua com `placar[1] === fora` (um placar só: o da ida
+  invertido). `m.partida.mataMata`, `seguinte`
+  ('prorrogacao' | 'penaltis' | null) e `saidaProrrog`. A página lê do pedido do TM (`ajustes-partida.js mataMataDoPedido`:
+  `partida.mataMata`) ou do `?mataMata=1|pen` (testes) e, com ele, carrega o `disputa.js` antes do 1º passo (o gancho).
+- **A prorrogação** (IFAB Regras 7, 8, 10.2 e 3): no apito do 2º tempo (depois dos acréscimos) com o empate que continua, o
+  evento `prorrogacao {placar}` e a pausa de `PARTIDA.prorrogacao.antes` 3 s com o mundo parado (`estado` 'intervalo', `tempo`
+  2); depois a moeda (`m.rng`) decide quem sai (Regra 8; os lados ficam os do 2º tempo) e começa o tempo 3. Cada tempo dela tem
+  15 minutos DE JOGO com o relógio no mesmo ritmo (`ticksDaProrrogacao(T) = max(1, round(T/3))`: 80 s reais com 4 min por
+  tempo; `ticksDoPeriodo(p)`), os acréscimos por tempo (`PARTIDA.acrescimos` base 3: 0–1,5, 4: 0,5–2 min; teto 3 e 4). No fim
+  do tempo 3, `intervaloProrrogacao {placar}` e a pausa curta (`meio` 2 s; Regra 7.2), a troca de lado e a saída do outro
+  time. No fim do tempo 4: com o empate que continua, `penaltis {placar}`; sem ele, `fimDeJogo`. Regra 3: no apito do 2º tempo
+  empatado `subs.extra = 1` nos dois times (`escalacao.js limitesSubs`: 6 substituições em 4 paradas; o editor mostra os
+  mesmos limites) e as trocas feitas nas pausas dela não gastam parada (`aplicarPendentes` com `intervalo`). O relógio:
+  `minutoDeJogo` 90–105 e 105–120 (nas pausas, 90/105/120); `segundoNoTempo(d, T, P = 45)` com 15 na prorrogação;
+  `mudarDuracao` vale também nela (o minuto e o segundo mantidos); `acrescimoDeJogo` pelo tempo dela. Cópias da conta, que
+  NÃO importam o partida.js: `relogio-placar.js` (5400–7200 s; "Pênaltis" no relógio com o estado 'penaltis' que a página
+  passa) e `lances.js montaNoProximoPasso` (o teste-prorrogacao P10 confere a cópia contra o passo de verdade).
+- **Os pênaltis no jogo** (`disputa.js iniciarDisputaNoJogo`, pelo `partida.js ganchosDisputa` — o partida.js não importa o
+  disputa.js): no fim da pausa `antesPenaltis` 3 s, `m.disputa` com `noJogo: true` no MESMO mundo (o `m.modo` continua
+  'partida'); a cobrança, a câmera, os gestos, as bolinhas, a IA e o "Simular o resto" são os do modo Pênaltis 3D (contrato
+  "Disputa de pênaltis"). Regra 10.3: só batem os que estão em campo no fim (os expulsos e os substituídos nunca); o time com
+  mais jogadores reduz ao número do outro — saem os últimos de linha da fila (nunca o goleiro), que ficam no círculo sem bater
+  (`D.excluidos`); o que sobrou do jogo não passa (a vantagem, os cartões pendentes, o pênalti em aberto); o gol e quem começa
+  pela moeda. Com DUAS pessoas (o Online de salas: os dois aparelhos com o pedido do anfitrião, `?mataMata` nas duas abas dos
+  testes) cada uma controla o cobrador do time dela na vez dela e o goleiro na vez do outro, a entrada é `{0, 1}` (a de cada
+  time, como a cobrança da partida com dois humanos) e o bit IA do online vira a IA daquele time (`entradaDemoDisputa(m,
+  time)`). `m.placar` continua o do JOGO (`D.placarJogo`; o da disputa em `D.placar`); `passoPartida` e
+  `entradaDemoPartida` delegam à disputa; a edição do time é recusada na pausa antes dela e nela (`edicaoRecusada` código 8).
+  Eventos: `inicioDisputa {gol, primeiro, excluidos}`, os da disputa e `fimDeJogo {placar (do jogo), penaltis: [a, b],
+  vencedor}`. No hash do mata-mata: o tempo, `seguinte` e o estado da disputa pelo índice.
+- **A súmula e o resultado ao TM** (`sumula.js`): os gols da prorrogação com o minuto 91–120 (`minutoTM`: 91–105 e 106–120);
+  os da disputa NÃO são gols do jogo (nem chutes nem posse); os apitos do mata-mata fecham o chute em aberto como o intervalo.
+  `resultadoTM` ganha os campos OPCIONAIS `prorrogacao: true` (houve) e `penaltis: {vencedor, placar, cobrancas: [{lado, tmId,
+  nome, resultado}]}` (o formato do modo Pênaltis 3D); `homeGoals`/`awayGoals` são os do jogo (com a prorrogação).
+- **A página** (`main.js`): `disputaModo(m)` separa o modo Pênaltis (o jogo inteiro é a disputa) da disputa do jogo; as pausas
+  do mata-mata têm a faixa ("Prorrogação", "Intervalo da prorrogação", "Pênaltis"; o tempo da pausa), o plano geral e nenhuma
+  cena (a do intervalo é a do 1º tempo); o gol do último lance tem o replay antes da faixa (a fila de cenas); `inicioDisputa`
+  corta para o círculo; o relógio mostra "Pênaltis" na disputa e "Fim" no fim; sem replay de parada nem guardador nas
+  cobranças; a faixa do fim "X venceu nos pênaltis" com o placar do jogo e o da disputa ("GLÇ 1 × 1 VNT · pênaltis 4 × 3") e,
+  com `?tm`, "Voltar ao Total Match" (o resultado gravado no apito final da disputa). O "Simular o resto" anda pelo
+  `passoSimulado` (a prorrogação é a partida; a disputa do jogo, a do `passoPartida`; a do modo Pênaltis, à parte). `__golaco.mataMata`.
+- **Total Match** (sem subir a versão nesta frente): o modo manda `cfg.mataMata = {prorrogacao}` e o `tm3d.js` põe
+  `partida.mataMata {diferenca, prorrogacao, fora?}` no pedido só quando o `empateContinua(casa, fora)` do modo tem uma das
+  duas formas (`formaDoEmpate`, sondado de 0×0 a 9×9): a linha `casa − fora = d` (o jogo único e a volta pelo agregado) ou um
+  placar só (a volta com o gol fora da carreira: `{d, fora}`); outra forma, ou nenhum empate que continua: nada — o 3D cuida
+  dos 90 e o modo segue com a prorrogação e os pênaltis no 2D, como antes. Com o gancho `gravar` (o Modo
+  Leilão) nunca: o gol de ouro e os pênaltis dele seguem simulados com a semente (a conferência dos aparelhos). O
+  `aplicaResultado` põe no `result`: `score` (o final), `score90`, `prorrogacao`, os eventos `et` (90'), `half` (105') e
+  `full` (120') e `shootout {winner, score, em3d, kicks}` (o formato do `TM.engine.shootout`); o fim marca `result.mata3d` e
+  cada modo pula a prorrogação e os pênaltis dele: Competições (`compmode.js`, com prorrogação; ida e volta pelo agregado), a
+  copa da carreira e a Copa do Mundo do técnico (`coach.js`, direto aos pênaltis; a Copa pelo `applyWorldCupResult(…,
+  penWinnerId)`), o Ultimate e o Draft (`ut-modos.js`, direto aos pênaltis) e a Copa (`copa.js`, direto aos pênaltis). O
+  `matchview.js` (o 2D do resultado do 3D) vai até o 120'. A Partida rápida (um amistoso: o empate não continua sozinho) com o
+  jogo jogado no 3D (`result.em3d`): o "Disputar pênaltis" abre os Pênaltis 3D com os mesmos times (`TM.tm3d.jogarPenaltis`;
+  sair volta à tela do resultado); simulada, a disputa 2D de sempre. O Online de salas jogado em 3D (a G2, item 40): a sala manda
+  o mata-mata direto aos pênaltis no pedido dos dois aparelhos (`sala3d.js jogar` com `mataMata`), cada um bate e defende pelo
+  seu time e o anfitrião grava os pênaltis do 3D (`shootout.em3d`); o sorteado só sem eles, e a tela de jogo não repete a disputa
+  no 2D. A auditoria do jogo jogável (`ferramentas/auditar-jogavel.mjs`, no CI do TM) roda com a G1 ligada: as chamadas da
+  prorrogação e dos pênaltis do TM são "proprio", com a prova (o `tm3d.js` num vm e o código de cada modo).
+- **Testes**: `teste-prorrogacao` (P1–P10, P5b o gol fora) e `teste-penaltis-jogo` (Q1–Q9; Q9 as duas pessoas pelo passo do
+  online) — Node, padrão, os dois reprovam na base com
+  `--js`; `teste-mata-mata-tela` (navegador, CI e deploy: M1–M7, a faixa, o relógio, a disputa, o resultado com `?tm`;
+  `--raiz` mede a base); `teste-online-tela` P11 (duas abas com `?mataMata=pen`: os pênaltis no tick do Node, o placar, o
+  vencedor e os hashes do Node; uma linha própria no `rodar-navegador`, que ganhou a opção `args`); `teste-ponte-tm` P18 (o pedido, a forma do empate, o `aplicaResultado`); `legacy-total-match/
+  ferramentas/testar-3d.mjs` seção 9 (os pedidos de cada modo e o mata-mata das Competições e da Intercontinental com o
+  GOLAÇO de verdade, até o campeão no TM).
+
 ## Câmera de TV (item 66; contrato)
 Pedido do dono (23/10, com o print de um escanteio do time dele): "a câmera não acompanha a bola e não dá pra ver a área
 completamente, e isso acontece durante todo o jogo ... tem que afastar muito pouco mais e centralizar mais". Pesquisa,

@@ -198,6 +198,9 @@ const LISTA = [
   ['relógio do placar em MM:SS: o minuto = o minutoDeJogo, os acréscimos andando com o "+N", o texto, a partida de verdade e a pureza (fora do fecho)', 'teste-relogio-placar.mjs'],
   // Modo Pênaltis 3D (dono, 15/10: "crie uma versão só de jogador de pênaltis"): a disputa pela Regra 10 da IFAB
   ['disputa de pênaltis (Regra 10): 5 alternadas, fim antecipado, alternadas, fila dos cobradores, lugares, goleiro na linha, fim da cobrança, IA × IA até o fim, humano bate e defende, cavadinha repetida, resultado do TM', 'teste-disputa.mjs'],
+  // Itens 36 e 37 (categoria G, dono 01/12: "B e E, depois G"): o mata-mata no mesmo jogo — a prorrogação e os pênaltis
+  ['prorrogação do mata-mata (Regras 7, 10.2, 8 e 3): sem a opção nada muda, 2 × 15 min de jogo com a pausa parada, a moeda, os lados trocados, o relógio 90–120, o gol que decide, o agregado, direto aos pênaltis, a 6ª troca, a duração no meio, determinismo, o predicado do replay', 'teste-prorrogacao.mjs'],
+  ['pênaltis no mesmo jogo (Regra 10.3): só quem estava em campo, o placar do jogo intacto, o time com mais reduz, IA × IA até o fim, o resultado do TM, a pessoa bate e defende, a trava, determinismo, nada de troca', 'teste-penaltis-jogo.mjs'],
   // Modo Livre 3D (dono, 16/10: "um modo livre, como no fifa ... a quantidade de jogadores que eu escolher"): N contra M
   ['modo livre: montagem N × M nas bordas, mudar no meio do jogo, IA × IA 3×3/5×5/1×0 (posse, chutes, ninguém longe), recomeços sem cobrador nulo, determinismo, goleiro sozinho', 'teste-livre.mjs'],
   // Online 1×1 (dono, 16/10: "duas pessoas consigam jogar uma contra a outra"; contrato "Online 1×1" no CONTRATOS.md)

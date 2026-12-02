@@ -930,12 +930,22 @@ export const PARTIDA = {
   // 2024/25 (~10–12 min de acréscimo somando os dois tempos, mais no 2º). Base sorteada pelo m.rng + o que parou
   // naquele tempo; arredondado e limitado.
   acrescimos: {
-    base: { 1: [1, 3], 2: [3, 5] },  // min sorteados (uniforme)
+    // (3 e 4: os dois tempos da prorrogação, item 36 — a Regra 7.3 vale em cada tempo; a prorrogação é curta e quase sem
+    // parada: base menor e teto menor. Só existem com o mata-mata do pedido: partida.js mataMata)
+    base: { 1: [1, 3], 2: [3, 5], 3: [0, 1.5], 4: [0.5, 2] },  // min sorteados (uniforme)
     porGol: 0.5,                      // comemoração (a PL tira os primeiros 30 s desde 2024/25)
     porSubstituicao: 0.25,            // as trocas saem em janelas de 2–3 (IFAB: ~30 s cada janela)
     porImpedimento: 0,                // a parada do impedimento é rápida (tiro livre na hora)
-    max: { 1: 5, 2: 10 },
+    max: { 1: 5, 2: 10, 3: 3, 4: 4 },
   },
+  // Mata-mata (itens 36 e 37 da FILA; IFAB Regras 7, 10 e 3; contrato "Prorrogação e pênaltis no jogo" no CONTRATOS.md). Só com
+  // criarPartida({mataMata}) — o pedido do TM nos jogos que não podem acabar empatados. Os tempos 3 e 4 têm 15 minutos DE JOGO
+  // cada (Regra 10.2: "two equal periods of extra time not exceeding 15 minutes each"), com o relógio no MESMO ritmo dos 90 (um
+  // minuto de jogo = ticksPorTempo/45 ticks): o tempo da prorrogação = 1/3 do tempo normal (partida.js ticksDaProrrogacao; 80 s
+  // reais com 4 min por tempo). As pausas (s reais, o mundo parado como no intervalo): antes da prorrogação (Regra 3: as trocas
+  // dela não gastam parada), o intervalo dela (Regra 7.2: "a short drinks break ... at the interval of half-time in extra time")
+  // e antes dos pênaltis (Regra 10.3; disputa.js iniciarDisputaNoJogo).
+  prorrogacao: { antes: 3, meio: 2, antesPenaltis: 3 },
 };
 
 // Cobrança mirada da bola parada da pessoa (mira.js; contrato no CONTRATOS.md)

@@ -2163,9 +2163,13 @@
       teamA: teamA, teamB: teamB, result: result, title: "Copa do Mundo · " + label, pauseSide: userSide, simOpts: simOpts, formation: c.nation.lineup && c.nation.lineup.formation,
       // (o mata-mata empatado vai a pênaltis: TM.tournament.userPenContext)
       empateContinua: function (hs, as) { return !!(TM.tournament && TM.tournament.userPenContext && TM.tournament.userPenContext(c.nation.wc.tour, hs, as)); },
+      // (itens 36 e 37 do GOLAÇO: no 3D, os pênaltis no mesmo jogo, direto como aqui — tm3d.js; o result volta com mata3d)
+      mataMata: { prorrogacao: false },
       onBack: function () { TM.ui.go("coach-nation"); },
       onDone: function () {
-        C().applyWorldCupResult(c, result.score[0], result.score[1]);
+        // (o 3D decidiu nos pênaltis do mesmo jogo — item 37 —: o vencedor vai ao torneio; sem eles, o sorteio de sempre)
+        var pen3d = result.mata3d && result.shootout ? (result.shootout.winner === 0 ? m.homeId : m.awayId) : null;
+        C().applyWorldCupResult(c, result.score[0], result.score[1], pen3d);
         var us = userHome ? result.score[0] : result.score[1], them = userHome ? result.score[1] : result.score[0];
         var res = us > them ? "Vitória" : us < them ? "Derrota" : "Empate";
         // Copa pesa o dobro na aprovação do país e na federação
@@ -2175,7 +2179,7 @@
         if (c.nation) { c.nation.pressDone = false; c.nation.pressEdge = 0; }
         TM.notify.push(c, { icon: "🏆", title: "Copa do Mundo · " + label, text: res + " " + us + "x" + them + " de " + c.nation.name + "." });
         TM.storage.saveCoachCareer(c);
-        TM.ui.go("coach-match", { teamA: teamA, teamB: teamB, result: result, ko: m.phase === "ko", back: "coach-nation", title: "Copa do Mundo · " + label, userSide: userSide });
+        TM.ui.go("coach-match", { teamA: teamA, teamB: teamB, result: result, ko: m.phase === "ko", back: "coach-nation", title: "Copa do Mundo · " + label, userSide: userSide, penWinnerId: pen3d });
       }
     });
   });
@@ -2441,6 +2445,8 @@
       pauseSide: userSide, simOpts: simOpts, formation: c.lineup && c.lineup.formation,
       // (o empate vai a pênaltis? a mesma conta do onDone — liga não, mata-mata sim, a volta pelo agregado)
       empateContinua: function (hs, as) { return !!C().userPenContext(c, hs, as); },
+      // (itens 36 e 37 do GOLAÇO: no 3D, os pênaltis no mesmo jogo, direto como aqui — tm3d.js; o result volta com mata3d)
+      mataMata: { prorrogacao: false },
       onBack: function () {
         // sair no meio: se "reiniciar partidas" estiver desligado, o resultado é registrado (sem rejogar)
         if (c.allowRestart) { TM.ui.go("coach-hub"); return; }
@@ -2481,6 +2487,8 @@
           TM.ui.go("coach-match", { teamA: teamA, teamB: teamB, result: result, ko: p.ko, compId: compId, penWinnerId: penWinnerId, leg: legI, userSide: userSide,
             title: p.name, neutro: !!(p.ko && !p.homeId) });
         }
+        // o 3D já decidiu nos pênaltis do mesmo jogo (item 37 do GOLAÇO; o vencedor 0 é o mandante desta partida)
+        if (result.mata3d && result.shootout) { finish(result.shootout.winner === 0 ? p.homeId : p.awayId); return; }
         if (penCtx) {
           var tA = C().anyTeam(c, penCtx.aId), tB = C().anyTeam(c, penCtx.bId);
           var shoot = TM.engine.shootout(tA, tB);

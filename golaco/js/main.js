@@ -167,7 +167,7 @@ import { criarAutorGol, zerarAutorGol, autorEventos } from './render/autor-gol.j
 import { criarSom } from './render/som.js';
 import { criarPartida, passoPartida, entradaDemoPartida, minutoDeJogo, acrescimoDeJogo, regrasPartida, teleportar, mudarDuracao, definirDificuldade } from './partida.js';
 // o tempo de jogo e a dificuldade (item 33; puro, fora do fecho do hash: os ciclos da pausa, os textos, o pedido do TM)
-import { ajustesDoPedido, classicoDoPedido, notasOcultasDoPedido, minutosValidos, nivelValido, proximaDuracao, proximoNivel, duracaoAnterior, nivelAnterior, maisFacil, nivelDoPasso, textoDuracao, textoNivel, resultadoComAjustes } from './ajustes-partida.js';
+import { ajustesDoPedido, classicoDoPedido, notasOcultasDoPedido, mataMataDoPedido, minutosValidos, nivelValido, proximaDuracao, proximoNivel, duracaoAnterior, nivelAnterior, maisFacil, nivelDoPasso, textoDuracao, textoNivel, resultadoComAjustes } from './ajustes-partida.js';
 // o relógio do placar em MM:SS (item 32): a conta pura FORA do fecho do hash (só lê m.tick e m.partida)
 import { segundoDeJogo } from './relogio-placar.js';
 import { montarFalta } from './faltas.js';
@@ -345,6 +345,16 @@ const CLASSICO_PAG = CLASSICO_PARAM ?? (TM ? classicoDoPedido(PEDIDO_TM) : false
 // do pedido, quem abrisse o quadro do 3D com o endereço mexido via as notas de uma sala escondida). Só a TELA: a simulação, o
 // hash e o resultado não mudam.
 const NOTAS_OCULTAS = params.get('notasOcultas') === '1' || (TM ? notasOcultasDoPedido(PEDIDO_TM) : false);
+// O mata-mata (itens 36 e 37; partida.js mataMata): o jogo que não pode acabar empatado — o empate vai à prorrogação e aos
+// pênaltis no MESMO jogo. De onde vem: o pedido do TM (partida.mataMata: mataMataDoPedido) OU o ?mataMata=1 (prorrogação e
+// pênaltis) / ?mataMata=pen (direto aos pênaltis) dos testes. O parâmetro só LIGA (o TM espera o desempate do 3D quando manda).
+// Na partida e no online (o Online de salas do TM: os dois aparelhos com o pedido do anfitrião; nos testes, o mesmo parâmetro nas
+// duas abas). A disputa do jogo precisa do disputa.js (o gancho do partida.js): ele vem já aqui, antes do 1º passo (~34 KB, só
+// nos jogos de mata-mata).
+const MATA_PARAM = params.get('mataMata');
+const MATA_MATA = MATA_PARAM === '1' ? { diferenca: 0, prorrogacao: true } : MATA_PARAM === 'pen' ? { diferenca: 0, prorrogacao: false }
+  : TM ? mataMataDoPedido(PEDIDO_TM) : null;
+if (MATA_MATA) await carregarDisputa();
 const ajustes = {
   minutosPorTempo: MIN_PARAM ?? (ONLINE || TM ? AJ_PEDIDO.minutosPorTempo ?? CFG.PARTIDA.minutosPorTempo
     : minutosValidos(prefs.minutosPorTempo) ?? CFG.PARTIDA.minutosPorTempo),
@@ -441,6 +451,8 @@ function criarMundoTreino(opc = {}) {
       humanos: ONLINE ? [0, 1] : undefined, ...(dif && dif !== 'normal' ? { dificuldade: dif } : {}),
       // (o clássico, item 35: só ligado — sem a opção o campo nem existe)
       ...(CLASSICO_PAG ? { classico: true } : {}),
+      // (o mata-mata, itens 36 e 37: só com ele — sem a opção, o jogo de sempre)
+      ...(MATA_MATA ? { mataMata: MATA_MATA } : {}),
     });
     ajustes.maisFacil = null;
     if (ONLINE) m.online = true; // (fora do hash: o passo é o passoOnline com as duas entradas)
@@ -458,7 +470,8 @@ function criarMundoTreino(opc = {}) {
 const FNS_ONLINE = { passoPartida, entradaDemoPartida };
 function passoDoMundo(m, e, acoes) {
   if (m.online) return MOD_ON.passoOnline(m, e, acoes, FNS_ONLINE);
-  if (m.disputa) return MOD_DISP.passoDisputa(m, e);
+  // (a disputa do mata-mata — item 37 — é a da partida: o passoPartida delega a ela)
+  if (m.disputa && !m.disputa.noJogo) return MOD_DISP.passoDisputa(m, e);
   if (m.livre) return MOD_LIVRE.passoLivre(m, e, acoes);
   return m.modo === 'partida' ? passoPartida(m, e, acoes) : S.passoTreino(m, e, acoes);
 }
@@ -469,6 +482,14 @@ function entradaDemoDoMundo(m) {
 }
 /** Partida, disputa de pênaltis ou Modo Livre (todos têm m.partida e os times): o "jogo", não os treinos. */
 const ehJogo = m => m.modo === 'partida' || m.modo === 'penaltis' || m.modo === 'livre';
+/**
+ * O modo Pênaltis (a disputa é o jogo inteiro) — não a disputa do mata-mata (item 37: m.disputa.noJogo, o fim de uma partida).
+ * A câmera, os gestos, as bolinhas, os eventos e o "Simular o resto" da disputa valem nas duas; o que é do MODO (o resultado só
+ * dos pênaltis, o "Jogar de novo" com outra moeda, o [<] que volta sem resultado, o relógio escondido) só no modo Pênaltis.
+ */
+const disputaModo = m => !!m?.disputa && !m.disputa.noJogo;
+/** Os apitos que acabam um tempo: o intervalo e os do mata-mata (itens 36 e 37). */
+const apitoDeTempo = t => t === 'intervalo' || t === 'prorrogacao' || t === 'intervaloProrrogacao' || t === 'penaltis';
 /** Rumo da câmera no chão para o analógico: na disputa, o da câmera atrás do cobrador (esquerda/direita da tela). */
 function yawEntrada() { return mundo.disputa && MOD_DISP ? MOD_DISP.yawDisputa(mundo) : (bp.yaw ?? cam.yaw); }
 // bola parada no estilo FIFA (render/bola-parada.js, sob demanda): câmera atrás do cobrador (bp.yaw) e a mira (a linha, o anel
@@ -1120,6 +1141,11 @@ const textoPlacar = () => {
   const t = hud.times;
   return `${t[0].sigla} ${mundo.placar?.[0] ?? 0} × ${mundo.placar?.[1] ?? 0} ${t[1].sigla}`;
 };
+/** O placar do jogo e o da disputa do mata-mata (item 37): "FLA 1 × 1 PAL · pênaltis 4 × 3". */
+const textoPlacarDisputa = () => {
+  const D = mundo.disputa;
+  return D ? `${textoPlacar()} · pênaltis ${D.placar[0]} × ${D.placar[1]}` : textoPlacar();
+};
 /**
  * Eventos da disputa de pênaltis (true = tratado aqui; o resto segue o caminho da partida): o gol só com o "GOL!" e o placar
  * pulsando (sem a câmera do gol, o replay automático nem a comemoração: a disputa tem a reação dela e a câmera dela), as
@@ -1138,20 +1164,45 @@ function eventoDisputa(ev) {
     return true;
   }
   if (t === 'disputaFim') { fimDaDisputa(); return true; }
+  // a disputa do mata-mata começou (item 37): a faixa "Pênaltis" sai e a câmera corta para o círculo (os planos da disputa)
+  if (t === 'inicioDisputa') { hud.faixa(null); corteCamera = true; encerrarEfeitosGol(); return true; }
   return false;
 }
-/** A faixa do fim da disputa ("X venceu nos pênaltis", o placar) com "Jogar de novo" ou, com ?tm, "Voltar ao Total Match". */
+/**
+ * A faixa do fim da disputa ("X venceu nos pênaltis", o placar) com "Jogar de novo" ou, com ?tm, "Voltar ao Total Match". Na
+ * disputa do mata-mata (item 37), o placar do jogo e o da disputa, e a faixa é a do fim de jogo (final: sem os controles).
+ */
 function faixaFimDisputa() {
   const D = mundo.disputa;
   const venc = D && D.vencedor != null ? hud.times[D.vencedor]?.nome ?? '' : '';
+  // (no mata-mata o botão é o do fim de jogo — faixaFimJogo: no TM e no online o mesmo de sempre)
+  if (D?.noJogo) {
+    hud.faixa(TM ? { titulo: `${venc} venceu nos pênaltis`, placar: textoPlacarDisputa(), botao: true, botaoTexto: 'Voltar ao Total Match', botaoCmd: 'voltar-tm', final: true }
+      : { titulo: `${venc} venceu nos pênaltis`, placar: textoPlacarDisputa(), botao: true, final: true });
+    return;
+  }
   hud.faixa({ titulo: `${venc} venceu nos pênaltis`, placar: textoPlacar(), botao: true,
     botaoTexto: TM ? 'Voltar ao Total Match' : 'Jogar de novo', botaoCmd: TM ? 'voltar-tm' : 'reiniciar-partida' });
 }
 function fimDaDisputa() {
-  // Total Match: o resultado fica gravado já no apito (o TM lê de lá se a mensagem se perder)
+  // Total Match: o resultado fica gravado já no apito (o TM lê de lá se a mensagem se perder; no mata-mata, o do jogo com os
+  // pênaltis: sumula.js resultadoTM)
   if (TM) gravarResultadoTM(resultadoAtualTM());
   hud.definirEstado({ fim: true });
+  // (no mata-mata — item 37 —, como no fim de jogo: os rótulos da duração e da dificuldade passam à escolha da página)
+  if (mundo.disputa?.noJogo) marcarAjustes();
   faixaFimDisputa();
+}
+/**
+ * As pausas do mata-mata (itens 36 e 37; o mundo parado em 'intervalo', PARTIDA.prorrogacao): a faixa de 'prorrogacao' (o
+ * empate no fim do 2º tempo), 'intervaloProrrogacao' e 'penaltis' (o empate que vai aos pênaltis) — sem cena (a do intervalo é a
+ * do 1º tempo; FILA "Depende do dono" 45). Depois do replay do gol do último lance, se houver (a fila de cenas).
+ */
+const FAIXA_MATA = { prorrogacao: ['Prorrogação', 'antes'], intervaloProrrogacao: ['Intervalo da prorrogação', 'meio'], penaltis: ['Pênaltis', 'antesPenaltis'] };
+function faixaMataMata(t) {
+  const [titulo, k] = FAIXA_MATA[t];
+  guardarFaixaExpulso();
+  hud.faixa({ titulo, placar: textoPlacar(), ms: Math.round((CFG.PARTIDA?.prorrogacao?.[k] ?? 3) * 1000) });
 }
 function tratarEvento(ev) {
   const t = ev.tipo;
@@ -1189,7 +1240,7 @@ function tratarEvento(ev) {
     return;
   }
   // a saída (ou o intervalo, o fim, um recomeço) chegou: a cena da comemoração acaba (o replay entra a seguir)
-  if (cenaGol && (t === 'saida' || t === 'intervalo' || t === 'fimDeJogo' || t === 'recomeco')) encerrarComemoracao();
+  if (cenaGol && (t === 'saida' || apitoDeTempo(t) || t === 'fimDeJogo' || t === 'recomeco')) encerrarComemoracao();
   // a saída do 2º tempo acaba a cena do intervalo (no plano geral, com o laço solto): o corte volta ao vivo
   if (cenaFim && cenaFim.tipo === 'intervalo' && t === 'saida') fimCenaFim(false);
   if ((t === 'troca' && ev.auto) || t === 'trocaAerea' || t === 'cobranca') return;
@@ -1199,9 +1250,9 @@ function tratarEvento(ev) {
   if (t === 'recomeco' || t === 'saida' || t === 'cobrancaPenalti' || t === 'corteBolaParada') { corteCamera = true; kmhVisto = 0; encerrarEfeitosGol(); if (cam) cam.planoGeral(false); }
   // depois do gol, o replay entra na saída de bola (com todos já montados: o roteiro para antes do corte); o gol que
   // esperava o replay baixar e não chegou a tempo fica sem replay
-  if (t === 'saida' || t === 'intervalo' || t === 'fimDeJogo' || t === 'recomeco') golSemDiretor = null;
+  if (t === 'saida' || apitoDeTempo(t) || t === 'fimDeJogo' || t === 'recomeco') golSemDiretor = null;
   // (o gol entra no guardador de lances na vez do posGol, também sem replay — sem diretor, desligado, gol fora do anel)
-  if (golGuardar && (t === 'saida' || t === 'intervalo' || t === 'fimDeJogo')) guardarGolPendente();
+  if (golGuardar && (t === 'saida' || apitoDeTempo(t) || t === 'fimDeJogo')) guardarGolPendente();
   if (t === 'saida' && diretor?.golPendente) posGol();
   // Modo Livre: R / "Bola no meu pé" no meio do gol (recomeço sem saída de bola) = "quero jogar já": o replay daquele gol
   // não toca — nem fica guardado para a próxima saída sem gol ("Recomeçar bola no meio")
@@ -1215,6 +1266,14 @@ function tratarEvento(ev) {
     const m0 = mundo;
     comDiretor(d => { if (iniciarReplay(d.impedimento(di))) { linhaNoReplay = di.apitoTick; if (lances) registrarReplay(lances, mundo.tick, 'impedimento'); } },
       () => mundo === m0 && mundo.tick - di.apitoTick <= REPLAY_ATRASO_MAX && !cenaGol && !cenaSub && !cenaCartao && !diretor.ativo);
+  }
+  // as pausas do mata-mata (itens 36 e 37): o plano geral e a faixa (depois do replay do gol do último lance)
+  if (t === 'prorrogacao' || t === 'intervaloProrrogacao' || t === 'penaltis') {
+    encerrarEfeitosGol();
+    if (cam) cam.planoGeral(true);
+    const fx = () => faixaMataMata(t);
+    if (diretor?.golPendente && posGol()) filaCenas.push(fx); else fx();
+    return;
   }
   // partida: intervalo, fim, edição do time e substituição (intervalo e fim: plano geral do estádio). Gol no último
   // lance do tempo: o replay dele vem antes da faixa
@@ -1313,7 +1372,7 @@ function estadioPasso(eventos) {
   const ds = consumirDisparos(emocao);
   // o passo que abre o replay do gol (saída de bola, intervalo, fim) ou a cena de substituição: o apito dele (o da saída,
   // o do recomeço) toca DEPOIS, quando a fila de cenas esvazia
-  const adiar = (replayAuto && !!diretor?.golPendente && !!mundo.partida && eventos.some(e => e.tipo === 'saida' || e.tipo === 'intervalo' || e.tipo === 'fimDeJogo'))
+  const adiar = (replayAuto && !!diretor?.golPendente && !!mundo.partida && eventos.some(e => e.tipo === 'saida' || apitoDeTempo(e.tipo) || e.tipo === 'fimDeJogo'))
     || abreCenaSubst(eventos);
   for (const d of ds) { if (adiar) somAdiado.push(d); else tocarSom(d); }
 }
@@ -1709,7 +1768,7 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
     if (_pt.atras) hud.cartao(null); else { _cartao.x = _pt.x; _cartao.y = _pt.y; _cartao.cor = uc.cor; hud.cartao(_cartao); }
   } else hud.cartao(null);
   hud.placar(mundo.placar?.[0] ?? 0, mundo.placar?.[1] ?? 0);
-  hud.relogio(mundo.partida && !mundo.disputa && !mundo.livre ? lerRelogio() : null);
+  hud.relogio(mundo.partida && !disputaModo(mundo) && !mundo.livre ? lerRelogio() : null);
   // online: a tarja do placar com os autores só nos 3 s da faixa do intervalo (com o mundo parado: R10)
   if (tarjaOnline && telaCenas) {
     if (mundo.partida?.estado === 'intervalo') telaCenas.placar(tarjaOnline);
@@ -2771,7 +2830,7 @@ function desenharReplay(dt, agoraMs, renderizar = true) {
   if (som) som.atualizar(emocao, pausado(), agoraMs / 1000);
   hud.carga(null); hud.cartao(null);
   hud.placar(mundo.placar?.[0] ?? 0, mundo.placar?.[1] ?? 0);
-  hud.relogio(mundo.partida && !mundo.disputa && !mundo.livre ? lerRelogio() : null);
+  hud.relogio(mundo.partida && !disputaModo(mundo) && !mundo.livre ? lerRelogio() : null);
   { const ms = performance.now() - tq; custoReplay.v[custoReplay.n & 4095] = ms; custoReplay.n++; custoReplay.ms += ms; }
   if (renderizar) cena3d.desenhar(diretor.camera);
   render.bola.x = _bpR.x; render.bola.y = _bpR.y; render.bola.z = _bpR.z;
@@ -2881,10 +2940,12 @@ function fimReplay(pulou) {
  * Gol, intervalo, fim e recomeço desarmam (a parada do lance acabou sem a montagem dele).
  */
 function passoLances(eventos) {
+  // (a disputa de pênaltis do mata-mata, item 37: as cobranças não são paradas do jogo — sem replay nem guardador)
+  if (mundo.disputa) { replayParada = null; return; }
   const l = lancesPasso(lances, mundo, eventos);
   if (replayParada) for (const e of eventos) {
     const t = e.tipo;
-    if (t === 'gol' || t === 'intervalo' || t === 'fimDeJogo' || t === 'recomeco' || t === 'saida') { replayParada = null; break; }
+    if (t === 'gol' || apitoDeTempo(t) || t === 'fimDeJogo' || t === 'recomeco' || t === 'saida') { replayParada = null; break; }
   }
   if (l && !emRodarPassos && mundo.partida && decidirReplay(lances, l, { tempo: mundo.partida.tempo, ligado: replayParadaLigado() })) {
     // (o lance é o objeto reaproveitado do classificador: o armado é uma cópia)
@@ -3009,7 +3070,10 @@ const _rel = { segundo: 0, minuto: 0, tempo: 1, estado: 'jogo', acrescimo: null 
 const _cartao = { x: 0, y: 0, cor: 'amarelo' };
 function lerRelogio() {
   _rel.segundo = segundoDeJogo(mundo);
-  _rel.minuto = minutoDeJogo(mundo); _rel.tempo = mundo.partida.tempo; _rel.estado = mundo.partida.estado;
+  _rel.minuto = minutoDeJogo(mundo); _rel.tempo = mundo.partida.tempo;
+  // (a disputa do mata-mata, item 37: "Pênaltis" no relógio enquanto ela dura; no fim, "Fim")
+  const D = mundo.disputa;
+  _rel.estado = D?.noJogo ? (D.estado === 'fim' ? 'fim' : 'penaltis') : mundo.partida.estado;
   _rel.acrescimo = acrescimoDeJogo(mundo);
   return _rel;
 }
@@ -3606,7 +3670,7 @@ const ITENS_EST_PAUSA = ['posse', 'chutes', 'noAlvo', 'escanteios', 'faltas', 'c
 function textoCompeticao() {
   if (TM) return IDENT?.competicao || PEDIDO_TM?.partida?.competicao || PEDIDO_TM?.titulo || 'Total Match';
   if (ONLINE) return 'Partida online';
-  return { partida: 'Amistoso', penaltis: 'Disputa de pênaltis', livre: 'Modo Livre', ataque: 'Treino de ataque', conducao: 'Treino de condução' }[mundo.livre ? 'livre' : mundo.disputa ? 'penaltis' : mundo.modo] ?? 'Amistoso';
+  return { partida: 'Amistoso', penaltis: 'Disputa de pênaltis', livre: 'Modo Livre', ataque: 'Treino de ataque', conducao: 'Treino de condução' }[mundo.livre ? 'livre' : disputaModo(mundo) ? 'penaltis' : mundo.modo] ?? 'Amistoso';
 }
 /** A chave do cartão (barata, 1× por quadro com a pausa aberta): o que muda o que ele mostra. */
 function chavePausaTime() {
@@ -3657,7 +3721,7 @@ function dadosPausaTime() {
 }
 /** As estatísticas da partida até agora (a súmula; o mesmo formato do painel da cena do intervalo). */
 function dadosPausaEst() {
-  if (!sumula || !mundo.partida || mundo.livre || mundo.disputa) return null;
+  if (!sumula || !mundo.partida || mundo.livre || disputaModo(mundo)) return null;
   return { titulo: 'Estatísticas da partida', times: timesDaCena(), itens: ITENS_EST_PAUSA, valores: estatisticasDaSumula(sumula, null) };
 }
 /**
@@ -3829,7 +3893,7 @@ function esperarPrepartida(ms) {
 /** O modo da tela: as abas, o canto e os textos. */
 function modoTela() {
   if (mundo.online) return 'online';
-  if (mundo.disputa) return 'penaltis';
+  if (disputaModo(mundo)) return 'penaltis';
   if (mundo.livre) return 'livre';
   if (ASSISTIR_TM) return 'assistir';
   if (TRAVA_TM != null) return 'rae';
@@ -4201,7 +4265,7 @@ function acaoPrepartida(id) {
       if (mundo.online) { acaoPrepartidaOnline('sair'); break; }
       // os Pênaltis 3D do TM antes do Bater: volta SEM resultado ('tm3d:sair' → a escolha dos times; o X do TM nos Pênaltis diz
       // "nada é simulado") — o voltarAoTM() simulava a disputa inteira e o TM mostrava o vencedor dela (revisão A2)
-      if (mundo.disputa) { fecharPrepartida(true); sairTM(); break; }
+      if (disputaModo(mundo)) { fecharPrepartida(true); sairTM(); break; }
       fecharPrepartida(true); voltarAoTM();
       break;
     // (os submenus do Livre e o Pronto do online esperam o 3D: a câmera do Livre e o lockstep — a tela marca as abas; item 106)
@@ -4348,7 +4412,7 @@ const faseOnlineLocal = () => pp?.aberta ? (ppOnline.pronto ? 1 : 0) : prejogo?.
 // ------------------------------------------------------------------ Total Match (?tm)
 /** O resultado do contrato (§2) pela súmula da partida de agora (sumula.js). */
 function resultadoAtualTM() {
-  if (TM && mundo.disputa) return MOD_DISP.resultadoPenaltisTM(mundo, TM.mapa);
+  if (TM && disputaModo(mundo)) return MOD_DISP.resultadoPenaltisTM(mundo, TM.mapa);
   if (TM && mundo.livre) return { livre: { placar: [mundo.placar?.[0] ?? 0, mundo.placar?.[1] ?? 0] } };
   // (com o tempo e a dificuldade da partida — item 33: a duração no apito e a dificuldade mais fácil usada; campos opcionais)
   if (!TM || !sumula) return null;
@@ -4363,8 +4427,9 @@ function mostrarSimulando() {
   // o relógio MM:SS do placar anda a cada pedaço simulado (item 32: os segundos), ANTES da saída pela faixa, que só muda com o
   // minuto (o hud.relogio sai cedo e só escreve o que mudou). A disputa não tem relógio: o placar dela fica sem ele também
   // enquanto simula
-  hud.relogio(mundo.disputa ? null : lerRelogio());
-  const t = mundo.disputa ? textoPlacar() : `${minutoTM(mundo)}' · ${textoPlacar()}`;
+  hud.relogio(disputaModo(mundo) ? null : lerRelogio());
+  // (a disputa do mata-mata, item 37: o placar do jogo e o da disputa)
+  const t = disputaModo(mundo) ? textoPlacar() : mundo.disputa ? textoPlacarDisputa() : `${minutoTM(mundo)}' · ${textoPlacar()}`;
   if (t === textoSimulando) return;
   textoSimulando = t;
   hud.faixa({ titulo: mundo.disputa ? 'Simulando o resto da disputa…' : 'Simulando o resto da partida…', placar: t });
@@ -4386,11 +4451,7 @@ function simularResto() {
   const fatia = () => {
     if (!simulandoTM) return;
     const t0 = performance.now();
-    while (mundo.partida.estado !== 'fim' && performance.now() - t0 < FATIA_SIMULACAO) {
-      // disputa de pênaltis: a IA bate e defende pelo humano até o fim (sem súmula: o resultado é o da disputa)
-      if (mundo.disputa) { MOD_DISP.passoDisputa(mundo, MOD_DISP.entradaDemoDisputa(mundo)); contPassos++; passosTotais++; continue; }
-      passoSimulado();
-    }
+    while (mundo.partida.estado !== 'fim' && performance.now() - t0 < FATIA_SIMULACAO) passoSimulado();
     mostrarSimulando();
     if (mundo.partida.estado !== 'fim') { requestAnimationFrame(fatia); return; }
     // fim: o desenho volta do estado do mundo (o replay e as cenas do que passou não existem)
@@ -4407,9 +4468,14 @@ function simularResto() {
 }
 /**
  * Um passo da partida sem desenhar (o "Simular o resto" e o "Avançar até entrar"): a edição na fila, a IA pela pessoa (no banco,
- * a entrada do banco e a substituição dele no minuto do roteiro — item 38), a súmula e o autor do gol.
+ * a entrada do banco e a substituição dele no minuto do roteiro — item 38), a súmula e o autor do gol. O mata-mata (itens 36 e
+ * 37) anda por aqui também: a prorrogação é a partida, e a disputa do mesmo jogo é a do passoPartida (ele delega a ela e a IA
+ * pela pessoa é a dela; a súmula não conta as cobranças).
  */
 function passoSimulado() {
+  // a disputa do modo Pênaltis (o jogo inteiro é a disputa): a IA bate e defende pela pessoa até o fim (sem súmula: o resultado
+  // é o da disputa)
+  if (disputaModo(mundo)) { MOD_DISP.passoDisputa(mundo, MOD_DISP.entradaDemoDisputa(mundo)); contPassos++; passosTotais++; return; }
   // a edição na fila (Editar time) entra no 1º passo, como no laço da página
   let ac = edicaoNaFila ? [edicaoNaFila] : null;
   edicaoNaFila = null;
@@ -4641,7 +4707,7 @@ function comando(c, v, opc) {
       if (!ehJogo(mundo)) break;
       // disputa de pênaltis: outra moeda a cada "Jogar de novo" (com ?semente, a seguinte; no meio, a mesma disputa do
       // começo); sem ?semente, outra semente sorteada (sementeDisputa)
-      if (mundo.disputa) {
+      if (disputaModo(mundo)) {
         const fimD = mundo.disputa.estado === 'fim';
         if (fimD) rodadaDisputa++;
         // ("Jogar de novo": a tela antes do jogo de novo, como o FC; "Reiniciar disputa" no meio, não)
@@ -5217,6 +5283,8 @@ const api = {
   },
   /** As notas escondidas (o Overall escondido do Modo Leilão do TM, PR 6; ?notasOcultas=1 nos testes): só a tela. */
   get notasOcultas() { return NOTAS_OCULTAS; },
+  /** O mata-mata da página (itens 36 e 37: o pedido do TM ou o ?mataMata=1|pen; null sem ele) — {diferenca, prorrogacao}. */
+  get mataMata() { return MATA_MATA ? { ...MATA_MATA } : null; },
   /** Põe uma edição do time na fila (entra no próximo passo, como a do "Editar time"). */
   editarTime(ed) { edicaoNaFila = ed ?? null; },
   get edicaoNaFila() { return edicaoNaFila; },
