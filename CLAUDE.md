@@ -123,7 +123,7 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   (dono: "o resto" depois): a G2 (itens 38–41) no PR #671 (01/12); a G1 (36 e 37, a prorrogação e os pênaltis no 3D) no PR #672: a G
   FEITA (01/12). Do "resto": a A (item 7) e da F a câmera
   (85, 86, 88–91) e as telas (82, 83, 94, 96, 97, 103–105, 110) no PR #674 (02/12), junto com a H (42, 43 e 98:
-  o sinal, o convite e a pausa do online; TM v396).
+  o sinal, o convite e a pausa do online; TM v396) e os miúdos (119, 123, 137–140).
   **Dono, 25/10 (depois do D4): "escolhe tudo filho"** — a categoria D segue até o fim (D5–D8: itens 22–25) e as escolhas
   dentro dela são minhas; no item 19 a meta passou a ser a de CHEGADA (arrancada do bloco armado na área ≤ 25%, no
   `teste-defesa-corrida`), com a velocidade do defensor do corredor só informativa. **D5 (item 22, o vai e volta)**: na partida,
@@ -1190,6 +1190,15 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   mentira (`?atrasoRede`, `redeTeste`); degrau de latência de teste mora no relógio da rede; o `#menu[data-entrada]` só muda no fim
   do quadro (o texto que depende do meio lê o `entrada.ultimoMeio` de agora); o 'aguardando' do `online.js` inclui o jogo PARADO
   esperando a cena do outro; peça nova de HUD se mede com a letra do CI (a DejaVu do H1g), não só com a desta máquina.
+- **Miúdos de teste e de tela** (itens 119, 123, 137, 138, 139 e 140; PR #674): o `teste-pressao --classico` (pareado, informativo;
+  o PPDA daqui não conta a falta, a Wyscout conta — ler o PPDA junto com as faltas e as ações por minuto); os tempos do CI pelo runner
+  NORMAL (o mesmo teste leva ~315 ou ~565 s conforme o runner; o job inteiro anda junto); a espera do impostor da torcida no
+  `teste-estadio` (espera por trabalho do tempo ocioso não desenha a cada volta: no SwiftShader carregado o quadro come o ocioso);
+  as cartas do Editar time em 568×320 (encolher por JS um elemento com `min-height` no CSS: o mínimo do CSS segura — conferir na
+  tela); o `teste-prejogo` sai da tela cheia antes de girar (o toque de teste põe o Chromium headless em tela cheia de verdade); o
+  `toque-botao.js clicarPeloControle` (o `element.click()` e o click sintético do toque são iguais no ouvinte: quem engole clicks
+  precisa de uma marca de origem para os programáticos). Na pausa, os testes P16 (o 3D parado), P17 (a Ajuda), P18 (a pausa combinada
+  do online, num laço próprio com a API de teste `__golaco.online.pausasDeTeste`) e P19 (o Ⓐ depois do toque).
 - **Etapa 5 — corpo humano realista** (dono, 22/10: "vamos trabalhar intensivamente no corpo e face dos jogadores"; plano e
   pesquisa em `golaco/PESQUISA-ETAPA5.md`, contrato "Corpo humano realista — Etapa 5.1" no `CONTRATOS.md`): o Rocketbox
   `Sports_Male_02` (MIT) encaixado nas medidas do jogo (`tools/humano/`, README), 25 ossos do desenho pelas juntas

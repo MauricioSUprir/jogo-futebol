@@ -16,7 +16,7 @@
 
 ---
 
-## 🛠️ B. Correções e regras — ~2 h a fazer ⚙️ *(escolhida em 01/12)*
+## 🛠️ B. Correções e regras — ~1 h a fazer (o item 136 espera o seu aval) ⚙️ *(escolhida em 01/12)*
 
 | nº | o que é | horas |
 |---|---|---|
@@ -45,7 +45,7 @@
 | 127 | ✅ Nenhuma falta tática dentro da própria área (#670) | 1 |
 | 128 | ✅ O vazamento do teste do celular já estava resolvido; a CPU da comemoração medida por fase (a meta vai a você) (#670) | 2 |
 | 136 | 🔎 O download com o TM até o 3D pronto: 4,14 MB na pública e 4,96 na pro (a meta da tela antes do jogo era 3,85); o logo do TM sozinho tem 114 KB | 1 |
-| 137 | 🔎 Um item do teste do estádio (trocar a qualidade não remonta a torcida) oscilou com a máquina carregada | 1 |
+| 137 | ✅ O teste do estádio espera a torcida carregar antes de medir a troca de qualidade (#674) | 1 |
 
 ---
 
@@ -91,7 +91,7 @@
 
 ---
 
-## 📱 F. Telas, HUD, câmera e controles — ~52 h a fazer (~27 h esperam o seu aval ⏳)
+## 📱 F. Telas, HUD, câmera e controles — ~46 h a fazer (~27 h esperam o seu aval ⏳)
 
 | nº | o que é | horas |
 |---|---|---|
@@ -109,10 +109,10 @@
 | 33 | ✅ **Escolher o tempo de jogo e a dificuldade**: 3 a 10 min por tempo e Fácil/Normal/Difícil/Lenda na pausa ("Modo de jogo"; no TM, "Partida e cenas"), na tela antes do jogo ("2 × 4 min \| Normal") e pela Config do TM; nas Batalhas do Ultimate a dificuldade é a da Batalha, travada; a dificuldade muda só a IA adversária, sem mexer em atributo nem física (o Normal é o jogo de hoje): nos testes contra um jogador roteirizado, a IA marca ~0,65 gol por partida no Fácil, 0,9 no Normal, 1,07 no Difícil e 1,2 no Lenda (#618) | 9 |
 | 124 | ✅ **A tela antes do jogo no lugar da janela "Jogar em 3D / Simular"**, em todos os modos do TM: o "Jogar" abre o estádio 3D direto na tela antes do jogo (também a Partida de Base, com 11 ou mais); "Simular partida" fecha o 3D e o TM simula lance a lance, como sempre, com a escalação que a tela mostrou (o Personalizar vale); em pé, a tela "Gire o celular" também tem o "Simular partida"; na Config, "Tela antes do jogo" ou "Sempre simular" (a escolha antiga virou a tela uma vez); sem WebGL 2 simula, com um aviso; o "Simular direto" da Partida rápida simula sem o 3D (até o item 130: saiu, o "Jogar" abre a tela); o X do carregamento agora funciona; o "Simular o resto" da pausa continua no 3D (#620) | 8 |
 | 35 | ✅ **Clássico mais pegado**: no clássico (o TM manda quem é rival de quem) os jogadores da IA dos DOIS times entram mais no bote e o batido segura mais quem escapa; o árbitro é o mesmo. Contra você: a IA faz +23–31% de faltas e leva +32% de amarelos, entra +12% no bote e você chuta ~12% menos (a versão anterior tirava 34% dos seus chutes); seus companheiros entram mais no bote, mas não seguram (o cartão seria seu); na IA × IA (o Simular o resto): botes +47%, faltas +34–38%; gols e chutes do jogo iguais; o seu jogador não muda (o bote dele é o botão) (#619) | 9 |
-| 119 | 🔎 O teste da pressão também com o clássico (informativo) | 1 |
+| 119 | ✅ O teste da pressão também com o clássico, pareado e informativo (#674) | 1 |
 | 120 | 🔎 ⏳ Cartão sem falta no clássico (reclamação, conduta): seria do árbitro | 4 |
 | 121 | 🔎 ⏳ O bote fisicamente mais forte no clássico (chegar mais rápido: mais falta por contato) | 3 |
-| 123 | 🔎 O tempo do teste do clássico no CI | 0,2 |
+| 123 | ✅ O tempo do teste do clássico no CI, pelo log (#674) | 0,2 |
 | 76 | 🔎 Quem sofre o carrinho cai e levanta (hoje só perde velocidade e o domínio) | 8 |
 | 80 | 🔎 ⏳ Carrinho: menos falta antes da bola (o atacante pular o carrinho, ou o contato colado na bola contar como bola primeiro) | 6 |
 | 79 | 🔎 Carrinho: depois do apito, até a cobrança ser montada, a bola não passar por dentro das pernas de quem está deitado | 3 |
@@ -144,9 +144,9 @@
 | 126 | ✅ **Cartão do autor do gol menor e no canto de baixo**: embaixo à direita (no celular, logo acima do "Pular", que fica no mesmo lugar do replay), ~4× menor no PC e ~2× no celular, o nome em maiúsculas e inteiro também no celular pequeno; nunca em cima do autor nem dos outros jogadores (#621) | 3 |
 | 129 | ✅ **O menu aberto no online não pula mais o replay nem a comemoração** (dono, 06/11: "corrige"): como na cena de substituição, a cena segue andando com o menu, a Ajuda ou o Editar time abertos e as teclas e botões são do menu — P/Start e Esc fecham, H abre a Ajuda, Enter e o A do controle apertam o botão em foco; depois de fechar, um aperto novo pula como antes (antes o P, o H, o Enter, o J e o A pulavam a cena e às vezes deixavam o menu aberto); fora do online nada muda (#630) | 0,5 |
 | 130 | ✅ **Partida rápida com o "Jogar"** (dono, 10/11: "não aparece a opção de jogar ... simula direto"): escolhidos os times, o "Jogar" abre a tela antes do jogo (Jogar partida, Visão tática, Personalizar e Simular partida); o "Simular direto", que simulava sem a tela, saiu; "Escalar meu time" continua (#638) | 0,5 |
-| 138 | 🔎 Editar time no celular pequeno (568×320): as cartas do 4-3-3 se sobrepõem | 1,5 |
-| 139 | 🔎 Um teste do pré-jogo quebra quando a página entra em tela cheia | 0,5 |
-| 140 | 🔎 No celular, o botão A do controle logo depois de um toque (até 0,45 s) é ignorado | 1 |
+| 138 | ✅ O Editar time no celular pequeno (568×320) sem cartas encostadas (#674) | 1,5 |
+| 139 | ✅ O teste do pré-jogo sai da tela cheia antes de girar o celular (#674) | 0,5 |
+| 140 | ✅ O botão A do controle logo depois de um toque aperta o botão (#674) | 1 |
 
 ---
 
@@ -362,6 +362,7 @@
 
 ## ✅ Entregue nesta rodada
 
+- 🛠️ Miúdos de teste e de tela: o Editar time no celular pequeno sem cartas encostadas, o botão A do controle logo depois de um toque, o teste do estádio que esperava pouco a torcida carregar, o teste do pré-jogo na tela cheia, o teste da pressão com o clássico e os tempos do CI (itens 119, 123, 137–140, #674).
 - 🌐 O online: o aviso escrito "Conexão instável" virou 3 barrinhas ao lado do menu, como as do celular (verde, amarela, vermelha, e uma piscando quando o outro aparelho parou de mandar sinal); no Online 3D dá para chamar um amigo da sua lista do Total Match direto da sala (só amigos, sem conversa, e você ainda aceita quando ele entra); e na pausa do online o tempo da pausa aparece sem tapar o menu, tem "Continuar a partida", e o "sair" avisa pelo jeito que você apertou (itens 42, 43 e 98, #674).
 - 🎬 Os cortes do gol: depois do abraço a transmissão corta para a torcida do time que marcou (no estádio de cada clube) e para o treinador comemorando na área técnica, antes da reação de quem sofreu; o nome do autor sai antes do corte (item 7, #674).
 - 📷 Câmera e marcas: a câmera aproximada e a da janela em pé do PC seguem a bola como a TV; no Modo Livre a bola alta não sai do quadro; no tiro de meta do celular pequeno a bola não fica debaixo dos botões; na sua falta ou escanteio o CHUTE aparece desde o apito; as marcas do gramado ficaram verdes e com contorno, sem amarelo (itens 85, 86, 88–91, #674).
