@@ -14,7 +14,8 @@ name: Total Match — testes
 #               ~3 min — o 3D contra um bot visto pela outra página e o W.O. gravado por ela, PR 4 —; dois ~1 min, o
 #               campeonato misto; quatro ~3 min, os pontos corridos pela tela; oito ~3 min, o mata-mata com 8 e os bytes; par3d,
 #               PR 5, o jogo contra um amigo no Online 3D do par com o WebRTC de verdade no loopback e o quadro de ensaio) e o
-#               Online 3D com o quadro de ensaio (testar-online3d.mjs; sem a senha do Viverde, o caso dele sai como "pulado") e as
+#               Online 3D com o quadro de ensaio (testar-online3d.mjs; sem a senha do Viverde, o caso dele sai como "pulado"; o
+#               convite pela lista de amigos num job próprio, --caso convite, ~1 min — item 43 da FILA do GOLAÇO) e as
 #               salas antigas jogadas em 3D (testar-salas3d.mjs: o Online de salas e o Duelo do Ultimate pela sessão do Online 3D,
 #               com o WebRTC de verdade no loopback e o quadro de ensaio — item 40 da FILA do GOLAÇO; ~2 min).
 #               O testar-3d.mjs (o GOLAÇO de verdade) fica fora do CI: roda à mão nos PRs que mexem no pedido do 3D
@@ -77,6 +78,12 @@ jobs:
               python3 -m http.server 8283 --bind 127.0.0.1 > /dev/null 2>&1 &
               for i in $(seq 1 30); do curl -sf http://127.0.0.1:8283/index.html > /dev/null && break; sleep 0.5; done
               node ferramentas/testar-online3d.mjs http://127.0.0.1:8283 "$RUNNER_TEMP/prints"
+          - parte: Online 3D, o convite pela lista de amigos
+            # (item 43 do GOLAÇO: só o caso convite — o banco falso com os amigos; o resto do Online 3D é a parte de cima)
+            cmd: |
+              python3 -m http.server 8285 --bind 127.0.0.1 > /dev/null 2>&1 &
+              for i in $(seq 1 30); do curl -sf http://127.0.0.1:8285/index.html > /dev/null && break; sleep 0.5; done
+              node ferramentas/testar-online3d.mjs http://127.0.0.1:8285 "$RUNNER_TEMP/prints" --caso convite
           - parte: salas antigas em 3D (o Online de salas e o Duelo)
             cmd: |
               python3 -m http.server 8284 --bind 127.0.0.1 > /dev/null 2>&1 &

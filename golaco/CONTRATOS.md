@@ -5243,6 +5243,17 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   `teste-hud-minimo --so-online` (H15: a área com ele nas 4 telas ≤ 11/12%, nada encosta nele com os botões de 70 a 140%, 0
   caracteres, o PC ≤ 2,5%). Achado: o degrau do O2 ("20 → 120 → 20 ms") só mudava a latência se um quadro caísse naquele ms exato —
   a volta para 20 ms nunca acontecia (o degrau agora é no relógio da rede).
+- **O convite pela lista de amigos (item 43, 02/12; só no TM — o golaço não muda)**: na sala esperando do Online 3D
+  (`legacy-total-match/js/online3d.js`, protocolo na seção 1 do topo) o anfitrião vê "Chamar um amigo" com os amigos dele do TM ao
+  vivo (`users/{eu}/friends`; os online primeiro, os offline apagados e sem botão; nunca quem não é amigo) e chama um pelo
+  `net.sendInvite(uid, código, cb, {tipo: 'online3d'})` (o mesmo nó `users/{amigo}/invite` dos convites do online de salas, com
+  `tipo`), anotando `convites/{amigo}` na sala. No aparelho do amigo o `net.js` só entrega um convite "online3d" de um AMIGO e com um
+  código válido (o de outro some do banco: as regras deixam qualquer um gravar ali); a janela de convite do `js/online.js` diz
+  "Convite para o Online 3D" — Aceitar = a entrada do link `?online3d=` (o anfitrião ainda aceita ou recusa quem entrou), Recusar =
+  apaga o convite e marca `convites/{eu}/recusou` (por transação, só na sala de pé, do mesmo anfitrião e sem convidado), e o
+  anfitrião vê "{nome} recusou o convite." e "Chamar de novo". Fechar a sala ou aceitar alguém apaga os convites que esperavam (os
+  do mesmo código). Sem chat (o convite não leva texto) e sem estranhos. Teste: `legacy-total-match/ferramentas/testar-online3d.mjs
+  --caso convite` (V1–V8, o banco falso; no CI do TM num job próprio).
 - Avisos (`#online-aviso`, no meio da tela; até o item 42 o `#online-selo` "Conexão instável" no canto de cima à direita, dentro de
   `--sa-r`/`--sa-t`, e fora de cena com a pausa aberta — o X da pausa mora nesse canto): "Aguardando <nome>…", "Pausado por
   <nome> · 0:52", "Você pausou" com "Continuar a partida" e a contagem de 3 s, "<nome> saiu da partida. Vitória por W.O.",
