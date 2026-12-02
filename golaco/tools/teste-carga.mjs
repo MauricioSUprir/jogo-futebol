@@ -47,7 +47,9 @@ const SOB_DEMANDA_ARQ = ['js/render/replay.js', 'js/render/replay-roteiro.js', '
   'js/mocap.js', 'assets/mocap/locomocao.js', 'assets/mocap/cenas.js', 'js/pose-estendida-contas.js',
   // o físico de cada jogador (a altura e a largura pelo look do TM ou pelo sorteio da posição; até chegar, o corpo de hoje, e
   // chegando entra numa rampa)
-  'js/render/fisico.js'];
+  'js/render/fisico.js',
+  // os fotógrafos atrás do gol (item 48: a TV do 1º quadro, a saída no meio-campo, não chega neles; até chegarem, nenhum)
+  'js/render/fotografos.js', 'js/render/fotografos-dados.js'];
 // a fonte da cara do TM na pausa sem ?tm (item 58): só com a pausa na tela ou pela pré-carga dela (main.js SOB.pausa) — nunca no
 // download inicial sem ?tm (com ?tm o tm.css a usa desde o 1º quadro)
 const FONTES_PAUSA = ['assets/tm/fontes/inter-400.woff2', 'assets/tm/fontes/inter-600.woff2', 'assets/tm/fontes/inter-800.woff2'];

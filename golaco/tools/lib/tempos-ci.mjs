@@ -109,6 +109,7 @@ export const TEMPOS_NODE = {
   'teste-sombra-estadio.mjs': 20, // item 46 (medido: ~25 s aqui com outro teste rodando; 29 estádios × 900 pontos com o raio até o sol)
   'teste-cadeiras.mjs': 30, // item 69 (estimado: ~20 s aqui sozinho; as 104 genéricas)
   'teste-cadeiras-estadios.mjs': 40, // item 69, PR 4 (medido: 33 s aqui com 3 linhas de execução — ocupa 3 vagas; ~70 s numa só)
+  'teste-fotografos.mjs': 40, // item 48 (medido: ~37 s aqui com outra frente rodando; as 105 plantas no P5, no C1 e no T1)
   'teste-corrida-cobranca.mjs': 40, // item 70 P1 (medido: ~15 s aqui com outro processo; 01/11, + o C11 com o canhão de 75 cobradores: ~19 s) (01/11, P2: + o canhão de estilos, 68 cobranças)
   'teste-estilos-penalti.mjs': 130, // item 70 P2: 1.760 cobranças da IA em 3 processos + a pessoa, a disputa e a IA (~80 s aqui com 3 processos e a máquina livre; estimado)
   'teste-ossos.mjs': 32, // + O10–O12 da Etapa 5.4 (o canhão de 60 cruzamentos e a grade de 480 chutes: ~+7 s; 31 s aqui, 29/11)

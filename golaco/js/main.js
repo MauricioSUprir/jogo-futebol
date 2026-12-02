@@ -617,6 +617,12 @@ const SOB = {
       if (hud.menuAberto) atualizarPausa(true);
     },
   },
+  // os fotógrafos atrás do gol (item 48): a TV do 1º quadro (a saída no meio-campo) não chega neles
+  fotografos: {
+    carga: null, ok: false,
+    baixar: () => (FOTOGRAFOS_ON ? import('./render/fotografos.js') : Promise.resolve(null)),
+    criar(md) { MOD_FOT = md; criarFotografos(); },
+  },
   fisico: {
     carga: null, ok: false,
     baixar: () => (FISICO_ON ? import('./render/fisico.js') : Promise.resolve(null)),
@@ -756,6 +762,11 @@ let cartaoAutor = null;
 // deles veio da cena (simulação segura): o desenho interpola com o alfa da cena
 const TECNICOS_ON = params.get('tecnicos') !== '0';
 let tecnicos = null, tecAlfaCena = false, tecVisiveis = true;
+// Fotógrafos atrás do gol (item 48; render/fotografos.js sob demanda: SOB.fotografos; ?fotografos=0 nunca baixa): só desenho,
+// lendo a bola desenhada (na comemoração, o autor); até o módulo chegar, nenhum
+const FOTOGRAFOS_ON = params.get('fotografos') !== '0';
+let fotografos = null, MOD_FOT = null;
+const ctxFot = { alvo: { x: 0, y: 0.11, z: 0 }, comemora: 0, prejogo: false, corte: false };
 // x/z de cada treinador no último passo GRAVADO no anel (por time): os passos de uma cena com o mundo parado não são
 // gravados — se ele andou neles, o passo seguinte vira corte (REPLAY.saltoTecnico)
 const tecGravado = [NaN, NaN, NaN, NaN];
@@ -1765,6 +1776,7 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   // (com a câmera da bola parada — a do escanteio sobe atrás do cobrador até em cima da arquibancada, item 66 — as bandeiras de
   // mastro perto da lente abaixam e o fogo e a fumaça dos sinalizadores perto dela somem: revisão R2 do item 65)
   torcida.atualizar(agoraMs / 1000, emocao, cam.camera, som ? som.relogioBatida : null, renderizar, cam.misturaBolaParada > 0 ? cam.camera.position : null);
+  if (fotografos) atualizarFotografos(pausado() || pausaTeste ? 0 : dt, cam.camera, renderizar, _bp);
   if (som) som.atualizar(emocao, pausado(), agoraMs / 1000);
   const td0 = performance.now();
   if (renderizar) { cena3d.desenhar(cam.camera); desenhos3d++; }
@@ -2874,6 +2886,7 @@ function desenharReplay(dt, agoraMs, renderizar = true) {
   // a arquibancada do lado de cá (e a torcida dela) some/aparece pela câmera do replay, como no jogo pela da TV
   campo.atualizar(agoraMs / 1000, diretor.camera, renderizar);
   torcida.atualizar(agoraMs / 1000, emocao, diretor.camera, som ? som.relogioBatida : null, renderizar);
+  if (fotografos) atualizarFotografos(pausado() ? 0 : dt * (diretor.velocidade ?? 1), diretor.camera, renderizar, _bpR);
   if (som) som.atualizar(emocao, pausado(), agoraMs / 1000);
   hud.carga(null); hud.cartao(null);
   hud.placar(mundo.placar?.[0] ?? 0, mundo.placar?.[1] ?? 0);
@@ -2886,6 +2899,24 @@ function desenharReplay(dt, agoraMs, renderizar = true) {
   render.quadros++;
 }
 const semPosicao = () => null;
+/** Os fotógrafos (item 48) quando o módulo e o estádio (o campo: a planta ligada) estão prontos; uma vez. */
+function criarFotografos() {
+  if (!MOD_FOT || fotografos || !cena3d || !campo) return;
+  fotografos = MOD_FOT.criarFotografos(cena3d.cena, { qualidade: qAtual, hora, sombras: QUALIDADE[qAtual].sombras });
+}
+/**
+ * Os fotógrafos (item 48) num quadro: a mira na bola desenhada (bola) — na comemoração no autor, com os da ponta do gol
+ * fotografando; no pré-jogo (prejogo: true) metade com a câmera no olho — e o desenho pela câmera do quadro.
+ */
+function atualizarFotografos(dt, camera, renderizar, bola, prejogo = false) {
+  const A = ctxFot.alvo;
+  ctxFot.prejogo = prejogo; ctxFot.comemora = 0;
+  const a = cenaGol && !prejogo ? cenaGol.autor : null;
+  if (a) { A.x = lerp(a.x0, a.x1, cenaGol.alfa); A.y = 1.3; A.z = lerp(a.z0, a.z1, cenaGol.alfa); ctxFot.comemora = Math.sign(bola.x) || 1; }
+  else if (prejogo) { A.x = 0; A.y = 1.2; A.z = 4; }
+  else { A.x = bola.x; A.y = bola.y; A.z = bola.z; }
+  fotografos.atualizar(dt, ctxFot, camera, renderizar);
+}
 // a lista da análise (referências aos itens do anel; nada alocado por quadro) e quantos jogadores o replay desenhou
 const listaCena = [];
 let desenhadosReplay = 0, ultimaListaReplay = null, ultimoDesenhoReplay = null;
@@ -3529,6 +3560,7 @@ function aplicarQualidade(recriar) {
   const sombras = QUALIDADE[qAtual].sombras;
   bola3d.definirSombras(sombras);
   jog3d.definirSombras(sombras);
+  fotografos?.definirQualidade(qAtual, sombras);
   redimensionar();
   marcarQualidade();
   return recriou;
@@ -4835,7 +4867,7 @@ function comando(c, v, opc) {
     case 'qualidade': if (opc?.imediato) trocarQualidadeJa(v); else trocarQualidadePelaPausa(v); break;
     case 'hora':
       if (v !== 'dia' && v !== 'noite') break;
-      hora = v; cena3d.definirHora(v); campo.definirHora(v); torcida.definirHora(v);
+      hora = v; cena3d.definirHora(v); campo.definirHora(v); torcida.definirHora(v); fotografos?.definirHora(v);
       document.documentElement.classList.toggle('noite', v === 'noite');
       hud.definirEstado({ hora: v });
       prefs.hora = v; salvarPrefs(prefs);
@@ -5070,6 +5102,8 @@ async function iniciar() {
   campo.definirMedidor(() => cena3d.info().render);
   if (MOD_CAD) campo.ligarCadeiras(MOD_CAD);
   campo.definirHora(hora);
+  // os fotógrafos (item 48) que chegaram antes do campo (a pré-carga com a tela cedo): os lugares pela planta dele
+  criarFotografos();
   hud.progresso('Enchendo as arquibancadas…');
   progressoCedo(0.35);
   await proximoQuadro();
@@ -5165,6 +5199,7 @@ async function iniciar() {
     comToque: () => document.documentElement.classList.contains('com-toque'), aoFim: fimDoPrejogo, identidade: IDENT,
     // (item 110) a foto da edição pro nas cartas da escalação (no PC): só a já decodificada
     fotoDe: id => fotoPronta(id),
+    aoQuadro: (dt, camera, renderizar) => { if (fotografos) atualizarFotografos(dt, camera, renderizar, _bp, true); },
   });
   marcarPrejogo();
   marcarSubst();
@@ -5465,9 +5500,9 @@ const api = {
    * chegaram — os testes de navegador esperam por ele depois do pronto (waitForFunction); estado = {replay, editor, cenas}.
    */
   sobDemanda: {
-    ja() { if (!SOB.replay.ok || !SOB.editor.ok || !SOB.cenas.ok || !SOB.cadeiras.ok || !SOB.pausa.ok || !SOB.mocap.ok || !SOB.fisico.ok) carregarSobDemanda().catch(() => {}); return SOB.replay.ok && SOB.editor.ok && SOB.cenas.ok && SOB.cadeiras.ok && SOB.pausa.ok && SOB.mocap.ok && SOB.fisico.ok; },
-    get carregado() { return SOB.replay.ok && SOB.editor.ok && SOB.cenas.ok && SOB.cadeiras.ok && SOB.pausa.ok && SOB.mocap.ok && SOB.fisico.ok; },
-    get estado() { return { replay: SOB.replay.ok, editor: SOB.editor.ok, cenas: SOB.cenas.ok, cadeiras: SOB.cadeiras.ok, pausa: SOB.pausa.ok, mocap: SOB.mocap.ok && !!MOC_D, fisico: SOB.fisico.ok && !!MOD_FIS, prepartida: !!MOD_PP }; },
+    ja() { if (!this.carregado) carregarSobDemanda().catch(() => {}); return this.carregado; },
+    get carregado() { return SOB.replay.ok && SOB.editor.ok && SOB.cenas.ok && SOB.cadeiras.ok && SOB.pausa.ok && SOB.mocap.ok && SOB.fisico.ok && SOB.fotografos.ok; },
+    get estado() { return { replay: SOB.replay.ok, editor: SOB.editor.ok, cenas: SOB.cenas.ok, cadeiras: SOB.cadeiras.ok, pausa: SOB.pausa.ok, mocap: SOB.mocap.ok && !!MOC_D, fisico: SOB.fisico.ok && !!MOD_FIS, fotografos: SOB.fotografos.ok && !!fotografos, prepartida: !!MOD_PP }; },
   },
   /** A tela "Editar time" (aberto, abrir, voltar = PRONTO, esc, aba, rascunho). */
   editor: {
@@ -6298,6 +6333,12 @@ const api = {
     /** O torcedor 3D (testes: as malhas, o modelo e a VAT de render/torcedor3d.js) e a torcida (os dados do quadro). */
     get torcedor3d() { return campo?.torcedor3d ?? null; },
     get torcidaObj() { return torcida ?? null; },
+    /**
+     * Os fotógrafos atrás do gol (item 48; render/fotografos.js, sob demanda): null até chegarem; {info (n, perto, longe, fora,
+     * triangulos, flashes, brilhos, ms, desenhados, niveis), lista, estado (a mira, a câmera erguida e o flash de cada um),
+     * vertices (os da malha agora), malha, brilho, obj}.
+     */
+    get fotografos() { return fotografos ? { info: fotografos.info, lista: fotografos.lista, estado: fotografos.estado, vertices: fotografos.vertices, malha: fotografos.malha, brilho: fotografos.brilho, obj: fotografos } : null; },
     /**
      * O IMPOSTOR octaédrico da torcida (item 69, PR 3: render/impostor.js): {pronto, assando, falhou, ms, spec, blocos,
      * torcedores, mapeados} do impostor, a parte da torcida {ligado, falhou, torcedores, grupos, perto} e o objeto (testes).

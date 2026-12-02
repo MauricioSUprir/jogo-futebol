@@ -11,6 +11,39 @@ function lerp(a, b, t) { return a + (b - a) * t; }
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function suave(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
 
+// Câmera do GOL (o corte depois do gol na partida: render/camera.js efeitoGol com `fechado`; contraprova M5 — o zoom nunca
+// tirava a câmera do lugar, só fechava o quadro): corte seco (o que o diretor de TV faz; corte não enjoa, travelling rápido
+// sim) para um plano fechado na boca do gol: do mesmo lado da câmera de TV (z+, sem inverter esquerda/direita), baixo e bem
+// fora do eixo (~60°) — a rede de fundo estufando de perfil, a bola no bojo e a arquibancada atrás do gol (a torcida
+// explodindo) enchendo o fundo do quadro. Fica até a saída de bola (main.js encerra no 'saida'/'recomeco'; o corte de volta é o
+// da saída); aproxima devagar (o fov fecha 7% em 2,5 s) e dá um tranco curtíssimo na batida. "Reduzir movimento": sem
+// aproximar nem tremer. fov vertical fixo em telas 16:9 ou mais largas (o celular deitado vê mais dos lados); mais estreitas
+// abrem para caber a mesma largura. Aqui (puro) as medidas e a pose sem o tremor (poseCameraGol); o render/camera.js aplica.
+export const CAMERA_GOL = {
+  recuo: 6.5, lateral: 13, altura: 2.6,      // m: antes da linha do gol, para o lado da TV e de altura (~60° do eixo)
+  olharAlem: 1.0, olharY: 1.55, olharBola: 0.2, // olha 1 m além da linha, a 1,55 m de altura, um pouco para o lado da bola
+  fov: 27, aproxima: 0.07, aproximaT: 2.5,
+  celularDesvio: 1.1,                         // m — no celular o olhar vai para a direita (o gol fica longe dos botões)
+  tremor: 0.035, tremorTau: 0.22,
+  maxDuracao: 4,                              // s — sem saída de bola (treino), volta sozinha
+};
+/**
+ * A pose da câmera do gol (sem o tremor) para a bola do gol em (gx, gz): out = {px, py, pz (a lente), lx, ly, lz (o ponto
+ * olhado)}. pequena: o celular (o olhar desviado para a direita, `celularDesvio`).
+ */
+export function poseCameraGol(gx, gz, pequena, out = {}) {
+  const C = CAMERA_GOL, s = gx >= 0 ? 1 : -1, mx = Math.abs(gx);
+  const px = s * (mx - C.recuo), pz = C.lateral;
+  let lx = s * (mx + C.olharAlem), lz = clamp(gz, -3.66, 3.66) * C.olharBola;
+  if (pequena) {
+    // celular: o arco de botões fica à direita — o olhar vai um pouco para a direita e o gol para a esquerda
+    const dx = lx - px, dz = lz - pz, l = Math.hypot(dx, dz) || 1;
+    lx += (-dz / l) * C.celularDesvio; lz += (dx / l) * C.celularDesvio;
+  }
+  out.px = px; out.py = C.altura; out.pz = pz; out.lx = lx; out.ly = C.olharY; out.lz = lz;
+  return out;
+}
+
 /** Mola crítica exata (a mesma de util.js molaCritica), escrevendo no estado: sem alocar. */
 export function mola(est, kx, kv, alvo, w, dt) {
   const y = est[kx] - alvo;
