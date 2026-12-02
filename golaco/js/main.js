@@ -3525,7 +3525,8 @@ function tratarAcao(a) {
   if (pp && pp.aberta) {
     if (a.startsWith('menu-')) { if (hud.menuAberto || hud.ajudaAberta) hud.navegarPad(a.slice(5)); else if (!editor?.aberto) pp.acao(a); return; }
     if (editor?.aberto) { if (a === 'pausa') editor.voltar(); return; }
-    if (hud.ajudaAberta) { if (a === 'pausa' || a === 'ajuda') { hud.fecharAjuda(); voltarParaTela(); } return; }
+    // (a Ajuda é um nível da pausa desde o item 94: o H a fecha — de volta ao 1º nível se veio dele, ou à tela —; o P fecha tudo)
+    if (hud.ajudaAberta && a === 'ajuda') { hud.fecharAjuda(); if (!hud.menuAberto) voltarParaTela(); return; }
     if (hud.menuAberto) { if (a === 'pausa') { hud.fecharMenu(); voltarParaTela(); } return; }
     if (a === 'qps') { mostrarPainel(!hud.qpsVisivel); return; }
     pp.acao(a);
@@ -3554,7 +3555,7 @@ function tratarAcao(a) {
   if (cenaFim && !(cenaFim.tipo === 'fim' && cenaFim.geral) && !pausado() && a !== 'qps' && a !== 'pausa') { proximoBlocoFim(); return; }
   if (a === 'pular') return;
   if (a === 'pausa') {
-    if (hud.ajudaAberta) { hud.fecharAjuda(); return; }
+    // (o P e o Start fecham tudo, também com a Ajuda à vista: ela é um nível da pausa desde o item 94)
     if (hud.menuAberto) hud.fecharMenu(); else { entrada.soltarTudo(); hud.abrirMenu(); }
     return;
   }
@@ -4709,7 +4710,8 @@ function comando(c, v, opc) {
           .catch(() => { /* o navegador recusou: segue sem tela cheia */ });
       }
       break;
-    case 'fechar-ajuda': hud.fecharAjuda(); break;
+    // (a Ajuda aberta pelo H na tela antes do jogo: o Voltar dela fecha a pausa e volta à tela)
+    case 'fechar-ajuda': hud.fecharAjuda(); if (pp?.aberta && !hud.menuAberto) voltarParaTela(); break;
     // a qualidade (item 45, C12): pela pausa com a tela "Ajustando os gráficos…"; a API dos testes (opc.imediato) troca já
     case 'qualidade': if (opc?.imediato) trocarQualidadeJa(v); else trocarQualidadePelaPausa(v); break;
     case 'hora':

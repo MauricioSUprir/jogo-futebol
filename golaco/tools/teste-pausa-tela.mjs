@@ -57,6 +57,12 @@
 //       tentar de novo)" à vista nas Opções — também no celular, onde a linha da qualidade some sem a queda —, numa linha só e
 //       inteira de 844×390 a 568×320, e as Opções sem rolar (o P2); no PC ("Agora: Média … a Alta") em 1280×720 e nas janelas
 //       baixas (1366×600, 1280×520, 1000×520, 800×600). Sem a queda (a base) reprova
+//   P17 (item 94) a "Ajuda e controles" como um NÍVEL da pausa (antes a janela à parte, que rolava no celular deitado): no
+//       celular (844×390 com o entalhe, 667×375, 640×360, 568×320) e no PC (1280×720, 1024×768, 800×600, 1366×600, 1280×520) nada rola
+//       fora da LISTA (o nível e a página), 3 abas (Teclado | Controle | Toque) e um painel, e o nível no P1/P2/P6/S5; a aba de chegada é
+//       a do meio em uso (o toque, o teclado, o controle); ↓ chega à lista e a rola (o contorno do foco à vista), → troca a aba, Esc/Ⓑ
+//       voltam ao 1º nível com o foco no item e de novo fecham; o toque escolhe a aba e o Voltar volta; o H no jogo abre a pausa na
+//       Ajuda e o Esc fecha (--so ajuda). Reprova na base
 //   P16 (item 96) o 3D PARADO com a pausa aberta (fora do online): pelo relógio de verdade, os desenhos do 3D por segundo com a pausa
 //       aberta ≤ 1 e ≤ 30% da fechada (os do laço) e com o Editar time aberto; um comando que muda o que se vê (o Horário nas Opções) desenha
 //       e a tela muda (a noite mais escura no print), a janela que muda de tamanho desenha (a tela não fica preta), a volta do editor
@@ -65,7 +71,7 @@
 //   S1  o mundo parado com a pausa aberta (0 passos em 60 quadros; 10 em 10 fechada); no online o jogo anda (de propósito: ≥ 1 passo
 //       e ≥ 40% dos passos POR QUADRO do rAF de B da janela fechada — item 45, C15)
 //   S2  0 erros no console        S5  a menor letra ≥ 11 px (o campinho ≥ 10 em 568×320)
-//   node tools/teste-pausa-tela.mjs [--raiz <pasta golaco>] [--so cel|pc|tm|online|notas|queda|quadros]
+//   node tools/teste-pausa-tela.mjs [--raiz <pasta golaco>] [--so cel|pc|tm|online|notas|queda|quadros|ajuda]
 // (--raiz: mede outra cópia do jogo — a base a5abaa4e tem de REPROVAR)
 import path from 'node:path';
 import { servidor, abrir, RAIZ as RAIZ_PADRAO } from './lib/navegador.mjs';
@@ -88,7 +94,7 @@ const res = [];
 const meta = (nome, medido, alvo, ok) => { res.push({ nome, medido, alvo, ok: !!ok }); console.log(`${ok ? 'PASSOU  ' : 'REPROVOU'}  ${nome}\n          ${medido}  (alvo: ${alvo})`); };
 const erros = [];
 // as coletas das metas (cada sessão soma aqui; as metas saem no fim)
-const P = { p1: [], p1n: 0, p2: [], p2n: 0, p6: [], p6n: 0, s5: [], s5n: 0, p3: [], p4: [], p5: [], p7: [], p8: [], p9: [], p10: [], p10custo: [], s1: [], p11: [], p11n: 0, p12: [], p13: [], p15: [], p16: [] };
+const P = { p1: [], p1n: 0, p2: [], p2n: 0, p6: [], p6n: 0, s5: [], s5n: 0, p3: [], p4: [], p5: [], p7: [], p8: [], p9: [], p10: [], p10custo: [], s1: [], p11: [], p11n: 0, p12: [], p13: [], p15: [], p16: [], p17: [] };
 // (item 125) a área do campo da BASE (29d67bad; o mapa do item 125, a mesma pausa, com o entalhe no celular) e a meta de cada tela
 const CAMPO_BASE = { '1920x1010': [554, 444, 1.30], '1280x720': [362, 290, 1.30], '1024x768': [285, 228, 1.30], '844x390': [282, 226, 1.30], '667x375': [282, 226, 1.15], '568x320': [220, 173, 1.10] };
 const CORTADOS_MAX = { '1920x1010': 0, '1280x720': 0, '1024x768': 0, '844x390': 0, '667x375': 1, '568x320': 5 };
@@ -1124,6 +1130,163 @@ async function sessaoQueda() {
   }
 }
 
+// ------------------------------------------------------------------ sessão: a Ajuda como um nível da pausa (item 94; P17)
+/** A Ajuda na tela agora: aberta como um nível da pausa?, o que rola fora da lista, as abas, o painel, a lista e o foco. Na página. */
+const MEDIR_AJUDA = () => {
+  const vis = e => !!e && !e.hidden && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden';
+  const aj = document.getElementById('ajuda'), menu = document.getElementById('menu');
+  if (!vis(aj)) return { aberta: false };
+  const lista = aj.querySelector('.ajuda-conteudo');
+  // o que rola fora da lista: a Ajuda, os pais dela e os filhos que não são a lista nem estão dentro dela (overflow que rola)
+  const cands = [aj, ...aj.querySelectorAll('*')].filter(e => !lista || (e !== lista && !lista.contains(e)));
+  for (let p = aj.parentElement; p && p !== document.documentElement; p = p.parentElement) cands.push(p);
+  const rolam = cands.filter(e => { const o = getComputedStyle(e).overflowY; return /auto|scroll/.test(o) && e.scrollHeight - e.clientHeight > 1; })
+    .map(e => `${e.id || String(e.className).split(' ')[0] || e.tagName} ${e.scrollHeight - e.clientHeight}`);
+  const abas = [...aj.querySelectorAll('[role="tab"]')].filter(vis);
+  const paineis = [...aj.querySelectorAll('[role="tabpanel"]')].filter(vis);
+  const sel = abas.find(b => b.getAttribute('aria-selected') === 'true');
+  const a = document.activeElement;
+  return {
+    aberta: true, nivel: !!menu && menu.contains(aj) && vis(menu), rolam, abas: abas.map(b => b.textContent.trim()), aba: sel?.dataset.aba ?? null,
+    paineis: paineis.map(p => p.id), lista: lista ? { foco: lista.tabIndex >= 0, rola: lista.scrollHeight - lista.clientHeight, top: lista.scrollTop } : null,
+    ativo: a ? (a.dataset?.aba ? `aba:${a.dataset.aba}` : a.classList?.contains('ajuda-conteudo') ? 'lista' : a.dataset?.cmd ?? a.id ?? a.tagName) : null,
+    anelLista: lista && a === lista ? getComputedStyle(lista).boxShadow !== 'none' || getComputedStyle(lista).outlineStyle !== 'none' : null,
+    entrada: menu?.dataset.entrada ?? null,
+  };
+};
+/**
+ * P17 (item 94): a "Ajuda e controles" como um nível da pausa — antes uma janela à parte que rolava no celular deitado. Em cada tela
+ * do celular (844×390 com o entalhe, 667×375, 640×360 e 568×320) e do PC (1280×720, 1024×768, 800×600, 1366×600 e 1280×520): aberta
+ * pelo item da pausa, ela é um NÍVEL da pausa (dentro do #menu), nada rola fora da lista (o nível e a página; a lista é a única que
+ * rola), as 3 abas e UM painel, e o nível passa no P1/P2/P6/S5 (nada encosta nem corta, alvos, letras). No 844×390 (toque) e no
+ * 1280×720 (teclado e controle): a aba de chegada é a do meio em uso (o toque → Toque, o teclado → Teclado, o controle → Controle);
+ * ↓ das abas chega à lista e ↓ nela a ROLA (o contorno do foco à vista); → nela troca a aba; Esc / Ⓑ voltam ao 1º nível com o foco
+ * em "Ajuda e controles" e de novo fecham; o H no jogo abre a pausa já na Ajuda e o Esc fecha tudo; tocar numa aba a escolhe. Na
+ * base reprova (a janela à parte, que rola).
+ */
+async function sessaoAjuda() {
+  const PC_A = [PC, [1024, 768], [800, 600], [1366, 600], [1280, 520]];
+  for (const [toque, telas] of [[true, CEL], [false, PC_A]]) {
+    const rot = toque ? 'celular' : 'PC';
+    const s = await abrir({ largura: telas[0][0], altura: telas[0][1], dpr: 1, toque });
+    const pg = s.pagina;
+    try {
+      await pg.goto(`${srv.url}index.html?${Q}${toque ? '&toque=1&entalhe=1' : ''}`, { waitUntil: 'load' });
+      await pronta(pg);
+      await carregarPausa(pg);
+      await manual(pg);
+      const abrirAjudaPeloItem = async () => {
+        await abrirPausa(pg);
+        await pg.evaluate(() => document.querySelector('#menu-acoes [data-cmd="ajuda"]')?.click());
+        await quadros(pg, 2);
+      };
+      for (const [W, H] of telas) {
+        await pg.setViewportSize({ width: W, height: H });
+        await pg.waitForTimeout(80);
+        await abrirAjudaPeloItem();
+        const a = await pg.evaluate(MEDIR_AJUDA);
+        const m = await pg.evaluate(MEDIR);
+        if (a.aberta && a.nivel) { conferirNivel(`ajuda ${rot} ${W}×${H}`, m, !toque); const p = problemasP1({ ...m, linhas: [], foco: [] }, [], { cartao: false, pc: !toque }).filter(x => !/cartão|ordem|topo a/.test(x)); if (p.length) P.p1.push(`ajuda ${rot} ${W}×${H}: ${p.join('; ')}`); }
+        const ok = a.aberta && a.nivel && a.rolam.length === 0 && a.abas.length === 3 && a.paineis.length === 1 && !!a.lista?.foco;
+        P.p17.push({ ok, medido: `${rot} ${W}×${H}: ${!a.aberta ? 'não abriu' : `${a.nivel ? 'nível da pausa' : 'JANELA À PARTE'}; rolam ${a.rolam.join(', ') || 'nada'} fora da lista (a lista ${a.lista?.rola ?? '—'} px)`
+          + `; ${a.abas.length} abas, ${a.paineis.length} painel`}` });
+      }
+      await pg.setViewportSize({ width: telas[0][0], height: telas[0][1] });
+      await pg.waitForTimeout(80);
+      // o meio de entrada em uso escolhe a aba de chegada; a navegação pelo teclado (PC) e pelo controle (os dois)
+      const meios = toque ? ['toque', 'pad'] : ['teclado', 'pad'];
+      for (const meio of meios) {
+        // (2 quadros com a pausa fechada: o 1º depois dela solta tudo o que estava apertado — main.js pausaAntes)
+        await pg.evaluate(() => { const g = window.__golaco; g.fecharMenu(); document.activeElement?.blur?.(); for (let i = 0; i < 2; i++) g.relogio.avancar(16.7, { desenhar: false }); });
+        await quadros(pg, 2);
+        const kb = pg.keyboard;
+        // o controle: um getGamepads falso (o padrão "standard": 0 Ⓐ, 1 Ⓑ, 9 Start, 12–15 a cruz), apertado com o relógio manual — o
+        // meio em uso vira 'pad' como com um controle de verdade (entrada.js)
+        if (meio === 'pad') await pg.evaluate(() => {
+          const b = Array.from({ length: 17 }, () => ({ pressed: false, value: 0, touched: false }));
+          window.__pad = { id: 'falso', index: 0, connected: true, mapping: 'standard', buttons: b, axes: [0, 0, 0, 0], timestamp: 0 };
+          navigator.getGamepads = () => [window.__pad, null, null, null];
+        });
+        const BOTAO = { Escape: 1, Enter: 0, ArrowDown: 13, ArrowUp: 12, ArrowLeft: 14, ArrowRight: 15, Start: 9 };
+        const passo = async k => {
+          if (meio === 'teclado') { await kb.press(k); await pg.evaluate(() => window.__golaco.relogio.avancar(16.7, { desenhar: false })); }
+          else await pg.evaluate(i => {
+            const g = window.__golaco, bt = window.__pad.buttons[i];
+            bt.pressed = true; bt.value = 1; g.relogio.avancar(16.7, { desenhar: false });
+            bt.pressed = false; bt.value = 0; g.relogio.avancar(16.7, { desenhar: false }); g.relogio.avancar(16.7, { desenhar: false });
+          }, BOTAO[k]);
+          await quadros(pg, 1);
+        };
+        // abrir a pausa pelo meio e chegar à Ajuda como a pessoa
+        let diag = '';
+        if (meio === 'toque') {
+          const b = await centro(pg, '#btn-menu');
+          await pg.touchscreen.tap(b.x, b.y); await quadros(pg, 2);
+          const it = await centro(pg, '#menu-acoes [data-cmd="ajuda"]');
+          await pg.touchscreen.tap(it.x, it.y); await quadros(pg, 2);
+        } else {
+          await passo(meio === 'teclado' ? 'Escape' : 'Start');
+          await quadros(pg, 2);
+          let no = null;
+          for (let k = 0; k < 12; k++) {
+            no = await pg.evaluate(() => document.activeElement?.dataset?.cmd ?? null);
+            if (no === 'ajuda') break;
+            await passo('ArrowDown');
+          }
+          if (no !== 'ajuda') diag = `o foco não chegou ao item (${no}; pausa ${await pg.evaluate(() => !document.getElementById('menu').hidden)})`;
+          await passo('Enter');
+        }
+        const a0 = await pg.evaluate(MEDIR_AJUDA);
+        const esperada = meio === 'toque' ? 'toque' : meio;
+        let r = `${meio}: chega na aba ${a0.aba ?? '—'} (${a0.entrada})${diag ? ` [${diag}]` : ''}`;
+        let ok = a0.aberta && a0.aba === esperada;
+        if (meio === 'toque') {
+          // tocar numa aba a escolhe (e o painel dela)
+          const t = await centro(pg, '#aba-ajuda-teclado');
+          if (t) { await pg.touchscreen.tap(t.x, t.y); await quadros(pg, 2); }
+          const a1 = await pg.evaluate(MEDIR_AJUDA);
+          ok &&= a1.aba === 'teclado' && a1.paineis.join() === 'ajuda-teclado';
+          r += `; o toque em Teclado → ${a1.aba} (${a1.paineis.join()})`;
+          // o Voltar tocado volta ao 1º nível
+          const v = await centro(pg, '#ajuda [data-cmd="fechar-ajuda"]');
+          if (v) { await pg.touchscreen.tap(v.x, v.y); await quadros(pg, 2); }
+          const st = await pg.evaluate(() => ({ menu: !document.getElementById('menu').hidden, ajuda: !document.getElementById('ajuda').hidden, nivel: window.__golaco.pausa.nivel }));
+          ok &&= st.menu && !st.ajuda;
+          r += `; o Voltar → ${st.menu ? `pausa (${st.nivel})` : 'fechou'}`;
+        } else {
+          // ↓ das abas até a lista; ↓ nela rola; → troca a aba; Esc volta ao 1º nível (o foco no item) e fecha
+          for (let k = 0; k < 4; k++) { const x = await pg.evaluate(MEDIR_AJUDA); if (x.ativo === 'lista') break; await passo('ArrowDown'); }
+          const b0 = await pg.evaluate(MEDIR_AJUDA);
+          await passo('ArrowDown');
+          const b1 = await pg.evaluate(MEDIR_AJUDA);
+          await passo('ArrowRight');
+          const b2 = await pg.evaluate(MEDIR_AJUDA);
+          await passo('Escape');
+          const b3 = await pg.evaluate(() => ({ menu: !document.getElementById('menu').hidden, ajuda: !document.getElementById('ajuda').hidden, foco: document.activeElement?.dataset?.cmd ?? null }));
+          await passo('Escape');
+          const b4 = await pg.evaluate(() => ({ menu: !document.getElementById('menu').hidden }));
+          const abaDepois = { teclado: 'pad', pad: 'toque', toque: 'teclado' }[esperada];
+          ok &&= b0.ativo === 'lista' && b0.anelLista && b1.lista?.top > b0.lista?.top && b2.aba === abaDepois && b2.ativo === 'lista' && b3.menu && !b3.ajuda && b3.foco === 'ajuda' && !b4.menu;
+          r += `; ↓ até ${b0.ativo} (contorno ${b0.anelLista ? 'à vista' : 'NÃO'}), ↓ rola ${b0.lista?.top ?? '—'} → ${b1.lista?.top ?? '—'} px, → aba ${b2.aba}; Esc → ${b3.menu && !b3.ajuda ? `1º nível, foco ${b3.foco}` : 'não voltou'}; Esc → ${b4.menu ? 'aberta' : 'fechou'}`;
+        }
+        P.p17.push({ ok, medido: `${rot} ${r}` });
+        if (meio === 'pad') await pg.evaluate(() => { navigator.getGamepads = () => [null, null, null, null]; });
+      }
+      // o H no jogo abre a pausa já na Ajuda; o Esc fecha tudo (PC)
+      if (!toque) {
+        await pg.evaluate(() => { window.__golaco.fecharMenu(); document.activeElement?.blur?.(); });
+        await quadros(pg, 2);
+        await pg.keyboard.press('KeyH'); await quadros(pg, 2);
+        const h = await pg.evaluate(MEDIR_AJUDA);
+        await pg.keyboard.press('Escape'); await quadros(pg, 2);
+        const fim = await pg.evaluate(() => !document.getElementById('menu').hidden || !document.getElementById('ajuda').hidden);
+        P.p17.push({ ok: h.aberta && h.nivel && !fim, medido: `PC: o H no jogo → ${h.aberta ? (h.nivel ? 'a pausa na Ajuda' : 'a janela à parte') : 'nada'}; o Esc → ${fim ? 'NÃO fechou' : 'o jogo'}` });
+      }
+    } catch (e) { erros.push(`ajuda ${rot}: ${e.stack ?? e}`); P.p17.push({ ok: false, medido: `${rot}: ${String(e.message ?? e).slice(0, 140)}` }); }
+    finally { erros.push(...s.erros.map(x => `ajuda ${rot}: ${x}`)); await s.navegador.close(); }
+  }
+}
+
 // ------------------------------------------------------------------ sessão: o 3D parado com a pausa aberta (item 96; P16)
 /**
  * P16 (item 96): com o relógio de verdade (o laço do rAF), os desenhos do 3D por segundo (__golaco.pausa.desenhos3d) com a pausa
@@ -1230,6 +1393,7 @@ if (!SO || SO === 'online') await sessaoOnline();
 if (!SO || SO === 'notas') await sessaoNotas();
 if (!SO || SO === 'queda') await sessaoQueda();
 if (!SO || SO === 'quadros') await sessaoQuadros();
+if (!SO || SO === 'ajuda') await sessaoAjuda();
 await srv.fechar();
 
 // ------------------------------------------------------------------ as metas
@@ -1258,6 +1422,8 @@ if (P.p10custo.length || P.p10.length) {
   console.log('          custos (toques / teclas / apertos do controle, a partir do jogo):');
   for (const n of nomes) console.log(`            ${n}: ${custo('toque', n) ?? '-'} / ${custo('teclado', n) ?? '-'} / ${custo('controle', n) ?? '-'}`);
 }
+if (P.p17.length) meta('P17 (item 94) a "Ajuda e controles" como um nível da pausa: nada rola fora da lista, 3 abas e 1 painel, a aba do meio em uso, a lista que rola pelas setas e pelo controle com o foco à vista, Esc um nível',
+  P.p17.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'tudo certo', P.p17.every(x => x.ok));
 if (P.p16.length) meta('P16 (item 96) o 3D parado com a pausa aberta: ≤ 1 desenho/s aberta e com o editor; desenha na mudança (o Horário, o tamanho, a volta do editor) e volta a andar fechada',
   P.p16.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'aberta ≤ 1/s e ≤ 30% da fechada; ≥ 1 desenho em cada mudança; fechada de novo ≥ 0,5/s', P.p16.every(x => x.ok));
 if (P.p15.length) meta('P15 a linha da queda automática da qualidade (item 45, C12): à vista nas Opções (também no celular), uma linha inteira no celular, sem rolar',
