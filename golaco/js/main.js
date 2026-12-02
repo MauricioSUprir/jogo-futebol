@@ -1057,6 +1057,10 @@ function tempoAteBola(j, b) {
 function faseDoMundo() {
   const m = mundo;
   if (m.posse != null) return timeDe(m.posse) === TIME_HUMANO ? 'ataque' : 'defesa';
+  // a bola parada do meu time, da bola morta até rolar (item 90): o ataque desde o apito — na montagem a posse fica sem dono
+  // até o cobrador pegar a bola (~1 s na falta e no escanteio) e os botões eram os da DEFESA (o grande, TROCAR); a do
+  // adversário segue defesa. Só a página: cada botão manda o bit dele (o mundo não lê a fase)
+  if (m.parada && !m.parada.rolou) return m.parada.time === TIME_HUMANO ? 'ataque' : 'defesa';
   if (m.voo && timeDe(m.voo.de) === TIME_HUMANO) return 'ataque';
   const c = jogadorPorId(m, idControlado());
   if (c && c.recebe) return 'ataque';
