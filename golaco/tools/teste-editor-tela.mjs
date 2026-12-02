@@ -15,8 +15,9 @@
 //      PRONTO/Continuar → formação no mundo.
 //   8  Táticas: Baixa → 2 × "›" → Alta e a prévia muda (soma dos pixels) → PRONTO → linha 2 no mundo.
 //   9  Desfazer tudo: depois de uma troca, rascunho = mundo; PRONTO sem diferença não põe nada na fila.
-//  10  Nada encosta (6 telas × 3 abas × 3 estados): alvos ≥ 48 px, folga ≥ 4 px, área segura, nomes
-//      inteiros, sem rolagem horizontal, toda lista que rola alcança o último item.
+//  10  Nada encosta (7 telas × 3 abas × 3 estados): alvos ≥ 48 px (44 em 568×320: item 138), folga ≥ 4 px, área segura, nomes
+//      inteiros, sem rolagem horizontal, toda lista que rola alcança o último item. (item 138) Em 568×320 as cartas do
+//      campinho encostavam (0 px entre as da linha de 4; também na base): reprova a base.
 //  11  Girar o celular (844×390 → 390×844) com uma carta escolhida: "Gire o celular" cobre o editor
 //      (o jogo só roda deitado — dono, 10/10); deitando de novo, rascunho e escolha continuam, e o 10.
 //      O layout em pé do editor continua conferido no 10 numa janela estreita de PC (sem toque).
@@ -24,7 +25,7 @@
 //  13  Sem erro no console em nenhuma tela.
 //  14  Fim de jogo: faixa "Fim de jogo" com o placar e "Jogar de novo" (também no lugar de Continuar
 //      na pausa); o botão começa outra partida.
-//  15  (item 125, o sistema tipográfico) nas 6 telas × 3 abas do 10: nenhuma letra abaixo de 11 px (T2; na base 4 classes com 10 px:
+//  15  (item 125, o sistema tipográfico) nas 7 telas × 3 abas do 10: nenhuma letra abaixo de 11 px (T2; na base 4 classes com 10 px:
 //      a posição, o número, o grupo e o selo da carta) e toda família pedida com @font-face ou do sistema (T1).
 //  16  (item 125, revisões V1/R3/V2/V4) com ?tm e os nomes de camisa do TM longos e acentuados (Albuquerqu, Guimarães, Gonçalves,
 //      Conceição, Ávila…) em 1920×1010 (PC), 568×320 (toque) e 375×667 (janela de PC em pé): a tinta dos acentos e do cedilha
@@ -103,8 +104,8 @@ async function clicar(pg, sel) {
  * numa lista que rola é recortado pelo retângulo dela); tudo dentro da área segura; nomes inteiros;
  * sem rolagem horizontal da página; cada lista que rola alcança o último item.
  */
-async function conferirEditor(pg) {
-  return pg.evaluate(() => {
+async function conferirEditor(pg, alvoMin = 48) {
+  return pg.evaluate(alvoMin => {
     const raiz = document.getElementById('editar-time');
     const W = innerWidth, H = innerHeight;
     const sonda = document.createElement('div');
@@ -140,7 +141,7 @@ async function conferirEditor(pg) {
     const caixas = [];
     for (const b of botoes) {
       const r = b.getBoundingClientRect();
-      if (r.width < 47.5 || r.height < 47.5) problemas.push(`${nome(b)} com ${r.width.toFixed(0)}×${r.height.toFixed(0)} px (< 48)`);
+      if (r.width < alvoMin - 0.5 || r.height < alvoMin - 0.5) problemas.push(`${nome(b)} com ${r.width.toFixed(0)}×${r.height.toFixed(0)} px (< ${alvoMin})`);
       const c = recorte(b);
       if (c) caixas.push({ n: nome(b), c, el: b });
     }
@@ -181,7 +182,7 @@ async function conferirEditor(pg) {
       problemas,
       resumo: `${botoes.length} botões, ${textos.length} textos${cr ? `, campinho ${cr.width.toFixed(0)}×${cr.height.toFixed(0)}` : ''}${kr ? `, carta ${kr.width.toFixed(0)}×${kr.height.toFixed(0)}` : ''}, ${roladores.length} rola`,
     };
-  });
+  }, alvoMin);
 }
 
 // ====================================================================== PC 1280×720 (itens 1–4, 7–9)
@@ -523,12 +524,16 @@ async function conferirEditor(pg) {
   } finally { await navegador.close(); }
 }
 
-// ====================================================================== 10) nada encosta (6 telas)
+// ====================================================================== 10) nada encosta (7 telas)
 const TELAS = [
   { nome: '1280×720', largura: 1280, altura: 720 },
   { nome: '844×390 entalhe', largura: 844, altura: 390, dpr: 2, toque: true, entalhe: true },
   { nome: '812×375 entalhe', largura: 812, altura: 375, dpr: 2, toque: true, entalhe: true },
   { nome: '667×375', largura: 667, altura: 375, dpr: 2, toque: true },
+  // (item 138) o celular deitado mais baixo (o iPhone SE de 1ª geração; a pausa também mede ele): o campinho tem 240 px úteis de
+  // altura para as 5 cartas de uma linha de 4 ou 5 — com 48 px elas encostavam (0 px de folga, também na base). Ali a carta do
+  // campinho encolhe até caber (editor-time.js tamanhoCarta) e o alvo mínimo é o de 44 px (Apple HIG; a pausa usa 28 em 568×320)
+  { nome: '568×320', largura: 568, altura: 320, dpr: 2, toque: true, alvo: 44 },
   // em pé: o celular mostra "Gire o celular" (o jogo só roda deitado); o layout em pé do editor vale
   // para a janela estreita do PC
   { nome: '390×844 janela de PC', largura: 390, altura: 844, dpr: 2 },
@@ -544,7 +549,7 @@ for (const t of TELAS) {
     const textos = [], tipos = [];
     let ok = true, okTipo = true;
     const conferir = async rot => {
-      const l = await conferirEditor(pg);
+      const l = await conferirEditor(pg, t.alvo ?? 48);
       if (l.problemas.length) ok = false;
       textos.push(`${rot}: ${l.resumo}${l.problemas.length ? ' — ' + l.problemas.slice(0, 4).join('; ') : ''}`);
       // (item 125) T1/T2: a letra mínima e as famílias pedidas, com as fontes carregadas
@@ -569,7 +574,7 @@ for (const t of TELAS) {
     await conferir('táticas');
     await toque(pg, '#editar-time [data-previa="com"]');
     await conferir('com a bola');
-    meta(`10 ${t.nome}: nada encosta (≥ 48 px, folga ≥ 4, área segura, nomes inteiros, listas)`, textos.join(' | '), ok && pendente === 1);
+    meta(`10 ${t.nome}: nada encosta (≥ ${t.alvo ?? 48} px, folga ≥ 4, área segura, nomes inteiros, listas)`, textos.join(' | '), ok && pendente === 1);
     meta(`15 ${t.nome}: letras ≥ 11 px e famílias com @font-face ou do sistema (o sistema tipográfico do item 125)`, tipos.join(' | '), okTipo);
     meta(`13 ${t.nome}: sem erro no console`, erros.length ? erros.slice(0, 3).join(' | ') : '0', erros.length === 0);
   } catch (e) {

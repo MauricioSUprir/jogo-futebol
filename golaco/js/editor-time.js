@@ -104,7 +104,11 @@ export function tamanhoCarta(modo, W, H, k = 1) {
   const lim = modo === 'pc' ? [Math.round(104 * k), Math.round(64 * k)] : modo === 'deitado' ? [76, 48] : [96, 64];
   const minH = modo === 'empe' ? 52 : 48;
   const cw = Math.max(56, Math.min(lim[0], Math.floor((Wc - 24) / 5), modo === 'empe' ? Math.floor((W - 44) / 5) : Infinity));
-  const ch = Math.max(48, Math.min(lim[1], Math.max(minH, Math.floor((Hc - 24) / 5))));
+  let ch = Math.max(48, Math.min(lim[1], Math.max(minH, Math.floor((Hc - 24) / 5))));
+  // (item 138) o celular deitado mais baixo (568×320: 240 px úteis): 5 cartas de 48 numa coluna encostavam (a linha de 4 e a de 5
+  // usam as 5 alturas de vaga, passo (Hc − ch) / 4 = 48). Ali a carta encolhe até o passo deixar 4 px entre elas, nunca abaixo
+  // de 44 (o alvo mínimo da Apple); acima de 256 px úteis, nada muda
+  if (modo === 'deitado' && (Hc - ch) / 4 < ch + 4) ch = Math.max(44, Math.floor((Hc - 16) / 5));
   return { cw, ch };
 }
 
@@ -517,7 +521,8 @@ export function criarEditorTime(opc) {
         const p = posicaoNaTela(v, W, H, cw, ch, vertical);
         const s = bt.style;
         s.left = `${(p.x - cw / 2).toFixed(1)}px`; s.top = `${(p.y - ch / 2).toFixed(1)}px`;
-        s.width = `${cw}px`; s.height = `${ch}px`;
+        // (o min-height de 48 do .carta não segura a carta de 44 do item 138)
+        s.width = `${cw}px`; s.height = `${ch}px`; s.minHeight = `${ch}px`;
       }
     }
     ajustarNomes();
