@@ -329,8 +329,11 @@ function longeDosSolidos(c, a) {
   if ((a.goleiro && j.mergulho) || (j.carrinho && carrinhoAtivo(j, c.mF.tick))) return;
   // já DENTRO de um sólido no apito (quem correu atrás da bola para dentro do gol) ou atrás das placas (quem foi buscar a
   // bola lá fora): reaparece do lado de dentro, para o meio do campo, `folga` m além da borda, parado — senão andava através
-  // delas para voltar
-  const fora = (x, z) => solidoEm(x, 0.9, z, S.raio, false) || Math.abs(x) > MX + 4.2 || Math.abs(z) > MZ + 4.2;
+  // delas para voltar. Atrás da linha de fundo AO LADO DO GOL (a rede do lado e os postes no caminho de volta: 02/12, a cena
+  // da semente 723 do teste-cenas — o zagueiro 4,6 m atrás da linha, 0,8 m ao lado do poste, voltava pelo poste) também:
+  // reaparece na frente da linha
+  const fora = (x, z) => solidoEm(x, 0.9, z, S.raio, false) || Math.abs(x) > MX + 4.2 || Math.abs(z) > MZ + 4.2
+    || (Math.abs(x) > MX && Math.abs(z) < CAMPO.gol.largura / 2 + 2.5);
   if (fora(j.x, j.z)) {
     const l = Math.hypot(j.x, j.z) || 1, ux = -j.x / l, uz = -j.z / l;
     let x = j.x, z = j.z;

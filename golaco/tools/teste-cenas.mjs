@@ -1224,6 +1224,7 @@ if (cenasFim.length && roda('FIM')) {
   reg('F-fim câmera: fora de sólidos, ≤ 5,5 m além das linhas, fora do gol, lente ≥ 2,5 m', resumoCamera(rs), '0, 0, 0, ≥ 2,5 m', rs.every(okCamera));
   if (detalhe) for (const x of cenasFim) if (!okCamera(x.r)) console.log('cameraFim', x.caso, x.sem, JSON.stringify({ lente: x.r.piorLente, solido: x.r.piorSolido }), 'placar', JSON.stringify(x.placar), 'th', x.plano.timeHumano);
   if (detalhe) for (const x of cenasFim) if (x.solido) console.log('solidoFim', x.caso, x.sem, JSON.stringify(x.piorSolido), 'placar', JSON.stringify(x.placar), 'th', x.plano.timeHumano);
+  if (detalhe) for (const x of cenasFim) if (x.solido) console.log('F-fim sólido', x.caso, x.sem, x.solido, JSON.stringify(x.piorSolido));
   reg('F-fim ninguém dentro de sólido do estádio (o corpo a 0,9 m)', `${cenasFim.reduce((s, x) => s + x.solido, 0)} ticks${cenasFim.find(x => x.solido) ? ` (ex.: ${JSON.stringify(cenasFim.find(x => x.solido).piorSolido)})` : ''}`, '0', cenasFim.every(x => x.solido === 0));
   const v2 = Math.max(...cenasFim.map(x => x.v2));
   reg('F-fim 2,0 s depois do apito ninguém acima de 1,6 m/s', `máx ${f2(v2)} m/s`, '≤ 1,6', v2 <= 1.6);

@@ -170,7 +170,9 @@ export function rodarPartida(Pm, sem, cena, min, opc = {}) {
     // o jogador de linha mais perto da bola (para a bola solta)
     let maisPerto = null, dMin = Infinity;
     for (const j of m.jogadores) {
-      if (j.posicao === 'GOL' || j.papel === 'parado' || j.papel === 'marcador') continue;
+      // (item 75: quem está no carrinho não domina — sim.js — e não é "da bola": o carrinho que erra a bola é o desarme que
+      // falhou, não o jogador que passou da bola quase dominada; sem o carrinho da IA, nada muda)
+      if (j.posicao === 'GOL' || j.papel === 'parado' || j.papel === 'marcador' || j.carrinho) continue;
       const d = Math.hypot(b.p.x - j.x, b.p.z - j.z);
       if (d < dMin) { dMin = d; maisPerto = j; }
     }
@@ -179,6 +181,7 @@ export function rodarPartida(Pm, sem, cena, min, opc = {}) {
       if (opc.so != null && j.id !== opc.so) continue;
       const dx = b.p.x - j.x, dz = b.p.z - j.z, d = Math.hypot(dx, dz);
       const w = jan.get(j.id);
+      if (w && j.carrinho) { jan.delete(j.id); continue; } // (deslizou com a janela aberta: o desarme, não o passar da bola)
       if (w) {
         // outro jogador ficou com a bola / tocou: acabou
         const outro = (m.posse != null && m.posse !== j.id) || ev.some(x => (x.tipo === 'toque' || x.tipo === 'roubada' || x.tipo === 'bateuCorpo' || x.tipo === 'passe' || x.tipo === 'chute') && x.id != null && x.id !== j.id);
@@ -202,8 +205,8 @@ export function rodarPartida(Pm, sem, cena, min, opc = {}) {
           continue;
         }
       }
-      // abre a janela
-      if (d > 1.0 || vb > 4) continue;
+      // abre a janela (nunca no carrinho: acima)
+      if (d > 1.0 || vb > 4 || j.carrinho) continue;
       const s = Math.hypot(j.vx, j.vz);
       if (s < 2.0) continue;
       const hx = j.vx / s, hz = j.vz / s;

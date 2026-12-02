@@ -1747,7 +1747,7 @@ cruzamento) tem o contrato próprio: "Goleiro realista (16/10)", no fim deste ar
 
 ### Carrinho (item 34)
 Item 34 da FILA (dono, 17/10: "botão de CARRINHO — dividida deslizando; falta/cartão pela Regra 12"; 23/10: "preciso do botão
-de carrinho"). Só da PESSOA: a IA não usa nesta entrega (item 75 da FILA). Pesquisa em `PESQUISA-ETAPA4.md` §18; constantes
+de carrinho"). Da PESSOA pelo botão; desde o item 75 também da IA (a parte "O carrinho da IA" abaixo). Pesquisa em `PESQUISA-ETAPA4.md` §18; constantes
 em `config.js DEFESA_HUMANO.carrinho` (o corpo e o contato) e `FALTAS.carrinho` (a Regra 12). As escolhas de produto com a
 recomendada aplicada: "CARRIN." no toque; ninguém cai (item 76); sem "levantar rápido"; vale em toda bola baixa (condutor,
 passe, bola livre, chute) e parado (o impulso de 3 m/s); L/X na defesa = carrinho, com a bola alta = lançamento; o vermelho
@@ -1857,12 +1857,34 @@ direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não toc
   resposta no quadro do toque), só com `html.em-partida`; H1 do `teste-hud-minimo` 7,90 / 9,80 / 10,98% (meta ≤ 11%: peça
   nova de HUD na defesa do celular estreito não cabe; o plano B é o arrasto a partir da DIVIDIDA). O `MASCARA_TRAVA` não tira
   o bit (o travado do TM dá carrinho); o CARRINHO não entra no `BOTOES_DEFESA`.
+- **O carrinho da IA** (item 75 da FILA; `PESQUISA-ETAPA4.md` §21; constantes em `config.js IA_DEFESA.carrinhoIA`): o MESMO
+  plano (`carrinho.js montarCarrinho`, agora com `opc.dir` — a direção da IA no lugar do analógico — e `dMira`/`tMira` no plano: a
+  menor distância da ponta da perna à bola prevista e o instante dela, que a simulação não lê), a mesma perna na bola e no homem e a
+  mesma Regra 12; só a DECISÃO é nova (`defesa.js carrinhoIA`, com as guardas do disparo da pessoa em `podeDarCarrinho` e o aperto
+  em `iniciarCarrinho`, os dois comuns). O `sim.js` passo 2 a chama para quem a IA guia (`guiadoPelaIA`) e para o controlado da
+  demo (`m.iaJoga`), com o portão `iaDaCarrinho(m, t)`: na partida (`m.times`), fora do Modo Livre e do "antes" dos testes, e NUNCA
+  no time de uma pessoa (`tatica.js timeDaPessoa`: os companheiros dela não deslizam; o carrinho é o botão dela). Fora do bote em
+  pé (`j.descansoBote`, `j.semBoteAte`) e recebendo um passe, nada. O lance (`lanceCarrinhoIA`, sem sortear), com a bola a
+  `d` m e o corpo a ≥ `vMin`: **arrancada** (o condutor adversário a ≥ `vCond` indo para o meu gol a ≤ `distGol` m dele, a bola
+  ≥ `solta` m à frente do pé, eu ao lado ou atrás — ≤ `frente` m à frente e fora do caminho dele, `noCaminho` —, correndo junto,
+  e nenhum companheiro de linha no corredor até o gol), **livre** (sem dono, o adversário de linha mais perto chega antes ou
+  junto a ≤ `dAdv` m) ou **bloqueio** (o condutor carregando o CHUTE ou com ele pedido a ≤ `distChute` m do meu gol, eu entre a
+  bola e o gol). Depois, o PLANO de teste pela direção da bola com a ajuda de mira pelo encontro: só desliza com `dMira` ≤
+  `mira` em `tMira` ≤ `tMax` (na bola livre, também ≤ a chegada do adversário + `folgaPerna`), e pelo sorteio `chance[lance]`
+  (× `trasFator` por trás, menos no bloqueio, sempre de frente; × `naArea` com o adversário na minha área, nos três). No aperto, o descanso do bote
+  (`ACOES.boteIA.descanso`, que só desce de pé) e o evento `carrinho {id, fase: 'inicio', ia: true, lance}`. O resto é o carrinho
+  de sempre: o desarme, o bloqueio do chute pela perna, a falta pelo contato com o homem e o cartão.
+  Teste: `teste-carrinho-ia` (padrão; na base reprova com "não existe"): I0 a estrutura; I1 os lances montados (desliza nos três;
+  nunca com cobertura, à frente ou no caminho do condutor, com a bola colada, devagar ou longe do gol; nunca no time da pessoa,
+  no Livre, no treino, com a bola alta, nas mãos, no pé do companheiro, no goleiro); I2 as 24 partidas IA × IA (2–5,5 carrinhos
+  por time em 57 min de bola rolando e a falta em 10–25%, pelas provas de Poisson e binomial; os dois times); I3 contra a pessoa
+  (os companheiros dela nunca, com a entrada dela no passo; os da IA, informativo).
 - **Online**: o bit 256 vai nos bytes 3–4 da entrada de 9 bytes (`online.js`) sem mudança; a simulação é a mesma nos dois
   aparelhos (só `MD`, sorteios pelo `m.rng`, as guardas do disparo valem sem a fase da página, dois carrinhos sem depender da
   ordem). Junto, a correção de um defeito publicado: `entradaValida` aceita PARADINHA e PULINHO no byte 5 (antes o pacote com
   Espaço ou F apertados era descartado e o lockstep parava; `teste-online` O1d).
 - **Hash**: a IA nunca liga o bit e o `hash-partida` não o sorteia; sem o aperto `j.carrinho` fica `undefined` e nenhum ramo
-  novo roda nem sorteia. `hash-igual` (treino) e `hash-partida` (demo e humano) IGUAIS aos da main antes do carrinho
+  novo roda nem sorteia (até o item 75: desde ele a IA desliza pela decisão própria, sem o bit, e a partida com a IA muda). `hash-igual` (treino) e `hash-partida` (demo e humano) IGUAIS aos da main antes do carrinho
   (`56a64c90`); o painel do CI repete a tabela da base. O plano não entra no `hashMundo` (como o `mergulho`): o efeito entra
   pelo corpo, pelos pés e pelo rng.
 - **Testes**: `teste-carrinho` (padrão, 2 processos, ~90 s; na base reprova com "não existe nesta lógica"): 0 estrutura; A
@@ -6260,7 +6282,9 @@ cada lance do anel, comprimido, para vagas fixas — só lê o anel: o hash não
     `cenaFim`; também quando o toque pula o plano): em `emocao.js` palmas de quem ganha, palmas no empate, a vaia e o
     silêncio de quem perde; em `festa.js` a casa abre o bandeirão (os sinalizadores dela acenderam no apito) e o setor
     visitante acende os dele. No corte do plano da torcida quem está a < 4,5 m do trilho da câmera reaparece longe.
-  - No corte do apito quem está DENTRO de um sólido (correu atrás da bola para dentro do gol) reaparece fora, para o meio.
+  - No corte do apito quem está DENTRO de um sólido (correu atrás da bola para dentro do gol) reaparece fora, para o meio;
+    quem está atrás da linha de fundo ao lado do gol (até 2,5 m além do poste) reaparece na frente da linha (02/12: voltava
+    pelo poste).
   - Toque/Enter/A = o próximo bloco (`proximoBloco`: os planos de campo → `melhor` → `placar` → `estatisticas` → `geral`);
     "Pular" (o da cena, no toque) = `pularParaGeral`; Esc/P/Start = a pausa, que congela a cena (no TM ela tem o "Voltar ao
     Total Match": PLANO §5.3).

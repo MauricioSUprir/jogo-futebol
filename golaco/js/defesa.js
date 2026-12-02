@@ -7,7 +7,7 @@
 // j.defH = null | {bote: null | {tick0, contato, cond, longe, pe, bx, bz}, semReacaoAte, tick}; j.conter (filtro e
 // histerese do CORRER). iaClassica (o "antes" dos testes): nada disto age. Contrato: CONTRATOS.md.
 
-import { BOTAO, CAMPO, PASSO, ENTRADA, DEFESA_HUMANO, FALTAS, JOGADOR, IA_PESSOA, SUBPASSOS_BOLA, BOLA } from './config.js';
+import { BOTAO, CAMPO, PASSO, ENTRADA, DEFESA_HUMANO, FALTAS, JOGADOR, IA_PESSOA, IA_DEFESA, ACOES, SUBPASSOS_BOLA, BOLA } from './config.js';
 import { MD } from './matdet.js';
 import { clamp, lerp } from './mat.js';
 import { uniforme } from './rng.js';
@@ -22,8 +22,8 @@ import { pose, NJ, J as JA, SEGMENTOS, RAIO_CABECA } from './anim.js';
 import { ataca } from './acoes.js';
 import { para } from './ia.js';
 import { estadoIA } from './ia-tatica.js';
-import { contraPessoa } from './tatica.js';
-import { chanceFaltaDividida, montarFalta, registrarFalta, chegada, forcaContato, faltaNoCarrinho } from './faltas.js';
+import { contraPessoa, timeDaPessoa } from './tatica.js';
+import { chanceFaltaDividida, montarFalta, registrarFalta, chegada, forcaContato, faltaNoCarrinho, naAreaDe } from './faltas.js';
 import { registrarToque } from './regras-goleiro.js';
 
 const C = DEFESA_HUMANO.conter, D = DEFESA_HUMANO.dividida, P = DEFESA_HUMANO.pressao, SA = DEFESA_HUMANO.semAtropelar;
@@ -370,6 +370,17 @@ function montarPrevisao(m) {
  */
 export function carrinho(m, j) {
   if (!((j.botoes & BOTAO.CARRINHO) && !(j.botoesAnt & BOTAO.CARRINHO))) return false;
+  if (!podeDarCarrinho(m, j)) return false;
+  // o plano (puro; a ajuda de mira pela bola prevista)
+  montarPrevisao(m);
+  _bolaAgora.x = m.bola.p.x; _bolaAgora.z = m.bola.p.z;
+  iniciarCarrinho(m, j, montarCarrinho(j, m.tick, { bola: _bolaAgora, prever: preverBolaCarrinho }));
+  m.eventos.push({ tipo: 'carrinho', id: j.id, fase: 'inicio' });
+  return true;
+}
+
+/** As guardas do disparo (CONTRATOS.md "Carrinho", A.2): as mesmas para a pessoa (carrinho) e para a IA (carrinhoIA). */
+function podeDarCarrinho(m, j) {
   if (j.carrinho || !m.times || !m.partida || m.partida.estado !== 'jogo' || m.disputa || desligado(m)) return false;
   if (j.posicao === 'GOL' || j.papel === 'parado' || j.papel === 'marcador') return false;
   // a bola viva: nem parada não cobrada (naParada; o gol cria a parada), nem o tick do gol (sim.js grava m.golTick antes
@@ -385,20 +396,133 @@ export function carrinho(m, j) {
   if (m.posse != null) { const d0 = porId(m, m.posse); if (!d0 || d0.time === j.time) return false; }
   if (m.voo && m.voo.time === j.time) return false;
   if (bolaAlta(m)) return false;
-  // o plano (puro; a ajuda de mira pela bola prevista)
-  montarPrevisao(m);
-  _bolaAgora.x = m.bola.p.x; _bolaAgora.z = m.bola.p.z;
-  j.carrinho = montarCarrinho(j, m.tick, { bola: _bolaAgora, prever: preverBolaCarrinho });
-  // o aperto: uma ação de cada vez
+  return true;
+}
+
+/** O aperto (o plano já montado): uma ação de cada vez. */
+function iniciarCarrinho(m, j, plano) {
+  j.carrinho = plano;
   j.defH = null; j.carga = null; j.pedido = null; j.conter = null; j.recebe = null;
   if (j.cond) j.cond.toque = null;
   if (j.cab && !j.cab.saiu) j.cab = null;
   j.disputaAlta = null;
-  m.eventos.push({ tipo: 'carrinho', id: j.id, fase: 'inicio' });
+}
+
+// ------------------------------------------------------------------------------------ O CARRINHO DA IA (item 75)
+// (FILA item 75: "a IA usar o carrinho"; PESQUISA-ETAPA4.md §21; CONTRATOS.md "Carrinho (item 34)", parte "O carrinho da IA";
+// constantes em config.js IA_DEFESA.carrinhoIA). O MESMO plano (carrinho.js), a mesma perna na bola e no homem e a mesma Regra
+// 12 (faltas.js faltaNoCarrinho) do carrinho da pessoa; aqui só a DECISÃO, quando o bote em pé (sim.js boteIA, a bola ao
+// alcance do pé) não chega: a arrancada do condutor com o defensor como último homem, a bola rolando entre dois e o chute de
+// perto. A direção é a da bola (a ajuda de mira pelo encontro corrige, como na pessoa); só desliza com a ponta da perna do
+// plano de teste chegando à bola prevista, e por sorteio (m.rng; só quando o lance existe). Nunca o time de uma pessoa (os
+// companheiros dela: tatica.js timeDaPessoa) nem no Modo Livre; o sim.js chama só para quem a IA guia (e o controlado da demo).
+
+const KI = IA_DEFESA.carrinhoIA;
+const COB_TAN = 0.35; // a abertura do corredor da cobertura (m por m até o gol)
+const _dirIA = { x: 0, z: 0 };
+
+/** A IA do time t dá carrinho nesta partida? (o portão da escolha recomendada: FILA "Depende do dono" 48) */
+export function iaDaCarrinho(m, t) {
+  return !!m.times && !!m.partida && !m.livre && !desligado(m) && !timeDaPessoa(m, t);
+}
+
+/**
+ * O lance do carrinho da IA para j agora: 'arrancada' | 'livre' | 'bloqueio' | null (sem sortear; as condições de
+ * IA_DEFESA.carrinhoIA). Escreve em `o` o adversário da disputa (o condutor ou quem chega na bola livre) e a chegada dele (s).
+ */
+export function lanceCarrinhoIA(m, j, o) {
+  const b = m.bola;
+  const dB = MD.hypot(b.p.x - j.x, b.p.z - j.z);
+  if (dB < KI.d[0] || dB > KI.d[1]) return null;
+  const vj = MD.hypot(j.vx, j.vz);
+  if (vj < KI.vMin) return null;
+  const lado = m.ataca[j.time], gx = -lado * CAMPO.meioX; // o meu gol em (gx, 0)
+  if (m.posse != null) {
+    const c = porId(m, m.posse);
+    if (!c || c.time === j.time || c.posicao === 'GOL') return null;
+    o.adv = c; o.t = 0;
+    const dGx = gx - c.x, dGz = -c.z, dG = MD.hypot(dGx, dGz) || 1;
+    // o bloqueio do chute de perto: carregando o CHUTE ou com ele pedido, eu entre a bola e o gol
+    const chuta = (c.carga && c.carga.tipo === 'chute') || (c.pedido && c.pedido.tipo === 'chute');
+    if (chuta && dG <= KI.distChute) {
+      const gbx = gx - b.p.x, gbz = -b.p.z, gb = MD.hypot(gbx, gbz) || 1;
+      const ux = gbx / gb, uz = gbz / gb;
+      const fr = (j.x - b.p.x) * ux + (j.z - b.p.z) * uz, la = Math.abs(-(j.x - b.p.x) * uz + (j.z - b.p.z) * ux);
+      if (fr >= KI.bloqFrente && la <= KI.bloqLado) return 'bloqueio';
+    }
+    // a arrancada: rápido, indo para o meu gol, perto dele, com o toque longo
+    const vc = MD.hypot(c.vx, c.vz);
+    if (vc < KI.vCond || dG > KI.distGol) return null;
+    const cx = c.vx / vc, cz = c.vz / vc;
+    if ((cx * dGx + cz * dGz) / dG < KI.rumoGol) return null;
+    const bx = b.p.x - c.x, bz = b.p.z - c.z;
+    if (bx * cx + bz * cz < KI.solta) return null;
+    // eu ao lado ou atrás dele (nem claramente à frente, nem à frente no caminho dele: aí é conter), correndo junto
+    const fr = (j.x - c.x) * cx + (j.z - c.z) * cz;
+    if (fr > KI.frente || (fr > 0 && Math.abs(-(j.x - c.x) * cz + (j.z - c.z) * cx) < KI.noCaminho)) return null;
+    if ((j.vx * cx + j.vz * cz) < KI.junto * vj) return null;
+    // o último homem: nenhum companheiro de linha no corredor entre ele e o meu gol
+    const gux = dGx / dG, guz = dGz / dG;
+    for (const q of m.jogadores) {
+      if (q === j || q.time !== j.time || q.posicao === 'GOL' || q.carrinho) continue;
+      const pr = (q.x - c.x) * gux + (q.z - c.z) * guz;
+      if (pr < 1 || pr > dG) continue;
+      if (Math.abs(-(q.x - c.x) * guz + (q.z - c.z) * gux) <= KI.cobLado + COB_TAN * pr) return null;
+    }
+    return 'arrancada';
+  }
+  // a bola entre dois: sem dono, no chão, fora de um passe do meu time (podeDarCarrinho); o adversário mais perto chega antes
+  // ou junto
+  let adv = null, dA = Infinity;
+  for (const q of m.jogadores) {
+    if (q.time === j.time || q.posicao === 'GOL' || q.carrinho || q.papel === 'marcador' || q.papel === 'parado') continue;
+    const d = MD.hypot(b.p.x - q.x, b.p.z - q.z);
+    if (d < dA) { dA = d; adv = q; }
+  }
+  if (!adv || dA > KI.dAdv) return null;
+  const tA = Math.max(0, dA - 0.5) / KI.vEta, tJ = Math.max(0, dB - 0.5) / KI.vEta;
+  if (tA > tJ + KI.folgaEta) return null;
+  o.adv = adv; o.t = tA;
+  return 'livre';
+}
+
+const _lance = { adv: null, t: 0 };
+
+/**
+ * O CARRINHO DA IA (gancho do passo 2 do sim.js, para quem a IA guia; o portão iaDaCarrinho do time vem antes): monta o plano
+ * em j.carrinho e devolve true quando o lance existe (lanceCarrinhoIA), a ponta da perna do plano chega à bola prevista
+ * (dMira ≤ mira em tMira ≤ tMax; na bola livre, antes do adversário) e o sorteio passa. Evento `carrinho {id, fase: 'inicio',
+ * ia: true, lance}`.
+ */
+export function carrinhoIA(m, j) {
+  if (j.descansoBote > 0 || j.semBoteAte > m.tick || j.recebe) return false;
+  // (o mais barato antes: a bola na faixa do deslize e o corpo correndo — o lanceCarrinhoIA confere de novo)
+  const dx = m.bola.p.x - j.x, dz = m.bola.p.z - j.z;
+  if (dx * dx + dz * dz > KI.d[1] * KI.d[1] || j.vx * j.vx + j.vz * j.vz < KI.vMin * KI.vMin) return false;
+  if (!podeDarCarrinho(m, j)) return false;
+  const lance = lanceCarrinhoIA(m, j, _lance);
+  if (!lance) return false;
+  // o plano de teste (puro; nada sorteia): a direção da bola, a ajuda de mira pelo encontro
+  montarPrevisao(m);
+  _bolaAgora.x = m.bola.p.x; _bolaAgora.z = m.bola.p.z;
+  const dB = MD.hypot(_bolaAgora.x - j.x, _bolaAgora.z - j.z) || 1;
+  _dirIA.x = (_bolaAgora.x - j.x) / dB; _dirIA.z = (_bolaAgora.z - j.z) / dB;
+  const c = montarCarrinho(j, m.tick, { bola: _bolaAgora, prever: preverBolaCarrinho, dir: _dirIA });
+  if (!(c.dMira >= 0 && c.dMira <= KI.mira && c.tMira <= KI.tMax)) return false;
+  if (lance === 'livre' && c.tMira > _lance.t + KI.folgaPerna) return false;
+  // a chance por passo: por trás do condutor (no bloqueio, sempre de frente: não) e com ele na minha área (o pênalti), menos
+  let p = KI.chance[lance];
+  const adv = _lance.adv;
+  if (adv && lance !== 'bloqueio' && chegada(j, adv) === 'tras') p *= KI.trasFator;
+  if (adv && naAreaDe(m, j.time, adv.x, adv.z)) p *= KI.naArea;
+  if (uniforme(m.rng) >= p) return false;
+  iniciarCarrinho(m, j, c);
+  // o descanso do bote em pé depois de levantar (o boteIA só o desconta de pé)
+  j.descansoBote = Math.max(j.descansoBote | 0, ACOES.boteIA.descanso);
+  m.eventos.push({ tipo: 'carrinho', id: j.id, fase: 'inicio', ia: true, lance });
   return true;
 }
 
-// ---------------------------------------------- CARRINHO: o contato da perna DESENHADA com a BOLA (CONTRATOS.md, B.1/B.2)
 // As 6 cápsulas das pernas (coxa, canela, chuteira × 2) saem do QUADRO do carrinho (carrinho.js) e a pose as copia sem IK:
 // a perna que toca a bola é, bit a bit, a do manequim. A bola é conferida em KC.subpassos trechos por passo: o trecho que
 // ela percorre (o caminho do passo, em linha) contra a perna parada no quadro do FIM do trecho, com a distância EXATA

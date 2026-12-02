@@ -283,18 +283,19 @@ function procurar(c, prever, o) {
  * a perna tirou a bola, −1 sem isso: a falta 'depois' nele desfaz o desarme — tocarBolaCarrinho/homemDoCarrinho).
  */
 export function montarCarrinho(j, tick, opc = {}) {
-  const bola = opc.bola ?? null, prever = opc.prever ?? null;
+  const bola = opc.bola ?? null, prever = opc.prever ?? null, dir = opc.dir ?? null;
   const esc = escalaCarrinho(j);
   const c = {
     tick0: tick, x0: j.x, z0: j.z, vx0: j.vx, vz0: j.vz, rumo0: j.rumo, h0: j.quadril ?? C.hPe,
     ux: 1, uz: 0, ve: 0, tq: T_AR, v1: 0, aD: C.desac / esc, tD: T_D, tS: T_D,
     frente: 1, p0: [peDesenhado(j.pes[0]), peDesenhado(j.pes[1])], levX: j.x, levZ: j.z,
-    esc, mirou: false, tChao: C.chaoErrou, fim: tick, bola: -1, homem: null, desarmou: -1,
+    esc, mirou: false, dMira: -1, tMira: -1, tChao: C.chaoErrou, fim: tick, bola: -1, homem: null, desarmou: -1,
   };
-  // 1) a direção pedida
+  // 1) a direção pedida (opc.dir: a da IA, defesa.js carrinhoIA — no lugar do analógico)
   let ux, uz;
   const im = Math.sqrt(j.ix * j.ix + j.iz * j.iz);
-  if (j.imag >= ENTRADA.magDirecao && im > 1e-9) { ux = j.ix / im; uz = j.iz / im; }
+  if (dir) { ux = dir.x; uz = dir.z; }
+  else if (j.imag >= ENTRADA.magDirecao && im > 1e-9) { ux = j.ix / im; uz = j.iz / im; }
   else {
     const dx = bola ? bola.x - j.x : 0, dz = bola ? bola.z - j.z : 0, d = Math.sqrt(dx * dx + dz * dz);
     if (bola && d > 1e-6 && d <= C.assistLonge) { ux = dx / d; uz = dz / d; }
@@ -316,6 +317,8 @@ export function montarCarrinho(j, tick, opc = {}) {
     // 3) a intenção de jogar a bola (Regra 12.4): a ponta passa a ≤ tentouMira da bola prevista no mesmo instante
     procurar(c, prever, _enc);
     c.mirou = _enc.d <= C.tentouMira;
+    // (a decisão da IA, item 75: a menor distância e o instante dela — defesa.js carrinhoIA; a simulação não lê)
+    c.dMira = _enc.d; c.tMira = _enc.t;
   }
   // 4) o ponto do pé dobrado no levantar: o tornozelo dele no quadro da parada (o corpo fica parado de tS em diante)
   quadroCarrinho(c, c.tS, _qe);

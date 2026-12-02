@@ -2552,23 +2552,23 @@ else {
   // o time dele (nunca pênalti)
   {
     const r = [];
-    // (a) deitado: a demo até um goleiro com a pelve desenhada abaixo de pelveDeitado
-    let wm = null, gk = null;
-    {
-      const mm = P.criarPartida({ semente: 3401, minutosPorTempo: 4 });
-      for (let i = 0; i < 30000 && !wm; i++) {
-        P.passoPartida(mm, P.entradaDemoPartida(mm));
-        if (!(mm.partida.estado === 'jogo' && !(mm.parada && !mm.parada.rolou) && mm.golTick == null)) continue;
-        for (const g of mm.jogadores) {
-          if (g.posicao !== 'GOL' || !g.mergulho) continue;
-          const po = A.pose(g, mm);
-          if (po[JJ.pelve * 3 + 1] < CC.pelveDeitado - 0.1) { wm = SIM.copiarMundo(mm); gk = g.id; break; }
-        }
+    // (a) deitado: a demo até um goleiro com a pelve desenhada abaixo de pelveDeitado — e em que a montagem abaixo cabe (02/12,
+    // item 75: com a IA × IA embaralhada, o 1º goleiro deitado achado não dava a perna no tronco longe das pernas dele; a
+    // condição do caso é a montagem, não o 1º estado: até 6 goleiros deitados, um por mergulho)
+    const mm = P.criarPartida({ semente: 3401, minutosPorTempo: 4 });
+    let achou = null, gk = null, po = null, deitados = 0, wm = null;
+    for (let i = 0; i < 30000 && !achou && deitados < 6; i++) {
+      P.passoPartida(mm, P.entradaDemoPartida(mm));
+      if (!(mm.partida.estado === 'jogo' && !(mm.parada && !mm.parada.rolou) && mm.golTick == null)) continue;
+      let gD = null;
+      for (const g of mm.jogadores) {
+        if (g.posicao !== 'GOL' || !g.mergulho) continue;
+        if (A.pose(g, mm)[JJ.pelve * 3 + 1] < CC.pelveDeitado - 0.1) { gD = g; break; }
       }
-    }
-    if (!wm) r.push(['goleiro deitado (estado achado)', false, 'não achou em 30000 passos']);
-    else {
-      const g = porIdC(wm, gk), po = A.pose(g, wm);
+      if (!gD) continue;
+      deitados++; wm = SIM.copiarMundo(mm); gk = gD.id;
+      {
+      const g = porIdC(wm, gk); po = A.pose(g, wm);
       const alvo = { x: po[JJ.lombar * 3], z: po[JJ.lombar * 3 + 2] };
       // o carrinho do outro time com a canela da perna da bola sobre o tronco dele: procura a translação do plano em que a
       // perna toca o tronco/cabeça e fica a ≥ 3 cm das pernas dele (a geometria do teste, independente)
@@ -2585,7 +2585,6 @@ else {
         }
         return gm;
       };
-      let achou = null;
       const time = 1 - g.time;
       for (let tent = 0; tent < 400 && !achou; tent++) {
         const ang = (tent % 16) * Math.PI / 8, des = 0.05 * Math.floor(tent / 16);
@@ -2600,11 +2599,15 @@ else {
         const q2 = seguirQuadro(w, j);
         if (folgaG(q2, troncoG, true) <= -0.01 && folgaG(q2, pernasG, false) >= 0.03) achou = { w, j, gg };
       }
-      if (!achou) r.push(['a perna no tronco do goleiro deitado (montagem)', false, 'não montou']);
-      else {
-        const res = contatoEm(achou.w, achou.j.id, 1);
-        r.push(['deitado: a perna no tronco/cabeça (longe das pernas) dá contato', res.h?.id === gk, res.h ? `contato com ${res.h.id === gk ? 'o goleiro' : res.h.id}` : 'sem contato']);
       }
+      // o próximo mergulho (o goleiro de pé de novo)
+      if (!achou) for (let k = 0; k < 600 && mm.jogadores.some(o => o.posicao === 'GOL' && o.mergulho); k++) P.passoPartida(mm, P.entradaDemoPartida(mm));
+    }
+    if (!deitados) r.push(['goleiro deitado (estado achado)', false, 'não achou em 30000 passos']);
+    else if (!achou) r.push(['a perna no tronco do goleiro deitado (montagem)', false, `não montou em ${deitados} goleiros deitados`]);
+    else {
+      const res = contatoEm(achou.w, achou.j.id, 1);
+      r.push(['deitado: a perna no tronco/cabeça (longe das pernas) dá contato', res.h?.id === gk, res.h ? `contato com ${res.h.id === gk ? 'o goleiro' : res.h.id} (${deitados}º goleiro deitado)` : 'sem contato']);
     }
     // (b) o goleiro com a bola nas mãos (de pé, na área dele): a perna nas pernas dele → falta em 100% (40 sementes), tiro livre
     // para o time dele
@@ -3282,9 +3285,11 @@ else {
       const ic = A.J.cabeca * 3;
       return Math.min(d, Math.hypot(o[ic] - p.x, o[ic + 1] - p.y, o[ic + 2] - p.z) - A.RAIO_CABECA - CFG.BOLA.raio);
     };
+    // (02/12, item 75: com a IA × IA embaralhada, os 10 estados da semente 3102 davam 24 cenas com só 1 "perto"; a exposição é
+    // a condição do caso — a procura segue, até 30 estados, enquanto faltar cena perto)
     const mm = P.criarPartida({ semente: 3102, minutosPorTempo: 4 });
     let ultimo = -1e9, n = 0, perto = 0, dentro = 0, pior = Infinity, piorEx = '', depois = Infinity, estados = 0;
-    procura8: for (let i = 0; i < 12000 && estados < 10; i++) {
+    procura8: for (let i = 0; i < 30000 && estados < 30; i++) {
       P.passoPartida(mm, P.entradaDemoPartida(mm));
       if (mm.tick < 600 || mm.tick - ultimo <= 700) continue;
       const dm = mm.posse != null ? porId(mm, mm.posse) : null;
@@ -3321,7 +3326,7 @@ else {
             if (fCarr < 0) dentro++;
             if (fCarr < pior) { pior = fCarr; piorEx = `@${base.tick} ${f2(dist)} m, ${f2(ang)} rad, ${f2(vel)} m/s (${cart.cor})`; }
             depois = Math.min(depois, fDepois);
-            if (n >= 24) break procura8;
+            if ((n >= 24 && perto >= 6) || n >= 72) break procura8;
           }
           break;
         }
@@ -3337,29 +3342,40 @@ else {
   // relógios do MERGULHO do goleiro e do pulo do cabeceio das cópias, como o do carrinho: o 1º passo da cena não salta o centro
   // da cópia do goleiro (o fixarMergulho a levava ao quadro do tick de antes do assentar). Montado: um goleiro no meio da
   // defesa desenhada (semente 7003), o estado forçado a 'gol' (o assentar liga), o amarelo de um jogador de linha do outro time
+  // (02/12, item 75: com a IA × IA embaralhada, o 1º mergulho achado acabava DENTRO do assentar — ele anda até todos
+  // pararem, no máximo 2 s, e o mergulho que acaba nele sai da cópia: nada para voltar. Medido: em 38 mergulhos de 6 sementes
+  // da demo, 1 seguia ativo na cena — o caso passava por sorte desde a E1. A montagem agora para os outros 21 no tick do
+  // cartão (o assentar acaba quando o goleiro para): o mergulho segue ativo na cena nos 17 de 2 sementes medidos, e o relógio
+  // dele ainda volta os ticks em que o goleiro voou)
   {
     const GO = await imp('goleiro.js');
     const m9 = P.criarPartida({ semente: 7003, minutosPorTempo: 4 });
-    let g = null;
-    for (let i = 0; i < 12000 && !g; i++) {
+    let caso = null, tentativas = 0;
+    for (let i = 0; i < 28000 && !caso && tentativas < 6; i++) {
       P.passoPartida(m9, P.entradaDemoPartida(m9));
       if (m9.partida.estado !== 'jogo') continue;
-      g = m9.jogadores.find(o => o.posicao === 'GOL' && o.mergulho && GO.mergulhoAtivo(o, m9.tick) && m9.tick - o.mergulho.tick0 > 8 && o.mergulho.fim - m9.tick > 30) ?? null;
-    }
-    if (!g) reg('G9 o assentar e o mergulho', 'nenhum goleiro no meio da defesa achado', 'achado', false);
-    else {
+      const g = m9.jogadores.find(o => o.posicao === 'GOL' && o.mergulho && GO.mergulhoAtivo(o, m9.tick) && m9.tick - o.mergulho.tick0 > 8 && o.mergulho.fim - m9.tick > 30) ?? null;
+      if (!g) continue;
+      tentativas++;
       const w = SIM.copiarMundo(m9);
       w.partida.estado = 'gol';
+      for (const o of w.jogadores) if (o.id !== g.id) { o.vx = 0; o.vz = 0; }
       const pun = w.jogadores.find(o => o.posicao !== 'GOL' && o.time !== g.time);
       const plano = CCt.planejarCartao(w, { id: pun.id, time: pun.time, cor: 'amarelo', segundo: false, motivo: 'temerario', outros: [] }, {});
       const c = CCt.criarCenaCartao(plano, w);
       const a = c.porId.get(g.id);
-      const ativo = !!a.j.mergulho && GO.mergulhoAtivo(a.j, c.mF.tick), x0 = a.j.x, z0 = a.j.z;
+      if (a && a.j.mergulho && GO.mergulhoAtivo(a.j, c.mF.tick)) caso = { tick: m9.tick, plano, c, a, dt: a.j.mergulho.tick0 - g.mergulho.tick0 };
+      else for (let k = 0; k < 300 && g.mergulho && GO.mergulhoAtivo(g, m9.tick); k++) P.passoPartida(m9, P.entradaDemoPartida(m9)); // o próximo mergulho
+    }
+    if (!caso) reg('G9 o assentar e o mergulho', `nenhum mergulho ativo na cena em ${tentativas} tentativas`, 'achado', false);
+    else {
+      const { plano, c, a } = caso;
+      const x0 = a.j.x, z0 = a.j.z;
       CCt.passoCenaCartao(c);
       const salto = Math.hypot(a.j.x - x0, a.j.z - z0);
       reg('G9 o assentar da cena do cartão volta também o relógio do mergulho: o centro da cópia do goleiro não salta no 1º passo',
-        `@${m9.tick}: assentar ${plano.assentar ? 'sim' : 'NÃO'}, mergulho ${ativo ? 'ativo' : 'NÃO ativo'} na cena; o centro andou ${f3(salto)} m no 1º passo`,
-        'sim; ativo; ≤ 0,1 m', plano.assentar && ativo && salto <= 0.1);
+        `@${caso.tick} (${tentativas}º mergulho): assentar ${plano.assentar ? 'sim' : 'NÃO'}, mergulho ativo na cena (o relógio voltou ${-caso.dt} ticks); o centro andou ${f3(salto)} m no 1º passo`,
+        'sim; ativo; volta > 0; ≤ 0,1 m', plano.assentar && caso.dt < 0 && salto <= 0.1);
     }
   }
 

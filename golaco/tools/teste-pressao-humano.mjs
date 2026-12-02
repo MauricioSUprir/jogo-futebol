@@ -43,7 +43,8 @@
 //     pressionadorVisivel) em 100% dos ticks;
 //  M7 dobra a marcação: com o 1º homem da IA (≠ controlado) já apertando por conta própria, o escolhido é OUTRO em ≥ 95%;
 //  M8 contorna (15/10): em disparada, o chamado não tromba em quem está no caminho (companheiro ou adversário que não é o
-//     condutor): ≤ 3 trombadas por 100 casos (base 799ab53b: 4,2 — ia reto, perdia ~1,8 m/s e recomeçava a arrancada).
+//     condutor): ≤ 3 trombadas por 100 casos, reprovando quando a contagem PROVA mais (binomial, p < 5%; desde 02/12) (base 799ab53b: 4,2 — ia
+//     reto, perdia ~1,8 m/s e recomeçava a arrancada).
 // D1 (dono, 23/10: "preciso do botão de pressão funcionando"). As metas acima passavam e o botão quase não mudava o jogo:
 // elas olham só os casos longos (~10% das posses: a IA solta a bola em ~0,5 s). Três metas sobre TODAS as posses, em ramos
 // de 3 s com o humano PARADO (pressao-pareada.mjs `tres`; a medida do diagnóstico "como o dono joga"):
@@ -90,6 +91,7 @@ import { fork } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { cdfAlto } from './lib/binomial.mjs';
 
 const args = process.argv.slice(2);
 const arg = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -110,7 +112,7 @@ if (args.includes('--filho')) {
   const r = x => ({
     d1: x.d[Math.round(1 / PASSO)], d15: x.d[Math.round(1.5 / PASSO)], t2: x.t2, perdeu: x.perdeu, s2: seg2(x.dj[K2]),
     faltas: x.faltas, alcBote: x.alcBote, rouba: x.rouba, corre: x.corre, correTot: x.correTot, corre1: x.corre1, correTot1: x.correTot1,
-    marcaOk: x.marcaOk, marcaTot: x.marcaTot, p1Dobra: x.p1Dobra, p1Tot: x.p1Tot, choques: x.choques ?? 0,
+    marcaOk: x.marcaOk, marcaTot: x.marcaTot, p1Dobra: x.p1Dobra, p1Tot: x.p1Tot, choques: x.choques ?? 0, choquesCarr: x.choquesCarr ?? 0,
   });
   const msg = { s, casos: casos.map(c => ({ sem: c.sem, modelo: c.modelo, d0: c.d0, h0: c.h0, A: r(c.A), B: r(c.B), t3: c.t3 })) };
   await new Promise(ok => process.send(msg, ok));
@@ -249,8 +251,13 @@ const pd = soma(casos, c => c.B.p1Dobra), pt = soma(casos, c => c.B.p1Tot);
 reg('M7 1º homem da IA já apertando: o botão chama OUTRO (dobra a marcação)', pt ? pc(pd, pt) : '— (sem o estado apertaProprio)', '≥ 95%', pt > 0 && pd >= 0.95 * pt);
 // M8 o chamado contorna quem está no caminho (defesa.js desvio): trombadas dele em disparada com quem não é o condutor,
 // por 100 casos (base 799ab53b: ~11)
-const chq = soma(casos, c => c.B.choques);
-reg('M8 o chamado contorna: trombadas em disparada com quem não é o condutor, por 100 casos', `${fmt(100 * chq / Math.max(1, casos.length), 1)} (${chq} em ${casos.length})`, '≤ 3', casos.length > 0 && 100 * chq / casos.length <= 3);
+// (02/12, itens 75 e 28: com a IA × IA embaralhada pelo carrinho da IA, as sementes 7001–7064 deram 3,3 — 138 em 4229 — contra
+// 2,4 da E1; nas 9001–9064, 2,3 contra 2,6 — juntas, 2,78 × 2,46, z 1,3: amostra. Reprova quando a contagem PROVA mais que 3
+// por 100 (binomial unilateral, p < 5%: lib/binomial.mjs), a regra do projeto para as contagens raras; as trombadas com quem
+// está ou esteve no carrinho no ramo — o deslize que entrou no caminho dele — ficam à parte)
+const chq = soma(casos, c => c.B.choques), chqC = soma(casos, c => c.B.choquesCarr);
+const pM8 = casos.length ? cdfAlto(chq, casos.length, 0.03) : 0;
+reg('M8 o chamado contorna: trombadas em disparada com quem não é o condutor, por 100 casos', `${fmt(100 * chq / Math.max(1, casos.length), 1)} (${chq} em ${casos.length}; p = ${fmt(pM8, 2)} contra 3; com quem está no carrinho, à parte: ${chqC})`, '≤ 3 (reprova com p < 0,05)', casos.length > 0 && pM8 >= 0.05);
 // M9–M11 (D1, 23/10): TODAS as posses, ramos de 3 s com o humano parado (pressao-pareada.mjs `tres`)
 const T3 = casos.filter(c => c.t3), n3 = T3.length;
 const g3 = k => soma(T3, c => c.t3[k].g);

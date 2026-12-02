@@ -88,6 +88,11 @@ async function partida(pastaJs, sem) {
     // jogo aéreo (entrega "cabeceio na bola rolando"): cabeceios, cabeceios a gol, duelos pelo alto (com a bola rolando =
     // fora da bola parada), gols de cabeça (o chute que virou gol foi um cabeceio); chutes por time
     cabeceios: 0, cabGol: 0, duelos: 0, duelosRolando: 0, golsCabeca: 0, chutesT: [0, 0],
+    // faltas e carrinhos (itens 28 e 75, categoria E): as faltas por origem (o 'origem' do evento: bote, carga, tatica,
+    // segurar, dividida, carrinho, alto, segura) e por minuto de BOLA ROLANDO (o mesmo relógio do teste-faltas-sentido:
+    // estado 'jogo' fora da parada não cobrada); os carrinhos dados por time (o evento 'carrinho' na fase 'inicio'), os que
+    // ganharam a bola (a 'roubada' do carrinho) e os que viraram falta; os amarelos por origem da falta
+    faltasOrig: {}, amarelosOrig: {}, ticksRolando: 0, carrinhos: [0, 0], carrinhoGanhou: 0,
   };
   const porId = new Map(m.jogadores.map(j => [j.id, j]));
   const jog = id => porId.get(id) ?? m.jogadores.find(j => j.id === id);
@@ -144,11 +149,19 @@ async function partida(pastaJs, sem) {
         case 'disputaAerea': R.duelos++; if (e.bolaParada === false) R.duelosRolando++; break;
         case 'roubada':
           if (e.ia) R.roubadas.bote++; else if (e.dividida) R.roubadas.dividida++;
+          if (e.carrinho) R.carrinhoGanhou++;
           saiu = 'roubada';
           break;
+        case 'carrinho': if (e.fase === 'inicio' && j) R.carrinhos[j.time]++; break;
         case 'perda': R.perdas++; perdeu = true; break;
         case 'impedimento': R.impedimentos++; break;
-        case 'falta': R.faltas++; break;
+        case 'falta': {
+          R.faltas++;
+          const o = e.origem ?? '?';
+          R.faltasOrig[o] = (R.faltasOrig[o] ?? 0) + 1;
+          if (e.cartao === 'amarelo') R.amarelosOrig[o] = (R.amarelosOrig[o] ?? 0) + 1;
+          break;
+        }
         case 'cartao': if (e.cor === 'vermelho') R.vermelhos++; else R.amarelos++; break;
         case 'penalti':
           R.penaltis.total++;
@@ -177,6 +190,7 @@ async function partida(pastaJs, sem) {
     }
     if (aberto && m.tick - aberto.tick > ABERTO) fecharChute('fora');
     if (m.partida.estado === 'fim') break;
+    if (m.partida.estado === 'jogo' && !(m.parada && !m.parada.rolou)) R.ticksRolando++;
     const rolando = m.partida.estado === 'jogo' && !(m.parada && !m.parada.rolou) && m.foraDesde == null && m.golTick == null;
     const vAnt = vBola; vBola = Math.hypot(m.bola.v.x, m.bola.v.z);
     if (!rolando) { passe = null; continue; }
@@ -325,9 +339,29 @@ function medidas(res) {
     roubadas: soma(r => (r.roubadas ? r.roubadas.bote + r.roubadas.dividida + r.roubadas.solta : 0)) / n,
     roubBote: soma(r => r.roubadas?.bote ?? 0) / n, roubDiv: soma(r => r.roubadas?.dividida ?? 0) / n, roubSolta: soma(r => r.roubadas?.solta ?? 0) / n,
     perdas: soma(r => r.perdas ?? 0) / n, perdasAdv: soma(r => r.perdasAdv ?? 0) / n,
+    // (partidas gravadas antes das contagens dos itens 28 e 75 não têm os campos: NaN / vazio)
+    faltasMin: res.every(r => r.ticksRolando) ? soma(r => r.faltas) / (soma(r => r.ticksRolando) / 3600) : NaN,
+    faltasOrig: somaObj(res, 'faltasOrig', n), amarelosOrig: somaObj(res, 'amarelosOrig', 1),
+    amarelosPct: pct(soma(r => r.amarelos), soma(r => r.faltas)),
+    carrinhosT: res.every(r => r.carrinhos) ? soma(r => r.carrinhos[0] + r.carrinhos[1]) / (2 * n) : NaN,
+    // (a fração de uma partida: por time em 57 min de bola rolando, a régua das faltas por minuto)
+    carrinhos57: res.every(r => r.carrinhos && r.ticksRolando) ? soma(r => r.carrinhos[0] + r.carrinhos[1]) / 2 / (soma(r => r.ticksRolando) / 3600) * 57 : NaN,
+    carrinhosN: soma(r => (r.carrinhos ? r.carrinhos[0] + r.carrinhos[1] : 0)),
+    altoPct: pct(soma(r => r.faltasOrig?.alto ?? 0), soma(r => r.duelos ?? 0)),
+    empurraPct: pct(soma(r => r.faltasOrig?.empurra ?? 0), soma(r => r.cobrancas?.escanteio ?? 0)),
+    seguraPct: pct(soma(r => r.faltasOrig?.segura ?? 0), soma(r => r.cobrancas?.escanteio ?? 0)),
+    carrinhoFalta: pct(soma(r => r.faltasOrig?.carrinho ?? 0), soma(r => (r.carrinhos ? r.carrinhos[0] + r.carrinhos[1] : 0))),
+    carrinhoGanhou: pct(soma(r => r.carrinhoGanhou ?? 0), soma(r => (r.carrinhos ? r.carrinhos[0] + r.carrinhos[1] : 0))),
   };
 }
 
+/** Soma por chave dos objetos r[campo] de todas as partidas, dividida por `div` (as partidas: por partida). */
+function somaObj(res, campo, div) {
+  const o = {};
+  for (const r of res) for (const [k, v] of Object.entries(r[campo] ?? {})) o[k] = (o[k] ?? 0) + v;
+  for (const k of Object.keys(o)) o[k] /= div;
+  return o;
+}
 const f = (v, c = 1) => (Number.isFinite(v) ? v.toFixed(c).replace('.', ',') : '—');
 const dentro = (v, a, b) => Number.isFinite(v) && v >= a && v <= b;
 /** Linhas do painel: [nome, meta, ok?(meta), valor(medidas)]. ok = null: informativo (sem meta do dono). */
@@ -355,6 +389,20 @@ const LINHAS = [
   ['origem: erro na saída de bola', '—', null, x => `${f(x.origem.erroSaida, 0)}%`],
   ['origem: bola parada', '20–30% (Opta, PL 24/25–25/26)', x => dentro(x.origem.bolaParada, 20, 30), x => `${f(x.origem.bolaParada, 0)}%${x.origem.outro ? ` (outros ${f(x.origem.outro, 0)}%)` : ''}`],
   ['faltas / amarelos / vermelhos por partida', '—', null, x => x.faltas || x.amarelos ? `${f(x.faltas)} / ${f(x.amarelos, 2)} / ${f(x.vermelhos, 2)}` : '0 (ainda não existe)'],
+  // (itens 28 e 75) faltas por minuto de bola rolando: PL 2024/25 ~22,8 faltas em ~57 min de bola rolando ≈ 0,40/min
+  // (PESQUISA-ETAPA4.md §3b); a meta da FILA é 0,30–0,40. Os amarelos por falta: real ~19% (PL), meta 10–30% (§3)
+  ['faltas por minuto de bola rolando', '0,30–0,40 (PL 24/25: ~0,40)', x => dentro(x.faltasMin, 0.30, 0.40), x => f(x.faltasMin, 3)],
+  ['amarelos por falta', '10–30% (PL: ~19%)', x => dentro(x.amarelosPct, 10, 30), x => `${f(x.amarelosPct)}%`],
+  ['faltas por partida, pela origem', '—', null, x => Object.entries(x.faltasOrig ?? {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${f(v, 2)}`).join(' · ') || '—'],
+  ['amarelos pela origem (total)', '—', null, x => Object.entries(x.amarelosOrig ?? {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' · ') || '—'],
+  // (item 75) carrinhos por time: Wyscout 2017/18 5,5 por time por jogo; PL 2025/26 2–4; aqui na FRAÇÃO de uma partida de
+  // 2 × 4 min — por time em 57 min de bola rolando (a mesma régua das faltas por minuto; a meta da FILA: 2–5,5); falta em
+  // 15,8% (Wyscout; 19,8% contra o condutor)
+  ['carrinhos por time em 57 min de bola rolando (por partida; falta / ganhou)', '2–5,5 · falta ~15–20% (10–25)', x => dentro(x.carrinhos57, 2, 5.5) && dentro(x.carrinhoFalta, 10, 25), x => `${f(x.carrinhos57, 2)} (${f(x.carrinhosT, 2)}; ${f(x.carrinhoFalta)}% / ${f(x.carrinhoGanhou)}%; ${x.carrinhosN})`],
+  // (item 28) as faltas novas pela situação, contra a StatsBomb (275 jogos; tools/pesquisa/faltas_sb.py): a falta em 2,7–4,0% dos
+  // duelos pelo alto; no escanteio, longe da disputa, a do atacante (empurra) em ~1% dos escanteios e a do marcador (segura, o
+  // pênalti) em ~0,1%
+  ['falta nos duelos pelo alto · no escanteio (empurra / segura)', '—', null, x => `${f(x.altoPct)}% (SB 2,7–4,0%) · ${f(x.empurraPct, 2)}% / ${f(x.seguraPct, 2)}% dos escanteios (SB ~1 / ~0,1%)`],
   ['chutes bloqueados', '—', null, x => `${f(x.bloqueados)}%`],
   ['escanteios / laterais por partida', '—', null, x => `${f(x.escanteios)} / ${f(x.laterais)}`],
   ['gols contra por partida', '—', null, x => f(x.golsContra, 2)],
