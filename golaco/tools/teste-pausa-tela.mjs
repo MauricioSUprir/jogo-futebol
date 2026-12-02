@@ -57,10 +57,15 @@
 //       tentar de novo)" à vista nas Opções — também no celular, onde a linha da qualidade some sem a queda —, numa linha só e
 //       inteira de 844×390 a 568×320, e as Opções sem rolar (o P2); no PC ("Agora: Média … a Alta") em 1280×720 e nas janelas
 //       baixas (1366×600, 1280×520, 1000×520, 800×600). Sem a queda (a base) reprova
+//   P16 (item 96) o 3D PARADO com a pausa aberta (fora do online): pelo relógio de verdade, os desenhos do 3D por segundo com a pausa
+//       aberta ≤ 1 e ≤ 30% da fechada (os do laço) e com o Editar time aberto; um comando que muda o que se vê (o Horário nas Opções) desenha
+//       e a tela muda (a noite mais escura no print), a janela que muda de tamanho desenha (a tela não fica preta), a volta do editor
+//       desenha e, fechada, a pausa volta a desenhar (≥ 0,5/s: o SwiftShader carregado desenha 1–3 quadros/s); os quadros contados no WebGL (um quadro do rAF com alguma chamada de
+//       desenho), a régua que também mede a base; no celular 844×390 e no PC 1280×720 (--so quadros). Reprova na base
 //   S1  o mundo parado com a pausa aberta (0 passos em 60 quadros; 10 em 10 fechada); no online o jogo anda (de propósito: ≥ 1 passo
 //       e ≥ 40% dos passos POR QUADRO do rAF de B da janela fechada — item 45, C15)
 //   S2  0 erros no console        S5  a menor letra ≥ 11 px (o campinho ≥ 10 em 568×320)
-//   node tools/teste-pausa-tela.mjs [--raiz <pasta golaco>] [--so cel|pc|tm|online|notas|queda]
+//   node tools/teste-pausa-tela.mjs [--raiz <pasta golaco>] [--so cel|pc|tm|online|notas|queda|quadros]
 // (--raiz: mede outra cópia do jogo — a base a5abaa4e tem de REPROVAR)
 import path from 'node:path';
 import { servidor, abrir, RAIZ as RAIZ_PADRAO } from './lib/navegador.mjs';
@@ -83,7 +88,7 @@ const res = [];
 const meta = (nome, medido, alvo, ok) => { res.push({ nome, medido, alvo, ok: !!ok }); console.log(`${ok ? 'PASSOU  ' : 'REPROVOU'}  ${nome}\n          ${medido}  (alvo: ${alvo})`); };
 const erros = [];
 // as coletas das metas (cada sessão soma aqui; as metas saem no fim)
-const P = { p1: [], p1n: 0, p2: [], p2n: 0, p6: [], p6n: 0, s5: [], s5n: 0, p3: [], p4: [], p5: [], p7: [], p8: [], p9: [], p10: [], p10custo: [], s1: [], p11: [], p11n: 0, p12: [], p13: [], p15: [] };
+const P = { p1: [], p1n: 0, p2: [], p2n: 0, p6: [], p6n: 0, s5: [], s5n: 0, p3: [], p4: [], p5: [], p7: [], p8: [], p9: [], p10: [], p10custo: [], s1: [], p11: [], p11n: 0, p12: [], p13: [], p15: [], p16: [] };
 // (item 125) a área do campo da BASE (29d67bad; o mapa do item 125, a mesma pausa, com o entalhe no celular) e a meta de cada tela
 const CAMPO_BASE = { '1920x1010': [554, 444, 1.30], '1280x720': [362, 290, 1.30], '1024x768': [285, 228, 1.30], '844x390': [282, 226, 1.30], '667x375': [282, 226, 1.15], '568x320': [220, 173, 1.10] };
 const CORTADOS_MAX = { '1920x1010': 0, '1280x720': 0, '1024x768': 0, '844x390': 0, '667x375': 1, '568x320': 5 };
@@ -1119,6 +1124,92 @@ async function sessaoQueda() {
   }
 }
 
+// ------------------------------------------------------------------ sessão: o 3D parado com a pausa aberta (item 96; P16)
+/**
+ * P16 (item 96): com o relógio de verdade (o laço do rAF), os desenhos do 3D por segundo (__golaco.pausa.desenhos3d) com a pausa
+ * fechada, aberta (depois dos quadros da abertura: ≤ 1 por segundo — antes, os mesmos da fechada), depois de mudar o Horário nas
+ * Opções (≥ 1 desenho e a tela muda: a noite mais escura no print), depois de mudar o tamanho da janela (≥ 1 desenho e a tela não
+ * fica preta), com o Editar time aberto (≤ 1/s) e na volta dele (≥ 1), e fechada de novo (≥ 50% da taxa de antes). No celular
+ * (844×390 com toque) e no PC (1280×720). O online anda por baixo (S1) e não para. Na base reprova (a pausa desenhava como o jogo).
+ */
+async function sessaoQuadros() {
+  for (const [rot, W, H, toque] of [['celular', 844, 390, true], ['PC', PC[0], PC[1], false]]) {
+    const s = await abrir({ largura: W, altura: H, dpr: 1, toque });
+    const pg = s.pagina;
+    try {
+      // os QUADROS DESENHADOS contados no WebGL (a régua serve à base, que não tem o contador da página): um quadro do rAF com ao
+      // menos uma chamada de desenho do contexto do jogo conta 1
+      await pg.addInitScript(() => {
+        const P = window.WebGL2RenderingContext?.prototype;
+        if (!P) return;
+        window.__quadrosGL = 0; let marcado = false;
+        for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) {
+          const f = P[k];
+          if (typeof f === 'function') P[k] = function (...a) { if (!marcado) { marcado = true; window.__quadrosGL++; requestAnimationFrame(() => { marcado = false; }); } return f.apply(this, a); };
+        }
+      });
+      await pg.goto(`${srv.url}index.html?${Q}&hora=dia${toque ? '&toque=1&entalhe=1' : ''}`, { waitUntil: 'load' });
+      await pronta(pg);
+      await carregarPausa(pg);
+      const n = () => pg.evaluate(() => window.__quadrosGL ?? NaN);
+      const porSegundo = async (ms = 1000) => { const a = await n(); await pg.waitForTimeout(ms); return ((await n()) - a) * 1000 / ms; };
+      const luz = async () => {
+        const b = await pg.screenshot({ type: 'png' });
+        return pg.evaluate(async src => {
+          const im = new Image(); im.src = src; await im.decode();
+          const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+          const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+          // a metade da direita, abaixo do cartão: o jogo à vista (o gramado e a torcida), sem a faixa da lista
+          const d = x.getImageData(Math.floor(im.width * 0.55), Math.floor(im.height * 0.05), Math.floor(im.width * 0.4), Math.floor(im.height * 0.12)).data;
+          let soma = 0; for (let i = 0; i < d.length; i += 4) soma += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+          return soma / (d.length / 4);
+        }, `data:image/png;base64,${b.toString('base64')}`);
+      };
+      await pg.waitForTimeout(800);
+      const fechada = await porSegundo(2000);
+      await pg.evaluate(() => window.__golaco.abrirMenu());
+      await pg.waitForTimeout(500);
+      const aberta = await porSegundo(2000);
+      const l0 = await luz();
+      // o Horário nas Opções (um comando): desenha e a tela muda
+      await pg.evaluate(() => { document.getElementById('btn-opcoes')?.click(); });
+      await pg.waitForTimeout(150);
+      const a1 = await n();
+      await pg.evaluate(() => document.querySelector('.segmentado[data-grupo="hora"] button[data-valor="noite"]')?.click());
+      await pg.waitForTimeout(900);
+      const hora = (await n()) - a1;
+      const l1 = await luz();
+      const depoisHora = await porSegundo();
+      // o tamanho da janela: desenha e a tela não fica preta
+      const a2 = await n();
+      await pg.setViewportSize({ width: W - 40, height: H - 20 });
+      await pg.waitForTimeout(900);
+      const tam = (await n()) - a2;
+      const l2 = await luz();
+      await pg.setViewportSize({ width: W, height: H });
+      await pg.waitForTimeout(300);
+      // o Editar time (pela pausa) e a volta dele
+      await pg.evaluate(() => { const g = window.__golaco; g.fecharMenu(); g.abrirMenu(); document.querySelector('#menu-acoes [data-cmd="editar-time"]')?.click(); });
+      await pg.waitForFunction(() => window.__golaco.editor?.aberto, null, { timeout: 15000 }).catch(nada);
+      await pg.waitForTimeout(500);
+      const editor = await porSegundo();
+      const a3 = await n();
+      await pg.evaluate(() => window.__golaco.editor?.voltar?.());
+      await pg.waitForTimeout(900);
+      const volta = (await n()) - a3;
+      await pg.evaluate(() => window.__golaco.fecharMenu());
+      await pg.waitForTimeout(500);
+      const deNovo = await porSegundo(2000);
+      // (a taxa da fechada depende da máquina — o SwiftShader carregado desenha 2–3 quadros/s —: a aberta ≤ 1/s E ≤ 30% dela)
+      const ok = fechada >= 1 && aberta <= Math.min(1, 0.3 * fechada) && hora >= 1 && l1 < l0 - 3 && depoisHora <= Math.min(1, 0.3 * fechada) && tam >= 1 && l2 > 8
+        && editor <= Math.min(1, 0.3 * fechada) && volta >= 1 && deNovo >= 0.5;
+      P.p16.push({ ok, medido: `${rot}: fechada ${fechada.toFixed(0)}/s; aberta ${aberta.toFixed(1)}/s; o Horário ${hora} desenho(s), a luz ${l0.toFixed(0)} → ${l1.toFixed(0)}, depois ${depoisHora.toFixed(1)}/s; `
+        + `o tamanho ${tam} desenho(s), a luz ${l2.toFixed(0)}; o editor ${editor.toFixed(1)}/s, a volta ${volta}; fechada de novo ${deNovo.toFixed(0)}/s` });
+    } catch (e) { erros.push(`quadros ${rot}: ${e.stack ?? e}`); P.p16.push({ ok: false, medido: `${rot}: ${String(e.message ?? e).slice(0, 120)}` }); }
+    finally { erros.push(...s.erros.map(x => `quadros ${rot}: ${x}`)); await s.navegador.close(); }
+  }
+}
+
 // ------------------------------------------------------------------ as sessões
 const t0 = Date.now();
 if (!SO || SO === 'cel') await sessaoCelular();
@@ -1138,6 +1229,7 @@ if (!SO || SO === 'tm') {
 if (!SO || SO === 'online') await sessaoOnline();
 if (!SO || SO === 'notas') await sessaoNotas();
 if (!SO || SO === 'queda') await sessaoQueda();
+if (!SO || SO === 'quadros') await sessaoQuadros();
 await srv.fechar();
 
 // ------------------------------------------------------------------ as metas
@@ -1166,6 +1258,8 @@ if (P.p10custo.length || P.p10.length) {
   console.log('          custos (toques / teclas / apertos do controle, a partir do jogo):');
   for (const n of nomes) console.log(`            ${n}: ${custo('toque', n) ?? '-'} / ${custo('teclado', n) ?? '-'} / ${custo('controle', n) ?? '-'}`);
 }
+if (P.p16.length) meta('P16 (item 96) o 3D parado com a pausa aberta: ≤ 1 desenho/s aberta e com o editor; desenha na mudança (o Horário, o tamanho, a volta do editor) e volta a andar fechada',
+  P.p16.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'aberta ≤ 1/s e ≤ 30% da fechada; ≥ 1 desenho em cada mudança; fechada de novo ≥ 0,5/s', P.p16.every(x => x.ok));
 if (P.p15.length) meta('P15 a linha da queda automática da qualidade (item 45, C12): à vista nas Opções (também no celular), uma linha inteira no celular, sem rolar',
   P.p15.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'todas', P.p15.every(x => x.ok));
 if (P.p11n) meta('P11 a linha "Duração | Dificuldade" (item 33): à vista onde vale, escondida no resto; os rótulos inteiros; no celular a altura do nível igual',

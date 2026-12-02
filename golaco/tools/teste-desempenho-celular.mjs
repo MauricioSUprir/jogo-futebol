@@ -8,7 +8,8 @@
 // substituições (5 por time; sem vazamento; a 2ª de duas rodadas iguais — a 1ª cria as peças que aparecem pela 1ª vez); o quadro durante a comemoração do gol ≤ p95 do jogo + 1 ms; informativo: a
 // CPU por quadro da análise semiautomática do impedimento no replay (12/10) e (item 128) a da comemoração por fase — os quadros
 // com a simulação ainda andando (até o gol + 149: o mundo, a pose dos 22 com o mocap e o anel do replay, mais a cena) × os da
-// cena sozinha: o excesso da comemoração mora nos primeiros (aqui, carga ~13: andando méd 7,6 ms, segurada 3,3, jogo 4,4).
+// cena sozinha: o excesso da comemoração mora nos primeiros (aqui, carga ~13: andando méd 7,6 ms, segurada 3,3, jogo 4,4); (item 96) o
+// quadro inteiro com a pausa fechada × aberta (o 3D parado com ela aberta).
 //   node tools/teste-desempenho-celular.mjs [--raiz <pasta do jogo>] [--segundos 30] [--cpu 4]
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
@@ -170,6 +171,27 @@ try {
       meta(`INFO análise do impedimento no replay (CPU ${CPU}×): CPU por quadro`, `méd ${f2(an.media)} · p95 ${f2(an.p95)} ms em ${an.n} quadros (${an.des} jogadores desenhados)`, `méd ≤ ${META.media}, p95 ≤ ${META.p95} ms (informativo)`, true);
     } else meta('INFO análise do impedimento no replay', `nenhum impedimento em ${achou.n} quadros (semente ${achou.sem}${imp ? `, lance de Node no tick ${imp.tick}` : ', nenhum em Node'})`, 'informativo', true);
     await pg.evaluate(() => window.__golaco.replay.automatico(false));
+  }
+  // INFORMATIVO (item 96): a pausa aberta com o 3D parado — o quadro INTEIRO (relogio.avancar com o desenho, pela parede: a
+  // simulação parada, a pose, a câmera e o desenho por software) com a pausa fechada × aberta (os 2 primeiros quadros da abertura
+  // desenham; depois, só o som). CPU 4×
+  {
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+    const pz = await pg.evaluate(() => {
+      const g = window.__golaco, ms = { fechada: [], aberta: [] };
+      g.reiniciar({ modo: 'partida', semente: 4 });
+      for (let i = 0; i < 10; i++) g.relogio.avancar(1000 / 60, { desenhar: true });
+      for (let i = 0; i < 60; i++) { const t0 = performance.now(); g.relogio.avancar(1000 / 60, { desenhar: true }); ms.fechada.push(performance.now() - t0); }
+      g.abrirMenu();
+      for (let i = 0; i < 4; i++) g.relogio.avancar(1000 / 60, { desenhar: true });
+      for (let i = 0; i < 60; i++) { const t0 = performance.now(); g.relogio.avancar(1000 / 60, { desenhar: true }); ms.aberta.push(performance.now() - t0); }
+      g.fecharMenu();
+      const r = v => { const b = v.slice().sort((a, c) => a - c); return { media: b.reduce((a, c) => a + c, 0) / b.length, p95: b[Math.floor(b.length * 0.95)] }; };
+      return { fechada: r(ms.fechada), aberta: r(ms.aberta) };
+    });
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    meta(`INFO (item 96) a pausa aberta (CPU ${CPU}×): o quadro inteiro com o desenho, fechada × aberta`,
+      `fechada méd ${f2(pz.fechada.media)} · p95 ${f2(pz.fechada.p95)} ms → aberta méd ${f2(pz.aberta.media)} · p95 ${f2(pz.aberta.p95)} ms`, 'informativo (a aberta ~0: só o som)', true);
   }
   meta('Sem erro no console', erros.length ? erros.slice(0, 3).join(' | ') : '0', '0', erros.length === 0);
 } catch (e) {
