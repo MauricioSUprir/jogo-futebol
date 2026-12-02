@@ -51,8 +51,12 @@
 //  8  (item 88) O tiro de meta da pessoa nas telas do celular (844×390, 667×375 e 568×320 com e sem o entalhe, 640×360): a
 //     bola (o disco + 6 px) e os primeiros 3 m da linha da mira fora dos botões de toque e das caixas do HUD, com o cobrador
 //     inteiro e o alvo no quadro (nas telas de até 375 px de altura o quadro sobe: render/plano-bola-parada.js CAMERA_META_BAIXA).
+//  9  (item 91) As outras marcas no gramado com a cara da mira (as 3 opções do lateral da pessoa e a marca de queda da bola alta
+//     do time dela; PC e celular 844×390 dpr 2, dia e noite; com × sem elas no mesmo quadro): ≤ 1 chamada de desenho cada,
+//     nenhum pixel amarelo, o miolo ou o contorno ≥ 3:1 com o fundo em ≥ 95% dos pontos à vista em volta dos anéis, a escolhida
+//     do lateral verde e as outras sem verde.
 //  0  O módulo (render/bola-parada.js) não está no download inicial: carregado sob demanda.
-//   node tools/teste-bola-parada-tela.mjs [--prints <pasta>] [--raiz <pasta do jogo>] [--so 7 | 5b | 8] [--lista-tiras]
+//   node tools/teste-bola-parada-tela.mjs [--prints <pasta>] [--raiz <pasta do jogo>] [--so 7 | 5 | 5b | 8 | 9] [--lista-tiras]
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
 
@@ -328,9 +332,9 @@ const FASE_MONTAGEM = tipo => {
 
 // (--so 5, 5b: só a 5 e/ou a 5b nas 3 telas, sem as seções 1–4 e a 2b de noite; --so 8: só a seção 8, nas telas baixas)
 const SECOES = SO ? SO.split(',') : null;
-const SO_5B = !!SECOES && SECOES.every(x => ['5', '5b', '7', '8'].includes(x));
+const SO_5B = !!SECOES && SECOES.every(x => ['5', '5b', '7', '8', '9'].includes(x));
 const roda5 = s => !SO_5B || SECOES.includes(s);
-if (!SECOES || SECOES.some(x => x !== '7' && x !== '8')) for (const tela of TELAS) {
+if (!SECOES || SECOES.some(x => !['7', '8', '9'].includes(x))) for (const tela of TELAS) {
   const s = await abrir({ largura: tela.largura, altura: tela.altura, toque: tela.toque });
   const pg = s.pagina;
   await pg.goto(`${srv.url}?semente=5&q=${tela.q}&replay=0&comemoracao=0&fisico=0${tela.entalhe ? '&entalhe=1' : ''}`, { waitUntil: 'load' });
@@ -654,6 +658,131 @@ if (!SECOES || SECOES.includes('8')) {
   meta('8 (item 88) o tiro de meta da pessoa nas telas do celular: a bola (o disco + 6 px) e os primeiros 3 m da linha (+ 4 px) fora dos botões e das caixas do HUD, com o cobrador inteiro e o alvo no quadro, sem erro no console',
     r8.map(x => !x.r ? `${x.T.nome}: a câmera não veio` : `${x.T.nome}: bola ${f1(x.r.bola.f)} px (${x.r.bola.id}; a ${f1(100 * x.r.bola.y / x.r.H)}% da altura), linha ${f1(x.r.linha.f)} px (${x.r.linha.id}, ${x.r.linha.n} pontos); cobrador ${x.r.cobDentro ? `cabeça ${Math.round(100 * x.r.cab)}%–pés ${Math.round(100 * x.r.pes)}%` : 'FORA'}, alvo ${x.r.alvoDentro ? 'no quadro' : 'FORA'}, fov ${f1(x.r.fov)}°${x.erros ? `, erro: ${x.erros}` : ''}`).join(' · '),
     r8.length === TELAS8.length && r8.every(ok));
+}
+
+// ---------------------------------------------------------------------------------------------------------------- 9
+// (item 91) As outras marcas no gramado com a cara da mira nova: as 3 opções do lateral da pessoa e a marca de queda da bola alta
+// do time da pessoa (a do cruzamento do escanteio dela). Pela régua da seção 7: o mesmo quadro com × sem as marcas (o material
+// delas escondido: a atualização da página não o toca), a máscara = a diferença média > 10 nos canais. A) as chamadas de desenho
+// a mais por marca ≤ 1 (antes: 4 no lateral — 3 anéis e a onda — e 3 na queda); B) nenhum pixel AMARELO (matiz 40–70°,
+// saturação > 0,35) posto por elas — amarelo com elas e não sem elas (antes a opção escolhida do lateral era amarela, 0xffd84a); C) em ≥ 95% dos pontos à vista
+// em volta de cada anel (24 por anel, numa janela de ±6 px), algum pixel da marca — o miolo ou o contorno — ≥ 3:1 com o próprio
+// fundo (o "casing" da L5b); D) a escolhida do lateral VERDE (o matiz do verde do TM, 120–165°) e as outras sem verde.
+const MEDIR_MARCAS = async ([tipo, raios]) => {
+  const g = window.__golaco, cv = document.querySelector('canvas');
+  const W = innerWidth, CW = cv.width, CH = cv.height, k = CW / W;
+  const THREE = await import('three');
+  const cenas = new Set();
+  THREE.Scene.prototype.onBeforeRender = function (r) { if (r.domElement === cv) cenas.add(this); };
+  try { g.desenhar(); } finally { delete THREE.Scene.prototype.onBeforeRender; }
+  const re = tipo === 'lateral' ? /^opco?(es|ao)-lateral/ : /^queda-da-bola$/;
+  const mats = [];
+  for (const c of cenas) c.traverse(o => { if (re.test(o.name) || (o.parent && re.test(o.parent.name))) if (o.material && !mats.includes(o.material)) mats.push(o.material); });
+  const off = document.createElement('canvas'); off.width = CW; off.height = CH;
+  const cx = off.getContext('2d', { willReadFrequently: true });
+  const ler = () => { cx.clearRect(0, 0, CW, CH); cx.drawImage(cv, 0, 0); return cx.getImageData(0, 0, CW, CH).data; };
+  const ver = v => { for (const m of mats) m.visible = v; };
+  ver(true); g.desenhar(); g.desenhar(); const A = ler(), cA = g.estado().desenhoChamadas;
+  ver(false); g.desenhar(); g.desenhar(); const B = ler(), cB = g.estado().desenhoChamadas;
+  ver(true); g.desenhar();
+  const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const lum = (D, i) => 0.2126 * lin(D[i]) + 0.7152 * lin(D[i + 1]) + 0.0722 * lin(D[i + 2]);
+  const muda = i => (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2])) / 3 > 10;
+  const matiz = (i, D = A) => {
+    const r = D[i] / 255, gg = D[i + 1] / 255, bb = D[i + 2] / 255, mx = Math.max(r, gg, bb), mn = Math.min(r, gg, bb);
+    if (mx - mn <= 0.35 * mx || mx <= 0.25) return -1;
+    let h = mx === r ? 60 * (((gg - bb) / (mx - mn)) % 6) : mx === gg ? 60 * ((bb - r) / (mx - mn) + 2) : 60 * ((r - gg) / (mx - mn) + 4);
+    return h < 0 ? h + 360 : h;
+  };
+  let n = 0, amarelo = 0;
+  // (amarelo POSTO pela marca: o pixel amarelo com ela e não sem ela — o anel branco translúcido por cima de um uniforme amarelo
+  // não conta)
+  const amar = h => h >= 40 && h <= 70;
+  for (let i = 0; i < A.length; i += 4) { if (!muda(i)) continue; n++; if (amar(matiz(i)) && !amar(matiz(i, B))) amarelo++; }
+  // C e D: em volta de cada anel (o centro e o raio de cada um, do chamador)
+  const aneis = [];
+  for (const r of raios) {
+    let vistos = 0, bons = 0, verdes = 0, px = 0;
+    for (let j = 0; j < 24; j++) {
+      const t = j / 24 * 2 * Math.PI, p = g.naTela(r.x + r.raio * Math.cos(t), 0.03, r.z + r.raio * Math.sin(t));
+      if (p.atras) continue;
+      const bx = Math.round(p.x * k), by = Math.round(p.y * k), R = Math.round(6 * k);
+      let melhor = 0, algum = false;
+      for (let y = by - R; y <= by + R; y++) for (let x = bx - R; x <= bx + R; x++) {
+        if (x < 0 || y < 0 || x >= CW || y >= CH) continue;
+        const i = (y * CW + x) * 4;
+        if (!muda(i)) continue;
+        algum = true; px++;
+        const la = lum(A, i), lb = lum(B, i), c = (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+        if (c > melhor) melhor = c;
+        const h = matiz(i); if (h >= 120 && h <= 165) verdes++;
+      }
+      if (!algum) continue;
+      vistos++; if (melhor >= 3) bons++;
+    }
+    aneis.push({ escolhida: !!r.escolhida, vistos, bons, verdes: verdes / Math.max(1, px) });
+  }
+  return { n: n / (k * k), amarelo: amarelo / (k * k), chamadas: cA - cB, nMats: mats.length, aneis };
+};
+const TELAS9 = [
+  { id: 'pc', nome: 'PC 1280×720', largura: 1280, altura: 720, dpr: 1, toque: false },
+  { id: '844', nome: 'celular 844×390', largura: 844, altura: 390, dpr: 2, toque: true },
+];
+if (!SECOES || SECOES.includes('9')) {
+  for (const T of TELAS9) {
+    const s = await abrir({ largura: T.largura, altura: T.altura, dpr: T.dpr, toque: T.toque });
+    const pg = s.pagina;
+    await pg.goto(`${srv.url}?semente=5&q=media&replay=0&comemoracao=0&fisico=0${T.toque ? '&toque=1&entalhe=1' : ''}`, { waitUntil: 'load' });
+    await pg.waitForFunction(() => window.__golaco && window.__golaco.pronto, null, { timeout: 240000 });
+    await pg.evaluate(async () => { const g = window.__golaco; g.relogio.usarManual(true); await g.bolaParada.carregar(); for (let i = 0; i < 120; i++) g.relogio.avancar(1000 / 60, { desenhar: false }); });
+    const R = [];
+    for (const hora of ['dia', 'noite']) {
+      await pg.evaluate(h => window.__golaco.definirHora(h), hora);
+      // o lateral da pessoa: as opções à vista (a bola nas mãos do cobrador)
+      const lat = await pg.evaluate(() => {
+        const g = window.__golaco;
+        g.forcarEntrada(null); g.bolaParadaDeTeste('lateral');
+        for (let i = 0; i < 400; i++) { g.relogio.avancar(1000 / 60, { desenhar: false }); const e = g.marcasLateral; if (e?.visivel && g.mundo.tick >= (g.mundo.parada?.pronta ?? 1e9)) break; }
+        for (let i = 0; i < 20; i++) g.relogio.avancar(1000 / 60, { desenhar: i === 19 });
+        const e = g.marcasLateral, m = g.mundo;
+        // (os raios em volta das opções: as outras 0,63 m, a escolhida 0,8 m — os de antes e os de agora)
+        return e?.visivel ? e.ids.map((id, i) => { const j = m.jogadores.find(o => o.id === id); return { x: j.x, z: j.z, raio: i === e.mirada ? 0.8 : 0.63, escolhida: i === e.mirada }; }) : null;
+      });
+      const mLat = lat ? await pg.evaluate(MEDIR_MARCAS, ['lateral', lat]) : null;
+      await terminar(pg);
+      // a marca de queda: o cruzamento do escanteio da pessoa (LANÇAMENTO), no meio do voo, na TV
+      const qd = await pg.evaluate(() => {
+        const g = window.__golaco;
+        g.forcarEntrada(null); g.bolaParadaDeTeste('escanteio', { lado: 'ca' });
+        for (let i = 0; i < 600; i++) { g.relogio.avancar(1000 / 60, { desenhar: false }); const e = g.bolaParada.estado; if (e?.ativa && e.mistura >= 1 && g.mundo.parada && g.mundo.tick >= g.mundo.parada.pronta) break; }
+        g.forcarEntrada({ x: 0, z: 0, botoes: 16 }); for (let i = 0; i < 20; i++) g.relogio.avancar(1000 / 60, { desenhar: false });
+        g.forcarEntrada({ x: 0, z: 0, botoes: 0 });
+        // (a marca no meio do voo: 20 quadros depois da batida, com a bola ainda longe da queda)
+        let nq = 0;
+        for (let i = 0; i < 240; i++) {
+          g.relogio.avancar(1000 / 60, { desenhar: false });
+          const v = g.mundo.voo;
+          if (g.render.queda && v && v.tickChegada != null && v.tickChegada - g.mundo.tick > 8 && ++nq >= 20) break;
+        }
+        g.relogio.avancar(1000 / 60, { desenhar: true });
+        const q = g.render.queda;
+        return q ? [{ x: q.x, z: q.z, raio: 0.9 }] : null;
+      });
+      const mQd = qd ? await pg.evaluate(MEDIR_MARCAS, ['queda', qd]) : null;
+      await pg.evaluate(() => { const g = window.__golaco; g.forcarEntrada(null); for (let i = 0; i < 300; i++) g.relogio.avancar(1000 / 60, { desenhar: false }); });
+      R.push({ hora, mLat, mQd });
+      if (PRINTS) await pg.screenshot({ path: path.join(PRINTS, `marcas-${T.id}-${hora}.png`) });
+    }
+    await pg.evaluate(() => window.__golaco.definirHora('dia'));
+    const txt = (m, rot) => !m ? `${rot}: não apareceu` : `${rot}: ${Math.round(m.n)} px, +${m.chamadas} chamada(s), ${Math.round(m.amarelo)} px amarelos, contraste ≥ 3:1 em ${m.aneis.map(a => `${a.bons}/${a.vistos}${a.escolhida ? ` (escolhida, ${Math.round(100 * a.verdes)}% verde)` : rot === 'lateral' ? ` (${Math.round(100 * a.verdes)}% verde)` : ''}`).join(', ')}`;
+    const okM = (m, lateral) => !!m && m.n >= 50 && m.chamadas <= 1 && m.amarelo === 0
+      && m.aneis.length >= 1 && m.aneis.reduce((a, x) => a + x.bons, 0) >= 0.95 * m.aneis.reduce((a, x) => a + x.vistos, 0) && m.aneis.reduce((a, x) => a + x.vistos, 0) >= 12
+      && (!lateral || m.aneis.every(a => (a.escolhida ? a.verdes >= 0.2 : a.verdes <= 0.05)));
+    meta(`9 ${T.nome}: (item 91) as marcas no gramado com a cara da mira — as opções do lateral e a marca de queda da bola alta: ≤ 1 chamada cada, nenhum pixel amarelo, o miolo ou o contorno ≥ 3:1 com o fundo em ≥ 95% dos pontos à vista dos anéis (dia e noite), a escolhida do lateral verde e as outras não; sem erro no console`,
+      R.map(r => `${r.hora}: ${txt(r.mLat, 'lateral')} · ${txt(r.mQd, 'queda')}`).join(' · ') + (s.erros.length ? ` · erro: ${s.erros.slice(0, 2).join(' | ')}` : ''),
+      R.length === 2 && R.every(r => okM(r.mLat, true) && okM(r.mQd, false)) && !s.erros.length);
+    await s.navegador.close();
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------------------- 7

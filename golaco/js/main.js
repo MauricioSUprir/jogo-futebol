@@ -1655,12 +1655,12 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
     marcasLat.atualizar(mundo, semPosicao, agoraMs / 1000, dt);
     linhaImped.mostrar(null);
   } else {
-    marcas.atualizar(mundo, _bp, agoraMs / 1000, dt);
+    marcas.atualizar(mundo, _bp, agoraMs / 1000, dt, cam.camera);
     // a linha do lance já passou (congelada) no replay do impedimento: não fica parada de novo no jogo
     const ui = mundo.partida?.ultimoImped;
     if (linhaNoReplay != null && ui && ui.tick === linhaNoReplay && mundo.partida.estado !== 'jogo') linhaImped.mostrar(null);
     else linhaImped.atualizar(mundo, dt, renderizar);
-    marcasLat.atualizar(mundo, posDesenhada, agoraMs / 1000, dt);
+    marcasLat.atualizar(mundo, posDesenhada, agoraMs / 1000, dt, cam.camera);
   }
   if (bp.tela) {
     const cena = cenaGol || cenaSub || cenaCartao || cenaFim || ASSISTIR_TM, v = bp.tela.desenhar(cena ? null : mundo, cam.camera, dt, bp.linha);
@@ -1688,7 +1688,8 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   const cp = cam.camera.position;
   render.camera.x = cp.x; render.camera.y = cp.y; render.camera.z = cp.z;
   render.alfa = alfa;
-  if (marcas.grupo.visible) { _queda.x = marcas.grupo.position.x; _queda.z = marcas.grupo.position.z; render.queda = _queda; }
+  const aq = marcas.alvo;
+  if (aq) { _queda.x = aq.x; _queda.z = aq.z; render.queda = _queda; }
   else render.queda = null;
   render.quadros++;
   // HUD
