@@ -806,6 +806,31 @@ cartão logo acima dele), a foto 182 → 73 px no PC 1920×1010 e 92 → 47 px n
 janela, o nome em caixa alta na TM Cond 800 (inteiro também em 568×320, onde antes saía "Eduardo Pa…"), a entrada de 280 ms
 pela borda da direita. Os tempos (`autor-cartao.js`) não mudaram. Contrato "Comemoração do gol".
 
+### 10.2 Os cortes da torcida e do treinador no gol (item 7 da FILA, categoria A; pedido do dono de 12/10: "quando sai gol, pode ter cenas de torcida e treinador comemorando"; `js/comemoracao.js`, `js/comemoracao-cortes.js`, `main.js`, `autor-cartao.js`)
+
+Antes: depois do abraço a câmera ia direto à reação de quem sofreu; a torcida só aparecia no fundo do contraplano e o treinador
+nunca era o assunto de um plano da comemoração (só da 4ª câmera do replay, §13). O pedido estava só na branch `golaco/cenas-jogo`
+(20d2e906, com um treinador falso e enquadramentos de torcida digitados para o Estádio Golaço); veio para a main com o gancho dos
+treinadores de verdade e os trilhos de torcida de cada estádio.
+
+| Fonte | O que diz | O que aproveitamos |
+|---|---|---|
+| UEFA, European Qualifiers Broadcast Partner Production Manual 2024–26 (o trecho do MRO do fim de jogo) | O pacote depois do lance mostra as comemorações dos times, os planos de torcida e os ângulos isolados das câmeras | A ordem da transmissão: o time comemorando primeiro, a torcida e o técnico depois, o replay por último (a fila de sempre: comemoração → replay → saída) |
+| Torcedores reclamando da transmissão (X, 2026: "I HATE when the camera cuts away after a goal to random fans in the crowd. Show the full celebration and the players first") | O corte para a torcida no meio da comemoração irrita: primeiro os jogadores | O corte da torcida só no FIM do abraço, depois da corrida, da finalização e de ≥ 1,0 s do abraço no contraplano (`COMEMORACAO.torcida.depoisFinal`); nunca na corrida nem na finalização; sem espaço (o abraço < 1,8 s: ~9% dos gols em 32 cenas naturais), sem corte |
+| Transmissão da UEFA: câmera baixa na lateral dos bancos; Steadicam no gramado depois do gol (§12, §13) | O técnico aparece num plano próximo e estável, com o banco e a torcida atrás | O plano do treinador: a câmera parada no gramado, de frente para ele (até 40° fora da frente), a 5,6–7,4 m, na altura do peito, com o banco, as placas e a arquibancada de cá atrás; o "push-in" lento de 0,4 m |
+| Os trilhos de torcida do pré-jogo (`prejogo-roteiro.js`: organizada, arquibancada de lá, setor visitante) e as plantas dos estádios de forma própria (`ajustarPlano`) | Já conferidos fora dos sólidos de todo estádio (`teste-prejogo-roteiro`) e usados pela cena do cartão e pelo pós-jogo | O corte da torcida anda no MESMO trilho do estádio da partida (o mandante: a organizada ou a arquibancada de lá, sem repetir a do gol anterior; o visitante: o setor dele), na velocidade do pré-jogo; a página manda as amostras no plano (o `comemoracao.js` é do fecho e não importa o pré-jogo). Os enquadramentos digitados da branch velha (a 10–15 m da arquibancada do Estádio Golaço) erravam nos estádios de forma própria |
+| Os treinadores vivos (`tecnicos.js`: o estado 'comemora' com socos, pulinhos e punho; dura 4–6 s a partir de 0,2 s do gol, depois palmas) | No fim do abraço (≥ 6,5 s) o vivo já passou da comemoração (palmas ou de volta a observar) e, em 2 das 3 variantes, está de costas para o campo, virado para o banco | A cópia do gancho (`treinadorDoTime`: onde o vivo está no gol) faz a comemoração no plano dele, de frente para o campo, com os gestos dos vivos (socos, braços em V com pulinhos, punhos para o céu) sem repetir o do gol anterior; o vivo segue andando, escondido só nesse plano, e volta no corte seguinte — nenhum quadro tem os dois |
+| John Nesky, GDC 2014, "50 Game Camera Mistakes" (já em §13) | Não mudar o campo de visão dentro de um plano | O avanço do plano do treinador é de posição (0,4 m), com o fov fixo; no celular o quadro de 2,16:1 já é mais baixo que o de 16:9: o plano do treinador NÃO fecha o fov (os outros planos fecham 12%) — fechado, cortava os pés |
+
+Medidas (Node: `teste-comemoracao` 16–18 nos 8 gols, `teste-cenas` D nos 8 estádios; navegador: `teste-comemoracao-tela` I):
+o corte da torcida em 7 dos 8 gols (o outro sem espaço no abraço: 1,20 s), 1,02–1,50 s, depois de 1,00–2,02 s de contraplano; a
+câmera a ≤ 0,04 m da curva do trilho de cada estádio (24/24 trilhos iguais nas amostras, 21 com o trilho próprio da planta), a
+lente a ≥ 3,7 m de todo ator; a torcida enche 57–58% do quadro no PC (o contraplano, ≥ 30%); o treinador no quadro em 90/90
+quadros no PC e no celular, com 65–66% da altura da tela, a câmera a ≤ 25° da frente dele; os atores tick a tick e o fim da cena
+IGUAIS com a torcida (3630 ticks), e com o treinador iguais até o fim de antes + 1,5 s; a saída no gol + 150 com o mesmo hash;
+o cartão do autor sai antes do 1º corte (fica 3,4–3,7 s); a CPU do quadro da cena p95 1,10 × 1,20 ms (com × sem os cortes) e a
+cena 0,19 × 0,22 ms/tick no navegador (Node: 0,07 ms/tick nos dois).
+
 ## 11. Cena de substituição e faixa ENTRA/SAI (`js/substituicao.js`, `render/placa-subst.js`, `main.js`, `hud.js`; pedido do dono de 12/10)
 
 "Quando tiver substituição, quero que tenha a cena de substituição, só jogador saindo e entrando, e embaixo, no modelo, a
