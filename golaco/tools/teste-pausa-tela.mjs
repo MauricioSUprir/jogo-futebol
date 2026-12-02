@@ -76,7 +76,9 @@
 //   (item 140)
 //   P19 no celular (844×390, toque) o Ⓐ do controle 200 ms depois de um toque que agiu (o ≡ abre a pausa; o click que o navegador
 //       gera depois do toque é engolido por 450 ms) aperta o botão em foco (o "Voltar ao jogo": a pausa fecha) — o click do
-//       controle leva a marca da origem (toque-botao.js clicarPeloControle); na base ele era engolido. E 700 ms depois, o de controle
+//       controle leva a marca da origem (toque-botao.js clicarPeloControle); na base ele era engolido. E 700 ms depois, o de controle.
+//       O de 200 ms só conta DENTRO da janela: com a página ocupada o setTimeout atrasa (no CI do #674, 484 ms) e o toque se repete,
+//       até 5 vezes
 //       (--so toque)
 //   S1  o mundo parado com a pausa aberta (0 passos em 60 quadros; 10 em 10 fechada); no online o jogo anda (de propósito: ≥ 1 passo
 //       e ≥ 40% dos passos POR QUADRO do rAF de B da janela fechada — item 45, C15)
@@ -1230,7 +1232,14 @@ async function sessaoControleToque() {
     await pronta(pg);
     await carregarPausa(pg);
     await manual(pg);
-    for (const ms of [200, 700]) {
+    // (o de 200 ms só prova o que promete DENTRO da janela de 450 ms: no CI do #674 o setTimeout de 200 ms disparou 484 ms depois
+    // do toque — a página ocupada — e o Ⓐ caiu fora dela; a premissa vira condição: o toque se repete, até 5 vezes, até um Ⓐ cair
+    // dentro da janela, e só esse conta. O de 700 ms é o de controle, fora dela de qualquer jeito)
+    const tentativas = [200, 200, 200, 200, 200, 700];
+    let dentroVisto = false;
+    for (let k = 0; k < tentativas.length; k++) {
+      const ms = tentativas[k];
+      if (ms === 200 && dentroVisto) continue;
       await pg.evaluate(() => { const g = window.__golaco; g.fecharMenu(); g.limparComandosVistos?.(); document.activeElement?.blur?.(); });
       await quadros(pg, 2);
       await pg.evaluate(ms => {
@@ -1253,6 +1262,10 @@ async function sessaoControleToque() {
       await pg.waitForTimeout(100);
       const r = await pg.evaluate(() => ({ ...window.__p19, aberto: window.__golaco.estado().menuAberto }));
       const ok = !!r.abertoAntes && r.focado && !r.abertoDepois && !r.aberto && r.vistos?.includes('continuar') && (ms > 450 || r.dt < 450);
+      // (o de 200 ms que caiu fora da janela: repetir; o último que ainda cair fora reprova)
+      const fora = ms <= 450 && !(r.dt < 450);
+      if (fora && tentativas.slice(k + 1).includes(200)) { P.p19fora = (P.p19fora ?? 0) + 1; continue; }
+      if (ms === 200) dentroVisto = true;
       P.p19.push({ ok, medido: `Ⓐ ${Math.round(r.dt ?? -1)} ms depois do toque: a pausa ${r.abertoAntes ? 'aberta' : 'FECHADA'} pelo toque, o foco ${r.focado ? 'no Voltar ao jogo' : 'FORA'}, depois do Ⓐ ${r.abertoDepois || r.aberto ? 'AINDA ABERTA' : 'fechada'} (comandos: ${(r.vistos ?? []).join(', ') || 'nenhum'})` });
     }
   } catch (e) { erros.push(`P19: ${e.stack ?? e}`); }
@@ -1544,7 +1557,7 @@ if (P.p7.length) meta('P7 leitor de tela: "Pausa: …", grupos das Opções com 
 if (P.p8.length) meta('P8 a cara do TM sem ?tm (a TM Cond 600/800 carregada nos itens, barra #22c55e, contraste ≥ 4,5:1 e ≥ 3:1)', P.p8.map(x => x.medido).join(' | '), 'tudo certo', P.p8.every(x => x.ok));
 if (P.p12.length) meta('P12 nomes cortados ("…") no campinho (PC 0; 844 0; 667 ≤ 1; 568 ≤ 5)', P.p12.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'nos limites', P.p12.every(x => x.ok));
 if (P.p13.length) meta('P13 PC 1920×1010: a letra mínima dos submenus (rótulos ≥ 14, títulos ≥ 20, valores ≥ 20)', P.p13.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'todas', P.p13.every(x => x.ok));
-if (P.p19.length) meta('P19 o Ⓐ do controle 200 ms depois de um toque que agiu (o ≡) aperta o botão em foco (item 140; e 700 ms depois, o de controle)', P.p19.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'a pausa fecha e o continuar chega nos dois', P.p19.every(x => x.ok));
+if (P.p19.length) meta('P19 o Ⓐ do controle 200 ms depois de um toque que agiu (o ≡) aperta o botão em foco (item 140; e 700 ms depois, o de controle)', P.p19.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | ') + (P.p19fora ? ` (${P.p19fora} Ⓐ de 200 ms caíram fora da janela de 450 ms — a página ocupada — e o toque se repetiu)` : ''), 'a pausa fecha e o continuar chega nos dois', P.p19.every(x => x.ok));
 if (P.p9.length) meta('P9 o toque: o X no lugar do ≡ fecha e não reabre; tocar no jogo fecha; a faixa vazia não', P.p9.map(x => `${x.ok ? 'ok' : 'FALHA'} ${x.nome}: ${x.medido}`).join(' | '), 'tudo certo', P.p9.every(x => x.ok));
 if (P.p10custo.length || P.p10.length) {
   const custo = (meio, nome) => P.p10custo.find(x => x.meio === meio && x.nome === nome)?.n ?? null;
