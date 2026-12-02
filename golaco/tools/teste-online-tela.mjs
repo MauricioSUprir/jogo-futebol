@@ -838,10 +838,14 @@ async function secaoVolta() {
     await esperar(1000);
     const [a3, b3] = await Promise.all([ler(A), ler(B)]);
     // (o hash do mundo pelos marcos de 60 passos: no fim o lockstep segue andando o tick do 'fim', e cada aba lê num passo dela)
-    const sum = await Promise.all([A, B].map(p => p.evaluate(() => JSON.stringify(window.__golaco.cenas.sumula()))));
+    // (a súmula sem o `passos`: depois do apito o lockstep segue andando o tick do 'fim' e cada aba conta os passos dela; o
+    // resto — gols, cartões, chutes, posse, escanteios, faltas, os números de cada jogador, o 1º tempo — só muda com a bola rolando)
+    const sums = await Promise.all([A, B].map(p => p.evaluate(() => { const x = window.__golaco.cenas.sumula(); if (x) delete x.passos; return x; })));
+    const sum = sums.map(x => JSON.stringify(x));
+    const difSum = sums[0] && sums[1] ? Object.keys(sums[0]).filter(k => JSON.stringify(sums[0][k]) !== JSON.stringify(sums[1]?.[k])) : ['(sem súmula)'];
     const c3 = comparar(a3, b3);
     meta('R5 a partida inteira acaba nas duas com o mesmo placar, os mesmos hashes até depois do apito e a MESMA súmula (a de quem voltou, refeita pelos passos), sem dessincronia',
-      `fim ${fins.join('/')}; placar ${a3.placar.join('×')} / ${b3.placar.join('×')}; súmula ${sum[0] === sum[1] ? 'igual' : 'DIFERENTE'} (${sum[0].length} caracteres); ${c3.difs} diferentes de ${c3.comuns} hashes (o último no passo ${c3.ultimo})`,
+      `fim ${fins.join('/')}; placar ${a3.placar.join('×')} / ${b3.placar.join('×')}; súmula ${sum[0] === sum[1] ? 'igual' : `DIFERENTE em ${difSum.join(', ')}`} (${sum[0].length} caracteres); ${c3.difs} diferentes de ${c3.comuns} hashes (o último no passo ${c3.ultimo})`,
       fins.every(Boolean) && a3.placar.join() === b3.placar.join() && sum[0] === sum[1] && c3.difs === 0 && c3.comuns >= 20 && !a3.dessinc && !b3.dessinc);
   } catch (e) { meta('R execução', String(e?.stack ?? e).slice(0, 300), false); }
   finally { await s.navegador.close(); }
