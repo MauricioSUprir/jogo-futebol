@@ -170,6 +170,7 @@ import { criarPartida, passoPartida, entradaDemoPartida, minutoDeJogo, acrescimo
 import { ajustesDoPedido, classicoDoPedido, notasOcultasDoPedido, minutosValidos, nivelValido, proximaDuracao, proximoNivel, duracaoAnterior, nivelAnterior, maisFacil, nivelDoPasso, textoDuracao, textoNivel, resultadoComAjustes } from './ajustes-partida.js';
 // o relógio do placar em MM:SS (item 32): a conta pura FORA do fecho do hash (só lê m.tick e m.partida)
 import { segundoDeJogo, textoMinuto } from './relogio-placar.js';
+import { capitaoDe } from './capitao.js';
 import { montarFalta } from './faltas.js';
 import { pressionadorVisivel } from './defesa.js';
 // a bola alta (o mesmo predicado que barra o disparo do carrinho): na defesa, o L e o X apertados com ela ficam LANÇAMENTO
@@ -3645,6 +3646,10 @@ function dadosPausaTime() {
     fichas.push({ vaga: v.id, fila: v.fila, col: v.col, id, num: f?.num ?? '', nome: f?.camisa ?? f?.nome ?? '', gol: v.pos === 'GOL',
       amarelos: cartoes[id] ?? 0, expulso, entra: entra.has(id), voce: id === voce });
   }
+  // (item 97) o capitão: a regra da fila do pré-jogo (capitao.js) no time que vai valer — sem os expulsos e o goleiro da vaga dele
+  const gol = fichas.find(x => x.gol && !x.expulso)?.id ?? null;
+  const cap = capitaoDe(fichas.filter(x => !x.expulso).map(x => x.id), id => fichaDe(id), gol);
+  for (const x of fichas) x.capitao = x.id === cap;
   const chaveGol = el?.uniforme?.goleiro ?? `goleiro${T}`;
   return {
     nome: el?.nome ?? hud.times[T]?.nome ?? '', sigla: el?.sigla ?? '', escudo: document.getElementById(`escudo-${T}`)?.getAttribute('href') ?? null,

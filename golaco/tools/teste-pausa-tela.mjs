@@ -42,6 +42,9 @@
 //       568×320: o parseFloat de um calc() dava NaN)
 //   P8  a letra dos itens é a TM Cond (600; o foco 800), carregada (antes a Inter TM); a barra e o contraste como antes
 //   P12 nomes cortados ("…") no campinho: PC 0; 844 0; 667 ≤ 1; 568 ≤ 5 (na base 0/1/3 no PC e 4/4/8 no celular com o pedido A)
+//   (item 97) P4 + o "C" do capitão em UMA ficha, a do jogador da regra da fila do pré-jogo (o de linha de maior nível; empate, o
+//       menor número; contada aqui), letra ≥ 11 px (também em 568×320), dentro do campo, sem encostar nas outras fichas nem nas
+//       marcas da mesma; o resumo do leitor de tela com "Capitão: …" (P7). Na base (sem o capitão) reprova
 //   P13 PC 1920×1010: a letra mínima dos submenus — rótulos das Opções ≥ 14, títulos ≥ 20, valores das Estatísticas ≥ 20 (na base,
 //       px fixos: 13–15)
 //   (as medidas com as transições e animações da pausa DESLIGADAS — o foco anda 6 px em 160 ms e a lista entra em cascata: o teste
@@ -113,13 +116,36 @@ async function pronta(pg) {
 }
 /** (item 125) O campinho da pausa na tela de agora: o campo, o cartão (dentro?), os nomes cortados, a letra. */
 async function medirCampinho(pg) {
-  return pg.evaluate(() => {
+  return pg.evaluate(async () => {
     const t = window.__golaco.pausa?.tela, c = document.getElementById('pausa-time'), cp = c?.querySelector('.pt-campo');
     if (!t || !t.visivel || !c || !cp) return null;
     const rc = c.getBoundingClientRect(), rf = cp.getBoundingClientRect(), cs = getComputedStyle(c);
     const dentroBaixo = rc.bottom - parseFloat(cs.borderBottomWidth) - rf.bottom, dentroDir = rc.right - parseFloat(cs.borderRightWidth) - rf.right;
+    // (item 97) o capitão: o "C" em UMA ficha, a do jogador que a regra da fila do pré-jogo dá (contada aqui, independente: o de
+    // linha de maior nível, empate o menor número, entre os que estão no cartão — sem os expulsos e sem o goleiro), letra ≥ 11, dentro
+    // do campo e sem encostar no disco, no nome nem nas marcas das outras fichas, nem no amarelo e no ↑ da mesma
+    let cap = null;
+    try {
+      const { fichaDe } = await import('./js/elenco.js');
+      const d = window.__golaco.pausa.dados();
+      const com = t.fichas.filter(f => f.capitao);
+      const cand = (d?.fichas ?? []).filter(f => !f.expulso && !f.gol);
+      let esp = null, fe = null;
+      for (const f of cand) { const x = fichaDe(f.id) ?? { nivel: 0, num: 99 }; if (!fe || x.nivel > fe.nivel || (x.nivel === fe.nivel && x.num < fe.num)) { esp = f.id; fe = x; } }
+      const enc = (a, b) => a && b && a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
+      const k = com[0]?.capitao ?? null, dono = com[0] ?? null;
+      const outros = [];
+      for (const f of t.fichas) {
+        if (f === dono) continue;
+        outros.push(f.disco, f.nomeCaixa);
+      }
+      const marcas = dono ? [...document.querySelectorAll(`#pausa-time .pt-ficha[data-vaga="${dono.vaga}"] .pt-amarelo, #pausa-time .pt-ficha[data-vaga="${dono.vaga}"] .pt-entra, #pausa-time .pt-ficha[data-vaga="${dono.vaga}"] .pt-nm`)].map(e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }) : [];
+      cap = { n: com.length, id: dono?.id ?? null, esperado: esp, letra: k?.letra ?? null, texto: k?.texto ?? null,
+        dentro: !!k && k.x >= rf.left - 0.5 && k.y >= rf.top - 0.5 && k.x + k.w <= rf.right + 0.5 && k.y + k.h <= rf.bottom + 0.5,
+        encosta: !!k && [...outros, ...marcas].some(b => enc(k, b)) };
+    } catch (e) { cap = { erro: String(e.message ?? e) }; }
     return { w: rf.width, h: rf.height, dentro: dentroBaixo >= -0.5 && dentroDir >= -0.5, vaza: Math.max(0, -dentroBaixo, -dentroDir),
-      cortados: t.fichas.filter(f => f.nomeCortado).map(f => f.nome), n: t.fichas.length, letra: Math.min(...t.fichas.map(f => f.letra ?? 99)), disco: t.tamanhos?.disco };
+      cortados: t.fichas.filter(f => f.nomeCortado).map(f => f.nome), n: t.fichas.length, letra: Math.min(...t.fichas.map(f => f.letra ?? 99)), disco: t.tamanhos?.disco, cap };
   });
 }
 /** (item 125) P4 (área e dentro) e P12 (cortados) de uma medida. */
@@ -131,6 +157,10 @@ function conferirCampinho(tela, m) {
     medido: `campo ${m.w.toFixed(0)}×${m.h.toFixed(0)} (base ${b?.[0]}×${b?.[1]}: ${raz?.toFixed(2)}×); ${m.dentro ? 'dentro' : `VAZA ${m.vaza.toFixed(1)} px`}; disco ${m.disco}, letra ${m.letra}` });
   const lim = CORTADOS_MAX[tela] ?? 0;
   P.p12.push({ tela, ok: m.cortados.length <= lim, medido: `${tela} ${m.cortados.length} (≤ ${lim})${m.cortados.length ? ': ' + m.cortados.join(', ') : ''}` });
+  // (item 97) o "C" do capitão
+  const c = m.cap ?? {};
+  P.p4.push({ nome: `${tela}: o "C" do capitão (a regra da fila do pré-jogo)`, ok: !c.erro && c.n === 1 && c.id != null && c.id === c.esperado && c.texto === 'C' && c.letra >= 11 && c.dentro && !c.encosta,
+    medido: c.erro ? `erro ${c.erro}` : `${c.n} "C" (id ${c.id}; a regra: ${c.esperado}), letra ${c.letra ?? '—'} px, ${c.dentro ? 'dentro' : 'FORA'} do campo, ${c.encosta ? 'ENCOSTA' : 'sem encostar'}` });
 }
 /** (item 125) P13: a letra mínima dos submenus no PC grande (rótulos ≥ 14, títulos ≥ 20, valores ≥ 20). */
 async function letrasSubmenus(pg) {
@@ -670,7 +700,9 @@ async function partidaCelular(s, pg) {
   const grupos = ['Qualidade', 'Horário', 'Câmera', 'Replays automáticos', 'Som da torcida'];
   const faltam = grupos.filter(gr => !new RegExp(`group "${gr}"`).test(a2));
   const dialogo = /dialog "Pausa: [^"]+"/.test(a1), regiao = /region "[^"]+"/.test(a1), resumo = /Goleiro: \d+ /.test(a1), tabela = /table "Estatísticas da partida"/.test(a3);
-  P.p7.push({ ok: dialogo && regiao && resumo && tabela && faltam.length === 0, medido: `diálogo "Pausa: …" ${dialogo}; grupos sem nome: ${faltam.join(', ') || 'nenhum'}; cartão região ${regiao} com resumo ${resumo}; Estatísticas tabela com legenda ${tabela}` });
+  // (item 97) o capitão no resumo
+  const capRes = /Capitão: \d+ /.test(a1);
+  P.p7.push({ ok: dialogo && regiao && resumo && capRes && tabela && faltam.length === 0, medido: `diálogo "Pausa: …" ${dialogo}; grupos sem nome: ${faltam.join(', ') || 'nenhum'}; cartão região ${regiao} com resumo ${resumo} (o capitão ${capRes}); Estatísticas tabela com legenda ${tabela}` });
 
   // ---- P8: a cara do TM sem ?tm (a Inter TM carregada, a barra verde, o contraste sobre a faixa)
   await abrirPausa(pg);
