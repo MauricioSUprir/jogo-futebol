@@ -301,10 +301,19 @@ async function conferirEmPe(pg, t) {
   }, { t, VAGAS });
 }
 
+/**
+ * (item 139) O tamanho da janela, saindo antes da tela cheia: o toque no celular pede a tela cheia (main.js pedirTelaCheia, a do
+ * Android deitado; também o prejogo.comecar) e, com a página nela, o setViewportSize do Playwright quebra (a seção 10, ao girar).
+ */
+async function tamanhoJanela(pg, width, height) {
+  await pg.evaluate(async () => { if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}); });
+  await pg.setViewportSize({ width, height });
+}
+
 /** O item 4 e o 4b nas telas da lista (o perfil do PC: dpr 1, sem toque). tela = {w, h, entalhe?, item4?}. */
 async function telasEscalacao(pg, telas, { prefixo = 'Escalação', cortadosOk = null } = {}) {
   for (const T of telas) {
-    if (T.w !== pg.viewportSize().width || T.h !== pg.viewportSize().height) await pg.setViewportSize({ width: T.w, height: T.h });
+    if (T.w !== pg.viewportSize().width || T.h !== pg.viewportSize().height) await tamanhoJanela(pg, T.w, T.h);
     await pg.evaluate(e => document.documentElement.classList.toggle('entalhe-simulado', !!e), !!T.entalhe);
     const nome = `${T.w}×${T.h}${T.entalhe ? ' com entalhe' : ''}${T.rotulo ? ' ' + T.rotulo : ''}`;
     let pior = { folga: Infinity, fora: 0, fonte: Infinity, cortados: 0, ordem: true, n: 11, pular: 0 };
@@ -484,7 +493,7 @@ try {
       await telasEscalacao(pg, [{ w: P.largura, h: P.altura, item4: false, rotulo: '(celular, dpr 2, toque)' }]);
       // ---------------------------------------------------------------- 10) celular em pé no meio do pré-jogo
       await pg.evaluate(() => { const g = window.__golaco, pj = g.prejogo; pj.irPara(12); g.relogio.avancar(16); g.relogio.avancar(16); });
-      await pg.setViewportSize({ width: P.altura, height: P.largura });
+      await tamanhoJanela(pg, P.altura, P.largura);
       const emPe = await pg.evaluate(() => {
         const g = window.__golaco, pj = g.prejogo, t0 = pj.tempo;
         for (let i = 0; i < 30; i++) g.relogio.avancar(16);
@@ -492,7 +501,7 @@ try {
       });
       await pg.touchscreen.tap(P.altura / 2, P.largura / 2);
       const aposToque = await pg.evaluate(() => { const g = window.__golaco, pj = g.prejogo; g.relogio.avancar(16); return { bloco: pj.bloco, ativo: pj.ativo }; });
-      await pg.setViewportSize({ width: P.largura, height: P.altura });
+      await tamanhoJanela(pg, P.largura, P.altura);
       const deitado = await pg.evaluate(() => {
         const g = window.__golaco, pj = g.prejogo, t0 = pj.tempo;
         for (let i = 0; i < 30; i++) g.relogio.avancar(16);
