@@ -28,7 +28,7 @@ const LISTA = [
   ['tela limpa (HUD mínimo no celular e no PC, linha de impedimento só no apito)', 'teste-hud-minimo.mjs', { deploy: true }],
   ['replay (gol, impedimento com a linha, pausa; simulação parada e hash igual)', 'teste-replay.mjs'],
   ['replays nas paradas (o lance de verdade no passo antes da montagem, simulação parada e hash igual, pular, desligado, celular, online, corpo novo)', 'teste-replay-paradas-tela.mjs'],
-  ['comemoração do gol (cena, câmera de cinema, pular, celular; simulação segura e hash igual; o cartão do autor com a foto da pro, o número e o nome — item 31)', 'teste-comemoracao-tela.mjs', { deploy: true }],
+  ['comemoração do gol (cena, câmera de cinema, pular, celular; simulação segura e hash igual; o cartão do autor com a foto da pro, o número e o nome — item 31; os cortes da torcida e do treinador com as Cenas ligadas)', 'teste-comemoracao-tela.mjs', { deploy: true }],
   ['área técnica e treinadores na tela (celular — visíveis com o banco no quadro, chamadas iguais, CPU)', 'teste-tecnicos-tela.mjs'],
   ['cena de substituição e faixa ENTRA/SAI (fila depois do replay, pular, pausa, celular, nada encosta; hash igual)', 'teste-substituicao-tela.mjs', { deploy: true }],
   ['cenas das paradas: cartão (o cartão na mão, a tarja só na cena, pular, sem o ícone, hash igual, celular e corpo novo, cartão → replay de parada, vantagem que virou gol, TM expulso), intervalo e pós-jogo (o mundo parado até a faixa final, tarjas = súmula, melhor em campo, troca de camisa, melhores momentos, celular, corpo novo, TM, online)', 'teste-cenas-tela.mjs', { deploy: true }],

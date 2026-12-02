@@ -32,6 +32,8 @@ const FOLGA_MIN = 120 * 1024;
 const SOB_DEMANDA_ARQ = ['js/render/replay.js', 'js/render/replay-roteiro.js', 'js/render/replay-olhos.js', 'js/render/replay-saot.js', 'js/editor-time.js', 'css/editor.css',
   'js/cena-cartao.js', 'js/cena-atores.js', 'js/cenas-config.js', 'js/render/cartao3d.js', 'js/cenas-tela.js', 'css/cenas.css', 'js/render/lances-guarda.js',
   'js/cena-fim.js',
+  // (item 105) a carta do TM (a raridade e o busto): com o Editar time e com a tela antes do jogo
+  'js/carta-tm.js',
   // as cadeiras 3D de perto (item 69: a câmera de TV nunca chega perto da arquibancada) e o torcedor 3D que senta nelas
   // (PR 2: o módulo chega junto das cadeiras; o modelo com a textura de animação, depois dele — fora da qualidade Baixa)
   'js/render/cadeiras3d.js', 'js/render/torcedor3d.js', 'js/render/torcedor-dados.js',

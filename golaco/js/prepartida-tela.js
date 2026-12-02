@@ -11,8 +11,10 @@
 // itinerante — APG Toolbar; depois os dois times, o ≡ e o canto [<]); ←/→ nas abas e na barra de cima, ↑/↓ entre as duas (e
 // nos discos da Visão tática); Enter/Espaço agem; Esc volta um nível; Q/E o time mostrado; P o ≡. O controle chega pelas ações
 // menu-* (entrada.js lerMenuPad) e o resto aqui no atualizar(): Y Personalizar, X/R3 a vista, LB/RB o time, Start o ≡ ('pausa').
-import { layoutPrepartida, linhasCampinho, layoutVisao, pontosVisao, linhaInfo, textoTatica, textoClassico, PREPARTIDA, SEP_INFO } from './prepartida.js';
+import { layoutPrepartida, linhasCampinho, layoutVisao, pontosVisao, etiquetasVisao, linhaInfo, textoTatica, textoClassico, PREPARTIDA, SEP_INFO } from './prepartida.js';
 import { aoTocar, engolirClique } from './toque-botao.js';
+// (a escura, o clarear e o busto da ficha moram no carta-tm.js desde o item 105: o Editar time usa o mesmo busto)
+import { escura, clarear, svgBusto } from './carta-tm.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -21,6 +23,13 @@ const txtClassico = textoClassico;
 
 // ícones (SVG de linha; nada de emoji)
 const IC = {
+  // (item 104) o SELO da competição no PC (o FC 24 põe a logo da competição grande no alto, a 5–11% da altura; o pedido do TM manda
+  // o nome, não a logo): um escudo desenhado com a taça, na cara do TM — o contorno e a taça no verde, o miolo escuro
+  selo: '<svg class="pp-selo-comp" viewBox="0 0 40 48" aria-hidden="true"><defs><linearGradient id="pp-selo-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/></linearGradient></defs>'
+    + '<path d="M20 2.5 36.5 8.2V24c0 10.6-7.4 17.6-16.5 21.5C10.9 41.6 3.5 34.6 3.5 24V8.2z" fill="#0b130e" stroke="url(#pp-selo-g)" stroke-width="2.6" stroke-linejoin="round"/>'
+    + '<path d="M20 7.6 32 11.8V24c0 7.6-5.1 13.1-12 16.4C13.1 37.1 8 31.6 8 24V11.8z" fill="none" stroke="#22c55e" stroke-opacity=".35" stroke-width="1"/>'
+    + '<path d="M13.6 14.2h12.8v5.4c0 4.1-2.8 7-6.4 7s-6.4-2.9-6.4-7zM13.6 16h-3c0 4 1.9 6 4.4 6.2M26.4 16h3c0 4-1.9 6-4.4 6.2M20 26.6v4.6M15.6 34.6h8.8v-2.4h-8.8z" fill="none" stroke="url(#pp-selo-g)" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>'
+    + '<path d="m20 16.3.9 1.9 2 .2-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.2z" fill="#4ade80"/></svg>',
   marca: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.2l3.7 2.7-1.4 4.3H9.7L8.3 9.9z" fill="currentColor"/></svg>',
   jogar: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.2v7.6l6-3.8z" fill="currentColor"/></svg>',
   tatica: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4v16M6.5 9l3 3M9.5 9l-3 3M14.5 15l3-3m0 0h-2.5m2.5 0v2.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
@@ -46,23 +55,6 @@ const IC_SELO = {
 };
 const icSelo = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC_SELO[id] ?? IC_SELO.equilibrada}</svg>`;
 
-/** A luminância relativa (WCAG) de "#rrggbb" (inválida: 1, a clara). */
-function luminancia(hex) {
-  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex ?? ''));
-  if (!m) return 1;
-  const v = parseInt(m[1], 16);
-  const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-  return 0.2126 * lin(v >> 16) + 0.7152 * lin((v >> 8) & 255) + 0.0722 * lin(v & 255);
-}
-/** A camisa escura (o Golaço FC, #15191b; azul-marinho, preto) some no fundo preto da tela e da carta: < 2,2:1 contra ele. */
-const escura = hex => luminancia(hex) < 0.07;
-/** "#rrggbb" misturado com o cinza claro (t de 0 a 1): o ombro da camisa escura aparece sem mudar de cor. */
-function clarear(hex, t) {
-  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex ?? ''));
-  if (!m) return hex;
-  const v = parseInt(m[1], 16), c = [v >> 16, (v >> 8) & 255, v & 255].map(x => Math.round(x + (0xc9 - x) * t));
-  return `#${c.map(x => x.toString(16).padStart(2, '0')).join('')}`;
-}
 /** A camisa (SVG 24×24): o corpo na cor da camisa, a gola e os punhos no acento, o contorno branco a 55%; a escura com um disco
  * claro atrás (sem ele sobrava só o contorno: revisão V12). */
 function svgCamisa(c) {
@@ -77,16 +69,6 @@ function htmlEscudo(e, sigla) {
   if (e?.simbolo) return `<svg class="pp-esc" viewBox="0 0 20 22" aria-hidden="true"><use href="#${esc(e.simbolo)}"/></svg>`;
   return `<span class="pp-esc pp-esc-sigla" aria-hidden="true">${esc(sigla)}</span>`;
 }
-/** O busto da ficha (a silhueta da carta do TM, ultimate.js silhueta) com os ombros vestidos na cor da camisa; a camisa escura
- * clareia 32% e ganha um contorno mais forte (sumia no miolo preto e sobrava uma cabeça solta: revisão V12). */
-function svgBusto(c) {
-  const corpo0 = c?.corpo ?? '#2a2f33', ac = c?.acento ?? '#4ade80';
-  const esc0 = escura(corpo0), corpo = esc0 ? clarear(corpo0, 0.32) : corpo0;
-  return `<svg class="pp-busto" viewBox="0 0 100 120" aria-hidden="true"><ellipse cx="50" cy="43" rx="18.5" ry="22.5" fill="currentColor"/>`
-    + `<path d="M6 120C8 93 27 81 50 81S92 93 94 120Z" fill="${esc(corpo)}" stroke="rgba(255,255,255,${esc0 ? '.6' : '.4'})" stroke-width="${esc0 ? 4 : 2}"/>`
-    + `<path d="M40 82l10 13 10-13" fill="none" stroke="${esc(ac)}" stroke-width="5" stroke-linejoin="round"/></svg>`;
-}
-
 /**
  * Cria a tela (escondida). opc = {aoAcao(id, v) — as ações que são da página ('jogar', 'personalizar', 'opcoes', 'simular',
  * 'canto', 'jogadores', 'camera', 'pronto'); ocupado() — a pausa, a Ajuda ou o editor estão por cima (a tela não age);
@@ -148,7 +130,8 @@ export function criarPrepartida(opc) {
     h += `<h1 id="pp-titulo" class="pp-sr">Antes do jogo: ${esc(T[0].nome)} × ${esc(T[1].nome)}, ${esc(d.hora)}</h1>`;
     // a competição (o chip do clássico no PC; no celular entra no começo da info)
     const comp = d.competicao + (pc && d.classico ? '' : '');
-    h += `<div class="pp-comp" style="left:${r1(L.comp.x)}px;top:${r1(L.comp.y)}px;height:${r1(L.comp.h)}px;font-size:${r1(L.comp.letra)}px${L.comp.centro ? ';right:0;justify-content:center' : ''}">${IC.marca}<span class="pp-comp-txt">${esc(comp)}</span>${pc && d.classico ? `<span class="pp-classico">${esc(txtClassico(d.classico))}</span>` : ''}</div>`;
+    // (item 104) no PC o selo grande da competição (5–11% da altura, como o FC 24) e o nome maior, branco; no celular o ícone de sempre
+    h += `<div class="pp-comp${pc ? ' selo' : ''}" style="left:${r1(L.comp.x)}px;top:${r1(L.comp.y)}px;height:${r1(L.comp.h)}px;font-size:${r1(L.comp.letra)}px${L.comp.centro ? ';right:0;justify-content:center' : ''}">${pc ? IC.selo : IC.marca}<span class="pp-comp-txt">${esc(comp)}</span>${pc && d.classico ? `<span class="pp-classico">${esc(txtClassico(d.classico))}</span>` : ''}</div>`;
     // o ≡ e o canto [<]
     h += `<button type="button" class="pp-menu pp-btn" data-pp="menu" aria-label="Opções" style="left:${r1(L.menu.x)}px;top:${r1(L.menu.y)}px;width:${L.menu.lado}px;height:${L.menu.lado}px">${IC.menu}</button>`;
     if (st.canto && L.canto) h += `<button type="button" class="pp-canto pp-btn" data-pp="canto" aria-label="${esc(st.canto.texto)}" style="left:${r1(L.canto.x)}px;top:${r1(L.canto.y)}px;width:${L.canto.lado}px;height:${L.canto.lado}px">${IC.voltar}</button>`;
@@ -289,15 +272,22 @@ export function criarPrepartida(opc) {
     let h = '';
     const ce = raiz.querySelector('.pp-canto-esq'), cd = raiz.querySelector('.pp-canto-dir');
     if (st.V) {
-      // a Visão tática: discos na cor do uniforme com o número; o nome só do disco com o foco (ou tocado)
+      // a Visão tática: discos na cor do uniforme com o número e (item 103) o nome embaixo de cada um onde ele cabe sem encostar em
+      // nada (prepartida.js etiquetasVisao: no PC e nos celulares de ≥ 370 px de altura útil; com "…" quando não cabe inteiro); o
+      // nome inteiro do disco com o foco (ou tocado)
       const V = st.V;
+      const nomesV = V.discos.map(q => T.fichas.find(f => f.vaga === q.vaga)?.nome ?? '');
+      const EV = etiquetasVisao(L, V, nomesV);
+      fichasEl.style.setProperty('--etq-f', `${EV.letra}px`);
       T.fichas.forEach((f, i) => {
-        const q = V.discos.find(x => x.vaga === f.vaga);
+        const k = V.discos.findIndex(x => x.vaga === f.vaga);
+        const q = V.discos[k];
         if (!q) return;
         const cam = f.gol ? T.camisaGol : T.camisa;
+        const e = EV.etiquetas[k];
         // (o disco recebe o foco do teclado e do controle: papel e nome para o leitor de tela — revisão A6)
         h += `<div class="pp-disco${f.gol ? ' gol' : ''}${st.discoFoco === i ? ' com-nome' : ''}" role="button" tabindex="-1" aria-label="${esc(`${f.num} ${f.nome}, ${f.pos}`)}" data-vaga="${esc(f.vaga)}" data-i="${i}" style="left:${r1(q.x)}px;top:${r1(q.y)}px;--d:${V.d}px;--dl:${V.letra}px;--cor:${esc(cam?.corpo ?? '#22c55e')};--cor-txt:${esc(cam?.texto ?? '#050807')}">`
-          + `<b>${esc(f.num)}</b><span class="pp-etq">${esc(f.nome)}</span></div>`;
+          + `<b>${esc(f.num)}</b><span class="pp-etq${e?.mostra ? ` fixo${e.cima ? ' cima' : ''}${e.lado ? ` lado-${e.lado}` : ''}` : ''}"${e?.mostra ? ` style="--etq-w:${e.w}px"` : ''}>${esc(f.nome)}</span></div>`;
       });
       ce.innerHTML = ''; cd.innerHTML = '';
     } else if (d.disputa) {

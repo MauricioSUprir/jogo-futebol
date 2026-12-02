@@ -15,7 +15,14 @@
 //     placar mostrou
 //  R5 pureza: o hashMundo de uma partida que chama segundoDeJogo/textoRelogio a cada tick = o de uma que não chama; o
 //     módulo não importa nada (nem DOM, nem three) e não está no fecho do hash (tools/fecho-hash.mjs)
-// Na base (sem o módulo) REPROVA: o import dentro de try/catch vira REPROVOU, não exceção.
+//  R6 (item 82) o minuto do lance nos acréscimos, "45+2'" como na TV: (a) a súmula (sumula.js) leva no gol e no cartão o campo
+//     OPCIONAL `acrescimo` = os minutos de acréscimo decorridos (o "47:13" do placar = 45 + 2) e o autoresPorTime o passa à
+//     tarja; o cenas-tela.js textoAutor escreve "Nome 45+2'" (1º tempo) e "90+3' (p)" (2º), o gol do tempo regulamentar
+//     como antes ("12'") e o resultadoTM SEM mudar (o minuto 45/90, as mesmas chaves do gol e do cartão); (b) na partida de
+//     verdade (o loop do R4), em todo tick dos acréscimos floor(segundo/60) = minutoTM + acrescimoTM (o minuto da tarja = o
+//     do relógio que estava na tela) e fora deles acrescimoTM = 0
+// Na base (sem o módulo) REPROVA: o import dentro de try/catch vira REPROVOU, não exceção. O R6 reprova na base (sem o
+// acrescimoTM e com a tarja "45'").
 //   node tools/teste-relogio-placar.mjs [--js <pasta js>]   (--js: mede outra cópia da lógica, ex.: a base)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -182,6 +189,63 @@ if (!R) {
       'igual; nenhum; não; não', a.h === b.h && !importa && !dom && noFecho === false);
   }
 }
+
+// R6 (item 82): o minuto do gol e do cartão nos acréscimos
+{
+  const S = await imp('sumula.js');
+  let CT = null, errCT = null;
+  try { CT = await imp('cenas-tela.js'); } catch (e) { errCT = e.message.split('\n')[0]; }
+  const f = [];
+  // (a) o mundo de criarPartida levado aos acréscimos (o m.tick e o anúncio escritos à mão: a conta só lê m.tick e m.partida)
+  const m = P.criarPartida({ semente: 2, minutosPorTempo: 0.5 });
+  const p = m.partida, T = p.ticksPorTempo;
+  const ids = [m.jogadores.find(j => j.time === 0 && j.posicao !== 'GOL').id, m.jogadores.find(j => j.time === 1 && j.posicao !== 'GOL').id];
+  const s = S.criarSumula();
+  const lance = (tempo, minutosAlem, ...ev) => {
+    p.tempo = tempo; p.estado = 'jogo'; p.acrescimo = tempo === 1 ? 4 : 5;
+    p.tick0Tempo = tempo === 1 ? 0 : T + 600;
+    m.tick = p.tick0Tempo + (minutosAlem == null ? Math.floor(T * 12.5 / 45) : T + Math.ceil(minutosAlem * T / 45) + 1);
+    S.sumulaPasso(s, m, ev);
+  };
+  lance(1, null, { tipo: 'gol', time: 0, autor: ids[0] });                 // 12' (o tempo regulamentar)
+  lance(1, 2, { tipo: 'gol', time: 0, autor: ids[0] });                    // 45+2'
+  lance(1, 3, { tipo: 'cartao', time: 1, id: ids[1], cor: 'amarelo' });    // 45+3' (o cartão)
+  lance(2, 3, { tipo: 'penalti', resultado: 'gol' }, { tipo: 'gol', time: 1, autor: ids[1] }); // 90+3' (p)
+  const ac = S.acrescimoTM ? s.gols.map(g => g.acrescimo ?? 0) : null;
+  if (!S.acrescimoTM) f.push('sumula.js sem o acrescimoTM');
+  else if (ac.join() !== '0,2,3') f.push(`acrescimo dos gols ${ac.join()} (esperado 0,2,3)`);
+  if ((s.cartoes[0]?.acrescimo ?? 0) !== 3) f.push(`acrescimo do cartão ${s.cartoes[0]?.acrescimo}`);
+  const aut = S.autoresPorTime(s);
+  const txt = CT ? [0, 1].map(t => aut[t].map(a => CT.textoAutor({ nome: 'N', gols: a.gols })).join(' | ')) : null;
+  if (!CT) f.push(`cenas-tela.js: ${errCT}`);
+  else if (txt[0] !== "N 12', 45+2'" || txt[1] !== "N 90+3' (p)") f.push(`a tarja "${txt[0]}" / "${txt[1]}" (esperado "N 12', 45+2'" / "N 90+3' (p)")`);
+  // o resultado do TM NÃO muda: o minuto 45/90 e as mesmas chaves
+  const r = S.resultadoTM(s, m, {});
+  const chG = Object.keys(r.gols[1] ?? {}).sort().join(), chC = Object.keys(r.cartoes[0] ?? {}).sort().join();
+  if (r.gols.map(g => g.minuto).join() !== '12,45,90') f.push(`minutos ao TM ${r.gols.map(g => g.minuto).join()}`);
+  if (chG !== 'assist,contra,lado,minuto,nome,penalti,tmId' || chC !== 'cor,lado,minuto,nome,tmId') f.push(`chaves ao TM: gol ${chG}; cartão ${chC}`);
+  // (b) a partida de verdade: o minuto da tarja = o do relógio nos acréscimos
+  let vistos = 0, foraZero = 0;
+  for (const semente of [3, 8]) {
+    const mm = P.criarPartida({ semente, minutosPorTempo: 0.5 });
+    for (let i = 0; i < 20000 && mm.partida.estado !== 'fim'; i++) {
+      P.passoPartida(mm, P.entradaDemoPartida(mm));
+      if (mm.partida.estado !== 'jogo' || !S.acrescimoTM) continue;
+      const a = P.acrescimoDeJogo(mm), atm = S.acrescimoTM(mm);
+      if (a) {
+        vistos++;
+        const mr = Math.floor(segundoDeJogoR6(mm) / 60);
+        if (atm !== a.decorrido || mr !== S.minutoTM(mm) + atm) f.push(`s${semente} tick ${mm.tick}: tarja ${S.minutoTM(mm)}+${atm} × relógio ${mr} (decorrido ${a.decorrido})`);
+      } else if (atm !== 0) foraZero++;
+    }
+  }
+  if (S.acrescimoTM && !vistos) f.push('nenhum tick nos acréscimos');
+  if (foraZero) f.push(`acrescimoTM ≠ 0 fora dos acréscimos em ${foraZero} ticks`);
+  meta('R6 (item 82) o lance nos acréscimos: a súmula com o `acrescimo` (gol e cartão), a tarja "45+2\'" / "90+3\' (p)" e o "12\'" de antes, o resultado do TM igual (45/90, as mesmas chaves); na partida de verdade o minuto da tarja = o do relógio',
+    f.length ? [...new Set(f)].slice(0, 5).join(' | ') : `tarja "${txt[0]}" / "${txt[1]}"; ao TM ${r.gols.map(g => g.minuto).join(', ')}; ${vistos} ticks nos acréscimos iguais ao relógio`,
+    '"N 12\', 45+2\'" / "N 90+3\' (p)"; 12, 45, 90; 0 diferenças', f.length === 0);
+}
+function segundoDeJogoR6(m) { return R ? R.segundoDeJogo(m) : NaN; }
 
 const larg = Math.max(...res.map(r => r.nome.length));
 for (const r of res) console.log(`${r.ok ? 'PASSOU  ' : 'REPROVOU'}  ${r.nome.padEnd(larg)}  ${r.medido}   (alvo: ${r.alvo})`);

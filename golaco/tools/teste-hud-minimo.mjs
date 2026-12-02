@@ -109,7 +109,15 @@
 //     em 568×320 (a régua do H1); H15b nada encosta no sinal (folga ≥ 4 px de toda peça do HUD e de todo botão) com os botões a
 //     70, 80, 100 e 140%; H15c 0 caracteres fora do placar, do nome e dos nomes dos botões (o sinal não tem texto); H15d PC
 //     1280×720 ≤ 2,5% (a régua do H5) com o sinal
-//   node tools/teste-hud-minimo.mjs [--raiz <pasta do jogo>] [--so-placar] [--so-mirada] [--so-online]   (--raiz: mede outra cópia, ex.: a
+//  H1g (item 83, o orçamento sem folga: medido só em 4 telas e com a letra do CI) a régua do H1 (os 8 estados do relógio, as 3
+//     fases, o nome mais largo) numa GRADE de 19 telas deitadas de aparelhos (alturas 320–430, larguras 568–932; as do iPhone
+//     SE ao Pro Max, as do Android de 360 a 412 dp e duas sintéticas na faixa de 341–359 px de altura com mais de 700 de
+//     largura, a do placar de 28 px que ninguém media), com e sem o entalhe, e em 4 letras: a DejaVu Sans (o system-ui do
+//     Chromium do CI, a mais larga; a máquina das sessões tem a Inter no system-ui), a Roboto (a do Android, pelo Google Fonts),
+//     a Inter TM (no lugar da SF Pro do iPhone: as métricas parecidas, sem baixar nada) e a cara do TM. Sem ?tm o placar e o
+//     nome do condutor são do --fonte (a letra do aparelho): a DejaVu é o pior caso. Uma letra que não está na máquina (o canvas
+//     mede igual à reserva) reprova. Meta: a do H1 em toda tela (11%; 12% com ≤ 340 px de altura). --so-grade roda só ele
+//   node tools/teste-hud-minimo.mjs [--raiz <pasta do jogo>] [--so-placar] [--so-mirada] [--so-online] [--so-grade]   (--raiz: mede outra cópia, ex.: a
 //   base; --so-placar: só as telas do H1/H7/H9, o H5 com o H10 e o H14, sem os 2 min de jogo nem as opções salvas — para iterar
 //   no placar; --so-mirada: só a cobrança mirada, H1c/H2c/H1d/H1e/H9c)
 import path from 'node:path';
@@ -120,6 +128,7 @@ const raiz = path.resolve(args.includes('--raiz') ? args[args.indexOf('--raiz') 
 const soPlacar = args.includes('--so-placar');
 const soMirada = args.includes('--so-mirada');
 const soOnline = args.includes('--so-online');
+const soGrade = args.includes('--so-grade');
 const res = [];
 const meta = (nome, medido, alvo, ok) => res.push({ nome, medido, alvo, ok: !!ok });
 const srv = await servidor(0, raiz);
@@ -572,7 +581,7 @@ const MEDIR_MIRADA = async ([FS, AS, ES, MP, gols, rel]) => {
   }
   return { area: area(x.f, innerWidth, innerHeight), fora: x.fora, txt: x.txt, enc: encosta(x.f), curvas, chev, pecas: x.f.length };
 };
-if (!soOnline) {
+if (!soOnline && !soGrade) {
   const linhasMir = [], falhasMir = { h1c: 0, h2c: 0, h1d: 0, h1e: 0, h9c: 0 }, txtMir = new Set(), encMir = [], chevMir = [];
   let medidas = 0;
   for (const [w, h] of TELAS_CEL) {
@@ -634,8 +643,8 @@ if (!soOnline) {
   meta('H9c os chevrons ‹ › do gesto da curva no CHUTE e no LANÇAMENTO: dentro do círculo (≥ 2 px da borda) e sem encostar no nome (≥ 1 px)',
     chevMir.join('; ') || 'ok', 'borda ≥ 2 px, nome ≥ 1 px', nTelas && medidas > 0 && falhasMir.h9c === 0);
 }
-// H15 (item 42): o online com o sinal da conexão no orçamento do HUD
-if (!soPlacar && !soMirada) {
+// H15 (item 42): o online com o sinal da conexão no orçamento do HUD (nem com o --so-grade do H1g)
+if (!soPlacar && !soMirada && !soGrade) {
   const sess = await abrir({ largura: 844, altura: 390, dpr: 1, toque: true });
   const linhas15 = [], falhas15 = { area: 0, enc: [], texto: 0, sem: 0 }, txt15 = new Set();
   let pc15 = null;
@@ -726,6 +735,91 @@ if (soMirada) {
   const okM = res.every(r => r.ok);
   console.log(okM ? '\nteste-hud-minimo: PASSOU' : '\nteste-hud-minimo: REPROVOU');
   process.exit(okM ? 0 : 1);
+}
+
+// H1g (item 83): a régua do H1 numa grade de telas deitadas de aparelho, com e sem o entalhe, em 4 letras (o cabeçalho)
+{
+  /** [largura, altura, aparelho] — as telas deitadas comuns (CSS px) e duas sintéticas na faixa sem medida (341–359 × > 700). */
+  const GRADE = [
+    [568, 320, 'iPhone SE 1ª'], [640, 360, 'Android 360 dp'], [667, 375, 'iPhone 8 / SE'], [701, 341, 'sintética'], [736, 414, 'iPhone 8 Plus'],
+    [740, 360, 'Galaxy S8/S9'], [780, 350, 'sintética'], [800, 360, 'Galaxy S20/A51'], [812, 375, 'iPhone X/11 Pro/12 mini'], [844, 390, 'iPhone 12–14'],
+    [851, 393, 'Pixel 5'], [852, 393, 'iPhone 15/16'], [874, 402, 'iPhone 16 Pro'], [896, 414, 'iPhone XR/11'], [915, 412, 'Pixel 7 / S20 Ultra'],
+    [926, 428, 'iPhone 12–14 Pro Max'], [932, 430, 'iPhone 15/16 Plus e Pro Max'], [760, 360, 'Galaxy S10e/A'], [720, 360, 'Android 18:9'],
+  ];
+  /** A letra do aparelho: o --fonte (o placar e o nome do condutor sem ?tm) trocado na raiz; null = a da página (a do CI). */
+  const LETRA = async nome => {
+    let st = document.getElementById('letra-teste');
+    if (!st) { st = document.createElement('style'); st.id = 'letra-teste'; document.head.append(st); }
+    if (nome === 'Roboto' && !document.getElementById('roboto-teste')) {
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'roboto-teste';
+      l.href = 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800;900&display=block';
+      await new Promise(ok => { l.onload = ok; l.onerror = ok; document.head.append(l); });
+    }
+    st.textContent = nome ? `:root { --fonte: '${nome}', sans-serif !important; --f-texto: '${nome}', sans-serif !important; }` : '';
+    if (nome) await Promise.all([400, 700, 800, 900].map(p => document.fonts.load(`${p} 16px "${nome}"`, 'Wwwwwwwwww 0123456789:+GLÇVNT').catch(() => null)));
+    await document.fonts.ready;
+    dispatchEvent(new Event('resize'));
+    await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    if (!nome) return true;
+    // a letra está na máquina? (o check do FontFaceSet diz true para uma letra do sistema que não existe: um texto medido contra
+    // duas reservas diferentes — se as duas medidas batem com as das reservas, a letra não existe)
+    const mede = f => { const e = document.createElement('span'); e.style.cssText = `position:absolute;left:-9999px;white-space:nowrap;font:800 16px ${f}`; e.textContent = 'Wwwwwwwwww 0123456789'; document.body.append(e); const w = e.getBoundingClientRect().width; e.remove(); return w; };
+    return mede(`"${nome}", monospace`) !== mede('monospace') || mede(`"${nome}", serif`) !== mede('serif');
+  };
+  const LETRAS = [['DejaVu (CI)', 'DejaVu Sans'], ['Roboto', 'Roboto'], ['Inter (iPhone)', 'Inter TM'], ['cara do TM', 'tm']];
+  const linhasG = [], falhasG = [];
+  let medidasG = 0, piorG = { a: 0 };
+  const { navegador, pagina, erros } = await abrir({ largura: GRADE[0][0], altura: GRADE[0][1], dpr: 2, toque: true });
+  try {
+    await pagina.goto(`${srv.url}?q=baixa&toque=1&entalhe=1&demo=1&semente=4`, { waitUntil: 'load' });
+    await pronta(pagina);
+    await pagina.evaluate(() => { const g = window.__golaco; g.relogio.usarManual(true); for (let i = 0; i < 240; i++) g.relogio.avancar(1000 / 60, { desenhar: false }); });
+    const porTela = new Map();
+    for (const [rot, letra] of LETRAS) {
+      // (a letra vale para a grade inteira: trocar a letra a cada tela a recarregaria 19 × 2 vezes)
+      if (letra === 'tm') await pagina.evaluate(([CT]) => eval(CT)(true), [CARA_TM.toString()]);
+      else { const ok = await pagina.evaluate(([LT, n]) => eval(LT)(n), [LETRA.toString(), letra]); if (!ok) falhasG.push(`a letra ${rot} não carregou`); }
+      for (const [w, h, ap] of GRADE) {
+        await pagina.setViewportSize({ width: w, height: h });
+        for (const entalhe of [true, false]) {
+          await pagina.evaluate(v => { document.documentElement.classList.toggle('entalhe-simulado', v); dispatchEvent(new Event('resize')); }, entalhe);
+          let pior = { a: 0 };
+          for (const [estado, gols, rel] of [...ESTADOS_H1, ...ESTADOS_H1_LARGOS]) {
+            await pagina.evaluate(([MP, gols, rel]) => eval(MP)(gols, rel), [MEDIR_PLACAR.toString(), gols, rel]);
+            const a = await pagina.evaluate(([AF, FS, AS]) => eval(AF)([FS, AS]), [AREA_FASES.toString(), FORMAS.toString(), AREA.toString()]);
+            for (const fase of ['ataque', 'defesa', 'penalti']) if (a[fase].area > pior.a) pior = { a: a[fase].area, fase, estado };
+            medidasG++;
+          }
+          const chave = `${w}×${h}`;
+          const t = porTela.get(chave) ?? { ap, h, vals: [] };
+          t.vals.push({ rot, entalhe, ...pior });
+          porTela.set(chave, t);
+          if (pior.a > metaH1(h)) falhasG.push(`${chave} ${ap}${entalhe ? ' com entalhe' : ''}, ${rot}: ${(pior.a * 100).toFixed(2)}% (${pior.estado}, ${pior.fase})`);
+          if (pior.a / metaH1(h) > (piorG.a / (piorG.meta || 1))) piorG = { a: pior.a, meta: metaH1(h), txt: `${chave} ${ap}${entalhe ? ' com entalhe' : ''}, ${rot}, ${pior.estado}` };
+        }
+      }
+      if (letra === 'tm') await pagina.evaluate(([CT]) => eval(CT)(false), [CARA_TM.toString()]);
+    }
+    await pagina.evaluate(([LT]) => eval(LT)(null), [LETRA.toString()]);
+    await pagina.setViewportSize({ width: GRADE[0][0], height: GRADE[0][1] });
+    for (const [chave, t] of porTela) {
+      const m = Math.max(...t.vals.map(v => v.a)), folga = (metaH1(t.h) - m) * 100;
+      const porLetra = LETRAS.map(([r]) => `${r} ${(Math.max(...t.vals.filter(v => v.rot === r).map(v => v.a)) * 100).toFixed(2)}`).join(' · ');
+      linhasG.push(`${chave} ${t.ap} (meta ${Math.round(metaH1(t.h) * 100)}%): ${porLetra} → folga ${folga.toFixed(2)} pt`);
+    }
+    if (erros.length) falhasG.push(`erros: ${erros.slice(0, 2).join(' | ')}`);
+  } finally { await navegador.close(); }
+  meta(`H1g (item 83) área do HUD numa grade de ${GRADE.length} telas deitadas de aparelho (320–430 × 568–932, com e sem entalhe), nos 8 estados do relógio e nas 3 fases, em 4 letras (a DejaVu do CI, a Roboto, a Inter no lugar da SF Pro, a cara do TM)`,
+    `${medidasG} medidas; a de menos folga: ${piorG.txt ?? '-'} (${((piorG.a ?? 0) * 100).toFixed(2)}% de ${Math.round((piorG.meta ?? 0.11) * 100)}%) | ${linhasG.join(' | ')}${falhasG.length ? ' — PASSAM: ' + falhasG.slice(0, 6).join('; ') : ''}`,
+    '≤ 11% em toda tela (≤ 12% com ≤ 340 px de altura)', medidasG === GRADE.length * 2 * LETRAS.length * 8 && falhasG.length === 0);
+}
+if (soGrade) {
+  await srv.fechar();
+  const lg = Math.max(...res.map(r => r.nome.length));
+  for (const r of res) console.log(`${r.ok ? 'PASSOU  ' : 'REPROVOU'}  ${r.nome.padEnd(lg)}  ${r.medido}   (alvo: ${r.alvo})`);
+  const okG = res.every(r => r.ok);
+  console.log(okG ? '\nteste-hud-minimo: PASSOU' : '\nteste-hud-minimo: REPROVOU');
+  process.exit(okG ? 0 : 1);
 }
 
 // H1 + H2: layout nas duas fases e nas quatro telas de celular (determinístico, sem simular)

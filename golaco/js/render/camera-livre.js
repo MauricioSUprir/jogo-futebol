@@ -33,6 +33,7 @@
 import { CAMPO, CAMERA } from '../config.js';
 import { solidoEm } from '../estadio-forma.js';
 import { cameraNoLadoDeCa, ARQUIBANCADA } from './torcida-dados.js';
+import { alturaQueCabe } from './enquadramento.js';
 
 export const CAMERAS_LIVRE = ['tv', 'aproximada', 'ampla', 'alta', 'atras', 'jogador'];
 export const NOME_CAMERA = { tv: 'TV', aproximada: 'Aproximada', ampla: 'Ampla', alta: 'Alta', atras: 'Atrás', jogador: 'Jogador' };
@@ -177,11 +178,11 @@ function cabe(out, aspecto, pts, n, sel) {
 }
 function olharPara(out, s) { for (let i = 0; i < 3; i++) out.para[i] = _p0[i] + (_t[i] - _p0[i]) * s; }
 /**
- * Enquadra a pose: pts = [x, y, z, …] (n ≤ 8; o 1º é a bola — fica sempre no quadro, se os dois não couberem). Os pontos à
- * frente da câmera (≥ QUADRO.perto) fora das margens: o ponto olhado anda para o meio deles o mínimo que basta (bisseção;
- * contínuo nos pontos). Pura; devolve out.
+ * Enquadra a pose: pts = [x, y, z, …] (n ≤ 8; os nBola primeiros são a bola — ficam sempre no quadro, se tudo não couber). Os
+ * pontos à frente da câmera (≥ QUADRO.perto) fora das margens: o ponto olhado anda para o meio deles o mínimo que basta
+ * (bisseção; contínuo nos pontos). Pura; devolve out.
  */
-export function enquadrar(out, aspecto, pts, n) {
+export function enquadrar(out, aspecto, pts, n, nBola = 1) {
   baseDa(out);
   let sel = 0;
   for (let k = 0; k < n; k++) {
@@ -197,8 +198,9 @@ export function enquadrar(out, aspecto, pts, n) {
   };
   alvo(sel);
   olharPara(out, 1);
-  // os dois longe demais um do outro para caberem juntos: a bola primeiro
-  if (!cabe(out, aspecto, pts, n, sel) && (sel & 1) && sel !== 1) { sel = 1; alvo(sel); olharPara(out, 1); }
+  // a bola e o controlado longe demais um do outro para caberem juntos: a bola primeiro
+  const mb = (1 << nBola) - 1;
+  if (!cabe(out, aspecto, pts, n, sel) && (sel & mb) && sel !== (sel & mb)) { sel &= mb; alvo(sel); olharPara(out, 1); }
   if (!cabe(out, aspecto, pts, n, sel)) return out;
   let lo = 0, hi = 1;
   for (let it = 0; it < 14; it++) {
@@ -208,6 +210,32 @@ export function enquadrar(out, aspecto, pts, n) {
   }
   olharPara(out, hi);
   return out;
+}
+
+const _gq = { H: 0, D: 0, oy: 0, h: 0, n: 0, tanV: 0, asp: 0, fov: 0 }, _bq = { cima: QUADRO.cima, baixo: QUADRO.baixo };
+/**
+ * Os pontos que o enquadrar põe no quadro (em out; devolve {n, nBola}): primeiro a bola, depois os pés e a cabeça do controlado.
+ * Nas câmeras DE LADO (item 86, a régua da TV do item 66: enquadramento.js alturaQueCabe) a bola entra pela altura dela até a
+ * que cabe nas margens do quadro com o chão debaixo dela, e o chão debaixo dela também (os dois são "a bola"): antes só o ponto
+ * dela no gramado entrava, e com a Altura alta e a Distância baixa o enquadrar girava a câmera para baixo até o controlado — a
+ * bola alta saía por cima (Livre 4 × 4, a pessoa parada, 6 sementes: 4,6% dos instantes com a bola acima de 3 m, 0,6% sem o
+ * enquadrar). Acima da altura que cabe ela sai por cima e o chão fica, como na TV. Atrás e Jogador: o ponto no gramado, como
+ * antes. alvo = o da câmera ({bx, by, bz, jx, jz}).
+ */
+export function pontosDoQuadro(modo, pose, aspecto, alvo, out) {
+  let k = 0;
+  if (LATERAIS.has(modo)) {
+    const d = pose.de, p = pose.para, G = _gq;
+    G.H = d[1]; G.oy = p[1]; G.D = Math.max(1, d[2] - p[2]); G.h = G.H - G.oy; G.n = Math.hypot(G.h, G.D);
+    G.tanV = Math.tan((pose.fov * Math.PI) / 360); G.asp = aspecto;
+    const y = Math.min(Math.max(0.11, Number.isFinite(alvo.by) ? alvo.by : 0.11), Math.max(0.11, alturaQueCabe(G, _bq)));
+    out[k++] = alvo.bx; out[k++] = y; out[k++] = alvo.bz;
+    out[k++] = alvo.bx; out[k++] = 0; out[k++] = alvo.bz;
+  } else { out[k++] = alvo.bx; out[k++] = 0.11; out[k++] = alvo.bz; }
+  const nBola = k / 3;
+  out[k++] = alvo.jx; out[k++] = 0; out[k++] = alvo.jz;
+  out[k++] = alvo.jx; out[k++] = 1.8; out[k++] = alvo.jz;
+  return { n: k / 3, nBola };
 }
 
 /**
@@ -257,7 +285,7 @@ export function criarCameraLivre(opc = {}) {
   let iniciado = false, atual = null, anterior = null, t = TRANSICAO, fa = 1, fd = 1, dir = 1;
   const fatores = { fa: 1, fd: 1 };
   const pA = novaPose(), pB = novaPose(), fim = novaPose();
-  const _pts = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const _pts = new Array(12).fill(0);
   const _foco = { x: 0, z: 0 };
 
   /** Foco das câmeras de lado novas (a conta da TV em camera.js, com os pesos do perfil). */
@@ -372,9 +400,7 @@ export function criarCameraLivre(opc = {}) {
       andarFocos(dt, alvo, corte);
       pose(modo, I, alvo, fim);
       segurarPose(modo, fim);
-      // a bola, os pés e a cabeça do controlado no quadro (a bola no chão: o ponto dela no gramado)
-      _pts[0] = alvo.bx; _pts[1] = 0.11; _pts[2] = alvo.bz; _pts[3] = alvo.jx; _pts[4] = 0; _pts[5] = alvo.jz;
-      _pts[6] = alvo.jx; _pts[7] = 1.8; _pts[8] = alvo.jz;
+      // a bola (de lado: pela altura até a que cabe, e o chão debaixo dela; item 86), os pés e a cabeça do controlado no quadro
       if (t < TRANSICAO) {
         t += dt;
         pose(anterior, I, alvo, pA);
@@ -383,9 +409,13 @@ export function criarCameraLivre(opc = {}) {
         for (let i = 0; i < 3; i++) { pB.de[i] = lerp(pA.de[i], fim.de[i], s); pB.para[i] = lerp(pA.para[i], fim.para[i], s); }
         pB.fov = lerp(pA.fov, fim.fov, s);
         segurarPose(modo, pB);
-        enquadrar(pB, I.est.aspecto, _pts, 3);
+        const q = pontosDoQuadro(modo, pB, I.est.aspecto, alvo, _pts);
+        enquadrar(pB, I.est.aspecto, _pts, q.n, q.nBola);
         aplicar(I.camera, I.est.aspecto, pB);
-      } else aplicar(I.camera, I.est.aspecto, enquadrar(fim, I.est.aspecto, _pts, 3));
+      } else {
+        const q = pontosDoQuadro(modo, fim, I.est.aspecto, alvo, _pts);
+        aplicar(I.camera, I.est.aspecto, enquadrar(fim, I.est.aspecto, _pts, q.n, q.nBola));
+      }
       return true;
     },
     /** A pose pura de um modo com um foco dado (testes em Node): {de, para, fov}. */

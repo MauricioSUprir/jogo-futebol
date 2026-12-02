@@ -8,8 +8,9 @@
 // o FIFA 23 — o campinho.js de sempre (svgCampinho(true)) com o viewBox recortado do meio-campo até a linha de fundo e as fichas
 // pela posicaoNaTela(…, true): o goleiro embaixo, o ataque em cima. Cada ficha: o disco na cor do time (o goleiro na camisa do
 // kit dele) com o número, o nome de camisa embaixo ("…" sem lugar), o amarelo, o ↑ de quem entra (substituição na fila), o anel
-// de "você" (o controlado, ou o travado do Rumo ao Estrelato); o expulso é a vaga VAZIA (o buraco que o jogo deixa). Quem está
-// com a bola, o fôlego e o capitão: não (o jogo está congelado atrás; o jogo não tem fôlego dinâmico nem capitão).
+// de "você" (o controlado, ou o travado do Rumo ao Estrelato); o expulso é a vaga VAZIA (o buraco que o jogo deixa); o "C" do
+// capitão (item 97: a plaquinha à esquerda do disco, como a braçadeira do FIFA 19–23; a regra da fila do pré-jogo, capitao.js).
+// Quem está com a bola e o fôlego: não (o jogo está congelado atrás; o jogo não tem fôlego que muda na partida).
 import { svgCampinho, posicaoNaTela } from './campinho.js';
 // os rótulos das estatísticas: a MESMA fonte da cena do intervalo (cenas-tela.js não tem efeito na importação)
 import { ROTULOS_EST } from './cenas-tela.js';
@@ -58,7 +59,7 @@ export function tamanhoCampinhoPausa(W, H) {
  * Cria o cartão em `cartao` (o #pausa-time) e a tabela em `est` (a <table class="pausa-est"> do submenu Estatísticas).
  * Devolve {time(d | null), estatisticas(d | null), layout(), estado}.
  *  d (time) = {nome, sigla, escudo (o href do <use> do sprite), cor, corGol, formacao, mentalidade, texto (no Livre: "N contra M"),
- *    editavel, fichas: [{vaga, fila, col, id, num, nome, gol, amarelos, expulso, entra, voce}]}
+ *    editavel, fichas: [{vaga, fila, col, id, num, nome, gol, amarelos, expulso, entra, voce, capitao}]}
  *  d (estatísticas) = {titulo, times: [{sigla, nome, escudo, cor1}], itens, valores} (o mesmo formato do painel da cena)
  */
 export function criarPausaTela({ cartao, est }) {
@@ -92,6 +93,8 @@ export function criarPausaTela({ cartao, est }) {
     if (ex.length) partes.push(`Vaga vazia, expulso: ${ex.join(', ')}.`);
     const en = d.fichas.filter(f => f.entra && !f.expulso).map(nomeDe);
     if (en.length) partes.push(`Entra na próxima parada: ${en.join(', ')}.`);
+    const cp = d.fichas.find(f => f.capitao && !f.expulso);
+    if (cp) partes.push(`Capitão: ${nomeDe(cp)}.`);
     const vc = d.fichas.find(f => f.voce && !f.expulso);
     if (vc) partes.push(`Você: ${nomeDe(vc)}.`);
     return partes.join(' ');
@@ -117,13 +120,14 @@ export function criarPausaTela({ cartao, est }) {
     cartao.classList.toggle('editavel', !!d.editavel);
     for (const f of d.fichas) {
       const e = document.createElement('div');
-      e.className = `pt-ficha${f.gol ? ' gol' : ''}${f.expulso ? ' vazia' : ''}${f.voce && !f.expulso ? ' voce' : ''}`;
+      e.className = `pt-ficha${f.gol ? ' gol' : ''}${f.expulso ? ' vazia' : ''}${f.voce && !f.expulso ? ' voce' : ''}${f.entra && !f.expulso ? ' entra' : ''}`;
       e.dataset.vaga = f.vaga;
       if (f.id != null) e.dataset.id = String(f.id);
       e.innerHTML = `<span class="pt-disco">${f.expulso ? '' : esc(f.num)}</span>`
         + (f.expulso ? '<i class="pt-vermelho"></i>' : `<span class="pt-nm">${esc(f.nome)}</span>`)
         + (f.amarelos > 0 && !f.expulso ? '<i class="pt-amarelo"></i>' : '')
-        + (f.entra && !f.expulso ? `<i class="pt-entra">${ICONE_ENTRA}</i>` : '');
+        + (f.entra && !f.expulso ? `<i class="pt-entra">${ICONE_ENTRA}</i>` : '')
+        + (f.capitao && !f.expulso ? '<i class="pt-capitao" aria-hidden="true">C</i>' : '');
       campo.appendChild(e);
       fichasEl.push(e);
     }
@@ -259,6 +263,7 @@ export function criarPausaTela({ cartao, est }) {
             caixa: R(e), disco: di ? R(di) : null, nomeCaixa: nm ? R(nm) : null, letra: nm ? parseFloat(getComputedStyle(nm).fontSize) : null,
             letraNum: di ? parseFloat(getComputedStyle(di).fontSize) : null,
             vazia: e.classList.contains('vazia'), amarelo: !!e.querySelector('.pt-amarelo'), entra: !!e.querySelector('.pt-entra'), voce: e.classList.contains('voce'),
+            capitao: (() => { const c = e.querySelector('.pt-capitao'); return c ? { ...R(c), letra: parseFloat(getComputedStyle(c).fontSize), texto: c.textContent } : null; })(),
           };
         }),
         est: est ? { linhas: linhasEst, caption: est.querySelector('caption')?.textContent ?? null } : null,

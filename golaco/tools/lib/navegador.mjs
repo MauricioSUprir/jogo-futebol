@@ -57,6 +57,9 @@ function cdnLocal(url) {
 function tipoPorUrl(u) {
   if (/\.m?js(\?|$)/.test(u)) return 'text/javascript; charset=utf-8';
   if (/\.css(\?|$)/.test(u)) return 'text/css; charset=utf-8';
+  // (item 83) o CSS do Google Fonts (css2?family=…) não termina em .css: sem o tipo certo o Chromium recusa a folha e nenhuma
+  // letra entra
+  if (/^https:\/\/fonts\.googleapis\.com\/css/.test(u)) return 'text/css; charset=utf-8';
   if (/\.woff2(\?|$)/.test(u)) return 'font/woff2';
   if (/\.json(\?|$)/.test(u)) return 'application/json';
   return 'application/octet-stream';
