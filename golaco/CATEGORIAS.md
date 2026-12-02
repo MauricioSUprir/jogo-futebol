@@ -8,11 +8,11 @@
 
 ---
 
-## 🎬 A. Cenas — ~3 h
+## 🎬 A. Cenas — ✅ FEITA (02/12)
 
 | nº | o que é | horas |
 |---|---|---|
-| 7 | Cortes da torcida e do treinador na comemoração do gol | 3 |
+| 7 | ✅ **Cortes da torcida e do treinador na comemoração do gol**: depois do abraço a câmera vai à torcida do time que marcou e ao treinador comemorando na área técnica (#674) | 3 |
 
 ---
 
@@ -91,7 +91,7 @@
 
 ---
 
-## 📱 F. Telas, HUD, câmera e controles — ~81 h a fazer
+## 📱 F. Telas, HUD, câmera e controles — ~52 h a fazer (~27 h esperam o seu aval ⏳)
 
 | nº | o que é | horas |
 |---|---|---|
@@ -116,26 +116,26 @@
 | 76 | 🔎 Quem sofre o carrinho cai e levanta (hoje só perde velocidade e o domínio) | 8 |
 | 80 | 🔎 ⏳ Carrinho: menos falta antes da bola (o atacante pular o carrinho, ou o contato colado na bola contar como bola primeiro) | 6 |
 | 79 | 🔎 Carrinho: depois do apito, até a cobrança ser montada, a bola não passar por dentro das pernas de quem está deitado | 3 |
-| 82 | 🔎 Gol nos acréscimos com o minuto "45+2'" na tarja das cenas (hoje sai "45'"; o resultado no TM não muda) | 1,5 |
-| 83 | 🔎 O espaço da tela no celular está no limite: medir em mais telas e com a fonte do aparelho, e o custo do relógio no celular | 2 |
-| 85 | 🔎 A câmera nova também na câmera aproximada, na janela estreita (em pé) do PC e no replay fechado (hoje só a TV acompanha a bola sem atraso) | 4 |
-| 86 | 🔎 Modo Livre com a câmera bem alta e perto: a bola alta ainda sai do quadro em ~27% das vezes (antes do item 66, 34%) | 2 |
+| 82 | ✅ O gol e o cartão nos acréscimos com "45+2'" na tarja das cenas e nas faixas do Simular (o resultado no TM não muda) (#674) | 1,5 |
+| 83 | ✅ O espaço da tela medido em 19 celulares, com e sem entalhe e com a letra do aparelho: todos dentro (o mais apertado, 10,95% de 11%); o relógio custa 0,03 ms por quadro (#674) | 2 |
+| 85 | ✅ A câmera nova também na câmera aproximada, na janela em pé do PC e no replay fechado: a bola quase nunca sai do quadro (9% → 0,3%) e o gol aparece com a bola na área (#674) | 4 |
+| 86 | ✅ Modo Livre com a câmera alta e perto: a bola alta não sai mais do quadro (4,6% → 0,5%) (#674) | 2 |
 | 87 | 🔎 ⏳ Falta da IA de 30 a 35 m do gol no celular: a área não cabe inteira (a bola e o gol, sim) — abrir o plano só nessa cobrança, ou deixar | 2 |
-| 88 | 🔎 Tiro de meta que você cobra, nas telas baixas (667×375, e 568×320 com o entalhe): a bola fica debaixo do botão CORRER | 2 |
-| 89 | 🔎 Escanteio que você cobra do lado de lá: a câmera alta fica colada numa bandeira da torcida (uma mancha verde e preta no canto) | 2 |
-| 90 | 🔎 Na montagem da sua falta ou do seu escanteio, os botões do celular são os da defesa por ~1 s (o botão grande não é o CHUTE) | 1,5 |
-| 91 | 🔎 As outras marcas no gramado (as opções do lateral, amarelas, e a marca de onde a bola alta cai) com a mesma cara da mira nova | 2 |
-| 94 | 🔎 A "Ajuda e controles" com a cara da pausa nova (hoje é a janela de antes e rola no celular) | 3 |
+| 88 | ✅ Tiro de meta nas telas baixas: a bola fica fora dos botões (#674) | 2 |
+| 89 | ✅ A bandeira colada na câmera do escanteio de lá já estava resolvida; conferida também no Modo Livre (#674) | 2 |
+| 90 | ✅ Na montagem da sua falta ou escanteio, o botão grande já é o CHUTE desde o apito (#674) | 1,5 |
+| 91 | ✅ As marcas no gramado (onde a bola alta cai e as opções do lateral) com a cara da mira: verde do TM, contorno, nada amarelo (#674) | 2 |
+| 94 | ✅ A "Ajuda e controles" dentro da pausa, com as abas Teclado · Controle · Toque (abre na do aparelho em uso); só a lista rola (#674) | 3 |
 | 95 | 🔎 ⏳ Atrás da pausa, um close do seu jogador (a câmera de "bastidores" do FC 24) no lugar do jogo parado na TV — opcional | 4 |
-| 96 | 🔎 Com a pausa aberta, o jogo parado deixar de ser redesenhado a cada quadro (economiza bateria no celular) | 2 |
-| 97 | 🔎 O "C" do capitão nas fichas do campinho da pausa (o fôlego só quando o jogo tiver cansaço) | 1,5 |
+| 96 | ✅ Com a pausa aberta o jogo parado não é mais redesenhado a cada quadro (economiza bateria) (#674) | 2 |
+| 97 | ✅ O "C" do capitão nas fichas do campinho da pausa, o mesmo da fila do pré-jogo (o fôlego fica para quando houver cansaço) (#674) | 1,5 |
 | 99 | 🔎 ⏳ Os botões da pausa no celular com 44 px de altura onde couber (hoje de 28 a 44; o padrão da Apple é 44) | 1,5 |
 | 102 | 🔎 ⏳ O fundo da tela antes do jogo escuro e desfocado como o do FC (hoje a cidade ou o estádio aparecem nítidos atrás do campinho) | 3 |
-| 103 | 🔎 O nome de cada jogador embaixo do disco na Visão tática (hoje só o número; o nome só no disco escolhido) | 2 |
-| 104 | 🔎 O selo grande da competição no alto da tela antes do jogo no PC, como o do FC 24 | 2 |
-| 105 | 🔎 O Editar time com a mesma cara da tela antes do jogo (as fichas da carta do TM e a letra do TM) | 5 |
+| 103 | ✅ O nome de cada jogador junto do disco na Visão tática, sem encostar (no PC e nos celulares maiores) (#674) | 2 |
+| 104 | ✅ O selo grande da competição no alto da tela antes do jogo no PC (#674) | 2 |
+| 105 | ✅ O Editar time com a cara da tela antes do jogo: as cartas com a moldura e a cor da raridade, a nota, o busto na camisa do time (no PC) e a letra do TM (#674) | 5 |
 | 106 | ✅ **A tela antes do jogo aparece enquanto o estádio 3D carrega**: ~0,3 s depois de a página do 3D abrir (antes, 3–4 s no navegador dos testes, só com o estádio pronto), com um fundo escuro e o Simular partida, a Visão tática e o Personalizar já valendo; o Jogar e o ≡ mostram uma barrinha de carga dentro do botão e voltam sozinhos quando o estádio fica pronto; no TM o X e o "Abrindo o estádio 3D…" saem assim que a tela aparece e, no Simular, o 3D some na hora (antes ficava ~2,4 s à vista) (#635) | 4 |
-| 110 | 🔎 A foto da edição pro também nas cartas da escalação do pré-jogo (no celular não cabe sem refazer o item 29; no PC, sim) | 2 |
+| 110 | ✅ A foto da edição pro nas cartas da escalação do pré-jogo, no PC (no celular não cabe) (#674) | 2 |
 | 112 | 🔎 ⏳ A foto enquadrada uma a uma pelo rosto, para a camisa de outro clube não aparecer (hoje o pé da foto escurece, mas as listras logo abaixo do queixo ainda aparecem) | 3 |
 | 116 | 🔎 ⏳ Separar mais o Lenda do Difícil: no placar os dois quase empatam (1,07 × 1,2 gol da IA por partida); o Lenda aperta mais, mas não cria chances melhores | 3 |
 | 117 | 🔎 ⏳ Na pausa, ← e → mudando a duração e a dificuldade também no teclado e no controle (hoje voltar um valor é só tocar no lado esquerdo do botão), a duração à vista no celular e "Dif. Normal" na tela antes do jogo do celular | 1,5 |
@@ -144,6 +144,9 @@
 | 126 | ✅ **Cartão do autor do gol menor e no canto de baixo**: embaixo à direita (no celular, logo acima do "Pular", que fica no mesmo lugar do replay), ~4× menor no PC e ~2× no celular, o nome em maiúsculas e inteiro também no celular pequeno; nunca em cima do autor nem dos outros jogadores (#621) | 3 |
 | 129 | ✅ **O menu aberto no online não pula mais o replay nem a comemoração** (dono, 06/11: "corrige"): como na cena de substituição, a cena segue andando com o menu, a Ajuda ou o Editar time abertos e as teclas e botões são do menu — P/Start e Esc fecham, H abre a Ajuda, Enter e o A do controle apertam o botão em foco; depois de fechar, um aperto novo pula como antes (antes o P, o H, o Enter, o J e o A pulavam a cena e às vezes deixavam o menu aberto); fora do online nada muda (#630) | 0,5 |
 | 130 | ✅ **Partida rápida com o "Jogar"** (dono, 10/11: "não aparece a opção de jogar ... simula direto"): escolhidos os times, o "Jogar" abre a tela antes do jogo (Jogar partida, Visão tática, Personalizar e Simular partida); o "Simular direto", que simulava sem a tela, saiu; "Escalar meu time" continua (#638) | 0,5 |
+| 138 | 🔎 Editar time no celular pequeno (568×320): as cartas do 4-3-3 se sobrepõem | 1,5 |
+| 139 | 🔎 Um teste do pré-jogo quebra quando a página entra em tela cheia | 0,5 |
+| 140 | 🔎 No celular, o botão A do controle logo depois de um toque (até 0,45 s) é ignorado | 1 |
 
 ---
 
@@ -335,10 +338,28 @@
     - nos carecas, o alto da cabeça fica no tom da foto (dá para levar ao do rosto);
     - nos sem rosto real, a cor da pele e do cabelo vêm da foto do TM; o penteado continua sorteado.
 
+46. 🎬 Os cortes da torcida e do treinador no gol (#674): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - a torcida aparece 0,8–1,5 s no fim do abraço (dá para um corte fixo de 2 s, com a cena mais longa); o treinador, 1,5 s antes da
+      reação de quem sofreu (dá para mais tempo ou dentro do abraço);
+    - no gol da IA contra você não há cortes (dá para o seu treinador lamentando);
+    - vale com as "Cenas" ligadas (dá para uma opção só dela, ou também no online).
+47. 📷 A câmera e as marcas do gramado (#674): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - a câmera aproximada com uma folga de 3 m antes de seguir a bola (dá 2 m, mais colada, mexendo mais);
+    - no tiro de meta das telas baixas a bola a 64% da altura (dá para a lente mais longe, com a bola menor);
+    - a marca escolhida do lateral em verde e as outras brancas (dá todas brancas).
+48. 📋 As telas da categoria F (#674): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - o busto no Editar time e a foto nas cartas da escalação só no PC (no celular não cabem sem refazer o campinho);
+    - o capitão é o jogador de linha de maior nível (dá para escolher no Editar time ou o TM mandar);
+    - com a pausa aberta o 3D fica parado, com a torcida parada (dá para ela continuar mexendo, gastando bateria);
+    - o "45+2'" só na tela (o TM continua recebendo 45/90).
+
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🎬 Os cortes do gol: depois do abraço a transmissão corta para a torcida do time que marcou (no estádio de cada clube) e para o treinador comemorando na área técnica, antes da reação de quem sofreu; o nome do autor sai antes do corte (item 7, #674).
+- 📷 Câmera e marcas: a câmera aproximada e a da janela em pé do PC seguem a bola como a TV; no Modo Livre a bola alta não sai do quadro; no tiro de meta do celular pequeno a bola não fica debaixo dos botões; na sua falta ou escanteio o CHUTE aparece desde o apito; as marcas do gramado ficaram verdes e com contorno, sem amarelo (itens 85, 86, 88–91, #674).
+- 📋 As telas: a Ajuda dentro da pausa com abas, o 3D parado com a pausa aberta (economiza bateria), o "C" do capitão, o nome nos discos da Visão tática, o selo da competição, o Editar time com as cartas do TM, a foto nas cartas da escalação no PC, o "45+2'" nos acréscimos e o espaço da tela medido em 19 celulares (itens 82, 83, 94, 96, 97, 103–105, 110, #674).
 - ⚽ O mata-mata decide no 3D: o empate vai à prorrogação (dois tempos de 15 minutos de jogo) e aos pênaltis no mesmo jogo, com quem estava em campo; nas Competições, na carreira, no Ultimate, na Copa e no Online de salas o Total Match usa o resultado do 3D (antes simulava a prorrogação e os pênaltis no 2D); na Partida rápida o empate abre os Pênaltis 3D (itens 36 e 37, #672).
 - 🔁 Mais partidas em 3D: no Rumo ao Estrelato, quando você começa no banco, você vê o jogo do banco (ou avança) e entra no minuto que o técnico escolheu; o Palpite da Arena agora é em 3D, só para assistir; o Online de salas e o Duelo do Ultimate são jogados em 3D, cada um no seu celular (sem ligação, a partida é simulada como antes); e uma checagem nova reprova qualquer partida sua sem 3D (faltam só a prorrogação e os pênaltis) (itens 38–41, #671).
 - 🛠️ As correções curtas e os testes da categoria B: o Centenário de Caxias do Sul com forma própria, o mergulho do goleiro e o pulo do cabeceio param no apito, o nome de camisa longo do TM não sai mais cortado ("Lucas Evangelista" → "Lucas"), os textos que contradiziam o código e os testes que oscilavam ou não mediam nada; conferidos o online, o Livre e os Pênaltis do TM com as fotos e com o tempo de jogo e a dificuldade (itens 8, 9, 10, 71, 72, 108, 81, 101, 113, 115, 128, #670).
