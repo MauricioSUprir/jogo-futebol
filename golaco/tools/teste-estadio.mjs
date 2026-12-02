@@ -87,7 +87,10 @@ async function diferenca(contexto, a, b, reg) {
     const [ia, ib] = [await ler(a), await ler(b)];
     const c = document.getElementById('c'); c.width = ia.width; c.height = ia.height;
     const g = c.getContext('2d');
-    const k = ia.width / window.innerWidth > 1.5 ? ia.width / reg.larguraCss : 1;
+    // a escala da captura pela largura CSS da página capturada (dpr 2 no celular: 1688 / 844), nunca pelo innerWidth desta página:
+    // num contexto de celular (toque) o canvas largo faz a página auxiliar se afastar (innerWidth 980 → 1697) e a região era lida
+    // na metade da escala, em cima e à esquerda do lugar medido (o 17f lia a torcida acima do flash: 0,00 com ela parada)
+    const k = reg.larguraCss ? ia.width / reg.larguraCss : 1;
     const R = { x: Math.round(reg.x * k), y: Math.round(reg.y * k), w: Math.max(1, Math.round(reg.w * k)), h: Math.max(1, Math.round(reg.h * k)) };
     const dados = img => { g.drawImage(img, 0, 0); return g.getImageData(R.x, R.y, R.w, R.h).data; };
     const da = dados(ia), db = dados(ib);
@@ -1550,6 +1553,9 @@ if (!SO_GOL && !SO_SOMBRA) {
     ab.contexto.on('request', r => pedidos.push(r.url()));
     await ab.pagina.goto(`${srv.url}?q=media&toque=1&semente=7&hora=${hora}&replay=0&comemoracao=0&prejogo=0${extra}`, { waitUntil: 'load' });
     await ab.pagina.waitForFunction(() => window.__golaco && window.__golaco.pronto && (window.__golaco.sobDemanda?.ja() ?? true), null, { timeout: 120000 });
+    // o impostor da torcida assado (em fatias ociosas, ~4–6 s depois do pronto): assado entre as duas capturas de uma comparação
+    // (com × sem os fotógrafos, com × sem o flash), a torcida inteira muda de desenho e a diferença deixa de ser deles
+    await ab.pagina.waitForFunction(() => { const i = window.__golaco.estadio?.impostor; return !i || i.pronto || i.falhou; }, null, { timeout: 90000, polling: 100 }).catch(() => {});
     await ab.pagina.evaluate(() => { const g = window.__golaco; g.relogio.usarManual(true); for (let i = 0; i < 30; i++) g.relogio.avancar(1000 / 60, { desenhar: false }); g.desenhar(); });
     return { ...ab, pedidos };
   }
@@ -1604,13 +1610,31 @@ if (!SO_GOL && !SO_SOMBRA) {
       meta('17d Os vértices da malha = a conta do JS (fotografos-dados.js montarFotografo, o mesmo estado)', `${r.vert.nv} vértices; diferença até ${(r.vert.dif * 1000).toFixed(3)} mm`, '≤ 0,05 mm', r.vert.nv > 0 && r.vert.dif <= 5e-5);
       meta('17e De longe (a TV perto do gol): a LOD baixa, 30 triângulos cada', `${r.longe.perto} de perto, ${r.longe.longe} de longe; ${r.longe.tri} triângulos`, '0; ≥ 3; 30 × de longe', r.longe.perto === 0 && r.longe.longe >= 3 && r.longe.tri === 30 * r.longe.longe);
       // (c) os pixels: com × sem os fotógrafos no mesmo quadro de perto
-      await A.pagina.evaluate(p => { const g = window.__golaco; g.cameraLivre(p); g.estadio.fotografos.obj.mostrar(true); g.desenhar(); g.desenhar(); }, PERTO);
+      // (a tela inteira e a caixa deles na tela — os vértices da malha projetados: o que muda com × sem eles fica dentro dela)
+      const caixa = await A.pagina.evaluate(p => {
+        const g = window.__golaco;
+        // (8 quadros: o 3D de perto das cadeiras entra alguns quadros depois do corte, como no 17f)
+        g.cameraLivre(p); g.estadio.fotografos.obj.mostrar(true); for (let k = 0; k < 8; k++) g.desenhar();
+        const W = g.estadio.fotografos.vertices;
+        let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        for (let k = 0; k < W.n; k++) {
+          const v = W.idx[k], t = g.naTela(W.pos[3 * v], W.pos[3 * v + 1], W.pos[3 * v + 2]);
+          if (t.atras) continue;
+          x0 = Math.min(x0, t.x); x1 = Math.max(x1, t.x); y0 = Math.min(y0, t.y); y1 = Math.max(y1, t.y);
+        }
+        x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(844, x1); y1 = Math.min(390, y1);
+        return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+      }, PERTO);
       const com = await A.pagina.screenshot({ timeout: 120000 });
       await A.pagina.evaluate(() => { const g = window.__golaco; g.estadio.fotografos.obj.mostrar(false); g.desenhar(); });
       const sem = await A.pagina.screenshot({ timeout: 120000 });
       await A.pagina.evaluate(() => { const g = window.__golaco; g.estadio.fotografos.obj.mostrar(true); g.cameraLivre(null); });
-      const fr = await diferenca(A.contexto, com, sem, { x: 0, y: 0, w: 844, h: 390, larguraCss: 844, fracao: true });
-      meta('17c Os fotógrafos aparecem de perto (pixels que mudam com × sem eles, no mesmo quadro)', `${(fr * 100).toFixed(2)}% da tela`, '≥ 1%', fr >= 0.01);
+      const frTela = await diferenca(A.contexto, com, sem, { x: 0, y: 0, w: 844, h: 390, larguraCss: 844, fracao: true });
+      const frCaixa = caixa ? await diferenca(A.contexto, com, sem, { ...caixa, larguraCss: 844, fracao: true }) : NaN;
+      const dentro = caixa && frTela > 0 ? (frCaixa * caixa.w * caixa.h) / (frTela * 844 * 390) : 0;
+      meta('17c Os fotógrafos aparecem de perto (pixels que mudam com × sem eles, no mesmo quadro) e só onde eles estão (a caixa deles na tela)',
+        `${(frTela * 100).toFixed(2)}% da tela; ${f2(Math.min(1, dentro) * 100)}% deles dentro da caixa (${caixa ? `${Math.round(caixa.w)} × ${Math.round(caixa.h)} px` : 'nenhuma'})`,
+        '≥ 1%; ≥ 90%', frTela >= 0.01 && dentro >= 0.9);
       meta('17f De dia, sem o flash forçado, nenhum brilho', `${r.diaBrilhos}`, '0', r.diaBrilhos === 0);
       // (g) a partida IA × IA ao vivo na TV: ≤ +2 chamadas com × sem e a câmera sobe com a bola perto do gol
       const vivo = await A.pagina.evaluate(async () => {
