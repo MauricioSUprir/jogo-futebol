@@ -438,15 +438,32 @@ if (faz('cel')) {
       // (prejogo-tela.js atualizar) e, escondido, o toque cai na camada de baixo (vira "próximo bloco") — com a máquina cheia, 3
       // evaluate entre o gesto e o toque passavam disso. O gesto que o mostra e a leitura da caixa num evaluate só, o toque logo depois
       // e a espera pelo fim do pré-jogo (até 3 s) no lugar de 3 quadros; o "à vista" no toque vai no medido
-      const pb = await pg.evaluate(() => {
-        document.getElementById('prejogo').dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
-        const b = document.querySelector('.pj-pular'), r = b.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2, vis: b.classList.contains('visivel') && getComputedStyle(b).pointerEvents !== 'none', t: performance.now() };
+      // (o CI do #672 — duas rodadas — e o deploy do #634: o toque chegou à página ~3,7 s depois do gesto, com o Pular já escondido,
+      // e virou "próximo bloco"; nesta máquina a main e a branch fazem o mesmo, com quadros de 1,3–2,5 s.) Um vigia no pointerdown
+      // anota se o Pular estava à vista quando o toque CHEGOU; o toque que chegou com ele escondido (a máquina, não a página) é
+      // refeito — até 3 vezes, cada um depois de 2 quadros — e conta à parte. A meta não muda: o toque no Pular à vista leva ao jogo
+      await pg.evaluate(() => {
+        if (window.__vigiaPular) return;
+        window.__vigiaPular = [];
+        document.addEventListener('pointerdown', e => { const p = document.querySelector('.pj-pular'); window.__vigiaPular.push({ vis: !!p && p.classList.contains('visivel'), noPular: !!p && p.contains(e.target) }); }, true);
       });
-      await pg.touchscreen.tap(pb.x, pb.y);
-      await pg.waitForFunction(() => !window.__golaco.prejogo.ativo, null, { timeout: 3000 }).catch(() => {});
+      let pb = null, tardios = 0, chegou = null;
+      for (let k = 0; k < 3; k++) {
+        await quadros(pg, 2);
+        pb = await pg.evaluate(() => {
+          document.getElementById('prejogo').dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
+          const b = document.querySelector('.pj-pular'), r = b.getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2, vis: b.classList.contains('visivel') && getComputedStyle(b).pointerEvents !== 'none', t: performance.now() };
+        });
+        await pg.touchscreen.tap(pb.x, pb.y);
+        await pg.waitForFunction(() => !window.__golaco.prejogo.ativo, null, { timeout: 3000 }).catch(() => {});
+        chegou = await pg.evaluate(() => window.__vigiaPular[window.__vigiaPular.length - 1] ?? null);
+        if (!(await pg.evaluate(() => window.__golaco.prejogo.ativo))) break;
+        if (chegou && !chegou.vis) { tardios++; continue; }
+        break;
+      }
       const fim = await pg.evaluate(t => ({ pre: window.__golaco.prejogo.ativo, tick: window.__golaco.mundo.tick, ms: Math.round(performance.now() - t) }), pb.t);
-      meta('E7* com o pré-jogo: 2 toques (Jogar + Pular) até o jogo; o requestFullscreen DENTRO do gesto do Jogar', `depois do Jogar: tela ${dep.aberta}, pré-jogo ${dep.pre}, tick ${dep.tick}; tela cheia pedida ${dep.cheia.length}× (gesto ativo: ${dep.cheia.map(c => c.ativo).join(',')}); o Pular à vista no toque ${pb.vis}; depois do Pular: pré-jogo ${fim.pre}, tick ${fim.tick} (${fim.ms} ms depois do gesto)`,
+      meta('E7* com o pré-jogo: 2 toques (Jogar + Pular) até o jogo; o requestFullscreen DENTRO do gesto do Jogar', `depois do Jogar: tela ${dep.aberta}, pré-jogo ${dep.pre}, tick ${dep.tick}; tela cheia pedida ${dep.cheia.length}× (gesto ativo: ${dep.cheia.map(c => c.ativo).join(',')}); o Pular à vista no gesto ${pb.vis} e quando o toque chegou ${chegou ? chegou.vis : '—'} (no Pular ${chegou ? chegou.noPular : '—'}); toques que chegaram com o Pular já escondido (a máquina): ${tardios}; depois do Pular: pré-jogo ${fim.pre}, tick ${fim.tick} (${fim.ms} ms depois do gesto)`,
         'fechada, rodando, 0; 1× com o gesto; jogo', !dep.aberta && dep.pre === 'rodando' && dep.tick === 0 && dep.cheia.length >= 1 && dep.cheia[0].ativo !== false && !fim.pre);
     }
     meta('S1 0 erros no console (celular)', erros.length ? erros.slice(0, 3).join(' | ') : '0', '0', erros.length === 0);

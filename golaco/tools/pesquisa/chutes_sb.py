@@ -1,4 +1,4 @@
-# Itens 26 e 27 (categoria E, o volume de ataque; PESQUISA-ETAPA4.md §19): os chutes de verdade pela StatsBomb Open Data,
+# Itens 26 e 27 (categoria E, o volume de ataque; PESQUISA-ETAPA4.md §20): os chutes de verdade pela StatsBomb Open Data,
 # com as MESMAS contas da ferramenta do jogo (tools/volume-ataque.mjs):
 #  - os chutes por partida e o desfecho (no alvo = Goal, Saved, Saved to Post; bloqueado = Blocked; o resto, fora), a conversão
 #    e o xG por chute, sem os pênaltis; o desfecho pela pressão (under_pressure) e de primeira (first_time);

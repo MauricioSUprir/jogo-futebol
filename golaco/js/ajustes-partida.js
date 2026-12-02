@@ -53,6 +53,27 @@ export function notasOcultasDoPedido(pedido) {
   return !!(p && typeof p === 'object' && p.notasOcultas === true);
 }
 
+/**
+ * O mata-mata do pedido do Total Match (itens 36 e 37; partida.mataMata): o jogo que não pode acabar empatado — o empate vai à
+ * prorrogação e aos pênaltis no 3D. {diferenca (inteiro: o empate que continua é casa − fora === diferenca; 0 no jogo único, o
+ * agregado na volta), prorrogacao (false: direto aos pênaltis — o modo do TM que não tem prorrogação), fora? (o gol fora da
+ * volta: o empate só continua com o visitante com esses gols)} ou null (sem: o 3D cuida dos 90 minutos, como antes). Na partida e
+ * no online (o Online de salas do TM manda direto aos pênaltis: os dois aparelhos com o mesmo pedido do anfitrião; o Online 3D,
+ * amistoso, e o par do Modo Leilão, com o gol de ouro simulado pelo TM, não mandam); nunca nos Pênaltis nem no Livre.
+ */
+export function mataMataDoPedido(pedido) {
+  const p = pedido && typeof pedido === 'object' ? pedido.partida : null;
+  if (!p || typeof p !== 'object' || pedido.modo === 'penaltis' || pedido.modo === 'livre') return null;
+  const mm = p.mataMata;
+  if (mm === true) return { diferenca: 0, prorrogacao: true };
+  if (!mm || typeof mm !== 'object') return null;
+  const d = mm.diferenca ?? 0, f = mm.fora;
+  if (!Number.isInteger(d) || Math.abs(d) > 30) return null;
+  // (o gol fora da volta: o empate só continua com o visitante com `fora` gols — partida.js empateContinua)
+  if (f != null && (!Number.isInteger(f) || f < 0 || f > 30)) return null;
+  return f != null ? { diferenca: d, prorrogacao: mm.prorrogacao !== false, fora: f } : { diferenca: d, prorrogacao: mm.prorrogacao !== false };
+}
+
 /** O ciclo da pausa: 3 → 4 → 5 → 6 → 8 → 10 → 3. Um valor fora da lista (o ?min dos testes) vai à menor opção maior que ele. */
 export function proximaDuracao(min) {
   const k = DURACOES.indexOf(min);

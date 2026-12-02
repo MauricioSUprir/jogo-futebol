@@ -306,6 +306,12 @@
     // no empate, o jogador pode decidir nos pênaltis
     if (!winner && params.penWinner == null) {
       acts.appendChild(TM.ui.button("🎯 Disputar pênaltis", function () {
+        // jogada no 3D (r.em3d), a disputa também é em 3D: os Pênaltis 3D com os mesmos times (itens 36 e 37 do GOLAÇO); sair dela
+        // volta a esta tela, ainda com a escolha. Sem o 3D (simulada, "Sempre simular", sem WebGL 2), a disputa 2D de sempre
+        if (r.em3d && TM.tm3d && TM.tm3d.jogarPenaltis && TM.tm3d.jogarPenaltis({ teamA: a, teamB: b, userSide: 0, title: "Disputa de pênaltis", simOpts: { neutral: true } }, {
+          fim: function (r3) { TM.ui.go("quick-result", { a: a, b: b, result: r, penWinner: r3.penaltis.vencedor === 1 ? 1 : 0 }); },
+          sair: function () { TM.ui.go("quick-result", { a: a, b: b, result: r }); }
+        })) return;
         var shoot = TM.engine.shootout(a, b);
         TM.ui.go("pen-shootout", { teamA: a, teamB: b, shoot: shoot, title: "Disputa de pênaltis",
           onDone: function () { TM.ui.go("quick-result", { a: a, b: b, result: r, penWinner: shoot.winner }); } });

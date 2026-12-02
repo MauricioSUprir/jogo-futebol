@@ -297,6 +297,8 @@
       teamA: teamA, teamB: teamB, result: result, settings: settings, title: cfg.titulo,
       pauseSide: 0, simOpts: simOpts, formation: cfg.formacao || s.squad.f, formationB: cfg.adv.f,
       empateContinua: !!cfg.mataMata,   // (o mata-mata empatado vai a pênaltis: fimDeJogo)
+      // (itens 36 e 37 do GOLAÇO: no 3D, os pênaltis no mesmo jogo, direto como aqui — tm3d.js; o result volta com mata3d)
+      mataMata: cfg.mataMata ? { prorrogacao: false } : null,
       onBack: function () {
         if (acabou) { U.goUT(cfg.voltar || "ut"); return; }
         // sair no meio conta como derrota por W.O., igual no Ultimate
@@ -331,7 +333,8 @@
       U.save();
       TM.ui.go("ut-resultado", { res: res, tela: tela, cfg: cfg });
     }
-    // mata-mata empatado: pênaltis
+    // mata-mata empatado: os pênaltis do 3D no mesmo jogo (item 37 do GOLAÇO; o vencedor 0 é o seu time), senão os daqui
+    if (cfg.mataMata && gf === ga && !wo && result.mata3d && result.shootout) { segue(result.shootout.winner); return; }
     if (cfg.mataMata && gf === ga && !wo && TM.engine.shootout && TM.matchview.playShootout) {
       var shoot = TM.engine.shootout(teamA, teamB);
       TM.ui.go("ut-penaltis", { teamA: teamA, teamB: teamB, shoot: shoot, title: cfg.titulo + " · pênaltis", onDone: function (w) { segue(w); } });

@@ -733,7 +733,7 @@ export const GOLEIRO = {
     // (itens 26 e 27: c0 −1,4 → −1,15 e erroLonge 0,09 → 0,065 — com os ataques mais rápidos (o goleiro menos "set") e o chute
     // da partida mais espalhado, ACOES.chute.partida, o goleiro caía de 68,6% para 62% dos chutes no alvo, de 61,6% para 53% de
     // 6 a 16,5 m e de 82% para 78% nos de fora da área — painel de 144; com eles e o erro × 1,6 as faixas voltam às metas e o
-    // total fica em ~65% pela mistura de distâncias, PESQUISA-ETAPA4.md §19.5; logística(−1,15) = 24%, a folga zero ~22% de cima)
+    // total fica em ~65% pela mistura de distâncias, PESQUISA-ETAPA4.md §20.5; logística(−1,15) = 24%, a folga zero ~22% de cima)
     c0: -1.15, cFolga: 2.0, cAlto: 0.6, yAlto: 1.6, altoLado: 1.2,
     // DE LONGE (a leitura da bola que "mexe" no ar): a chance perde `erroLonge` m de folga por m além de `dLonge` m dele,
     // inteira até `latErro[0]` m de lado e nada a partir de `latErro[1]` (StatsBomb: PESQUISA-ETAPA4.md §13.1)
@@ -939,12 +939,22 @@ export const PARTIDA = {
   // 2024/25 (~10–12 min de acréscimo somando os dois tempos, mais no 2º). Base sorteada pelo m.rng + o que parou
   // naquele tempo; arredondado e limitado.
   acrescimos: {
-    base: { 1: [1, 3], 2: [3, 5] },  // min sorteados (uniforme)
+    // (3 e 4: os dois tempos da prorrogação, item 36 — a Regra 7.3 vale em cada tempo; a prorrogação é curta e quase sem
+    // parada: base menor e teto menor. Só existem com o mata-mata do pedido: partida.js mataMata)
+    base: { 1: [1, 3], 2: [3, 5], 3: [0, 1.5], 4: [0.5, 2] },  // min sorteados (uniforme)
     porGol: 0.5,                      // comemoração (a PL tira os primeiros 30 s desde 2024/25)
     porSubstituicao: 0.25,            // as trocas saem em janelas de 2–3 (IFAB: ~30 s cada janela)
     porImpedimento: 0,                // a parada do impedimento é rápida (tiro livre na hora)
-    max: { 1: 5, 2: 10 },
+    max: { 1: 5, 2: 10, 3: 3, 4: 4 },
   },
+  // Mata-mata (itens 36 e 37 da FILA; IFAB Regras 7, 10 e 3; contrato "Prorrogação e pênaltis no jogo" no CONTRATOS.md). Só com
+  // criarPartida({mataMata}) — o pedido do TM nos jogos que não podem acabar empatados. Os tempos 3 e 4 têm 15 minutos DE JOGO
+  // cada (Regra 10.2: "two equal periods of extra time not exceeding 15 minutes each"), com o relógio no MESMO ritmo dos 90 (um
+  // minuto de jogo = ticksPorTempo/45 ticks): o tempo da prorrogação = 1/3 do tempo normal (partida.js ticksDaProrrogacao; 80 s
+  // reais com 4 min por tempo). As pausas (s reais, o mundo parado como no intervalo): antes da prorrogação (Regra 3: as trocas
+  // dela não gastam parada), o intervalo dela (Regra 7.2: "a short drinks break ... at the interval of half-time in extra time")
+  // e antes dos pênaltis (Regra 10.3; disputa.js iniciarDisputaNoJogo).
+  prorrogacao: { antes: 3, meio: 2, antesPenaltis: 3 },
 };
 
 // Cobrança mirada da bola parada da pessoa (mira.js; contrato no CONTRATOS.md)
@@ -1525,7 +1535,7 @@ export const IA_ATAQUE = {
   //    perde valor (conduzSolta: de [0] s a [1] s, até [2]×); analógico magConduz; CORRER com
   //    correrLivre m livres à frente (transição ou antes de correrAte m), condução curta com < curtaPerto m;
   //  - proteger: adversário a < protegeDist m, chance protegeP, no máximo protegeMax s por posse.
-  // Itens 26 e 27 (categoria E, o volume de ataque; PESQUISA-ETAPA4.md §19): passeTerco = a chance do passe que sai do
+  // Itens 26 e 27 (categoria E, o volume de ataque; PESQUISA-ETAPA4.md §20): passeTerco = a chance do passe que sai do
   // último terço (u ≥ TATICA.terco) × isto — a conta da linha (riscoCaminho) dava ~95% aos passes de lá e chegavam ~75%
   // (cópia instrumentada, 16 partidas, já com o confereLinha); o condutor passa a conduzir ou chutar quando o passe era a
   // perda. CORRER com correrLivre m livres à frente em qualquer lugar até correrAte (era 10 m e só antes de 25 m, fora da

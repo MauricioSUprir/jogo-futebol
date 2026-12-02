@@ -426,7 +426,7 @@ function pressaoSobre(m, j) {
 }
 
 /**
- * O passador da IA confere a linha no TOQUE (itens 26 e 27, categoria E; PESQUISA-ETAPA4.md §19; IA_ATAQUE.confereLinha): no
+ * O passador da IA confere a linha no TOQUE (itens 26 e 27, categoria E; PESQUISA-ETAPA4.md §20; IA_ATAQUE.confereLinha): no
  * último terço da partida, com a bola rolando, o passe ou a enfiada que a IA decidiu ~0,3–0,9 s antes (a carga do botão e o
  * pé de apoio) não sai se um adversário de linha está NO caminho dos primeiros metros — a até `lat` m da linha, entre `s[0]` e
  * `s[1]` m de quem passa: a bola bateria nele no mesmo instante. Medido na main (16 partidas, cópia
@@ -453,7 +453,7 @@ function linhaFechadaNoToque(m, j, p) {
 }
 
 /**
- * O erro do chute da bola rolando na PARTIDA (itens 26 e 27, categoria E; PESQUISA-ETAPA4.md §19; ACOES.chute.partida):
+ * O erro do chute da bola rolando na PARTIDA (itens 26 e 27, categoria E; PESQUISA-ETAPA4.md §20; ACOES.chute.partida):
  * o multiplicador do erro pela situação do chute — no jogo de verdade, metade dos chutes que não são bloqueados vai no alvo,
  * de qualquer distância (StatsBomb Open Data, 275 partidas: 57% de 0 a 6 m, 45–52% de 6 a 25 m), e não ~80% como no chute
  * de treino. Pesa: a PRESSÃO de quem está perto (o adversário a menos de pressao.r[1] m; Stats Perform 2019: com pouca

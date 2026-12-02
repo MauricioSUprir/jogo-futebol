@@ -37,6 +37,9 @@
 //          no mesmo quadro); e o aviso some;
 //      P8i o selo "Conexão instável" escondido com a cena (html.em-substituicao): aceso à força dentro da cena, nas duas
 //          abas, o estilo calculado dele é display: none.
+//   P11 (itens 36 e 37) o mata-mata no online (?mataMata=pen nas duas abas, a semente achada em Node com o jogo empatado):
+//      P11a os pênaltis no mesmo tick do Node, com as bolinhas e "Pênaltis" no relógio nas duas; P11b o fim da disputa com o
+//      placar, o vencedor e o hash do Node, a faixa com os dois placares e "Fim"; P11c os hashes iguais, sem dessincronia.
 //   P10 (item 129) o menu aberto no online não pula a COMEMORAÇÃO nem o REPLAY do gol, numa sessão própria (568×320; a semente
 //      achada em Node com o 1º gol cedo, do time de A — hoje a 62, tick 1239; A com ?comemoracao=1&replay=1, B com os dois
 //      desligados: só espera). Em cada cena, com o menu de A aberto (no online ele não congela as cenas), uma tecla ou botão
@@ -198,6 +201,7 @@ await s.navegador.close();
 
 if (roda('p8')) await secaoP8();
 if (roda('p10')) await secaoP10();
+if (roda('p11')) await secaoP11();
 
 meta('erros no console', erros.length ? erros.slice(0, 3).join(' | ') : '0', erros.length === 0);
 await srv.fechar();
@@ -630,5 +634,105 @@ async function secaoP10() {
     meta('P10c o mesmo jogo nas duas abas com as cenas e o menu (hashes a cada 60 passos)', `${c.difs} diferentes de ${c.comuns} em comum (até o passo ${c.ultimo ?? '—'}; passos ${a.n}/${b.n}); dessincronia ${a.dessinc ? 'SIM' : 'não'}/${b.dessinc ? 'SIM' : 'não'}`,
       okN.every(Boolean) && c.comuns >= 5 && c.difs === 0 && c.ultimo != null && c.ultimo > SG.tick && !a.dessinc && !b.dessinc);
   } catch (e) { meta('P10 execução', String(e?.message ?? e).slice(0, 200), false); }
+  finally { await s.navegador.close(); }
+}
+
+// ------------------------------------------------------------------------------------------------ P11 (itens 36 e 37)
+/**
+ * A semente em Node, como as abas jogam com ?ia=1&D=4&mataMata=pen (os 4 primeiros passos neutros do atraso D e depois o bit IA
+ * nos dois: online.js passoOnline — hash Node = página), em que o jogo de `min` minutos por tempo acaba empatado e vai aos
+ * pênaltis: {semente, tickPen (o tick do 'inicioDisputa'), tickFim, placar, disputa, vencedor, hashes (Map: o hash do mundo depois do
+ * passo n, nos múltiplos de 60 — o registrarHash da página — até 1200 passos depois do fim)} ou null.
+ */
+async function sementeMata(min) {
+  const P = await import('../js/partida.js'), O = await import('../js/online.js'), S = await import('../js/sim.js');
+  await import('../js/disputa.js');
+  const fns = { passoPartida: P.passoPartida, entradaDemoPartida: P.entradaDemoPartida };
+  const ia = { 0: { x: 0, z: 0, botoes: 0, ia: true }, 1: { x: 0, z: 0, botoes: 0, ia: true } };
+  const neutra = { 0: { x: 0, z: 0, botoes: 0 }, 1: { x: 0, z: 0, botoes: 0 } };
+  for (let semente = 3; semente <= 40; semente++) {
+    const m = P.criarPartida({ semente, humanos: [0, 1], minutosPorTempo: min, mataMata: { diferenca: 0, prorrogacao: false } });
+    m.online = true;
+    let tickPen = null, fim = null;
+    const hashes = new Map();
+    for (let n = 0; n < 60000; n++) {
+      const ev = O.passoOnline(m, n < 4 ? neutra : ia, null, fns) ?? [];
+      if (n % 60 === 0) hashes.set(n, S.hashMundo(m) >>> 0);
+      if (ev.some(e => e.tipo === 'inicioDisputa')) tickPen = m.tick;
+      if (!fim && ev.some(e => e.tipo === 'fimDeJogo')) {
+        if (tickPen == null) break;
+        fim = { n, semente, tickPen, tickFim: m.tick, placar: [m.placar[0], m.placar[1]], disputa: [m.disputa.placar[0], m.disputa.placar[1]], vencedor: m.disputa.vencedor };
+      }
+      if (fim && n >= fim.n + 1200) return { ...fim, hashes };
+    }
+  }
+  return null;
+}
+
+/**
+ * P11 o mata-mata no online (o Online de salas do TM: itens 36 e 37), numa sessão própria (844×390, toque): as duas abas com
+ * ?mataMata=pen (direto aos pênaltis) e a semente achada em Node (o jogo IA × IA empatado):
+ *   P11a as duas chegam aos pênaltis no MESMO tick do Node, com as bolinhas da disputa e "Pênaltis" no relógio;
+ *   P11b a disputa acaba nas duas com o mesmo placar da disputa e o mesmo vencedor do Node, a faixa "X venceu nos pênaltis" com o
+ *        placar do jogo e o da disputa, "Fim" no relógio e o hash do mundo no fim = o do Node;
+ *   P11c o mesmo jogo nas duas (os hashes a cada 60 passos), sem dessincronia.
+ */
+async function secaoP11() {
+  const MIN = 0.25;
+  const SG = await sementeMata(MIN);
+  if (!SG) { meta('P11 a semente do mata-mata no online (Node)', 'nenhuma de 3 a 40', false); return; }
+  const s = await abrir({ largura: 844, altura: 390, dpr: 1, toque: true });
+  try {
+    const sala = 'mata' + Date.now();
+    const url = lado => `${srv.url}index.html?online=${sala}&transporte=bc&lado=${lado}&ia=1&semente=${SG.semente}&min=${MIN}&q=baixa&replay=0&comemoracao=0&prejogo=0&D=4&mataMata=pen`;
+    const pA = s.pagina, pB = await s.contexto.newPage();
+    for (const [p, nome] of [[pA, 'A'], [pB, 'B']]) {
+      p.on('pageerror', e => erros.push(`P11 ${nome}: ${e.message}`));
+      p.on('console', m => { if (m.type() === 'error') erros.push(`P11 ${nome}: ${m.text()}`); });
+      // o tick em que a disputa começou e o que a tela mostrou nela (por quadro, desde o 1º quadro)
+      await p.addInitScript(() => {
+        window.__p11 = { tickPen: null, bolinhas: false, relogio: '', faixa: '' };
+        const f = () => {
+          const g = window.__golaco, d = g?.disputa;
+          if (d && window.__p11.tickPen == null) window.__p11.tickPen = g.mundo?.tick ?? null;
+          if (d && d.estado !== 'fim') {
+            const t = g.telaDisputa?.();
+            if (t && t.visivel && t.linhas.length === 2 && t.linhas.every(l => l.length >= 5)) window.__p11.bolinhas = true;
+            const r = document.getElementById('relogio')?.textContent.trim() ?? '';
+            if (r) window.__p11.relogio = r;
+          }
+          const fx = document.getElementById('faixa');
+          if (fx && !fx.hidden && /venceu nos pênaltis/.test(fx.textContent)) window.__p11.faixa = fx.textContent.replace(/\s+/g, ' ').trim();
+          requestAnimationFrame(f);
+        };
+        requestAnimationFrame(f);
+      });
+    }
+    await Promise.all([pA.goto(url(0), { waitUntil: 'load' }), pB.goto(url(1), { waitUntil: 'load' })]);
+    await Promise.all([pA, pB].map(p => p.waitForFunction(() => window.__golaco && window.__golaco.pronto && window.__golaco.online, null, { timeout: 300000 })));
+    const fimD = p => p.waitForFunction(() => window.__golaco.disputa?.estado === 'fim' && !!window.__p11.faixa, null, { timeout: 600000, polling: 250 }).then(() => true, () => false);
+    const ok = await Promise.all([fimD(pA), fimD(pB)]);
+    const ler = p => p.evaluate(() => {
+      const g = window.__golaco, o = g.online, d = g.disputa;
+      return { n: o.n, hashes: o.hashes, dessinc: o.dessinc, p11: window.__p11, placar: o.placar, disputa: d ? d.placar : null, vencedor: d ? d.vencedor : null,
+        relogio: document.getElementById('relogio')?.textContent.trim() ?? '', hash: g.hash(), tela: g.telaDisputa?.() ?? null };
+    });
+    const [a, b] = await Promise.all([ler(pA), ler(pB)]);
+    const telaOk = x => x.p11.bolinhas;
+    meta('P11a o mata-mata no online: as duas abas chegam aos pênaltis no mesmo tick do Node, com as bolinhas e "Pênaltis" no relógio',
+      `semente ${SG.semente} (Node: pênaltis no tick ${SG.tickPen}) · A ${a.p11.tickPen} / B ${b.p11.tickPen} (o 1º quadro com a disputa: ≤ 6 passos depois) · bolinhas ${telaOk(a)}/${telaOk(b)} · relógio "${a.p11.relogio}" / "${b.p11.relogio}"`,
+      ok.every(Boolean) && [a, b].every(x => x.p11.tickPen >= SG.tickPen && x.p11.tickPen <= SG.tickPen + 6) && telaOk(a) && telaOk(b) && a.p11.relogio === 'Pênaltis' && b.p11.relogio === 'Pênaltis');
+    // (os hashes da página a cada 60 passos contra os do Node nos mesmos passos: os últimos 64 da página cobrem a disputa)
+    const contraNode = x => { const c = x.hashes.filter(([n]) => SG.hashes.has(n)); return { comuns: c.length, difs: c.filter(([n, h]) => SG.hashes.get(n) !== h).length, ultimo: c.length ? c[c.length - 1][0] : null }; };
+    const na = contraNode(a), nb = contraNode(b);
+    meta('P11b a disputa acaba nas duas com o placar e o vencedor do Node, a faixa "X venceu nos pênaltis" com os dois placares, "Fim" no relógio e os hashes da disputa = os do Node',
+      `Node ${SG.placar.join('×')} · pênaltis ${SG.disputa.join('×')} (v${SG.vencedor}) · A ${a.disputa?.join('×')} v${a.vencedor} "${a.p11.faixa.slice(0, 70)}" "${a.relogio}" · B ${b.disputa?.join('×')} v${b.vencedor} "${b.relogio}" · hashes × Node: A ${na.difs}/${na.comuns}, B ${nb.difs}/${nb.comuns} (até o passo ${na.ultimo}/${nb.ultimo}; pênaltis no passo ~${SG.tickPen})`,
+      ok.every(Boolean) && [a, b].every(x => x.disputa?.join() === SG.disputa.join() && x.vencedor === SG.vencedor && /pênaltis \d+ × \d+/.test(x.p11.faixa) && x.relogio === 'Fim')
+        && na.comuns >= 20 && nb.comuns >= 20 && na.difs === 0 && nb.difs === 0);
+    const c = comparar(a, b);
+    meta('P11c o mesmo jogo nas duas abas do apito aos pênaltis (hashes a cada 60 passos), sem dessincronia',
+      `${c.difs} diferentes de ${c.comuns} em comum (até o passo ${c.ultimo ?? '—'}); dessincronia ${a.dessinc ? 'SIM' : 'não'}/${b.dessinc ? 'SIM' : 'não'}`,
+      c.comuns >= 20 && c.difs === 0 && !a.dessinc && !b.dessinc);
+  } catch (e) { meta('P11 execução', String(e?.message ?? e).slice(0, 200), false); }
   finally { await s.navegador.close(); }
 }

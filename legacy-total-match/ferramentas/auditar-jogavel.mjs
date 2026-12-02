@@ -15,9 +15,10 @@
      ia         não é partida do usuário: as outras partidas da rodada, IA × IA, a resimulação do 2D, a reprodução do que ficou
                 gravado.
      excecao    a partida do usuário sem 3D POR DECISÃO, com o motivo escrito (aparece na lista; não reprova).
-     g1         a prorrogação e os pênaltis do TM depois do jogo (itens 36 e 37 da FILA: a frente G1). Enquanto a G1 não estiver na
-                main: "ESPERANDO A G1" (aparece, não reprova). Com --g1 (ou G1_LIGADA = true, abaixo: quem juntar a G1 liga), reprovam
-                até cada linha virar play/proprio com a prova dela.
+     g1         a prorrogação e os pênaltis do TM depois do jogo (itens 36 e 37 da FILA: a frente G1). Com a G1 ligada (G1_LIGADA =
+                true, abaixo — desde a junção da G1 — ou --g1) a linha "g1" reprova: as 16 de antes viraram "proprio", com a prova
+                (provaMata, provaQuick e provaSalaMata: o js/tm3d.js num vm e o código do modo que manda o mata-mata ao 3D e pula
+                a prorrogação e os pênaltis dele com o resultado do 3D). Com o código da main de antes da G1 (--js) elas reprovam.
    Reprova também: a chamada nova que não está no registro e a linha do registro que não acha mais a chamada. --lista mostra todas.
    Rápido (só leitura e um vm, < 1 s): roda no CI do TM (.github/workflows/tm-testes.yml). */
 import fs from "fs";
@@ -191,6 +192,54 @@ function provaSala(arq) {
   return { ok: osDois && usaConfronto && decide, nota: `osDois: ${osDois}, a sessão do Online 3D: ${usaConfronto}, a sala decide e joga: ${decide}` };
 }
 
+// a G1 (itens 36 e 37 do GOLAÇO: a prorrogação e os pênaltis no MESMO jogo do 3D). O js/tm3d.js DE VERDADE num vm: o pedido leva
+// partida.mataMata pela forma do empate que continua no modo (a linha casa − fora = d — o jogo único, a volta pelo agregado — e o
+// placar só do gol fora) e o resultado do 3D volta com a disputa dele (o aplicaResultado: shootout com em3d, o vencedor e o placar)
+let tm3dMata = null;
+function provaTm3dMata() {
+  if (tm3dMata) return tm3dMata;
+  try {
+    const ctx = vm.createContext({ TM: { ui: { el() { return null; } }, storage: { settings: () => ({}) } }, console, setTimeout, clearTimeout });
+    ctx.window = ctx;
+    vm.runInContext(ler("tm3d.js"), ctx, { filename: "tm3d.js" });
+    const T = ctx.TM.tm3d;
+    const pd = o => (T._partidaDe({ simOpts: { neutral: true }, ...o }, {}, {}).mataMata) || null;
+    const unico = pd({ mataMata: { prorrogacao: true }, empateContinua: (h, a) => h === a });
+    const volta = pd({ mataMata: { prorrogacao: false }, empateContinua: (h, a) => h - a === 1 });
+    const fora = pd({ mataMata: { prorrogacao: false }, empateContinua: (h, a) => h === 1 && a === 2 });
+    const res = {};
+    T.aplicaResultado(res, { homeGoals: 1, awayGoals: 1, gols: [], cartoes: [], stats: { possession: [50, 50], shots: [1, 1], onTarget: [1, 1] },
+      penaltis: { vencedor: 1, placar: [3, 4], cobrancas: [{ lado: 1, tmId: null, nome: "B", resultado: "gol" }] } }, { name: "A", players: [] }, { name: "B", players: [] });
+    const sh = res.shootout;
+    const ok = !!unico && unico.diferenca === 0 && unico.prorrogacao === true && !!volta && volta.diferenca === 1 && volta.prorrogacao === false
+      && !!fora && fora.diferenca === -1 && fora.fora === 2 && !!sh && sh.em3d === true && sh.winner === 1 && sh.score.join() === "3,4"
+      && typeof T.jogarPenaltis === "function";
+    tm3dMata = { ok, nota: `o tm3d.js: o pedido com o mata-mata (jogo único ${JSON.stringify(unico)}, a volta ${JSON.stringify(volta)}, o gol fora ${JSON.stringify(fora)}) e os pênaltis do 3D no result (shootout em3d ${!!(sh && sh.em3d)})` };
+  } catch (e) { tm3dMata = { ok: false, nota: "o tm3d.js não carrega: " + String(e).slice(0, 160) }; }
+  return tm3dMata;
+}
+// o modo: manda o cfg.mataMata na partida do 3D (rxManda) e pula a prorrogação/os pênaltis dele com o resultado do 3D (rxPula)
+function provaMata(arq, rxManda, rxPula) {
+  const t = provaTm3dMata();
+  const manda = temNoCodigo(arq, rxManda), pula = temNoCodigo(arq, rxPula);
+  return { ok: t.ok && manda && pula, nota: `no 3D: o modo manda o mata-mata ${manda}, pula o 2D com o resultado do 3D ${pula}; ${t.nota}` };
+}
+// a Partida rápida (um amistoso: o empate não continua sozinho): o empate JOGADO no 3D (result.em3d) e o "Disputar pênaltis" abrem
+// os Pênaltis 3D com os mesmos times (TM.tm3d.jogarPenaltis); a disputa 2D só para a partida simulada
+function provaQuick() {
+  const t = provaTm3dMata();
+  const abre = temNoCodigo("quick.js", /r\.em3d && TM\.tm3d && TM\.tm3d\.jogarPenaltis && TM\.tm3d\.jogarPenaltis\(\{ teamA: a, teamB: b/);
+  return { ok: t.ok && abre, nota: `o empate jogado no 3D: o "Disputar pênaltis" abre os Pênaltis 3D com os mesmos times ${abre}; ${t.nota}` };
+}
+// o Online de salas: a sala manda o mata-mata (direto aos pênaltis) no pedido do 3D dos dois aparelhos e o resultado do 3D traz os
+// pênaltis (o anfitrião só sorteia sem eles; a tela de jogo não repete no 2D a disputa jogada no 3D)
+function provaSalaMata() {
+  const t = provaTm3dMata(), sala = provaSala("online.js");
+  const manda = temNoCodigo("online.js", /empateContinua: true, mataMata: true/) && temNoCodigo("sala3d.js", /o\.mataMata \? \{ mataMata: \{ diferenca: 0, prorrogacao: false \} \}/);
+  const pula = temNoCodigo("online.js", /res\.score\[0\] === res\.score\[1\] && !res\.shootout/) && temNoCodigo("online.js", /result\.shootout && result\.shootout\.em3d\) toResult/);
+  return { ok: t.ok && sala.ok && manda && pula, nota: `a sala em 3D: ${sala.ok}; o pedido dos dois com o mata-mata ${manda}; os pênaltis do 3D no lugar dos sorteados ${pula}; ${t.nota}` };
+}
+
 /* ---------------- 4. o registro ---------------- */
 // [arquivo, contexto, chamada, tipo, modo (o nome para a pessoa), nota | prova]
 const R = (arq, ctx, chamada, tipo, modo, extra) => ({ arq, ctx, chamada, tipo, modo, ...(typeof extra === "function" ? { prova: extra } : { nota: extra || "" }) });
@@ -198,14 +247,14 @@ const REGISTRO = [
   // a Partida rápida
   R("quick.js", "rota:quick-match", "simulate", "simulado", "Partida rápida"),
   R("quick.js", "rota:quick-match", "play", "play", "Partida rápida"),
-  R("quick.js", "rota:quick-result", "shootout", "g1", "Partida rápida: a disputa de pênaltis depois do empate"),
-  R("quick.js", "rota:quick-result", "pen-shootout", "g1", "Partida rápida: a disputa de pênaltis depois do empate"),
+  R("quick.js", "rota:quick-result", "shootout", "proprio", "Partida rápida: a disputa de pênaltis depois do empate (jogada no 3D: os Pênaltis 3D com os mesmos times; a 2D só para a simulada)", provaQuick),
+  R("quick.js", "rota:quick-result", "pen-shootout", "proprio", "Partida rápida: a disputa de pênaltis depois do empate (jogada no 3D: os Pênaltis 3D)", provaQuick),
   // a carreira de técnico, a seleção e a pré-temporada
   R("coach.js", "rota:coach-play", "simulate", "simulado", "Carreira de técnico"),
   R("coach.js", "rota:coach-play", "play", "play", "Carreira de técnico"),
-  R("coach.js", "rota:coach-play", "shootout", "g1", "Carreira: os pênaltis do mata-mata (o vencedor para a chave)"),
-  R("coach.js", "rota:coach-play", "shootout", "g1", "Carreira: os pênaltis do mata-mata"),
-  R("coach.js", "rota:coach-play", "pen-shootout", "g1", "Carreira: os pênaltis do mata-mata"),
+  R("coach.js", "rota:coach-play", "shootout", "proprio", "Carreira: os pênaltis do mata-mata (o vencedor para a chave; no 3D, os pênaltis do mesmo jogo — itens 36 e 37)", () => provaMata("coach.js", /mataMata: \{ prorrogacao: false \}/, /if \(result\.mata3d && result\.shootout\) \{ finish\(result\.shootout\.winner/)),
+  R("coach.js", "rota:coach-play", "shootout", "proprio", "Carreira: os pênaltis do mata-mata (no 3D, os do mesmo jogo)", () => provaMata("coach.js", /mataMata: \{ prorrogacao: false \}/, /if \(result\.mata3d && result\.shootout\) \{ finish\(result\.shootout\.winner/)),
+  R("coach.js", "rota:coach-play", "pen-shootout", "proprio", "Carreira: os pênaltis do mata-mata (no 3D, os do mesmo jogo)", () => provaMata("coach.js", /mataMata: \{ prorrogacao: false \}/, /if \(result\.mata3d && result\.shootout\) \{ finish\(result\.shootout\.winner/)),
   R("coach.js", "rota:coach-nation-play", "simulate", "simulado", "Carreira: a seleção"),
   R("coach.js", "rota:coach-nation-play", "play", "play", "Carreira: a seleção"),
   R("coach.js", "rota:coach-nation-wc-play", "simulate", "simulado", "Carreira: a Copa do Mundo da seleção"),
@@ -222,10 +271,10 @@ const REGISTRO = [
   R("compmode.js", "fn:simTeams", "simulate", "ia", "Modo Competição: as partidas dos outros"),
   R("compmode.js", "rota:compmode-play", "simulate", "simulado", "Modo Competição"),
   R("compmode.js", "rota:compmode-play", "play", "play", "Modo Competição"),
-  R("compmode.js", "rota:compmode-play", "simulate", "g1", "Modo Competição: a prorrogação do mata-mata (os 91'–120' simulados)"),
-  R("compmode.js", "rota:compmode-play", "prorrogacao", "g1", "Modo Competição: a prorrogação do mata-mata"),
-  R("compmode.js", "rota:compmode-play", "shootout", "g1", "Modo Competição: os pênaltis do mata-mata"),
-  R("compmode.js", "rota:compmode-play", "pen-shootout", "g1", "Modo Competição: os pênaltis do mata-mata"),
+  R("compmode.js", "rota:compmode-play", "simulate", "proprio", "Modo Competição: a prorrogação do mata-mata (no 3D, os 91'–120' jogados no mesmo jogo — itens 36 e 37)", () => provaMata("compmode.js", /mataMata: \{ prorrogacao: true \}/, /if \(result\.mata3d\) \{/)),
+  R("compmode.js", "rota:compmode-play", "prorrogacao", "proprio", "Modo Competição: a prorrogação do mata-mata (no 3D, a do mesmo jogo)", () => provaMata("compmode.js", /mataMata: \{ prorrogacao: true \}/, /if \(result\.mata3d\) \{/)),
+  R("compmode.js", "rota:compmode-play", "shootout", "proprio", "Modo Competição: os pênaltis do mata-mata (no 3D, os do mesmo jogo)", () => provaMata("compmode.js", /mataMata: \{ prorrogacao: true \}/, /if \(result\.mata3d\) \{/)),
+  R("compmode.js", "rota:compmode-play", "pen-shootout", "proprio", "Modo Competição: os pênaltis do mata-mata (no 3D, os do mesmo jogo)", () => provaMata("compmode.js", /mataMata: \{ prorrogacao: true \}/, /if \(result\.mata3d\) \{/)),
   // a Arena
   R("arena.js", "rota:arena-blitz-play", "simulate", "simulado", "Arena: Desafio Relâmpago"),
   R("arena.js", "rota:arena-blitz-play", "play", "play", "Arena: Desafio Relâmpago"),
@@ -239,8 +288,8 @@ const REGISTRO = [
   // o Ultimate
   R("ut-modos.js", "rota:ut-jogo", "simulate", "simulado", "Ultimate: Rivais, Batalhas, Champions e o resto (o executor de partida)"),
   R("ut-modos.js", "rota:ut-jogo", "play", "play", "Ultimate: Rivais, Batalhas, Champions e o resto (o executor de partida)"),
-  R("ut-modos.js", "fn:fimDeJogo", "shootout", "g1", "Ultimate: os pênaltis do mata-mata (Champions)"),
-  R("ut-modos.js", "rota:ut-penaltis", "playShootout", "g1", "Ultimate: os pênaltis do mata-mata (Champions)"),
+  R("ut-modos.js", "fn:fimDeJogo", "shootout", "proprio", "Ultimate: os pênaltis do mata-mata (Champions; no 3D, os do mesmo jogo — itens 36 e 37)", () => provaMata("ut-modos.js", /mataMata: cfg\.mataMata \? \{ prorrogacao: false \} : null/, /result\.mata3d && result\.shootout\) \{ segue\(result\.shootout\.winner\)/)),
+  R("ut-modos.js", "rota:ut-penaltis", "playShootout", "proprio", "Ultimate: os pênaltis do mata-mata (Champions; no 3D, os do mesmo jogo)", () => provaMata("ut-modos.js", /mataMata: cfg\.mataMata \? \{ prorrogacao: false \} : null/, /result\.mata3d && result\.shootout\) \{ segue\(result\.shootout\.winner\)/)),
   R("utonline.js", "rota:ut-online-play", "simulate", "simulado", "Ultimate Online: o \"Enfrentar\" (o elenco publicado de outra pessoa)"),
   R("utonline.js", "rota:ut-online-play", "play", "play", "Ultimate Online: o \"Enfrentar\""),
   R("utonline.js", "fn:simula", "simulate", "simulado", "Ultimate: o Duelo por código (o simulado: um aparelho sem o 3D, ou o 3D que não deu)"),
@@ -248,18 +297,18 @@ const REGISTRO = [
   // o Online de salas
   R("online.js", "fn:simulaSala", "shootout", "excecao", "Online de salas: o modo \"só pênaltis\" (a disputa sem partida: não há pênaltis online em 3D)"),
   R("online.js", "fn:simulaSala", "simulate", "simulado", "Online de salas (o simulado: um aparelho sem o 3D, ou o 3D que não deu)"),
-  R("online.js", "fn:simulaSala", "shootout", "g1", "Online de salas: os pênaltis do empate"),
-  R("online.js", "fn:fimSala3d", "shootout", "g1", "Online de salas: os pênaltis do empate do 3D"),
+  R("online.js", "fn:simulaSala", "shootout", "proprio", "Online de salas: os pênaltis do empate (o simulado; com a sala em 3D, os do mesmo jogo nos dois aparelhos — itens 36 e 37)", provaSalaMata),
+  R("online.js", "fn:fimSala3d", "shootout", "proprio", "Online de salas: os pênaltis do empate do 3D (do mesmo jogo; o sorteado só sem eles)", provaSalaMata),
   R("online.js", "rota:online-match", "pen-shootout", "excecao", "Online de salas: a reprodução da disputa do modo \"só pênaltis\""),
   R("online.js", "rota:online-match", "play", "proprio", "Online de salas JOGADO em 3D (item 40; a tela de jogo do TM mostra o resultado gravado)", () => provaSala("online.js")),
-  R("online.js", "rota:online-match", "pen-shootout", "g1", "Online de salas: os pênaltis do empate"),
+  R("online.js", "rota:online-match", "pen-shootout", "proprio", "Online de salas: os pênaltis do empate (os do 3D não se repetem no 2D)", provaSalaMata),
   // a Copa Online
   R("copa.js", "fn:simulaConfronto", "simulate", "ia", "Copa Online: os confrontos sem quem joga"),
   R("copa.js", "fn:simulaConfronto", "shootout", "ia", "Copa Online: os confrontos sem quem joga"),
   R("copa.js", "fn:joga", "simulate", "simulado", "Copa Online: o seu jogo"),
   R("copa.js", "fn:joga", "play", "play", "Copa Online: o seu jogo"),
-  R("copa.js", "fn:joga", "shootout", "g1", "Copa Online: os pênaltis do empate"),
-  R("copa.js", "fn:joga", "pen-shootout", "g1", "Copa Online: os pênaltis do empate"),
+  R("copa.js", "fn:joga", "shootout", "proprio", "Copa Online: os pênaltis do empate (no 3D, os do mesmo jogo — itens 36 e 37)", () => provaMata("copa.js", /mataMata: \{ prorrogacao: false \}/, /ga === gb && result\.mata3d && result\.shootout/)),
+  R("copa.js", "fn:joga", "pen-shootout", "proprio", "Copa Online: os pênaltis do empate (no 3D, os do mesmo jogo)", () => provaMata("copa.js", /mataMata: \{ prorrogacao: false \}/, /ga === gb && result\.mata3d && result\.shootout/)),
   // o Modo Leilão
   R("leilao-camp.js", "fn:simularJogo", "simulate", "ia", "Modo Leilão: o jogo simulado (bot × bot, e o simulado de quem escolheu)"),
   R("leilao-camp.js", "fn:completarMata", "simulate", "ia", "Modo Leilão: o gol de ouro do mata-mata simulado (gravado na sala)"),
@@ -285,9 +334,8 @@ for (const e of REGISTRO) {
 }
 
 /* ---------------- 5. a conferência ---------------- */
-// a G1 (a prorrogação e os pênaltis no 3D, itens 36 e 37) na main: true liga a cobrança das linhas "g1" (cada uma vira play/proprio
-// com a prova dela quando o modo pular a disputa 2D com o resultado do 3D). Quem juntar a G1 troca para true
-const G1_LIGADA = false;
+// a G1 (a prorrogação e os pênaltis no 3D, itens 36 e 37): ligada — a linha "g1" reprova (as de antes viraram "proprio" com a prova)
+const G1_LIGADA = true;
 const STRICT_G1 = args.includes("--g1") || G1_LIGADA;
 const linhas = [], falhas = [], esperando = [];
 const chaveDe = c => c.arq + "|" + c.ctx + "|" + c.chamada + "|" + c.n;

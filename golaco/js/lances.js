@@ -74,7 +74,7 @@ export function criarLances() {
     _lance: novoLance(),
     tempo: 1,
     rolando: 1e9,            // passos de bola rolando desde o último replay automático (começa longe: o 1º pode)
-    porTempo: [0, 0],        // replays de parada por tempo
+    porTempo: [0, 0, 0, 0],  // replays de parada por tempo (o 3º e o 4º: a prorrogação do mata-mata)
     ultimoTick: -1, ultimoTipo: null,
     // o que aconteceu desde a última bola morta
     chute: { ativo: false, tick: -1, id: -1, time: 0, v: 0, x: 0, z: 0, lado: 1, area: false, bloqueado: false, segura: false, espalmada: -1, gk: -1, cruzou: -1, dist: Infinity,
@@ -278,7 +278,8 @@ function classificar(L, m, pr, cartaoV, cartaoA, penalti) {
 export function decidirReplay(L, lance, o = {}) {
   if (!lance || o.ligado === false) return false;
   if (lance.classe === 'A') return true;
-  const t = (o.tempo ?? L.tempo) === 2 ? 1 : 0;
+  // (os 4 tempos: os 2 da prorrogação do mata-mata, item 36, com o teto deles)
+  const t = Math.min(3, Math.max(0, (o.tempo ?? L.tempo) - 1));
   if (L.porTempo[t] >= REPLAY_PARADA.porTempo) return false;
   return L.rolando >= s60(REPLAY_PARADA.espaco);
 }
@@ -286,7 +287,7 @@ export function decidirReplay(L, lance, o = {}) {
 /** Um replay automático passou (tipo 'gol' | 'impedimento' | 'parada'): o espaço recomeça; a parada conta no teto. */
 export function registrarReplay(L, tick, tipo) {
   L.rolando = 0; L.ultimoTick = tick; L.ultimoTipo = tipo;
-  if (tipo === 'parada') L.porTempo[L.tempo === 2 ? 1 : 0]++;
+  if (tipo === 'parada') L.porTempo[Math.min(3, Math.max(0, L.tempo - 1))]++;
 }
 
 /**
@@ -298,10 +299,12 @@ export function registrarReplay(L, tick, tipo) {
  */
 export function montaNoProximoPasso(m) {
   const p = m.partida, pr = m.parada;
-  if (!p || p.estado !== 'parada' || !pr || pr.cobrador != null) return false;
-  const t1 = m.tick + 1, T = p.ticksPorTempo;
+  if (!p || p.estado !== 'parada' || !pr || pr.cobrador != null || m.disputa) return false;
+  // (na prorrogação do mata-mata, item 36: o tempo dela — a cópia do partida.js ticksDaProrrogacao — com 15 minutos de jogo)
+  const et = p.tempo >= 3;
+  const t1 = m.tick + 1, T = et ? Math.max(1, Math.round(p.ticksPorTempo / 3)) : p.ticksPorTempo;
   if (t1 - p.tick0Tempo >= T) {
-    const ta = Math.round((p.acrescimo || 1) * T / 45);
+    const ta = Math.round((p.acrescimo || 1) * T / (et ? 15 : 45));
     if (t1 - p.tick0Tempo >= T + ta) return 'fimDoTempo';
   }
   return t1 - pr.inicio >= s60(PARTIDA.foraEspera) ? 'monta' : false;

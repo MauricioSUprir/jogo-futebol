@@ -396,6 +396,10 @@
     // indexa eventos por minuto
     var byMin = {};
     result.events.forEach(function (ev) { (byMin[ev.minute] = byMin[ev.minute] || []).push(ev); });
+    // o fim da reprodução: os 90 minutos; o resultado do 3D com a prorrogação (itens 36 e 37 do GOLAÇO: cfg.ja3d e um lance depois
+    // dos 90), até os 120 — sem isso o placar parava no dos 90
+    var FIM = 90;
+    if (cfg.ja3d) result.events.forEach(function (ev) { if (ev.minute > FIM && ev.minute <= 120) FIM = ev.minute; });
 
     var minute = 0, done = false;
 
@@ -456,7 +460,7 @@
     var lastAmbient = -8;
     function renderMinute(mm) {
       clockEl.textContent = mm + "'";
-      if (progressFill && !animating) progressFill.style.width = Math.min(100, mm / 90 * 100) + "%";
+      if (progressFill && !animating) progressFill.style.width = Math.min(100, mm / FIM * 100) + "%";
       if (pitch && pitchOn) pitch.tick(mm, byMin[mm] || []);
       if (cfg._updAgg) cfg._updAgg();
       var evs = byMin[mm] || [];
@@ -486,7 +490,7 @@
       if (paused) return; // retoma via openPause -> step()
       if (flashing) return; // retoma via dismiss do flash de cartão
       if (!screen.isConnected) { done = true; return; } // usuário saiu da tela
-      if (minute > 90) { end(); return; }
+      if (minute > FIM) { end(); return; }
       var hasGoal = (byMin[minute] || []).some(function (e) { return e.type === "goal" || e.type === "pengoal" || e.type === "penalty"; });
       renderMinute(minute);
       minute++;
@@ -499,7 +503,7 @@
       // barra de progresso desliza suavemente até o próximo minuto (fluidez)
       if (progressFill && animating && delay > 0 && !(pitch && pitchOn)) {
         progressFill.style.transitionDuration = Math.max(80, d) + "ms";
-        progressFill.style.width = Math.min(100, minute / 90 * 100) + "%";
+        progressFill.style.width = Math.min(100, minute / FIM * 100) + "%";
       }
       setTimeout(step, d);
     }
@@ -511,15 +515,15 @@
 
     function end() {
       if (done) return; done = true;
-      if (pitch) pitch.tick(90, [{ type: "full", score: score }]);
+      if (pitch) pitch.tick(FIM, [{ type: "full", score: score }]);
       skipBtn.textContent = "Ver resultado ▶";
       skipBtn.className = "btn primary";
     }
     function finishNow() {
-      if (!done) { animating = false; if (progressFill) progressFill.style.transitionDuration = "0ms"; for (var mm = minute; mm <= 90; mm++) renderMinute(mm); end(); }
+      if (!done) { animating = false; if (progressFill) progressFill.style.transitionDuration = "0ms"; for (var mm = minute; mm <= FIM; mm++) renderMinute(mm); end(); }
     }
 
-    if (delay === 0) { animating = false; for (var mm = 0; mm <= 90; mm++) renderMinute(mm); end(); }
+    if (delay === 0) { animating = false; for (var mm = 0; mm <= FIM; mm++) renderMinute(mm); end(); }
     else { setTimeout(step, 400); }
   }
 

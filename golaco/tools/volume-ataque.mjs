@@ -1,4 +1,4 @@
-// Volume de ataque (itens 26 e 27, categoria E; PESQUISA-ETAPA4.md §19): ONDE o jogo cria (ou não) o chute, com as MESMAS
+// Volume de ataque (itens 26 e 27, categoria E; PESQUISA-ETAPA4.md §20): ONDE o jogo cria (ou não) o chute, com as MESMAS
 // contas da StatsBomb Open Data (tools/pesquisa/chutes_sb.py) — partidas IA × IA de 2 × 4 min, a IA jogando também pelo
 // controlado do time 0 (entradaDemoPartida, como o painel-equilibrio).
 //

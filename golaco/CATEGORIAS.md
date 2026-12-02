@@ -147,12 +147,12 @@
 
 ---
 
-## 🔁 G. O 3D no lugar da simulação — ~24 h a fazer *(escolhida em 01/12)*
+## 🔁 G. O 3D no lugar da simulação — ✅ FEITA (01/12) ⚙️
 
 | nº | o que é | horas |
 |---|---|---|
-| 36 | Prorrogação na partida 3D | 12 |
-| 37 | Disputa de pênaltis no mesmo jogo, com o resultado indo ao TM | 12 |
+| 36 | ✅ **Prorrogação no 3D**: o empate no mata-mata vai à prorrogação no mesmo jogo (2 × 15 min de jogo, troca de lado, a 6ª substituição) (#672) | 12 |
+| 37 | ✅ **Pênaltis no mesmo jogo**: só quem estava em campo bate; você bate e defende; no online cada um no seu aparelho; o TM usa o resultado do 3D (#672) | 12 |
 | 38 | ✅ Rumo ao Estrelato no banco em 3D: você vê do banco (ou avança) e entra no minuto do técnico, na parada seguinte (#671) | 8 |
 | 39 | ✅ O Palpite da Arena em 3D, para assistir: quem aposta não joga (#671) | 3 |
 | 40 | ✅ O Online de salas e o Duelo do Ultimate jogados em 3D, cada um no seu celular; sem ligação, simula como antes (#671) | 10 |
@@ -339,6 +339,7 @@
 
 ## ✅ Entregue nesta rodada
 
+- ⚽ O mata-mata decide no 3D: o empate vai à prorrogação (dois tempos de 15 minutos de jogo) e aos pênaltis no mesmo jogo, com quem estava em campo; nas Competições, na carreira, no Ultimate, na Copa e no Online de salas o Total Match usa o resultado do 3D (antes simulava a prorrogação e os pênaltis no 2D); na Partida rápida o empate abre os Pênaltis 3D (itens 36 e 37, #672).
 - 🔁 Mais partidas em 3D: no Rumo ao Estrelato, quando você começa no banco, você vê o jogo do banco (ou avança) e entra no minuto que o técnico escolheu; o Palpite da Arena agora é em 3D, só para assistir; o Online de salas e o Duelo do Ultimate são jogados em 3D, cada um no seu celular (sem ligação, a partida é simulada como antes); e uma checagem nova reprova qualquer partida sua sem 3D (faltam só a prorrogação e os pênaltis) (itens 38–41, #671).
 - 🛠️ As correções curtas e os testes da categoria B: o Centenário de Caxias do Sul com forma própria, o mergulho do goleiro e o pulo do cabeceio param no apito, o nome de camisa longo do TM não sai mais cortado ("Lucas Evangelista" → "Lucas"), os textos que contradiziam o código e os testes que oscilavam ou não mediam nada; conferidos o online, o Livre e os Pênaltis do TM com as fotos e com o tempo de jogo e a dificuldade (itens 8, 9, 10, 71, 72, 108, 81, 101, 113, 115, 128, #670).
 - ⚖️ As regras da categoria B: o impedimento pela parte do corpo mais adiantada que conta (cabeça, tronco, pés; braços e mãos não), também no replay; no tiro livre indireto perto do gol o goleiro e a barreira na linha entre as traves; a tentativa de jogar a bola na área é pênalti sem cartão também no bote e na DIVIDIDA; nenhuma falta tática dentro da própria área; a DIVIDIDA errada não tira mais o bote depois; o jogador deitado no carrinho não conta mais como quem está de pé (itens 57, 11, 74, 127, 73, 78, #670).

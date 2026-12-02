@@ -1091,7 +1091,30 @@ rolar por dentro das pernas deitadas (item 79). Na transição (os primeiros 0,4
 bola parada tocada de frente sai a até 0,70·|vc| (a perna da conta limitada a 2 m/s do corpo). O travado do TM (Rumo ao
 Estrelato) vê e usa o botão.
 
-## 19. Volume de ataque e a precisão do chute (itens 26 e 27, categoria E; 01/12)
+## 19. Prorrogação e pênaltis no mesmo jogo (itens 36 e 37 da FILA; categoria G, 01/12)
+O mata-mata jogado no 3D decide no próprio 3D (contrato "Prorrogação e pênaltis no jogo" no `CONTRATOS.md`). O que veio de cada
+fonte:
+- **IFAB, Regra 10.2** (theifab.com/laws/latest/determining-the-outcome-of-a-match): "two equal periods of extra time not
+  exceeding 15 minutes each" e a combinação com os pênaltis → os tempos 3 e 4 com 15 minutos DE JOGO cada; o "empate do
+  confronto" (o agregado de ida e volta) é a `diferenca` do pedido. A regra do gol fora (também permitida pela 10.2) não entra:
+  o TM a usa na volta da carreira e esse confronto segue no 2D (`tm3d.js diferencaDoEmpate`: a forma não é a da diferença).
+- **IFAB, Regra 10.3** (a mesma página): a moeda do gol e a de quem começa; só batem os que estão em campo no fim ("only players
+  who are on the field of play ... at the end of the match are eligible"); o time com mais jogadores "must reduce its numbers to
+  the same number as its opponents" (os excluídos não batem: saem os últimos da fila, nunca o goleiro); o expulso não bate e os
+  cartões "are not carried forward" (a vantagem, os cartões pendentes e o pênalti em aberto somem no começo da disputa). A troca
+  do goleiro que não pode continuar ("with the exception of a substitute for a goalkeeper") não entra: no jogo ninguém se machuca.
+- **IFAB, Regra 7.2** (theifab.com/laws/latest/the-duration-of-the-match): "a short drinks break (which should not exceed one
+  minute) is permitted at the interval of half-time in extra time" → a pausa do meio da prorrogação é a mais curta (2 s, contra 3
+  antes dela e antes dos pênaltis); a Regra 7.3 (os acréscimos) vale em cada tempo, menores na prorrogação (menos paradas).
+- **IFAB, Regra 8** (o pontapé inicial da prorrogação pela moeda) e **Regra 3** ("where competition rules permit teams to use
+  one additional substitute in extra time, each team will have one additional substitution opportunity"; theifab.com/laws/latest/
+  the-players) → 6 substituições em 4 paradas na prorrogação; as feitas nas pausas não gastam parada.
+- **EA SPORTS FC** (as regras do FC Pro 26 World Championship e os guias de torneio de FC): no mata-mata, a prorrogação e os
+  pênaltis no próprio jogo, com o mesmo relógio; a busca não achou documento oficial com o tempo real da prorrogação no FC — ficou
+  a conta da IFAB no ritmo do relógio escolhido (1/3 do tempo normal: 80 s reais com 4 min por tempo). Os pênaltis no fim do
+  jogo usam a mesma cobrança do modo Pênaltis 3D (a câmera atrás do cobrador, o lado do goleiro antes do chute).
+
+## 20. Volume de ataque e a precisão do chute (itens 26 e 27, categoria E; 01/12)
 
 Pedido (FILA, itens 26 e 27; o dono aprovou a categoria E em 01/12): "poucos chutes e precisos demais" e os gols de ~1,8 para
 a faixa 2,3–3,5. Na main de 01/12 antes do #670 (61c25be; painel de 144, sementes 1001–1144): 1,76 ± 0,21 gol, 8,8 chutes, 55,2%
@@ -1099,7 +1122,7 @@ no alvo, 18,1% de conversão, goleiro 68,6% (61,6% de 6 a 16,5 m, fora da faixa 
 do #670 (2a4bc9d, a base das medidas finais): 1,70 ± 0,21 gol, 8,6 chutes, 54,7% no alvo, 17,7% de conversão, goleiro 68,4% (60,4%
 de 6 a 16,5 m).
 
-### 19.1 O que os dados reais dizem (StatsBomb Open Data, medido aqui: `tools/pesquisa/chutes_sb.py`)
+### 20.1 O que os dados reais dizem (StatsBomb Open Data, medido aqui: `tools/pesquisa/chutes_sb.py`)
 
 275 partidas: Copa do Mundo 2022 (64), Euro 2024 (51) e as primeiras 160 da Premier League 2015/16. Sem os pênaltis.
 
@@ -1133,7 +1156,7 @@ of Medicine & Science in Sports*): a velocidade da corrida de aproximação e a 
 os termos `corpo` (bater cruzado embalado) e `corrida` do erro da partida, pequenos — o real quase não muda com a pressão do mais
 perto (acima).
 
-### 19.2 O diagnóstico (`tools/volume-ataque.mjs`, a mesma conta no jogo; main, 24 partidas, sementes 1001–1024)
+### 20.2 O diagnóstico (`tools/volume-ataque.mjs`, a mesma conta no jogo; main, 24 partidas, sementes 1001–1024)
 
 | faixa (distância ao centro do gol) | ações com a bola por partida (real por 90 min) | % de chutes no fim da ação (real) | chutes por partida | no alvo (real) | conversão (real) | o tempo do condutor |
 |---|---|---|---|---|---|---|
@@ -1172,7 +1195,7 @@ perto (acima).
   `miraPoste` 2,6 m do poste longe do goleiro (a 1,06 m do meio do gol), e o erro do treino (`base × (1 + d/25)`) espalha pouco. A
   conversão de 11 a 16,5 m é 25% (real 11%).
 
-### 19.3 A triagem (24 partidas, sementes 1001–1024, chutes da bola rolando; base = main 8,4 chutes e 1,92 gol)
+### 20.3 A triagem (24 partidas, sementes 1001–1024, chutes da bola rolando; base = main 8,4 chutes e 1,92 gol)
 
 24 partidas cada (o erro-padrão é ~0,5 chute e ~0,3 gol: só as mudanças grandes e repetidas contam; a decisão é no painel).
 
@@ -1218,11 +1241,11 @@ e o goleiro (`base` do erro; `GOLEIRO.realista.c0` e `erroLonge`):
   (chute de longe com o goleiro ainda se arrumando) derrubam.
 - Mais gols e menos no alvo puxam para lados opostos: com ~12 chutes, cada 5 pontos a menos no alvo custam ~0,25 gol.
 
-### 19.4 Antes → depois (painel de 144; a base é a main do #670)
+### 20.4 Antes → depois (painel de 144; a base é a main do #670)
 
 O que entrou: `confereLinha`, `passeTerco` 0,8, o CORRER com 6 m livres, `posseMeuCampo` 0,015, a Média a 72 m na IA × IA, o erro
-da partida × 1,6, o goleiro (`c0` −1,15, `erroLonge` 0,065) e a bola solta ao alcance da mão do goleiro (§19.5). Na última coluna, a
-alternativa medida com o erro × 1,45 (a proposta (b) de §19.5; só na 1ª leva e antes da correção da bola solta, que mudou os gols
+da partida × 1,6, o goleiro (`c0` −1,15, `erroLonge` 0,065) e a bola solta ao alcance da mão do goleiro (§20.5). Na última coluna, a
+alternativa medida com o erro × 1,45 (a proposta (b) de §20.5; só na 1ª leva e antes da correção da bola solta, que mudou os gols
 da 1ª leva de 2,06 para 2,05).
 
 | medida | meta | main 1001–1144 | itens 26–27 | main 3001–3144 | itens 26–27 | × 1,45 (1001–1144) |
@@ -1248,7 +1271,7 @@ da 1ª leva de 2,06 para 2,05).
 | gols de bola parada (por partida) | 20–30% | 20,0% (0,34) | 21,0% (0,43) | 22,0% (0,40) | 16,3% (0,33) | — |
 | goleiro no alvo com a mistura de distâncias da main | — | 68,4% | 67,9% | 67,9% | 67,3% | — |
 
-Por faixa de distância (1ª leva; chutes sem os pênaltis; real = StatsBomb, §19.1, no alvo de todos os chutes):
+Por faixa de distância (1ª leva; chutes sem os pênaltis; real = StatsBomb, §20.1, no alvo de todos os chutes):
 
 | faixa | chutes por partida | no alvo (real) | conversão (real) |
 |---|---|---|---|
@@ -1284,7 +1307,7 @@ Contra a pessoa a IA cria o mesmo (o xG dos 4 níveis +4%) e erra mais o chute: 
 partidas; não prova, z ≈ 0,9), os da pessoa ficam (48 → 52). A ordem dos níveis continua (o D9 não acha lado errado; a branch
 fica até mais limpa: 0,59 < 0,78 < 0,94 < 1,38). A IA × IA muda mais porque o CORRER e a Média a 72 m só valem nela.
 
-### 19.5 Limites e o que fica
+### 20.5 Limites e o que fica
 
 - **Os gols não chegam a 2,3.** O que entrou leva os chutes de 8,6–9,0 a 12,0–12,2 por partida (+38%), o no alvo de ~54% a 41–44% e
   os gols de 1,70–1,80 a 2,05 (main do #670, duas levas). Mais gols e menos no alvo puxam para lados opostos, e o goleiro
@@ -1304,12 +1327,12 @@ fica até mais limpa: 0,59 < 0,78 < 0,94 < 1,38). A IA × IA muda mais porque o 
 - **A conta do dono** (2,3–3,5 gols com 9–14% de conversão e ~1/3 no alvo) pede ~20 chutes por partida: ~2,5 por minuto de
   2 × 4 min, ~9× o real por minuto. Por posse o jogo já cria mais que o real (o que chega à zona chuta em ~88%; real 36%): o que
   falta é tempo.
-- **Proposta ao dono** (decisão de produto; `FILA.md` "Depende do dono" 45): (a) ficar com ~2,1 gols e o goleiro nas faixas (o
+- **Proposta ao dono** (decisão de produto; `FILA.md` "Depende do dono" 47): (a) ficar com ~2,1 gols e o goleiro nas faixas (o
   que entra); (b) o erro × 1,45 — +0,2 gol (2,28) com o goleiro a ~63% no total e 54% de 6 a 16,5 m (`ACOES.chute.partida.base`,
   uma linha); (c) o goleiro mais "set" no chute (a meta C1 do `teste-goleiro-realista`, PENDENTE: real 88,9%, hoje ~75%) devolveria
   as defesas sem tirar gol de bola rolando, e aí o (b) cabe — uma frente da categoria C; (d) as metas de volume do painel por minuto
   de jogo; (e) a meta do goleiro no total pelas faixas (ou com a mistura de distâncias fixa), como a do passo cruzado; (f)
-  contra a pessoa, se ele quiser a IA com os gols de antes (§19.4: ~11% a menos, sem prova), o chute da IA contra a pessoa com
+  contra a pessoa, se ele quiser a IA com os gols de antes (§20.4: ~11% a menos, sem prova), o chute da IA contra a pessoa com
   uma base menor (uma linha).
 - **O chute da pessoa também erra mais na partida** (o mesmo `erroChutePartida`): o chute de jogo erra mais que o de treino
   para todo mundo. Se o dono preferir o chute dele como antes, é uma linha (a base só para a IA, pelo `ehHumano`) — escolha
@@ -1317,7 +1340,7 @@ fica até mais limpa: 0,59 < 0,78 < 0,94 < 1,38). A IA × IA muda mais porque o 
   do `teste-chutes` ficam iguais).
 - **De perto o chute ainda é preciso demais**: de 11 a 16,5 m 52–57% no alvo (real 37%) e 21% de conversão (real 11%); de 20
   a 25 m já está perto do real (31% no alvo, real 27%; 4–5% de conversão, real 3%). O erro do chute cresce com a distância
-  (`base × (1 + d/25)`) e o real erra metade de qualquer distância (§19.1); espalhar só de perto tira os gols que faltam.
+  (`base × (1 + d/25)`) e o real erra metade de qualquer distância (§20.1); espalhar só de perto tira os gols que faltam.
 - **A bola solta que o goleiro empurrava para o próprio gol** (achado no `teste-goleiro-realista` B4 com os estados novos: 1 de
   372 espalmadas, semente 1006): a espalmada para fora da trave bateu na trave e voltou rolando pela linha; um atacante a 4–5 m
   MARCOU o domínio para dali a ~0,5 s, e a bola livre do `sim.js` parava nele a cada passo — o goleiro, a 0,3–1,0 m da bola e

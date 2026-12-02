@@ -87,10 +87,15 @@ function timeComBola(m) {
   return m.voo && m.voo.time != null ? m.voo.time : null;
 }
 
-/** Minuto do contrato (1–90): o do placar, no mínimo 1 no 1º tempo e 46 no 2º (os acréscimos ficam em 45 e 90). */
+/**
+ * Minuto do contrato (1–90): o do placar, no mínimo 1 no 1º tempo e 46 no 2º (os acréscimos ficam em 45 e 90). Na prorrogação
+ * do mata-mata (item 36): 91–105 no 1º tempo dela e 106–120 no 2º (os acréscimos ficam em 105 e 120).
+ */
 export function minutoTM(m) {
   const mi = minutoDeJogo(m);
   const t = m.partida?.tempo ?? 1;
+  if (t === 3) return Math.max(91, Math.min(105, mi));
+  if (t >= 4) return Math.max(106, Math.min(120, mi));
   return t >= 2 ? Math.max(46, Math.min(90, mi)) : Math.max(1, Math.min(45, mi));
 }
 
@@ -105,6 +110,8 @@ function fecharChute(s, noAlvo, porGol = false) {
 
 /** Um passo: os eventos dele (na ordem) e a posse. Chamar logo depois de passoPartida, com os eventos que ele devolveu. */
 export function sumulaPasso(s, m, eventos) {
+  // a disputa de pênaltis do mata-mata (item 37) não é jogo: os gols dela não contam (o resultado dela: resultadoTM penaltis)
+  if (m.disputa?.noJogo) return;
   s.passos++;
   const timeDe = id => timeDoId(m, id);
   // o autor de verdade (o passo inteiro de uma vez: o gol do passo fica em s.autor.gol)
@@ -175,9 +182,11 @@ export function sumulaPasso(s, m, eventos) {
         break;
       }
       case 'fora': case 'saida': case 'intervalo': case 'apito': case 'impedimento':
+      case 'prorrogacao': case 'intervaloProrrogacao': case 'penaltis':
         // (o apito do 1º tempo também fecha o chute aberto: ele conta no 1º tempo — a cópia do porTempo vem depois daqui —
-        // e nada do 2º tempo, um gol ou uma defesa dentro da JANELA_CHUTE, vira o chute de antes do apito em "no alvo")
-        if (tipo === 'fora' || tipo === 'intervalo') fecharChute(s, false);
+        // e nada do 2º tempo, um gol ou uma defesa dentro da JANELA_CHUTE, vira o chute de antes do apito em "no alvo"; o
+        // mesmo nos apitos do mata-mata, item 36)
+        if (tipo !== 'saida' && tipo !== 'apito' && tipo !== 'impedimento') fecharChute(s, false);
         s.passe = null; s.passeCerto = null; s.pen = null;
         break;
       case 'cartao': {
@@ -399,5 +408,17 @@ export function resultadoTM(s, m, mapa = {}) {
   }
   const mc = melhorEmCampo(s, m);
   if (mc) { const a = quem(mc.id); r.melhor = { lado: mc.time, tmId: a.tmId, nome: a.nome, nota: mc.nota }; }
+  // o mata-mata (itens 36 e 37; campos OPCIONAIS, só quando houve): prorrogacao (true: o placar e os gols incluem os 30 minutos
+  // dela; os gols dela com minuto 91–120) e penaltis (a disputa do mesmo jogo, no formato do modo Pênaltis 3D: {vencedor,
+  // placar, cobrancas: [{lado, tmId, nome, resultado}]}); homeGoals/awayGoals continuam os do jogo
+  const P = m.partida;
+  if (P?.mataMata && P.tempo >= 3) r.prorrogacao = true;
+  const D = m.disputa;
+  if (D && D.noJogo && D.vencedor != null) {
+    r.penaltis = {
+      vencedor: D.vencedor, placar: [D.placar[0], D.placar[1]],
+      cobrancas: D.cobrancas.map(c => { const a = quem(c.id); return { lado: c.time, tmId: a.tmId, nome: a.nome, resultado: c.resultado }; }),
+    };
+  }
   return r;
 }
