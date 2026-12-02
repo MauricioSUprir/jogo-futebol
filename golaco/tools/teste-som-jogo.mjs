@@ -6,7 +6,7 @@
 //   M2  leito (bola longe do gol: agito ≤ 0,3 e nenhum som de reação nos últimos 4 s): RMS mediano na saída ≥ −22 dBFS;
 //   M3  apito (uma falta de teste) − leito ≤ 8 dB (o apito corta a mixagem sem abafá-la);
 //   M4  canto: com o jogo rolando, nível do canto ≥ 0,5 × o do murmúrio em ≥ 50% das amostras;
-//   M5  variedade: ≥ 3 cantos/batucada diferentes tocam em 60 s;
+//   M5  variedade: ≥ 3 cantos/batucada diferentes tocam em 60 s (sem gol: a semente é a 1ª sem gol na janela);
 //   M6  iPhone: depois do toque, navigator.audioSession.type === 'playback' (a chave de silencioso não cala o jogo);
 //   M7  interrupção (o contexto suspenso de fora, como o iOS faz com a tela bloqueada) + 1 toque → 'running', e o
 //       estado do som igual ao do contexto o tempo todo;
@@ -71,6 +71,28 @@ const hashNode = (() => {
   }
   return hashMundo(m) >>> 0;
 })();
+// M5 (02/12): a agenda dos cantos (render/festa.js) põe 2 cantos diferentes em qualquer trecho calmo de 60 s (canta 16–34
+// s, pausa 7–13 s, nunca o mesmo seguido), mas o GOL corta o canto e põe o de festa ou o do setor visitante — que é o canto
+// geral, abafado (o mesmo clipe): com a partida dos itens 26 e 27 a demo da semente 3 tinha gol aos 33,6 s e só um canto
+// tocava nos 60 s. A premissa vira condição: a semente da página é a 1ª, a partir da 3, sem gol na demo (a entrada como a
+// página: lib/acha-gol.mjs comoPagina) até SEG + 75 s (a espera dos sons antes do relógio manual: até 60 s + o toque)
+const SEM_SOM = (() => {
+  const ent = { 0: { x: 0, z: 0, botoes: 0 } };
+  Object.defineProperties(ent, { x: { value: 0, writable: true }, z: { value: 0, writable: true }, botoes: { value: 0, writable: true }, iaCobra: { value: false, writable: true } });
+  for (let sem = 3; sem < 40; sem++) {
+    const m = P.criarPartida({ semente: sem });
+    let gol = false;
+    for (let i = 0; i < (SEG + 75) * 60 && !gol; i++) {
+      const e = P.entradaDemoPartida(m);
+      ent[0].x = ent.x = e?.x ?? 0; ent[0].z = ent.z = e?.z ?? 0; ent[0].botoes = ent.botoes = (e?.botoes ?? 0) | 0;
+      ent[0].iaCobra = ent.iaCobra = !!(e && (e.ia || e.iaCobra));
+      P.passoPartida(m, ent, null);
+      gol = m.eventos.some(x => x.tipo === 'gol');
+    }
+    if (!gol) return sem;
+  }
+  return 3;
+})();
 async function hashNaPagina(pg) {
   return pg.evaluate(({ rot, sem, min }) => {
     const g = window.__golaco;
@@ -94,7 +116,7 @@ contexto.on('requestfinished', async r => {
   try { const s = await r.sizes(); const e = mp3.find(x => r.url().endsWith(x.url) && x.bytes == null); if (e) e.bytes = s.responseBodySize; } catch (_) { /* sem tamanho */ }
 });
 try {
-  await pg.goto(`${srv.url}?q=media&hora=dia&semente=3&demo=1&toque=1`, { waitUntil: 'load' });
+  await pg.goto(`${srv.url}?q=media&hora=dia&semente=${SEM_SOM}&demo=1&toque=1`, { waitUntil: 'load' });
   await pg.waitForFunction(() => window.__golaco && window.__golaco.pronto && (window.__golaco.sobDemanda?.ja() ?? true), null, { timeout: 180000 });
   prontoEm = Date.now();
   await pg.touchscreen.tap(422, 220);
@@ -137,7 +159,9 @@ try {
   meta('M4 canto audível no jogo', `${(100 * fr).toFixed(0)}% das ${jogo.length} amostras (${ex})`, '≥ 50%', fr >= 0.5);
   const som1 = await pg.evaluate(() => window.__golaco.estadio.som);
   const variados = [...(som1.cantos ?? []), ...((som1.lacos ?? []).includes('batucada') ? ['batucada'] : [])];
-  meta('M5 cantos e batucada diferentes em 60 s', `${variados.length} (${variados.join(', ')})`, '≥ 3', variados.length >= 3);
+  // (a premissa conferida na página: nenhum gol até o fim da janela)
+  const placarM5 = await pg.evaluate(() => { const m = window.__golaco.mundo; return `${m.placar?.[0] ?? 0}–${m.placar?.[1] ?? 0}`; });
+  meta('M5 cantos e batucada diferentes em 60 s (a 1ª semente sem gol na janela)', `${variados.length} (${variados.join(', ')}; semente ${SEM_SOM}, placar ${placarM5})`, '≥ 3 e 0–0', variados.length >= 3 && placarM5 === '0–0');
   // consistência do estado durante o jogo (nunca "rodando" com o contexto parado)
   const incoerente = am.filter(a => (a.estado === 'rodando') !== (a.contexto === 'running')).length;
   // M7 interrupção vinda de fora
