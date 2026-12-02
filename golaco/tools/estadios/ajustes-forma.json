@@ -1185,5 +1185,47 @@
    "comp": 105,
    "cobre": 0.55
   }
+ },
+ "estadio pedro bidegain": {
+  "cantos": "fechados"
+ },
+ "fritz walter stadion": {
+  "cantos": "fechados"
+ },
+ "parc des princes": {
+  "marcas": [
+   {
+    "tipo": "colunas",
+    "n": 50,
+    "cor": "#cfccc4"
+   }
+  ]
+ },
+ "ozon arena": {
+  "marcas": [
+   {
+    "tipo": "colunas",
+    "n": 80,
+    "cor": "#e2d9c4"
+   }
+  ]
+ },
+ "solidarnost samara arena": {
+  "marcas": [
+   {
+    "tipo": "colunas",
+    "n": 32,
+    "cor": "#9aa1a6"
+   }
+  ]
+ },
+ "tupras stadyumu": {
+  "marcas": [
+   {
+    "tipo": "colunas",
+    "n": 40,
+    "cor": "#e2dccb"
+   }
+  ]
  }
 }
