@@ -274,6 +274,14 @@ export function recriarAtor(c, a, x, z, rumo, anda = null) {
   // (os pontos dos clipes no lugar novo, sem interpolar do de antes; o parado recomeça quando ele parar de novo)
   const CL = clipes();
   if (CL) CL.recriar(a);
+  // (02/12) o 1º quadro do plano novo com os gestos do papel, como os seguintes (passoAtores: a pose, a camada, os gestos): sem
+  // eles a mão saltava 3 cm (sem a camada) a 5 cm (com ela) do 1º para o 2º quadro — o expulso recriado na boca do túnel na cena
+  // do cartão (teste-marcha G2; a semente 13 da partida dos itens 26 e 27)
+  if (c.gestosCena) {
+    c.gestosCena(c, a, c.k * PASSO);
+    if (CL) CL.depois(a);
+    a.ant.set(a.atu); if (a.ext && a.extAnt) a.extAnt.set(a.ext); // (nada a interpolar do quadro sem os gestos)
+  }
   return a;
 }
 
@@ -448,6 +456,7 @@ export function marcarBola(c) {
  * locomoção, a pose de base (a da locomoção, sem gestos) com a respiração e os gestos por cima. desejo(c, a, t) → {dx, dz, vel, rumo} (c._d).
  */
 export function passoAtores(c, desejo, gestos) {
+  c.gestosCena = gestos; // (o 1º quadro de quem a elipse recria tem os gestos do papel: recriarAtor)
   const t = c.k * PASSO, mF = c.mF, at = c.atores;
   for (let i = 0; i < at.length; i++) {
     const a = at[i];
