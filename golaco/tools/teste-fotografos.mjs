@@ -20,7 +20,7 @@
 //      estádio atrás do lance, como na TV; o "pela boca" é só da câmera do gol, cujo plano é a rede e a torcida atrás dela);
 //   T1 fora dos TRILHOS do pré-jogo (prejogo-roteiro.js cameraDoPlano em cada plano de trilho, e as órbitas): a lente a ≥ 1 m de
 //      todo fotógrafo — no Golaço e com o ajuste de cada planta (ajustarPlano);
-//   M1 o modelo: de perto ≤ 240 triângulos, de longe ≤ 32; M2 todo triângulo virado para fora no mundo (a normal geométrica com a
+//   M1 o modelo: de perto ≤ 300 triângulos, de longe ≤ 32; M2 todo triângulo virado para fora no mundo (a normal geométrica com a
 //      das normais dos vértices) em 8 miras, nos dois níveis; M3 sem NaN; os braços com o comprimento dos ossos (± 1 mm quando a
 //      mão alcança), o pé do monopé no chão, a câmera no olho com e = 1;
 //   M4 a escolha do nível pela distância com folga (perto ≤ 38 m, volta a longe só depois de 42; fora depois de 76/80);
@@ -305,7 +305,7 @@ if (D) {
         }
       }
     }
-    reg('M1 o modelo: de perto ≤ 240 triângulos, de longe (a LOD baixa) ≤ 32', `${t0} e ${t1}`, '≤ 240; ≤ 32', t0 > 0 && t0 <= 240 && t1 > 0 && t1 <= 32);
+    reg('M1 o modelo: de perto ≤ 300 triângulos, de longe (a LOD baixa) ≤ 32', `${t0} e ${t1}`, '≤ 300; ≤ 32', t0 > 0 && t0 <= 300 && t1 > 0 && t1 <= 32);
     reg('M2 todo triângulo virado para fora no mundo (8 miras, os dois níveis, os 28 da Alta)', `${ruins} de ${total} virados para dentro`, '0', total > 0 && ruins === 0);
     reg('M3 sem NaN; os braços com o comprimento dos ossos (± 1 mm, quando a mão alcança); o pé do monopé no chão; a câmera no olho com e = 1', `NaN ${nan}; braços ${braco}; monopé ${mono}; olho ${olho}`, '0; 0; 0; 0', !nan && !braco && !mono && !olho);
     const L = FT.lod, seq = [];

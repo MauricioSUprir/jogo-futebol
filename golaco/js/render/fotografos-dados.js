@@ -495,26 +495,27 @@ export function modeloFotografo(f, lod = 0) {
     // as pernas, os sapatos e o banquinho (fixos na base)
     for (const perna of P.pernas) {
       const [q0, q1, q2, q3] = perna;
-      prismaRigido(0, q0, q1, 0.075, 0.062, 4, cor.calca);
-      prismaRigido(0, q1, q2, 0.058, 0.046, 4, cor.calca, cor.calca, [false, false]);
+      prismaRigido(0, q0, q1, 0.075, 0.062, 6, cor.calca);
+      prismaRigido(0, q1, q2, 0.058, 0.046, 6, cor.calca, cor.calca, [false, false]);
       prismaRigido(0, [q2[0] - (q3[0] - q2[0]) * 0.25, q2[1] - 0.02, q2[2]], q3, 0.048, 0.04, 3, cor.sapato, cor.sapato, [true, true]);
     }
     if (P.banco) {
       caixaRigida(0, [-0.02, 0.4, 0], [0.14, 0.02, 0.14], cor.banco, true);
       prismaRigido(0, [-0.02, 0, 0], [-0.02, 0.38, 0], 0.02, 0.02, 3, cor.banco);
     }
-    // o tronco (hexagonal, a calça embaixo, o colete do anel do cinto para cima) com a tampa dos ombros
+    // o tronco (octogonal, a calça embaixo, o colete do anel do cinto para cima) com a tampa dos ombros
     {
+      const LT = 8;
       const aneis = T.map(([yy, hx, hz], k) => {
         const rgb = k === 0 ? cor.calca : cor.colete, l = [];
-        for (let s = 0; s < 6; s++) { const th = (2 * PI * s) / 6; const cs = Math.cos(th), sn = Math.sin(th); const nl = Math.hypot(cs / hx, sn / hz); l.push(v(1, hx * cs, yy, hz * sn, cs / hx / nl, 0, sn / hz / nl, rgb)); }
+        for (let s = 0; s < LT; s++) { const th = (2 * PI * s) / LT; const cs = Math.cos(th), sn = Math.sin(th); const nl = Math.hypot(cs / hx, sn / hz); l.push(v(1, hx * cs, yy, hz * sn, cs / hx / nl, 0, sn / hz / nl, rgb)); }
         return l;
       });
-      for (let a = 0; a + 1 < aneis.length; a++) for (let s = 0; s < 6; s++) { const s1 = (s + 1) % 6; quad(aneis[a][s], aneis[a + 1][s], aneis[a + 1][s1], aneis[a][s1]); }
+      for (let a = 0; a + 1 < aneis.length; a++) for (let s = 0; s < LT; s++) { const s1 = (s + 1) % LT; quad(aneis[a][s], aneis[a + 1][s], aneis[a + 1][s1], aneis[a][s1]); }
       const topo = v(1, 0, T[2][0] + 0.035, 0, 0, 1, 0, cor.colete), u = aneis[2];
-      for (let s = 0; s < 6; s++) tri(topo, u[(s + 1) % 6], u[s]);
+      for (let s = 0; s < LT; s++) tri(topo, u[(s + 1) % LT], u[s]);
     }
-    cabeca(6, [[0.95, cor.cabelo], [2.05, cor.pele]]);
+    cabeca(8, [[0.75, cor.cabelo], [1.45, cor.pele], [2.2, cor.pele]]);
     // os braços (a manga até o punho; a mão da cor da pele) e o monopé
     for (const [o, c, m] of [[JF.OMBRO_D, JF.COTOVELO_D, JF.MAO_D], [JF.OMBRO_E, JF.COTOVELO_E, JF.MAO_E]]) {
       segmentoDinamico(o, c, [[0, RAIOS.braco[0], cor.manga], [1, RAIOS.braco[1], cor.manga]], 4, 2);

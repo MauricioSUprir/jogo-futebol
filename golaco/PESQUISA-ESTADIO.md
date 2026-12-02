@@ -1771,7 +1771,7 @@ O pedido (a fila antiga do dono: "fotógrafos atrás do gol (hoje péssimos)"; a
   ombro à mão, o monopé do pé no chão ao colar da lente). A mesma conta em JS dá os testes (o `teste-estadio` 17d confere a malha
   da página contra ela) e o desenho; nada de shader próprio para o corpo (o Lambert do three com as cores por vértice, a sombra do
   estádio, a sombra dos jogadores e a luz falsa).
-- **Dois níveis pela distância**, com folga: o de perto (~220 triângulos: as pernas, o banquinho, o tronco com o colete, a cabeça
+- **Dois níveis pela distância**, com folga: o de perto (~270 triângulos: as pernas, o banquinho, o tronco com o colete, a cabeça
   com o cabelo, os braços, a câmera, a lente, o para-sol e o flash) até 38 m da câmera; o de longe (a LOD baixa, 30 triângulos: o
   bloco das pernas, o tronco, a cabeça e a lente) até 76 m; depois, nada (na TV do celular, a 40–70 m, eles têm 10–25 px). Assim o
   pior plano do pré-jogo, que já estava no limite (128,9 mil triângulos no plano geral e nas escalações), recebe só os de longe.
@@ -1791,12 +1791,12 @@ Celular 844×390, dpr 2, Média, a main `b22c69f9` × o item 48; os testes `test
 | o cone da câmera do gol pela boca do gol (as duas pontas, a bola do gol, PC e celular; Golaço Alta e as 105 plantas) | — | 0 fotógrafo em 28 poses (contraprova: um fotógrafo na zona da TV, z −12, aparece em 14 de 28) |
 | o plano "atrás do gol" do replay (da lente até a bola e até a boca) / a "Atrás" do Livre (da lente até o lance e a boca) | — | 0 em 918 poses / 0 em 21 600 poses, a lente a ≥ 0,6 m de todos |
 | os trilhos do pré-jogo (a lente até o fotógrafo mais perto) | — | Golaço 16,9 m (o plano dos visitantes); plantas 2,8 m (o Centenário de Caxias) |
-| triângulos por fotógrafo (de perto / de longe) | — | 218–234 / 30 |
+| triângulos por fotógrafo (de perto / de longe) | — | 256–284 / 30 |
 | chamadas de desenho na TV da saída | — | +0 (nenhum no quadro) |
 | chamadas de perto (atrás das placas) / com o flash de noite | — | +1 / +2 (o brilho só enquanto um dispara) |
 | a partida ao vivo na TV do celular (20 instantes) | — | no pior instante +1 chamada |
-| o pré-jogo no celular Média, plano a plano (`tools/medir-prejogo-planos.mjs`): o pior plano | 40 chamadas / 128,9 mil triângulos | 40 / 128,9 mil (a organizada e os visitantes +1 chamada e +1 mil triângulos; o geral e as escalações, a 75–90 m, longe demais: +0) |
+| o pré-jogo no celular Média, plano a plano (`tools/medir-prejogo-planos.mjs`): o pior plano | 40 chamadas / 128,9 mil triângulos | 40 / 128,9 mil (a organizada e os visitantes +1 chamada e +1,2 mil triângulos, 4 de perto e 3 de longe; o "dentro" e o começo do geral, 1–4 de longe: +1 chamada e +30–120 triângulos; as escalações, a 75–90 m, longe demais: +0) |
 | download inicial (`teste-carga`, a folga até os 4 MB) | ~307 KB | 303,2 KB (+4 KB: os ganchos do `main.js`, a câmera do gol e o plano "atrás" puros; os dois módulos novos, 56 KB, sob demanda) |
-| a CPU por quadro em Node (a reação, os quadros e os vértices; o pior caso, os 20 de perto) | — | 0,18 ms (4 248 vértices); na TV, ~7 de longe |
+| a CPU por quadro em Node (a reação, os quadros e os vértices; o pior caso, os 20 de perto) | — | 0,19 ms (4 928 vértices); na TV, ~7 de longe |
 | a câmera sobe ao olho / desce | — | 0,30 s / 0,85 s; a mira segue a bola com 7–10 rad/s (erro ≤ 2° em 0,8 s) |
 | o flash (só de noite, na câmera no olho e no lance a menos de 15–24 m do gol) | — | de dia 0; de noite ≥ 2 por fotógrafo com flash em 3 s de lance quente, ≥ 0,33 s entre dois, 0,075 s cada |

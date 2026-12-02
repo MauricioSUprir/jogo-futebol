@@ -7590,7 +7590,7 @@ Pedido (a fila antiga do dono: "fotógrafos atrás do gol (hoje péssimos)"; a l
   `quente`, 15–24 m) — em rajadas: vagas de `intervalo` 0,28–0,75 s, cada uma com `chance`, o brilho de `dur` 0,075 s. dt = 0: nada
   muda. `est.forcado` (testes e prints): o flash de quem tem, com essa força.
 - O modelo: `modeloFotografo(f, lod)` → `{desc (RIG = 8 números por vértice: o quadro rígido e o ponto/normal locais, ou o segmento
-  entre juntas), cor (rgb linear), idx, nv, nt}`; lod 0 (~220 triângulos) e lod 1 (a LOD baixa, 30); `montarFotografo(M, Q, pos,
+  entre juntas), cor (rgb linear), idx, nv, nt}`; lod 0 (~270 triângulos) e lod 1 (a LOD baixa, 30); `montarFotografo(M, Q, pos,
   nrm, ofs)` escreve os vértices no mundo; os triângulos rígidos virados para fora na construção. `nivelPelaDistancia(d, ant)`: 0
   perto até `lod.perto` 38 m (volta a longe só depois de + `folga` 4), 1 longe até `lod.longe` 76 m, −1 fora (volta só abaixo de
   76). `esferaFotografo(f)`: a esfera que envolve o corpo em todas as miras (o corte pela câmera). `pontoFlash(Q)`,

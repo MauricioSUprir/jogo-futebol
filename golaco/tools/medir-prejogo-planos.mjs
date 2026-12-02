@@ -36,7 +36,7 @@ try {
         const g = window.__golaco, pj = g.prejogo;
         pj.irPara(t - 0.04); g.relogio.avancar(16); g.relogio.avancar(16);
         const d = pj.desenho;
-        return { plano: pj.plano, cham: d.chamadas, tri: d.triangulos, fot: g.estadio?.fotografos?.desenho ?? null };
+        const fi = g.estadio?.fotografos?.info; return { plano: pj.plano, cham: d.chamadas, tri: d.triangulos, fot: fi ? { perto: fi.perto, longe: fi.longe, tri: fi.triangulos } : null };
       }, p.t0 + (p.t1 - p.t0) * f);
       linhas.push(`${p.id.padEnd(14)} ${f.toFixed(2)}  ${String(r.cham).padStart(3)} chamadas  ${(r.tri / 1000).toFixed(1).padStart(6)} mil tri${r.fot ? `  (fotógrafos: ${JSON.stringify(r.fot)})` : ''}`);
       pc = Math.max(pc, r.cham); pt = Math.max(pt, r.tri);

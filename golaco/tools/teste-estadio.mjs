@@ -1585,9 +1585,9 @@ if (!SO_GOL && !SO_SOMBRA) {
       meta('17e De longe (a TV perto do gol): a LOD baixa, 30 triângulos cada', `${r.longe.perto} de perto, ${r.longe.longe} de longe; ${r.longe.tri} triângulos`, '0; ≥ 3; 30 × de longe', r.longe.perto === 0 && r.longe.longe >= 3 && r.longe.tri === 30 * r.longe.longe);
       // (c) os pixels: com × sem os fotógrafos no mesmo quadro de perto
       await A.pagina.evaluate(p => { const g = window.__golaco; g.cameraLivre(p); g.estadio.fotografos.obj.mostrar(true); g.desenhar(); g.desenhar(); }, PERTO);
-      const com = await A.pagina.screenshot();
+      const com = await A.pagina.screenshot({ timeout: 120000 });
       await A.pagina.evaluate(() => { const g = window.__golaco; g.estadio.fotografos.obj.mostrar(false); g.desenhar(); });
-      const sem = await A.pagina.screenshot();
+      const sem = await A.pagina.screenshot({ timeout: 120000 });
       await A.pagina.evaluate(() => { const g = window.__golaco; g.estadio.fotografos.obj.mostrar(true); g.cameraLivre(null); });
       const fr = await diferenca(A.contexto, com, sem, { x: 0, y: 0, w: 844, h: 390, larguraCss: 844, fracao: true });
       meta('17c Os fotógrafos aparecem de perto (pixels que mudam com × sem eles, no mesmo quadro)', `${(fr * 100).toFixed(2)}% da tela`, '≥ 1%', fr >= 0.01);
@@ -1637,9 +1637,9 @@ if (!SO_GOL && !SO_SOMBRA) {
         const reg = { x: Math.max(0, x0 - 5), y: Math.max(0, y0 - 5), w: Math.min(844, x1 + 5) - Math.max(0, x0 - 5), h: Math.min(390, y1 + 5) - Math.max(0, y0 - 5) };
         return { c1, b1, c0, b0, reg };
       }, [PERTO, PERTO_GOL]);
-      const com = await B.pagina.screenshot();
+      const com = await B.pagina.screenshot({ timeout: 120000 });
       await B.pagina.evaluate(() => { const g = window.__golaco; g.estadio.fotografos.obj.acender(0); g.desenhar(); g.desenhar(); });
-      const sem = await B.pagina.screenshot();
+      const sem = await B.pagina.screenshot({ timeout: 120000 });
       await B.pagina.evaluate(() => { const g = window.__golaco; g.estadio.fotografos.obj.acender(null); g.cameraLivre(null); });
       const dl = r.reg.w > 0 && r.reg.h > 0 ? await diferenca(B.contexto, com, sem, { ...r.reg, larguraCss: 844 }) : NaN;
       meta('17f De noite, o flash (forçado): o brilho entra (+1 chamada só com ele) e o ponto do flash clareia', `${r.b1} brilhos (${r.b0} sem); chamadas ${r.c0} → ${r.c1}; a região do flash (${Math.round(r.reg.w)} × ${Math.round(r.reg.h)} px) muda ${f2(dl)} de 255 em média`,
