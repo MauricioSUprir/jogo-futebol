@@ -694,7 +694,9 @@ espera parada (`hash-igual` e `hash-partida` IGUAIS; `teste-tecnicos` T10). Cons
     `id ≥ 300` só para não cruzar com ninguém — 210/211 já não cruzam (jogadores 1–123, árbitros 200–203) e são os ids
     gravados no anel (`it.tecnico`); (3) durante uma cena que já tem o ator 'treinador' do time t, o `anexarTecnicos` do
     `main.js` tem de PULAR esse treinador (senão ele sai em dobro); (4) o treinador de verdade continua dando passos
-    durante a cena (os passos da cena segura: `tecAlfaCena`) e volta ao desenho quando ela acaba.
+    durante a cena (os passos da cena segura: `tecAlfaCena`) e volta ao desenho quando ela acaba. (Item 7, a comemoração: a cópia
+    fica fora de `c.atores` e é desenhada só no plano do treinador; o `anexarTecnicos(L, n, al, T, pular)` deixa de fora o vivo do
+    time `pular` só nesse plano — contrato "Comemoração do gol", parte "Os cortes da torcida e do treinador".)
 - **Página (`main.js`)**: `?tecnicos=0` desliga (A/B do custo); na partida, um `passoTecnicos` por passo da simulação, depois
   do estádio (também nos passos da cena segura da comemoração e nos da cena de substituição — o mundo parado; nesta, a
   leitura troca os jogadores perto das áreas pelos atores da cena: `atoresNaLeitura`, e eles saem da frente de quem sai —
@@ -924,12 +926,54 @@ Constantes em `config.js COMEMORACAO`.
   `fotoPronta(id)` só devolve a já decodificada. API `__golaco.tm.fotos` ({n, pedidas, prontas, erros, primeiraEm, prontoEm,
   de(id)}). Sem `?tm` (e na edição pública) o `tm-fotos.js` e as fotos nunca são pedidos, nem na pré-carga (`teste-carga`,
   lista `SO_TM_ARQ`; `teste-comemoracao-tela` H4: 0 pedidos).
+- **Os cortes da torcida e do treinador (item 7 da FILA, categoria A; pedido do dono de 12/10: "quando sai gol, pode ter
+  cenas de torcida e treinador comemorando"; `PESQUISA-ESTADIO.md` §10.2)**: só câmera e desenho — `hash-igual` e `hash-partida`
+  IGUAIS (o `comemoracao.js` e o `config.js` são do fecho: `fecho-hash --diff` acusa os dois, e a partida não muda).
+  - **Quando**: com as "Cenas" ligadas (`cenasLigadas()`: o "Modo de jogo"; `?cenas=0|1`; desligadas com webdriver, `?prints=1`,
+    `?demo=1` e no online), fora do Livre e da disputa, e só na cena NORMAL (a curta, o gol da IA contra a pessoa, não tem
+    cortes). O plano pede `cortes` (`false` = a câmera de antes, bit a bit), `torcidas` e `treinador`.
+  - **Fases de câmera** (`FASES`: rede → corrida → final → abraço → torcida → treinador → reação → fim): a 'torcida' é o fim do
+    abraço — de max(fim da finalização + `COMEMORACAO.torcida.depoisFinal` 1,0 s, fim do abraço − `max` 1,5 s) ao fim do abraço,
+    só com ≥ `min` 0,8 s (o abraço ≥ 1,8 s) —, sem mudar nenhum ator nem o fim da cena (tick a tick: `teste-comemoracao` 17); o
+    'treinador' dura `COMEMORACAO.treinador.dur` 1,5 s entre o fim do abraço e a reação (`kReacao`; a cena fica 1,5 s mais longa:
+    ≤ 10 s; o laço segue preso no gol + 149 e a saída sai no mesmo tick). O giro da reação é escolhido no `kReacao` (= o fim do
+    abraço sem o treinador: o de sempre).
+  - **A torcida** (`js/comemoracao-cortes.js`, puro, fora do fecho, no download inicial): `candidatosTorcida(time, {ultima,
+    ajuste, dividida})` → os enquadramentos do time que marcou na ordem de preferência — o mandante: 'organizada' e 'ladoDeLa'
+    (sem esta no clássico dividido: `IDENT.torcida.dividida`); o visitante: 'visitantes' —, o do gol anterior por último;
+    cada um com as amostras da câmera do TRILHO DE TORCIDA DO PRÉ-JOGO do estádio (`prejogo-roteiro.js cameraDoPlano` com
+    `planta.ajustarPlano`: o mesmo trilho do pré-jogo, da cena do cartão e do pós-jogo) a cada 0,25 s de 0 a 1,5 s, na
+    velocidade do pré-jogo (`{nome, n, dt, de, para, fov}`). A cena escolhe NO TICK do corte o 1º com a lente a ≥
+    `COMEMORACAO.torcida.lente` 2,5 m, no chão, de todo ator no corte inteiro (cada um andando reto para o destino:
+    `preverAtores`); nenhum = sem corte (o abraço segue no contraplano). `cameraTorcida(q, e, out)` interpola as amostras (≤ 4 cm
+    da curva: `teste-cenas` D). `plano.torcida` = o nome (o `ultimaTorcida` da página).
+  - **O treinador** (o GANCHO de `tecnicos.js treinadorDoTime(T, t)`, na página `treinadorDoTime(tecnicos, gol.time)` com os
+    treinadores à vista): a CÓPIA dele (`c.tr`: `criarJogador` na posição do vivo no tick do gol, posição 'TEC', `giroParado` 7)
+    anda À PARTE — fora de `c.atores` e de `mF.jogadores`: nenhum ator nem separação muda — com a locomoção do jogo: vai para a
+    frente da área técnica (z ≤ `zFrente` 36,2, saindo do recuo) e fica de frente para o campo; a partir de `gesto.antes` 0,5 s
+    antes do plano dele (o corte pega a comemoração andando), o gesto `plano.gestoTreinador` (`GESTOS_TREINADOR` 'socos' | 'v' |
+    'ceu': os da comemoração dos vivos, `escolherGesto(tick, id, ultimo)` pelo hash, nunca o do gol anterior) e a cabeça para
+    trás (o grito: `it.grito` 1). A câmera (`escolherCameraTreinador`, no tick do corte): no gramado de frente para ele, a `dist`
+    [6,5; 5,6; 7,4] m e `ang` [25, 40, 12]° fora da frente dele (o meio do campo primeiro), na altura 1,5 m olhando 1,35 m, fov
+    26 (no celular o fov NÃO fecha: só o terço esquerdo), o 1º lugar sem ninguém colado na lente (`custoLente`) e com ≤ 0,03 m·s
+    na linha de visão; avança `avanca` 0,4 m no plano. `infoTreinador(c)` (testes e API).
+  - **Página (`main.js`)**: `iniciarComemoracao` pede os cortes; `desenharQuadro` desenha a cópia SÓ na fase 'treinador' e, nela,
+    `anexarTecnicos(…, pular)` deixa de fora o vivo do mesmo time (o vivo segue dando os passos da cena e volta no corte seguinte:
+    nunca os dois no mesmo quadro); a câmera dos dois cortes passa pelo `afastarDeTecnicos` como as outras.
+  - **O cartão do autor** termina de SAIR antes do 1º corte para longe do autor: `corteCena(c)` (o planejado no começo da
+    finalização: a torcida, ou o treinador sem ela) → `autor-cartao.js faseCartao(janela, t, duracao, corte)` (saída em
+    min(…, corte − `saida`)); o corte vem ≥ 5,0 s, então o cartão fica ≥ 3,2 s.
+  - **Testes**: `teste-comemoracao` 16–18 (o corte da torcida, os atores iguais, o treinador, a câmera, o cartão), `teste-cenas` D
+    (os trilhos nos estádios de forma própria) e `teste-comemoracao-tela` I (`--so I`: PC e celular — as fases, um treinador por
+    time em todo quadro, ele no quadro, o cartão fora dos cortes, o hash, a torcida no quadro e a CPU). Todos reprovam na base.
 - **API (`window.__golaco.comemoracao`)**: `ativa`, `estado` ({fase, t, duracao, k, estado: 'rodando' | 'solta', rapida,
   autor, alvo, variante, corrida, curta, time, golTick, colegas, reacao, contra, plano, kFinal, kFimFinal, kFimAbraco,
-  kFim, kPulo, cartao: {id, entra, sai, fase, mostrado, foto} | null}), `cartaoTela` (o `hud.autorGolEstado`), `atores()`,
-  `naTela(id?)` (caixa px da pose desenhada), `pular()`, `ligada(v?)` (sem salvar),
-  `forcarFinal(v)` (a do próximo gol), `custo` ({msPorTick, ticks}), `zerarCusto()`. `estadio.planoCamera` = 'comemoracao'
-  com a câmera de cinema.
+  kFim, kPulo, cartao: {id, entra, sai, fase, mostrado, foto} | null, e os cortes: cortes, torcidas (nomes), torcida, kTorcida,
+  kCorte, kReacao, treinador (infoTreinador), camTreinador}), `cartaoTela` (o `hud.autorGolEstado`), `atores()`,
+  `naTela(id?)` (caixa px da pose desenhada; o id do treinador da cena no plano dele), `camera` ({nome, fase, torcida, de, para,
+  fov, posicao, fovReal}), `tecnicosDesenhados` ([{id, time, daCena, x, z}] do último quadro), `pular()`, `ligada(v?)` (sem
+  salvar), `forcarFinal(v)` (a do próximo gol), `custo` ({msPorTick, ticks}), `zerarCusto()`. `estadio.planoCamera` =
+  'comemoracao' com a câmera de cinema.
 - **Testes**: `tools/teste-comemoracao.mjs` (Node, padrão; `--js <pasta>` mede outra versão: sem o módulo, reprova) —
   5 gols naturais (sementes conhecidas; se pararem de ter gol, as próximas) + 3 roteirizados (`tools/lib/gol-node.mjs`:
   time 0, time 1 = curta, gol contra): NaN, ossos ±0,5 cm, pé plantado ≤ 0,05 m/s e pé no ar ≤ (2,5v + 3)·dt fora dos
@@ -2095,7 +2139,7 @@ tapando e atrapalhando o jogo" (60). Pesquisa e medidas em `PESQUISA-ESTADIO.md`
   `__golaco.nomeCantoDeTeste(spec | 'nenhum' | null)` e `__golaco.nomeCantoEstado`.
 - **Orçamento** (`teste-hud-minimo`): o nome conta no H1 (o mais largo, forçado no canto da fase) e a régua mede pelo que se
   vê a caixa `[data-caixa]` sem fundo, sem borda e sem sombra (a união dos filhos visíveis: o ≡ da partida, alvo de 44×44
-  transparente, conta o ícone de 22×22). H2: o nome é exceção escrita, só "número nome". Testes: `teste-entrada` (E-faixa),
+  transparente, conta o ícone: 22×22 até o item 42, 18×12 desde ele — a caixa justa nas 3 linhas, o mesmo desenho). H2: o nome é exceção escrita, só "número nome". Testes: `teste-entrada` (E-faixa),
   `teste-hud-minimo` (H1, H2, H12a–f, H13a–g), `teste-controles` (o nome não pega toque; os layouts de 70–140% com os dois
   nomes), `teste-tm-tela` 5b, `teste-substituicao-tela` T8, `teste-penaltis-tela` 1b.
 - **Medidas** (base 643e2a87 → PR, `teste-hud-minimo`, `teste-entrada`): faixa livre embaixo do arco 12,0 → 22,0 px; o
@@ -2129,7 +2173,9 @@ fica parado como antes (no online o jogo anda, de propósito: a IA joga pelo meu
   controles · Reiniciar partida · Simular o resto · Voltar ao TM. Nos treinos: Voltar · Recomeçar · Máquina de passes · Marcador
   · Opções · Modo de jogo · Ajuda. No Livre (`livre-pagina.js`, ANTES do Replay): Jogadores e Câmera (com o estado em
   `small.estado`) e a `.linha-par` "Recomeçar" (Recomeçar | Bola no meu pé). Online (`online-pagina.js`): Pausar depois do
-  Voltar e Sair por último, os dois por `aoTocar`. Lista de TEXTO, sem caixas: a linha na largura toda da faixa (28–44 px no
+  Voltar e Sair por último, os dois por `aoTocar` (desde o item 98: com a minha pausa combinada o Pausar vira "Continuar a partida",
+  o Sair armado diz o meio — toque, clique, Enter, Ⓐ — e os segundos da pausa combinada vão para o título da faixa no celular e
+  para a linha dos comandos no PC; contrato "Online 1×1", "Pausa do online"). Lista de TEXTO, sem caixas: a linha na largura toda da faixa (28–44 px no
   celular, `--item-h` no PC), o item com o foco (`.selecionado`, que segue o `focusin`; o mouse dá o foco no `pointerover`; o mousedown de compatibilidade de um TOQUE só dá o foco se o nível não mudou — o ≡ deixa o foco em Voltar ao jogo, não no X que mora no lugar dele; revisão F4) em
   800 com a barra verde e o brilho verde para a direita (`--item-f`/`--item-f-foco`). **Desde o item 125** a lista é a TM Cond
   (600; o foco na 800, caixa normal, sem espaçamento extra): 18/20 px no celular (foco 19 com ≤ 660 px de largura; 17/18 com ≤
@@ -3043,7 +3089,10 @@ e de perto).
   as camadas que somem no `pointerdown` (pular o replay, a comemoração, avançar o pré-jogo, o fundo da pausa) engolem o
   click do mesmo toque (senão ele caía no ≡ e reabria a pausa) — com o evento, enquanto AQUELE dedo está na tela e até
   450 ms depois de ele sair (o click vem depois do pointerup, por mais que o dedo demore; um dedo cujo pointerup nunca
-  veio deixa de valer em 8 s); sem o evento, nos próximos 450 ms.
+  veio deixa de valer em 8 s); sem o evento, nos próximos 450 ms. Só o click SEM a marca da origem é engolido (item 140): o
+  do controle (o Ⓐ na pausa e na Ajuda, `hud.js navegarPad`) sai por `clicarPeloControle(el)`, que marca o elemento durante o
+  `el.click()` — antes, o Ⓐ até 450 ms depois de um toque que agiu (o ≡, um item da pausa) era engolido como o click do toque
+  (`teste-pausa-tela` P19, `--so toque`). Click de controle novo passa por ela, nunca pelo `el.click()` direto.
 - **Entrada**: `definirFase(visivel, agora, posseRival)` — `agora` (a do mundo no passo, sem a histerese de 0,25 s dos
   botões visíveis) fixa o sentido de J/K/O/G e A/B/Y/RB no aperto; com `posseRival` (o adversário com a bola no pé), o toque
   no botão grande ainda visível como CHUTE vale pelo TROCAR (`botaoQueVale`; só o grande — nas outras vagas o da defesa é
@@ -3857,9 +3906,22 @@ acusa o `config.js`, só o `CAMERA`, que a simulação não lê) e todo o resto 
   Livre (lê o foco; com a Altura e a Distância dele a geometria dos limites é a da pose que ele desenha — `perfilAjustado`,
   altura × fa, distância e largura × fd — e a lente presa pelo `segurarPose` perto do foco de agora — `camera-livre.js
   segurarTV`: z ≤ 70 e a caixa da arquibancada de cá; revisão R3: com a geometria da TV padrão, a Altura 20 e a Distância 0
-  deixavam a bola alta fora do quadro em 62% dos instantes na página, antes do item 66 34%). O foco de hoje fica na aproximada, no retrato, na transição de 0,6 s e no plano 'fechada' (o V11 do
-  teste-replay-paradas-tela intacto); a troca parte do estado (E.ok falso: a mola começa de onde está, sem salto). Não mudam:
-  a câmera do gol, a comemoração, as cenas, o plano geral, o pré-jogo, a disputa e as 5 câmeras próprias do Livre.
+  deixavam a bola alta fora do quadro em 62% dos instantes na página, antes do item 66 34%). Desde o item 85 também a
+  aproximada, o retrato (a janela em pé do PC), a transição de 0,6 s entre elas e o plano 'fechada' do replay (a bola com a
+  velocidade gravada à frente, o lance puxando como o controlado, o lado do lance; o olhar desviado para o lance e o fov do
+  plano por cima, como antes): a geometria é a do perfil de agora (`perfilCamera` com a mistura e o formato). O foco de antes
+  (`alvoLegado`/`molaLegada`) fica só no efeito do gol do treino e com `alvo.legado`; a troca parte do estado (E.ok falso: a
+  mola começa de onde está, sem salto). Não mudam: a câmera do gol, a comemoração, as cenas, o plano geral, o pré-jogo, a
+  disputa e as 5 câmeras próprias do Livre.
+- **Os planos fechados (item 85).** O que depende do tamanho do plano: a área — o plano que não põe a área inteira (as 6
+  pontas, |NDC| ≤ 0,94) e vê menos de `larguraArea` 30 m no foco fica com o gol (o pé e o alto das 2 traves:
+  `PONTOS_GOL`); nem ele, nada da área (antes o "meio" do intervalo vazio levava o foco para longe da bola; a TV, com 42 e
+  47,7 m, segue com o de antes) —; o limite de x perto do gol (`E.limX` só cresce: a aproximada já chega a 49,5) e a caixa da
+  freada (`max(area.limX, E.limX)`); o teto de aceleração × `min(1, n / acelDist)` (n = a distância da lente ao foco, `acelDist`
+  46 m: o mesmo giro do olhar em °/s² — a aproximada, a 18 m, com 150 m/s² ia a 480°/s² no p99,9); a zona morta de 2 m com ≥
+  `fechadaAte` 41,9 m vistos até `zonaFechada` 3 m com ≤ `fechadaDe` 23 m (com 2 m a aproximada ia e voltava mais que a de
+  antes com a pessoa passiva). A TV (42 e 47,7 m vistos, 47–50 m da lente) fica igual bit a bit; o Livre com a Distância baixa
+  (menos de 41,9 m vistos) passa a usar a zona morta maior, o teto menor e a área só pelo gol.
 - **A TV nova, por quadro (`focoTV`).** (1) A bola andando > `salto` 6 m num quadro = corte. (2) O ponto da bola P: no voo,
   bola + (queda − bola)·min(1, 0,5/tRest); no pé, o condutor + metade do caminho até a bola + a velocidade dele filtrada
   (0,15 s) × 0,3 s (≤ 6 m); solta, bola + a velocidade dela filtrada × 0,3 s. (3) O lado do ataque com histerese de 0,5 s e o
@@ -3917,12 +3979,14 @@ acusa o `config.js`, só o `CAMERA`, que a simulação não lê) e todo o resto 
   no Golaço. Na página (`teste-camera-tela`): J1 ≤ 1,5 px da projeção e ≤ 0,2 m do Node, J2 a bola atrás do HUD 0, J3 a
   torcida com ≥ 1% da tela em ≥ 95% dos instantes, J4 ≥ 34 px, J5 ≤ a base + 2 chamadas e ≤ × 1,10 triângulos, A1 12/12, E2 a
   faixa da área ≥ 18%, E3 os jogadores na área ≥ 18 / 32 px, E7 ≤ 40 chamadas e ≤ 130 mil triângulos, E8 e F1.
-- **Fica** (FILA itens 85–87; as escolhas no "Depende do dono" 16): a mesma TV na aproximada, no retrato e no plano 'fechada';
-  o `enquadrar` do Livre com a bola alta; o tiro livre a 30–35 m no celular sem a área inteira; a TV que gira (D5).
+- **Fica** (FILA item 87; as escolhas no "Depende do dono" 16): o tiro livre a 30–35 m no celular sem a área inteira; a TV que
+  gira (D5). Os itens 85 (a mesma TV na aproximada, no retrato e no plano 'fechada') e 86 (o `enquadrar` do Livre com a bola
+  alta) estão FEITOS (acima e no contrato "Modo Livre").
 - **Testes.** `teste-camera` (Node, padrão; S sintético a 60 e 30 qps — S8 a bola alta: o chão debaixo dela nunca sai do
   quadro —, G geometria — a área, o escanteio e o tiro livre na TV, a projeção, o escanteio da pessoa em 106 estádios —, P 10
   partidas com o legado lado a lado, T o travado do Rumo ao Estrelato em 8 partidas, L a TV do Livre com a Altura e a
-  Distância nas pontas; `--rastro` confere com a página),
+  Distância nas pontas, P2 a aproximada e a janela em pé do PC com o legado lado a lado — item 85 —, L2 o Livre de verdade com
+  a pessoa parada — item 86; `--rastro` confere com a página),
   `teste-camera-tela` (navegador, CI: J a página × a projeção e × o Node, HUD, torcida, controlado, custo; A a área; E o
   escanteio da pessoa; F a bola parada da IA na TV; N noite) e `teste-tm-tela` 5c (o travado parado na tela da página). As
   cópias da pose (teste-tecnicos, teste-livre-tela, teste-rede-tela, prints) importam o módulo.
@@ -4015,6 +4079,29 @@ de meta; a linha da trajetória com mira, força e curva no escanteio e na falta
   `entra` s (o corte da montagem entra direto) e volta em `sai` s no chute (posição, direção do olhar e fov misturados:
   sem salto). Com ela o analógico vira mundo pelo rumo dela (`yawEntrada` = a direção bola → alvo padrão): direita da
   tela = direita de quem bate (no pênalti contra, o goleiro escolhe o lado pela tela).
+- **O tiro de meta nas telas baixas (item 88).** Nas telas com toque de até `TELA_BAIXA` 375 px de altura (667×375, 812×375,
+  640×360, 568×320; `main.js` passa `baixa` ao `camera()` do módulo) o tiro de meta da pessoa usa `CAMERA_META_BAIXA`: a bola
+  em 0,64 da altura do quadro e o alvo em 0,30 (no resto, 0,76 e 0,40) — a lente fica à esquerda do goleiro (o desempate do
+  lado), a bola na metade da direita e, com 0,76, debaixo do CORRER em 667×375 e em 568×320 com o entalhe (à direita da bola
+  fica o PASSE: para o lado não há saída). O fov fica perto do de antes (59 → 62°; só a bola em 0,68 abria a 72°); o cobrador,
+  à esquerda, sobe junto (a cabeça a ~35% da altura: a seção 1 do `teste-bola-parada-tela` aceita até 28% nesse caso). Meta
+  (`teste-bola-parada-tela` 8): a bola (o disco + 6 px) e os primeiros 3 m da linha (+ 4 px) fora dos botões e das caixas do
+  HUD em 844×390, 667×375 e 568×320 com e sem o entalhe e 640×360, com o cobrador inteiro e o alvo no quadro.
+- **Os botões na montagem (item 90).** Da bola morta até rolar, a fase dos botões e das teclas é a do time que cobra
+  (`main.js faseDoMundo`: a bola parada da pessoa = ataque, o CHUTE no botão grande desde o apito; a do adversário = defesa).
+  Antes a posse ficava sem dono até o cobrador pegar a bola (~1 s) e, passada a histerese de 0,25 s, eram os da defesa. Só a
+  página (cada botão manda o bit dele). `teste-bola-parada-tela` 5b.
+- **As outras marcas no gramado (item 91).** O traço da mira mora em `render/traco-tm.js` (o shader, as cores e as larguras em
+  px: `TRACO_TM`, `criarTraco`, `pxTela`) e vale também na marca de queda da bola alta (`render/marcas.js`: o anel VERDE do TM
+  de 0,9 m com o contorno, o miolo de 2,5 px no celular, e a onda do mesmo traço que abre e apaga; sem o ponto do meio) e nas
+  3 opções do lateral (`render/marcas-lateral.js`: a escolhida VERDE, maior, pulsando e com a onda; as outras BRANCAS a 80%;
+  nada amarelo). O contorno das marcas tem ≥ 2 pixels do aparelho (`contornoMarca`: no PC, dpr 1, com 1 px o verde do miolo
+  não chegava a 3:1 contra o gramado claro de noite). Uma malha cada: 1 chamada de desenho (antes 3 e até 4). No gramado com o teste de profundidade (os
+  pés de quem pisa na marca ficam na frente): a faixa virada para a câmera teria metade por baixo do chão, então o vértice
+  abaixo de `chao` (1,2 cm) anda pelo raio até a câmera até essa altura (o mesmo pixel; só a profundidade muda). A mira segue
+  sem o teste de profundidade (por cima do cobrador). As marcas recebem a câmera do quadro (`atualizar(…, cam)`); o ponto da
+  queda é `marcas.alvo` (o `render.queda` da página). Meta (`teste-bola-parada-tela` 9): ≤ 1 chamada cada, nenhum pixel
+  amarelo posto pela marca, o miolo ou o contorno ≥ 3:1 com o fundo em ≥ 95% dos pontos à vista dos anéis (dia e noite), a escolhida verde.
 - **Metas do desenho e do gesto** (item 65; a régua é a máscara com × sem a mira no MESMO quadro, q=media, celular dpr 2 com
   o entalhe, dia e noite; os números de antes são os do mapa do item 65 na 2a13ca14, pela mesma régua): L1 a largura da linha
   p95 ≤ 4,8 px no celular e ≤ 7,5 no PC; L2 constante ao longo dela (p95/p5 ≤ 1,35 por tipo); L4 a área da mira (linha +
@@ -5054,6 +5141,13 @@ já, no mundo do tick 0 recriado (`trocarMundo(…, {antesDoJogo: true})`); no T
   ≥ 3,2 m de altura; depois sobe até sair de qualquer sólido (`estadio-forma.js solidoEm`). Enquadramento (`enquadrar`, em
   todas as 6): a bola e o controlado (pés e cabeça) dentro de `QUADRO` (|x| ≤ 0,92, y de −0,7 — acima do minimapa do PC — a
   0,9); fora disso o ponto olhado anda para eles o mínimo que basta (Atrás perto do meu gol, a Distância baixa nas bordas);
+  os pontos são os de `pontosDoQuadro` (item 86): nas câmeras de lado a bola pela altura dela até a que cabe nas margens com
+  o chão debaixo dela (`enquadramento.js alturaQueCabe` com a geometria da pose) e o chão debaixo dela, os dois com a
+  prioridade da bola (`enquadrar(…, nBola)`: se tudo não cabe, só eles); Atrás e Jogador, o ponto da bola no gramado, como
+  antes. Antes só o ponto no gramado entrava e, com a Altura alta e a Distância baixa, o enquadrar girava a câmera para baixo
+  até o controlado e a bola alta saía por cima (`teste-camera` L2: no Livre de verdade com a pessoa parada, Altura 20 e
+  Distância 0, a bola acima de 3 m fora 4,6 → 0,5% no celular e 1,4 → 0,0% no PC; o controlado fora 18,0 → 15,2% e 16,4 →
+  12,5%);
   os limites do foco de Ampla/Alta encolhem com a Distância (`limitesLateral`). Jogador: a troca de controlado para longe
   (o alvo pula > 3 m e fica a > 8 m do foco: `CORTE_JOGADOR`) corta. Os cantos do lado de cá (`render/cantos-livre.js`,
   só no Livre, pelo `livre-pagina.js`): o degrau de `FORA.canto` e as paredes de trás com o material dos fundos do jogo
@@ -5208,8 +5302,8 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   fora do online): o lockstep faz quem acabou antes esperar o outro; o "Pular" pula só a minha; a troca pelo editor do outro
   jogador chega como ação e abre a cena no mesmo tick nos dois. A minha pausa combinada, o celular em pé e a aba escondida
   congelam a cena; o menu, a Ajuda e o editor NÃO (como na comemoração), mas com eles abertos nenhum aperto pula a cena (a
-  regra "O menu nas cenas", abaixo — desde o item 129 vale também para o replay e a comemoração). Com a cena, o selo "Conexão instável" fica
-  escondido (`html.em-substituicao`, como na comemoração). A espera pela cena do outro não é conexão ruim: o W.O. e o selo
+  regra "O menu nas cenas", abaixo — desde o item 129 vale também para o replay e a comemoração). Com a cena, o selo "Conexão instável" (desde o item 42, o
+  sinal da conexão) fica escondido (`html.em-substituicao`, como na comemoração). A espera pela cena do outro não é conexão ruim: o W.O. e o selo
   continuam só pela falta de pacote (na espera os pacotes chegam a cada quadro) e, com a cena, o `quadroOnline` não marca
   "parado" (`quer` 0); o D não sobe por ela (o freio e o D que só sobe agem como na espera pelo replay e pela comemoração).
   As escolhas (S1 a do anfitrião, S2 cada um pula a sua, S3 a troca do outro abre a cena nos dois) e as alternativas estão no
@@ -5264,13 +5358,63 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   lockstep. Com a tela aberta, `PAG_ONLINE.quadro(agora, {antes: true})` (só abandono, ligação fechada e 5 s sem pacote
   valem); no jogo, com pacotes chegando e o outro ainda na tela ou no pré-jogo, o aviso de espera diz "{nome} ainda está antes
   do jogo." / "{nome} ainda está no pré-jogo." no lugar de "A conexão parou". Sem Personalizar no online (v1; item 107).
-- Avisos (`#online-aviso`, no meio da tela; `#online-selo` "Conexão instável" no canto de cima à direita, dentro de `--sa-r`/
-  `--sa-t`, e fora de cena com a pausa aberta — o X da pausa mora nesse canto): "Aguardando <nome>…", "Pausado por
+- **O sinal da conexão (item 42, 02/12; no lugar do selo de texto "Conexão instável")**: `#online-sinal[data-caixa="sinal"]` DENTRO
+  do `#hud` (o orçamento do HUD o conta; some com o HUD no pré-jogo e na tela antes do jogo; inert com a pausa), 3 barras em SVG sem
+  texto (`role="img"`, o `aria-label` "Sinal da conexão: bom | razoável | fraco | instável | medindo"), 14×14 px (16 no PC) a 8 px à
+  esquerda das linhas do ≡, na altura dele, dentro do alvo de 44 px do ≡ e sem pegar toque. As barras (`online-pagina.js`, puras:
+  `leituraSinal`, `proximoSinal`, `criarMedidorSinal`, `SINAL`) = a MENOR de duas réguas do RTT dos últimos 3 s (o `s.rtts` do
+  `online.js`, as amostras dos pacotes que chegaram na janela, no mínimo as 6 últimas): a mediana pelas faixas da linha "Conexão
+  boa/razoável/lenta" do lobby do TM (≤ 80 / ≤ 160 ms) e o p95 pelo atraso D que o lockstep consegue esconder (≤ 160 ms: D ≤ 6;
+  ≤ 300: o teto D 10). Verde com 3, âmbar com 2, vermelho com 1, as que faltam apagadas; sem pacote há 0,75 s ('instavel') ou 5 s
+  ('aguardando'): 1 barra, a 1ª piscando a 1 Hz (parada com "reduzir movimento"). O instável é só a FALTA DE PACOTE
+  (`conexaoDoSinal(semPacoteMs, motivo)`, pura), nunca o "parado" do `online.js` (o jogo esperando a entrada do outro com os pacotes
+  chegando: o aviso da espera já diz o motivo), e antes dos 5 s não vale com um motivo conhecido do outro para mandar menos (a cena
+  dele, E_CENA; o pré-jogo ou a tela antes do jogo dele; uma pausa combinada) — esperar a cena do outro não é conexão ruim (item 30). Uma leitura a cada 0,5 s; descer vale na hora,
+  subir só com 2 leituras seguidas acima (vale a menor), a 1ª leitura e a 1ª depois do instável na hora; o DOM só quando muda. Some
+  com a pausa aberta, o replay, a comemoração, a substituição, a cena e a faixa do fim (como o ≡) e no fim do jogo/dessincronia. Só
+  página e leitura da sessão: o `online.js` e o mundo intocados (fecho 0, hashes IGUAIS). Testes: `teste-online` O18 (a régua, a
+  histerese e o medidor nas redes do O2: 15±10 ms = 3 barras, 40±20 = 2, 80±40 = 1, o degrau 20 → 120 → 20 = 3 → 1 → 3, a ausência
+  = instável em ≤ 1,3 s), `teste-online-tela --so p12` (a rede de mentira do BroadcastChannel: `?atrasoRede=<ms>` e
+  `__golaco.online.redeTeste({atraso, corte})`, SÓ no transporte dos testes; o sinal forçado por `__golaco.online.sinalDeTeste`) e
+  `teste-hud-minimo --so-online` (H15: a área com ele nas 4 telas ≤ 11/12%, nada encosta nele com os botões de 70 a 140%, 0
+  caracteres, o PC ≤ 2,5%). Com a letra do CI (a DejaVu Sans, a mais larga: o H1g do item 83) o sinal não cabia (667×375 11,05%, 640×360 11,03%;
+  sem ele 10,95%) e nem com 10 px (11,00%): a caixa do ícone do ≡ ficou JUSTA nas 3 linhas (`index.html` o viewBox `2.1818 5.4545
+  19.6364 13.0909`, `estilo.css` 18 × 12 px; o mesmo desenho do viewBox 24 a 22 px, com as bordas no pixel inteiro dentro do alvo
+  de 44 e do botão de 48 — 0 pixel diferente em 844×390, 1280×720 e no treino), porque o orçamento conta o ≡ pelo que se vê e a caixa
+  de 22 × 22 contava as margens vazias. Com a DejaVu: 667×375 10,91%, 640×360 10,89%, 568×320 11,80%; o H1g 10,95 → 10,81%. Achado: o degrau do O2 ("20 → 120 → 20 ms") só mudava a latência se um quadro caísse naquele ms exato —
+  a volta para 20 ms nunca acontecia (o degrau agora é no relógio da rede).
+- **O convite pela lista de amigos (item 43, 02/12; só no TM — o golaço não muda)**: na sala esperando do Online 3D
+  (`legacy-total-match/js/online3d.js`, protocolo na seção 1 do topo) o anfitrião vê "Chamar um amigo" com os amigos dele do TM ao
+  vivo (`users/{eu}/friends`; os online primeiro, os offline apagados e sem botão; nunca quem não é amigo) e chama um pelo
+  `net.sendInvite(uid, código, cb, {tipo: 'online3d'})` (o mesmo nó `users/{amigo}/invite` dos convites do online de salas, com
+  `tipo`), anotando `convites/{amigo}` na sala. No aparelho do amigo o `net.js` só entrega um convite "online3d" de um AMIGO e com um
+  código válido (o de outro some do banco: as regras deixam qualquer um gravar ali); a janela de convite do `js/online.js` diz
+  "Convite para o Online 3D" — Aceitar = a entrada do link `?online3d=` (o anfitrião ainda aceita ou recusa quem entrou), Recusar =
+  apaga o convite e marca `convites/{eu}/recusou` (por transação, só na sala de pé, do mesmo anfitrião e sem convidado), e o
+  anfitrião vê "{nome} recusou o convite." e "Chamar de novo". Fechar a sala ou aceitar alguém apaga os convites que esperavam (os
+  do mesmo código). Sem chat (o convite não leva texto) e sem estranhos. Teste: `legacy-total-match/ferramentas/testar-online3d.mjs
+  --caso convite` (V1–V8, o banco falso; no CI do TM num job próprio).
+- Avisos (`#online-aviso`, no meio da tela; até o item 42 o `#online-selo` "Conexão instável" no canto de cima à direita, dentro de
+  `--sa-r`/`--sa-t`, e fora de cena com a pausa aberta — o X da pausa mora nesse canto): "Aguardando <nome>…", "Pausado por
   <nome> · 0:52", "Você pausou" com "Continuar a partida" e a contagem de 3 s, "<nome> saiu da partida. Vitória por W.O.",
   W.O. oferecido (não automático) depois de 90 s sem nada do outro ("Esperar mais" adia 60 s), dessincronia ("Os dois
   aparelhos ficaram diferentes por um erro do jogo… nada conta").
 - Pausa do online: "Pausar a partida" (3 por jogador, até 60 s cada; só quem pausou retoma) e "Sair da partida" (dois
-  toques — o 1º arma por 3 s com "Toque de novo: sair", curto para caber com o foco no PC e em 667×375; 'abandono' ao outro e 'tm3d:sair' {abandono: true} ao TM = derrota); sem Replay da pausa, Simular o resto,
+  toques — o 1º arma por 3 s com "Toque de novo: sair", curto para caber com o foco no PC e em 667×375; 'abandono' ao outro e 'tm3d:sair' {abandono: true} ao TM = derrota);
+  **desde o item 98 (02/12)**: o texto armado pelo meio que armou (`online-pagina.js meioDoSair`/`TEXTO_SAIR`, puros, e um pintor só
+  — `pintarSair` — para o clique e para a API de teste `__golaco.online.sairArmadoDeTeste`): "Toque de novo: sair" (o toque),
+  "Clique de novo: sair" (o clique do mouse: `detail` ≥ 1), "Enter de novo: sair" (o teclado) e "Ⓐ de novo: sair" (o controle: o disco
+  `.pc-disco.pc-a` da linha dos comandos antes do texto, `aria-label` "A de novo: sair"); o meio é o `entrada.ultimoMeio` de AGORA
+  (`ao.meio`; o `#menu[data-entrada]` só muda no fim do quadro e o 1º Ⓐ depois do teclado chegava com 'teclado' — achado no P13c). A
+  pausa combinada com a pausa aberta: o aviso dela (`#online-aviso[data-tipo="pausa" | "pausaDele"]`, no meio da tela, por cima da
+  lista e do cartão) sai com `html.pausa-aberta` — os outros avisos (a espera, a queda, o W.O., a dessincronia) continuam por cima —
+  e os segundos dela (m:ss para cima, `relogioPausa`; a minha, a contagem da volta ou a do outro) vão para a pausa com o ícone de
+  pausa e sem texto: no título da faixa (`.janela-topo .online-pausa-tempo`, depois do nome da competição, que cede o lugar) no
+  celular e no PC com o toque, e no fim da linha dos comandos (`.pausa-comandos .pc-pausa-online`) no PC com o teclado ou o
+  controle (`html.online-pausa`). Com a MINHA pausa correndo o item "Pausar a partida" vira "Continuar a partida" (o botão do aviso
+  sumiu com ele): continua (a contagem de 3 s) e fecha a pausa (`ao.menuRetomar`). Testes: `teste-online` O19, `teste-pausa-tela`
+  P1/P2 (o online também em 1440×900, 1280×800 e 1280×1024; os 4 textos do Sair com o foco) e P18 (as 9 telas num laço próprio com a MINHA pausa correndo: a de menos de 15 s dá lugar a
+  outra e as 3 do jogador voltam pela `__golaco.online.pausasDeTeste(n)`, só no BroadcastChannel dos testes), `teste-online-tela --so p13`. sem Replay da pausa, Simular o resto,
   Reiniciar e Modo de jogo/Cenas (a cena de substituição vale desde o item 30: a opção do anfitrião, acima). Fim: 'tm3d:fim'
   {resultado (a súmula: a mesma nos dois), online: {hashFinal | wo: {vencedor, motivo} | dessinc}} (`fimTM(resultado, extra)`).
 - **Teste `teste-online-tela`** (navegador, CI e deploy): duas abas do mesmo Chromium jogando a mesma partida (IA nos dois
@@ -5281,10 +5425,10 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   568×320, a semente achada em Node com as duas trocas cedo — hoje a 16, tick 380 —, cada aba pede a troca do SEU time):
   P8a a escolha do anfitrião nos dois (A `?substituicao=1`, B `=0`: as duas abrem a cena no tick do Node, 2 pares, a faixa),
   P8b cada aba segura só a sua (0 passos com a cena) e a cena anda, P8c o "Pular" de A só pula a dele (A espera parada ≤ o
-  passo de B + D + 2, com "Lado 1 ainda está vendo a cena", nunca "A conexão parou", W.O. nem o selo por ≥ 1 s), P8d hashes
+  passo de B + D + 2, com "Lado 1 ainda está vendo a cena", nunca "A conexão parou", W.O. nem o selo — desde o item 42, o sinal "instável" — por ≥ 1 s), P8d hashes
   iguais, P8e desligada no anfitrião (nenhuma cena, só a faixa, hashes iguais) e, da revisão, P8f o menu de A aberto na cena
   (a cena anda; nem o J segurado nem o H a pulam, o H abre a Ajuda), P8g B em pé na cena (a de B congela; A não lê "vendo a
-  cena"), P8h o fim da espera sem piscar "ainda não voltou ao jogo" e P8i o selo aceso à força na cena com display none; P10
+  cena"), P8h o fim da espera sem piscar "ainda não voltou ao jogo" e P8i o selo aceso à força (desde o item 42, o sinal) na cena com display none; P10
   (item 129; `--so p10`; uma sessão de 568×320, a semente achada em Node com o 1º gol cedo do time de A — hoje a 62, tick
   1239 —, A com `?comemoracao=1&replay=1`, B com os dois desligados): o menu de A aberto (pela API) em cada cena, uma tecla
   ou botão por vez com o menu reaberto antes — P10a a comemoração (P fecha o menu; J segurado, H, Esc, Enter e o A do
@@ -5296,6 +5440,66 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   cena", nunca "conexão parou", sem piscar) e o `legacy-total-match/ferramentas/testar-online3d.mjs --golaco` G1c (a Ana
   com a cena ligada e o Bruno desligada: `ligada()` verdadeiro nos dois quadros, pela porta do TM) completam. (O Chromium sem
   GPU daqui desenha ~6 quadros/s com duas abas: o teste espera passos, não tempo.)
+
+### A volta depois de recarregar (item 44, categoria H; 02/12)
+Pedido na FILA (item 44): recarregar a página no meio da partida online acabava o jogo (o W.O. ou a dessincronia; nada era
+guardado e o `onDisconnect` do TM apagava a sala ou tirava o convidado). Agora quem recarrega VOLTA à partida pelo replay das
+entradas; quem ficou espera parado (o lockstep) e vê o aviso. Só na sala do Online 3D (o pedido com `online.volta`); o par do
+Modo Leilão e as salas antigas do TM continuam como antes (a ligação que cai é o simulado). Pesquisa: o "catch up" do Factorio
+(FFF #147 e #415: as ações guardadas enquanto quem entra baixa o mapa, ele avança mais rápido que o tempo real até alcançar; a
+pausa até ele carregar), o espectador do GGPO/GGRS (o anfitrião manda só as entradas CONFIRMADAS e o espectador refaz o estado) e o
+"Recover Game" do StarCraft II (o replay até o ponto da queda e a partida continua dali) — nunca um retrato do mundo: um campo
+esquecido nele separaria os dois mundos em silêncio. As escolhas no "Depende do dono" 54 da `FILA.md`.
+- **O log (`online.js`, puro; no fecho do hash, sem mudar a partida)**: `passou` guarda as ações que rodaram (`s.feitas`);
+  `logDaSessao(s)` (quem ficou) = `{v, lado, n, D, loc (as minhas entradas desde o passo 0), rem (as do outro, só as CONFIRMADAS:
+  até o remSeq — o que veio depois de um buraco é esquecido), acoes: [[n, time, ação]…] (as que rodaram e as que esperam), hashes}`
+  e liga o `s.esperaVolta` (até o `outroVoltou`, nenhum pacote do jogo entra: um pacote VELHO do aparelho que caiu gravaria
+  entradas que o novo produz de novo — R2b); `logValido`; `retomarSessao(s, log)` (quem volta: a sessão vira a do log, o passo no
+  0, o atraso o maior dos dois); `completarVolta` (as entradas até n + D, neutras); `logParaTexto`/`logDoTexto` (as repetições
+  compactadas — contagem + 9 bytes — e base64: a partida mais longa, 2 × 10 min, ~46 KB com a pessoa do teste e ~1,9 MB com o
+  analógico mudando a cada passo, ~120 pedaços de 16 mil caracteres na porta do TM).
+- **A página (`online-pagina.js`)**, pelo canal confiável: quem volta manda `{tipo: 'retomar', lado, id}` a cada 1 s (até 45 s);
+  quem ficou (com `volta.aceita`) responde `{tipo: 'log', para: id, log}` — o MESMO log para o mesmo pedido, com as pausas
+  combinadas que restavam ao outro — ou `{tipo: 'logNao', motivo}` (a partida encerrada; os dois voltando); quem volta manda o
+  andamento `{tipo: 'voltando', p}` (~3 por segundo), os hashes dos marcos refeitos e `{tipo: 'retomado', n}`. Nenhum pacote do jogo
+  de quem volta antes do fim dos passos refeitos. Os avisos de quem ficou (`textosEsperaVolta`, `textosVoltando`, puros): a
+  ligação caída com a volta ligada — "A ligação com {nome} caiu." · "Esperando {nome} voltar · 1:28" por `VOLTA_MS` 90 s SEM
+  W.O. (a contagem desde o último pacote); depois "{nome} não voltou." com o W.O. de sempre e o "Esperar mais" —; o outro voltando
+  — "{nome} está voltando à partida…" · "Refazendo a partida · 37%" (sem notícia dele por 20 s, a espera de antes). Depois de a
+  ligação reabrir, o 'religar' (restartIce) não vai por 60 s.
+- **A página que volta (`main.js` `RETOMAR_ON` + `js/online-volta.js`, sob demanda só nesse aparelho; no `main.js` ficam o passo
+  refeito e o desenho do fim)**: o pedido do TM com `online.retomar` (nos testes do BroadcastChannel, a marca
+  da aba no sessionStorage, gravada no 1º passo jogado; `?volta=0` desliga): sem a tela antes do jogo nem o pré-jogo, o mundo nasce
+  do pedido no tick 0 e a tela de carregar fica por cima ("Voltando à partida… N%"); com o log, os passos são REFEITOS sem desenhar
+  em pedaços de 40 ms (um MessageChannel: com a aba escondida o rAF para) — `passoOnline`, a súmula e o autor do gol, como o
+  "Simular o resto" —, com o hash conferido a cada 60 passos contra os do outro (a diferença = a dessincronia de sempre); no fim,
+  `completarVolta`, os hashes e o 'retomado', e o desenho volta do estado do mundo (os replays e as cenas do que passou não
+  existem; com o fim já apitado, a faixa do fim). Não deu (o outro não respondeu, a partida acabou, o log com erro): o aviso e, no
+  TM, `tm3d:sair {motivo: 'volta', online: {volta}}`. Medido no Node: ~0,45–0,75 ms por passo refeito (uma partida de 2 × 4 min
+  inteira, ~31 mil passos, ~15–25 s; no celular, mais).
+- **No TM (`online3d.js`)**: a CHAVE de cada aparelho (128 bits, `crypto.getRandomValues`) sorteada quando o 3D abre e trocada pela
+  ligação DIRETA (`{c: 'sala', tipo: 'chave'}`; nunca pelo banco); a aba lembra a partida no sessionStorage
+  (`tm:online3d:volta`: o código, o papel, a partida, a conta e as duas chaves; até 30 min); na partida, o `onDisconnect` deixa a
+  MARCA `caiuA`/`caiuC` (a hora do servidor) no lugar de apagar a sala ou tirar o convidado (a marca que ficou com a conexão do
+  banco caindo e voltando sai e ele se arma de novo). A página recarregada (`app.js` → a tela do Online 3D com `{volta: true}`)
+  confere a conta (o uid do lado dela na sala), a sala jogando a mesma partida e as chaves, escreve `voltaA`/`voltaC` e liga de
+  novo (`confronto` `voltar()`: o anfitrião oferece, a 1ª oferta pela hora; o convidado espera a oferta de quem ficou, que religa
+  ao ver o aviso: `religarVolta()`). Com a ligação nova aberta, quem volta manda `{tipo: 'volta', chave, uid, versaoTM}`; quem ficou
+  só deixa a ligação chegar ao 3D depois de conferir a chave que ele mandou quando o 3D abriu, a conta e a versão
+  (`{tipo: 'voltaOk', chave}` + o `pedido` da partida com `retomar`; senão `voltaNao` e a ligação fecha); quem volta confere a chave
+  de quem ficou e abre o 3D com o pedido (`online.retomar`). Antes da chave conferida nada passa entre a ligação nova e o 3D
+  (pacotes, controle, estado). A ligação conferida ABERTA não sai por um aviso no banco (quem só tem o código não derruba a
+  partida); a volta fica pendente até ela cair. No fim (ou ao sair), a marca da aba e as do banco saem e o `onDisconnect` do saguão
+  volta.
+- **Testes**: `teste-online` R1–R4 (`--so volta`: o log pelo texto e 12 logs ruins; o mesmo jogo depois da volta em 6 quedas —
+  perda, pacotes velhos depois do log, quem fica num replay, edições e uma ação pendente, duas quedas, o anfitrião —; a
+  dessincronia pelo log; o tamanho), `teste-online-tela --so volta` (R1–R5: B recarrega e volta, A espera sem W.O. vendo B
+  voltar, o mesmo passo e o mesmo hash — também os passos refeitos —, A recarrega também, a partida inteira com a mesma súmula) e
+  `legacy-total-match/ferramentas/testar-online3d.mjs --caso volta` (W1–W8 no banco falso com o WebRTC de verdade: as chaves fora
+  do banco, a marca caiuC, a volta do convidado e a da anfitriã, a mesma conta com a chave errada recusada pela anfitriã, a marca
+  certa com outra conta recusada no aparelho, o aviso falso no banco que não derruba a partida, o fim que limpa as marcas; com
+  `--golaco`, WG1–WG3: o GOLAÇO de verdade nos dois aparelhos, o Bruno recarrega e o 3D dele volta pelo log que passa pela porta
+  do TM, no mesmo passo e hash). Sem a volta, `hash-igual` e `hash-partida` IGUAIS.
 
 ### As salas antigas do TM jogadas em 3D (item 40, categoria G; 01/12)
 O Online de salas do TM (`legacy-total-match/js/online.js`: a sala por código com os amigos) e o Duelo por código do Ultimate
@@ -7601,6 +7805,69 @@ força 1 ÷ 0: o gramado na sombra escurece e o ao sol fica, os jogadores també
 escurece de novo e aparece sem ela, de noite nada), 16f–16h no Golaço (o painel da torre, as fatias no tempo ocioso, as mesmas
 chamadas e triângulos que com `?sombra=0`, +1 textura).
 
+## Fotógrafos atrás do gol (item 48; contrato)
+Pedido (a fila antiga do dono: "fotógrafos atrás do gol (hoje péssimos)"; a linha 48 da FILA, categoria I). Pesquisa e fontes em
+`PESQUISA-ESTADIO.md` §21; as escolhas que o dono pode trocar no "Depende do dono" 53 da `FILA.md`. **Só desenho**: `fecho-hash
+--diff` 0 (o `config.js` não se toca), `hash-igual` e `hash-partida` IGUAIS contra a main; nada lê nem escreve o mundo.
+
+**A conta (`js/render/fotografos-dados.js`, PURO: sem three.js nem DOM, fora do fecho; importa só o `config.js` e o
+`estadio-forma.js`).**
+- `FOTOGRAFOS` (as constantes: quantos por qualidade — Baixa 12, Média 20, Alta 28 —, `ladoCa` 0,7, as `zonas` de z — o lado de cá
+  do gol [7,6; 30,2] e o de lá [−30,4; −24,6] —, `grupoBandeira`, `passo`, `recuo` 1,0 / `recuoMin` 0,5 m do fundo das placas à
+  pelve, `folga`, `joelho`, as `cores` FICTÍCIAS — o colete laranja da imprensa e o amarelo-limão dos clubes e agências, sem marca
+  nem número —, `reacao` — as molas da mira, os limites, o raio em que a câmera sobe, o lance quente, os tempos —, `flash` e `lod`).
+- `posicoesFotografos(qualidade, {solido, n})` → `[{i, lado (±1: a ponta x), x, z, rumo, pose (0 banquinho | 1 joelho), colete,
+  pele, cabelo, manga, calca, lenteBranca, temFlash, w, raio, quente, fase}]`: por ponta, o grupo perto do gol e o da bandeira no
+  lado de cá e o da bandeira no de lá; o rumo para a marca do pênalti puxada para o lado dele; o lugar só vale se NENHUM ponto do
+  corpo (`pontosFotografo`, nas miras extremas e com a câmera no colo e no olho) fica na frente da face das placas nem a menos de
+  `folga` de um sólido (`solidoSemChao`: o `solidoEm` do jogo, sem o lado de fora e sem o chão — a planta ligada, se houver); sem
+  lugar, chega a pelve até `recuoMin` e, sem lugar ainda, fica de fora. Sorteio fixo próprio (`sorteio(a, b)`), nunca o `m.rng`.
+- A pose: `POSES` (as pernas, a pelve, a inclinação e o pé do monopé de cada uma), `criarQuadros()`, `quadrosFotografo(f, y, q, e,
+  Q)` → os 4 quadros rígidos no mundo (a base, o tronco — que gira `torcao` da mira e se inclina mais com a câmera no olho —, a
+  cabeça — a mira, um pouco menos para baixo no visor — e a câmera — do colo, `DESCANSO`, ao olho direito com e = 1) e as juntas
+  dinâmicas `JF` (os ombros, os cotovelos pela IK de dois ossos — 0,29 e 0,27 m, a dobra para baixo e para fora —, as mãos na
+  câmera, o pé e o topo do monopé e o emissor do flash). `pontosFotografo(f, y, q, e)` → as esferas do corpo (os testes).
+- A reação (`criarEstadoFotografos(lista)`, `passoFotografos(est, lista, ctx, dt)`; ctx = `{alvo: {x, y, z}, comemora (±1 | 0),
+  noite, prejogo, corte}`): a mira (guinada no quadro da base e arfagem) por uma mola crítica de cada um (7–10 rad/s) até o alvo, com
+  limites; a câmera erguida (e) sobe em `sobe` 0,3 s com o alvo a menos de `raio` (30–42 m) do meio do gol DA PONTA dele (ou na
+  comemoração na ponta dele) e desce em `desce` 0,85 s fora disso (+6 m de folga); no pré-jogo metade com a câmera no olho, sem
+  flash; o flash só com `flash.ligado`, de noite, com o flash na câmera, a câmera no olho (> 0,9) e o lance quente (a menos de
+  `quente`, 15–24 m) — em rajadas: vagas de `intervalo` 0,28–0,75 s, cada uma com `chance`, o brilho de `dur` 0,075 s. dt = 0: nada
+  muda. `est.forcado` (testes e prints): o flash de quem tem, com essa força.
+- O modelo: `modeloFotografo(f, lod)` → `{desc (RIG = 8 números por vértice: o quadro rígido e o ponto/normal locais, ou o segmento
+  entre juntas), cor (rgb linear), idx, nv, nt}`; lod 0 (~270 triângulos) e lod 1 (a LOD baixa, 30); `montarFotografo(M, Q, pos,
+  nrm, ofs)` escreve os vértices no mundo; os triângulos rígidos virados para fora na construção. `nivelPelaDistancia(d, ant)`: 0
+  perto até `lod.perto` 38 m (volta a longe só depois de + `folga` 4), 1 longe até `lod.longe` 76 m, −1 fora (volta só abaixo de
+  76). `esferaFotografo(f)`: a esfera que envolve o corpo em todas as miras (o corte pela câmera). `pontoFlash(Q)`,
+  `raioCruzaEsferas(c, d, esferas, folga, ate)` (os testes dos cones).
+
+**O desenho (`js/render/fotografos.js`, three; SOB DEMANDA: `main.js SOB.fotografos`, `?fotografos=0` nunca baixa).**
+- `criarFotografos(cena, {qualidade, hora, sombras})` → `{malha, brilho, lista, estado, info, vertices, atualizar(dt, ctx, camera,
+  desenha), mirar(ctx), acender(k | null), mostrar(v), definirHora(h), definirQualidade(q, sombras), refazer(), dispose()}`.
+- A MALHA (1 chamada): uma `InstancedBufferGeometry` de 1 instância (0 = nada, nenhuma chamada) com os vértices dos fotógrafos no
+  quadro montados a cada quadro na CPU — o corte por fotógrafo (a esfera contra a câmera) e o nível pela distância; as cores e os
+  índices só quando a sequência (quem, qual nível) muda; `MeshLambertMaterial` com as cores por vértice, a sombra do estádio
+  (`comSombraEstadio`), a luz falsa dos sinalizadores (`UNIFORMS_LUZ`) e a do flash (`UNIFORMS_FLASH`: até `vagasLuz` pontos,
+  `alcance` 0,7 m à frente da lente, `raioLuz` 1 m; só neste material); faz e recebe a sombra dos jogadores com as sombras da
+  qualidade. No 1º quadro desenhado entra com 0 instâncias (o programa compila sem desenho).
+- O BRILHO do flash (+1 chamada só enquanto algum dispara): quadros aditivos virados para a câmera (montados na CPU), 0,2–0,34 m de
+  meia largura, um disco suave sem névoa; até `flash.max` 8.
+- `main.js`: `atualizarFotografos(dt, camera, renderizar, bola, prejogo)` depois da `torcida.atualizar` no jogo (a bola desenhada;
+  na comemoração, o autor com os da ponta do gol), no replay (a bola do replay, o tempo do replay) e no pré-jogo
+  (`render/prejogo.js` ctx `aoQuadro`: o alvo no meio da fila); `definirHora` e `aplicarQualidade` passam adiante. API
+  `__golaco.estadio.fotografos` = `{info, lista, estado, vertices, malha, brilho, obj}` (null até chegar); `sobDemanda` conta o
+  `fotografos`.
+- As câmeras com a conta pura para os testes: `render/enquadramento.js CAMERA_GOL` e `poseCameraGol(gx, gz, pequena)` (o
+  `render/camera.js` reexporta a constante e usa a pose), `render/replay-roteiro.js poseAtrasReplay(s, lx, ly, lz)` (o plano 'atras'
+  do `render/replay.js`).
+
+**Os testes.** `teste-fotografos` (Node, padrão; P1–P5 os lugares no Golaço e nas 105 plantas, C1–C3 os cones — a câmera do gol
+PELA boca do gol, com a contraprova; o plano "atrás do gol" do replay e a "Atrás" do Livre da lente ATÉ o lance e a boca —, T1 os
+trilhos do pré-jogo, M1–M5 o modelo, R1–R6 a reação, X1 a pureza e o fecho, K1 o custo) e `teste-estadio` 17 (navegador, CI;
+`--so-fotografos`: a pré-carga, a TV da saída sem nenhum, de perto +1 chamada e os triângulos, a malha = o JS, a LOD baixa, o flash
+de noite, a partida ao vivo, `?fotografos=0`). O custo do pré-jogo: `teste-prejogo` item 7 (o pior plano ≤ 40 chamadas e ≤ 130 mil
+triângulos) e a ferramenta `tools/medir-prejogo-planos.mjs` (plano a plano).
+
 ## O físico de cada jogador (30/11; PR #666; contrato)
 
 O dono (30/11): "a altura. e o físico dos jogadores tem que ser mais real, e baseado na real e parecido". SÓ DESENHO: o
@@ -7712,3 +7979,45 @@ mudam. Pesquisa: `PESQUISA-ETAPA5.md` "O físico de cada jogador".
   pose e a expressão do índice (`foto.av`, o R7) são as medidas na foto usada.
 - O autor do crédito sai do nome do modelo Creator quando a página o usa (`commons_paginas.py autor_da_celula`).
 - O índice, as texturas, as formas e os créditos saem do `processar_liga.py` da árvore; quem não mudou fica com os mesmos bytes.
+
+## As telas da categoria F (02/12; itens 82, 83, 94, 96, 97, 103, 104, 105 e 110; complementa "Pausa (item 58)", "Tela antes do jogo (item 64)", "Pré-jogo", "Cenas das paradas" e "Placar (17/10)")
+
+- **O minuto dos acréscimos (item 82).** A súmula (`sumula.js`, fora do fecho) põe no gol e no cartão dos acréscimos o campo
+  OPCIONAL `acrescimo` (os minutos já decorridos: `acrescimoTM(m)`, a mesma conta do "+N" do placar; ausente no tempo normal). O
+  texto é `relogio-placar.js textoMinuto(minuto, acrescimo)` ("45+2'", "90+3'"; sem acréscimo, "45'"), usado pela tarja das cenas
+  (`cenas-tela.js textoAutor`) e pelas faixas do "Simular o resto" e do "Avançar até entrar" (`main.js`). O `resultadoTM` NÃO muda:
+  o minuto vai ao TM como antes (45/90) e com as mesmas chaves.
+- **O capitão (item 97).** `capitao.js capitaoDe(ids, ficha, excluir)` (puro, fora do fecho) é a ÚNICA regra: o de linha de maior
+  nível; empate, o menor número. A fila do pré-jogo (`cortejo.js`, excluindo o goleiro) e o cartão da pausa (`main.js
+  dadosPausaTime`, no time que vai valer, sem os expulsos) a chamam. O "C" (`.pt-capitao`) é desenho; o resumo do leitor de tela
+  diz "Capitão: N Nome.". O fôlego espera o cansaço na partida.
+- **A pausa com o 3D parado (item 96).** Com a pausa, a Ajuda ou o Editar time abertos, fora do online, dos prints e do
+  `?pausa3d=1`, o laço não desenha: `main.js pausaParada()` deixa passar só os `PAUSA_QUADROS` (2) quadros pedidos por
+  `redesenharPausa()` — a abertura da pausa, todo `comando()`, o `redimensionar`, o `cena3d.aoRecriar` e a volta do Editar time.
+  Peça nova da pausa que muda o que se vê atrás dela chama `redesenharPausa()`. O som continua a cada quadro. API:
+  `__golaco.pausa.desenhos3d` (a conta dos desenhos) e `parada`.
+- **A Ajuda é um nível da pausa (item 94).** `#ajuda` é um submenu do `#menu` (`hud.js SUBMENUS.ajuda`), não uma sobreposição: o
+  Voltar, o título e as abas Teclado · Controle · Toque (`role=tablist`; a aba do aparelho em uso, pelo `#menu[data-entrada]`); só a
+  lista (`.ajuda-conteudo`, `data-foco="rolar"`) rola, dentro da faixa. Controle: cima/baixo rolam a lista, esquerda/direita trocam a
+  aba. O H abre e fecha (de volta ao 1º nível se veio dele; na tela antes do jogo, à tela); o P e o Start fecham tudo; o Esc volta um
+  nível. `hud.ajudaAberta` = o menu aberto com esse submenu; `hud.abrirAjuda()` abre a pausa se ela estiver fechada.
+- **Os nomes nos discos da Visão tática (item 103).** `prepartida.js etiquetasVisao(L, V, nomes, medir)` (puro; `PREPARTIDA.etiqueta`)
+  põe o nome de camisa embaixo, em cima ou ao lado de cada disco, na largura que sobra sem encostar em disco, nome, borda do campinho
+  nem cantos; com menos de 370 px de altura de tela no celular, nenhum. A tela só desenha (`.pp-etq.fixo`).
+- **O selo da competição no PC (item 104).** No PC a faixa da competição leva o escudo desenhado (`prepartida-tela.js IC.selo`, a
+  altura da faixa, 6vh: de 5% a 11% da altura) e o nome a 2,9vh; no celular, o ícone de sempre. O pedido do TM manda o nome, não a
+  logo.
+- **A foto nas cartas da escalação (item 110).** `escalacao-tela.js fotoNaCarta(T, alturaTela)` (puro): no PC, a foto quadrada ao
+  lado do número com 0,44 da altura da carta, só onde a carta inteira cabe com ela; no celular (≤ 480 px de altura) 0. A foto é a
+  `fotoDe(id)` do `criarEscalacaoTela(raiz, ident, {fotoDe})` (`main.js fotoPronta`: só a já decodificada); a que chega depois entra
+  no próximo quadro. A conta do item 29 (`tamanhoEscalacao`, `tamanhosDasFolhas`) não muda.
+- **O Editar time com a cara da tela antes do jogo (item 105).** `carta-tm.js` (puro, fora do fecho; sob demanda) guarda a
+  `raridade(nota)` (os cortes do `ultimate.js rarOf`; o `prepartida.js` a reexporta) e o `svgBusto(camisa, classe)`. As cartas do
+  campinho levam a classe `r-b|s|g|l` pela nota MOSTRADA (`r-n` com as notas escondidas), a moldura `.c-mold` (camada atrás do
+  conteúdo, z-index −1 com `isolation`; o botão não recorta: o anel do foco fica fora do chanfro), o filete `.c-filete` e o busto
+  `.c-rosto` na camisa do time (`opc.camisas(timeId)` do `criarEditorTime`; no goleiro, a do goleiro). O busto entra pelo
+  `ladoRetrato(modo, cw, ch, letraNome)` (≥ 24 px, ≤ 45% da carta; nunca no celular deitado) e sai do campinho inteiro se uma linha
+  de cima não couber. O texto do editor é a Inter TM (`--fonte` na `.editor`), pedida junto com o módulo (`main.js fontesPausa`).
+- **O orçamento do HUD do celular (item 83).** O `teste-hud-minimo` H1g (`--so-grade`) mede a régua do H1 em 19 telas deitadas de
+  aparelho, com e sem entalhe, em 4 letras (DejaVu, Roboto, a Inter TM no lugar da SF Pro e a cara do TM). Peça nova no topo ou na
+  faixa de baixo do celular passa nele e no H1. O `navegador.mjs` serve o CSS do Google Fonts como `text/css`.

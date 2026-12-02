@@ -145,6 +145,8 @@ export function criarSessao(opc = {}) {
     tEco: null, tEcoChegou: 0, rtt: null, rtts: [], ultimoPacote: null, nRemoto: 0, estadoRemoto: 0,
     descartados: 0, recebidos: 0, enviados: 0,
     paradoDesde: null, paradas: 0,
+    feitas: [],              // (item 44) as ações que já rodaram: [n, time, ação] (o log da volta)
+    esperaVolta: false,      // (item 44) o log saiu e o outro ainda não avisou que voltou: os pacotes do jogo não entram
   };
   // os D primeiros passos: entrada neutra (os dois sabem, mas ela vai e volta como qualquer outra)
   const nb = new Uint8Array(BYTES);
@@ -199,6 +201,12 @@ export function entradas(s) {
 /** O passo s.n rodou. */
 export function passou(s) {
   const n = s.n;
+  // (item 44) as ações que RODARAM ficam no histórico (s.feitas): a volta depois de recarregar refaz a partida pelas entradas e
+  // pelas ações (logDaSessao); só as que o passo usou (a entrada marcada com AÇÃO), na ordem dos times
+  for (const t of [0, 1]) {
+    const meu = t === s.lado, a = (meu ? s.acoesLoc : s.acoesRem).get(n), f = meu ? s.loc : s.rem;
+    if (a && (f.buf[n * BYTES + 5] & F_ACAO)) s.feitas.push([n, t, a]);
+  }
   s.acoesLoc.delete(n); s.acoesRem.delete(n);
   s.n = n + 1;
 }
@@ -256,6 +264,10 @@ export function lerPacote(ab) {
 
 /** Recebe um pacote do outro aparelho (agoraMs = o meu relógio). Devolve false se foi descartado. */
 export function receber(s, ab, agoraMs) {
+  // (item 44) o log da volta já saiu: até o outro dizer que voltou (outroVoltou), nenhum pacote do jogo entra — um pacote VELHO do
+  // aparelho que caiu (ainda no caminho) gravaria entradas que o aparelho novo vai produzir de novo, diferentes. Os do aparelho
+  // novo que chegarem antes do aviso dele não fazem falta: o pacote manda de novo tudo o que eu ainda não confirmei
+  if (s.esperaVolta) { s.descartados++; return false; }
   const p = lerPacote(ab);
   // o n0 tem de estar perto do que já sei (nem atrás de tudo que confirmei, nem muito à frente)
   if (!p || p.n0 > s.remSeq + 64 || p.ack > s.prod) { s.descartados++; return false; }
@@ -362,4 +374,188 @@ export function estadoConexao(s, agoraMs) {
 export function marcarParado(s, parado, agoraMs) {
   if (parado) { if (s.paradoDesde == null) { s.paradoDesde = agoraMs; s.paradas++; } }
   else s.paradoDesde = null;
+}
+
+// ------------------------------------------------------------------ a volta depois de recarregar (item 44)
+// Contrato "Online 1×1", parte "A volta depois de recarregar (item 44)". Quem recarrega a página no meio da partida perde o mundo
+// e a sessão; quem ficou tem tudo o que importa: as SUAS entradas desde o passo 0 (s.loc), as do outro que chegaram EM ORDEM
+// (s.rem até o remSeq), as ações (s.feitas e as que ainda esperam) e os hashes dos últimos 64 marcos. Com isso — o LOG —, o que
+// volta refaz o mundo do passo 0 pela MESMA conta (passoOnline com as mesmas entradas: a simulação é determinística) e confere o
+// hash a cada 60 passos. É o "catch up" do Factorio (FFF #147: as ações guardadas enquanto o novo baixa o mapa, e ele avança
+// mais rápido que o tempo real até alcançar) e o espectador do GGPO/GGRS (o anfitrião manda só as entradas CONFIRMADAS; o
+// espectador refaz o estado) — nunca um retrato do mundo: um campo esquecido no retrato separaria os dois mundos em silêncio.
+// Quem ficou PARA esperando (o lockstep: sem a entrada do outro o passo não roda), então nada da partida anda sem o outro.
+export const LOG_V = 1;
+/** Passos no máximo num log (~4,8 h a 60 por segundo: a partida mais longa tem ~76 mil). */
+export const LOG_MAX_PASSOS = 1 << 20;
+
+/**
+ * O log da volta (quem ficou; item 44): {v, lado (o MEU), n (o meu próximo passo), D, loc (as minhas entradas, [0, prod)), rem (as
+ * do outro, [0, remSeq)), acoes: [[n, time, ação], …] (as que rodaram e as que esperam), hashes: [[n, h], …]}. Só as entradas
+ * CONFIRMADAS do outro: as que chegaram depois de um buraco (além do remSeq) são ESQUECIDAS aqui — o aparelho velho que as mandou
+ * não existe mais e o novo produz outras para esses passos; guardadas, elas ganhariam das novas no receber (que não grava por
+ * cima) e os dois mundos se separariam. Chamar uma vez por volta (o pedido repetido recebe o MESMO log: online-pagina.js).
+ */
+export function logDaSessao(s) {
+  s.esperaVolta = true;
+  for (let n = s.remSeq; n < s.rem.tem.length; n++) s.rem.tem[n] = 0;
+  for (const n of [...s.acoesRem.keys()]) if (n >= s.remSeq) s.acoesRem.delete(n);
+  const acoes = s.feitas.map(([n, t, a]) => [n, t, a]);
+  for (const [n, a] of s.acoesLoc) if (n >= s.n && n < s.prod) acoes.push([n, s.lado, a]);
+  for (const [n, a] of s.acoesRem) if (n >= s.n) acoes.push([n, 1 - s.lado, a]);
+  return {
+    v: LOG_V, lado: s.lado, n: s.n, D: s.D,
+    loc: s.loc.buf.slice(0, s.prod * BYTES), rem: s.rem.buf.slice(0, s.remSeq * BYTES),
+    acoes, hashes: [...s.hashesLoc],
+  };
+}
+
+/** O log é válido para a sessão de quem volta (lado = o meu)? Confere tudo: o outro aparelho é que mandou. */
+export function logValido(log, lado) {
+  if (!log || typeof log !== 'object' || log.v !== LOG_V || log.lado !== 1 - lado) return false;
+  if (!(log.loc instanceof Uint8Array) || !(log.rem instanceof Uint8Array)) return false;
+  if (log.loc.length % BYTES || log.rem.length % BYTES) return false;
+  const nDele = log.loc.length / BYTES, nMeu = log.rem.length / BYTES;
+  if (nDele > LOG_MAX_PASSOS || nMeu > LOG_MAX_PASSOS) return false;
+  if (!Number.isInteger(log.n) || log.n < 0 || log.n > Math.min(nDele, nMeu)) return false;
+  if (!Number.isInteger(log.D) || log.D < D_MIN || log.D > D_MAX) return false;
+  for (let i = 0; i < nDele; i++) if (!entradaValida(log.loc, i * BYTES)) return false;
+  for (let i = 0; i < nMeu; i++) if (!entradaValida(log.rem, i * BYTES)) return false;
+  if (!Array.isArray(log.acoes) || !Array.isArray(log.hashes)) return false;
+  for (const x of log.acoes) {
+    if (!Array.isArray(x) || x.length !== 3) return false;
+    const [n, t, a] = x;
+    if (!Number.isInteger(n) || n < 0 || (t !== 0 && t !== 1) || !a || typeof a !== 'object' || a.time !== t) return false;
+    if (n >= (t === lado ? nMeu : nDele)) return false;
+  }
+  for (const x of log.hashes) {
+    if (!Array.isArray(x) || x.length !== 2 || !Number.isInteger(x[0]) || x[0] < 0 || x[0] % HASH_CADA) return false;
+    if (!Number.isInteger(x[1]) || x[1] < 0 || x[1] > 0xffffffff) return false;
+  }
+  return true;
+}
+
+/**
+ * Quem volta (item 44): a sessão `s` (a de criarSessao, com o MEU lado) passa a ser a do log — as minhas entradas são as que o
+ * outro guardou de mim, as dele as que ele mandou; o passo volta a 0 (o mundo novo, recriado do pedido, também está no 0) e a
+ * página refaz os passos SEM desenhar (podePassar → entradas → passoOnline → passou → registrarHash, conferindo com os hashes
+ * do outro) até o alvo `s.voltaAlvo`; depois completarVolta. O atraso fica o maior entre o meu e o do outro (a rede de agora).
+ * Devolve false (e não mexe em nada) se o log não vale.
+ */
+export function retomarSessao(s, log) {
+  if (!logValido(log, s.lado)) return false;
+  const nMeu = log.rem.length / BYTES, nDele = log.loc.length / BYTES;
+  const loc = criarFita(), rem = criarFita();
+  garantir(loc, nMeu); garantir(rem, nDele);
+  loc.buf.set(log.rem, 0); loc.tem.fill(1, 0, nMeu);
+  rem.buf.set(log.loc, 0); rem.tem.fill(1, 0, nDele);
+  s.loc = loc; s.rem = rem;
+  s.n = 0; s.prod = nMeu; s.remSeq = nDele; s.ackDoOutro = nMeu;
+  s.D = Math.max(s.D, log.D);
+  s.acoesLoc = new Map(); s.acoesRem = new Map(); s.feitas = [];
+  for (const [n, t, a] of log.acoes) (t === s.lado ? s.acoesLoc : s.acoesRem).set(n, a);
+  s.hashesLoc = new Map(); s.hashesRem = new Map(log.hashes.map(([n, h]) => [n, h >>> 0])); s.dessinc = null;
+  s.tEco = null; s.tEcoChegou = 0; s.rtt = null; s.rtts = []; s.ultimoPacote = null; s.nRemoto = 0; s.estadoRemoto = 0;
+  s.vantagem = null; s.paradoDesde = null;
+  s.voltaAlvo = Math.min(nMeu, nDele);
+  return true;
+}
+
+/** Depois dos passos refeitos: as minhas entradas até n + D (neutras, como as D primeiras da partida). Devolve quantas produziu. */
+export function completarVolta(s) {
+  let k = 0;
+  while (s.prod < s.n + s.D) { produzir(s, NEUTRA); k++; }
+  return k;
+}
+
+/**
+ * Quem ficou, quando o outro avisa que voltou (o 'retomado' do canal confiável, depois dos passos refeitos e antes dos pacotes
+ * novos dele): os pacotes do jogo voltam a entrar e a média da vantagem de quadro recomeça (a de antes mediu o outro parado).
+ */
+export function outroVoltou(s) {
+  s.esperaVolta = false;
+  s.vantagem = null;
+}
+
+// ------------------------------------------------------------------ o log pela rede (texto: o canal de controle é JSON)
+// As entradas se repetem muito (o analógico parado, o bit IA, a bola parada): cada sequência de entradas IGUAIS vai uma vez, com
+// a contagem (varint) antes dos 9 bytes; depois, base64. Uma partida de 2 × 4 min (~31 mil passos por lado) cabe em dezenas de KB.
+function compactar(buf) {
+  const n = buf.length / BYTES, saida = [];
+  let i = 0;
+  while (i < n) {
+    let j = i + 1;
+    while (j < n && iguais(buf, i, j)) j++;
+    let k = j - i;
+    while (k >= 0x80) { saida.push((k & 0x7f) | 0x80); k >>>= 7; }
+    saida.push(k);
+    for (let b = 0; b < BYTES; b++) saida.push(buf[i * BYTES + b]);
+    i = j;
+  }
+  return Uint8Array.from(saida);
+}
+function iguais(buf, i, j) {
+  for (let b = 0; b < BYTES; b++) if (buf[i * BYTES + b] !== buf[j * BYTES + b]) return false;
+  return true;
+}
+/** O contrário de compactar, com `n` entradas exatas (null se não fecha). */
+function expandir(c, n) {
+  if (!Number.isInteger(n) || n < 0 || n > LOG_MAX_PASSOS) return null;
+  const out = new Uint8Array(n * BYTES);
+  let o = 0, i = 0;
+  while (i < c.length) {
+    let k = 0, sh = 0, b;
+    do { if (i >= c.length || sh > 21) return null; b = c[i++]; k |= (b & 0x7f) << sh; sh += 7; } while (b & 0x80);
+    if (k < 1 || i + BYTES > c.length || o + k > n) return null;
+    for (let r = 0; r < k; r++) for (let x = 0; x < BYTES; x++) out[(o + r) * BYTES + x] = c[i + x];
+    o += k; i += BYTES;
+  }
+  return o === n ? out : null;
+}
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function paraB64(u8) {
+  let s = '';
+  for (let i = 0; i < u8.length; i += 3) {
+    const a = u8[i], b = i + 1 < u8.length ? u8[i + 1] : 0, c = i + 2 < u8.length ? u8[i + 2] : 0;
+    s += B64[a >> 2] + B64[((a & 3) << 4) | (b >> 4)] + (i + 1 < u8.length ? B64[((b & 15) << 2) | (c >> 6)] : '=') + (i + 2 < u8.length ? B64[c & 63] : '=');
+  }
+  return s;
+}
+const B64_INV = (() => { const t = new Int16Array(128).fill(-1); for (let i = 0; i < 64; i++) t[B64.charCodeAt(i)] = i; return t; })();
+function deB64(s) {
+  if (typeof s !== 'string' || s.length % 4) return null;
+  const pad = s.endsWith('==') ? 2 : s.endsWith('=') ? 1 : 0, n = s.length / 4 * 3 - pad;
+  const out = new Uint8Array(n);
+  let o = 0;
+  for (let i = 0; i < s.length; i += 4) {
+    let x = 0;
+    for (let k = 0; k < 4; k++) {
+      const c = s.charCodeAt(i + k);
+      let v;
+      if (c === 61) { if (i + 4 !== s.length || k < 4 - pad) return null; v = 0; }   // '=' só no fim
+      else { v = c < 128 ? B64_INV[c] : -1; if (v < 0) return null; }
+      x = (x << 6) | v;
+    }
+    if (o < n) out[o++] = (x >> 16) & 255;
+    if (o < n) out[o++] = (x >> 8) & 255;
+    if (o < n) out[o++] = x & 255;
+  }
+  return out;
+}
+/** O log como objeto de texto (JSON) para o canal de controle. */
+export function logParaTexto(log) {
+  return {
+    v: log.v, lado: log.lado, n: log.n, D: log.D,
+    nLoc: log.loc.length / BYTES, loc: paraB64(compactar(log.loc)), nRem: log.rem.length / BYTES, rem: paraB64(compactar(log.rem)),
+    acoes: log.acoes, hashes: log.hashes,
+  };
+}
+/** O contrário (null se não fecha; a validação de verdade é a do logValido no retomarSessao). */
+export function logDoTexto(o) {
+  if (!o || typeof o !== 'object') return null;
+  const cl = deB64(o.loc), cr = deB64(o.rem);
+  if (!cl || !cr) return null;
+  const loc = expandir(cl, o.nLoc), rem = expandir(cr, o.nRem);
+  if (!loc || !rem) return null;
+  return { v: o.v, lado: o.lado, n: o.n, D: o.D, loc, rem, acoes: o.acoes, hashes: o.hashes };
 }

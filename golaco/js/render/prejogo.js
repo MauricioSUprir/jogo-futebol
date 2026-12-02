@@ -46,7 +46,7 @@ export function criarPrejogo(ctx) {
   const vao = criarVaoPlacas(ctx);
   const tela = criarPrejogoTela({
     aoProximo: () => proximo(), aoPularTudo: () => pularTudo(), aoComecar: () => comecar(), comToque: () => ctx.comToque(),
-    identidade: ctx.identidade ?? null,
+    identidade: ctx.identidade ?? null, fotoDe: ctx.fotoDe ?? null,
   });
   const st = {
     ativo: false, fase: 'parado', modo: null, r: null, t: 0, tAb: 0, i: -1, c: null, previa: null, fotos: new Map(),
@@ -284,6 +284,8 @@ export function criarPrejogo(ctx) {
     bola3d.atualizar(_bola, _q);
     campo.atualizar(agoraMs / 1000, camera(), renderizar);
     torcida.atualizar(agoraMs / 1000, st.emocao, camera(), ctx.som() ? ctx.som().relogioBatida : null, renderizar);
+    // o que a página desenha a mais em cada quadro (os fotógrafos atrás do gol, item 48: main.js atualizarFotografos)
+    if (ctx.aoQuadro) ctx.aoQuadro(dt, camera(), renderizar);
     forcarLadoDeCa();
     if (st.fora) st.fora.atualizar(agoraMs / 1000, camera());
     if (renderizar) { const t0 = performance.now(); cena3d.desenhar(camera()); mq.des += performance.now() - t0; }

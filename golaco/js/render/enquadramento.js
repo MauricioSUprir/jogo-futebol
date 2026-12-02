@@ -11,6 +11,39 @@ function lerp(a, b, t) { return a + (b - a) * t; }
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function suave(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
 
+// Câmera do GOL (o corte depois do gol na partida: render/camera.js efeitoGol com `fechado`; contraprova M5 — o zoom nunca
+// tirava a câmera do lugar, só fechava o quadro): corte seco (o que o diretor de TV faz; corte não enjoa, travelling rápido
+// sim) para um plano fechado na boca do gol: do mesmo lado da câmera de TV (z+, sem inverter esquerda/direita), baixo e bem
+// fora do eixo (~60°) — a rede de fundo estufando de perfil, a bola no bojo e a arquibancada atrás do gol (a torcida
+// explodindo) enchendo o fundo do quadro. Fica até a saída de bola (main.js encerra no 'saida'/'recomeco'; o corte de volta é o
+// da saída); aproxima devagar (o fov fecha 7% em 2,5 s) e dá um tranco curtíssimo na batida. "Reduzir movimento": sem
+// aproximar nem tremer. fov vertical fixo em telas 16:9 ou mais largas (o celular deitado vê mais dos lados); mais estreitas
+// abrem para caber a mesma largura. Aqui (puro) as medidas e a pose sem o tremor (poseCameraGol); o render/camera.js aplica.
+export const CAMERA_GOL = {
+  recuo: 6.5, lateral: 13, altura: 2.6,      // m: antes da linha do gol, para o lado da TV e de altura (~60° do eixo)
+  olharAlem: 1.0, olharY: 1.55, olharBola: 0.2, // olha 1 m além da linha, a 1,55 m de altura, um pouco para o lado da bola
+  fov: 27, aproxima: 0.07, aproximaT: 2.5,
+  celularDesvio: 1.1,                         // m — no celular o olhar vai para a direita (o gol fica longe dos botões)
+  tremor: 0.035, tremorTau: 0.22,
+  maxDuracao: 4,                              // s — sem saída de bola (treino), volta sozinha
+};
+/**
+ * A pose da câmera do gol (sem o tremor) para a bola do gol em (gx, gz): out = {px, py, pz (a lente), lx, ly, lz (o ponto
+ * olhado)}. pequena: o celular (o olhar desviado para a direita, `celularDesvio`).
+ */
+export function poseCameraGol(gx, gz, pequena, out = {}) {
+  const C = CAMERA_GOL, s = gx >= 0 ? 1 : -1, mx = Math.abs(gx);
+  const px = s * (mx - C.recuo), pz = C.lateral;
+  let lx = s * (mx + C.olharAlem), lz = clamp(gz, -3.66, 3.66) * C.olharBola;
+  if (pequena) {
+    // celular: o arco de botões fica à direita — o olhar vai um pouco para a direita e o gol para a esquerda
+    const dx = lx - px, dz = lz - pz, l = Math.hypot(dx, dz) || 1;
+    lx += (-dz / l) * C.celularDesvio; lz += (dx / l) * C.celularDesvio;
+  }
+  out.px = px; out.py = C.altura; out.pz = pz; out.lx = lx; out.ly = C.olharY; out.lz = lz;
+  return out;
+}
+
 /** Mola crítica exata (a mesma de util.js molaCritica), escrevendo no estado: sem alocar. */
 export function mola(est, kx, kv, alvo, w, dt) {
   const y = est[kx] - alvo;
@@ -178,7 +211,11 @@ export const ENQUADRAMENTO = {
   frenteDe: 25, frenteAte: 45, // … que some entre 45 e 25 m da linha de fundo atacada (no último terço a TV centra a bola)
   frenteVel: 6,              // m/s: quanto o espaço à frente anda (uma virada leva ~1 s, nada de tranco a cada roubada)
   histerese: 0.5,            // s seguidos com o outro lado para o espaço à frente virar
-  zonaMorta: 2.0,            // m, em x e em z, separados: o foco desejado só anda quando sai disso (antes da área)
+  zonaMorta: 2.0,            // m, em x e em z, separados: o foco desejado só anda quando sai disso (antes da área) …
+  // … nos planos mais fechados (item 85: a aproximada, 23 m vistos no foco; o retrato) maior: de zonaMorta com ≥ fechadaAte m
+  // vistos (a TV: 42 e 47,7) a zonaFechada com ≤ fechadaDe — com os 2 m da TV, a aproximada com a pessoa passiva ia e voltava
+  // 11,3–11,8 vezes por minuto (a de antes, 10,0); com 3 m, 9,6–9,9, e o atraso p90 6,6 → 7,2 m (o de antes, 10,9)
+  zonaFechada: 3.0, fechadaDe: 23, fechadaAte: 41.9,
   area: { de: 32, ate: 18, limX: 44.5, margem: 0.94 }, // m da linha de fundo: a área e o alto das traves no quadro (|NDC| ≤ margem)
   bola: { x: 0.78, baixo: -0.62, cima: 0.8 },          // NDC: a bola dentro disto no ALVO (embaixo ficam os botões)
   bolaDuro: { x: 0.86, baixo: -0.72, cima: 0.86, tempo: 0.25 }, // NDC: na saída da mola, pela velocidade (volta em `tempo` s)
@@ -193,9 +230,13 @@ export const ENQUADRAMENTO = {
   avanco: 0.5,               // a mola segue o alvo andando com esta fração da velocidade dele (o atraso cai de 0,62 para 0,22 s × v)
   filtroAlvo: 0.12,          // s: a velocidade do alvo filtrada (filtrar atrasa: só a velocidade)
   saltoAlvo: 3,              // m num quadro: o alvo que salta (troca de controlado, entrada da área) vira mola sem tranco
-  acelMax: 150,              // m/s² na soma dos eixos (~175°/s² a 49 m da lente)
+  acelMax: 150,              // m/s² na soma dos eixos (~175°/s² a 49 m da lente) …
+  acelDist: 46,              // … com a lente a até isto do foco (m); mais perto, o teto cai junto (o mesmo giro do olhar em °/s²:
+                             // item 85 — a aproximada, a 18 m do foco, com 150 m/s² ia a 480°/s² no p99,9; a TV, 47–50 m, igual)
   velMax: 36,                // m/s: o foco nunca anda mais que isto (≤ 1,2 m por quadro a 30 qps; o chute mais forte ~35 m/s)
   paradaPerto: 35,           // m da linha atacada: o tiro livre perto (a bola, a área e o gol no quadro, sem espaço à frente)
+  larguraArea: 30,           // m vistos no foco: abaixo disto (a aproximada, o Livre com a Distância baixa), a área que não cabe
+                             // fica só com o gol (item 85); a TV (42 e 47,7 m) cabe sempre — o "meio" do intervalo de antes
   // o controlado TRAVADO (Rumo ao Estrelato no ?tm: só o meu jogador, sem troca — alvo.jCaixa; revisão R2): os pés e a cabeça
   // dentro desta caixa no ALVO quando cabem junto com a bola (prioridade menor: senão, só a bola). Com a troca automática o
   // controlado é quase sempre quem está perto da bola e não precisa dela
@@ -259,6 +300,25 @@ export function preencherAlvo(alvo, m, posDe, bola) {
 const _i = { min: 0, max: 0, y: 0 }, _j = { min: 0, max: 0 }, _l = { x: 0, z: 0 }, _r = { x: 0, z: 0 };
 // os pontos da área que têm de caber: os 4 cantos da grande área e o alto das 2 traves (u = da linha de fundo para dentro)
 const PONTOS_AREA = [[0, 0, AL], [AP, 0, AL], [0, 0, -AL], [AP, 0, -AL], [0, GA, GL], [0, GA, -GL]];
+// (item 85) o plano que não põe a área inteira (a aproximada, 23 m vistos no foco: os 40 m da largura da área não cabem na
+// profundidade do quadro) fica com o gol (o pé e o alto das 2 traves) — a bola e o gol; nem ele: nada da área
+const PONTOS_GOL = [[0, 0, GL], [0, 0, -GL], [0, GA, GL], [0, GA, -GL]];
+/**
+ * O intervalo do foco que põe os pontos `P` (u = da linha de fundo para dentro, y, z) do gol do lado sg com |NDC| ≤ M: o de fz
+ * (out.zmin–zmax; out.fzA = fz preso nele, ou o meio se vazio) e, com esse fz, o de fx (out.xmin–xmax). false se algum dos dois
+ * é vazio.
+ */
+function intervaloPontos(g, P, sg, fz, M, out) {
+  let zmin = -1e9, zmax = 1e9;
+  for (const [, y, z] of P) { intervaloFz(g, y, z, -M, M, _i); if (_i.min > zmin) zmin = _i.min; if (_i.max < zmax) zmax = _i.max; }
+  out.zmin = zmin; out.zmax = zmax;
+  const fzA = zmin <= zmax ? clamp(fz, zmin, zmax) : 0.5 * (zmin + zmax);
+  let xmin = -1e9, xmax = 1e9;
+  for (const [u, y, z] of P) { intervaloFx(g, fzA, sg * (MX - u), y, z, M, _j); if (_j.min > xmin) xmin = _j.min; if (_j.max < xmax) xmax = _j.max; }
+  out.fzA = fzA; out.xmin = xmin; out.xmax = xmax;
+  return zmin <= zmax && xmin <= xmax;
+}
+const _ia = { zmin: 0, zmax: 0, fzA: 0, xmin: 0, xmax: 0 };
 /** A bola, presa às linhas para as contas (atrás do gol, na rede, além da lateral). */
 function bolaNasLinhas(a, out) {
   out.x = clamp(a.bx, -Q.bolaCampo.x, Q.bolaCampo.x); out.z = clamp(a.bz, -Q.bolaCampo.z, Q.bolaCampo.z);
@@ -385,26 +445,27 @@ export function alvoTV(E, a, g, W, p, dt, corte, out) {
   // 4) a zona morta: o foco desejado só anda quando sai de ±zonaMorta m do seguido (não caça cada toque)
   if (reinicia) { E.zx = fx; E.zz = fz; }
   else {
-    const ZM = Q.zonaMorta;
+    const ZM = W >= Q.fechadaAte ? Q.zonaMorta : lerp(Q.zonaFechada, Q.zonaMorta, clamp((W - Q.fechadaDe) / (Q.fechadaAte - Q.fechadaDe), 0, 1));
     if (fx > E.zx + ZM) E.zx = fx - ZM; else if (fx < E.zx - ZM) E.zx = fx + ZM;
     if (fz > E.zz + ZM) E.zz = fz - ZM; else if (fz < E.zz - ZM) E.zz = fz + ZM;
   }
   fx = E.zx; fz = E.zz;
-  // 5) a área e o gol inteiros: do lado do gol mais perto de P, de `de` a `ate` m da linha de fundo (a conta fechada)
-  const sg = (parada ? b.x : px) >= 0 ? 1 : -1, gx = sg * MX, dl = MX - Math.abs(px);
-  const wA = parada ? 1 : suave((Q.area.de - dl) / (Q.area.de - Q.area.ate));
+  // 5) a área e o gol inteiros: do lado do gol mais perto de P, de `de` a `ate` m da linha de fundo (a conta fechada). No plano
+  // em que ela não cabe (item 85: a aproximada), só o gol; nem ele, nada (antes o "meio" do intervalo vazio levava o foco para
+  // longe da bola)
+  const sg = (parada ? b.x : px) >= 0 ? 1 : -1, dl = MX - Math.abs(px);
+  let wA = parada ? 1 : suave((Q.area.de - dl) / (Q.area.de - Q.area.ate));
   if (wA > 0) {
-    const M = Q.area.margem;
-    let zmin = -1e9, zmax = 1e9;
-    for (const [u, y, z] of PONTOS_AREA) { intervaloFz(g, y, z, -M, M, _i); if (_i.min > zmin) zmin = _i.min; if (_i.max < zmax) zmax = _i.max; }
-    const fzA = zmin <= zmax ? clamp(fz, zmin, zmax) : 0.5 * (zmin + zmax);
-    let xmin = -1e9, xmax = 1e9;
-    for (const [u, y, z] of PONTOS_AREA) { intervaloFx(g, fzA, gx - sg * u, y, z, M, _j); if (_j.min > xmin) xmin = _j.min; if (_j.max < xmax) xmax = _j.max; }
-    const fxA = xmin <= xmax ? clamp(fx, xmin, xmax) : 0.5 * (xmin + xmax);
-    fx += (fxA - fx) * wA; fz += (fzA - fz) * wA;
+    const M = Q.area.margem, ia = _ia;
+    let cabe = intervaloPontos(g, PONTOS_AREA, sg, fz, M, ia);
+    if (!cabe && W < Q.larguraArea) cabe = intervaloPontos(g, PONTOS_GOL, sg, fz, M, ia);
+    if (cabe || W >= Q.larguraArea) {
+      const fxA = ia.xmin <= ia.xmax ? clamp(fx, ia.xmin, ia.xmax) : 0.5 * (ia.xmin + ia.xmax);
+      fx += (fxA - fx) * wA; fz += (ia.fzA - fz) * wA;
+    } else wA = 0;
   }
-  // 6) os limites do campo (o x vai mais longe perto do gol)
-  E.limX = p.limX + (Q.area.limX - p.limX) * wA; E.limZ0 = p.limZ0; E.limZ1 = p.limZ1;
+  // 6) os limites do campo (o x vai mais longe perto do gol; o plano que já chega mais longe — a aproximada — fica com o dele)
+  E.limX = p.limX + Math.max(0, Q.area.limX - p.limX) * wA; E.limZ0 = p.limZ0; E.limZ1 = p.limZ1;
   fx = clamp(fx, -E.limX, E.limX); fz = clamp(fz, E.limZ0, E.limZ1);
   // 7) a bola (de verdade) dentro do limite do alvo — prioridade —, e o foco sempre dentro dos limites do campo
   // (só a bola ALTA leva o foco além do limite do lado de lá, até bolaAlta m: limiteDuro; a bola que SOBE entra pela
@@ -482,9 +543,10 @@ export function limiteDuro(E, est, a, g, dt, vx0, vz0, px0 = NaN, pz0 = NaN) {
   else if (z1 > zz1) { vdz = Math.min(vdz, vZ1 + (zz1 - z1) / B.tempo); E.duro = true; }
   // o teto de aceleração (a mola e a correção juntas)
   const ax = (vdx - vx0) / dt, az = (vdz - vz0) / dt, am = Math.hypot(ax, az);
-  if (am > Q.acelMax) { const f = Q.acelMax / am; vdx = vx0 + ax * f * dt; vdz = vz0 + az * f * dt; }
+  const acel = Q.acelMax * Math.min(1, g.n / Q.acelDist);
+  if (am > acel) { const f = acel / am; vdx = vx0 + ax * f * dt; vdz = vz0 + az * f * dt; }
   // a freada antes da caixa do campo (|x| ≤ area.limX, limZ0..limZ1): a velocidade com que ainda se para nela
-  const A = Q.acelMax, LX = Q.area.limX;
+  const A = acel, LX = Math.max(Q.area.limX, E.limX);
   const freia = (v, d) => Math.sqrt(2 * A * Math.max(0, d));
   if (vdx > 0) vdx = Math.min(vdx, freia(vdx, LX - x1)); else if (vdx < 0) vdx = Math.max(vdx, -freia(-vdx, x1 + LX));
   if (vdz > 0) vdz = Math.min(vdz, freia(vdz, E.limZ1 - z1)); else if (vdz < 0) vdz = Math.max(vdz, -freia(-vdz, z1 - zMin));

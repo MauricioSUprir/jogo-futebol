@@ -72,7 +72,8 @@ export function parte3Presente(L) {
  * contra o espelho.
  */
 export function criarJogo(L, semente, opc = {}) {
-  const m = L.P.criarPartida({ semente, iaClassica: !!opc.antes, minutosPorTempo: opc.minutos ?? 60, times: opc.times });
+  // opc.classico (item 119): o clássico pegado do item 35, como o --classico do painel; sem ele, o campo nem vai (m.classico ausente)
+  const m = L.P.criarPartida({ semente, iaClassica: !!opc.antes, minutosPorTempo: opc.minutos ?? 60, times: opc.times, ...(opc.classico ? { classico: true } : {}) });
   if (opc.humano) {
     m._hum = { perfil: opc.humano, st: { s: (semente * 2654435761) >>> 0 || 1, carga: null, id: -1, desde: 0, espera: 0 } };
     if (opc.humano === 'construtor') m._sub = { s: (semente * 2654435761) >>> 0 || 1, id: -1, desde: 0, espera: 0, carga: null };
@@ -191,11 +192,11 @@ export function medirJogos(L, sementes, opc = {}) {
   const R = {
     sem: { 1: [], 2: [], 3: [] }, com: { 1: [], 2: [], 3: [] }, atras: [], atrasT: { 1: [], 2: [], 3: [] }, p1ramo: {}, marca: 0, defN: 0, areaCom: [], areaSem: [],
     m1: [], m2: [], m1t: { 1: [], 2: [], 3: [] }, a10: [], perto3: 0, porta: 0, assentada: 0, assentadaN: 0,
-    recepcoes: 0, agressao: 0, perdas: 0, retomada5: 0, chega2: 0, depoisJanela: [], ppda: [], passes: 0, acoes: 0,
+    recepcoes: 0, agressao: 0, perdas: 0, retomada5: 0, chega2: 0, depoisJanela: [], ppda: [], passes: 0, acoes: 0, faltasPPDA: 0,
     chutes: 0, gols: 0, minutos: 0, ramos: {}, porBola: [],
     // por time que DEFENDE (contra o roteiro, o time 1 é a IA): recepções do adversário e as com defensor perto, perdas e
     // retomadas, os passes do adversário e as ações defensivas do PPDA
-    porTime: [0, 1].map(() => ({ recepcoes: 0, agressao: 0, perdas: 0, retomada5: 0, chega2: 0, passesAdv: 0, acoes: 0 })),
+    porTime: [0, 1].map(() => ({ recepcoes: 0, agressao: 0, perdas: 0, retomada5: 0, chega2: 0, passesAdv: 0, acoes: 0, faltas: 0 })),
   };
   const cada = opc.cada ?? 6;
   R.ataque = opc.ataque ?? 'jogo';
@@ -296,14 +297,14 @@ export function medirJogos(L, sementes, opc = {}) {
     R.minutos += opc.min ?? 3;
     R.recepcoes += recepcoes.length; R.agressao += recepcoes.filter(r => r.ok).length;
     R.perdas += perdas.length; R.retomada5 += perdas.filter(p => p.retomou).length; R.chega2 += perdas.filter(p => p.chegou).length;
-    R.passes += pp.passes[0] + pp.passes[1]; R.acoes += pp.acoes[0] + pp.acoes[1];
+    R.passes += pp.passes[0] + pp.passes[1]; R.acoes += pp.acoes[0] + pp.acoes[1]; R.faltasPPDA += pp.faltas[0] + pp.faltas[1];
     R.ppda.push(pp.ppda(0), pp.ppda(1));
     for (const t of [0, 1]) {
       const T = R.porTime[t];
       T.recepcoes += recepcoes.filter(r => r.time !== t).length; T.agressao += recepcoes.filter(r => r.time !== t && r.ok).length;
       T.perdas += perdas.filter(p => p.perdeu === t).length; T.retomada5 += perdas.filter(p => p.perdeu === t && p.retomou).length;
       T.chega2 += perdas.filter(p => p.perdeu === t && p.chegou).length;
-      T.passesAdv += pp.passes[1 - t]; T.acoes += pp.acoes[t];
+      T.passesAdv += pp.passes[1 - t]; T.acoes += pp.acoes[t]; T.faltas += pp.faltas[t];
     }
   }
   R.ppdaTotal = R.passes / Math.max(1, R.acoes);

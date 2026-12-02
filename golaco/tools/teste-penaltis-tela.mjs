@@ -122,9 +122,16 @@ const encosta = (a, b, folga = 2) => !!a && !!b && a.l < b.r + folga && b.l < a.
     await new Promise(ok => requestAnimationFrame(ok));
     const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0;
     const aj = document.getElementById('ajuda');
-    r.itens = [...aj.querySelectorAll('dd.so-disputa')].filter(vis).map(e => e.textContent);
-    // (innerText deixa de fora o que está com display: none)
-    r.cimaBaixo = aj.innerText.includes('cima ou para baixo');
+    // (item 94: a Ajuda é um nível da pausa com uma aba por meio de entrada — Teclado, Controle, Toque —, um painel à vista por vez:
+    // os itens de cada aba)
+    const abas = [...aj.querySelectorAll('[role="tab"]')];
+    r.itens = []; r.cimaBaixo = false;
+    for (const b of abas.length ? abas : [null]) {
+      if (b) { b.click(); await new Promise(ok => requestAnimationFrame(ok)); }
+      r.itens.push(...[...aj.querySelectorAll('dd.so-disputa')].filter(vis).map(e => e.textContent));
+      // (innerText deixa de fora o que está com display: none)
+      r.cimaBaixo ||= aj.innerText.includes('cima ou para baixo');
+    }
     document.querySelector('#ajuda [data-cmd="fechar-ajuda"]')?.click();
     document.querySelector('#menu [data-cmd="continuar"]')?.click();
     return r;

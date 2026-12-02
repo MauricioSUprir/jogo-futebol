@@ -74,11 +74,13 @@
     });
   });
 
+  // (item 43 do GOLAÇO) o convite para a sala do Online 3D (tipo "online3d"): a tela, o aceitar e o recusar são do js/online3d.js
+  function ehOnline3d(inv) { return !!inv && inv.tipo === "online3d" && !!TM.online3d; }
   function renderInviteBanner(body) {
     var inv = N()._invite;
     if (!inv) return;
     var banner = el("div", { class: "invite-banner" }, [
-      el("div", { class: "inv-txt", text: (inv.rematch ? "🔁 " + (inv.fromName || "Um amigo") + " quer a REVANCHE!" : "⚔️ " + (inv.fromName || "Um amigo") + " te convidou para jogar!") }),
+      el("div", { class: "inv-txt", text: ehOnline3d(inv) ? (inv.fromName || "Um amigo") + " te chamou para o Online 3D" : (inv.rematch ? "🔁 " + (inv.fromName || "Um amigo") + " quer a REVANCHE!" : "⚔️ " + (inv.fromName || "Um amigo") + " te convidou para jogar!") }),
       el("div", { class: "inv-acts" }, [
         TM.ui.button("✅ Aceitar", function () { acceptInvite(inv); }, "btn primary small"),
         TM.ui.button("✕ Recusar", function () { declineInvite(inv); banner.remove(); }, "btn ghost small")
@@ -92,6 +94,7 @@
   /* ---------- CONVITE DE AMIGO: notificação em qualquer tela (aceitar / recusar) ---------- */
   function acceptInvite(inv) {
     hideInvitePop();
+    if (ehOnline3d(inv)) { stopFriendListeners(); TM.online3d.aceitarConvite(inv); return; }
     N().clearInvite();
     N().joinMatch(inv.code, function (code, err) {
       if (code) { stopFriendListeners(); TM.ui.go("online-room", { code: code, side: "guest" }); }
@@ -100,6 +103,7 @@
   }
   function declineInvite(inv) {
     hideInvitePop();
+    if (ehOnline3d(inv)) { TM.online3d.recusarConvite(inv); TM.ui.toast("Convite recusado"); return; }
     N().declineInvite(inv, function () { TM.ui.toast("Convite recusado"); });
   }
   var popEl = null, popKey = null, popTimer = null;
@@ -117,8 +121,8 @@
       el("div", { class: "ip-row" }, [
         avatarOf(inv.fromName, "friend-ava", inv.fromPhoto),
         el("div", { class: "ip-txt" }, [
-          el("div", { class: "ip-title", text: inv.rematch ? "🔁 Pedido de revanche!" : "⚔️ Convite para uma partida" }),
-          el("div", { class: "ip-sub", text: who + " te chamou para jogar agora" })
+          el("div", { class: "ip-title", text: ehOnline3d(inv) ? "Convite para o Online 3D" : inv.rematch ? "🔁 Pedido de revanche!" : "⚔️ Convite para uma partida" }),
+          el("div", { class: "ip-sub", text: who + (ehOnline3d(inv) ? " te chamou para uma partida 3D, cada um no seu aparelho" : " te chamou para jogar agora") })
         ])
       ]),
       el("div", { class: "ip-acts" }, [

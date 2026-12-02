@@ -26,8 +26,17 @@ export const CAMERA_ESCANTEIO = {
   chega: 0.85, sobe: 1.0, tentativas: 10,
   ladoDeCa: true,             // dentro da caixa da arquibancada de cá ela sai do desenho (a mesma regra da TV): não bloqueia
 };
-/** O perfil da câmera atrás do cobrador pelo tipo da cobrança. */
-export const perfilBolaParada = tipo => (tipo === 'escanteio' ? CAMERA_ESCANTEIO : CAMERA_BOLA_PARADA);
+// O tiro de meta da pessoa nas telas BAIXAS com toque (item 88; altura ≤ TELA_BAIXA px CSS: 667×375, 812×375, 640×360,
+// 568×320): o quadro SOBE. A lente fica atrás e à esquerda do goleiro (o desempate do lado: o tiro de meta é dentro do campo),
+// a bola cai na metade da direita e, com bolaY 0,76, na faixa dos botões de toque — debaixo do CORRER em 667×375 e em 568×320
+// com o entalhe (os botões têm tamanho fixo em px: nas telas baixas tomam mais do quadro; à direita da bola fica o PASSE, então
+// para o lado não há saída). A bola em 0,64 da altura e o alvo em 0,30 (os dois sobem 12 e 10 pontos, o fov fica perto do de
+// antes: 62°, a bola do mesmo tamanho); só a bola em 0,68 abria o fov a 72° e a bola encolhia 23%, e a lente mais alta (3,6 m)
+// a 74°, a bola 40% menor. O cobrador, à esquerda, sobe junto (a cabeça a ~35% da altura). No PC e no 844×390 nada muda
+export const TELA_BAIXA = 375;
+export const CAMERA_META_BAIXA = { ...CAMERA_BOLA_PARADA, bolaY: 0.64, alvoY: 0.3 };
+/** O perfil da câmera atrás do cobrador pelo tipo da cobrança; baixa = a tela baixa com toque (item 88). */
+export const perfilBolaParada = (tipo, baixa = false) => (tipo === 'escanteio' ? CAMERA_ESCANTEIO : tipo === 'tiroDeMeta' && baixa ? CAMERA_META_BAIXA : CAMERA_BOLA_PARADA);
 
 /**
  * Plano {de, para, fov (vertical)} atrás da bola (bx, bz) olhando o alvo (tx, ty, tz); lado −1 = câmera à esquerda.

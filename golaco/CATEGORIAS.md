@@ -8,15 +8,15 @@
 
 ---
 
-## 🎬 A. Cenas — ~3 h
+## 🎬 A. Cenas — ✅ FEITA (02/12)
 
 | nº | o que é | horas |
 |---|---|---|
-| 7 | Cortes da torcida e do treinador na comemoração do gol | 3 |
+| 7 | ✅ **Cortes da torcida e do treinador na comemoração do gol**: depois do abraço a câmera vai à torcida do time que marcou e ao treinador comemorando na área técnica (#674) | 3 |
 
 ---
 
-## 🛠️ B. Correções e regras — ~2 h a fazer ⚙️ *(escolhida em 01/12)*
+## 🛠️ B. Correções e regras — ~1 h a fazer (o item 136 espera o seu aval) ⚙️ *(escolhida em 01/12)*
 
 | nº | o que é | horas |
 |---|---|---|
@@ -45,7 +45,7 @@
 | 127 | ✅ Nenhuma falta tática dentro da própria área (#670) | 1 |
 | 128 | ✅ O vazamento do teste do celular já estava resolvido; a CPU da comemoração medida por fase (a meta vai a você) (#670) | 2 |
 | 136 | 🔎 O download com o TM até o 3D pronto: 4,14 MB na pública e 4,96 na pro (a meta da tela antes do jogo era 3,85); o logo do TM sozinho tem 114 KB | 1 |
-| 137 | 🔎 Um item do teste do estádio (trocar a qualidade não remonta a torcida) oscilou com a máquina carregada | 1 |
+| 137 | ✅ O teste do estádio espera a torcida carregar antes de medir a troca de qualidade (#674) | 1 |
 
 ---
 
@@ -91,7 +91,7 @@
 
 ---
 
-## 📱 F. Telas, HUD, câmera e controles — ~81 h a fazer
+## 📱 F. Telas, HUD, câmera e controles — ~46 h a fazer (~27 h esperam o seu aval ⏳)
 
 | nº | o que é | horas |
 |---|---|---|
@@ -109,33 +109,33 @@
 | 33 | ✅ **Escolher o tempo de jogo e a dificuldade**: 3 a 10 min por tempo e Fácil/Normal/Difícil/Lenda na pausa ("Modo de jogo"; no TM, "Partida e cenas"), na tela antes do jogo ("2 × 4 min \| Normal") e pela Config do TM; nas Batalhas do Ultimate a dificuldade é a da Batalha, travada; a dificuldade muda só a IA adversária, sem mexer em atributo nem física (o Normal é o jogo de hoje): nos testes contra um jogador roteirizado, a IA marca ~0,65 gol por partida no Fácil, 0,9 no Normal, 1,07 no Difícil e 1,2 no Lenda (#618) | 9 |
 | 124 | ✅ **A tela antes do jogo no lugar da janela "Jogar em 3D / Simular"**, em todos os modos do TM: o "Jogar" abre o estádio 3D direto na tela antes do jogo (também a Partida de Base, com 11 ou mais); "Simular partida" fecha o 3D e o TM simula lance a lance, como sempre, com a escalação que a tela mostrou (o Personalizar vale); em pé, a tela "Gire o celular" também tem o "Simular partida"; na Config, "Tela antes do jogo" ou "Sempre simular" (a escolha antiga virou a tela uma vez); sem WebGL 2 simula, com um aviso; o "Simular direto" da Partida rápida simula sem o 3D (até o item 130: saiu, o "Jogar" abre a tela); o X do carregamento agora funciona; o "Simular o resto" da pausa continua no 3D (#620) | 8 |
 | 35 | ✅ **Clássico mais pegado**: no clássico (o TM manda quem é rival de quem) os jogadores da IA dos DOIS times entram mais no bote e o batido segura mais quem escapa; o árbitro é o mesmo. Contra você: a IA faz +23–31% de faltas e leva +32% de amarelos, entra +12% no bote e você chuta ~12% menos (a versão anterior tirava 34% dos seus chutes); seus companheiros entram mais no bote, mas não seguram (o cartão seria seu); na IA × IA (o Simular o resto): botes +47%, faltas +34–38%; gols e chutes do jogo iguais; o seu jogador não muda (o bote dele é o botão) (#619) | 9 |
-| 119 | 🔎 O teste da pressão também com o clássico (informativo) | 1 |
+| 119 | ✅ O teste da pressão também com o clássico, pareado e informativo (#674) | 1 |
 | 120 | 🔎 ⏳ Cartão sem falta no clássico (reclamação, conduta): seria do árbitro | 4 |
 | 121 | 🔎 ⏳ O bote fisicamente mais forte no clássico (chegar mais rápido: mais falta por contato) | 3 |
-| 123 | 🔎 O tempo do teste do clássico no CI | 0,2 |
+| 123 | ✅ O tempo do teste do clássico no CI, pelo log (#674) | 0,2 |
 | 76 | 🔎 Quem sofre o carrinho cai e levanta (hoje só perde velocidade e o domínio) | 8 |
 | 80 | 🔎 ⏳ Carrinho: menos falta antes da bola (o atacante pular o carrinho, ou o contato colado na bola contar como bola primeiro) | 6 |
 | 79 | 🔎 Carrinho: depois do apito, até a cobrança ser montada, a bola não passar por dentro das pernas de quem está deitado | 3 |
-| 82 | 🔎 Gol nos acréscimos com o minuto "45+2'" na tarja das cenas (hoje sai "45'"; o resultado no TM não muda) | 1,5 |
-| 83 | 🔎 O espaço da tela no celular está no limite: medir em mais telas e com a fonte do aparelho, e o custo do relógio no celular | 2 |
-| 85 | 🔎 A câmera nova também na câmera aproximada, na janela estreita (em pé) do PC e no replay fechado (hoje só a TV acompanha a bola sem atraso) | 4 |
-| 86 | 🔎 Modo Livre com a câmera bem alta e perto: a bola alta ainda sai do quadro em ~27% das vezes (antes do item 66, 34%) | 2 |
+| 82 | ✅ O gol e o cartão nos acréscimos com "45+2'" na tarja das cenas e nas faixas do Simular (o resultado no TM não muda) (#674) | 1,5 |
+| 83 | ✅ O espaço da tela medido em 19 celulares, com e sem entalhe e com a letra do aparelho: todos dentro (o mais apertado, 10,95% de 11%); o relógio custa 0,03 ms por quadro (#674) | 2 |
+| 85 | ✅ A câmera nova também na câmera aproximada, na janela em pé do PC e no replay fechado: a bola quase nunca sai do quadro (9% → 0,3%) e o gol aparece com a bola na área (#674) | 4 |
+| 86 | ✅ Modo Livre com a câmera alta e perto: a bola alta não sai mais do quadro (4,6% → 0,5%) (#674) | 2 |
 | 87 | 🔎 ⏳ Falta da IA de 30 a 35 m do gol no celular: a área não cabe inteira (a bola e o gol, sim) — abrir o plano só nessa cobrança, ou deixar | 2 |
-| 88 | 🔎 Tiro de meta que você cobra, nas telas baixas (667×375, e 568×320 com o entalhe): a bola fica debaixo do botão CORRER | 2 |
-| 89 | 🔎 Escanteio que você cobra do lado de lá: a câmera alta fica colada numa bandeira da torcida (uma mancha verde e preta no canto) | 2 |
-| 90 | 🔎 Na montagem da sua falta ou do seu escanteio, os botões do celular são os da defesa por ~1 s (o botão grande não é o CHUTE) | 1,5 |
-| 91 | 🔎 As outras marcas no gramado (as opções do lateral, amarelas, e a marca de onde a bola alta cai) com a mesma cara da mira nova | 2 |
-| 94 | 🔎 A "Ajuda e controles" com a cara da pausa nova (hoje é a janela de antes e rola no celular) | 3 |
+| 88 | ✅ Tiro de meta nas telas baixas: a bola fica fora dos botões (#674) | 2 |
+| 89 | ✅ A bandeira colada na câmera do escanteio de lá já estava resolvida; conferida também no Modo Livre (#674) | 2 |
+| 90 | ✅ Na montagem da sua falta ou escanteio, o botão grande já é o CHUTE desde o apito (#674) | 1,5 |
+| 91 | ✅ As marcas no gramado (onde a bola alta cai e as opções do lateral) com a cara da mira: verde do TM, contorno, nada amarelo (#674) | 2 |
+| 94 | ✅ A "Ajuda e controles" dentro da pausa, com as abas Teclado · Controle · Toque (abre na do aparelho em uso); só a lista rola (#674) | 3 |
 | 95 | 🔎 ⏳ Atrás da pausa, um close do seu jogador (a câmera de "bastidores" do FC 24) no lugar do jogo parado na TV — opcional | 4 |
-| 96 | 🔎 Com a pausa aberta, o jogo parado deixar de ser redesenhado a cada quadro (economiza bateria no celular) | 2 |
-| 97 | 🔎 O "C" do capitão nas fichas do campinho da pausa (o fôlego só quando o jogo tiver cansaço) | 1,5 |
+| 96 | ✅ Com a pausa aberta o jogo parado não é mais redesenhado a cada quadro (economiza bateria) (#674) | 2 |
+| 97 | ✅ O "C" do capitão nas fichas do campinho da pausa, o mesmo da fila do pré-jogo (o fôlego fica para quando houver cansaço) (#674) | 1,5 |
 | 99 | 🔎 ⏳ Os botões da pausa no celular com 44 px de altura onde couber (hoje de 28 a 44; o padrão da Apple é 44) | 1,5 |
 | 102 | 🔎 ⏳ O fundo da tela antes do jogo escuro e desfocado como o do FC (hoje a cidade ou o estádio aparecem nítidos atrás do campinho) | 3 |
-| 103 | 🔎 O nome de cada jogador embaixo do disco na Visão tática (hoje só o número; o nome só no disco escolhido) | 2 |
-| 104 | 🔎 O selo grande da competição no alto da tela antes do jogo no PC, como o do FC 24 | 2 |
-| 105 | 🔎 O Editar time com a mesma cara da tela antes do jogo (as fichas da carta do TM e a letra do TM) | 5 |
+| 103 | ✅ O nome de cada jogador junto do disco na Visão tática, sem encostar (no PC e nos celulares maiores) (#674) | 2 |
+| 104 | ✅ O selo grande da competição no alto da tela antes do jogo no PC (#674) | 2 |
+| 105 | ✅ O Editar time com a cara da tela antes do jogo: as cartas com a moldura e a cor da raridade, a nota, o busto na camisa do time (no PC) e a letra do TM (#674) | 5 |
 | 106 | ✅ **A tela antes do jogo aparece enquanto o estádio 3D carrega**: ~0,3 s depois de a página do 3D abrir (antes, 3–4 s no navegador dos testes, só com o estádio pronto), com um fundo escuro e o Simular partida, a Visão tática e o Personalizar já valendo; o Jogar e o ≡ mostram uma barrinha de carga dentro do botão e voltam sozinhos quando o estádio fica pronto; no TM o X e o "Abrindo o estádio 3D…" saem assim que a tela aparece e, no Simular, o 3D some na hora (antes ficava ~2,4 s à vista) (#635) | 4 |
-| 110 | 🔎 A foto da edição pro também nas cartas da escalação do pré-jogo (no celular não cabe sem refazer o item 29; no PC, sim) | 2 |
+| 110 | ✅ A foto da edição pro nas cartas da escalação do pré-jogo, no PC (no celular não cabe) (#674) | 2 |
 | 112 | 🔎 ⏳ A foto enquadrada uma a uma pelo rosto, para a camisa de outro clube não aparecer (hoje o pé da foto escurece, mas as listras logo abaixo do queixo ainda aparecem) | 3 |
 | 116 | 🔎 ⏳ Separar mais o Lenda do Difícil: no placar os dois quase empatam (1,07 × 1,2 gol da IA por partida); o Lenda aperta mais, mas não cria chances melhores | 3 |
 | 117 | 🔎 ⏳ Na pausa, ← e → mudando a duração e a dificuldade também no teclado e no controle (hoje voltar um valor é só tocar no lado esquerdo do botão), a duração à vista no celular e "Dif. Normal" na tela antes do jogo do celular | 1,5 |
@@ -144,6 +144,9 @@
 | 126 | ✅ **Cartão do autor do gol menor e no canto de baixo**: embaixo à direita (no celular, logo acima do "Pular", que fica no mesmo lugar do replay), ~4× menor no PC e ~2× no celular, o nome em maiúsculas e inteiro também no celular pequeno; nunca em cima do autor nem dos outros jogadores (#621) | 3 |
 | 129 | ✅ **O menu aberto no online não pula mais o replay nem a comemoração** (dono, 06/11: "corrige"): como na cena de substituição, a cena segue andando com o menu, a Ajuda ou o Editar time abertos e as teclas e botões são do menu — P/Start e Esc fecham, H abre a Ajuda, Enter e o A do controle apertam o botão em foco; depois de fechar, um aperto novo pula como antes (antes o P, o H, o Enter, o J e o A pulavam a cena e às vezes deixavam o menu aberto); fora do online nada muda (#630) | 0,5 |
 | 130 | ✅ **Partida rápida com o "Jogar"** (dono, 10/11: "não aparece a opção de jogar ... simula direto"): escolhidos os times, o "Jogar" abre a tela antes do jogo (Jogar partida, Visão tática, Personalizar e Simular partida); o "Simular direto", que simulava sem a tela, saiu; "Escalar meu time" continua (#638) | 0,5 |
+| 138 | ✅ O Editar time no celular pequeno (568×320) sem cartas encostadas (#674) | 1,5 |
+| 139 | ✅ O teste do pré-jogo sai da tela cheia antes de girar o celular (#674) | 0,5 |
+| 140 | ✅ O botão A do controle logo depois de um toque aperta o botão (#674) | 1 |
 
 ---
 
@@ -160,20 +163,20 @@
 
 ---
 
-## 🌐 H. Online — ~34 h
+## 🌐 H. Online — ~4 h a fazer (o rollback fora da fila ativa)
 
 | nº | o que é | horas |
 |---|---|---|
-| 42 | Indicador de sinal no HUD | 3 |
-| 43 | Convite pela lista de amigos | 5 |
-| 44 | Voltar à partida depois de recarregar a página | 20 |
-| 98 | 🔎 A pausa nova no online: o tempo da pausa combinada dentro dela, "Toque de novo: sair" também com o mouse e o teclado, e as telas largas do PC no teste | 1,5 |
+| 42 | ✅ O sinal da conexão no online: 3 barrinhas ao lado do menu (verde, amarela, vermelha; uma piscando quando o outro aparelho parou de mandar sinal), no lugar do aviso escrito (#674) | 3 |
+| 43 | ✅ Chamar um amigo da sua lista do TM direto da sala do Online 3D (só amigos, sem conversa; você ainda aceita quando ele entra) (#674) | 5 |
+| 44 | ✅ Voltar à partida online depois de recarregar a página: quem caiu volta no mesmo minuto e com o mesmo placar, e quem ficou espera até 90 s sem perder por W.O. (#674) | 20 |
+| 98 | ✅ A pausa nova no online: o tempo da pausa combinada sem tapar o menu, "Continuar a partida" e o "sair" pelo jeito que você apertou (#674) | 1,5 |
 | 107 | 🔎 ⏳ Personalizar o time na tela antes do jogo também no online (hoje só fora dele) | 4 |
 | 56 | Rollback (fora da fila ativa: só se houver reclamação medida) | 40 |
 
 ---
 
-## 🎨 I. Visual, corpo e estádios — ~28 h a fazer + lotes
+## 🎨 I. Visual, corpo e estádios — ~18 h a fazer + lotes
 
 | nº | o que é | horas |
 |---|---|---|
@@ -190,7 +193,7 @@
 | F1 | ✅ **O rosto vivo**: o tecido mole do rosto com mola (bochechas, papada, lábios), o piscar, o olhar que segue a bola, a boca na corrida forte e no grito do gol, e o cabelo comprido que balança; tudo medido contra os dados reais e sem atravessar nada (#659) | — |
 | F1 | ✅ **A pele dos closes**: a pele com a luz de pele de verdade (a luz que entra e sai macia), os poros e as linhas finas da testa, dos olhos e do sorriso, o olho molhado, o suor que traz o brilho da testa e do nariz com o jogo e o esforço, o rosto e o pescoço no mesmo tom na sombra; e o item 49: a cabeça encosta na bola no cabeceio e o joelho não murcha na dobra forte (#661) | — |
 | 131 | ✅ **Cabelo 3D de cada jogador**: 14 penteados (do raspado ao black power e aos dreads) com o formato de verdade em volta da cabeça, a cor e o penteado de cada jogador real tirados da foto e conferidos um a um, e os outros pelo visual do Total Match (#656) | — |
-| 48 | Fotógrafos atrás do gol | 10 |
+| 48 | ✅ **Fotógrafos atrás do gol**: 20 fotógrafos (12 na Baixa, 28 na Alta) atrás das placas do fundo, onde a UEFA e a CBF põem — perto do gol e da bandeira do lado da TV, perto da bandeira do outro lado; sentados no banquinho ou de joelhos, com a teleobjetiva no monopé e o colete laranja ou amarelo-limão (fictícios); a cabeça e a lente seguem a bola, a câmera sobe ao olho no lance perto do gol deles e na comemoração, e de noite quem tem flash dispara em rajadas; nunca aparecem na câmera do gol, no replay de trás do gol nem na "Atrás" do Livre; sem pesar no celular (#674) | 10 |
 | 50–51 | ✅ **O mocap da corrida**: os jogadores correm com o movimento capturado de corredores de verdade — o quadril que cai e sobe a cada passo, o tronco que balança, o cotovelo dobrado e o braço que vai e volta como na corrida real, de frente, de costas e de lado, cada um com o seu jeito; os pés, a bola e o ritmo continuam os do jogo; no jogo, no túnel e nas cenas, no boneco simples e no corpo novo (#662) | — |
 | 52–53 | ✅ **O mocap nas cenas e o olhar**: na comemoração quem chega de longe festeja com movimentos capturados (o V, o soco, os socos), o autor ergue os braços com uma festa de verdade; quem espera parado nas cenas, na fila do pré-jogo e na substituição se mexe como gente parada (o peso de um pé para o outro, os braços soltos); as palmas, o aceno do melhor em campo e as palmas e o "o que foi?" do treinador capturados; na partida a cabeça de cada jogador vira para a bola e a mão gira como a da captura; nos dois corpos (#663). A rolagem do pé ficou para você decidir | — |
 | 132 | ✅ **O físico de cada jogador como o de verdade**: os jogadores reais da versão de teste com a altura e o peso reais (do Wikidata: a altura de mais da metade, 94% na Premier League), e os outros com a altura e o peso de verdade da posição deles (goleiro ~1,89 m, zagueiro ~1,87, centroavante ~1,83, ponta ~1,76) e da liga (a italiana mais alta, a mexicana mais baixa) — antes todo mundo tinha de 1,68 a 1,96 m por sorteio, igual em qualquer posição (#665) | 6 |
@@ -362,11 +365,53 @@
     - o seu chute erra como o da IA na partida (no treino, igual); dá para deixar o erro novo só para a IA;
     - contra você a IA marca um pouco menos (~11%, sem prova); dá para devolver.
 
+46. 🎬 Os cortes da torcida e do treinador no gol (#674): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - a torcida aparece 0,8–1,5 s no fim do abraço (dá para um corte fixo de 2 s, com a cena mais longa); o treinador, 1,5 s antes da
+      reação de quem sofreu (dá para mais tempo ou dentro do abraço);
+    - no gol da IA contra você não há cortes (dá para o seu treinador lamentando);
+    - vale com as "Cenas" ligadas (dá para uma opção só dela, ou também no online).
+47. 📷 A câmera e as marcas do gramado (#674): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - a câmera aproximada com uma folga de 3 m antes de seguir a bola (dá 2 m, mais colada, mexendo mais);
+    - no tiro de meta das telas baixas a bola a 64% da altura (dá para a lente mais longe, com a bola menor);
+    - a marca escolhida do lateral em verde e as outras brancas (dá todas brancas).
+48. 📋 As telas da categoria F (#674): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - o busto no Editar time e a foto nas cartas da escalação só no PC (no celular não cabem sem refazer o campinho);
+    - o capitão é o jogador de linha de maior nível (dá para escolher no Editar time ou o TM mandar);
+    - com a pausa aberta o 3D fica parado, com a torcida parada (dá para ela continuar mexendo, gastando bateria);
+    - o "45+2'" só na tela (o TM continua recebendo 45/90).
+
+49. 🌐 O sinal, o convite e a pausa do online (#674): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - as 3 barrinhas do sinal sempre à vista no online (dá para só quando a conexão piora);
+    - o convite só de amigos, só no Online 3D (dá para filtrar também a revanche das salas); depois de uma recusa dá para chamar de
+      novo (dá para um convite por amigo por sala); quem aceita ainda passa por você, como pelo link.
+
+50. 📸 Os fotógrafos atrás do gol (#674): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - de noite o flash dispara no lance perto do gol (a regra proíbe o flash durante o jogo: dá para tirar, ou deixar só na
+      comemoração);
+    - 20 na Média (a CBF permite 24: dá para pôr 24), por ponta perto do gol e das bandeiras, ninguém atrás do gol do lado de lá
+      (é o que a câmera do gol mostra) nem na lateral;
+    - sentados ou de joelhos o jogo todo, coletes sem número (dá para alguns de pé no intervalo, ou um número nas costas);
+    - a foto dos times no pré-jogo ainda não tem fotógrafos (dá para um grupo na frente da fila).
+
+51. 🔁 A volta à partida online depois de recarregar (#674): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - quem ficou espera 90 s sem W.O., vendo a contagem e depois o andamento de quem volta (dá 60 ou 180 s, ou o W.O. já na queda);
+    - vale só recarregando a mesma aba, até 30 min, e só na sala do Online 3D (dá para valer de uma aba nova, ou também no par do
+      Leilão);
+    - quem volta entra direto no jogo, sem os replays do que passou (dá para uma faixa com o placar e os gols), e o "Sair" na tela da
+      volta não conta como abandono (dá para contar).
+
 ---
 
 ## ✅ Entregue nesta rodada
 
 - ⚽ Mais chutes e mais gols: a IA não solta mais o passe perto da área que bateria no adversário, arranca quando tem espaço e sai jogando mais direto; o chute de jogo erra como no jogo de verdade (com marcação, de corpo de lado e em disparada); o goleiro não empurra mais a bola solta para o próprio gol. Chutes 8,6 → 12,2 por partida, no alvo 55% → 41–44%, gols 1,70 → 2,05 (itens 26 e 27, #673).
+- 🔁 A volta à partida online: se a página do jogo recarregar no meio de uma partida do Online 3D, quem caiu volta para o mesmo jogo, no mesmo minuto e com o mesmo placar (o celular refaz a partida em segundos com o que o outro aparelho guardou); quem ficou espera até 90 segundos vendo um aviso com a contagem e o andamento, sem perder por W.O.; ninguém mais entra no lugar de quem caiu (item 44, #674).
+- 📸 Os fotógrafos atrás do gol: 20 fotógrafos de campo atrás das placas do fundo, sentados ou de joelhos, com a teleobjetiva e o colete; eles acompanham a bola com a cabeça e a lente, erguem a câmera no lance perto do gol e na comemoração, e de noite o flash pisca; não atrapalham a câmera do gol nem os replays e não pesam no celular; só desenho, o jogo continua igual (item 48, #674).
+- 🛠️ Miúdos de teste e de tela: o Editar time no celular pequeno sem cartas encostadas, o botão A do controle logo depois de um toque, o teste do estádio que esperava pouco a torcida carregar, o teste do pré-jogo na tela cheia, o teste da pressão com o clássico e os tempos do CI (itens 119, 123, 137–140, #674).
+- 🌐 O online: o aviso escrito "Conexão instável" virou 3 barrinhas ao lado do menu, como as do celular (verde, amarela, vermelha, e uma piscando quando o outro aparelho parou de mandar sinal); no Online 3D dá para chamar um amigo da sua lista do Total Match direto da sala (só amigos, sem conversa, e você ainda aceita quando ele entra); e na pausa do online o tempo da pausa aparece sem tapar o menu, tem "Continuar a partida", e o "sair" avisa pelo jeito que você apertou (itens 42, 43 e 98, #674).
+- 🎬 Os cortes do gol: depois do abraço a transmissão corta para a torcida do time que marcou (no estádio de cada clube) e para o treinador comemorando na área técnica, antes da reação de quem sofreu; o nome do autor sai antes do corte (item 7, #674).
+- 📷 Câmera e marcas: a câmera aproximada e a da janela em pé do PC seguem a bola como a TV; no Modo Livre a bola alta não sai do quadro; no tiro de meta do celular pequeno a bola não fica debaixo dos botões; na sua falta ou escanteio o CHUTE aparece desde o apito; as marcas do gramado ficaram verdes e com contorno, sem amarelo (itens 85, 86, 88–91, #674).
+- 📋 As telas: a Ajuda dentro da pausa com abas, o 3D parado com a pausa aberta (economiza bateria), o "C" do capitão, o nome nos discos da Visão tática, o selo da competição, o Editar time com as cartas do TM, a foto nas cartas da escalação no PC, o "45+2'" nos acréscimos e o espaço da tela medido em 19 celulares (itens 82, 83, 94, 96, 97, 103–105, 110, #674).
 - ⚽ O mata-mata decide no 3D: o empate vai à prorrogação (dois tempos de 15 minutos de jogo) e aos pênaltis no mesmo jogo, com quem estava em campo; nas Competições, na carreira, no Ultimate, na Copa e no Online de salas o Total Match usa o resultado do 3D (antes simulava a prorrogação e os pênaltis no 2D); na Partida rápida o empate abre os Pênaltis 3D (itens 36 e 37, #672).
 - 🔁 Mais partidas em 3D: no Rumo ao Estrelato, quando você começa no banco, você vê o jogo do banco (ou avança) e entra no minuto que o técnico escolheu; o Palpite da Arena agora é em 3D, só para assistir; o Online de salas e o Duelo do Ultimate são jogados em 3D, cada um no seu celular (sem ligação, a partida é simulada como antes); e uma checagem nova reprova qualquer partida sua sem 3D (faltam só a prorrogação e os pênaltis) (itens 38–41, #671).
 - 🛠️ As correções curtas e os testes da categoria B: o Centenário de Caxias do Sul com forma própria, o mergulho do goleiro e o pulo do cabeceio param no apito, o nome de camisa longo do TM não sai mais cortado ("Lucas Evangelista" → "Lucas"), os textos que contradiziam o código e os testes que oscilavam ou não mediam nada; conferidos o online, o Livre e os Pênaltis do TM com as fotos e com o tempo de jogo e a dificuldade (itens 8, 9, 10, 71, 72, 108, 81, 101, 113, 115, 128, #670).
