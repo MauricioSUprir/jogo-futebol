@@ -163,13 +163,13 @@
 
 ---
 
-## 🌐 H. Online — ~24 h a fazer (o rollback fora da fila ativa)
+## 🌐 H. Online — ~4 h a fazer (o rollback fora da fila ativa)
 
 | nº | o que é | horas |
 |---|---|---|
 | 42 | ✅ O sinal da conexão no online: 3 barrinhas ao lado do menu (verde, amarela, vermelha; uma piscando quando o outro aparelho parou de mandar sinal), no lugar do aviso escrito (#674) | 3 |
 | 43 | ✅ Chamar um amigo da sua lista do TM direto da sala do Online 3D (só amigos, sem conversa; você ainda aceita quando ele entra) (#674) | 5 |
-| 44 | Voltar à partida depois de recarregar a página | 20 |
+| 44 | ✅ Voltar à partida online depois de recarregar a página: quem caiu volta no mesmo minuto e com o mesmo placar, e quem ficou espera até 90 s sem perder por W.O. (#674) | 20 |
 | 98 | ✅ A pausa nova no online: o tempo da pausa combinada sem tapar o menu, "Continuar a partida" e o "sair" pelo jeito que você apertou (#674) | 1,5 |
 | 107 | 🔎 ⏳ Personalizar o time na tela antes do jogo também no online (hoje só fora dele) | 4 |
 | 56 | Rollback (fora da fila ativa: só se houver reclamação medida) | 40 |
@@ -366,10 +366,18 @@
     - sentados ou de joelhos o jogo todo, coletes sem número (dá para alguns de pé no intervalo, ou um número nas costas);
     - a foto dos times no pré-jogo ainda não tem fotógrafos (dá para um grupo na frente da fila).
 
+51. 🔁 A volta à partida online depois de recarregar (#674): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - quem ficou espera 90 s sem W.O., vendo a contagem e depois o andamento de quem volta (dá 60 ou 180 s, ou o W.O. já na queda);
+    - vale só recarregando a mesma aba, até 30 min, e só na sala do Online 3D (dá para valer de uma aba nova, ou também no par do
+      Leilão);
+    - quem volta entra direto no jogo, sem os replays do que passou (dá para uma faixa com o placar e os gols), e o "Sair" na tela da
+      volta não conta como abandono (dá para contar).
+
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🔁 A volta à partida online: se a página do jogo recarregar no meio de uma partida do Online 3D, quem caiu volta para o mesmo jogo, no mesmo minuto e com o mesmo placar (o celular refaz a partida em segundos com o que o outro aparelho guardou); quem ficou espera até 90 segundos vendo um aviso com a contagem e o andamento, sem perder por W.O.; ninguém mais entra no lugar de quem caiu (item 44, #674).
 - 📸 Os fotógrafos atrás do gol: 20 fotógrafos de campo atrás das placas do fundo, sentados ou de joelhos, com a teleobjetiva e o colete; eles acompanham a bola com a cabeça e a lente, erguem a câmera no lance perto do gol e na comemoração, e de noite o flash pisca; não atrapalham a câmera do gol nem os replays e não pesam no celular; só desenho, o jogo continua igual (item 48, #674).
 - 🛠️ Miúdos de teste e de tela: o Editar time no celular pequeno sem cartas encostadas, o botão A do controle logo depois de um toque, o teste do estádio que esperava pouco a torcida carregar, o teste do pré-jogo na tela cheia, o teste da pressão com o clássico e os tempos do CI (itens 119, 123, 137–140, #674).
 - 🌐 O online: o aviso escrito "Conexão instável" virou 3 barrinhas ao lado do menu, como as do celular (verde, amarela, vermelha, e uma piscando quando o outro aparelho parou de mandar sinal); no Online 3D dá para chamar um amigo da sua lista do Total Match direto da sala (só amigos, sem conversa, e você ainda aceita quando ele entra); e na pausa do online o tempo da pausa aparece sem tapar o menu, tem "Continuar a partida", e o "sair" avisa pelo jeito que você apertou (itens 42, 43 e 98, #674).
