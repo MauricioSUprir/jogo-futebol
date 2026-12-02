@@ -54,6 +54,11 @@
 //       tentar de novo)" à vista nas Opções — também no celular, onde a linha da qualidade some sem a queda —, numa linha só e
 //       inteira de 844×390 a 568×320, e as Opções sem rolar (o P2); no PC ("Agora: Média … a Alta") em 1280×720 e nas janelas
 //       baixas (1366×600, 1280×520, 1000×520, 800×600). Sem a queda (a base) reprova
+//   (item 98, a pausa nova no online) o online também nas telas 16:10 (1440×900, 1280×800) e 5:4 (1280×1024) do PC no P1/P2; no P1,
+//       o Sair armado nos 4 textos pelo meio que armou ("Toque de novo: sair", "Clique…", "Enter…", "Ⓐ de novo: sair") com o foco;
+//   P16 (item 98) a MINHA pausa combinada com a pausa aberta: o aviso dela sai (no meio, ele ficava por cima da lista e do cartão); os
+//       segundos (m:ss) no título da faixa no celular e na linha dos comandos no PC, sem cortar o título nem encostar na pílula; o
+//       item "Pausar a partida" vira "Continuar a partida" e cabe com o foco
 //   S1  o mundo parado com a pausa aberta (0 passos em 60 quadros; 10 em 10 fechada); no online o jogo anda (de propósito: ≥ 1 passo
 //       e ≥ 40% dos passos POR QUADRO do rAF de B da janela fechada — item 45, C15)
 //   S2  0 erros no console        S5  a menor letra ≥ 11 px (o campinho ≥ 10 em 568×320)
@@ -80,7 +85,7 @@ const res = [];
 const meta = (nome, medido, alvo, ok) => { res.push({ nome, medido, alvo, ok: !!ok }); console.log(`${ok ? 'PASSOU  ' : 'REPROVOU'}  ${nome}\n          ${medido}  (alvo: ${alvo})`); };
 const erros = [];
 // as coletas das metas (cada sessão soma aqui; as metas saem no fim)
-const P = { p1: [], p1n: 0, p2: [], p2n: 0, p6: [], p6n: 0, s5: [], s5n: 0, p3: [], p4: [], p5: [], p7: [], p8: [], p9: [], p10: [], p10custo: [], s1: [], p11: [], p11n: 0, p12: [], p13: [], p15: [] };
+const P = { p1: [], p1n: 0, p2: [], p2n: 0, p6: [], p6n: 0, s5: [], s5n: 0, p3: [], p4: [], p5: [], p7: [], p8: [], p9: [], p10: [], p10custo: [], s1: [], p11: [], p11n: 0, p12: [], p13: [], p15: [], p16: [], p16f: [] };
 // (item 125) a área do campo da BASE (29d67bad; o mapa do item 125, a mesma pausa, com o entalhe no celular) e a meta de cada tela
 const CAMPO_BASE = { '1920x1010': [554, 444, 1.30], '1280x720': [362, 290, 1.30], '1024x768': [285, 228, 1.30], '844x390': [282, 226, 1.30], '667x375': [282, 226, 1.15], '568x320': [220, 173, 1.10] };
 const CORTADOS_MAX = { '1920x1010': 0, '1280x720': 0, '1024x768': 0, '844x390': 0, '667x375': 1, '568x320': 5 };
@@ -918,8 +923,10 @@ async function sessaoOnline() {
     await Promise.all([A.goto(q(0), { waitUntil: 'load' }), B.goto(q(1), { waitUntil: 'load' })]);
     await Promise.all([A, B].map(p => p.waitForFunction(() => window.__golaco && window.__golaco.pronto && window.__golaco.online, null, { timeout: 240000 })));
     await carregarPausa(B);
-    // (também no PC: o online do TM roda no computador; o "Sair" armado — o 1º toque — é o texto mais longo da lista dele)
-    for (const [W, H] of [[844, 390], [667, 375], [640, 360], [568, 320], [1280, 720], [1024, 768]]) {
+    // (também no PC: o online do TM roda no computador; o "Sair" armado — o 1º toque — é o texto mais longo da lista dele. Item 98:
+    // também as telas 16:10 — 1440×900 e 1280×800 — e 5:4 — 1280×1024 — do PC, como as outras sessões do P1/P2)
+    let primeiro = true, pausasMedidas = 0;
+    for (const [W, H] of [[844, 390], [667, 375], [640, 360], [568, 320], [1280, 720], [1024, 768], [1440, 900], [1280, 800], [1280, 1024]]) {
       const pc = H > 480;
       await B.setViewportSize({ width: W, height: H });
       await B.waitForTimeout(150);
@@ -937,10 +944,21 @@ async function sessaoOnline() {
       await quadros(B, 2);
       const m = await B.evaluate(MEDIR);
       m.foco = await B.evaluate(FOCO_LARGURA);
-      // o 1º clique no Sair só arma a confirmação (3 s); a medida é com o texto armado e a espera deixa ele desarmar
-      const armado = await B.evaluate(() => { const b = document.getElementById('btn-online-sair'); b?.click(); return (b?.querySelector('.item-txt') ?? b?.firstChild)?.textContent ?? ''; });
-      const fArmado = (await B.evaluate(FOCO_LARGURA)).filter(x => x.id === 'btn-online-sair').map(x => ({ ...x, id: `Sair armado "${armado.trim()}"` }));
-      m.foco.push(...fArmado);
+      // o 1º clique no Sair só arma a confirmação (3 s): na 1ª tela pelo clique de verdade (o meio pelo #menu[data-entrada]); depois
+      // os 4 textos armados — item 98: pelo meio que armou, "Toque…", "Clique…", "Enter…" e "Ⓐ de novo: sair" — pela API de teste
+      // (o mesmo pintor do clique, sem armar: nenhum 2º toque sai), cada um com o foco
+      if (primeiro) {
+        const armado = await B.evaluate(() => { const b = document.getElementById('btn-online-sair'); b?.click(); return (b?.querySelector('.item-txt') ?? b?.firstChild)?.textContent ?? ''; });
+        m.foco.push(...(await B.evaluate(FOCO_LARGURA)).filter(x => x.id === 'btn-online-sair').map(x => ({ ...x, id: `Sair armado pelo clique "${armado.trim()}"` })));
+        await B.evaluate(() => window.__golaco.online.sairArmadoDeTeste?.(null));
+        primeiro = false;
+      }
+      for (const meio of ['toque', 'mouse', 'teclado', 'pad']) {
+        const tx = await B.evaluate(meio => { const g = window.__golaco.online; if (!g.sairArmadoDeTeste) return null; g.sairArmadoDeTeste(meio); return document.querySelector('#btn-online-sair .item-txt')?.textContent ?? ''; }, meio);
+        if (tx == null) { P.p1.push(`online ${W}×${H}: sem o Sair armado pelo meio (${meio})`); break; }
+        m.foco.push(...(await B.evaluate(FOCO_LARGURA)).filter(x => x.id === 'btn-online-sair').map(x => ({ ...x, id: `Sair armado (${meio}) "${tx.trim()}"` })));
+      }
+      await B.evaluate(() => window.__golaco.online.sairArmadoDeTeste?.(null));
       P.p1n++;
       const p1 = problemasP1(m, ORDEM.online, { cartao: true, pc });
       // o sinal da conexão (item 42; antes o selo "Conexão instável", online-pagina.js) com a pausa aberta: escondido como o ≡ — e, se
@@ -966,9 +984,54 @@ async function sessaoOnline() {
       const aOn = await B.evaluate(() => { const b = document.getElementById('btn-modos'), l = document.getElementById('linha-ajustes'); const v = e => !!e && !e.hidden && e.getClientRects().length > 0; return { modos: v(b), linha: v(l) }; });
       P.p11n++;
       if (aOn.modos || aOn.linha) P.p11.push(`online ${W}×${H}: ${aOn.modos ? 'o Modo de jogo à vista' : 'a linha à vista'}`);
-      await B.waitForTimeout(3300);
+      // (item 98) a MINHA pausa combinada com a pausa aberta: o aviso dela sai; os segundos (m:ss, com o ícone) no título da faixa no
+      // celular e na linha dos comandos no PC (teclado e controle), sem cortar o título nem encostar na pílula; o item "Pausar a
+      // partida" vira "Continuar a partida" e cabe com o foco
+      const pz = await B.evaluate(async () => {
+        const g = window.__golaco, espera = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+        let pc0 = g.online.pausaCombinada;
+        if (!pc0) return { falta: 'sem a pausa combinada na API' };
+        if (pc0.contagem) { const t0 = performance.now(); while (performance.now() - t0 < 6000 && g.online.pausaCombinada.de) await espera(); }
+        if (!g.online.pausaCombinada.de && !g.online.pausar()) return { falta: 'sem pausas restantes' };
+        await espera(); await espera();
+        pc0 = g.online.pausaCombinada;
+        const R = e => { if (!e) return null; const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 ? { l: r.left, t: r.top, r: r.right, b: r.bottom, txt: e.textContent.trim() } : null; };
+        const h2 = document.querySelector('#menu .janela-topo h2');
+        return { pc: pc0, ent: document.getElementById('menu').dataset.entrada, tit: R(document.querySelector('#menu .janela-topo .online-pausa-tempo')), cmd: R(document.querySelector('#menu .pausa-comandos .pc-pausa-online')),
+          topo: R(document.querySelector('#menu .pausa-faixa .janela-topo')), pilula: R(document.getElementById('pausa-placar')), cartao: R(document.getElementById('pausa-time')),
+          h2corta: h2 ? h2.scrollWidth - h2.clientWidth : null, aviso: getComputedStyle(document.getElementById('online-aviso')).display,
+          item: document.querySelector('#btn-online-pausar .item-txt')?.textContent ?? '', itemDesl: !!document.getElementById('btn-online-pausar')?.disabled, W: innerWidth, H: innerHeight };
+      });
+      const pzF = [];
+      if (pz.falta) pzF.push(pz.falta);
+      else {
+        pausasMedidas++;
+        const noTit = !pc || pz.ent === 'toque', lugar = noTit ? pz.tit : pz.cmd, outro = noTit ? pz.cmd : pz.tit;
+        if (!lugar) pzF.push(`os segundos não aparecem ${noTit ? 'no título da faixa' : 'na linha dos comandos'}`);
+        else if (!/^\d:\d\d$/.test(lugar.txt)) pzF.push(`os segundos "${lugar.txt}"`);
+        if (outro) pzF.push(`os segundos também ${noTit ? 'na linha dos comandos' : 'no título'}`);
+        if (pz.h2corta > 1) pzF.push(`o título da faixa cortado (${pz.h2corta} px)`);
+        if (pz.tit && pz.topo && pz.tit.r > pz.topo.r + 0.5) pzF.push(`os segundos passam do topo da faixa (${(pz.tit.r - pz.topo.r).toFixed(1)} px)`);
+        if (pz.tit && pz.pilula && pz.pilula.l - pz.tit.r < 8) pzF.push(`os segundos a ${(pz.pilula.l - pz.tit.r).toFixed(1)} px da pílula`);
+        if (pz.cmd && (pz.cmd.r > pz.W || pz.cmd.b > pz.H)) pzF.push('os segundos da linha dos comandos fora da tela');
+        if (pz.cmd && pz.cartao && pz.cmd.l < pz.cartao.r && pz.cartao.l < pz.cmd.r && pz.cmd.t < pz.cartao.b && pz.cartao.t < pz.cmd.b) pzF.push('os segundos por cima do cartão');
+        if (pz.aviso !== 'none') pzF.push(`o aviso da pausa à vista com a pausa aberta (${pz.aviso})`);
+        if (pz.pc.de === 'minha' && !pz.pc.contagem && (pz.item !== 'Continuar a partida' || pz.itemDesl)) pzF.push(`o item da pausa "${pz.item}"${pz.itemDesl ? ' desligado' : ''}`);
+        const fz = (await B.evaluate(FOCO_LARGURA)).filter(x => x.sobra < 0);
+        if (fz.length) pzF.push(`com a pausa, cortado com o foco: ${fz.map(x => `${x.id} (${x.sobra} px)`).join(', ')}`);
+        P.p16.push(`${W}×${H}: ${lugar ? `"${lugar.txt}" ${noTit ? 'no título' : 'nos comandos'}` : '—'}${pzF.length ? ' — ' + pzF.join('; ') : ''}`);
+      }
+      if (pzF.length) P.p16f.push(`online ${W}×${H}: ${pzF.join('; ')}`);
       await B.evaluate(() => window.__golaco.fecharMenu());
     }
+    if (pausasMedidas < 9) P.p16f.push(`a pausa combinada medida em ${pausasMedidas} de 9 telas`);
+    // (a minha pausa combinada acaba antes do S1: o jogo tem de andar)
+    await B.evaluate(async () => {
+      const g = window.__golaco, espera = () => new Promise(ok => requestAnimationFrame(ok));
+      g.online.retomar();
+      const t0 = performance.now();
+      while (performance.now() - t0 < 15000 && g.online.pausado) await espera();
+    });
     // a vazão do lockstep entre duas abas varia com a carga da máquina (45 passos em 3 s sozinho, 10–26 com outro teste rodando):
     // a meta compara a mesma janela com a pausa fechada logo antes — com ela aberta o jogo anda (≥ 40% e ≥ 1 passo). Com a máquina
     // cheia a vazão oscila DENTRO dos 6 s (o deploy do #620: 15 aberta × 50 fechada; passou na nova rodada; a revisão do item 125:
@@ -1137,6 +1200,8 @@ if (P.p15.length) meta('P15 a linha da queda automática da qualidade (item 45, 
   P.p15.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'todas', P.p15.every(x => x.ok));
 if (P.p11n) meta('P11 a linha "Duração | Dificuldade" (item 33): à vista onde vale, escondida no resto; os rótulos inteiros; no celular a altura do nível igual',
   `${P.p11n} medidas; problemas: ${lista(P.p11, 6)}`, 'nenhum', P.p11.length === 0);
+if (P.p16.length || P.p16f.length) meta('P16 a pausa combinada do online com a pausa aberta (item 98): o aviso dela sai; os segundos (m:ss) no título da faixa no celular e na linha dos comandos no PC, sem cortar o título nem encostar na pílula; "Continuar a partida" no lugar de "Pausar a partida", cabendo com o foco (9 telas, com as 16:10 e a 5:4)',
+  `${P.p16.join(' · ')}${P.p16f.length ? ` — FALHAS: ${lista(P.p16f, 6)}` : ''}`, '9 telas, nenhuma falha', P.p16f.length === 0 && P.p16.length === 9);
 if (P.s1.length) meta('S1 o mundo parado com a pausa aberta (0/60 passos; 10/10 fechada); no online o jogo anda', P.s1.join('; '), '0/10 fora do online', !P.s1.some(x => x.startsWith('FALHA')));
 if (P.s5n) meta('S5 a menor letra da pausa ≥ 11 px (o campinho ≥ 10 em 568×320, ≥ 11 a partir de 640)', `${P.s5n} medidas; abaixo: ${lista(P.s5)}`, 'nenhuma', P.s5.length === 0);
 meta('S2 0 erros no console', erros.length ? erros.slice(0, 4).join(' | ') : '0', '0', erros.length === 0);

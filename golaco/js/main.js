@@ -4898,6 +4898,10 @@ async function iniciar() {
       redeTeste: ONLINE_BC ? { atraso: +params.get('atrasoRede') || 0 } : null,
       ao: {
         menuPausar: () => { if (PAG_ONLINE.pausar(performance.now())) hud.fecharMenu(); },
+        // (item 98) o "Continuar a partida" da lista com a minha pausa combinada: a contagem de 3 s já começou; fecha a pausa
+        menuRetomar: () => hud.fecharMenu(),
+        // (item 98) o último meio de entrada usado agora (o texto do Sair armado: o #menu[data-entrada] só muda no fim do quadro)
+        meio: () => entrada?.ultimoMeio ?? null,
         // sair no meio = derrota (fair play no TM); o 'abandono' vai antes, para o outro ver o W.O. na hora
         menuSair: () => { hud.fecharMenu(); PAG_ONLINE.sair(); setTimeout(() => { if (TM) avisarTM('tm3d:sair', { abandono: true }); }, 400); },
         // (o resultado do W.O. leva o online.wo também no que fica gravado em localStorage — o placar parcial não é o do apito: o
@@ -5351,6 +5355,7 @@ const api = {
       aviso: (() => { const a = document.getElementById('online-aviso'); return a && !a.hidden ? a.textContent : ''; })(),
       // (item 42) o sinal à vista e a rede de mentira (só com o BroadcastChannel)
       sinal: PAG_ONLINE.sinal, redeTeste: v => PAG_ONLINE.redeTeste(v), sinalDeTeste: v => PAG_ONLINE.sinalDeTeste(v),
+      pausaCombinada: PAG_ONLINE.pausaCombinada, sairArmadoDeTeste: m => PAG_ONLINE.sairArmadoDeTeste(m),
       pausar: () => PAG_ONLINE.pausar(performance.now()), retomar: () => PAG_ONLINE.retomar(performance.now()) };
   },
   /** Carrega o Livre (livre.js + livre-pagina.js) antes de um reiniciar({modo: 'livre'}) — o trocarModo já carrega. */

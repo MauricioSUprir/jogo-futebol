@@ -66,7 +66,15 @@
 //           'instavel' com a 1ª piscando e, com "reduzir movimento", parada; 'medindo' todas apagadas;
 //      P12f some com a pausa aberta, o replay, a comemoração, a substituição, a cena e a faixa do fim (como o ≡);
 //      P12g o mesmo jogo nas duas com a rede de mentira (hashes a cada 60 passos), sem dessincronia.
-//   node tools/teste-online-tela.mjs [--so principal|p8|p10|p11|p12]
+//   P13 (item 98) a pausa nova no online, numa sessão própria (PC 1280×720 sem toque, o controle de mentira window.__pad):
+//      P13a A pausa (a pausa combinada) e B abre a pausa: o aviso "Pausado por" de B sai com ela aberta e volta quando ela fecha;
+//           os segundos do outro na linha dos comandos de B (m:ss, contando para baixo), não no título; em 844×390 e 568×320, no
+//           título da faixa (sem cortar o nome), não nos comandos;
+//      P13b A abre a pausa: o item "Pausar a partida" virou "Continuar a partida"; o clique de verdade nele continua (a contagem de
+//           3 s e a pausa fecha) e os dois voltam a andar; o item volta a "Pausar a partida" com "2 restantes";
+//      P13c o Sair armado de A pelo meio de verdade: o clique do mouse ("Clique de novo: sair"), o Enter ("Enter de novo: sair") e o
+//           Ⓐ do controle ("Ⓐ de novo: sair", o disco), sem sair; o mesmo jogo nas duas (hashes).
+//   node tools/teste-online-tela.mjs [--so principal|p8|p10|p11|p12|p13]
 import { servidor, abrir } from './lib/navegador.mjs';
 
 const args = process.argv.slice(2);
@@ -217,6 +225,7 @@ if (roda('p8')) await secaoP8();
 if (roda('p10')) await secaoP10();
 if (roda('p11')) await secaoP11();
 if (roda('p12')) await secaoP12();
+if (roda('p13')) await secaoP13();
 
 meta('erros no console', erros.length ? erros.slice(0, 3).join(' | ') : '0', erros.length === 0);
 await srv.fechar();
@@ -889,5 +898,100 @@ async function secaoP12() {
     meta('P12g o mesmo jogo nas duas com a rede de mentira (atraso, corte e volta): hashes a cada 60 passos, sem dessincronia',
       `${c.difs} diferentes de ${c.comuns} em comum; dessincronia ${ha.dessinc ? 'SIM' : 'não'}/${hb.dessinc ? 'SIM' : 'não'}`, c.comuns >= 5 && c.difs === 0 && !ha.dessinc && !hb.dessinc);
   } catch (e) { meta('P12 execução', String(e?.stack ?? e).slice(0, 300), false); }
+  finally { await s.navegador.close(); }
+}
+
+// ------------------------------------------------------------------------------------------------ P13 (item 98)
+/** A pausa nova no online: a pausa combinada com a pausa aberta, o "Continuar a partida" e o Sair armado pelo meio de verdade. */
+async function secaoP13() {
+  const s = await abrir({ largura: 1280, altura: 720, dpr: 1, toque: false });
+  const sala = 'pausa98' + Date.now();
+  const q = lado => `${srv.url}index.html?online=${sala}&transporte=bc&lado=${lado}&ia=1&semente=7&min=2&q=baixa&replay=0&comemoracao=0&prejogo=0&D=4`;
+  await s.contexto.addInitScript(() => {
+    // o controle de mentira (o Ⓐ do P13c): conectado só quando ligado
+    const P = window.__pad = { ligado: false, botoes: [] };
+    const bt = () => Array.from({ length: 17 }, (_, i) => ({ pressed: P.botoes.includes(i), value: P.botoes.includes(i) ? 1 : 0, touched: false }));
+    const orig = navigator.getGamepads ? navigator.getGamepads.bind(navigator) : () => [];
+    navigator.getGamepads = () => (P.ligado ? [{ connected: true, mapping: 'standard', index: 0, id: 'teste', timestamp: 0, axes: [0, 0, 0, 0], buttons: bt() }] : orig());
+  });
+  const A = s.pagina, B = await s.contexto.newPage();
+  for (const [p, nome] of [[A, 'A'], [B, 'B']]) {
+    p.on('pageerror', e => erros.push(`P13 ${nome}: ${e.message}`));
+    p.on('console', m => { if (m.type() === 'error') erros.push(`P13 ${nome}: ${m.text()}`); });
+  }
+  const quadrosDe = (p, k) => p.evaluate(k => new Promise(ok => { let q = 0; const f = () => (++q >= k ? ok() : requestAnimationFrame(f)); requestAnimationFrame(f); }), k);
+  const tela = p => p.evaluate(() => {
+    const R = e => { if (!e) return null; const cs = getComputedStyle(e), r = e.getBoundingClientRect(); return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 ? e.textContent.trim() : null; };
+    const h2 = document.querySelector('#menu .janela-topo h2'), av = document.getElementById('online-aviso');
+    return { menu: !document.getElementById('menu').hidden, tit: R(document.querySelector('#menu .janela-topo .online-pausa-tempo')), cmd: R(document.querySelector('#menu .pausa-comandos .pc-pausa-online')),
+      corta: h2 ? h2.scrollWidth - h2.clientWidth : null, aviso: av && !av.hidden && getComputedStyle(av).display !== 'none' ? av.textContent.trim() : '',
+      item: document.querySelector('#btn-online-pausar .item-txt')?.textContent ?? '', estado: document.querySelector('#btn-online-pausar small')?.textContent ?? '',
+      sair: document.querySelector('#btn-online-sair .item-txt')?.textContent.trim() ?? '', disco: !!document.querySelector('#btn-online-sair .item-txt .pc-disco'),
+      pc: window.__golaco.online?.pausaCombinada ?? null, n: window.__golaco.online?.n ?? 0, enc: window.__golaco.online?.encerrado };
+  });
+  const seg = t => { const m = /^(\d):(\d\d)$/.exec(t ?? ''); return m ? +m[1] * 60 + +m[2] : null; };
+  try {
+    await Promise.all([A.goto(q(0), { waitUntil: 'load' }), B.goto(q(1), { waitUntil: 'load' })]);
+    await Promise.all([A, B].map(p => p.waitForFunction(() => window.__golaco && window.__golaco.pronto && window.__golaco.online && (window.__golaco.online.n ?? 0) >= 60, null, { timeout: 300000 })));
+    // P13a: A pausa; B abre a pausa
+    await A.evaluate(() => window.__golaco.online.pausar());
+    await B.waitForFunction(() => /Pausado por/.test(window.__golaco.online.aviso), null, { timeout: 30000, polling: 200 }).catch(() => {});
+    const b0 = await tela(B);
+    await B.evaluate(() => window.__golaco.abrirMenu());
+    await quadrosDe(B, 3);
+    const b1 = await tela(B);
+    await B.waitForTimeout(2500); await quadrosDe(B, 2);
+    const b2 = await tela(B);
+    const cel = [];
+    for (const [w, h] of [[844, 390], [568, 320]]) {
+      await B.setViewportSize({ width: w, height: h }); await quadrosDe(B, 3);
+      cel.push([`${w}×${h}`, await tela(B)]);
+    }
+    await B.setViewportSize({ width: 1280, height: 720 }); await quadrosDe(B, 2);
+    await B.evaluate(() => window.__golaco.fecharMenu()); await quadrosDe(B, 3);
+    const b3 = await tela(B);
+    const okA = /Pausado por/.test(b0.aviso) && b1.menu && b1.aviso === '' && seg(b1.cmd) != null && !b1.tit && seg(b2.cmd) != null && seg(b2.cmd) < seg(b1.cmd)
+      && cel.every(([, x]) => seg(x.tit) != null && !x.cmd && x.aviso === '' && !(x.corta > 1)) && !b3.menu && /Pausado por/.test(b3.aviso) && b1.pc?.de === 'dele';
+    meta('P13a A pausa e B abre a pausa: o aviso "Pausado por" sai com ela aberta e volta quando fecha; os segundos do outro nos comandos do PC (contando para baixo) e no título da faixa em 844×390 e 568×320',
+      `antes "${b0.aviso.slice(0, 30)}" · aberta: aviso "${b1.aviso}", comandos "${b1.cmd ?? '—'}" → "${b2.cmd ?? '—'}", título ${b1.tit ?? '—'} · ${cel.map(([t, x]) => `${t}: título "${x.tit ?? '—'}", comandos ${x.cmd ?? '—'}${x.corta > 1 ? `, nome cortado ${x.corta} px` : ''}`).join(' · ')} · fechada: "${b3.aviso.slice(0, 30)}"`, okA);
+    // P13b: A abre a pausa e continua pelo item
+    await A.evaluate(() => window.__golaco.abrirMenu()); await quadrosDe(A, 3);
+    const a1 = await tela(A);
+    await A.click('#btn-online-pausar');
+    // (logo depois do clique: a contagem de 3 s começou; com 1–2 quadros por segundo aqui ela pode acabar antes de 3 quadros)
+    const a2c = await A.evaluate(() => ({ ...window.__golaco.online.pausaCombinada, menu: !document.getElementById('menu').hidden }));
+    await quadrosDe(A, 3);
+    const a2 = await tela(A);
+    const nA = a2.n, nB = (await tela(B)).n;
+    const andou = await Promise.all([A.waitForFunction(k => window.__golaco.online.n >= k, nA + 60, { timeout: 60000 }).then(() => true, () => false),
+      B.waitForFunction(k => window.__golaco.online.n >= k, nB + 60, { timeout: 60000 }).then(() => true, () => false)]);
+    await A.evaluate(() => window.__golaco.abrirMenu()); await quadrosDe(A, 3);
+    const a3 = await tela(A);
+    meta('P13b A abre a pausa: "Continuar a partida" no lugar de "Pausar a partida"; o clique nele continua (a contagem de 3 s, a pausa fecha) e os dois andam; o item volta a "Pausar a partida" (2 restantes)',
+      `aberta: "${a1.item}" ${a1.estado ? `(${a1.estado})` : ''} · clique: ${a2c.contagem ? 'a contagem começou' : `SEM a contagem (${a2c.de ?? 'sem pausa'})`}, pausa ${a2.menu ? 'ABERTA' : 'fechada'} · andaram ${andou.join('/')} · depois "${a3.item}" (${a3.estado})`,
+      a1.item === 'Continuar a partida' && a2c.de === 'minha' && a2c.contagem && !a2.menu && andou.every(Boolean) && a3.item === 'Pausar a partida' && a3.estado === '2 restantes');
+    // P13c: o Sair armado de A pelo meio de verdade (a pausa de A aberta; entre um e outro, 3,2 s para desarmar)
+    const desarma = async () => { await A.waitForTimeout(3300); await A.waitForFunction(() => document.querySelector('#btn-online-sair .item-txt')?.textContent === 'Sair da partida', null, { timeout: 15000 }).catch(() => {}); };
+    await A.click('#btn-online-sair'); await quadrosDe(A, 1);
+    const sMouse = await tela(A);
+    await desarma();
+    await A.focus('#btn-online-sair'); await A.keyboard.press('Enter'); await quadrosDe(A, 1);
+    const sEnter = await tela(A);
+    await desarma();
+    await A.focus('#btn-online-sair');
+    await A.evaluate(() => { window.__pad.ligado = true; window.__pad.botoes = [0]; });
+    await A.waitForFunction(() => document.querySelector('#btn-online-sair .item-txt')?.textContent !== 'Sair da partida', null, { timeout: 15000 }).catch(() => {});
+    await A.evaluate(() => { window.__pad.botoes = []; });
+    const sPad = await tela(A);
+    await A.evaluate(() => { window.__pad.ligado = false; });
+    meta('P13c o Sair armado pelo meio de verdade: o clique do mouse, o Enter e o Ⓐ do controle, cada um com o seu texto, sem sair',
+      `mouse "${sMouse.sair}" · Enter "${sEnter.sair}" · controle "${sPad.sair}"${sPad.disco ? ' (com o disco)' : ''} · ${[sMouse, sEnter, sPad].some(x => x.enc) ? 'SAIU' : 'não saiu'}`,
+      sMouse.sair === 'Clique de novo: sair' && sEnter.sair === 'Enter de novo: sair' && /^A de novo: sair$/.test(sPad.sair) && sPad.disco && ![sMouse, sEnter, sPad].some(x => x.enc));
+    await A.evaluate(() => window.__golaco.fecharMenu());
+    const [ha, hb] = await Promise.all([A, B].map(p => p.evaluate(() => ({ hashes: window.__golaco.online.hashes, dessinc: window.__golaco.online.dessinc }))));
+    const c = comparar(ha, hb);
+    meta('P13d o mesmo jogo nas duas com as pausas (hashes a cada 60 passos), sem dessincronia', `${c.difs} diferentes de ${c.comuns} em comum; dessincronia ${ha.dessinc ? 'SIM' : 'não'}/${hb.dessinc ? 'SIM' : 'não'}`,
+      c.comuns >= 3 && c.difs === 0 && !ha.dessinc && !hb.dessinc);
+  } catch (e) { meta('P13 execução', String(e?.stack ?? e).slice(0, 300), false); }
   finally { await s.navegador.close(); }
 }

@@ -2088,7 +2088,9 @@ fica parado como antes (no online o jogo anda, de propósito: a IA joga pelo meu
   controles · Reiniciar partida · Simular o resto · Voltar ao TM. Nos treinos: Voltar · Recomeçar · Máquina de passes · Marcador
   · Opções · Modo de jogo · Ajuda. No Livre (`livre-pagina.js`, ANTES do Replay): Jogadores e Câmera (com o estado em
   `small.estado`) e a `.linha-par` "Recomeçar" (Recomeçar | Bola no meu pé). Online (`online-pagina.js`): Pausar depois do
-  Voltar e Sair por último, os dois por `aoTocar`. Lista de TEXTO, sem caixas: a linha na largura toda da faixa (28–44 px no
+  Voltar e Sair por último, os dois por `aoTocar` (desde o item 98: com a minha pausa combinada o Pausar vira "Continuar a partida",
+  o Sair armado diz o meio — toque, clique, Enter, Ⓐ — e os segundos da pausa combinada vão para o título da faixa no celular e
+  para a linha dos comandos no PC; contrato "Online 1×1", "Pausa do online"). Lista de TEXTO, sem caixas: a linha na largura toda da faixa (28–44 px no
   celular, `--item-h` no PC), o item com o foco (`.selecionado`, que segue o `focusin`; o mouse dá o foco no `pointerover`; o mousedown de compatibilidade de um TOQUE só dá o foco se o nível não mudou — o ≡ deixa o foco em Voltar ao jogo, não no X que mora no lugar dele; revisão F4) em
   800 com a barra verde e o brilho verde para a direita (`--item-f`/`--item-f-foco`). **Desde o item 125** a lista é a TM Cond
   (600; o foco na 800, caixa normal, sem espaçamento extra): 18/20 px no celular (foco 19 com ≤ 660 px de largura; 17/18 com ≤
@@ -5247,7 +5249,20 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   W.O. oferecido (não automático) depois de 90 s sem nada do outro ("Esperar mais" adia 60 s), dessincronia ("Os dois
   aparelhos ficaram diferentes por um erro do jogo… nada conta").
 - Pausa do online: "Pausar a partida" (3 por jogador, até 60 s cada; só quem pausou retoma) e "Sair da partida" (dois
-  toques — o 1º arma por 3 s com "Toque de novo: sair", curto para caber com o foco no PC e em 667×375; 'abandono' ao outro e 'tm3d:sair' {abandono: true} ao TM = derrota); sem Replay da pausa, Simular o resto,
+  toques — o 1º arma por 3 s com "Toque de novo: sair", curto para caber com o foco no PC e em 667×375; 'abandono' ao outro e 'tm3d:sair' {abandono: true} ao TM = derrota);
+  **desde o item 98 (02/12)**: o texto armado pelo meio que armou (`online-pagina.js meioDoSair`/`TEXTO_SAIR`, puros, e um pintor só
+  — `pintarSair` — para o clique e para a API de teste `__golaco.online.sairArmadoDeTeste`): "Toque de novo: sair" (o toque),
+  "Clique de novo: sair" (o clique do mouse: `detail` ≥ 1), "Enter de novo: sair" (o teclado) e "Ⓐ de novo: sair" (o controle: o disco
+  `.pc-disco.pc-a` da linha dos comandos antes do texto, `aria-label` "A de novo: sair"); o meio é o `entrada.ultimoMeio` de AGORA
+  (`ao.meio`; o `#menu[data-entrada]` só muda no fim do quadro e o 1º Ⓐ depois do teclado chegava com 'teclado' — achado no P13c). A
+  pausa combinada com a pausa aberta: o aviso dela (`#online-aviso[data-tipo="pausa" | "pausaDele"]`, no meio da tela, por cima da
+  lista e do cartão) sai com `html.pausa-aberta` — os outros avisos (a espera, a queda, o W.O., a dessincronia) continuam por cima —
+  e os segundos dela (m:ss para cima, `relogioPausa`; a minha, a contagem da volta ou a do outro) vão para a pausa com o ícone de
+  pausa e sem texto: no título da faixa (`.janela-topo .online-pausa-tempo`, depois do nome da competição, que cede o lugar) no
+  celular e no PC com o toque, e no fim da linha dos comandos (`.pausa-comandos .pc-pausa-online`) no PC com o teclado ou o
+  controle (`html.online-pausa`). Com a MINHA pausa correndo o item "Pausar a partida" vira "Continuar a partida" (o botão do aviso
+  sumiu com ele): continua (a contagem de 3 s) e fecha a pausa (`ao.menuRetomar`). Testes: `teste-online` O19, `teste-pausa-tela`
+  P1/P2 (o online também em 1440×900, 1280×800 e 1280×1024; os 4 textos do Sair com o foco) e P16, `teste-online-tela --so p13`. sem Replay da pausa, Simular o resto,
   Reiniciar e Modo de jogo/Cenas (a cena de substituição vale desde o item 30: a opção do anfitrião, acima). Fim: 'tm3d:fim'
   {resultado (a súmula: a mesma nos dois), online: {hashFinal | wo: {vencedor, motivo} | dessinc}} (`fimTM(resultado, extra)`).
 - **Teste `teste-online-tela`** (navegador, CI e deploy): duas abas do mesmo Chromium jogando a mesma partida (IA nos dois

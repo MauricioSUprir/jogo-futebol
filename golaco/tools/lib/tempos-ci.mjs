@@ -182,7 +182,9 @@ export const TEMPOS_NAVEGADOR = {
   // (item 93: 242,8 s no log do CI do #613)
   // (item 45, revisão do bloco 4: + o P14, a sessão nova com a queda gravada — base 306 → 328 s aqui)
   // (item 45, C15: 274–383 s nos logs do CI de 4a503804, 7a5337dc e 58f3377a, com o P15 e o P14 do Leilão; a mediana ~295)
-  'teste-pausa-tela.mjs': 300, // a mediana do C15 acima (~295 s); antes 260,8 s no log do CI do 38d6b243 (item 45, run 43187534503) e 249,5 no 1º CI do #618 (item 114)
+  // (item 98: + 3 telas do PC no online — 16:10 e 5:4 — com os 4 textos do Sair armado e a pausa combinada em cada tela: o --so
+  // online 174 s aqui com a carga ~15; ~+40 s estimado)
+  'teste-pausa-tela.mjs': 340, // a mediana do C15 acima (~295 s); antes 260,8 s no log do CI do 38d6b243 (item 45, run 43187534503) e 249,5 no 1º CI do #618 (item 114)
   // (item 30: + o P8, dois pares de abas a 568×320 com a cena de substituição — 96 s aqui com a máquina livre; 442 s o teste
   // inteiro dividindo a máquina com outro teste de navegador; estimado ~+120 s no CI sobre os 160; acertar pelo log do CI;
   // da revisão, o P8f–P8i na 1ª sessão — o menu de A, B em pé por 6 s e a espera mais longa de A —: o P8 147 s aqui com outro
@@ -192,8 +194,9 @@ export const TEMPOS_NAVEGADOR = {
   // principal 305 s com a carga ~5; estimado ~+130 s; acertar pelo log do CI)
   'teste-online-tela.mjs --so principal,p8,p10': 460,
   'teste-online-tela.mjs --so p11': 330,
-  // (item 42: o P12, uma sessão de duas abas com a rede de mentira — 67 s aqui com a carga ~17; estimado)
-  'teste-online-tela.mjs --so p12': 80,
+  // (item 42: o P12, uma sessão de duas abas com a rede de mentira — 67 s aqui com a carga ~17; item 98: + o P13, outra sessão
+  // de duas abas no PC com as pausas e o Sair armado — 151 s aqui com a carga ~15; estimado; acertar pelo log do CI)
+  'teste-online-tela.mjs --so p12,p13': 230,
   // +C9 (os closes da nuca) e C10 (as 161 máscaras lidas): ~+40 s (itens 62/63; 258 s aqui com carga 9–11); +C9b e C11 (16
   // quadros a mais, 4 variantes do shader): 221 s aqui com carga ~3; +C12–C14 da forma da cabeça (F1: 12 quadros a mais, 3
   // variantes do vertex shader): ~+40 s; +C12–C16 do cabelo 3D (28/11: o close, o cabeceio e o mergulho achados andando a

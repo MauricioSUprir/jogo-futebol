@@ -36,6 +36,9 @@
 //      por segundo: 15±10 ms (RTT ~30–50) com 3 barras, 40±20 (RTT ~80–120) com 2, 80±40 (RTT ~160–240) com 1 — sem piscar
 //      (as trocas do que fica à vista contadas) —; no degrau 20 → 120 → 20 ms, 3 → 1 → 3 barras, e a rajada de 300 ms sem
 //      'instavel'; c) na ausência do O9 (B some 20 s), A em 'instavel' em ≤ 1,3 s e de volta às 3 barras em ≤ 4,5 s depois
+//  O19 (item 98) a pausa do online (online-pagina.js meioDoSair, TEXTO_SAIR e relogioPausa, puras): o Sair armado pelo meio que
+//      armou — o toque ("Toque de novo: sair"), o clique do mouse (detail ≥ 1: "Clique…"), o teclado (detail 0: "Enter…") e o
+//      controle (o #menu[data-entrada] 'pad': "Ⓐ de novo: sair") —; o m:ss da pausa combinada (para cima, nunca negativo)
 //   node tools/teste-online.mjs [--passos 3600]
 import { tabelaTexto } from './lib/medidas.mjs';
 import { criarRede } from './lib/rede-memoria.mjs';
@@ -487,6 +490,27 @@ let xAusencia = null;
       `instável em ${t(entra)} (${pct(durante)} do tempo depois); volta: sai em ${t(sai)}, 3 barras em ${t(volta3)}`, '≤ 1,3 s; ≥ 95%; ≤ 1,3 s; ≤ 4,5 s',
       x?.comMedidor && entra && entra[0] - de <= 1300 && durante >= 0.95 && sai && sai[0] - ate <= 1300 && volta3 && volta3[0] - ate <= 4500);
   }
+}
+
+// O19 (item 98): o Sair armado pelo meio e o relógio da pausa combinada
+{
+  const tem = typeof OPG.meioDoSair === 'function' && !!OPG.TEXTO_SAIR && typeof OPG.relogioPausa === 'function';
+  const erros = [];
+  if (tem) {
+    // [o que o aoTocar passa, o #menu[data-entrada], o meio esperado]
+    const casos = [
+      [{ toque: true }, 'teclado', 'toque'], [{ toque: true }, 'pad', 'toque'],
+      [{ detail: 1, pointerType: 'mouse' }, 'teclado', 'mouse'], [{ detail: 2, pointerType: '' }, 'teclado', 'mouse'], [{ detail: 1, pointerType: 'mouse' }, 'pad', 'mouse'],
+      [{ detail: 0, pointerType: '' }, 'teclado', 'teclado'], [{ detail: 0 }, 'pad', 'pad'], [{ detail: 0 }, 'toque', 'toque'], [{ detail: 1, pointerType: 'touch' }, 'teclado', 'toque'],
+      [null, undefined, 'teclado'],
+    ];
+    casos.forEach(([ev, ent, m], i) => { const r = OPG.meioDoSair(ev, ent); if (r !== m) erros.push(`meio ${i}: ${r} (esperado ${m})`); });
+    const T = OPG.TEXTO_SAIR;
+    if (T.toque !== 'Toque de novo: sair' || T.mouse !== 'Clique de novo: sair' || T.teclado !== 'Enter de novo: sair' || T.pad !== 'de novo: sair') erros.push(`textos ${JSON.stringify(T)}`);
+    for (const [ms, t] of [[60000, '1:00'], [59001, '1:00'], [41200, '0:42'], [3000, '0:03'], [1, '0:01'], [0, '0:00'], [-500, '0:00']]) if (OPG.relogioPausa(ms) !== t) erros.push(`relógio ${ms}: ${OPG.relogioPausa(ms)} (esperado ${t})`);
+  }
+  linha('O19 a pausa do online: o Sair armado pelo meio (toque, clique, Enter, Ⓐ do controle) e o m:ss da pausa combinada',
+    tem ? (erros.length ? erros.slice(0, 4).join('; ') : '10 casos do meio, os 4 textos e 7 relógios certos') : 'sem meioDoSair/TEXTO_SAIR/relogioPausa', '0 errados', tem && !erros.length);
 }
 
 console.log(tabelaTexto([['item', 'medido', 'meta', 'resultado'], ...linhas]));
