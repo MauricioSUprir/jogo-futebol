@@ -4799,7 +4799,8 @@ function comando(c, v, opc) {
 
 // ------------------------------------------------------------------ início
 // ---- rostos reais (edição pro do TM): o perfil de cada jogador do pedido e o índice das texturas
-const LIGAS_ROSTOS = ['br'];
+// (item 54: uma liga por PR — o br, a Premier League; cada uma na sua pasta, assets/rostos-reais/<liga>/)
+const LIGAS_ROSTOS = ['br', 'en'];
 const slugTM = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function ligarRostosReais() {
   const base = new URL('../assets/rostos-reais/', import.meta.url);
@@ -4820,8 +4821,12 @@ function ligarRostosReais() {
           const p = t?.players?.find(q => q.tmId === e.tmId);
           if (p) {
             const fim = `${slugTM(t.name)}__${slugTM(p.nomeCompleto || p.name)}`;
-            const chave = LIGAS_ROSTOS.map(l => `${l}-${fim}`).find(k => indice[k]) ?? null;
-            const chaveFoto = LIGAS_ROSTOS.map(l => `${l}-${fim}`).find(k => cabelos[k]) ?? null;
+            // a chave da FOTO que o TM mandou (assets/jogadores/<chave>.jpg) vem antes: é ela que acha o jogador transferido
+            // (a foto do clube de origem) e o da liga de outro nome; senão o clube e o nome, em cada liga da lista
+            const mf = typeof p.foto === 'string' ? /\/assets\/jogadores\/([a-z0-9-]+__[a-z0-9-]+)\.jpg(?:[?#]|$)/.exec(p.foto) : null;
+            const cands = [...(mf ? [mf[1]] : []), ...LIGAS_ROSTOS.map(l => `${l}-${fim}`)];
+            const chave = cands.find(k => indice[k]) ?? null;
+            const chaveFoto = cands.find(k => cabelos[k]) ?? null;
             r = { chave, num: p.num ?? null, chaveFoto, cabelo: chaveFoto ? cabelos[chaveFoto] : null, look: p.look ?? null, tmId: p.tmId ?? null };
           }
         }
@@ -4831,7 +4836,7 @@ function ligarRostosReais() {
       // a textura de cada um mora na pasta da liga dele: o índice leva a chave já com a liga ("br-...")
       const pastas = {};
       for (const l of LIGAS_ROSTOS) pastas[l] = new URL(l + '/', base);
-      jog3d.definirPerfis(perfil, { indice, base: pastas.br, ligaDe });
+      jog3d.definirPerfis(perfil, { indice, base: pastas[LIGAS_ROSTOS[0]], ligaDe, pastaDe: k => pastas[ligaDe[k]] ?? null });
     });
 }
 

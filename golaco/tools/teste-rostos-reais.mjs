@@ -37,6 +37,8 @@
 //   R9 o processo v4 no índice: a foto guarda a NITIDEZ e o tamanho do rosto que a escolheram (foto.qualidade) — informativo.
 // (o detector de manchas escuras na testa e nas maçãs roda no navegador, que decodifica o WebP: teste-corpo-tela C20)
 // Na versão sem os rostos reais reprova (R1: o índice não existe); sem a forma (a v2), reprova no F1.
+// Item 54 (as outras ligas, uma por PR): cada liga de main.js LIGAS_ROSTOS (o br, a Premier League) passa por tudo acima, com a
+// cobertura mínima dela no F7 (MIN_ROSTOS); na versão sem a liga, ela reprova no R1 (o índice dela não existe).
 //   node tools/teste-rostos-reais.mjs [--liga br]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -46,16 +48,27 @@ import { lerCorpo } from '../js/render/corpo-dados.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
-const LIGA = args.includes('--liga') ? args[args.indexOf('--liga') + 1] : 'br';
+// as ligas: a MESMA lista que o jogo carrega (main.js LIGAS_ROSTOS; item 54: uma liga por PR) — o teste cobra cada uma; --liga
+// testa só uma. A cobertura mínima de cada liga (F7) é a do PR que a entregou
+const ML = /const LIGAS_ROSTOS = \[([^\]]*)\]/.exec(fs.readFileSync(path.join(RAIZ, 'js/main.js'), 'utf8'));
+const LIGAS_JOGO = ML ? [...ML[1].matchAll(/'([a-z0-9]+)'/g)].map(x => x[1]) : [];
+const LIGAS = args.includes('--liga') ? [args[args.indexOf('--liga') + 1]] : LIGAS_JOGO;
+const MIN_ROSTOS = { br: 120, en: 80 };
 const PASTA = path.join(RAIZ, 'assets/rostos-reais');
 const FOTOS_TM = path.join(RAIZ, '../legacy-total-match/assets/jogadores');
 const linhas = [['teste', 'medido', 'meta', 'resultado']];
 let falhas = 0;
-const reg = (nome, medido, meta, ok) => { linhas.push([nome, medido, meta, ok ? 'PASSOU' : 'REPROVOU']); if (!ok) falhas++; };
+const regBase = (nome, medido, meta, ok) => { linhas.push([nome, medido, meta, ok ? 'PASSOU' : 'REPROVOU']); if (!ok) falhas++; };
+if (!LIGAS.length) regBase('as ligas dos rostos reais (main.js LIGAS_ROSTOS)', 'a lista não foi achada', 'existe', false);
+for (const [n, LIGA] of LIGAS.entries()) testarLiga(LIGA, n === 0);
+
+function testarLiga(LIGA, primeira) {
+// (com mais de uma liga, cada linha da tabela diz de qual é)
+const reg = (nome, ...r) => regBase(LIGAS.length > 1 ? `[${LIGA}] ${nome}` : nome, ...r);
 const arqIndice = path.join(PASTA, LIGA + '.json');
 if (!fs.existsSync(arqIndice)) {
   reg(`R1 índice dos rostos reais (assets/rostos-reais/${LIGA}.json)`, 'não existe', 'existe', false);
-  console.log(tabelaTexto(linhas)); process.exit(1);
+  return;
 }
 const indice = JSON.parse(fs.readFileSync(arqIndice, 'utf8'));
 const chaves = Object.keys(indice);
@@ -181,7 +194,7 @@ const P = (h, i) => [h.pos[i * 3], h.pos[i * 3 + 1], h.pos[i * 3 + 2]];
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 if (!molde) reg('F1 o molde da forma (assets/rostos-reais/forma-molde.json)', 'não existe', 'existe', false);
 else {
-  // F1
+  // F1 (o molde é um só para todas as ligas: conferido na 1ª)
   const cab = [0, 1].map(nv => corpo.lods[nv].partes.cabeca);
   const prob = [];
   const partes = cab.map(partesCabeca);
@@ -213,7 +226,7 @@ else {
     }
     if (fora) prob.push(`${fora} do crânio-base fora da lista (ex.: ${ex})`);
   });
-  reg('F1 o molde bate com o corpo (LOD0–1) e o crânio-base (y ≥ 1,72 m, x < 0,035 m, a ≤ 1,2 cm da costura do pescoço) está todo na lista',
+  if (primeira) reg('F1 o molde bate com o corpo (LOD0–1) e o crânio-base (y ≥ 1,72 m, x < 0,035 m, a ≤ 1,2 cm da costura do pescoço) está todo na lista',
     prob.length ? prob.slice(0, 2).join('; ') : `mexem ${molde.lods.map(l => l.mexem.length).join(' + ')}; crânio ${molde.lods.map(l => l.cranio?.length).join(' + ')}`, 'sem problema', prob.length === 0);
   // F2–F6
   const n0 = molde.lods[0].mexem.length, n1 = molde.lods[1].mexem.length;
@@ -304,14 +317,17 @@ else {
     `${gpuDif} bytes diferentes; ${duasVezes} diferenças entre as duas leituras`, '0; 0', gpuDif === 0 && duasVezes === 0 && dmax.length > 0);
   let totalF = 0;
   for (const k of chaves) { const f = path.join(pastaLiga, k + '.forma.bin'); if (fs.existsSync(f)) totalF += fs.statSync(f).size; }
-  reg('F7 cobertura: ≥ 120 rostos com textura e forma (a v2: 112); a pasta com as formas ≤ 8 MB',
-    `${chaves.length - semForma.length} rostos; ${((total + totalF) / 1048576).toFixed(2).replace('.', ',')} MB (formas ${(totalF / 1048576).toFixed(2).replace('.', ',')} MB)`, '≥ 120; ≤ 8 MB',
-    chaves.length - semForma.length >= 120 && total + totalF <= 8 * 1048576);
+  const minR = MIN_ROSTOS[LIGA] ?? 1;
+  reg(`F7 cobertura: ≥ ${minR} rostos com textura e forma (o br: 120, a v2 tinha 112); a pasta com as formas ≤ 8 MB`,
+    `${chaves.length - semForma.length} rostos; ${((total + totalF) / 1048576).toFixed(2).replace('.', ',')} MB (formas ${(totalF / 1048576).toFixed(2).replace('.', ',')} MB)`, `≥ ${minR}; ≤ 8 MB`,
+    chaves.length - semForma.length >= minR && total + totalF <= 8 * 1048576);
 }
 
 // informativo: a idade das fotos
 const anos = chaves.map(k => indice[k].foto.data?.[0]).filter(Boolean);
 const recentes = anos.filter(a => a >= 2024).length;
 console.log(`teste-rostos-reais (${LIGA}): ${chaves.length} rostos; fotos de 2024 em diante: ${recentes} (${Math.round(100 * recentes / Math.max(1, anos.length))}%), mediana ${[...anos].sort((a, b) => a - b)[anos.length >> 1] ?? '-'}`);
+}
+
 console.log(tabelaTexto(linhas));
 process.exit(falhas ? 1 : 0);

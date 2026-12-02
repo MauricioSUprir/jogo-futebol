@@ -424,7 +424,7 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
       humano = H.criarHumano3D(cena, dados, { qualidade, cabeca: cab, vivo: opc.vivo !== false });
       humano.definirSombras(sombras);
       if (glPedido) humano.definirGL(glPedido);
-      if (rostosPedidos) humano.definirRostos(rostosPedidos.indice, rostosPedidos.base);
+      if (rostosPedidos) humano.definirRostos(rostosPedidos.indice, rostosPedidos.base, rostosPedidos.pastaDe);
       linhasKit.clear();
     })().catch(e => { humanoErro = String(e?.message ?? e); console.error('corpo humano:', e); });
   }
@@ -716,12 +716,12 @@ export function criarJogadores3D(cena, qualidade, opc = {}) {
     },
     /** O corpo humano (?corpo=humano): pronto, erro, triângulos do último quadro, níveis em uso. */
     /**
-     * Perfis dos jogadores (Total Match): fn(id) → {chave do rosto real, num} ou null. rostos: {indice, base} — o índice
-     * dos rostos reais e a URL da pasta das texturas (edição pro).
+     * Perfis dos jogadores (Total Match): fn(id) → {chave do rosto real, num} ou null. rostos: {indice, base, pastaDe} — o
+     * índice dos rostos reais, a URL da pasta das texturas e a pasta da liga de cada chave (edição pro; item 54).
      */
     definirPerfis(fn, rostos = null) {
       perfilDe = fn; linhasKit.clear(); rostosPedidos = rostos;
-      if (humano && rostos) humano.definirRostos(rostos.indice, rostos.base);
+      if (humano && rostos) humano.definirRostos(rostos.indice, rostos.base, rostos.pastaDe);
     },
     get humano() {
       return { pedido: opc.corpo === 'humano', pronto: !!humano, erro: humanoErro, triangulos: humano ? humano.triangulos : 0,
