@@ -154,14 +154,32 @@ try {
     // o que chega sozinho DEPOIS (o modelo do torcedor 3D, pedido no quadro seguinte ao das cadeiras, e o impostor assado em
     // fatias ociosas entre os desenhos) assenta ANTES da contagem, desenhando até lá: senão chegava no meio da medida e parecia
     // vazamento (a revisão do bloco 3 do item 45: geometrias 26 → 29 e texturas 14 → 15 numa rodada da main, sem vazar nada)
-    await pg.evaluate(async () => {
+    // (item 137) A espera NÃO desenha a cada volta: o impostor assa em fatias do tempo OCIOSO (~0,3 s de CPU) e um quadro da Alta
+    // no SwiftShader leva até ~1 s com a máquina carregada — desenhando a cada 100 ms o ocioso sumia, o assamento andava ~1,5% por
+    // volta e a espera estourava os 60 s com ele em ~88%; ele acabava no meio da medida (geometrias 29 → 30, texturas 16 → 18,
+    // sem vazar nada; reproduzido com a carga ~6). Agora: um quadro a cada 2 s (o modelo do torcedor chega pelo quadro), até
+    // 180 s, e a base só quando a contagem fica igual em 3 leituras seguidas, cada uma com um quadro e 0,4 s ocioso (o C15 do
+    // item 45). Sem o impostor pronto no prazo, a medida reprova dizendo isso (não parece vazamento)
+    const espera = await pg.evaluate(async () => {
       const g = window.__golaco, t0 = performance.now();
       const ok = () => {
         const e = g.estadio, tor = e?.cadeiras?.torcedores, io = e?.impostorObj, imp = io ? io.estado : null;
         return !e?.torcida || e.torcida.qualidade === 'baixa' || (!!tor?.carregado && (!imp || imp.pronto || imp.falhou));
       };
-      while (!ok() && performance.now() - t0 < 60000) { g.desenhar(); await new Promise(res => setTimeout(res, 100)); }
-      for (let i = 0; i < 3; i++) g.relogio.avancar(1000 / 60, { desenhar: true });
+      let ult = -1e9;
+      while (!ok() && performance.now() - t0 < 180000) {
+        if (performance.now() - ult > 2000) { g.desenhar(); ult = performance.now(); }
+        await new Promise(res => setTimeout(res, 100));
+      }
+      const pronto = ok();
+      let n0 = null, iguais = 0;
+      for (let k = 0; k < 20 && iguais < 3; k++) {
+        g.relogio.avancar(1000 / 60, { desenhar: true });
+        await new Promise(res => setTimeout(res, 400));
+        const e = g.estado(), n = `${e.geometrias}/${e.texturas}`;
+        iguais = n === n0 ? iguais + 1 : 1; n0 = n;
+      }
+      return { pronto, s: (performance.now() - t0) / 1000, iguais, assando: g.estadio?.impostor?.assando ?? null };
     });
     const mem0 = await pg.evaluate(() => { const e = window.__golaco.estado(); return { geo: e.geometrias, tex: e.texturas }; });
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
@@ -176,8 +194,10 @@ try {
     await pg.evaluate(() => { const g = window.__golaco; for (let i = 0; i < 3; i++) g.relogio.avancar(1000 / 60, { desenhar: true }); });
     const mem1 = await pg.evaluate(() => { const e = window.__golaco.estado(); return { geo: e.geometrias, tex: e.texturas, n: window.__golaco.estadio.torcida.n }; });
     const pior = trocas ? Math.max(...trocas) : Infinity;
-    meta('Trocar a qualidade não remonta a torcida (CPU 4× mais lenta)', trocas ? `pior troca da torcida ${f2(pior)} ms (${trocas.map(t => t.toFixed(1)).join(' · ')}); geometrias ${mem0.geo}→${mem1.geo}, texturas ${mem0.tex}→${mem1.tex}` : 'sem medida (a troca remonta a torcida)', '≤ 5 ms; sem vazamento',
-      trocas && pior <= 5 && mem1.geo <= mem0.geo && mem1.tex <= mem0.tex && mem1.n === q.alta.n);
+    const base = espera.pronto && espera.iguais >= 3 ? `base depois de ${f2(espera.s)} s (o impostor pronto, 3 leituras iguais)`
+      : `a base NÃO assentou em ${f2(espera.s)} s (impostor ${espera.pronto ? 'pronto' : `assando ${f2(espera.assando)}`}, ${espera.iguais} leituras iguais)`;
+    meta('Trocar a qualidade não remonta a torcida (CPU 4× mais lenta)', trocas ? `pior troca da torcida ${f2(pior)} ms (${trocas.map(t => t.toFixed(1)).join(' · ')}); geometrias ${mem0.geo}→${mem1.geo}, texturas ${mem0.tex}→${mem1.tex}; ${base}` : 'sem medida (a troca remonta a torcida)', '≤ 5 ms; sem vazamento',
+      trocas && pior <= 5 && mem1.geo <= mem0.geo && mem1.tex <= mem0.tex && mem1.n === q.alta.n && espera.pronto && espera.iguais >= 3);
   }
 
   // 2) torcida aparece (pixels da arquibancada) de dia e de noite
