@@ -190,7 +190,8 @@ html.em-partida .painel-jogo { display: none; }
   color: var(--texto); background: var(--painel); border: 1px solid var(--linha); border-radius: 10px;
   pointer-events: auto;
 }
-.btn-menu svg { width: 22px; height: 22px; }
+/* (item 42) a caixa justa nas 3 linhas do ≡ (o desenho de 22 px igual; o viewBox recortado no index.html) */
+.btn-menu svg { width: 18px; height: 12px; }
 .btn-menu:hover, .btn-menu:focus-visible { border-color: var(--verde); color: var(--verde); outline: none; }
 /* partida: só o ícone, com sombra, sem o painel (44 px: o mínimo da Apple para toque) */
 html.em-partida .btn-menu { width: 44px; height: 44px; background: transparent; border-color: transparent; }
@@ -530,34 +531,11 @@ html.cobranca-mirada .btn-pegar, html.cobranca-mirada .btn-trocar-mao { display:
 /* "Nomes nos botões" (Opções da pausa) só com os controles de toque */
 html:not(.com-toque) .chip-nomes { display: none; }
 
-.ajuda-colunas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; padding: 16px 20px 20px; }
-.ajuda-colunas h3 { margin: 0 0 10px; font: 800 15px / 1.2 var(--f-disp); letter-spacing: 0.12em; text-transform: uppercase; color: var(--verde); }
-.ajuda-colunas kbd { font: 800 13px / 1.3 var(--f-disp); letter-spacing: 0.02em; }
-.ajuda-colunas dl { margin: 0; line-height: 1.5; }
-/* tecla e descrição na mesma linha (quebra só quando não cabe): ajuda curta no celular */
-.ajuda-colunas dt { display: inline; font-size: 12px; font-weight: 700; color: var(--texto); }
-.ajuda-colunas dd { display: inline; margin: 0 0 0 6px; font-size: 12px; color: var(--texto-2); }
-.ajuda-colunas dd::after { content: ""; display: block; height: 7px; }
-/* disputa de pênaltis: o item "Pênaltis" só nela, e o pênalti da partida (câmera de TV: cima/baixo) sai da ajuda dela */
-.ajuda-colunas .so-disputa { display: none; }
-html.modo-penaltis .ajuda-colunas dt.so-disputa, html.modo-penaltis .ajuda-colunas dd.so-disputa { display: inline; }
-html.modo-penaltis .ajuda-colunas .so-partida-pen { display: none; }
+/* (a Ajuda — a antiga janela .ajuda-colunas — virou um nível da pausa no item 94: bloco "Pausa (item 58)", parte "Ajuda") */
 .nota { margin: 12px 0 0; font-size: 11px; color: var(--texto-2); line-height: 1.45; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 10px; }
-/* créditos dos sons (CC BY pede o nome dos autores onde o som toca) */
-.nota.creditos { margin: 0 20px 16px; }
-
-@media (max-width: 680px) {
-  .ajuda-colunas { grid-template-columns: 1fr; }
-}
-/* no celular a coluna do toque vem primeiro na ajuda */
-html.com-toque .ajuda-colunas section:last-child { order: -1; }
-/* tela baixa (celular deitado): a Ajuda mais compacta */
+/* tela baixa (celular deitado): o topo das janelas mais compacto */
 @media (max-height: 480px) {
   .janela-topo { padding: 4px 6px 4px 16px; }
-  .ajuda-colunas { padding: 10px 16px 14px; gap: 16px; }
-  .ajuda-colunas dd::after { height: 4px; }
-  .ajuda-colunas dt, .ajuda-colunas dd { font-size: 11.5px; }
-  .nota.creditos { margin: 0 16px 12px; }
 }
 /* ------------------------------------------------------------------ Pausa (item 58: a pausa do FC 24 com o campinho do meu time;
    dono, 23/10; contrato "Pausa (item 58)" no CONTRATOS.md; PESQUISA-ESTADIO.md §7.3). O jogo congelado à vista, sem janela nem
@@ -812,6 +790,51 @@ html:not(.com-toque) #menu .chip-nomes { display: none; }
 #menu .pc-b { background: #f87171; }
 #menu[data-entrada="pad"] .pc-teclado, #menu:not([data-entrada="pad"]) .pc-pad { display: none; }
 
+/* ---- a Ajuda e controles (item 94; antes uma janela à parte que rolava no celular deitado): um nível da pausa como as Opções — o
+   Voltar e o título, as abas Teclado | Controle | Toque (a do meio de entrada em uso ao chegar, como o "Button Help" do EA FC mostra
+   os botões do aparelho que se está usando) e a LISTA, a única coisa que rola (o nível cabe; a lista é focável: as setas e o controle
+   a rolam, com o contorno verde à vista). No celular a faixa larga dos submenus; no PC ao lado do cartão. Letra ≥ 11 px */
+#menu #ajuda:not([hidden]) { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+#menu .ajuda-abas { display: flex; flex: none; gap: 6px; margin: 0 0 8px; }
+#menu .ajuda-abas [role="tab"] {
+  flex: 0 1 auto; min-width: 72px; height: 34px; padding: 0 14px; cursor: pointer; border-radius: 999px; white-space: nowrap;
+  border: 1px solid var(--p-linha); background: var(--p-painel); color: var(--p-fraco); outline: 0;
+  font: 800 15px / 1 var(--f-disp); letter-spacing: 0; text-transform: none;
+}
+#menu .ajuda-abas [role="tab"]:hover { color: var(--p-texto); border-color: rgba(34, 197, 94, 0.45); }
+#menu .ajuda-abas [role="tab"][aria-selected="true"] { background: linear-gradient(120deg, #4ade80, #22c55e); color: var(--p-preto); border-color: transparent; }
+#menu .ajuda-abas [role="tab"].selecionado, #menu .ajuda-abas [role="tab"]:focus-visible { outline: 2px solid var(--p-verde-cl); outline-offset: 2px; color: var(--p-texto); }
+#menu .ajuda-abas [role="tab"][aria-selected="true"].selecionado, #menu .ajuda-abas [role="tab"][aria-selected="true"]:focus-visible { color: var(--p-preto); }
+#menu .ajuda-conteudo {
+  flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  padding: 6px 12px 10px 8px; border-radius: 8px; outline: 0; background: rgba(255, 255, 255, 0.025);
+  scrollbar-width: thin; scrollbar-color: rgba(74, 222, 128, 0.55) transparent;
+}
+#menu .ajuda-conteudo::-webkit-scrollbar { width: 6px; }
+#menu .ajuda-conteudo::-webkit-scrollbar-thumb { background: rgba(74, 222, 128, 0.55); border-radius: 3px; }
+/* com mais embaixo (hud.js marcarRolagemAjuda), o fim da lista esmaece */
+#menu .ajuda-conteudo.mais { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 26px), rgba(0, 0, 0, 0.15)); mask-image: linear-gradient(180deg, #000 calc(100% - 26px), rgba(0, 0, 0, 0.15)); }
+/* o foco na lista (as setas a rolam): o contorno verde por dentro */
+#menu .ajuda-conteudo.selecionado, #menu .ajuda-conteudo:focus-visible { box-shadow: 0 0 0 2px var(--p-verde-cl) inset; }
+#menu .ajuda-painel dl { margin: 0; }
+/* tecla e descrição na mesma linha (quebra só quando não cabe) */
+#menu .ajuda-painel dt { display: inline; font: 700 13px / 1.5 var(--p-fonte); color: var(--p-texto); }
+#menu .ajuda-painel dd { display: inline; margin: 0 0 0 6px; font: 500 13px / 1.5 var(--p-fonte); color: rgba(238, 245, 240, 0.78); }
+#menu .ajuda-painel dd::after { content: ""; display: block; height: 6px; }
+#menu .ajuda-painel kbd { font: 800 13px / 1.3 var(--f-disp); letter-spacing: 0.02em; padding: 1px 5px; margin: 0 1px; }
+#menu .ajuda-conteudo .nota { color: var(--p-fraco); border-top-color: var(--p-linha); }
+#menu .ajuda-conteudo .nota.creditos { margin: 10px 0 0; }
+/* disputa de pênaltis: o item "Pênaltis" só nela, e o pênalti da partida (câmera de TV: cima/baixo) sai da ajuda dela */
+#menu .ajuda-painel .so-disputa { display: none; }
+html.modo-penaltis #menu .ajuda-painel dt.so-disputa, html.modo-penaltis #menu .ajuda-painel dd.so-disputa { display: inline; }
+html.modo-penaltis #menu .ajuda-painel .so-partida-pen { display: none; }
+@media (max-height: 480px) and (max-width: 600px) {
+  #menu .ajuda-abas [role="tab"] { height: 30px; min-width: 64px; padding: 0 12px; font-size: 14px; }
+  #menu .ajuda-painel dt, #menu .ajuda-painel dd { font-size: 12px; }
+  #menu .ajuda-painel dd::after { height: 4px; }
+  #menu .ajuda-painel kbd { font-size: 12px; }
+}
+
 /* ---- celular deitado: as margens e as letras pela largura (844 → 16, 667/640 → 14, 568 → 12) */
 @media (max-height: 480px) and (max-width: 760px) { #menu .janela-menu { --pm: 14px; --topo-gap: 8px; } }
 @media (max-height: 480px) and (max-width: 660px) { #menu .janela-menu { --item-f-foco: 19px; } }
@@ -881,6 +904,13 @@ html:not(.com-toque) #menu .chip-nomes { display: none; }
      ou da janela pequena (F3: em 800×600 o "Substituição" saía da pílula e encostava no "Cenas") */
   #menu .janela-menu[data-sub="menu-opcoes"], #menu .janela-menu[data-sub="menu-estatisticas"], #menu .janela-menu[data-sub="menu-modos"],
   #menu .janela-menu[data-sub="menu-livre"], #menu .janela-menu[data-sub="menu-camera-livre"] { --fx-w: max(24vw, min(380px, calc(100vw - var(--fx-x) - var(--sa-r) - 16px))); }
+  /* (item 94) a Ajuda: a faixa ao lado do cartão do time (até 600 px), as abas e a lista maiores */
+  #menu .janela-menu[data-sub="ajuda"] { --fx-w: max(24vw, min(600px, calc(100vw - var(--fx-x) - var(--card-w) - var(--sa-r) - 48px))); }
+  #menu .ajuda-abas [role="tab"] { height: clamp(36px, 4.6vh, 46px); padding: 0 clamp(14px, 1.6vh, 20px); font-size: clamp(15px, 1.8vh, 19px); }
+  #menu .ajuda-abas { gap: 8px; margin-bottom: 10px; }
+  #menu .ajuda-painel dt, #menu .ajuda-painel dd { font-size: clamp(14px, 1.65vh, 18px); }
+  #menu .ajuda-painel kbd { font-size: clamp(13px, 1.55vh, 17px); }
+  #menu .ajuda-conteudo .nota { font-size: clamp(12px, 1.35vh, 15px); }
   #menu .janela-topo { top: calc(var(--sa-t) + 4.3vh); height: calc(min(3vh, 30px) * 1.5); gap: 12px; }
   #menu .janela-topo h2 { font-size: min(3vh, 30px); }
   #menu .sub-titulo { font-size: clamp(16px, 2.4vh, 26px); }

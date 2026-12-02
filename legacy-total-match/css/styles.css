@@ -6730,6 +6730,16 @@ body.tm3d-aberto .sheet-overlay.modal .sheet{max-width:440px;margin:0;border-rad
 .o3d-espera{cursor:default}
 .o3d-sigla{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--panel);font-weight:800;font-size:12px;color:var(--text)}
 .o3d-status{margin:0}
+/* (item 43 do GOLAÇO) chamar um amigo da lista: as linhas de amigo de sempre (.friend-row), a inicial no lugar da foto, o ponto de
+   online; os offline apagados e sem botão; o botão não encolhe nem quebra */
+.o3d-amigos{display:flex;flex-direction:column;gap:8px}
+.o3d-amigos .setting-label{margin:0}
+.o3d-lista{gap:7px}
+.o3d-amigo .friend-info{min-width:0}
+.o3d-amigo .friend-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.o3d-amigo .btn{flex:0 0 auto;width:auto;white-space:nowrap}
+.o3d-amigo.off{opacity:.62}
+.o3d-ava{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--panel);border:1px solid var(--line);font-weight:800;font-size:16px;color:var(--gold)}
 
 /* ================= LEILÃO (Modo Leilão; js/leilao-tela.js, PLANO-LEILAO.md §2) =================
    Verde e preto pelas variáveis do :root, Inter (a TM Cond só na carta), ícones pelo TM.ic e o tema claro em todo bloco

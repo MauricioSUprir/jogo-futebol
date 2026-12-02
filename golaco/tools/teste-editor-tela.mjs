@@ -37,8 +37,15 @@
 //      celular 844×390 (toque): as cartas com "?" (no campinho e nas reservas), o cabeçalho sem a nota do time nem as estrelas, nenhum
 //      "muito fora" (vem da nota), o painel do escolhido e o da Formação sem nota e sem os números da carta, nenhum "nota N" nos
 //      rótulos; a geometria do 10 sem problema; sem o parâmetro, as notas de sempre. Reprova na base (as notas à mostra).
+//  18  (item 105, a revisão visual V17 do item 64: o Editar time com a cara da tela antes do jogo) nas cartas do campinho, em
+//      1280×720 e 1920×1010 (PC), 844×390 e 568×320 (toque), 375×667 (janela de PC em pé), aberto pela API, pela pausa (Esc →
+//      Editar time) e pelo Personalizar da tela antes do jogo (?prepartida=1): a moldura chanfrada no degradê da raridade da carta do
+//      TM (a classe r-* pela MESMA conta da nota mostrada: ≥ 85 verde, ≥ 75 ouro, ≥ 65 prata, bronze), o filete, a nota em degradê, o
+//      nome na TM Cond carregada e o texto da tela na Inter TM carregada (também sem ?tm); o busto vestido na camisa do time nas 11
+//      cartas onde cabe (PC: ≥ 24 px; no celular deitado e na janela em pé não cabe e fica de fora — anotado); tudo dentro da carta,
+//      fora do chanfro e sem encostar; a geometria do 10 e a letra do 15. Reprova na base (o cartão retangular e a letra do sistema).
 // Saída PASSOU/REPROVOU por item; código 1 se algum reprovar.
-//   node tools/teste-editor-tela.mjs [--raiz <pasta do jogo>] [--semente N]
+//   node tools/teste-editor-tela.mjs [--raiz <pasta do jogo>] [--semente N] [--so pc,cel,10,16,17,18,12]
 //   (--raiz: mede outra cópia, ex.: a base; --semente soma N a todas as sementes: outro conjunto)
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -49,6 +56,9 @@ const args = process.argv.slice(2);
 const arg = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const raiz = path.resolve(arg('--raiz', RAIZ));
 const DS = Math.max(0, Math.floor(+arg('--semente', 0) || 0)); // deslocamento das sementes
+// --so pc,cel,10,16,17,18,12: só essas partes (pc = 1–4, 7–9 e 14; cel = 5, 6 e 11)
+const SO = arg('--so', null);
+const faz = n => !SO || SO.split(',').includes(String(n));
 const res = [];
 const meta = (nome, medido, ok) => res.push({ nome, medido, ok: !!ok });
 const BIT = { CHUTE: 32, CORRER: 1 };
@@ -186,7 +196,7 @@ async function conferirEditor(pg, alvoMin = 48) {
 }
 
 // ====================================================================== PC 1280×720 (itens 1–4, 7–9)
-{
+if (faz('pc')) {
   const PC = { largura: 1280, altura: 720 };
   const { navegador, pagina: pg, erros } = await abrirPagina(PC);
   try {
@@ -414,7 +424,7 @@ async function conferirEditor(pg, alvoMin = 48) {
 }
 
 // ====================================================================== celular deitado (5, 6, 11)
-{
+if (faz('cel')) {
   const CEL = { largura: 844, altura: 390, dpr: 2, toque: true, entalhe: true };
   const { navegador, pagina: pg, erros } = await abrirPagina(CEL);
   try {
@@ -539,7 +549,7 @@ const TELAS = [
   { nome: '390×844 janela de PC', largura: 390, altura: 844, dpr: 2 },
   { nome: '375×667 janela de PC', largura: 375, altura: 667, dpr: 2 },
 ];
-for (const t of TELAS) {
+for (const t of faz('10') ? TELAS : []) {
   const { navegador, pagina: pg, erros } = await abrirPagina(t);
   try {
     if (!(await temEditor(pg))) throw new Error('sem Editar time na página');
@@ -583,7 +593,7 @@ for (const t of TELAS) {
 }
 
 // ====================================================================== 16) ?tm com nomes longos e acentuados
-{
+if (faz('16')) {
   const { PED_A } = await import('./lib/pedidos-tm.mjs');
   const SOB = ['Albuquerque', 'Guimarães', 'Gonçalves', 'Cavalcanti', 'Ávila', 'Valadares', 'Conceição', 'Magalhães'];
   const ped = JSON.parse(JSON.stringify({ ...PED_A, id: 'ed16' }));
@@ -637,7 +647,7 @@ for (const t of TELAS) {
 }
 
 // ====================================================================== 17) as notas escondidas (o Modo Leilão do TM, PR 6)
-for (const t of [{ nome: '1280×720', largura: 1280, altura: 720, pc: true }, { nome: '844×390 toque', largura: 844, altura: 390, toque: true, dpr: 2 }]) {
+for (const t of !faz('17') ? [] : [{ nome: '1280×720', largura: 1280, altura: 720, pc: true }, { nome: '844×390 toque', largura: 844, altura: 390, toque: true, dpr: 2 }]) {
   for (const oc of [true, false]) {
     const { navegador, pagina: pg, erros } = await abrirPagina(t, `&replay=0&comemoracao=0${oc ? '&notasOcultas=1' : ''}`);
     try {
@@ -677,8 +687,101 @@ for (const t of [{ nome: '1280×720', largura: 1280, altura: 720, pc: true }, { 
   }
 }
 
+// ====================================================================== 18) a cara da tela antes do jogo (item 105)
+if (faz('18')) {
+  // as medidas das 11 cartas do campinho (a moldura, a raridade, o filete, a nota, o busto, o chanfro) e a letra da tela
+  const MEDE18 = () => {
+    const raiz = document.getElementById('editar-time');
+    const cs = [...raiz.querySelectorAll('.carta.no-campo')];
+    const R = e => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
+    const vis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden';
+    const rar = n => n >= 85 ? 'l' : n >= 75 ? 'g' : n >= 65 ? 's' : 'b';
+    const fam = e => getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '').trim();
+    const problemas = [];
+    let molduras = 0, raridades = 0, filetes = 0, notas = 0, rostos = 0, ladoMin = Infinity, vestido = 0;
+    for (const c of cs) {
+      const id = c.dataset.jogador, rc = R(c);
+      const m = c.querySelector('.c-mold');
+      const cm = m && getComputedStyle(m);
+      if (m && vis(m) && /polygon/.test(cm.clipPath) && /linear-gradient/.test(cm.backgroundImage)) molduras++; else problemas.push(`${id} sem moldura`);
+      const tn = c.querySelector('.c-nota')?.textContent.replace(/[^0-9?]/g, '') ?? '';
+      const cl = [...c.classList].find(k => /^r-[bsgln]$/.test(k));
+      if (cl && (tn === '?' ? cl === 'r-n' : cl === 'r-' + rar(+tn))) raridades++; else problemas.push(`${id} raridade ${cl} × nota ${tn}`);
+      const f = c.querySelector('.c-filete');
+      if (vis(f) && R(f).h >= 1.5 && R(f).w >= rc.w * 0.5) filetes++; else problemas.push(`${id} sem filete`);
+      const nt = c.querySelector('.c-nota'), cn = nt && getComputedStyle(nt);
+      if (cn && (cn.backgroundClip === 'text' || cn.webkitBackgroundClip === 'text') && /gradient/.test(cn.backgroundImage)) notas++; else problemas.push(`${id} nota sem degradê`);
+      // o chanfro (a variável da carta): o que fica nos cantos cortados (cima-esquerda e baixo-direita) não entra no triângulo
+      const ch = parseFloat(getComputedStyle(c).getPropertyValue('--chanfro')) || 0;
+      const partes = [['.c-rosto', 'busto'], ['.c-nota', 'nota'], ['.c-dir', 'posição'], ['.c-nome', 'nome'], ['.c-num', 'número']].map(([s, n]) => [c.querySelector(s), n]).filter(([e]) => vis(e));
+      // (o texto pela caixa do TEXTO — um Range —, não a do elemento: o nome estica até a borda com o flex, o texto não; o "…" conta)
+      const caixaTexto = e => { const rg = document.createRange(); rg.selectNodeContents(e); const b = rg.getBoundingClientRect(); return b.width ? { x: b.left, y: b.top, r: Math.min(b.right, R(e).r), b: b.bottom, w: b.width, h: b.height } : R(e); };
+      const caixas = partes.map(([e, n]) => [n === 'busto' || n === 'posição' ? R(e) : caixaTexto(e), n]);
+      for (const [a, n] of caixas) {
+        if (a.x < rc.x - 0.5 || a.y < rc.y - 0.5 || a.r > rc.r + 0.5 || a.b > rc.b + 0.5) problemas.push(`${id} ${n} fora da carta`);
+        if ((a.x - rc.x) + (a.y - rc.y) < ch - 0.5 || (rc.r - a.r) + (rc.b - a.b) < ch - 0.5) problemas.push(`${id} ${n} no chanfro`);
+      }
+      for (let i = 0; i < caixas.length; i++) for (let k = i + 1; k < caixas.length; k++) {
+        const [a, na] = caixas[i], [b, nb] = caixas[k];
+        if (Math.min(a.r, b.r) - Math.max(a.x, b.x) > 0.5 && Math.min(a.b, b.b) - Math.max(a.y, b.y) > 0.5) problemas.push(`${id} ${na} sobre ${nb}`);
+      }
+      const ro = c.querySelector('.c-rosto');
+      if (vis(ro)) {
+        rostos++; ladoMin = Math.min(ladoMin, R(ro).w, R(ro).h);
+        const corpo = ro.querySelector('svg path')?.getAttribute('fill');
+        if (corpo && corpo !== '#2a2f33') vestido++;
+      }
+    }
+    const info = raiz.querySelector('.ed-info'), nome = raiz.querySelector('.c-nome');
+    return { cartas: cs.length, molduras, raridades, filetes, notas, rostos, ladoMin: rostos ? Math.round(ladoMin) : 0, vestido, problemas,
+      letraTexto: info ? fam(info) : '', letraNome: nome ? fam(nome) : '',
+      interOk: document.fonts.check('600 13px "Inter TM"'), condOk: document.fonts.check('800 13px "TM Cond"') };
+  };
+  const CASOS18 = [
+    { nome: '1280×720', largura: 1280, altura: 720, rosto: true },
+    { nome: '1920×1010', largura: 1920, altura: 1010, rosto: true },
+    { nome: '844×390 toque', largura: 844, altura: 390, toque: true, dpr: 2, entalhe: true, rosto: false },
+    // (568×320 não está nas telas do 10: lá as cartas do 4-3-3 já se sobrepõem na base — o campinho de ~230 px com 5 filas de cartas de
+    // 56 px; fica fora da conta da geometria, anotado)
+    { nome: '568×320 toque', largura: 568, altura: 320, toque: true, rosto: false, semGeo: true },
+    { nome: '375×667 janela de PC', largura: 375, altura: 667, rosto: false },
+    { nome: '1280×720 pela pausa', largura: 1280, altura: 720, rosto: true, via: 'pausa' },
+    { nome: '844×390 pela pausa', largura: 844, altura: 390, toque: true, dpr: 2, entalhe: true, rosto: false, via: 'pausa' },
+    { nome: '1280×720 pelo Personalizar', largura: 1280, altura: 720, rosto: true, via: 'personalizar' },
+  ];
+  for (const t of CASOS18) {
+    const { navegador, pagina: pg, erros } = await abrirPagina(t, `&replay=0&comemoracao=0${t.via === 'personalizar' ? '&prepartida=1&prejogo=0' : ''}`);
+    try {
+      if (t.via === 'pausa') {
+        await pg.evaluate(() => window.__golaco.abrirMenu());
+        await (t.toque ? tocar : clicar)(pg, '#menu [data-cmd="editar-time"]');
+      } else if (t.via === 'personalizar') {
+        await pg.waitForFunction(() => window.__golaco.prepartida?.aberta && !document.querySelector('#prepartida .pp-aba.espera'), null, { timeout: 60000 });
+        await clicar(pg, '#prepartida .pp-aba[data-aba="personalizar"]');
+      } else await pg.evaluate(() => window.__golaco.editor.abrir());
+      await pg.waitForFunction(() => !document.getElementById('editar-time')?.hidden && document.querySelectorAll('#editar-time .carta.no-campo').length >= 11, null, { timeout: 60000 });
+      await pg.evaluate(() => document.fonts.ready);
+      await pg.waitForTimeout(300);
+      const r = await pg.evaluate(MEDE18);
+      // com uma carta escolhida (a moldura verde) e com uma carta fora de posição (o selo "!" na linha de cima)
+      await (t.toque ? tocar : clicar)(pg, '#editar-time .carta.no-campo[data-vaga]');
+      const r2 = await pg.evaluate(MEDE18);
+      const geo = t.semGeo ? { problemas: [] } : await conferirEditor(pg);
+      const tp = await pg.evaluate(medirTipografia, { sel: '#editar-time', limite: 11, ignorar: ['.sr', '.ed-sr', '[class$="-sr"]'], sistema: FAMILIAS_SISTEMA });
+      const okRosto = t.rosto ? r.rostos === 11 && r.ladoMin >= 24 && r.vestido === 11 : r.rostos === 0;
+      const tudo = [...r.problemas, ...r2.problemas.map(p => 'escolhida: ' + p)];
+      meta(`18 ${t.nome}: as cartas do campinho com a cara da tela antes do jogo (a moldura chanfrada e o filete na cor da raridade, a nota em degradê, ${t.rosto ? 'o busto vestido' : 'sem o busto (não cabe)'}, tudo dentro e fora do chanfro), a TM Cond e a Inter TM carregadas`,
+        `${r.cartas} cartas: moldura ${r.molduras}, raridade ${r.raridades}, filete ${r.filetes}, nota ${r.notas}, busto ${r.rostos} (lado ${r.ladoMin} px, vestidos ${r.vestido}); letra do texto "${r.letraTexto}" (${r.interOk ? 'carregada' : 'NÃO carregada'}), do nome "${r.letraNome}" (${r.condOk ? 'carregada' : 'NÃO carregada'}); ${tudo.length ? tudo.slice(0, 4).join('; ') : 'nada fora nem encostado'}; geometria do 10 ${t.semGeo ? '(fora do 10)' : geo.problemas.length ? geo.problemas.slice(0, 2).join(', ') : 'ok'}; letra ${resumoTipografia(tp)}; erros ${erros.length}`,
+        r.cartas >= 11 && r.molduras === r.cartas && r.raridades === r.cartas && r.filetes === r.cartas && r.notas === r.cartas && okRosto && !tudo.length
+          && r.letraTexto === 'Inter TM' && r.interOk && r.letraNome === 'TM Cond' && r.condOk && !geo.problemas.length && !tp.pequenos.length && !tp.semFace.length && erros.length === 0);
+    } catch (e) {
+      meta(`18 ${t.nome}: execução`, e.message, false);
+    } finally { await navegador.close(); }
+  }
+}
+
 // ====================================================================== 12) treino sem Editar time
-{
+if (faz('12')) {
   const { navegador, pagina: pg, erros } = await abrirPagina({ largura: 1280, altura: 720 }, '&modo=ataque');
   try {
     const r = await pg.evaluate(() => {

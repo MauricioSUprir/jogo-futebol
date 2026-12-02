@@ -15,10 +15,11 @@
 import * as THREE from 'three';
 import { CAMPO, MIRA, BOLA } from '../config.js';
 import { alvoPadrao, chuteAGol, comTrajetoria } from '../mira.js';
-import { CAMERA_BOLA_PARADA, CAMERA_ESCANTEIO, planoBolaParada, perfilBolaParada } from './plano-bola-parada.js';
+import { CAMERA_BOLA_PARADA, CAMERA_ESCANTEIO, CAMERA_META_BAIXA, TELA_BAIXA, planoBolaParada, perfilBolaParada } from './plano-bola-parada.js';
 // o plano da câmera (puro, testado em Node) mora em render/plano-bola-parada.js
-export { CAMERA_BOLA_PARADA, CAMERA_ESCANTEIO, planoBolaParada, perfilBolaParada };
+export { CAMERA_BOLA_PARADA, CAMERA_ESCANTEIO, CAMERA_META_BAIXA, TELA_BAIXA, planoBolaParada, perfilBolaParada };
 import { preverMira, desenhoDaMira } from '../mira-linha.js';
+import { criarTraco, TRACO_TM, pxTela } from './traco-tm.js';
 
 const TIPOS_CAM = ['escanteio', 'tiroLivre', 'tiroDeMeta', 'penalti'];
 
@@ -45,10 +46,11 @@ html.mira-visivel .minimapa { display: none; }
  * (6,5 px); o verde 2,5 / 4,7 px de miolo. `aa`: px de geometria além do contorno (o antisserrilhado).
  */
 export const MIRA_DESENHO = {
-  alfaContorno: 0.8,
-  linha: { miolo: [2, 0.005], contorno: [1, 0.002] },
-  verde: { miolo: [2.5, 0.0065], contorno: [1, 0.002] },
-  aa: 0.75,
+  // (as cores e as larguras moram no traço do TM, render/traco-tm.js: as mesmas nas marcas do gramado, item 91)
+  alfaContorno: TRACO_TM.alfaContorno,
+  linha: TRACO_TM.linha,
+  verde: TRACO_TM.verdeLargura,
+  aa: TRACO_TM.aa,
   // o arco da curva: 28° por degrau (0,25), centrado na horizontal, do lado da curva; raio = max(1,6 × o raio da bola na
   // tela, 0,026·H) px — ≥ 4 px de arco por degrau também em 568×320 (com 0,024·H, 3,75 px); um ponto a cada 7°
   arco: { grausPorDegrau: 28, raioBola: 1.6, raioTela: 0.026, passoGraus: 7 },
@@ -56,85 +58,19 @@ export const MIRA_DESENHO = {
   anel: { raio: 0.9, lados: 32, y: 0.03 },
   acende: 0.15, // s até a linha acender (some na hora no chute)
 };
-const px = (par, H) => Math.max(par[0], par[1] * H);
-const COR_LINHA = new THREE.Color(0xffffff), COR_VERDE = new THREE.Color(0x22c55e);
+const px = pxTela;
+const COR_LINHA = new THREE.Color(TRACO_TM.branco), COR_VERDE = new THREE.Color(TRACO_TM.verde);
 const MAX_P = MIRA.maxPontos + 2 + 17 + MIRA_DESENHO.anel.lados + 1;
 
-const VERT = `
-attribute float aLado;
-attribute vec3 aLarg;
-attribute vec4 aCor;
-varying float vD;
-varying vec3 vLarg;
-varying vec4 vCor;
-void main() {
-  vD = aLado * aLarg.x; vLarg = aLarg; vCor = aCor;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-}`;
-// d = a distância ao eixo em px CSS; o miolo e a borda pelo smoothstep de 1 pixel do aparelho (fwidth): sem MSAA o contorno de
-// 1 px não pisca
-const FRAG = `
-uniform vec3 uContorno;
-uniform float uAlfaContorno;
-varying float vD;
-varying vec3 vLarg;
-varying vec4 vCor;
-void main() {
-  float d = abs(vD);
-  float aa = max(fwidth(vD), 1e-3);
-  float miolo = 1.0 - smoothstep(vLarg.z - 0.5 * aa, vLarg.z + 0.5 * aa, d);
-  float borda = 1.0 - smoothstep(vLarg.y - aa, vLarg.y, d);
-  float a = borda * mix(uAlfaContorno, 1.0, miolo) * vCor.a;
-  if (a < 0.003) discard;
-  gl_FragColor = vec4(mix(uContorno, vCor.rgb, miolo), a);
-  #include <colorspace_fragment>
-}`;
-
-/** A malha da mira: polilinhas (a linha, o arco, o anel) de 2 vértices por ponto, viradas para a câmera, numa chamada só. */
+/**
+ * A malha da mira: polilinhas (a linha, o arco, o anel) de 2 vértices por ponto, viradas para a câmera, numa chamada só — o
+ * traço do TM (render/traco-tm.js: o mesmo shader das marcas do gramado, item 91), sem teste de profundidade (por cima do
+ * cobrador e da barreira, como no EA FC).
+ */
 function criarLinha(cena) {
-  const N = MAX_P, D = MIRA_DESENHO;
-  const pos = new Float32Array(N * 6), larg = new Float32Array(N * 6), cor = new Float32Array(N * 8), lado = new Float32Array(N * 2);
-  for (let i = 0; i < N; i++) { lado[i * 2] = -1; lado[i * 2 + 1] = 1; }
-  const idx = new Uint16Array((N - 1) * 6);
-  const geo = new THREE.BufferGeometry();
-  const aPos = new THREE.BufferAttribute(pos, 3), aLarg = new THREE.BufferAttribute(larg, 3), aCor = new THREE.BufferAttribute(cor, 4), aIdx = new THREE.BufferAttribute(idx, 1);
-  for (const a of [aPos, aLarg, aCor, aIdx]) a.setUsage(THREE.DynamicDrawUsage);
-  geo.setAttribute('position', aPos); geo.setAttribute('aLarg', aLarg); geo.setAttribute('aCor', aCor);
-  geo.setAttribute('aLado', new THREE.BufferAttribute(lado, 1)); geo.setIndex(aIdx);
-  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4);
-  const mat = new THREE.ShaderMaterial({
-    uniforms: { uContorno: { value: new THREE.Color(0x050807) }, uAlfaContorno: { value: D.alfaContorno } },
-    vertexShader: VERT, fragmentShader: FRAG,
-    transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false, fog: false,
-  });
-  const malha = new THREE.Mesh(geo, mat);
-  malha.name = 'linha-mira'; malha.renderOrder = 6; malha.frustumCulled = false; malha.visible = false;
-  cena.add(malha);
-
-  // o quadro: a câmera (olho, direita, cima, frente) e k = m por px CSS a 1 m de profundidade
-  const C = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, ux: 0, uy: 0, uz: 0, fx: 0, fy: 0, fz: 0, k: 0, H: 1 };
-  let nv = 0, ni = 0;
-  /** Um ponto da polilinha (2 vértices): o centro, a tangente, a meia largura total e a do miolo (px CSS), a cor e a opacidade. */
-  function ponto(x, y, z, tx, ty, tz, meia, miolo, rgb, a) {
-    const vx = C.x - x, vy = C.y - y, vz = C.z - z;
-    let ox = ty * vz - tz * vy, oy = tz * vx - tx * vz, oz = tx * vy - ty * vx;
-    const prof = Math.max(0.05, (x - C.x) * C.fx + (y - C.y) * C.fy + (z - C.z) * C.fz);
-    const G = meia + D.aa, w = G * C.k * prof / (Math.hypot(ox, oy, oz) || 1);
-    ox *= w; oy *= w; oz *= w;
-    const p = nv * 6, q = nv * 8;
-    pos[p] = x - ox; pos[p + 1] = y - oy; pos[p + 2] = z - oz; pos[p + 3] = x + ox; pos[p + 4] = y + oy; pos[p + 5] = z + oz;
-    larg[p] = larg[p + 3] = G; larg[p + 1] = larg[p + 4] = meia; larg[p + 2] = larg[p + 5] = miolo;
-    cor[q] = cor[q + 4] = rgb.r; cor[q + 1] = cor[q + 5] = rgb.g; cor[q + 2] = cor[q + 6] = rgb.b; cor[q + 3] = cor[q + 7] = a;
-    nv++;
-  }
-  /** Fecha a polilinha que começou no ponto n0 (os triângulos entre os pontos dela). */
-  function fechar(n0) {
-    for (let i = n0; i < nv - 1; i++) {
-      const a = i * 2;
-      idx[ni] = a; idx[ni + 1] = a + 1; idx[ni + 2] = a + 2; idx[ni + 3] = a + 1; idx[ni + 4] = a + 3; idx[ni + 5] = a + 2;
-      ni += 6;
-    }
-  }
+  const D = MIRA_DESENHO;
+  const T = criarTraco(cena, MAX_P, { nome: 'linha-mira', renderOrder: 6, profundidade: false });
+  const malha = T.malha, C = T.C, ponto = T.ponto, fechar = T.fechar;
   const plano = {}, s = new Float64Array(MIRA.maxPontos);
   let vis = 0, est = null;
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -147,19 +83,16 @@ function criarLinha(cena) {
       vis = ativo ? (info.carregando ? 1 : Math.min(1, vis + dt / D.acende)) : 0; // some na hora no chute
       malha.visible = vis > 0.01;
       if (!malha.visible) { est = null; return; }
-      const e = cam.matrixWorld.elements, H = Math.max(1, window.innerHeight);
-      C.x = e[12]; C.y = e[13]; C.z = e[14];
-      C.rx = e[0]; C.ry = e[1]; C.rz = e[2]; C.ux = e[4]; C.uy = e[5]; C.uz = e[6]; C.fx = -e[8]; C.fy = -e[9]; C.fz = -e[10];
-      C.k = 2 * Math.tan((cam.fov * Math.PI) / 360) / (H * (cam.zoom || 1)); C.H = H;
+      const H = Math.max(1, window.innerHeight);
+      T.inicio(cam, H);
       const mioloL = px(D.linha.miolo, H), contL = px(D.linha.contorno, H), meiaL = mioloL / 2 + contL;
       const mioloV = px(D.verde.miolo, H), contV = px(D.verde.contorno, H), meiaV = mioloV / 2 + contV;
-      nv = 0; ni = 0;
       // 1) a linha: do começo (inicio m de arco) ao fim do plano, a opacidade entrando, cheia e esmaecendo até 0 no fim
       const d = desenhoDaMira(info, pts, plano), n = Math.min(info.n, d.iFim + 1);
       s[0] = 0;
       for (let i = 1; i < n; i++) s[i] = s[i - 1] + Math.hypot(pts[i * 3] - pts[i * 3 - 3], pts[i * 3 + 1] - pts[i * 3 - 2], pts[i * 3 + 2] - pts[i * 3 - 1]);
       const alfa = u => vis * (u < d.entra ? Math.max(0, (u - d.inicio) / Math.max(1e-6, d.entra - d.inicio)) : u <= d.esmaece ? 1 : Math.max(0, (d.fim - u) / Math.max(1e-6, d.fim - d.esmaece)));
-      const n0 = nv;
+      const n0 = T.nv;
       const emArco = (u, out) => { // o ponto e a tangente a u m de arco (entre os pontos da física)
         let i = 1; while (i < n - 1 && s[i] < u) i++;
         const t = (u - s[i - 1]) / Math.max(1e-9, s[i] - s[i - 1]), a = (i - 1) * 3, b = i * 3;
@@ -178,11 +111,11 @@ function criarLinha(cena) {
         emArco(Math.min(d.fim, s[n - 1]), q); ponto(q[0], q[1], q[2], q[3], q[4], q[5], meiaL, mioloL / 2, COR_LINHA, alfa(d.fim));
         fechar(n0);
       }
-      const desenhados = nv - n0;
+      const desenhados = T.nv - n0;
       // 2) o anel do alvo (ALTA e TENSA): no gramado, o raio da marca de queda
       let anel = null;
       if (d.alvo) {
-        const A = D.anel, a0 = nv;
+        const A = D.anel, a0 = T.nv;
         for (let j = 0; j <= A.lados; j++) {
           const t = (j / A.lados) * Math.PI * 2, c = Math.cos(t), sn = Math.sin(t);
           ponto(d.alvo.x + A.raio * c, A.y, d.alvo.z + A.raio * sn, -sn, 0, c, meiaV, mioloV / 2, COR_VERDE, vis);
@@ -201,7 +134,7 @@ function criarLinha(cena) {
         const dirTela = -Math.sin(info.ang) * C.rx + Math.cos(info.ang) * C.rz;
         const lado = Math.sign(info.curva) * (dirTela >= 0 ? 1 : -1), t0 = lado > 0 ? 0 : Math.PI;
         const graus = (A.grausPorDegrau * Math.abs(info.curva)) / MIRA.curvaPasso, vao = (graus * Math.PI) / 180;
-        const k = Math.max(2, Math.ceil(graus / A.passoGraus) + 1), a0 = nv;
+        const k = Math.max(2, Math.ceil(graus / A.passoGraus) + 1), a0 = T.nv;
         for (let j = 0; j < k; j++) {
           const t = t0 - vao / 2 + (vao * j) / (k - 1), c = Math.cos(t), sn = Math.sin(t);
           ponto(b.x + R * (c * C.rx + sn * C.ux), b.y + R * (c * C.ry + sn * C.uy), b.z + R * (c * C.rz + sn * C.uz),
@@ -210,15 +143,12 @@ function criarLinha(cena) {
         fechar(a0);
         arco = { curva: info.curva, graus, raioPx, lado: lado > 0 ? 'direita' : 'esquerda' };
       }
-      geo.setDrawRange(0, ni);
-      aPos.needsUpdate = true; aLarg.needsUpdate = true; aCor.needsUpdate = true; aIdx.needsUpdate = true;
-      aPos.clearUpdateRanges(); aLarg.clearUpdateRanges(); aCor.clearUpdateRanges(); aIdx.clearUpdateRanges();
-      aPos.addUpdateRange(0, nv * 6); aLarg.addUpdateRange(0, nv * 6); aCor.addUpdateRange(0, nv * 8); aIdx.addUpdateRange(0, ni);
+      T.fim();
       est = {
         visivel: true, pontos: info.n, desenhados, opacidade: vis, tipo: info.tipo,
         larguraPx: { miolo: mioloL, contorno: contL }, verdePx: { miolo: mioloV, contorno: contV },
         arco, alvo: d.alvo ? { x: d.alvo.x, z: d.alvo.z } : null, anel,
-        fimVisivel: { m: d.fim, i: d.iFim, total: d.total, inicio: d.inicio, esmaece: d.esmaece }, triangulos: ni / 3,
+        fimVisivel: { m: d.fim, i: d.iFim, total: d.total, inicio: d.inicio, esmaece: d.esmaece }, triangulos: T.triangulos,
       };
     },
   };
@@ -245,8 +175,11 @@ export function criarTelaBolaParada(cena) {
     if (efeito !== visto.classe) { visto.classe = efeito; html.classList.toggle('cobranca-mirada', efeito); }
   }
   return {
-    /** O plano da câmera agora e o rumo dela no chão ({plano, yaw, alvo}) ou null. */
-    camera(m, th) {
+    /**
+     * O plano da câmera agora e o rumo dela no chão ({plano, yaw, alvo}) ou null. baixa = a tela baixa com toque (altura ≤
+     * TELA_BAIXA: o tiro de meta com a bola mais alta no quadro, item 88).
+     */
+    camera(m, th, baixa = false) {
       const pr = m.parada;
       if (!m.partida || m.disputa || !pr || pr.rolou || pr.cobrador == null || !TIPOS_CAM.includes(pr.tipo)) return null;
       if (!m.humanos?.includes(th) || m.iaJoga?.[th]) return null;
@@ -265,7 +198,7 @@ export function criarTelaBolaParada(cena) {
       // a corrida da cobrança (item 70, P1; corrida.js): o quadro pelo ponto de partida do cobrador (a distância dele atrás da
       // bola, na linha bola–alvo) — o ponto fica parado a parada inteira (a câmera não anda com a corrida)
       const cr = pr.corrida, recuo = cr ? Math.max(0, ((pr.x - cr.x0) * dx + (pr.z - cr.z0) * dz) / d) : 0;
-      planoBolaParada(pr.x, pr.z, alvo.x, pr.tipo === 'penalti' || chuteAGol(m, pr) ? 1.0 : 0, alvo.z, ladoCam, m.jogadores, plano, recuo, perfilBolaParada(pr.tipo));
+      planoBolaParada(pr.x, pr.z, alvo.x, pr.tipo === 'penalti' || chuteAGol(m, pr) ? 1.0 : 0, alvo.z, ladoCam, m.jogadores, plano, recuo, perfilBolaParada(pr.tipo, baixa));
       return { plano, yaw: Math.atan2(dz, dx), alvo };
     },
     /** A mira (a linha, o anel e o arco) e as classes da página (depois da câmera do quadro). */

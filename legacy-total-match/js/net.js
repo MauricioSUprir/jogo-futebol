@@ -412,23 +412,43 @@
   // ---- convites (só entre amigos; quem não é amigo entra pelo QR/código) ----
   net._inviteCbs = []; net._sentInvite = null;
   function listenInvites(uid) {
-    net._db.ref("users/" + uid + "/invite").on("value", function (snap) {
-      var v = snap.val() || null;
+    var ref = net._db.ref("users/" + uid + "/invite"), ultimo = null;
+    function entrega(v) {
       net._invite = v;
       if (v && net._onInvite) net._onInvite(v);
       net._inviteCbs.forEach(function (cb) { try { cb(v); } catch (e) {} });
+    }
+    ref.on("value", function (snap) {
+      var v = snap.val() || null;
+      ultimo = v;
+      // (Online 3D, item 43 do GOLAÇO) o convite com tipo "online3d" só vale de um AMIGO e com um código de sala de verdade: as regras
+      // do banco deixam qualquer um gravar aqui, e o dono é menor de idade ("sem estranhos"). Os outros tipos não mudam (a revanche
+      // vai também a quem não é amigo). O de quem não é amigo some sem aparecer
+      if (v && v.tipo === "online3d") {
+        if (net._invite) entrega(null);
+        if (!v.from || !/^[A-HJ-NP-Z2-9]{5}$/.test(v.code || "")) { ref.transaction(function (cur) { return cur && cur.from === v.from && cur.code === v.code && cur.ts === v.ts ? null : undefined; }); return; }
+        net._db.ref("users/" + uid + "/friends/" + v.from).once("value").then(function (f) {
+          if (ultimo !== v) return;
+          if (f.val()) { entrega(v); return; }
+          ref.transaction(function (cur) { return cur && cur.from === v.from && cur.code === v.code && cur.ts === v.ts ? null : undefined; });
+        }).catch(function () {});
+        return;
+      }
+      entrega(v);
     });
   }
   net.onInvite = function (cb) { net._onInvite = cb; if (net._invite) cb(net._invite); };
   // observador global (recebe null quando o convite some)
   net.watchInvites = function (cb) { net._inviteCbs.push(cb); if (net._invite) cb(net._invite); };
   net.clearInvite = function () { if (net.me) net._db.ref("users/" + net.me.uid + "/invite").remove(); };
-  // envia convite para a sala `code` — exige amizade
-  net.sendInvite = function (fuid, code, cb) {
+  // envia convite para a sala `code` — exige amizade. extra.tipo: "online3d" = a sala do Online 3D (salas3d/{code}; item 43 do
+  // GOLAÇO) — sem tipo, a sala de partida de sempre (matches/{code})
+  net.sendInvite = function (fuid, code, cb, extra) {
     if (!net.me || !fuid || fuid === net.me.uid) { cb && cb(false, "Convite inválido."); return; }
     net._db.ref("users/" + net.me.uid + "/friends/" + fuid).once("value").then(function (s) {
       if (!s.val()) { cb && cb(false, "Só amigos podem ser chamados direto. Quem não é amigo entra pelo QR code ou código."); return; }
       var inv = { from: net.me.uid, fromName: net.me.name, fromNumber: net.me.number || null, fromPhoto: net.me.photo || null, code: code, ts: firebaseNow() };
+      if (extra && extra.tipo === "online3d") inv.tipo = "online3d";
       return net._db.ref("users/" + fuid + "/invite").set(inv).then(function () { net._sentInvite = { fuid: fuid, code: code }; cb && cb(true); });
     }).catch(function () { cb && cb(false, "Não foi possível enviar o convite."); });
   };

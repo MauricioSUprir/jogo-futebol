@@ -39,6 +39,16 @@
 //      contra nem no gol sem autor; a janela em toda cena (as 8): entra 0,4 s depois do 1º corte (= 1,6 s), na tela ≥ 3,0 s na
 //      cena normal e ≥ 2,2 s na curta, some ≥ 0,3 s antes do fim da cena (o replay) com a duração que ela TEVE (o kFim encurta), e
 //      nunca no plano da rede (PC e celular). Na versão sem js/autor-cartao.js REPROVA.
+//  16–18) (pedido do dono de 12/10: "quando sai gol, pode ter cenas de torcida e treinador comemorando") os CORTES do gol, com os
+//      enquadramentos da torcida pelos trilhos do pré-jogo (js/comemoracao-cortes.js) e o treinador pelo gancho (tecnicos.js
+//      treinadorDoTime): 16) a torcida no fim do abraço — 0,8–1,5 s, depois de ≥ 1,0 s de contraplano, com o abraço ≥ 1,8 s —, a
+//      câmera = o trilho de torcida do pré-jogo do time que marcou (≤ 5 cm da curva), a lente a ≥ 2,5 m de todo ator, sem repetir
+//      o enquadramento do gol anterior, nada na cena curta, o cartão do autor fora antes do 1º corte; 17) os cortes só mudam a câmera — os atores tick a tick e o fim
+//      IGUAIS com a torcida, e com o treinador iguais até o fim de antes + 90 ticks —; 18) o treinador: 90 ticks entre o abraço e
+//      a reação nos 3 gestos com as mãos no alto ≥ 0,5 s (nos socos, somados), dentro da área técnica, parado na frente dela, sem NaN e com os ossos
+//      certos, e a câmera de frente para ele (≤ 45°), ele inteiro no quadro do PC e do celular (≥ 40% da altura), ninguém colado na
+//      lente (a régua do 13), a lente no gramado e fora dos sólidos; o gesto nunca o do gol anterior. Na versão sem os cortes
+//      (origin/main antes deste item) REPROVAM.
 // "Antes" (informativo): o pós-gol da versão sem cena, medido na simulação (a IA leva o autor de volta; nenhuma mão acima
 // da cabeça; colega mais perto a 16–24 m). Na versão sem js/comemoracao.js o teste REPROVA (o módulo não existe).
 //   node tools/teste-comemoracao.mjs [--js <pasta js>] [--detalhe]
@@ -547,6 +557,226 @@ if (CM) {
     const f1 = AC.faseCartao(j2, 3.2, 3.8), f2b = AC.faseCartao(j2, 3.4, 3.8), f3 = AC.faseCartao(j2, 3.6, 3.8);
     reg('15 bordas: cena de 3,0 s = sem cartão; a duração caindo para 3,8 s no meio = a saída de 3,3 a 3,5 s', `${j1 === null ? 'sem' : 'COM'} cartão; t 3,2 → ${f1}, t 3,4 → ${f2b}, t 3,6 → ${f3}`, 'sem; fica; sai; fora',
       j1 === null && f1 === 'fica' && f2b === 'sai' && f3 === 'fora');
+  }
+}
+
+// ------------------------------------------------------------------------------------------------ 16–18 os cortes do gol
+// (pedido do dono de 12/10: "quando sai gol, pode ter cenas de torcida e treinador comemorando"; o porte da branch
+// golaco/cenas-jogo, 20d2e906, com o gancho dos treinadores de hoje — tecnicos.js treinadorDoTime — e os trilhos de torcida do
+// pré-jogo — js/comemoracao-cortes.js). Os 8 gols com timeHumano null (todos na cena normal: o time 1 também) e, para a curta,
+// os do time 1 com timeHumano 0.
+{
+  const CC = await imp('comemoracao-cortes.js').catch(() => null);
+  const TEC = await imp('tecnicos.js').catch(() => null);
+  const EF = await imp('estadio-forma.js');
+  const RT = await imp('prejogo-roteiro.js');
+  const K = C.COMEMORACAO, MX = C.CAMPO.meioX, MZ = C.CAMPO.meioZ;
+  const temCortes = !!CC && !!TEC && CM.FASES.includes('torcida') && CM.FASES.includes('treinador') && typeof CM.infoTreinador === 'function';
+  if (!temCortes) {
+    reg('16 o corte da torcida no fim do abraço', 'não existe (do abraço direto à reação; sem js/comemoracao-cortes.js)', 'existe', false);
+    reg('17 os cortes só mudam a câmera (os atores tick a tick)', 'não existe', 'iguais', false);
+    reg('18 o plano do treinador', 'não existe', 'existe', false);
+  } else {
+    const T0 = K.torcida, KT = K.treinador;
+    const dentroTorcida = { 0: ['organizada', 'ladoDeLa'], 1: ['visitantes'] };
+    // a projeção da câmera (fov vertical do plano: o celular de 2,16:1 é mais largo que 16:9 — camera.js fovFixo não muda) e a
+    // caixa normalizada de pontos [x, y, z]
+    const base = pc => {
+      const f = [pc.para[0] - pc.de[0], pc.para[1] - pc.de[1], pc.para[2] - pc.de[2]], lf = Math.hypot(...f);
+      f[0] /= lf; f[1] /= lf; f[2] /= lf;
+      const lr = Math.hypot(f[2], f[0]) || 1, r = [-f[2] / lr, 0, f[0] / lr];
+      const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+      return { f, r, u, tv: Math.tan((pc.fov * Math.PI) / 360) };
+    };
+    const projetar = (B, pc, aspecto, x, y, z) => {
+      const d = [x - pc.de[0], y - pc.de[1], z - pc.de[2]], zz = d[0] * B.f[0] + d[1] * B.f[1] + d[2] * B.f[2];
+      if (zz <= 0.05) return null;
+      return { z: zz, x: (d[0] * B.r[0] + d[1] * B.r[1] + d[2] * B.r[2]) / (zz * B.tv * aspecto), y: (d[0] * B.u[0] + d[1] * B.u[1] + d[2] * B.u[2]) / (zz * B.tv) };
+    };
+    const PTS = [J.pelve, J.peito, J.cabeca, J.joelhoE, J.joelhoD, J.ombroE, J.ombroD];
+    // um ator COLADO na lente: algum ponto a < 2 m e a caixa dos pontos dentro de 1,1 × o quadro (a régua do 13)
+    const colado = (B, pc, aspecto, o) => {
+      let zmin = Infinity, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const i of PTS) {
+        const q = projetar(B, pc, aspecto, o[i * 3], o[i * 3 + 1], o[i * 3 + 2]);
+        if (!q) continue;
+        zmin = Math.min(zmin, q.z); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
+      }
+      return zmin < 2 && x1 > -1.1 && x0 < 1.1 && y1 > -1.1 && y0 < 1.1;
+    };
+    const planoDe = (g, o) => CM.planejarComemoracao(g.m, g.gol, { timeHumano: null, ...o });
+    const treinadorFresco = g => TEC.treinadorDoTime(TEC.criarTecnicos(g.m.times, 1), g.gol.time === 1 ? 1 : 0);
+
+    // ---------------------------------------------------------------- 16 o corte da torcida
+    const l16 = [], l16c = [];
+    let ok16 = true, comTorcida = 0, semEspaco = 0, cancelados = 0, piorCam = 0, piorLente = Infinity, foraDoTime = 0, repetiu = 0, trocou = 0, t0s = 0;
+    for (const g of gols) {
+      for (const ultima of [null, 'organizada']) {
+        if (ultima && g.gol.time === 1) continue;
+        const plano = planoDe(g, { torcidas: CC.candidatosTorcida(g.gol.time, { ultima }) });
+        const c = CM.criarCena(plano, g.m), pc = CM.criarPlanoCamera(), fases = [];
+        let nT = 0, nAbr = 0, nome = null, q = {};
+        while (!c.acabou) {
+          CM.passoCena(c); c.alfa = 1;
+          const f = CM.faseEm(c, c.k);
+          if (fases[fases.length - 1] !== f) fases.push(f);
+          if (f === 'abraco' && nT === 0) nAbr++;
+          if (f !== 'torcida') continue;
+          nT++;
+          CM.planoCamera(c, { pequena: false, aspecto: 16 / 9 }, pc);
+          nome = pc.torcida;
+          if (!dentroTorcida[plano.time].includes(nome)) foraDoTime++;
+          // a câmera do corte = o trilho do pré-jogo (a curva de verdade) no mesmo instante, a menos da interpolação das amostras
+          const e = (c.k - c.kTorcida) * PASSO;
+          RT.cameraDoPlano(nome, e / RT.PLANOS_PREJOGO[nome].dur, q);
+          piorCam = Math.max(piorCam, Math.hypot(pc.de[0] - q.px, pc.de[1] - q.py, pc.de[2] - q.pz), Math.hypot(pc.para[0] - q.lx, pc.para[1] - q.ly, pc.para[2] - q.lz));
+          for (const a of c.atores) piorLente = Math.min(piorLente, Math.hypot(a.j.x - pc.de[0], a.j.z - pc.de[2]));
+        }
+        const abr = (c.kFimAbraco - c.kFimFinal) * PASSO, cabe = abr >= T0.depoisFinal + T0.min - 1e-9;
+        const esperado = Math.min(abr - T0.depoisFinal, T0.max);
+        const ordemOk = nT === 0 ? !fases.includes('torcida') : fases.indexOf('torcida') === fases.indexOf('abraco') + 1 && fases.indexOf('reacao') === fases.indexOf('torcida') + 1;
+        let okC;
+        if (!cabe) { semEspaco++; okC = nT === 0; }
+        else if (nT === 0) { cancelados++; okC = true; }
+        else { comTorcida++; okC = Math.abs(nT * PASSO - esperado) <= 1.5 * PASSO && nT * PASSO >= T0.min - 1e-9 && nT * PASSO <= T0.max + 1e-9 && nAbr * PASSO >= T0.depoisFinal - 1.5 * PASSO; }
+        if (!okC || !ordemOk) ok16 = false;
+        if (ultima) { if (nome === ultima) repetiu++; else if (nome) trocou++; } else if (nome && plano.time === 0) t0s++;
+        (ultima ? l16c : l16).push(`${g.nome.replace(/natural \(semente (\d+)\)/, 's$1').replace('roteirizado ', 'rot. ')} t${plano.time}: abraço ${f2(abr)} s → ${nT ? `contraplano ${f2(nAbr * PASSO)} + torcida ${f2(nT * PASSO)} s (${nome})` : cabe ? 'sem (lente)' : 'sem (abraço curto)'}`);
+      }
+    }
+    // a curta (o gol da IA contra a pessoa): nunca
+    const curtas = gols.filter(g => g.gol.time === 1);
+    let curtaCom = 0;
+    for (const g of curtas) {
+      const c = CM.criarCena(CM.planejarComemoracao(g.m, g.gol, { timeHumano: 0, torcidas: CC.candidatosTorcida(1), treinador: treinadorFresco(g) }), g.m);
+      while (!c.acabou) { CM.passoCena(c); const f = CM.faseEm(c, c.k); if (f === 'torcida' || f === 'treinador') curtaCom++; }
+    }
+    reg('16 o corte da torcida no fim do abraço: 0,8–1,5 s, depois de ≥ 1,0 s de contraplano, antes da reação (com o abraço ≥ 1,8 s)', `\n      ${l16.join('\n      ')}`,
+      `${comTorcida} com o corte, ${semEspaco} sem espaço, ${cancelados} sem lente livre`, ok16 && comTorcida >= 6 && cancelados <= 1);
+    reg('16 a câmera do corte = o trilho de torcida do pré-jogo do time que marcou (organizada/arquibancada de lá; o visitante: o setor dele), a lente a ≥ 2,5 m de todo ator', `desvio da curva ${f3(piorCam)} m; lente a ≥ ${f2(piorLente)} m; fora da torcida do time ${foraDoTime} quadros`, '≤ 0,05 m; ≥ 2,5 m; 0',
+      piorCam <= 0.05 && piorLente >= T0.lente - 0.05 && foraDoTime === 0);
+    reg('16 sem repetir: o mandante com a organizada no gol anterior vai para a arquibancada de lá', `${trocou} trocaram, ${repetiu} repetiram (${t0s} gols do mandante)`, 'nenhum repete (com lente livre)', repetiu === 0 && trocou >= 1);
+    reg('16 a cena curta (o gol da IA contra a pessoa): sem torcida e sem treinador', `${curtaCom} ticks de corte em ${curtas.length} curtas`, '0', curtas.length > 0 && curtaCom === 0);
+    // o cartão do autor (item 31) termina de sair ANTES do 1º corte para longe dele (o nome do autor nunca em cima da torcida nem
+    // do treinador) e continua ≥ 3,0 s na tela
+    const AC = await imp('autor-cartao.js');
+    const l16a = [];
+    let ok16a = true, n16a = 0;
+    for (const g of gols) {
+      const plano = planoDe(g, { torcidas: CC.candidatosTorcida(g.gol.time), treinador: treinadorFresco(g) });
+      if (AC.autorDoCartao(plano, g.gol) == null) continue;
+      const c = CM.criarCena(plano, g.m);
+      const jan = AC.janelaCartao({ rede: K.rede, duracao: CM.duracaoCena(c), curta: plano.curta });
+      let vis = 0, noCorte = 0, primeiroCorte = null;
+      while (!c.acabou) {
+        CM.passoCena(c);
+        if (c.acabou) break;
+        const t = CM.tempoCena(c), f = AC.faseCartao(jan, t, CM.duracaoCena(c), CM.corteCena(c)), fc = CM.faseEm(c, Math.max(0, c.k - 1));
+        const visivel = f === 'entra' || f === 'fica' || f === 'sai';
+        if (visivel) vis++;
+        if (fc === 'torcida' || fc === 'treinador') { if (primeiroCorte == null) primeiroCorte = t; if (visivel) noCorte++; }
+      }
+      n16a++;
+      if (!(vis * PASSO >= 3.0 && noCorte === 0 && primeiroCorte != null)) ok16a = false;
+      l16a.push(`${f2(vis * PASSO)} s, ${noCorte} no corte (1º corte ${f2(primeiroCorte)} s)`);
+    }
+    reg('16 o cartão do autor sai antes do 1º corte (a torcida ou o treinador) e fica ≥ 3,0 s', l16a.join('; '), '≥ 3,0 s; 0', ok16a && n16a >= 6);
+
+    // ---------------------------------------------------------------- 17 os cortes só mudam a câmera
+    const l17 = [];
+    let ok17 = true, comparados = 0;
+    for (const g of gols) {
+      const h0 = S.hashMundo(g.m);
+      const andar = plano => {
+        const c = CM.criarCena(plano, g.m), est = [];
+        while (!c.acabou) { CM.passoCena(c); const v = []; for (const a of c.atores) { v.push(...a.atu, a.j.x, a.j.z, a.j.rumo); } est.push(v); }
+        return { c, est };
+      };
+      const B = andar(planoDe(g, { cortes: false }));
+      const A1 = andar(planoDe(g, { torcidas: CC.candidatosTorcida(g.gol.time) }));
+      const A2 = andar(planoDe(g, { torcidas: CC.candidatosTorcida(g.gol.time), treinador: treinadorFresco(g) }));
+      const iguais = (X, n) => X.est.length >= n && B.est.slice(0, n).every((v, k) => v.length === X.est[k].length && v.every((x, i) => Object.is(x, X.est[k][i])));
+      const n = B.est.length;
+      const ok1 = A1.c.kFim === B.c.kFim && iguais(A1, n) && A1.est.length === n;
+      const ok2 = A2.c.kFim === B.c.kFim + Math.round(KT.dur / PASSO) && iguais(A2, n) && A2.c.kFimAbraco === B.c.kFimAbraco && A2.c.kFinal === B.c.kFinal;
+      const okH = S.hashMundo(g.m) === h0;
+      comparados += n;
+      if (!(ok1 && ok2 && okH)) ok17 = false;
+      l17.push(`${ok1 ? 'igual' : 'DIFERENTE'}/${ok2 ? 'igual' : 'DIFERENTE'} ${B.c.kFim}→${A1.c.kFim}/${A2.c.kFim}`);
+    }
+    reg('17 os cortes só mudam a câmera: os atores tick a tick e o fim IGUAIS (só a torcida), e com o treinador iguais até o fim de antes + 90 ticks; o mundo intocado', `${l17.join(', ')} (${comparados} ticks)`, 'todos iguais; +90',
+      ok17 && comparados > 3000);
+
+    // ---------------------------------------------------------------- 18 o plano do treinador
+    const l18 = [];
+    let ok18 = true, nCenas = 0, foraArea = 0, nan = 0, osso = 0, piorV = 0, piorZ = -Infinity, frente = 0, piorAng = 0, maosCurtas = [], foraQuadro = 0, alturaMin = Infinity, colados = 0, solidos = 0, quadros = 0;
+    const ossos = [[J.quadrilE, J.joelhoE, JOGADOR.coxa], [J.joelhoE, J.tornozeloE, JOGADOR.canela], [J.ombroE, J.cotoveloE, A.BRACO], [J.cotoveloE, J.maoE, A.ANTEBRACO], [J.ombroD, J.cotoveloD, A.BRACO], [J.cotoveloD, J.maoD, A.ANTEBRACO]];
+    const TOPO = A.RAIO_CABECA;
+    for (const g of gols) {
+      const t = g.gol.time === 1 ? 1 : 0, lado = t === 1 ? 1 : -1;
+      // o treinador onde o vivo está no começo (o centro do banco), na quina perto do meio e no recuo (o fundo da área)
+      const fresco = treinadorFresco(g);
+      const lugares = [fresco, { ...fresco, x: lado * 4.7, z: 35.6 }, { ...fresco, x: lado * 17.3, z: 39.2, rumo: -1.1 }];
+      for (const [li, tr] of lugares.entries()) for (const gesto of CM.GESTOS_TREINADOR) {
+        const plano = planoDe(g, { torcidas: CC.candidatosTorcida(t), treinador: tr });
+        plano.gestoTreinador = gesto;
+        const c = CM.criarCena(plano, g.m), pc = CM.criarPlanoCamera();
+        nCenas++;
+        let nTr = 0, seq = 0, maxSeq = 0, kIni = -1, depois = null;
+        while (!c.acabou) {
+          CM.passoCena(c); c.alfa = 1;
+          const tj = c.tr.j, o = c.tr.atu;
+          if (!EF.dentroAreaTecnica(t, tj.x, tj.z, 0.3)) foraArea++;
+          for (let i = 0; i < o.length; i++) if (!Number.isFinite(o[i])) nan++;
+          for (const [a, b, L0] of ossos) osso = Math.max(osso, Math.abs(Math.hypot(o[a * 3] - o[b * 3], o[a * 3 + 1] - o[b * 3 + 1], o[a * 3 + 2] - o[b * 3 + 2]) - L0));
+          const f = CM.faseEm(c, c.k);
+          if (f !== 'treinador') { if (nTr > 0 && depois == null) depois = f; continue; }
+          if (kIni < 0) kIni = c.k;
+          nTr++;
+          piorV = Math.max(piorV, Math.hypot(tj.vx, tj.vz)); piorZ = Math.max(piorZ, tj.z - KT.zFrente);
+          // as mãos acima do alto da cabeça (as duas no 'v' e no 'ceu'; a do soco nos 'socos')
+          const topo = o[J.cabeca * 3 + 1] + TOPO, mE = o[J.maoE * 3 + 1] > topo + 0.05, mD = o[J.maoD * 3 + 1] > topo + 0.05;
+          // (nos 'socos' o punho sobe e desce: conta o tempo todo com ele no alto; nos outros, o maior trecho seguido)
+          if (gesto === 'socos') { if (mD) maxSeq++; } else { seq = mE && mD ? seq + 1 : 0; maxSeq = Math.max(maxSeq, seq); }
+          for (const [pequena, aspecto] of [[false, 16 / 9], [true, 844 / 390]]) {
+            CM.planoCamera(c, { pequena, aspecto }, pc);
+            quadros++;
+            // de frente para ele: o ângulo entre a frente dele e a direção dele até a lente
+            const ang = Math.abs(Math.atan2(Math.sin(Math.atan2(pc.de[2] - tj.z, pc.de[0] - tj.x) - tj.rumo), Math.cos(Math.atan2(pc.de[2] - tj.z, pc.de[0] - tj.x) - tj.rumo))) * 180 / Math.PI;
+            piorAng = Math.max(piorAng, ang); if (ang <= 45) frente++;
+            // ele INTEIRO no quadro (dos pés às mãos no alto) e grande; ninguém colado na lente; a lente fora dos sólidos e no gramado
+            const B = base(pc);
+            let y0 = Infinity, y1 = -Infinity, dentro = true;
+            for (let i = 0; i < NJ; i++) {
+              const q = projetar(B, pc, aspecto, o[i * 3], o[i * 3 + 1], o[i * 3 + 2]);
+              if (!q || Math.abs(q.x) > 1 || Math.abs(q.y) > 1) { dentro = false; continue; }
+              y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
+            }
+            if (!dentro) foraQuadro++; else alturaMin = Math.min(alturaMin, (y1 - y0) / 2);
+            for (const a of c.atores) if (colado(B, pc, aspecto, a.atu)) { colados++; break; }
+            if (EF.solidoEm(pc.de[0], pc.de[1], pc.de[2], 0.2, false) || Math.abs(pc.de[0]) > MX + K.camera.limite || pc.de[2] > MZ - 0.3) solidos++;
+          }
+        }
+        const okC = nTr === Math.round(KT.dur / PASSO) && kIni === c.kFimAbraco && depois === 'reacao' && maxSeq * PASSO >= 0.5;
+        if (!okC) ok18 = false;
+        if (maxSeq * PASSO < 0.5) maosCurtas.push(`${g.nome} ${gesto}`);
+        if (gesto === 'socos') l18.push(`${g.nome.replace(/natural \(semente (\d+)\)/, 's$1').replace('roteirizado ', 'rot. ')} t${t} lugar ${li}: ${nTr} ticks, mãos ${f2(maxSeq * PASSO)} s`);
+      }
+    }
+    reg('18 o plano do treinador: 90 ticks entre o abraço e a reação, nos 3 gestos, com as mãos no alto ≥ 0,5 s (nos socos, o punho no alto ≥ 0,5 s somados)', `${nCenas} cenas (8 gols × 3 lugares × 3 gestos)${maosCurtas.length ? `; mãos curtas: ${maosCurtas.slice(0, 3).join(', ')}` : ''}\n      ${l18.join('\n      ')}`, '90; reação depois; ≥ 0,5 s', ok18 && nCenas === gols.length * 9);
+    reg('18 o treinador na área técnica (a ≥ 0,3 m das bordas), na frente dela e parado no plano dele; a pose sem NaN e com os ossos certos', `fora ${foraArea} ticks; z − zFrente ≤ ${f2(piorZ)} m; v ≤ ${f2(piorV)} m/s; NaN ${nan}; osso ±${f2(osso * 1000)} mm`, '0; ≤ 0,15; ≤ 0,2; 0; ≤ 5 mm',
+      foraArea === 0 && piorZ <= 0.15 && piorV <= 0.2 && nan === 0 && osso <= 0.005);
+    reg('18 a câmera do treinador: de frente (≤ 45°), ele inteiro no quadro do PC e do celular (≥ 40% da altura), ninguém colado na lente, a lente no gramado e fora dos sólidos', `de frente ${frente}/${quadros} (pior ${f2(piorAng)}°); fora do quadro ${foraQuadro}; altura ≥ ${f2(alturaMin * 100)}%; colados ${colados}; sólido/fora ${solidos}`, `${quadros}/${quadros}; 0; ≥ 40%; 0; 0`,
+      quadros > 0 && frente === quadros && foraQuadro === 0 && alturaMin >= 0.4 && colados === 0 && solidos === 0);
+    // o gesto pelo hash do (tick do gol, treinador), sem repetir o do gol anterior
+    let rep = 0;
+    const cont = Object.fromEntries(CM.GESTOS_TREINADOR.map(x => [x, 0]));
+    for (let sq = 0; sq < 2000; sq++) {
+      let ult = null;
+      for (let k = 0; k < 12; k++) { const v = CM.escolherGesto(1000 + sq * 997 + k * 131, 210 + (sq & 1), ult); if (v === ult) rep++; cont[v]++; ult = v; }
+    }
+    const fr = CM.GESTOS_TREINADOR.map(x => cont[x] / 24000);
+    reg('18 o gesto do treinador: nunca o do gol anterior; cada um ≥ 25% (2000 sequências de 12 gols)', `repetidos ${rep}; ${CM.GESTOS_TREINADOR.map((x, i) => `${x} ${f2(fr[i] * 100)}%`).join(', ')}`, '0; ≥ 25%', rep === 0 && fr.every(v => v >= 0.25));
   }
 }
 
