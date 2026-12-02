@@ -33,7 +33,9 @@
 //   node tools/teste-camera.mjs [--js <pasta js>] [--so S|G|P|P2|T|L|L2] [--sementes 1-6] [--passivo 1-4] [--trava 3,8] [--livre 1-3]
 //   [--livre2 1-6] [--livre-min 3] [--sementes2 1-4] [--passivo2 1-6] [--par 2]
 //   --rastro <json>: só a conferência com a página (teste-camera-tela J1). Diagnóstico (stderr): CAM_DBG=<m> os passos do foco
-//   maiores que isso, CAM_FORA=1 os instantes com a bola fora do quadro, CAM_G5=1 cada lente do G5, CAM_LFORA=1 os do L.
+//   maiores que isso, CAM_FORA=1 os instantes com a bola fora do quadro, CAM_G5=1 cada lente do G5, CAM_LFORA=1 os do L,
+//   CAM_ACC=<°/s²> as acelerações do olhar acima disso (P e P2), CAM_TRACO=<tela>:<de>-<até> o foco quadro a quadro nesses ticks
+//   (ex.: aprox-cel:10850-11140) e CAM_L2FORA=1 a bola acima de 3 m fora no L2 (com a altura que cabe).
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -185,6 +187,11 @@ async function coletar(modo, sem, rastro = null, telas = TELAS) {
       const { T } = k;
       if (k.tipo === 'nova') {
         k.cortou = EQ.focoTV(k.E, k.est, alvo, T.p, T.g, T.W, dt, corte || !k.iniciado);
+        // CAM_TRACO=<chave>:<de>-<até> (diagnóstico): o foco quadro a quadro da TV nova nessa tela e nesses ticks
+        if (process.env.CAM_TRACO) {
+          const [ch, fx] = process.env.CAM_TRACO.split(':'), [de, ate] = fx.split('-');
+          if (T.chave === ch && m.tick >= +de && m.tick <= +ate) console.error(`TRACO ${modo}:${sem} ${ch} tick ${m.tick} foco ${k.est.x.toFixed(3)},${k.est.z.toFixed(3)} v ${k.est.vx.toFixed(2)},${k.est.vz.toFixed(2)} mola ${k.E.rx.toFixed(2)},${k.E.rz.toFixed(2)} zm ${k.E.zx.toFixed(2)},${k.E.zz.toFixed(2)} lim x ${k.E.lim?.x0.toFixed(2)}..${k.E.lim?.x1.toFixed(2)} z ${k.E.lim?.z0.toFixed(2)}..${k.E.lim?.z1.toFixed(2)} duro ${k.E.duro} wA ${k.E.wA.toFixed(2)} cortou ${k.cortou} bola ${b.x.toFixed(2)},${b.y.toFixed(2)},${b.z.toFixed(2)} vb ${m.bola.v.x.toFixed(1)},${m.bola.v.y.toFixed(1)},${m.bola.v.z.toFixed(1)} queda ${alvo.ax?.toFixed?.(1)},${alvo.az?.toFixed?.(1)} c ${alvo.cx?.toFixed?.(1)} posse ${m.posse} voo ${!!m.voo} parada ${m.parada?.tipo ?? '-'}/${m.parada?.rolou ?? '-'} ev ${ev.map(e => e.tipo).join(',')}`);
+        }
       } else {
         EQ.alvoLegado(alvo, T.pA, _leg);
         const fx = Math.max(-T.pA.limX, Math.min(T.pA.limX, _leg.x)), fz = Math.max(T.pA.limZ0, Math.min(T.pA.limZ1, _leg.z));
@@ -207,6 +214,7 @@ async function coletar(modo, sem, rastro = null, telas = TELAS) {
         const ax = (a2[0] - 2 * a1[0] + a0[0]) / dt / dt, az = (a2[1] - 2 * a1[1] + a0[1]) / dt / dt;
         const gg = k.tipo === 'nova' ? T.g : T.gA;
         k.acc.push(Math.hypot(ax, az) / Math.hypot(gg.D, gg.H) * 180 / Math.PI);
+        if (process.env.CAM_ACC && k.tipo === 'nova' && k.acc[k.acc.length - 1] > +process.env.CAM_ACC) console.error(`ACC ${modo}:${sem} ${k.T.chave} tick ${m.tick} ${k.acc[k.acc.length - 1].toFixed(1)}°/s² foco ${a0.map(v => v.toFixed(3))} → ${a1.map(v => v.toFixed(3))} → ${a2.map(v => v.toFixed(3))} v ${k.est.vx.toFixed(2)},${k.est.vz.toFixed(2)} lim x ${k.E.lim?.x0.toFixed(2)}..${k.E.lim?.x1.toFixed(2)} z ${k.E.lim?.z0.toFixed(2)}..${k.E.lim?.z1.toFixed(2)} limX ${k.E.limX.toFixed(2)} limZ ${k.E.limZ0.toFixed(1)}..${k.E.limZ1.toFixed(1)} duro ${k.E.duro} wA ${k.E.wA.toFixed(2)} bola ${b.x.toFixed(2)},${b.y.toFixed(2)},${b.z.toFixed(2)} vb ${m.bola.v.x.toFixed(1)},${m.bola.v.y.toFixed(1)},${m.bola.v.z.toFixed(1)} posse ${m.posse} voo ${!!m.voo} parada ${m.parada?.tipo ?? '-'}/${m.parada?.rolou ?? '-'}`);
       }
       if (k.ext == null) { k.ext = fx; k.sent = 0; }
       else if (k.sent > 0 && fx > k.ext) k.ext = fx;
@@ -406,15 +414,28 @@ async function coletarLivreReal(sem) {
   for (const T of TELAS) for (const [nome, [a, d]] of Object.entries(AJUSTES_L)) {
     cams.push({ T, nome, fa: CL.fatorAjuste(a), fd: CL.fatorAjuste(d), est: { x: 0, z: 0, vx: 0, vz: 0 }, E: EQ.criarEnquadramento(), G: {}, pAj: {},
       pose: { de: [0, 0, 0], para: [0, 0, 0], fov: 32 }, pAntes: { de: [0, 0, 0], para: [0, 0, 0], fov: 32 }, pts: [], iniciado: false,
-      o: { agora: { n: 0, fora: 0, nAlta: 0, foraAlta: 0, foraJ: 0 }, antes: { n: 0, fora: 0, nAlta: 0, foraAlta: 0, foraJ: 0 }, sem: { n: 0, fora: 0, nAlta: 0, foraAlta: 0, foraJ: 0 } } });
+      o: { agora: { n: 0, fora: 0, nAlta: 0, foraAlta: 0, foraJ: 0, nAcima: 0, foraAcima: 0 }, antes: { n: 0, fora: 0, nAlta: 0, foraAlta: 0, foraJ: 0, nAcima: 0, foraAcima: 0 }, sem: { n: 0, fora: 0, nAlta: 0, foraAlta: 0, foraJ: 0, nAcima: 0, foraAcima: 0 } } });
   }
   const ent = { 0: { x: 0, z: 0, botoes: 0 } }, alvo = alvoVazio(), velhos = new Array(9).fill(0);
+  // a altura que cabe da pose (antes do enquadrar; a mesma das três contas): a régua da TV do item 66 que o pontosDoQuadro usa
+  // (enquadramento.js alturaQueCabe com as margens do quadro do Livre) — acima dela a bola sai por cima e o chão fica, de
+  // propósito; refeita aqui pela pose, sem ler os pontos do enquadrar. Sem a régua (a base antes do item 86), sem limite
+  const G = {}, BQ = CL.QUADRO ? { cima: CL.QUADRO.cima, baixo: CL.QUADRO.baixo } : null;
+  const alturaQueCabe = (pose, asp) => {
+    if (!EQ.alturaQueCabe || !BQ) return Infinity;
+    const d = pose.de, p = pose.para;
+    G.H = d[1]; G.oy = p[1]; G.D = Math.max(1, d[2] - p[2]); G.h = G.H - G.oy; G.n = Math.hypot(G.h, G.D);
+    G.tanV = Math.tan((pose.fov * Math.PI) / 360); G.asp = asp;
+    return Math.max(0.11, EQ.alturaQueCabe(G, BQ));
+  };
+  let acima = false;
   const conta = (o, pose, T, b, j) => {
     const nb = ndcReferencia(pose.de, pose.para, pose.fov, T.asp, [b.x, Math.max(0.11, b.y), b.z]);
     const okB = nb.ok && Math.abs(nb.x) <= 1 && Math.abs(nb.y) <= 1;
     const p1 = ndcReferencia(pose.de, pose.para, pose.fov, T.asp, [j.x, 0, j.z]), p2 = ndcReferencia(pose.de, pose.para, pose.fov, T.asp, [j.x, 1.8, j.z]);
     const okJ = [p1, p2].every(q => q.ok && Math.abs(q.x) <= 1 && Math.abs(q.y) <= 1);
-    if (b.y > 3) { o.nAlta++; if (!okB) o.foraAlta++; }
+    if (b.y > 3 && !acima) { o.nAlta++; if (!okB) o.foraAlta++; }
+    else if (b.y > 3) { o.nAcima++; if (!okB) o.foraAcima++; }
     if (!o.cheia) return;
     o.n++; if (!okB) o.fora++; if (!okJ) o.foraJ++;
   };
@@ -440,6 +461,7 @@ async function coletarLivreReal(sem) {
       CL.poseLateral({ ...T.p, retrato: 0 }, c.est.x, c.est.z, c.fa, c.fd, T.asp, T.pequena, c.pose, q => EQ.fovPara(q, T.asp, T.pequena));
       CL.segurarPose('tv', c.pose);
       for (const k2 of ['agora', 'antes', 'sem']) c.o[k2].cheia = cheia;
+      acima = b.y > alturaQueCabe(c.pose, T.asp);
       conta(c.o.sem, c.pose, T, b, { x: alvo.jx, z: alvo.jz });
       for (let i = 0; i < 3; i++) { c.pAntes.de[i] = c.pose.de[i]; c.pAntes.para[i] = c.pose.para[i]; }
       c.pAntes.fov = c.pose.fov;
@@ -448,6 +470,10 @@ async function coletarLivreReal(sem) {
       if (CL.pontosDoQuadro) { const r = CL.pontosDoQuadro('tv', c.pose, T.asp, alvo, c.pts); CL.enquadrar(c.pose, T.asp, c.pts, r.n, r.nBola); }
       else CL.enquadrar(c.pose, T.asp, velhos, 3);
       conta(c.o.agora, c.pose, T, b, { x: alvo.jx, z: alvo.jz });
+      if (process.env.CAM_L2FORA && b.y > 3 && T.chave === 'cel' && c.nome !== 'd20') {
+        const nb = ndcReferencia(c.pose.de, c.pose.para, c.pose.fov, T.asp, [b.x, b.y, b.z]);
+        if (!(nb.ok && Math.abs(nb.x) <= 1 && Math.abs(nb.y) <= 1)) console.error(`L2FORA s${sem} ${c.nome} k ${k} ndc ${nb.x.toFixed(2)},${nb.y.toFixed(2)} bola ${b.x.toFixed(1)},${b.y.toFixed(2)},${b.z.toFixed(1)} vb ${m.bola.v.x.toFixed(1)},${m.bola.v.y.toFixed(1)},${m.bola.v.z.toFixed(1)} acima da que cabe ${acima} lente ${c.pose.de.map(v => v.toFixed(1))} para ${c.pose.para.map(v => v.toFixed(1))} foco ${c.est.x.toFixed(1)},${c.est.z.toFixed(1)}`);
+      }
     }
     corte = false;
   }
@@ -1095,14 +1121,19 @@ if (!SO || SO === 'L' || SO === 'L2') {
   });
   await Promise.all(Array.from({ length: Math.min(PAR, fila.length) }, async () => { while (fila.length) res.push(await rodar(fila.shift())); }));
   for (const T of TELAS) for (const nome of ['a20', 'd20', 'padrao']) {
-    const soma = k2 => { const o = { n: 0, fora: 0, nAlta: 0, foraAlta: 0, foraJ: 0 }; for (const r of res) for (const k of Object.keys(o)) o[k] += r.cams[`${T.chave}-${nome}-${k2}`][k]; return o; };
+    const soma = k2 => { const o = { n: 0, fora: 0, nAlta: 0, foraAlta: 0, foraJ: 0, nAcima: 0, foraAcima: 0 }; for (const r of res) for (const k of Object.keys(o)) o[k] += r.cams[`${T.chave}-${nome}-${k2}`][k]; return o; };
     const A = soma('agora'), B = soma('antes'), S = soma('sem'), [a, d] = AJUSTES_L[nome];
     const alta = o => pct(o.foraAlta, o.nAlta);
     // (item 86: com a Altura alta e a Distância baixa o enquadrar de antes girava a câmera para baixo até o controlado e a bola
     // alta saía por cima; a régua é a pose da TV sem o enquadrar — o enquadrar não pode piorar a bola alta — e o controlado não
-    // pode sair mais do quadro que com o de antes)
-    reg(`L2 ${T.nome}, o Livre de verdade com Altura ${a} e Distância ${d} (${res.length} × ${f1(LIVRE_MIN)} min, a pessoa parada): a bola acima de 3 m fora — sem o enquadrar; antes → agora`,
+    // pode sair mais do quadro que com o de antes). (02/12) A bola acima de 3 m ATÉ A ALTURA QUE CABE (a da pose: a régua do
+    // pontosDoQuadro, como o M2): acima dela a bola sai por cima e o chão fica, de propósito (o contrato "Modo Livre"). Com os
+    // chutes mais altos dos itens 26 e 27 eram eles os de fora — Altura 20/Distância 0 no celular 246 de 246 e 10/10 96 de 96
+    // (5,4% e 2,1% de 4.574 quadros; antes do #673, 0,5% e 0,0% de 3.381) —, informativos
+    reg(`L2 ${T.nome}, o Livre de verdade com Altura ${a} e Distância ${d} (${res.length} × ${f1(LIVRE_MIN)} min, a pessoa parada): a bola acima de 3 m (até a altura que cabe) fora — sem o enquadrar; antes → agora`,
       `${f1(alta(S))}%; ${f1(alta(B))} → ${f1(alta(A))}% (${A.nAlta} quadros)`, '≤ sem + 0,5 ponto e ≤ 2%', A.nAlta >= 200 && alta(A) <= alta(S) + 0.5 && alta(A) <= 2);
+    reg(`L2 ${T.nome} … a bola acima da altura que cabe fora — sem o enquadrar; antes → agora (informativo: sai por cima, o chão fica)`,
+      `${f1(pct(S.foraAcima, S.nAcima))}%; ${f1(pct(B.foraAcima, B.nAcima))} → ${f1(pct(A.foraAcima, A.nAcima))}% (${A.nAcima} quadros)`, '', null);
     reg(`L2 ${T.nome} … a bola fora; o controlado (pés e cabeça) fora — antes → agora`,
       `${f2(pct(B.fora, B.n))} → ${f2(pct(A.fora, A.n))}%; ${f1(pct(B.foraJ, B.n))} → ${f1(pct(A.foraJ, A.n))}% (${A.n} instantes)`, '≤ antes; ≤ antes + 0,5 ponto',
       A.fora <= B.fora && pct(A.foraJ, A.n) <= pct(B.foraJ, B.n) + 0.5);

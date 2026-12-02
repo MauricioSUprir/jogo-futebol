@@ -545,11 +545,27 @@ export function limiteDuro(E, est, a, g, dt, vx0, vz0, px0 = NaN, pz0 = NaN) {
   const ax = (vdx - vx0) / dt, az = (vdz - vz0) / dt, am = Math.hypot(ax, az);
   const acel = Q.acelMax * Math.min(1, g.n / Q.acelDist);
   if (am > acel) { const f = acel / am; vdx = vx0 + ax * f * dt; vdz = vz0 + az * f * dt; }
-  // a freada antes da caixa do campo (|x| ≤ area.limX, limZ0..limZ1): a velocidade com que ainda se para nela
-  const A = acel, LX = Math.max(Q.area.limX, E.limX);
-  const freia = (v, d) => Math.sqrt(2 * A * Math.max(0, d));
-  if (vdx > 0) vdx = Math.min(vdx, freia(vdx, LX - x1)); else if (vdx < 0) vdx = Math.max(vdx, -freia(-vdx, x1 + LX));
-  if (vdz > 0) vdz = Math.min(vdz, freia(vdz, E.limZ1 - z1)); else if (vdz < 0) vdz = Math.max(vdz, -freia(-vdz, z1 - zMin));
+  // a freada antes da caixa do campo (|x| ≤ area.limX, limZ0..limZ1): a maior velocidade no fim do quadro com que ainda se
+  // para nela freando com o teto, pela posição em que o quadro TERMINA (px0 + a média das velocidades × dt, a mesma conta da
+  // posição abaixo) — seguindo a curva a freada pede o teto por quadro e o foco chega na borda sem a guarda. O eixo que freia
+  // tem a prioridade: o outro fica com o que sobra do teto. Antes, pela posição da mola e com os dois eixos somando, o foco
+  // que corria para a linha de fundo atrás de um lançamento desviado de volta freava em x dividindo o teto com a bola em z, não
+  // parava antes da borda e a guarda o segurava num quadro (a aproximada no celular: 431°/s², o teto 184; P2 M11)
+  const A = acel, LX = Math.max(Q.area.limX, E.limX), pela0 = Number.isFinite(px0);
+  // dFim = a distância até a borda do fim do quadro pela mola (sem px0); d0/v0 = do começo do quadro, no sentido da borda
+  const freia = (dFim, d0, v0) => pela0
+    ? -0.5 * A * dt + Math.sqrt(0.25 * A * A * dt * dt + 2 * A * Math.max(0, d0 - 0.5 * v0 * dt))
+    : Math.sqrt(2 * A * Math.max(0, dFim));
+  const freiaX = v => (v > 0 ? Math.min(v, freia(LX - x1, LX - px0, vx0)) : v < 0 ? Math.max(v, -freia(x1 + LX, px0 + LX, -vx0)) : v);
+  const freiaZ = v => (v > 0 ? Math.min(v, freia(E.limZ1 - z1, E.limZ1 - pz0, vz0)) : v < 0 ? Math.max(v, -freia(z1 - zMin, pz0 - zMin, -vz0)) : v);
+  const ux = vdx, uz = vdz;
+  vdx = freiaX(vdx); vdz = freiaZ(vdz);
+  if (pela0 && (vdx !== ux) !== (vdz !== uz)) {
+    // só um eixo freou: o outro com o que sobra do teto (e de novo a freada dele, que já valia)
+    const sobra = (dvF, dv) => { const s = Math.sqrt(Math.max(0, A * A * dt * dt - dvF * dvF)); return Math.abs(dv) > s ? Math.sign(dv) * s : dv; };
+    if (vdx !== ux) vdz = freiaZ(vz0 + sobra(vdx - vx0, vdz - vz0));
+    else vdx = freiaX(vx0 + sobra(vdz - vz0, vdx - vx0));
+  }
   // e o teto de velocidade (a bola que sobe muito empurra o limite depressa: a câmera não chicoteia atrás dela)
   const vm = Math.hypot(vdx, vdz);
   if (vm > Q.velMax) { vdx *= Q.velMax / vm; vdz *= Q.velMax / vm; }

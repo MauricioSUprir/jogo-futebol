@@ -3943,9 +3943,15 @@ acusa o `config.js`, só o `CAMERA`, que a simulação não lê) e todo o resto 
   celular, 14,4 no PC), a velocidade do foco no eixo passa a ser no MÍNIMO a do
   próprio limite (ele anda com a bola) + a que volta em 0,25 s — um piso, sem acumular (a 1ª versão, que somava a cada
   quadro, levou o foco a 75 m/s atrás de uma bola alta e bateu na borda: 4.946°/s²); depois o teto de aceleração 150 m/s²
-  na soma dos eixos, a freada antes da caixa do campo (√(2·A·d)), o teto de velocidade 36 m/s (≤ 1,2 m por quadro a 30 qps)
+  na soma dos eixos, a freada antes da caixa do campo, o teto de velocidade 36 m/s (≤ 1,2 m por quadro a 30 qps)
   e a posição pela média das velocidades do começo e do fim do quadro (só com a velocidade mudada); a caixa (|x| ≤ 44,5,
-  z de −22 − 18 a 23) como guarda final. Com a bola a < 5 m de profundidade da lente o limite da bola não vale no quadro.
+  z de −22 − 18 a 23) como guarda final. A freada (02/12, PR #674) é a maior velocidade no FIM do quadro com que ainda se para
+  na borda freando com o teto, pela posição em que o quadro termina (a mesma média: v ≤ −A·dt/2 + √((A·dt/2)² + 2·A·(d₀ −
+  v₀·dt/2)), d₀ e v₀ do começo do quadro) — seguindo a curva ela pede o teto por quadro e o foco chega na borda sem a guarda —,
+  e o eixo que freia tem a prioridade: o outro fica com o que sobra do teto. Antes era √(2·A·d) pela posição da mola, com os
+  dois eixos somando: o foco da aproximada que corria para a linha de fundo atrás de um lançamento desviado de volta (a disputa
+  pelo alto) freava em x dividindo o teto com a bola em z, chegava à borda a 2,4 m/s e a guarda o parava num quadro (431°/s²,
+  o teto 184; `teste-camera` P2 M11, com os chutes dos itens 26 e 27). Com a bola a < 5 m de profundidade da lente o limite da bola não vale no quadro.
 - **Bola parada na TV (`alvoTV`, `paradaComArea`).** O escanteio e o tiro livre a ≤ 35 m da linha atacada, sem rolar: P =
   a bola, sem espaço à frente nem controlado, wA = 1 e o limite de x da área. O tiro livre de 30–35 m no celular (42 m no
   foco) não cabe inteiro sem abrir o plano (a bola e o gol sim): G3 do teste-camera.
@@ -5147,7 +5153,9 @@ já, no mundo do tick 0 recriado (`trocarMundo(…, {antesDoJogo: true})`); no T
   antes. Antes só o ponto no gramado entrava e, com a Altura alta e a Distância baixa, o enquadrar girava a câmera para baixo
   até o controlado e a bola alta saía por cima (`teste-camera` L2: no Livre de verdade com a pessoa parada, Altura 20 e
   Distância 0, a bola acima de 3 m fora 4,6 → 0,5% no celular e 1,4 → 0,0% no PC; o controlado fora 18,0 → 15,2% e 16,4 →
-  12,5%);
+  12,5%; desde 02/12 o L2 conta a bola acima de 3 m ATÉ A ALTURA QUE CABE da pose, como o M2 da TV — acima dela ela sai por
+  cima e o chão fica, de propósito, e a linha é informativa: com os chutes mais altos dos itens 26 e 27 eram todos os de fora,
+  5,4% e 2,1% dos quadros no celular com 20/0 e 10/10);
   os limites do foco de Ampla/Alta encolhem com a Distância (`limitesLateral`). Jogador: a troca de controlado para longe
   (o alvo pula > 3 m e fica a > 8 m do foco: `CORTE_JOGADOR`) corta. Os cantos do lado de cá (`render/cantos-livre.js`,
   só no Livre, pelo `livre-pagina.js`): o degrau de `FORA.canto` e as paredes de trás com o material dos fundos do jogo
