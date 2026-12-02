@@ -261,8 +261,11 @@ function texFachadaTM(aniso, noite) {
     ret(0, 0, TILE, 5.2, '#121614');
   }
   for (const [x0, x1] of [[1.6, 4.6], [7.4, 10.4]]) {
-    ret(x0, 0.25, x1, 4.3, noite ? 'rgba(255,214,160,0.72)' : '#1f2a26');
-    if (!noite) { ret(x0, 2.3, x1, 2.36, '#0c100e'); for (let x = x0 + 0.75; x < x1; x += 0.75) ret(x - 0.02, 0.25, x + 0.02, 4.3, '#0c100e'); }
+    // as portas de vidro (à noite a luz de dentro, quente e baixa, com os caixilhos escuros por cima)
+    ret(x0, 0.25, x1, 4.3, noite ? 'rgba(255,206,150,0.5)' : '#1f2a26');
+    const caixilho = noite ? '#000000' : '#0c100e';
+    ret(x0, 2.3, x1, 2.38, caixilho);
+    for (let x = x0 + 0.75; x < x1; x += 0.75) ret(x - 0.03, 0.25, x + 0.03, 4.3, caixilho);
   }
   // as faixas de LED: a da base, as dos dois anéis e a cornija
   for (const [y0, y1] of [[5.0, 5.25], [11.2, 11.65], [18.4, 18.85], [26.55, 27.1]]) ret(0, y0, TILE, y1, LED);
