@@ -32,13 +32,35 @@
     11 fim igual nas duas telas (os dois nomes, vitória × derrota, o placar) e o h2h/ranking gravados UMA vez (anfitrião);
     12 "Jogar de novo": a mesma sala liga de novo e abre outra partida; o Bruno SAI no meio (abandono: fair play no aparelho
        dele), a porta da Ana recebe 'fechado' e o W.O. dela conta (h2h 2);
-    13 Sair apaga a sala; nada sobre nada nas telas do Online 3D (360, 390, 844×390, 1280); nenhum erro de página. */
+    13 Sair apaga a sala; nada sobre nada nas telas do Online 3D (360, 390, 844×390, 1280); nenhum erro de página.
+   --caso volta (item 44 do GOLAÇO: a volta à partida depois de recarregar a página; só ele, e o teste acaba ali), com o quadro de
+   ensaio (o 3D de verdade refazendo os passos é o teste-online-tela --so volta do golaco):
+     W1 a partida aberta: a marca da aba (sessionStorage) nos dois com as DUAS chaves (128 bits, trocadas pela ligação direta: nada
+        delas no banco) e o pedido com online.volta;
+     W2 o Bruno (convidado) RECARREGA: o banco fica com a sala, o convidado e a marca caiuC (a hora do servidor; antes o
+        onDisconnect o tirava da sala) e a porta da Ana recebe 'fechado';
+     W3 o Bruno volta sozinho: confere a conta e a sala, escreve voltaC, a Ana oferece uma ligação nova, a chave confere e o quadro
+        dele abre com o pedido da partida (online.retomar, a mesma semente, os mesmos times, lado 1); a porta da Ana volta a
+        'aberto' (só depois da chave) e a marca caiuC sai;
+     W4 a porta nos dois sentidos entre o quadro da Ana (o mesmo da partida) e o quadro novo do Bruno;
+     W5 o Bruno sai da página (a aba vai para outro endereço): um aparelho com a MESMA conta e a marca copiada com a chave errada
+        não entra — a Ana recusa (voltaNao) e nada dele chega ao quadro dela; outro com a marca certa e OUTRA conta é recusado no
+        próprio aparelho; com a ligação conferida aberta, um aviso voltaC falso no banco não derruba a partida;
+     W6 o Bruno volta à página e à partida (a mesma aba: o sessionStorage) e a porta anda de novo;
+     W7 a Ana (a anfitriã) recarrega e volta: o Bruno aceita a oferta nova dela, a chave confere e os dois quadros conversam;
+     W8 o fim: os dois quadros mandam 'tm3d:fim', o resultado aparece nos dois, as marcas das abas e as de volta/queda no banco
+        saem; nenhum erro de página.
+   --caso volta --golaco: com o GOLAÇO de verdade nos quadros (a IA pelos dois pelo bit IA do menu aberto): WG1 a partida anda nos
+     dois; WG2 o Bruno recarrega no passo ~600 e o 3D dele VOLTA pelo log que vem pela porta do TM (o pedido com online.retomar, os
+     passos refeitos); WG3 o mesmo passo e o mesmo hash nos dois depois da volta (também os passos refeitos); nenhum erro. */
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const { playwright, rotearCdn } = await import(path.join(AQUI, "../../golaco/tools/lib/navegador.mjs"));
-const args = process.argv.slice(2).filter(a => !a.startsWith("--"));
+// (--caso <nome>: o valor não é a BASE nem a pasta)
+const args = process.argv.slice(2).filter((a, i, l) => !a.startsWith("--") && l[i - 1] !== "--caso");
+const CASO_VOLTA = process.argv.includes("--caso") && process.argv[process.argv.indexOf("--caso") + 1] === "volta";
 const BASE = (args[0] || "http://127.0.0.1:8283").replace(/\/$/, "");
 const PASTA = args[1] || "/tmp/testar-online3d";
 const SENHA = process.env.TM_SENHA_VIVERDE || "";
@@ -166,6 +188,8 @@ async function nadaSobreNada(cl, rotulo) {
   await cl.p.setViewportSize(cl.vp);
   await espera(200);
 }
+
+if (CASO_VOLTA) await casoVolta();
 
 try {
   /* 1) Mais modos */
@@ -510,3 +534,209 @@ console.log("\nOK: " + ok.length + "\n" + (falhas.length ? "FALHOU:\n  " + falha
 console.log((falhas.length ? "testar-online3d: REPROVOU" : "testar-online3d: PASSOU") + " (" + ok.length + " ok, " + falhas.length + " falhas) · prints em " + PASTA);
 await nav.close();
 process.exit(falhas.length ? 1 : 0);
+
+
+/* ---------------- --caso volta (item 44 do GOLAÇO): a volta à partida depois de recarregar ---------------- */
+async function casoVolta() {
+  const C = await aparelho("Carla", "uidCarla", { width: 1280, height: 800 }, { toque: false, pro: false });
+  // (a página recarregada volta à partida já na carga, antes de o teste trocar a pasta do 3D: o endereço do GOLAÇO também vira o
+  // quadro de ensaio)
+  const ecoNoGolaco = cx => cx.route(/golaco\/index\.html/, r => r.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: ECO_HTML }));
+  for (const cl of [A, B, C]) await ecoNoGolaco(cl.cx);
+  const QUADRO = /(__eco3d|golaco\/index)\.html\?tm=/;
+  const quadroNovo = async (cl, idAntes, ms = 30000) => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      const fr = cl.p.frames().find(f => QUADRO.test(f.url()));
+      if (fr) { const e = await fr.evaluate(() => window.__eco && window.__eco.portas > 0 ? { id: window.__eco.id } : null).catch(() => null); if (e && e.id !== idAntes) return fr; }
+      await espera(150);
+    }
+    return null;
+  };
+  const estadosDe = fr => fr.evaluate(() => __eco.estados.map(e => e.estado)).catch(() => []);
+  // (--golaco) o GOLAÇO de verdade nos dois quadros: o Bruno recarrega e o 3D dele volta pelo log que passa pela porta do TM
+  const quadroG = async (cl, idAntes = null, ms = 240000) => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      const fr = cl.p.frames().find(f => /golaco\/index\.html\?tm=/.test(f.url()));
+      if (fr && await fr.evaluate(i => !!(window.__golaco && window.__golaco.pronto && window.__golaco.online) && new URLSearchParams(location.search).get("tm") !== i, idAntes).catch(() => false)) return fr;
+      await espera(300);
+    }
+    return null;
+  };
+  const lerG = g => g.evaluate(() => { const o = window.__golaco.online; return { n: o.n, hashes: o.hashes, dessinc: o.dessinc, volta: o.volta, placar: o.placar }; });
+  const ateG = (g, n, ms = 360000) => g.waitForFunction(k => (window.__golaco.online?.n ?? 0) >= k, n, { timeout: ms }).then(() => true, () => false);
+  async function voltaComGolaco() {
+    const [gA, gB] = await Promise.all([quadroG(A), quadroG(B)]);
+    confere("WG1 os dois GOLAÇOs abrem com o pedido online (com online.volta)", !!gA && !!gB && await gA.evaluate(() => window.__golaco.tm.pedido.online.volta === true));
+    if (!gA || !gB) return;
+    for (const g of [gA, gB]) await g.evaluate(() => window.__golaco.abrirMenu());
+    await Promise.all([ateG(gA, 600), ateG(gB, 600)]);
+    const idB0 = await gB.evaluate(() => new URLSearchParams(location.search).get("tm"));
+    const nB0 = (await lerG(gB)).n;
+    await B.p.reload({ waitUntil: "load" });
+    const gB1 = await quadroG(B, idB0);
+    const voltou = gB1 ? await gB1.waitForFunction(() => !!window.__golaco.online?.volta?.feita, null, { timeout: 240000, polling: 300 }).then(() => true, () => false) : false;
+    const vb = gB1 ? await lerG(gB1) : null;
+    const ret = gB1 ? await gB1.evaluate(() => window.__golaco.tm.pedido.online.retomar === true) : false;
+    confere("WG2 o Bruno recarrega e o 3D dele volta pelo log que vem pela porta do TM (online.retomar; os passos refeitos)",
+      voltou && ret && (vb?.volta?.feita?.refeitos ?? 0) >= nB0 - 60, { voltou, ret, nB0, feita: vb?.volta?.feita, voltaA: (await lerG(gA)).volta });
+    if (!gB1) return;
+    await gB1.evaluate(() => window.__golaco.abrirMenu());
+    const alvo = Math.max((await lerG(gA)).n, vb.n) + 300;
+    await Promise.all([ateG(gA, alvo), ateG(gB1, alvo)]);
+    const [a, b] = await Promise.all([lerG(gA), lerG(gB1)]);
+    const mh = new Map(a.hashes), com = b.hashes.filter(([n]) => mh.has(n)), dif = com.filter(([n, h]) => mh.get(n) !== h).length;
+    confere("WG3 depois da volta, o mesmo passo e o mesmo hash nos dois (também os passos refeitos), sem dessincronia",
+      Math.abs(a.n - b.n) <= 20 && com.length >= 10 && dif === 0 && !a.dessinc && !b.dessinc && com.some(([n]) => n < nB0),
+      { n: [a.n, b.n], comuns: com.length, dif, dessinc: [!!a.dessinc, !!b.dessinc] });
+  }
+  const marca = cl => cl.p.evaluate(() => { try { return JSON.parse(sessionStorage.getItem("tm:online3d:volta") || "null"); } catch (e) { return null; } }).catch(() => null);
+  const conversa = async (fa, fb, rot) => {
+    await fa.evaluate(r => { __eco.manda(20, 0); __eco.ctrlManda({ tipo: "teste", lado: 0, r }); }, rot);
+    await fb.evaluate(r => { __eco.manda(20, 1); __eco.ctrlManda({ tipo: "teste", lado: 1, r }); }, rot);
+    await espera(1200);
+    const ra = await fa.evaluate(r => ({ bin: __eco.bin.filter(b => b[0] === 1 && b[2] === 7).length, ctrl: __eco.ctrl.filter(m => m.r === r).length }), rot);
+    const rb = await fb.evaluate(r => ({ bin: __eco.bin.filter(b => b[0] === 0 && b[2] === 7).length, ctrl: __eco.ctrl.filter(m => m.r === r).length }), rot);
+    return { ra, rb, ok: ra.bin >= 15 && rb.bin >= 15 && ra.ctrl === 1 && rb.ctrl === 1 };
+  };
+  try {
+    // a partida (o caminho de sempre, curto)
+    await A.p.evaluate(() => TM.ui.go("online3d"));
+    await ate(A, () => [...document.querySelectorAll("button")].some(b => b.textContent.trim() === "Criar sala"), null, 20000);
+    await clica(A, "^Criar sala$");
+    await fase(A, "esperando");
+    const cod = (await est(A)).codigo;
+    await B.p.evaluate(() => TM.ui.go("online3d"));
+    await ate(B, () => !!document.querySelector(".o3d-codigo"), null, 20000);
+    await B.p.fill(".o3d-codigo", cod);
+    await clica(B, "^Entrar$");
+    await fase(A, "entrou");
+    await clica(A, "^Aceitar$");
+    await Promise.all([fase(A, "times", 25000), fase(B, "times", 25000)]);
+    for (const [cl, k] of [[A, 2], [B, 5]]) {
+      await clica(cl, "^Escolher o meu time$", "button");
+      await ate(cl, () => TM.ui.current() === "pick-team" && document.querySelectorAll(".tp-row").length > 5, null, 8000);
+      await cl.p.evaluate(k => [...document.querySelectorAll(".tp-row")].filter(x => !/Viverde/.test(x.textContent))[k].click(), k);
+      await ate(cl, () => TM.ui.current() === "online3d", null, 8000);
+    }
+    await ate(A, () => !!TM.online3d.estado().dele, null, 8000);
+    await clica(B, "^Pronto$"); await espera(300); await clica(A, "^Pronto$");
+    if (GOLACO) { await voltaComGolaco(); return; }
+    const [fA, fB0] = await Promise.all([quadroDe(A), quadroDe(B)]);
+    if (!fA || !fB0) throw new Error("os quadros da partida não abriram");
+    const pedA = await fA.evaluate(() => __eco.pedido), pedB0 = await fB0.evaluate(() => __eco.pedido);
+    await ate(A, () => !!TM.online3d.estado().confronto?.chaveOutro, null, 8000);
+    await ate(B, () => !!TM.online3d.estado().confronto?.chaveOutro, null, 8000);
+    const [mA, mB] = await Promise.all([marca(A), marca(B)]);
+    const chaves = [mA?.chave, mA?.chaveOutro, mB?.chave, mB?.chaveOutro];
+    const noBanco = JSON.stringify(banco.ler("salas3d/" + cod) || {});
+    confere("W1 a partida aberta: a marca da aba nos dois com as duas chaves (128 bits, a de um = a do outro; nada delas no banco) e o pedido com online.volta",
+      chaves.every(x => /^[0-9a-f]{32}$/.test(x || "")) && mA.chave === mB.chaveOutro && mB.chave === mA.chaveOutro && mA.chave !== mB.chave
+        && mA.papel === "A" && mB.papel === "C" && mA.codigo === cod && mB.uid === "uidBruno" && !chaves.some(k => noBanco.includes(k))
+        && pedA?.online?.volta === true && pedB0?.online?.volta === true && !pedB0?.online?.retomar && banco.ler("salas3d/" + cod + "/estado") === "jogando",
+      { mA: mA && { ...mA, chave: !!mA.chave, chaveOutro: !!mA.chaveOutro }, mB: mB && { papel: mB.papel }, volta: pedA?.online?.volta });
+
+    // W2–W3: o Bruno recarrega e volta (a sala lida a cada 10 ms: a página nova tira a marca caiuC logo que confere a conta)
+    let salaQueda = null, vigiando = true;
+    const vigia = (async () => { while (vigiando && !salaQueda) { const v = banco.ler("salas3d/" + cod); if (v && v.caiuC != null) salaQueda = v; await espera(10); } })();
+    await B.p.reload({ waitUntil: "load" });
+    await ate(A, () => true, null, 100);
+    for (let i = 0; i < 300 && !salaQueda; i++) await espera(10);
+    vigiando = false; await vigia;
+    const fechouA = await fA.evaluate(async () => { for (let i = 0; i < 80; i++) { if (__eco.estados.some(e => e.estado === "fechado")) return true; await new Promise(r => setTimeout(r, 100)); } return false; });
+    confere("W2 o Bruno recarrega: a sala fica (o convidado continua, estado jogando) com a marca caiuC na hora do servidor, e a porta da Ana recebe 'fechado'",
+      !!salaQueda && salaQueda.convidado === "uidBruno" && salaQueda.aceito === "uidBruno" && salaQueda.estado === "jogando" && typeof salaQueda.caiuC === "number" && fechouA,
+      { convidado: salaQueda?.convidado, caiuC: salaQueda?.caiuC, estado: salaQueda?.estado, fechouA });
+    await B.p.waitForFunction(() => window.TM && TM.online3d, null, { timeout: 60000 });
+    await B.p.evaluate(g => { if (!g) TM.tm3d.PASTA = "__eco3d.html"; }, GOLACO);
+    // (a página recarregada já começou a voltar na carga: a pasta do quadro de ensaio entra antes de o pedido chegar)
+    const fB1 = await quadroNovo(B, pedB0.id, 40000);
+    const pedB1 = fB1 ? await fB1.evaluate(() => __eco.pedido) : null;
+    const abriuA = await fA.evaluate(async () => { for (let i = 0; i < 100; i++) { const es = __eco.estados.map(e => e.estado); if (es.lastIndexOf("aberto") > es.lastIndexOf("fechado")) return true; await new Promise(r => setTimeout(r, 100)); } return false; });
+    const salaVolta = banco.ler("salas3d/" + cod);
+    confere("W3 o Bruno volta sozinho: o quadro novo dele com o pedido da partida (online.retomar, a mesma semente e os mesmos times, lado 1), a porta da Ana de novo 'aberto' e a marca caiuC fora",
+      !!pedB1 && pedB1.online?.retomar === true && pedB1.online.semente === pedA.online.semente && pedB1.online.lado === 1 && pedB1.userSide === "away"
+        && JSON.stringify(pedB1.home) === JSON.stringify(pedA.home) && JSON.stringify(pedB1.away) === JSON.stringify(pedA.away) && pedB1.id !== pedB0.id
+        && abriuA && !salaVolta?.caiuC && !!salaVolta?.voltaC && (await est(B)).fase === "jogo",
+      { retomar: pedB1?.online?.retomar, semente: [pedA.online.semente, pedB1?.online?.semente], abriuA, estadosA: await estadosDe(fA), caiuC: salaVolta?.caiuC, voltaC: salaVolta?.voltaC, faseB: (await est(B)).fase, voltaB: (await est(B)).volta });
+    let cv = fB1 ? await conversa(fA, fB1, "w4") : { ok: false };
+    confere("W4 a porta nos dois sentidos entre o quadro da Ana (o da partida) e o quadro novo do Bruno", cv.ok, cv);
+
+    // W5: o Bruno sai da página; um aparelho com a mesma conta e a chave errada, e outro com a marca certa e outra conta
+    const mB1 = await marca(B);
+    await B.p.goto("about:blank");
+    await fA.evaluate(async () => { for (let i = 0; i < 80; i++) { const es = __eco.estados.map(e => e.estado); if (es[es.length - 1] === "fechado") return; await new Promise(r => setTimeout(r, 100)); } });
+    const antesA = (await estadosDe(fA)).length, ctrlAntes = await fA.evaluate(() => __eco.ctrl.length);
+    const D2 = await aparelho("Bruno2", "uidBruno", { width: 1280, height: 800 }, { toque: false, pro: false });
+    await ecoNoGolaco(D2.cx);
+    await D2.cx.addInitScript(m => { try { sessionStorage.setItem("tm:online3d:volta", JSON.stringify(m)); } catch (e) {} }, { ...mB1, chave: "0123456789abcdef0123456789abcdef", em: Date.now() });
+    await D2.p.goto(BASE + "/index.html", { waitUntil: "load" });
+    await D2.p.waitForFunction(() => window.TM && TM.online3d, null, { timeout: 60000 });
+    await D2.p.evaluate(() => { TM.tm3d.PASTA = "__eco3d.html"; });
+    const recusadoD2 = await ate(D2, () => /não reconheceu este aparelho/.test(document.body.innerText), null, 30000);
+    await espera(500);
+    const quadroD2 = D2.p.frames().some(f => QUADRO.test(f.url()));
+    const depoisA = await estadosDe(fA), ctrlDepois = await fA.evaluate(() => __eco.ctrl.length);
+    await C.cx.addInitScript(m => { try { sessionStorage.setItem("tm:online3d:volta", JSON.stringify(m)); } catch (e) {} }, { ...mB1, em: Date.now() });
+    await C.p.goto(BASE + "/index.html", { waitUntil: "load" });
+    await C.p.waitForFunction(() => window.TM && TM.online3d, null, { timeout: 60000 });
+    const recusadoC = await ate(C, () => /a conta online deste aparelho mudou/.test(document.body.innerText), null, 30000);
+    const marcaC = await marca(C);
+    confere("W5 a mesma conta com a chave errada: a Ana recusa e nada chega ao quadro dela; a marca certa com OUTRA conta: recusada no próprio aparelho",
+      recusadoD2 && !quadroD2 && !depoisA.slice(antesA).includes("aberto") && ctrlDepois === ctrlAntes && recusadoC && marcaC == null,
+      { recusadoD2, quadroD2, estadosNovosA: depoisA.slice(antesA), ctrl: [ctrlAntes, ctrlDepois], recusadoC, marcaC: !!marcaC });
+    await D2.cx.close();
+
+    // W6: o Bruno volta à página (a mesma aba)
+    await B.p.goto(BASE + "/index.html", { waitUntil: "load" });
+    await B.p.waitForFunction(() => window.TM && TM.online3d, null, { timeout: 60000 });
+    await B.p.evaluate(() => { TM.tm3d.PASTA = "__eco3d.html"; });
+    const fB2 = await quadroNovo(B, pedB1?.id, 40000);
+    cv = fB2 ? await conversa(fA, fB2, "w6") : { ok: false };
+    confere("W6 o Bruno volta à página (a mesma aba) e à partida: o quadro novo e a porta nos dois sentidos", !!fB2 && cv.ok, { quadro: !!fB2, cv });
+    // (com a ligação conferida ABERTA, um aviso voltaC falso no banco não derruba a partida)
+    const nEst = (await estadosDe(fA)).length;
+    banco.atualizar("salas3d/" + cod, { voltaC: "falso-" + Date.now() });
+    await espera(2500);
+    const estFalso = (await estadosDe(fA)).slice(nEst);
+    cv = fB2 ? await conversa(fA, fB2, "w6b") : { ok: false };
+    confere("W5b com a ligação conferida aberta, um aviso de volta falso no banco não derruba a partida (a porta continua)", !estFalso.includes("fechado") && cv.ok, { estFalso, cv });
+
+    // W7: a Ana (anfitriã) recarrega e volta
+    const idA0 = await fA.evaluate(() => __eco.id);
+    await A.p.reload({ waitUntil: "load" });
+    await A.p.waitForFunction(() => window.TM && TM.online3d, null, { timeout: 60000 });
+    await A.p.evaluate(() => { TM.tm3d.PASTA = "__eco3d.html"; });
+    const fA1 = await quadroNovo(A, idA0, 40000);
+    const pedA1 = fA1 ? await fA1.evaluate(() => __eco.pedido) : null;
+    const salaA = banco.ler("salas3d/" + cod);
+    cv = fA1 && fB2 ? await conversa(fA1, fB2, "w7") : { ok: false };
+    confere("W7 a Ana (a anfitriã) recarrega e volta: o Bruno aceita a oferta nova dela, a chave confere, o quadro novo com o pedido (lado 0, retomar) e a porta anda",
+      !!pedA1 && pedA1.online?.retomar === true && pedA1.online.lado === 0 && pedA1.online.semente === pedA.online.semente && !!salaA && salaA.estado === "jogando" && !salaA.caiuA && cv.ok,
+      { pedA1: pedA1 && pedA1.online, caiuA: salaA?.caiuA, cv });
+
+    // W8: o fim
+    const R = { homeGoals: 1, awayGoals: 1, gols: [], cartoes: [], stats: { possession: [50, 50], shots: [3, 3], onTarget: [1, 1] } };
+    if (fA1 && fB2) { await fA1.evaluate(r => __eco.fim(r, { hashFinal: "w8" }), R); await fB2.evaluate(r => __eco.fim(r, { hashFinal: "w8" }), R); }
+    const [rA, rB] = await Promise.all([fase(A, "resultado", 10000), fase(B, "resultado", 10000)]);
+    await espera(800);
+    const [mA2, mB2] = await Promise.all([marca(A), marca(B)]);
+    const salaFim = banco.ler("salas3d/" + cod);
+    const tA = await tela(A), tB = await tela(B);
+    confere("W8 o fim depois das voltas: o resultado (1 × 1) nas duas telas, as marcas das abas e as de volta/queda no banco fora",
+      rA && rB && /1 × 1/.test(tA) && /1 × 1/.test(tB) && mA2 == null && mB2 == null && !!salaFim && !salaFim.caiuA && !salaFim.caiuC && !salaFim.voltaA && !salaFim.voltaC,
+      { rA, rB, mA2: !!mA2, mB2: !!mB2, sala: salaFim && { caiuA: salaFim.caiuA, caiuC: salaFim.caiuC, voltaA: salaFim.voltaA, voltaC: salaFim.voltaC } });
+  } catch (e) {
+    confere("o caso volta rodou até o fim", false, String(e && e.stack || e).slice(0, 600));
+  }
+  for (const cl of [A, B, C]) {
+    const e = await cl.p.evaluate(() => window.__errosPagina ? window.__errosPagina.slice() : []).catch(() => []);
+    erros.push(...e.map(x => cl.nome + ": " + x));
+  }
+  confere("W8 nenhum erro de página", erros.length === 0, erros.slice(0, 6));
+  console.log(`\nOK: ${ok.length}${falhas.length ? `  FALHAS: ${falhas.length}\n` + falhas.join("\n") : ""}`);
+  console.log(`\ntestar-online3d --caso volta: ${falhas.length ? "REPROVOU" : "PASSOU"} (${ok.length} ok, ${falhas.length} falhas)`);
+  await nav.close();
+  process.exit(falhas.length ? 1 : 0);
+}

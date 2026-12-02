@@ -77,6 +77,11 @@ jobs:
               python3 -m http.server 8283 --bind 127.0.0.1 > /dev/null 2>&1 &
               for i in $(seq 1 30); do curl -sf http://127.0.0.1:8283/index.html > /dev/null && break; sleep 0.5; done
               node ferramentas/testar-online3d.mjs http://127.0.0.1:8283 "$RUNNER_TEMP/prints"
+          - parte: Online 3D, a volta depois de recarregar (item 44)
+            cmd: |
+              python3 -m http.server 8285 --bind 127.0.0.1 > /dev/null 2>&1 &
+              for i in $(seq 1 30); do curl -sf http://127.0.0.1:8285/index.html > /dev/null && break; sleep 0.5; done
+              node ferramentas/testar-online3d.mjs http://127.0.0.1:8285 "$RUNNER_TEMP/prints" --caso volta
           - parte: salas antigas em 3D (o Online de salas e o Duelo)
             cmd: |
               python3 -m http.server 8284 --bind 127.0.0.1 > /dev/null 2>&1 &
