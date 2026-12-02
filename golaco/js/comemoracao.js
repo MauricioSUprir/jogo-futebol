@@ -296,7 +296,7 @@ export function criarCena(plano, m) {
 
 /**
  * A cópia do treinador (o gancho tecnicos.js treinadorDoTime: onde o vivo está no tick do gol) com a locomoção do jogo:
- * {j (o corpo, posição 'TEC'), id, time, kit, gesto, ant/atu (a pose), x0/z0/r0 → x1/z1/r1 (para interpolar)}.
+ * {j (o corpo, posição 'TEC'), id, time, kit, ant/atu (a pose), x0/z0/r0 → x1/z1/r1 (para interpolar)}; o gesto é o do plano.
  */
 function criarTreinadorCena(T, mF) {
   const j = criarJogador(T.id, T.x, T.z, T.rumo, {}, T.time);
@@ -304,7 +304,7 @@ function criarTreinadorCena(T, mF) {
   j.giroParado = 7;   // o do treinador vivo (tecnicos.js)
   j.quadril = alturaQuadril(j, mF);
   const tr = {
-    j, id: T.id, time: T.time, kit: T.kit, gesto: null,
+    j, id: T.id, time: T.time, kit: T.kit,
     ant: new Float32Array(NJ * 3), atu: new Float32Array(NJ * 3),
     x0: j.x, z0: j.z, r0: j.rumo, x1: j.x, z1: j.z, r1: j.rumo,
   };

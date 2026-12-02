@@ -694,7 +694,9 @@ espera parada (`hash-igual` e `hash-partida` IGUAIS; `teste-tecnicos` T10). Cons
     `id ≥ 300` só para não cruzar com ninguém — 210/211 já não cruzam (jogadores 1–123, árbitros 200–203) e são os ids
     gravados no anel (`it.tecnico`); (3) durante uma cena que já tem o ator 'treinador' do time t, o `anexarTecnicos` do
     `main.js` tem de PULAR esse treinador (senão ele sai em dobro); (4) o treinador de verdade continua dando passos
-    durante a cena (os passos da cena segura: `tecAlfaCena`) e volta ao desenho quando ela acaba.
+    durante a cena (os passos da cena segura: `tecAlfaCena`) e volta ao desenho quando ela acaba. (Item 7, a comemoração: a cópia
+    fica fora de `c.atores` e é desenhada só no plano do treinador; o `anexarTecnicos(L, n, al, T, pular)` deixa de fora o vivo do
+    time `pular` só nesse plano — contrato "Comemoração do gol", parte "Os cortes da torcida e do treinador".)
 - **Página (`main.js`)**: `?tecnicos=0` desliga (A/B do custo); na partida, um `passoTecnicos` por passo da simulação, depois
   do estádio (também nos passos da cena segura da comemoração e nos da cena de substituição — o mundo parado; nesta, a
   leitura troca os jogadores perto das áreas pelos atores da cena: `atoresNaLeitura`, e eles saem da frente de quem sai —
@@ -924,12 +926,54 @@ Constantes em `config.js COMEMORACAO`.
   `fotoPronta(id)` só devolve a já decodificada. API `__golaco.tm.fotos` ({n, pedidas, prontas, erros, primeiraEm, prontoEm,
   de(id)}). Sem `?tm` (e na edição pública) o `tm-fotos.js` e as fotos nunca são pedidos, nem na pré-carga (`teste-carga`,
   lista `SO_TM_ARQ`; `teste-comemoracao-tela` H4: 0 pedidos).
+- **Os cortes da torcida e do treinador (item 7 da FILA, categoria A; pedido do dono de 12/10: "quando sai gol, pode ter
+  cenas de torcida e treinador comemorando"; `PESQUISA-ESTADIO.md` §10.2)**: só câmera e desenho — `hash-igual` e `hash-partida`
+  IGUAIS (o `comemoracao.js` e o `config.js` são do fecho: `fecho-hash --diff` acusa os dois, e a partida não muda).
+  - **Quando**: com as "Cenas" ligadas (`cenasLigadas()`: o "Modo de jogo"; `?cenas=0|1`; desligadas com webdriver, `?prints=1`,
+    `?demo=1` e no online), fora do Livre e da disputa, e só na cena NORMAL (a curta, o gol da IA contra a pessoa, não tem
+    cortes). O plano pede `cortes` (`false` = a câmera de antes, bit a bit), `torcidas` e `treinador`.
+  - **Fases de câmera** (`FASES`: rede → corrida → final → abraço → torcida → treinador → reação → fim): a 'torcida' é o fim do
+    abraço — de max(fim da finalização + `COMEMORACAO.torcida.depoisFinal` 1,0 s, fim do abraço − `max` 1,5 s) ao fim do abraço,
+    só com ≥ `min` 0,8 s (o abraço ≥ 1,8 s) —, sem mudar nenhum ator nem o fim da cena (tick a tick: `teste-comemoracao` 17); o
+    'treinador' dura `COMEMORACAO.treinador.dur` 1,5 s entre o fim do abraço e a reação (`kReacao`; a cena fica 1,5 s mais longa:
+    ≤ 10 s; o laço segue preso no gol + 149 e a saída sai no mesmo tick). O giro da reação é escolhido no `kReacao` (= o fim do
+    abraço sem o treinador: o de sempre).
+  - **A torcida** (`js/comemoracao-cortes.js`, puro, fora do fecho, no download inicial): `candidatosTorcida(time, {ultima,
+    ajuste, dividida})` → os enquadramentos do time que marcou na ordem de preferência — o mandante: 'organizada' e 'ladoDeLa'
+    (sem esta no clássico dividido: `IDENT.torcida.dividida`); o visitante: 'visitantes' —, o do gol anterior por último;
+    cada um com as amostras da câmera do TRILHO DE TORCIDA DO PRÉ-JOGO do estádio (`prejogo-roteiro.js cameraDoPlano` com
+    `planta.ajustarPlano`: o mesmo trilho do pré-jogo, da cena do cartão e do pós-jogo) a cada 0,25 s de 0 a 1,5 s, na
+    velocidade do pré-jogo (`{nome, n, dt, de, para, fov}`). A cena escolhe NO TICK do corte o 1º com a lente a ≥
+    `COMEMORACAO.torcida.lente` 2,5 m, no chão, de todo ator no corte inteiro (cada um andando reto para o destino:
+    `preverAtores`); nenhum = sem corte (o abraço segue no contraplano). `cameraTorcida(q, e, out)` interpola as amostras (≤ 4 cm
+    da curva: `teste-cenas` D). `plano.torcida` = o nome (o `ultimaTorcida` da página).
+  - **O treinador** (o GANCHO de `tecnicos.js treinadorDoTime(T, t)`, na página `treinadorDoTime(tecnicos, gol.time)` com os
+    treinadores à vista): a CÓPIA dele (`c.tr`: `criarJogador` na posição do vivo no tick do gol, posição 'TEC', `giroParado` 7)
+    anda À PARTE — fora de `c.atores` e de `mF.jogadores`: nenhum ator nem separação muda — com a locomoção do jogo: vai para a
+    frente da área técnica (z ≤ `zFrente` 36,2, saindo do recuo) e fica de frente para o campo; a partir de `gesto.antes` 0,5 s
+    antes do plano dele (o corte pega a comemoração andando), o gesto `plano.gestoTreinador` (`GESTOS_TREINADOR` 'socos' | 'v' |
+    'ceu': os da comemoração dos vivos, `escolherGesto(tick, id, ultimo)` pelo hash, nunca o do gol anterior) e a cabeça para
+    trás (o grito: `it.grito` 1). A câmera (`escolherCameraTreinador`, no tick do corte): no gramado de frente para ele, a `dist`
+    [6,5; 5,6; 7,4] m e `ang` [25, 40, 12]° fora da frente dele (o meio do campo primeiro), na altura 1,5 m olhando 1,35 m, fov
+    26 (no celular o fov NÃO fecha: só o terço esquerdo), o 1º lugar sem ninguém colado na lente (`custoLente`) e com ≤ 0,03 m·s
+    na linha de visão; avança `avanca` 0,4 m no plano. `infoTreinador(c)` (testes e API).
+  - **Página (`main.js`)**: `iniciarComemoracao` pede os cortes; `desenharQuadro` desenha a cópia SÓ na fase 'treinador' e, nela,
+    `anexarTecnicos(…, pular)` deixa de fora o vivo do mesmo time (o vivo segue dando os passos da cena e volta no corte seguinte:
+    nunca os dois no mesmo quadro); a câmera dos dois cortes passa pelo `afastarDeTecnicos` como as outras.
+  - **O cartão do autor** termina de SAIR antes do 1º corte para longe do autor: `corteCena(c)` (o planejado no começo da
+    finalização: a torcida, ou o treinador sem ela) → `autor-cartao.js faseCartao(janela, t, duracao, corte)` (saída em
+    min(…, corte − `saida`)); o corte vem ≥ 5,0 s, então o cartão fica ≥ 3,2 s.
+  - **Testes**: `teste-comemoracao` 16–18 (o corte da torcida, os atores iguais, o treinador, a câmera, o cartão), `teste-cenas` D
+    (os trilhos nos estádios de forma própria) e `teste-comemoracao-tela` I (`--so I`: PC e celular — as fases, um treinador por
+    time em todo quadro, ele no quadro, o cartão fora dos cortes, o hash, a torcida no quadro e a CPU). Todos reprovam na base.
 - **API (`window.__golaco.comemoracao`)**: `ativa`, `estado` ({fase, t, duracao, k, estado: 'rodando' | 'solta', rapida,
   autor, alvo, variante, corrida, curta, time, golTick, colegas, reacao, contra, plano, kFinal, kFimFinal, kFimAbraco,
-  kFim, kPulo, cartao: {id, entra, sai, fase, mostrado, foto} | null}), `cartaoTela` (o `hud.autorGolEstado`), `atores()`,
-  `naTela(id?)` (caixa px da pose desenhada), `pular()`, `ligada(v?)` (sem salvar),
-  `forcarFinal(v)` (a do próximo gol), `custo` ({msPorTick, ticks}), `zerarCusto()`. `estadio.planoCamera` = 'comemoracao'
-  com a câmera de cinema.
+  kFim, kPulo, cartao: {id, entra, sai, fase, mostrado, foto} | null, e os cortes: cortes, torcidas (nomes), torcida, kTorcida,
+  kCorte, kReacao, treinador (infoTreinador), camTreinador}), `cartaoTela` (o `hud.autorGolEstado`), `atores()`,
+  `naTela(id?)` (caixa px da pose desenhada; o id do treinador da cena no plano dele), `camera` ({nome, fase, torcida, de, para,
+  fov, posicao, fovReal}), `tecnicosDesenhados` ([{id, time, daCena, x, z}] do último quadro), `pular()`, `ligada(v?)` (sem
+  salvar), `forcarFinal(v)` (a do próximo gol), `custo` ({msPorTick, ticks}), `zerarCusto()`. `estadio.planoCamera` =
+  'comemoracao' com a câmera de cinema.
 - **Testes**: `tools/teste-comemoracao.mjs` (Node, padrão; `--js <pasta>` mede outra versão: sem o módulo, reprova) —
   5 gols naturais (sementes conhecidas; se pararem de ter gol, as próximas) + 3 roteirizados (`tools/lib/gol-node.mjs`:
   time 0, time 1 = curta, gol contra): NaN, ossos ±0,5 cm, pé plantado ≤ 0,05 m/s e pé no ar ≤ (2,5v + 3)·dt fora dos

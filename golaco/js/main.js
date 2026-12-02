@@ -720,6 +720,7 @@ let forcarFinal = null;      // testes e prints: a finalização do próximo gol
 // os cortes do gol (pedido de 12/10; com as "Cenas" ligadas, fora do Livre, da disputa e do online, fora da cena curta): o
 // enquadramento da torcida e o gesto do treinador do gol anterior (o próximo não repete)
 let ultimaTorcida = null, ultimoTreinador = null;
+const tecDesenhados = [];    // testes: os treinadores do último quadro da comemoração (id, time, da cena, x, z)
 const planoCam = criarPlanoCamera();
 const custoCena = { n: 0, ms: 0 };
 // O cartão do autor (item 31; js/autor-cartao.js): {id, time, janela, fase, mostrado} da cena em andamento ou null; ?autorGol=0
@@ -1607,6 +1608,8 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   // (nas cenas do cartão e do intervalo os vivos ficam fora: quem aparece é a cópia da cena — no intervalo, até a saída)
   if (!cenaCartao && !cenaFim) n = anexarTecnicos(lista, n, tecAlfaCena && cenaGol ? cenaGol.alfa : tecAlfaCena && cenaSub ? cenaSub.alfa : alfa, tecnicos, trDaCena);
   lista.length = n;
+  // (testes: os treinadores desenhados na comemoração — o vivo ou a cópia da cena no plano do treinador, nunca os dois)
+  if (cenaGol) { tecDesenhados.length = 0; for (let i = 0; i < n; i++) if (lista[i].tecnico) tecDesenhados.push(lista[i].id, lista[i].time, lista[i].id === cenaGol.tr?.id && trDaCena === lista[i].time ? 1 : 0, lista[i].x, lista[i].z); }
   const tl1 = performance.now();
   const h = controlado();
   if (!achou && h) { hx = h.x; hz = h.z; }
@@ -5829,6 +5832,8 @@ const api = {
       };
     },
     atores() { return cenaGol ? infoAtores(cenaGol) : null; },
+    /** Os treinadores desenhados no último quadro da cena: [{id, time, daCena (a cópia do plano do treinador), x, z}]. */
+    get tecnicosDesenhados() { const o = []; for (let i = 0; i < tecDesenhados.length; i += 5) o.push({ id: tecDesenhados[i], time: tecDesenhados[i + 1], daCena: !!tecDesenhados[i + 2], x: tecDesenhados[i + 3], z: tecDesenhados[i + 4] }); return o; },
     /** O plano de câmera do último quadro (comemoracao.js planoCamera) e a câmera de verdade (posição e fov do three). */
     get camera() { return cenaGol ? { nome: planoCam.nome, fase: planoCam.fase, torcida: planoCam.torcida, de: [...planoCam.de], para: [...planoCam.para], fov: planoCam.fov, posicao: cam ? { x: cam.camera.position.x, y: cam.camera.position.y, z: cam.camera.position.z } : null, fovReal: cam ? cam.camera.fov : null } : null; },
     /** O cartão do autor na tela (hud.js autorGolEstado: visível, saindo, foto, número, nome, caixas, letras). */

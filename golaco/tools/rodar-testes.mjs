@@ -105,10 +105,10 @@ const LISTA = [
   ['replay: anel dos últimos 10 s, roteiros do gol/impedimento/pausa e o replay de lances de verdade', 'teste-replay-anel.mjs'],
   ['replays nas paradas: o classificador de lances (árbitro independente), o roteiro, o orçamento, a pureza e o predicado da montagem', 'teste-replay-paradas.mjs'],
   ['replay: a cena semiautomática do impedimento e a checagem de posição legal (durações, critério, câmera, selo, coerência)', 'teste-saot.mjs'],
-  ['comemoração do gol: cena pura (locomoção, golpes, gestos, abraço, quem sofreu, câmera; o mundo não muda)', 'teste-comemoracao.mjs'],
+  ['comemoração do gol: cena pura (locomoção, golpes, gestos, abraço, quem sofreu, câmera, os cortes da torcida e do treinador; o mundo não muda)', 'teste-comemoracao.mjs'],
   ['cena de substituição: quem sai pela linha mais perto (Regra 3.3), quem entra pelo meio, placa, câmera; o mundo não muda', 'teste-substituicao.mjs'],
   // Cenas das paradas (dono, 22/10: "as cenas de cartões")
-  ['cenas das paradas: canhão de 144 cartões (árbitro, cartão no alto, IFAB, as 3 + 3 variações, o expulso no túnel, corpo, câmera), 56 intervalos e 56 pós-jogos (planos, cumprimentos, troca de camisa, melhor em campo, treinadores), variedade, pureza, relógio do estádio e custo', 'teste-cenas.mjs'],
+  ['cenas das paradas: canhão de 144 cartões (árbitro, cartão no alto, IFAB, as 3 + 3 variações, o expulso no túnel, corpo, câmera), 56 intervalos e 56 pós-jogos (planos, cumprimentos, troca de camisa, melhor em campo, treinadores), o corte da torcida do gol nos estádios, variedade, pureza, relógio do estádio e custo', 'teste-cenas.mjs'],
   ['guardador de lances do intervalo e do fim: memória fixa, quantização, tocar no mini-anel, prioridade, custo e as janelas dos gols e das paradas em 24 partidas', 'teste-lances-guarda.mjs'],
   // Área técnica e treinadores (dono, 12/10: "quero a área técnica e o treinador")
   // (4 vagas = SOZINHO, com as partidas em 4 processos: o T14 mede o TEMPO do passo dos treinadores, e com os 2 processos dele
