@@ -501,6 +501,52 @@ delas está aqui veio do resumo da busca). O contraste do nosso gramado foi toma
 depois nos prints de dia e de noite (a seção 7 do `teste-bola-parada-tela`). O gesto e o antisserrilhado não foram
 conferidos num celular de verdade (o toque é o do CDP no Chromium, a GPU é a SwiftShader): "Depende do dono" 17 na FILA.
 
+### 12.2 O que sobrou da bola parada na tela (itens 88, 89, 90 e 91, categoria F)
+
+Achados na revisão do item 65 e do item 66 (FILA): o tiro de meta da pessoa com a bola debaixo do CORRER nas telas baixas
+(88), a câmera alta do escanteio de lá colada numa bandeira da torcida (89), os botões da defesa na montagem da bola parada
+da pessoa (90) e as outras marcas no gramado ainda com o desenho antigo (91). Contrato: "Cobrança mirada e câmera da bola
+parada", partes do item 88, 90 e 91. Só desenho e página: `hash-igual` e `hash-partida` IGUAIS, `fecho-hash --diff` 0.
+
+| Fonte | O que diz | O que foi aproveitado |
+|---|---|---|
+| Apple, WWDC26 "Make your game great with touch" (developer.apple.com/videos/play/wwdc2026/358/; o resumo da sessão) | Os controles de toque ficam nas áreas seguras, perto dos polegares, "to avoid obscuring gameplay" | A bola e o começo da linha nunca debaixo de um botão (meta 8); a câmera sobe o quadro nas telas baixas, os botões não mudam de lugar |
+| EA, controles de bola parada do FC Mobile (ea.com/playtesting/news/gameplay-controls-guide-set-pieces; a §12.1) | Na bola parada do jogador, os botões da cobrança (o chute e o passe) desde que a cena começa | A fase dos botões na montagem é a do time que cobra (item 90): o CHUTE no botão grande desde o apito |
+| WCAG 2.1, SC 1.4.11, e o "casing" da Esri (a §12.1) | Gráfico ≥ 3:1 contra o pior fundo; o contorno escuro deixa a linha legível em qualquer fundo | As marcas no gramado com o traço da mira: o miolo na cor e o contorno preto do TM, com ≥ 2 pixels do aparelho (com 1 px, no PC, o verde não chegava a 3:1 no gramado claro de noite) |
+| Fagerholt & Lorentzon, "Beyond the HUD" (a §12.1) | A informação espacial no mundo, quando ela não se perde | A queda da bola alta e as opções do lateral continuam no gramado, sem texto; a escolhida pela cor (o verde do que a pessoa escolhe, como o anel do alvo da mira) e pela onda |
+
+**O tiro de meta nas telas baixas (item 88).** A lente da câmera do tiro de meta fica à esquerda do goleiro e põe a bola na
+metade da direita da tela, a 0,76 da altura: em 667×375 e 568×320 com o entalhe ela caía debaixo do CORRER. À direita dela fica
+o PASSE: para o lado não há saída. Nas telas com toque de até 375 px de altura o quadro sobe (`CAMERA_META_BAIXA`: a bola a 0,64,
+o alvo a 0,30). A folga da bola (o disco + 6 px) até o botão mais perto, base → agora: 667×375 com o entalhe −17 → 22,2 px; 568×320
+com o entalhe −6,3 → 15,4; 568×320 2,4 → 39,3; 640×360 8 → 48,8; 667×375 9,5 → 52,2; 844×390 igual (77,7, fora da regra). O fov 59 → 62°;
+a cabeça do cobrador sobe de 45 para 35% da altura (inteiro no quadro). As outras saídas medidas: só a bola a 0,68 abria o fov a 72°
+(a bola 23% menor) e a lente 3,6 m mais longe a 74° (40% menor) — saiu a que muda menos o quadro.
+
+**A bandeira colada na câmera do escanteio de lá (item 89).** Já resolvida na main pela revisão R2 do item 65 (as bandeiras de
+mastro abaixam pela distância à lente, `bandeiras-dados.js alturaPelaLente`, e os sinalizadores apagam perto dela,
+`forcaPelaLente`): na seção 2b do `teste-bola-parada-tela` a mais perta fica a 9,0 m da lente (0,3–0,4% do quadro, a 266–600 px
+da bola) nas 3 telas, e a festa a ≥ 70% da altura da tela longe da bola. Conferido também no Modo Livre (a câmera da bola parada entra por cima das
+dele e manda a lente às bandeiras do mesmo jeito): no escanteio de lá da pessoa, com as câmeras TV, Alta e Atrás (844×390, Alta),
+a bandeira de pé mais perta a 9,2 m da lente (sem o abaixar, 1,7 m). Nada mudou no código.
+
+**Os botões na montagem (item 90).** A posse ficava sem dono da bola morta até o cobrador pegar a bola (~1 s) e, passada a
+histerese de 0,25 s, a página mostrava os botões da defesa: o CHUTE só voltava ao botão grande na hora de cobrar. Agora a fase
+da montagem é a do time que cobra (`main.js faseDoMundo`). Quadros com os botões do ataque nos 240 da montagem da falta e do
+escanteio da pessoa (seção 5b): 181 e 180 → 240 e 240; a falta do adversário segue com a defesa desde o 1º quadro.
+
+**As outras marcas no gramado (item 91).** O traço da mira foi para `render/traco-tm.js` e vale na queda da bola alta (o anel
+VERDE de 0,9 m com o contorno e a onda; sem o ponto do meio) e nas 3 opções do lateral (a escolhida VERDE, maior, pulsando e com
+a onda; as outras BRANCAS a 80%). Seção 9 do `teste-bola-parada-tela` (PC 1280×720 e celular 844×390, dia e noite; a máscara
+com × sem a marca no mesmo quadro):
+
+| | antes | depois | meta |
+|---|---|---|---|
+| chamadas de desenho (lateral · queda) | +6 · +6 (transparentes dos dois lados: 2 passadas por malha) | +1 · +1 | ≤ 1 |
+| pixels amarelos postos pela marca (lateral) | 114–311 (a escolhida era 0xffd84a) | 0 | 0 |
+| pontos do anel à vista com contraste ≥ 3:1 (de 24) | lateral 8–12, queda 0 | 24 em todos (PC e celular, dia e noite) | ≥ 95% |
+| a escolhida verde (pixels da máscara no verde) | 0% (amarela) | 65–78% | ≥ 20% |
+
 ## 13. Goleiro realista: defesa pela dificuldade, encaixe × espalmada, set, 1×1 e saída no cruzamento (pedido do dono, 15/10)
 
 Pedido: "os goleiros se movimentando melhor e as espalmas e as seguradas de bola mais realistas, ele defende mais bolas
