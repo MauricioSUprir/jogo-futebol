@@ -692,8 +692,19 @@ try {
             pj.irPara(p.t0 + 2); g.relogio.avancar(16); g.relogio.avancar(16);
             // (as imagens decodificadas pintam no quadro seguinte)
             await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
-            const cs = pj.escalacao.cartas(t);
             const folha = document.querySelectorAll('.pj-esc')[t];
+            // A <img> da carta recebe o endereço da foto JÁ decodificada pela pré-carga (main.js fotoPronta). Sem o cache desligado, o
+            // Chromium a reusa (a lista de imagens disponíveis do HTML): completa no mesmo quadro, sem pedido à rede — o que a pessoa vê
+            // (medido no 141 e no 158). Mas uma rota do Playwright desliga o cache (Network.setCacheDisabled) e, no Chromium 141 do CI,
+            // a <img> nova pede a foto DE NOVO pela rota (as 20, no 1º layout das duas folhas): no runner lento a 1ª folha era medida
+            // antes de a rota responder (0/11 em 1920×1080) e a 2ª já com as fotos. A carga das <img> à vista espera aqui (até 5 s; as
+            // prontas em 2 quadros e a espera ficam no texto, só para ler)
+            const vis = [...folha.querySelectorAll('.pj-foto:not([hidden])')];
+            const naHora = vis.filter(im => im.complete && im.naturalWidth > 0).length, t0c = performance.now();
+            while (vis.some(im => !im.complete) && performance.now() - t0c < 5000) await new Promise(ok => setTimeout(ok, 10));
+            const espera = Math.round(performance.now() - t0c);
+            if (espera > 0) await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+            const cs = pj.escalacao.cartas(t);
             const dentro = [], transborda = [];
             for (const d of folha.querySelectorAll('.pj-carta')) {
               const rc = d.getBoundingClientRect();
@@ -705,13 +716,13 @@ try {
             }
             let folga = Infinity;
             for (let i = 0; i < cs.length; i++) for (let k = i + 1; k < cs.length; k++) { const a = cs[i].rect, b = cs[k].rect; folga = Math.min(folga, Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w), b.y - (a.y + a.h), a.y - (b.y + b.h))); }
-            out.push({ t, n: cs.length, comFoto: cs.filter(c => c.foto && c.foto.carregada).length, semFoto: cs.filter(c => !c.foto).map(c => c.id), fora: dentro, transborda, folga, cortados: cs.filter(c => c.cortado).map(c => c.nome), fh: pj.escalacao.campo(t)?.fh ?? null });
+            out.push({ t, n: cs.length, naHora, espera, comFoto: cs.filter(c => c.foto && c.foto.carregada).length, semFoto: cs.filter(c => !c.foto).map(c => c.id), fora: dentro, transborda, folga, cortados: cs.filter(c => c.cortado).map(c => c.nome), fh: pj.escalacao.campo(t)?.fh ?? null });
           }
           return { folhas: out, prontas: g.tm?.fotos?.prontas ?? null };
         });
         if (!r) { meta(`16 (item 110) ${w}×${h}: a escalação com as fotos`, 'o pré-jogo não ligou', 'ativo', false); continue; }
         const pc = !toque;
-        const txt = r.folhas.map(f => `time ${f.t}: ${f.comFoto}/${f.n} com foto (fh ${f.fh}), sem [${f.semFoto}]${f.fora.length ? `, foto FORA ${f.fora[0]}` : ''}${f.transborda.length ? `, transborda ${f.transborda[0]}` : ''}, folga ${f.folga.toFixed(1)}${f.cortados.length ? `, cortados ${f.cortados.join('/')}` : ''}`).join(' · ');
+        const txt = r.folhas.map(f => `time ${f.t}: ${f.comFoto}/${f.n} com foto (fh ${f.fh}${pc ? `; prontas em 2 quadros ${f.naHora}, espera da carga ${f.espera} ms` : ''}), sem [${f.semFoto}]${f.fora.length ? `, foto FORA ${f.fora[0]}` : ''}${f.transborda.length ? `, transborda ${f.transborda[0]}` : ''}, folga ${f.folga.toFixed(1)}${f.cortados.length ? `, cortados ${f.cortados.join('/')}` : ''}`).join(' · ');
         const ok = r.folhas.length === 2 && r.folhas.every(f => f.n === 11 && f.fora.length === 0 && f.transborda.length === 0 && f.folga >= 9 && f.cortados.length === 0
           && (pc ? f.comFoto === 10 && f.semFoto.length === 1 : f.comFoto === 0));
         meta(`16 (item 110) ${w}×${h}${toque ? ' com toque' : ''}: ${pc ? '10/11 cartas de cada folha com a foto ao lado do número, tudo dentro da carta' : 'nenhuma foto (no celular não cabe)'}`,
