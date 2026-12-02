@@ -15,9 +15,9 @@
 import * as THREE from 'three';
 import { CAMPO, MIRA, BOLA } from '../config.js';
 import { alvoPadrao, chuteAGol, comTrajetoria } from '../mira.js';
-import { CAMERA_BOLA_PARADA, CAMERA_ESCANTEIO, planoBolaParada, perfilBolaParada } from './plano-bola-parada.js';
+import { CAMERA_BOLA_PARADA, CAMERA_ESCANTEIO, CAMERA_META_BAIXA, TELA_BAIXA, planoBolaParada, perfilBolaParada } from './plano-bola-parada.js';
 // o plano da câmera (puro, testado em Node) mora em render/plano-bola-parada.js
-export { CAMERA_BOLA_PARADA, CAMERA_ESCANTEIO, planoBolaParada, perfilBolaParada };
+export { CAMERA_BOLA_PARADA, CAMERA_ESCANTEIO, CAMERA_META_BAIXA, TELA_BAIXA, planoBolaParada, perfilBolaParada };
 import { preverMira, desenhoDaMira } from '../mira-linha.js';
 
 const TIPOS_CAM = ['escanteio', 'tiroLivre', 'tiroDeMeta', 'penalti'];
@@ -245,8 +245,11 @@ export function criarTelaBolaParada(cena) {
     if (efeito !== visto.classe) { visto.classe = efeito; html.classList.toggle('cobranca-mirada', efeito); }
   }
   return {
-    /** O plano da câmera agora e o rumo dela no chão ({plano, yaw, alvo}) ou null. */
-    camera(m, th) {
+    /**
+     * O plano da câmera agora e o rumo dela no chão ({plano, yaw, alvo}) ou null. baixa = a tela baixa com toque (altura ≤
+     * TELA_BAIXA: o tiro de meta com a bola mais alta no quadro, item 88).
+     */
+    camera(m, th, baixa = false) {
       const pr = m.parada;
       if (!m.partida || m.disputa || !pr || pr.rolou || pr.cobrador == null || !TIPOS_CAM.includes(pr.tipo)) return null;
       if (!m.humanos?.includes(th) || m.iaJoga?.[th]) return null;
@@ -265,7 +268,7 @@ export function criarTelaBolaParada(cena) {
       // a corrida da cobrança (item 70, P1; corrida.js): o quadro pelo ponto de partida do cobrador (a distância dele atrás da
       // bola, na linha bola–alvo) — o ponto fica parado a parada inteira (a câmera não anda com a corrida)
       const cr = pr.corrida, recuo = cr ? Math.max(0, ((pr.x - cr.x0) * dx + (pr.z - cr.z0) * dz) / d) : 0;
-      planoBolaParada(pr.x, pr.z, alvo.x, pr.tipo === 'penalti' || chuteAGol(m, pr) ? 1.0 : 0, alvo.z, ladoCam, m.jogadores, plano, recuo, perfilBolaParada(pr.tipo));
+      planoBolaParada(pr.x, pr.z, alvo.x, pr.tipo === 'penalti' || chuteAGol(m, pr) ? 1.0 : 0, alvo.z, ladoCam, m.jogadores, plano, recuo, perfilBolaParada(pr.tipo, baixa));
       return { plano, yaw: Math.atan2(dz, dx), alvo };
     },
     /** A mira (a linha, o anel e o arco) e as classes da página (depois da câmera do quadro). */

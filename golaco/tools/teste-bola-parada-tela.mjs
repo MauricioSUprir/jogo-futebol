@@ -48,6 +48,9 @@
 //     e o arco cresce ≥ 4 px (celular) / 8 px (PC) por degrau; ≤ +1 chamada, ≤ +500 triângulos e nenhum programa WebGL novo
 //     quando a mira aparece pela 1ª vez (compilado na carga do módulo: a 1ª contagem com a mira nunca desenhada, a 2ª com ela
 //     acesa).
+//  8  (item 88) O tiro de meta da pessoa nas telas do celular (844×390, 667×375 e 568×320 com e sem o entalhe, 640×360): a
+//     bola (o disco + 6 px) e os primeiros 3 m da linha da mira fora dos botões de toque e das caixas do HUD, com o cobrador
+//     inteiro e o alvo no quadro (nas telas de até 375 px de altura o quadro sobe: render/plano-bola-parada.js CAMERA_META_BAIXA).
 //  0  O módulo (render/bola-parada.js) não está no download inicial: carregado sob demanda.
 //   node tools/teste-bola-parada-tela.mjs [--prints <pasta>] [--raiz <pasta do jogo>] [--so 7 | 5b | 8] [--lista-tiras]
 import path from 'node:path';
@@ -323,9 +326,10 @@ const FASE_MONTAGEM = tipo => {
   return r;
 };
 
-// (--so 5b: só a 5b nas 3 telas; --so 8: só a seção 8, nas telas baixas)
+// (--so 5, 5b: só a 5 e/ou a 5b nas 3 telas, sem as seções 1–4 e a 2b de noite; --so 8: só a seção 8, nas telas baixas)
 const SECOES = SO ? SO.split(',') : null;
-const SO_5B = !!SECOES && SECOES.every(x => x === '5b' || x === '7' || x === '8');
+const SO_5B = !!SECOES && SECOES.every(x => ['5', '5b', '7', '8'].includes(x));
+const roda5 = s => !SO_5B || SECOES.includes(s);
 if (!SECOES || SECOES.some(x => x !== '7' && x !== '8')) for (const tela of TELAS) {
   const s = await abrir({ largura: tela.largura, altura: tela.altura, toque: tela.toque });
   const pg = s.pagina;
@@ -346,7 +350,10 @@ if (!SECOES || SECOES.some(x => x !== '7' && x !== '8')) for (const tela of TELA
     // (a régua da lente por tipo: o escanteio alto do item 66; os outros como antes)
     const R = tipo.startsWith('escanteio') ? { d: [8, 18], h: [5, 10] } : { d: [2, 8], h: [1.8, 4] };
     const okCam = md.atras && md.dist >= R.d[0] && md.dist <= R.d[1] && md.altura >= R.h[0] && md.altura <= R.h[1];
-    const okCob = dentro(md.cab) && dentro(md.pes) && md.cab.y >= 0.4 * md.H && md.pes.y <= 0.985 * md.H;
+    // (no tiro de meta das telas baixas com toque o quadro sobe 12 pontos — a bola de 0,76 a 0,64 da altura, item 88, seção 8 —
+    // e a cabeça do cobrador, à esquerda, sobe junto: abaixo de 28%)
+    const cabMin = tipo === 'meta' && tela.toque && tela.altura <= 375 ? 0.28 : 0.4;
+    const okCob = dentro(md.cab) && dentro(md.pes) && md.cab.y >= cabMin * md.H && md.pes.y <= 0.985 * md.H;
     const okAlvo = dentro(md.alvo, 0.03) && !(md.alvo.x > md.caixa.l && md.alvo.x < md.caixa.r && md.alvo.y > md.caixa.t && md.alvo.y < md.caixa.b);
     q1.push(`${tipo}: ${okCam && okCob && okAlvo ? 'ok' : `câmera ${okCam ? 'ok' : `atrás ${md.atras} ${f1(md.dist)} m alt ${f1(md.altura)}`} · cobrador ${okCob ? 'ok' : `cabeça ${f1(md.cab.y / md.H * 100)}% pés ${f1(md.pes.y / md.H * 100)}%`} · alvo ${okAlvo ? 'ok' : JSON.stringify(md.alvo)}`}`);
     q2.push(`${tipo}: ${md.solido ?? 'livre'}, jogador a ${f1(md.perto)} m`);
@@ -421,7 +428,9 @@ if (!SECOES || SECOES.some(x => x !== '7' && x !== '8')) for (const tela of TELA
     const corteLa = x => x.tipo === 'escanteio-la';
     meta(`4 ${tela.nome}: a volta para a TV no chute sem salto (no escanteio de lá, um corte)`, q3.map(x => `${x.tipo}: ${x.volta.cortou ? `gol (corte) depois de ${x.volta.passos} quadros, ` : corteLa(x) ? `${x.volta.t === 0 ? 'corte' : `${f1(x.volta.t)} s (sem o corte!)`}, ` : `${f1(x.volta.t)} s, `}maior passo ${f1(x.volta.maxP)} m (mediana ${f1(x.volta.med)})`).join(' · '),
       semCorte.length >= 3 && q3.every(x => (x.volta.cortou || (corteLa(x) ? x.volta.t === 0 : (x.volta.t > 0 && x.volta.t <= 1.3))) && x.volta.maxP <= 2.5 && x.volta.maxP <= Math.max(3 * x.volta.med, 0.3)));
-    // 5) controles
+  }
+  // 5) controles
+  if (roda5('5')) {
     if (!tela.toque) {
       await montar(pg, 'escanteio');
       const a0 = await pg.evaluate(() => window.__golaco.bolaParada.estado.mira);
@@ -543,7 +552,7 @@ if (!SECOES || SECOES.some(x => x !== '7' && x !== '8')) for (const tela of TELA
   // 5b) (item 90) a fase dos botões na montagem: na falta e no escanteio da pessoa, o ataque (o CHUTE no botão grande) desde o
   // 1º quadro da parada — antes a posse ficava sem dono até o cobrador pegar a bola (~1 s) e, passada a histerese de 0,25 s, os
   // botões eram os da defesa (o grande, TROCAR); na falta do adversário a defesa continua
-  {
+  if (roda5('5b')) {
     const fm = {};
     for (const tp of ['falta', 'escanteio', 'contra']) { fm[tp] = await pg.evaluate(FASE_MONTAGEM, tp); await terminar(pg); }
     const txt = tp => { const x = fm[tp]; return `${tp === 'contra' ? 'falta do adversário' : tp}: antes ${x.antes}, ${x.q} quadros montados, ataque em ${x.ataque}${x.defesaDesde >= 0 ? `, defesa desde o ${x.defesaDesde}º` : ''}${tela.toque ? `, CHUTE à vista em ${x.chute}` : ''}, o cobrador com a bola no ${x.cobrador}º, no fim ${x.fim}`; };
@@ -575,6 +584,76 @@ if (!SECOES || SECOES.some(x => x !== '7' && x !== '8')) for (const tela of TELA
   }
   meta(`6 ${tela.nome}: nenhum erro no console`, s.erros.length ? s.erros.slice(0, 3).join(' | ') : 'nenhum', !s.erros.length);
   await s.navegador.close();
+}
+
+// ---------------------------------------------------------------------------------------------------------------- 8
+// (item 88) O tiro de meta da pessoa nas telas baixas: a bola (o disco + 6 px) e os primeiros 3 m da linha da mira fora das
+// formas do HUD (os círculos dos botões de toque e as caixas [data-caixa] do #hud), com o cobrador inteiro e o alvo no quadro.
+// Antes (base a25c2233) a bola ficava debaixo do CORRER em 667×375 e 568×320 com o entalhe (−17 e −6 px de folga) e a 2 px
+// dele em 568×320 sem o entalhe. No PC e no 844×390 a câmera é a de sempre.
+const MEDIR_META = () => {
+  const g = window.__golaco, W = innerWidth, H = innerHeight, pr = g.mundo.parada;
+  const formas = [];
+  for (const e of document.querySelectorAll('#toque:not([hidden]) .btn-toque')) if (getComputedStyle(e).display !== 'none' && e.offsetWidth) formas.push({ id: e.id, c: [e.offsetLeft + e.offsetWidth / 2, e.offsetTop + e.offsetHeight / 2, e.offsetWidth / 2] });
+  for (const e of document.querySelectorAll('#hud [data-caixa]')) { const r = e.getBoundingClientRect(); if (r.width > 1 && r.height > 1 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden') formas.push({ id: e.dataset.caixa, r: [r.left, r.top, r.right, r.bottom] }); }
+  // a folga (px) de um disco (x, y, raio) à forma mais perto (negativa = por baixo dela) e qual
+  const folga = (x, y, rr) => {
+    let f = Infinity, id = null;
+    for (const s of formas) {
+      const d = s.c ? Math.hypot(x - s.c[0], y - s.c[1]) - s.c[2] - rr : Math.max(s.r[0] - x, x - s.r[2], s.r[1] - y, y - s.r[3]) - rr;
+      if (d < f) { f = d; id = s.id; }
+    }
+    return { f, id };
+  };
+  const nb = g.naTela(pr.x, 0.11, pr.z), nb2 = g.naTela(pr.x, 0.22, pr.z), rb = Math.max(3, Math.hypot(nb2.x - nb.x, nb2.y - nb.y));
+  const bola = { x: nb.x, y: nb.y, r: rb, ...folga(nb.x, nb.y, rb) };
+  const pts = g.bolaParada.pontos(), L = g.bolaParada.estado.linha;
+  const meia = L.larguraPx ? L.larguraPx.miolo / 2 + L.larguraPx.contorno : 2;
+  // (a linha a cada 0,25 m pelos pontos da física, de 0,25 m — onde ela começa — a 3 m)
+  let linha = { f: Infinity, id: null, n: 0 };
+  for (let i = 1, d0 = 0, alvoD = 0.25; i < pts.length && alvoD <= 3; i++) {
+    const a = pts[i - 1], b = pts[i], seg = Math.hypot(b[0] - a[0], b[2] - a[2]);
+    while (alvoD <= Math.min(3, d0 + seg)) {
+      const t = seg > 0 ? (alvoD - d0) / seg : 0, q = g.naTela(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
+      const fl = folga(q.x, q.y, meia), n = linha.n + 1;
+      linha = fl.f < linha.f ? { ...fl, n } : { ...linha, n };
+      alvoD += 0.25;
+    }
+    d0 += seg;
+  }
+  const cob = g.mundo.jogadores.find(o => o.id === pr.cobrador);
+  const cab = g.naTela(cob.x, 1.85, cob.z), pes = g.naTela(cob.x, 0.03, cob.z), al = g.bolaParada.estado.alvo, na = g.naTela(al.x, 0, al.z);
+  const dentro = p => !p.atras && p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= H;
+  return { W, H, bola, linha, cab: cab.y / H, pes: pes.y / H, cobDentro: dentro(cab) && dentro(pes), alvoDentro: dentro(na) && na.x >= 0.03 * W && na.x <= 0.97 * W && na.y >= 0.03 * H && na.y <= 0.97 * H, fov: g.bolaParada.estado.camera.fov };
+};
+const TELAS8 = [
+  { nome: 'celular 844×390', largura: 844, altura: 390 },
+  { nome: 'celular 667×375', largura: 667, altura: 375 },
+  { nome: 'celular 667×375 com entalhe', largura: 667, altura: 375, entalhe: true },
+  { nome: 'celular 640×360', largura: 640, altura: 360 },
+  { nome: 'celular 568×320', largura: 568, altura: 320 },
+  { nome: 'celular 568×320 com entalhe', largura: 568, altura: 320, entalhe: true },
+];
+if (!SECOES || SECOES.includes('8')) {
+  const r8 = [];
+  for (const T of TELAS8) {
+    const s = await abrir({ largura: T.largura, altura: T.altura, toque: true });
+    const pg = s.pagina;
+    await pg.goto(`${srv.url}?semente=5&q=baixa&replay=0&comemoracao=0&fisico=0${T.entalhe ? '&entalhe=1' : ''}`, { waitUntil: 'load' });
+    await pg.waitForFunction(() => window.__golaco && window.__golaco.pronto, null, { timeout: 180000 });
+    await pg.evaluate(async () => { const g = window.__golaco; g.relogio.usarManual(true); await g.bolaParada.carregar(); for (let i = 0; i < 120; i++) g.relogio.avancar(1000 / 60, { desenhar: false }); });
+    const e = await montar(pg, 'meta');
+    // (a linha acende em 0,15 s: 20 quadros)
+    await pg.evaluate(() => { const g = window.__golaco; for (let i = 0; i < 20; i++) g.relogio.avancar(1000 / 60, { desenhar: i === 19 }); });
+    const r = e.ativa ? await pg.evaluate(MEDIR_META) : null;
+    if (PRINTS) await pg.screenshot({ path: path.join(PRINTS, `tiro-de-meta-${T.largura}x${T.altura}${T.entalhe ? '-entalhe' : ''}.png`) });
+    r8.push({ T, r, erros: s.erros.slice(0, 2).join(' | ') });
+    await s.navegador.close();
+  }
+  const ok = x => x.r && x.r.bola.f >= 6 && x.r.linha.n >= 11 && x.r.linha.f >= 4 && x.r.cobDentro && x.r.alvoDentro && !x.erros;
+  meta('8 (item 88) o tiro de meta da pessoa nas telas do celular: a bola (o disco + 6 px) e os primeiros 3 m da linha (+ 4 px) fora dos botões e das caixas do HUD, com o cobrador inteiro e o alvo no quadro, sem erro no console',
+    r8.map(x => !x.r ? `${x.T.nome}: a câmera não veio` : `${x.T.nome}: bola ${f1(x.r.bola.f)} px (${x.r.bola.id}; a ${f1(100 * x.r.bola.y / x.r.H)}% da altura), linha ${f1(x.r.linha.f)} px (${x.r.linha.id}, ${x.r.linha.n} pontos); cobrador ${x.r.cobDentro ? `cabeça ${Math.round(100 * x.r.cab)}%–pés ${Math.round(100 * x.r.pes)}%` : 'FORA'}, alvo ${x.r.alvoDentro ? 'no quadro' : 'FORA'}, fov ${f1(x.r.fov)}°${x.erros ? `, erro: ${x.erros}` : ''}`).join(' · '),
+    r8.length === TELAS8.length && r8.every(ok));
 }
 
 // ---------------------------------------------------------------------------------------------------------------- 7

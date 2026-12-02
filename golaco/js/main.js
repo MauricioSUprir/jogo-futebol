@@ -474,9 +474,10 @@ function yawEntrada() { return mundo.disputa && MOD_DISP ? MOD_DISP.yawDisputa(m
 // bola parada no estilo FIFA (render/bola-parada.js, sob demanda): câmera atrás do cobrador (bp.yaw) e a mira (a linha, o anel
 // do alvo e o arco da curva). O programa da mira (um ShaderMaterial) compila na CARGA do módulo (renderer.compile, sem esperar;
 // item 65): a 1ª cobrança mirada da pessoa não paga a compilação
-const bp = { tela: null, carga: null, yaw: null, plano: null, linha: true };
+const bp = { tela: null, carga: null, yaw: null, plano: null, linha: true, baixaPx: 0 };
 const carregarBP = () => (bp.carga ??= import('./render/bola-parada.js').then(md => {
   bp.tela = md.criarTelaBolaParada(cena3d.cena);
+  bp.baixaPx = md.TELA_BAIXA;
   aquecerMira();
 }));
 /**
@@ -1606,7 +1607,9 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   else if (mundo.disputa) cam.definirCinema(MOD_DISP.planoCameraDisputa(mundo, planoDisputa, posDesenhada));
   if (!bp.carga && mundo.partida && /^(esc|tiro|pen)/.test(mundo.parada?.tipo)) carregarBP();
   // (assistindo, item 39: nenhuma cobrança é da pessoa — a TV de sempre, sem a câmera atrás do cobrador)
-  bp.plano = bp.tela && !cenaSub && !cenaGol && !cenaCartao && !cenaFim && !ASSISTIR_TM ? bp.tela.camera(mundo, TIME_HUMANO) : null;
+  // (a tela baixa com toque, item 88: o tiro de meta com a bola mais alta no quadro, fora da faixa dos botões)
+  bp.plano = bp.tela && !cenaSub && !cenaGol && !cenaCartao && !cenaFim && !ASSISTIR_TM
+    ? bp.tela.camera(mundo, TIME_HUMANO, window.innerHeight <= bp.baixaPx && document.documentElement.classList.contains('com-toque')) : null;
   bp.yaw = bp.plano?.yaw ?? null;
   cam.bolaParada(bp.plano?.plano);
   cam.atualizar(dt, alvoCam, corteCamera);
