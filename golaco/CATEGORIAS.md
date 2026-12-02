@@ -176,7 +176,7 @@
 
 ---
 
-## 🎨 I. Visual, corpo e estádios — ~28 h a fazer + lotes
+## 🎨 I. Visual, corpo e estádios — ~18 h a fazer + lotes
 
 | nº | o que é | horas |
 |---|---|---|
@@ -193,7 +193,7 @@
 | F1 | ✅ **O rosto vivo**: o tecido mole do rosto com mola (bochechas, papada, lábios), o piscar, o olhar que segue a bola, a boca na corrida forte e no grito do gol, e o cabelo comprido que balança; tudo medido contra os dados reais e sem atravessar nada (#659) | — |
 | F1 | ✅ **A pele dos closes**: a pele com a luz de pele de verdade (a luz que entra e sai macia), os poros e as linhas finas da testa, dos olhos e do sorriso, o olho molhado, o suor que traz o brilho da testa e do nariz com o jogo e o esforço, o rosto e o pescoço no mesmo tom na sombra; e o item 49: a cabeça encosta na bola no cabeceio e o joelho não murcha na dobra forte (#661) | — |
 | 131 | ✅ **Cabelo 3D de cada jogador**: 14 penteados (do raspado ao black power e aos dreads) com o formato de verdade em volta da cabeça, a cor e o penteado de cada jogador real tirados da foto e conferidos um a um, e os outros pelo visual do Total Match (#656) | — |
-| 48 | Fotógrafos atrás do gol | 10 |
+| 48 | ✅ **Fotógrafos atrás do gol**: 20 fotógrafos (12 na Baixa, 28 na Alta) atrás das placas do fundo, onde a UEFA e a CBF põem — perto do gol e da bandeira do lado da TV, perto da bandeira do outro lado; sentados no banquinho ou de joelhos, com a teleobjetiva no monopé e o colete laranja ou amarelo-limão (fictícios); a cabeça e a lente seguem a bola, a câmera sobe ao olho no lance perto do gol deles e na comemoração, e de noite quem tem flash dispara em rajadas; nunca aparecem na câmera do gol, no replay de trás do gol nem na "Atrás" do Livre; sem pesar no celular (#674) | 10 |
 | 50–51 | ✅ **O mocap da corrida**: os jogadores correm com o movimento capturado de corredores de verdade — o quadril que cai e sobe a cada passo, o tronco que balança, o cotovelo dobrado e o braço que vai e volta como na corrida real, de frente, de costas e de lado, cada um com o seu jeito; os pés, a bola e o ritmo continuam os do jogo; no jogo, no túnel e nas cenas, no boneco simples e no corpo novo (#662) | — |
 | 52–53 | ✅ **O mocap nas cenas e o olhar**: na comemoração quem chega de longe festeja com movimentos capturados (o V, o soco, os socos), o autor ergue os braços com uma festa de verdade; quem espera parado nas cenas, na fila do pré-jogo e na substituição se mexe como gente parada (o peso de um pé para o outro, os braços soltos); as palmas, o aceno do melhor em campo e as palmas e o "o que foi?" do treinador capturados; na partida a cabeça de cada jogador vira para a bola e a mão gira como a da captura; nos dois corpos (#663). A rolagem do pé ficou para você decidir | — |
 | 132 | ✅ **O físico de cada jogador como o de verdade**: os jogadores reais da versão de teste com a altura e o peso reais (do Wikidata: a altura de mais da metade, 94% na Premier League), e os outros com a altura e o peso de verdade da posição deles (goleiro ~1,89 m, zagueiro ~1,87, centroavante ~1,83, ponta ~1,76) e da liga (a italiana mais alta, a mexicana mais baixa) — antes todo mundo tinha de 1,68 a 1,96 m por sorteio, igual em qualquer posição (#665) | 6 |
@@ -358,10 +358,19 @@
     - o convite só de amigos, só no Online 3D (dá para filtrar também a revanche das salas); depois de uma recusa dá para chamar de
       novo (dá para um convite por amigo por sala); quem aceita ainda passa por você, como pelo link.
 
+50. 📸 Os fotógrafos atrás do gol (#674): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - de noite o flash dispara no lance perto do gol (a regra proíbe o flash durante o jogo: dá para tirar, ou deixar só na
+      comemoração);
+    - 20 na Média (a CBF permite 24: dá para pôr 24), por ponta perto do gol e das bandeiras, ninguém atrás do gol do lado de lá
+      (é o que a câmera do gol mostra) nem na lateral;
+    - sentados ou de joelhos o jogo todo, coletes sem número (dá para alguns de pé no intervalo, ou um número nas costas);
+    - a foto dos times no pré-jogo ainda não tem fotógrafos (dá para um grupo na frente da fila).
+
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 📸 Os fotógrafos atrás do gol: 20 fotógrafos de campo atrás das placas do fundo, sentados ou de joelhos, com a teleobjetiva e o colete; eles acompanham a bola com a cabeça e a lente, erguem a câmera no lance perto do gol e na comemoração, e de noite o flash pisca; não atrapalham a câmera do gol nem os replays e não pesam no celular; só desenho, o jogo continua igual (item 48, #674).
 - 🛠️ Miúdos de teste e de tela: o Editar time no celular pequeno sem cartas encostadas, o botão A do controle logo depois de um toque, o teste do estádio que esperava pouco a torcida carregar, o teste do pré-jogo na tela cheia, o teste da pressão com o clássico e os tempos do CI (itens 119, 123, 137–140, #674).
 - 🌐 O online: o aviso escrito "Conexão instável" virou 3 barrinhas ao lado do menu, como as do celular (verde, amarela, vermelha, e uma piscando quando o outro aparelho parou de mandar sinal); no Online 3D dá para chamar um amigo da sua lista do Total Match direto da sala (só amigos, sem conversa, e você ainda aceita quando ele entra); e na pausa do online o tempo da pausa aparece sem tapar o menu, tem "Continuar a partida", e o "sair" avisa pelo jeito que você apertou (itens 42, 43 e 98, #674).
 - 🎬 Os cortes do gol: depois do abraço a transmissão corta para a torcida do time que marcou (no estádio de cada clube) e para o treinador comemorando na área técnica, antes da reação de quem sofreu; o nome do autor sai antes do corte (item 7, #674).

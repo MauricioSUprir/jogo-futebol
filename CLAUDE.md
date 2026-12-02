@@ -1663,6 +1663,34 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   - **o que um teste de navegador compara pixel a pixel não pode depender do tempo ocioso**: com webdriver a máscara sai de uma vez;
   - **o ponto de comparação de uma sombra fica na MESMA faixa de corte** (o gramado muda de faixa pelo x): o chão "ao lado" da
     sombra do jogador no mesmo x.
+- **Fotógrafos atrás do gol** (item 48, categoria I, PR #674; a fila antiga: "fotógrafos atrás do gol (hoje péssimos)"; contrato
+  "Fotógrafos atrás do gol (item 48)", `PESQUISA-ESTADIO.md` §21; as escolhas no "Depende do dono" 53): só desenho (fecho 0, hashes
+  IGUAIS). `js/render/fotografos-dados.js` (PURO, fora do fecho: os lugares pela planta, a pose, a reação e o modelo) +
+  `render/fotografos.js` (sob demanda: `main.js SOB.fotografos`, `?fotografos=0`; API `__golaco.estadio.fotografos`). 12/20/28 por
+  qualidade atrás das placas do fundo (UEFA art. 87, CBF cap. 5): por ponta, perto do gol e da bandeira no lado de cá e da bandeira no
+  de lá; a zona das câmeras baixas da TV no lado de lá do gol fica VAZIA (a câmera do gol do jogo vê o fundo pela boca). Uma malha
+  montada na CPU a cada quadro só com quem está no quadro (`InstancedBufferGeometry` de 1 instância; com 0 o three r170 não desenha
+  nem conta a chamada: a pré-carga compila sem desenhar) + o brilho do flash (+1 chamada só enquanto dispara; a luz do flash num
+  uniform só do material deles, nunca `PointLight`); dois níveis pela distância (~270 triângulos até 38 m, 30 até 76 m, depois nada).
+  A câmera do gol e o plano "atrás" do replay com a conta pura (`render/enquadramento.js poseCameraGol`, `render/replay-roteiro.js
+  poseAtrasReplay`): o teste usa as mesmas funções do desenho. Testes: `teste-fotografos` (Node, padrão) e `teste-estadio` 17
+  (`--so-fotografos`); o custo do pré-jogo plano a plano: `tools/medir-prejogo-planos.mjs`. Lições:
+  - o `solidoEm` responde 'chão' abaixo de 0,3 m + metade da folga: perguntar "dentro de um sólido?" perto do chão pede uma versão
+    sem o chão (`solidoSemChao`), senão nenhum lugar vale;
+  - com o pré-jogo no limite (128,9 mil de 130 mil triângulos no pior plano), peça nova no estádio entra com nível pela distância e se
+    mede plano a plano antes e depois;
+  - "não aparece na câmera" depende do que a câmera mostra: a do gol mostra a rede e a torcida pela boca (o cone pela boca); as de
+    trás do gol mostram o lance com o estádio atrás (da lente até o lance e a boca) — o quadro inteiro de uma câmera atrás do gol
+    sempre tem placas e fotógrafos dos lados, como na TV;
+  - a câmera do gol do jogo fica sempre em ±meioX (`main.js efeitoGol`): teste de cone com o gol em outro x mede uma câmera que não
+    existe;
+  - chamadas de desenho se comparam no MESMO `evaluate` (entre dois, as cadeiras 3D chegam depois de um corte e mudam a conta);
+  - filtro por nome casa mais do que devia: `/fotografos/` casava o `?fotografos=0` da URL e o nome da worktree — filtrar pelo
+    caminho (`/\/render\/fotografos/`) e pelo nome do arquivo;
+  - `hash-igual` e `hash-partida` de duas frentes ao mesmo tempo dividem a base extraída em `os.tmpdir()`: `TMPDIR` próprio;
+  - o flash aponta para o campo: a luz dele só no material de quem está na frente (iluminar a torcida atrás dele era errado);
+  - a tampa de um prisma precisa dos próprios vértices (com os da lateral, a normal escurece a tampa), e os triângulos se conferem
+    virados para fora NO MUNDO (M2).
 - Testes da Etapa 1 (Node, `node golaco/tools/rodar-testes.mjs`, ~30 s): bola, determinismo, entrada/zona morta,
   laço, resposta (≤ 0,1 s), condução (16 cenas + 4), cortes/giro/puxada, perda (60 s × 20 sementes), patinação,
   domínio, proteção, dribles. Navegador (`golaco/tools/`): `teste-carga.mjs` (erros, download ≤ 4 MB, hash Node =
