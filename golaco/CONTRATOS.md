@@ -7560,6 +7560,69 @@ força 1 ÷ 0: o gramado na sombra escurece e o ao sol fica, os jogadores també
 escurece de novo e aparece sem ela, de noite nada), 16f–16h no Golaço (o painel da torre, as fatias no tempo ocioso, as mesmas
 chamadas e triângulos que com `?sombra=0`, +1 textura).
 
+## Fotógrafos atrás do gol (item 48; contrato)
+Pedido (a fila antiga do dono: "fotógrafos atrás do gol (hoje péssimos)"; a linha 48 da FILA, categoria I). Pesquisa e fontes em
+`PESQUISA-ESTADIO.md` §21; as escolhas que o dono pode trocar no "Depende do dono" 53 da `FILA.md`. **Só desenho**: `fecho-hash
+--diff` 0 (o `config.js` não se toca), `hash-igual` e `hash-partida` IGUAIS contra a main; nada lê nem escreve o mundo.
+
+**A conta (`js/render/fotografos-dados.js`, PURO: sem three.js nem DOM, fora do fecho; importa só o `config.js` e o
+`estadio-forma.js`).**
+- `FOTOGRAFOS` (as constantes: quantos por qualidade — Baixa 12, Média 20, Alta 28 —, `ladoCa` 0,7, as `zonas` de z — o lado de cá
+  do gol [7,6; 30,2] e o de lá [−30,4; −24,6] —, `grupoBandeira`, `passo`, `recuo` 1,0 / `recuoMin` 0,5 m do fundo das placas à
+  pelve, `folga`, `joelho`, as `cores` FICTÍCIAS — o colete laranja da imprensa e o amarelo-limão dos clubes e agências, sem marca
+  nem número —, `reacao` — as molas da mira, os limites, o raio em que a câmera sobe, o lance quente, os tempos —, `flash` e `lod`).
+- `posicoesFotografos(qualidade, {solido, n})` → `[{i, lado (±1: a ponta x), x, z, rumo, pose (0 banquinho | 1 joelho), colete,
+  pele, cabelo, manga, calca, lenteBranca, temFlash, w, raio, quente, fase}]`: por ponta, o grupo perto do gol e o da bandeira no
+  lado de cá e o da bandeira no de lá; o rumo para a marca do pênalti puxada para o lado dele; o lugar só vale se NENHUM ponto do
+  corpo (`pontosFotografo`, nas miras extremas e com a câmera no colo e no olho) fica na frente da face das placas nem a menos de
+  `folga` de um sólido (`solidoSemChao`: o `solidoEm` do jogo, sem o lado de fora e sem o chão — a planta ligada, se houver); sem
+  lugar, chega a pelve até `recuoMin` e, sem lugar ainda, fica de fora. Sorteio fixo próprio (`sorteio(a, b)`), nunca o `m.rng`.
+- A pose: `POSES` (as pernas, a pelve, a inclinação e o pé do monopé de cada uma), `criarQuadros()`, `quadrosFotografo(f, y, q, e,
+  Q)` → os 4 quadros rígidos no mundo (a base, o tronco — que gira `torcao` da mira e se inclina mais com a câmera no olho —, a
+  cabeça — a mira, um pouco menos para baixo no visor — e a câmera — do colo, `DESCANSO`, ao olho direito com e = 1) e as juntas
+  dinâmicas `JF` (os ombros, os cotovelos pela IK de dois ossos — 0,29 e 0,27 m, a dobra para baixo e para fora —, as mãos na
+  câmera, o pé e o topo do monopé e o emissor do flash). `pontosFotografo(f, y, q, e)` → as esferas do corpo (os testes).
+- A reação (`criarEstadoFotografos(lista)`, `passoFotografos(est, lista, ctx, dt)`; ctx = `{alvo: {x, y, z}, comemora (±1 | 0),
+  noite, prejogo, corte}`): a mira (guinada no quadro da base e arfagem) por uma mola crítica de cada um (7–10 rad/s) até o alvo, com
+  limites; a câmera erguida (e) sobe em `sobe` 0,3 s com o alvo a menos de `raio` (30–42 m) do meio do gol DA PONTA dele (ou na
+  comemoração na ponta dele) e desce em `desce` 0,85 s fora disso (+6 m de folga); no pré-jogo metade com a câmera no olho, sem
+  flash; o flash só com `flash.ligado`, de noite, com o flash na câmera, a câmera no olho (> 0,9) e o lance quente (a menos de
+  `quente`, 15–24 m) — em rajadas: vagas de `intervalo` 0,28–0,75 s, cada uma com `chance`, o brilho de `dur` 0,075 s. dt = 0: nada
+  muda. `est.forcado` (testes e prints): o flash de quem tem, com essa força.
+- O modelo: `modeloFotografo(f, lod)` → `{desc (RIG = 8 números por vértice: o quadro rígido e o ponto/normal locais, ou o segmento
+  entre juntas), cor (rgb linear), idx, nv, nt}`; lod 0 (~220 triângulos) e lod 1 (a LOD baixa, 30); `montarFotografo(M, Q, pos,
+  nrm, ofs)` escreve os vértices no mundo; os triângulos rígidos virados para fora na construção. `nivelPelaDistancia(d, ant)`: 0
+  perto até `lod.perto` 38 m (volta a longe só depois de + `folga` 4), 1 longe até `lod.longe` 76 m, −1 fora (volta só abaixo de
+  76). `esferaFotografo(f)`: a esfera que envolve o corpo em todas as miras (o corte pela câmera). `pontoFlash(Q)`,
+  `raioCruzaEsferas(c, d, esferas, folga, ate)` (os testes dos cones).
+
+**O desenho (`js/render/fotografos.js`, three; SOB DEMANDA: `main.js SOB.fotografos`, `?fotografos=0` nunca baixa).**
+- `criarFotografos(cena, {qualidade, hora, sombras})` → `{malha, brilho, lista, estado, info, vertices, atualizar(dt, ctx, camera,
+  desenha), mirar(ctx), acender(k | null), mostrar(v), definirHora(h), definirQualidade(q, sombras), refazer(), dispose()}`.
+- A MALHA (1 chamada): uma `InstancedBufferGeometry` de 1 instância (0 = nada, nenhuma chamada) com os vértices dos fotógrafos no
+  quadro montados a cada quadro na CPU — o corte por fotógrafo (a esfera contra a câmera) e o nível pela distância; as cores e os
+  índices só quando a sequência (quem, qual nível) muda; `MeshLambertMaterial` com as cores por vértice, a sombra do estádio
+  (`comSombraEstadio`), a luz falsa dos sinalizadores (`UNIFORMS_LUZ`) e a do flash (`UNIFORMS_FLASH`: até `vagasLuz` pontos,
+  `alcance` 0,7 m à frente da lente, `raioLuz` 1 m; só neste material); faz e recebe a sombra dos jogadores com as sombras da
+  qualidade. No 1º quadro desenhado entra com 0 instâncias (o programa compila sem desenho).
+- O BRILHO do flash (+1 chamada só enquanto algum dispara): quadros aditivos virados para a câmera (montados na CPU), 0,2–0,34 m de
+  meia largura, um disco suave sem névoa; até `flash.max` 8.
+- `main.js`: `atualizarFotografos(dt, camera, renderizar, bola, prejogo)` depois da `torcida.atualizar` no jogo (a bola desenhada;
+  na comemoração, o autor com os da ponta do gol), no replay (a bola do replay, o tempo do replay) e no pré-jogo
+  (`render/prejogo.js` ctx `aoQuadro`: o alvo no meio da fila); `definirHora` e `aplicarQualidade` passam adiante. API
+  `__golaco.estadio.fotografos` = `{info, lista, estado, vertices, malha, brilho, obj}` (null até chegar); `sobDemanda` conta o
+  `fotografos`.
+- As câmeras com a conta pura para os testes: `render/enquadramento.js CAMERA_GOL` e `poseCameraGol(gx, gz, pequena)` (o
+  `render/camera.js` reexporta a constante e usa a pose), `render/replay-roteiro.js poseAtrasReplay(s, lx, ly, lz)` (o plano 'atras'
+  do `render/replay.js`).
+
+**Os testes.** `teste-fotografos` (Node, padrão; P1–P5 os lugares no Golaço e nas 105 plantas, C1–C3 os cones — a câmera do gol
+PELA boca do gol, com a contraprova; o plano "atrás do gol" do replay e a "Atrás" do Livre da lente ATÉ o lance e a boca —, T1 os
+trilhos do pré-jogo, M1–M5 o modelo, R1–R6 a reação, X1 a pureza e o fecho, K1 o custo) e `teste-estadio` 17 (navegador, CI;
+`--so-fotografos`: a pré-carga, a TV da saída sem nenhum, de perto +1 chamada e os triângulos, a malha = o JS, a LOD baixa, o flash
+de noite, a partida ao vivo, `?fotografos=0`). O custo do pré-jogo: `teste-prejogo` item 7 (o pior plano ≤ 40 chamadas e ≤ 130 mil
+triângulos) e a ferramenta `tools/medir-prejogo-planos.mjs` (plano a plano).
+
 ## O físico de cada jogador (30/11; PR #666; contrato)
 
 O dono (30/11): "a altura. e o físico dos jogadores tem que ser mais real, e baseado na real e parecido". SÓ DESENHO: o

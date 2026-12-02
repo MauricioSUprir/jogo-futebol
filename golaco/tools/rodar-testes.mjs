@@ -182,6 +182,9 @@ const LISTA = [
   ['sombra do estádio (item 46): a máscara do chão × o raio até o sol pelos sólidos (Golaço, Maracanã, genéricas), sem cobertura, um sol só, a leitura, o GLSL e o custo', 'teste-sombra-estadio.mjs', [], 'padrao', 4],
   ['cadeiras e degraus (item 69): a grade das 3 malhas — medidas da pesquisa, textura = grade, torcida nas cadeiras, degrau em escada, blocos de perto', 'teste-cadeiras.mjs'],
   ['cadeiras e torcida nos 524 estádios (item 69, PR 4): escadas, caimento ≤ 34°, fileiras, sólidos, torcida na cadeira, escala, densidade perto, cores = base, lotação', 'teste-cadeiras-estadios.mjs', [], 'padrao', 3],
+  // Item 48 (a fila antiga do dono: "fotógrafos atrás do gol (hoje péssimos)"): os lugares, os cones das câmeras de trás do gol,
+  // os trilhos do pré-jogo, o modelo e a reação (só desenho: fora do fecho)
+  ['fotógrafos atrás do gol (item 48): atrás das placas, fora dos sólidos e da área técnica (Golaço e as 105 plantas), o cone da câmera do gol, do "atrás do gol" do replay e do "Atrás" do Livre, os trilhos do pré-jogo, o modelo, a mira, a câmera que sobe, o flash, a pureza e o custo', 'teste-fotografos.mjs'],
   // Etapa 5 (corpo humano realista; só desenho): o esqueleto do desenho a partir das juntas e o nível de detalhe
   ['corpo humano: esqueleto do desenho pelas juntas (juntas exatas, sem saltos, sola no chão, dobra com volume — também a 120° —, a cabeça e a luva na bola no toque) e os assets', 'teste-ossos.mjs'],
   ['corpo humano: nível de detalhe pela altura na tela (histerese, ≤ 2 na LOD0, ≤ 3 níveis, teto de triângulos)', 'teste-lod-humano.mjs'],

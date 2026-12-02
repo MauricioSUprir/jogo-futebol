@@ -37,7 +37,7 @@ import { jogadorNoTick, defensorDaLinha, bolaNoTick } from './replay-anel.js';
 import { cameraPrimeira, cameraTreinador, fovVerticalDe, cameraLateral, tecnicosNoTick, zLateralDoPlano, definirCabecaDesenhada } from './replay-olhos.js';
 import {
   roteiroGol, roteiroImpedimento, roteiroMenu, roteiroParada, roteiroLance, duracao, criarRelogio, iniciarRelogio, pararRelogio, avancarRelogio,
-  planoAtual, velocidadeAgora, linhaDoReplay, tempoSaot, roteiroLegalTeste,
+  planoAtual, velocidadeAgora, linhaDoReplay, tempoSaot, roteiroLegalTeste, poseAtrasReplay,
 } from './replay-roteiro.js';
 import { enquadrarSaot, cameraSaot, faseSaot, checagemLegal } from './replay-saot.js';
 
@@ -110,6 +110,7 @@ export function criarDiretor({ anel, aspecto }) {
     enq.olharZ = zc - h / Math.tan(meio);
   }
 
+  const _pa = {};
   function posicionar(bp, dtR, lista) {
     const p = planoAtual(rel), ro = rel.roteiro;
     if (!p) return _foco;
@@ -163,9 +164,9 @@ export function criarDiretor({ anel, aspecto }) {
       return _foco;
     }
     if (p.cam === 'atras') {
-      const A = REPLAY.atras;
-      camera.position.set(s * (MX + A.recuo), A.altura, clamp(seg.lz * A.lado, -A.ladoMax, A.ladoMax));
-      camera.lookAt(seg.lx, Math.max(0.6, seg.ly * 0.6), seg.lz);
+      const A = REPLAY.atras, pa = poseAtrasReplay(s, seg.lx, seg.ly, seg.lz, _pa);
+      camera.position.set(pa.px, pa.py, pa.pz);
+      camera.lookAt(pa.lx, pa.ly, pa.lz);
       ajustarFov(fovFixo(pequena ? A.fovCelular : A.fov));
       _foco.x = s * (MX - 8); _foco.z = seg.lz;
       return _foco;

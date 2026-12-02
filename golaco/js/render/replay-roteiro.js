@@ -27,6 +27,19 @@ import { enquadrarPrimeira, enquadrarTreinador, corpoNaLente, lenteRuimPrimeira 
 const s60 = s => Math.round(s * 60);
 const _b = { x: 0, y: 0, z: 0 };
 
+/**
+ * A pose do plano 'atras' do replay (atrás do gol, alta, por cima da rede; render/replay.js), pura: o gol do lado `s` (±1) e o
+ * ponto seguido (lx, ly, lz: a bola com a mola do plano) → out = {px, py, pz (a lente), lx, ly, lz (o ponto olhado)}. O
+ * teste-fotografos confere o cone dela até a bola e a boca do gol.
+ */
+export function poseAtrasReplay(s, lx, ly, lz, out = {}) {
+  const A = REPLAY.atras;
+  out.px = s * (CAMPO.meioX + A.recuo); out.py = A.altura;
+  out.pz = Math.max(-A.ladoMax, Math.min(A.ladoMax, lz * A.lado));
+  out.lx = lx; out.ly = Math.max(0.6, ly * 0.6); out.lz = lz;
+  return out;
+}
+
 /** Duração (s reais) de um roteiro: soma dos planos na velocidade de cada um, mais os congelamentos. */
 export function duracao(r) {
   if (!r) return 0;
