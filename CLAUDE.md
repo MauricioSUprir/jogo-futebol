@@ -1691,6 +1691,11 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   - o flash aponta para o campo: a luz dele só no material de quem está na frente (iluminar a torcida atrás dele era errado);
   - a tampa de um prisma precisa dos próprios vértices (com os da lateral, a normal escurece a tampa), e os triângulos se conferem
     virados para fora NO MUNDO (M2).
+  - comparar capturas num contexto de celular pede a escala pela largura CSS da página capturada, nunca pelo `innerWidth` de uma
+    página auxiliar (`teste-estadio diferenca`): o canvas largo faz ela se afastar e a região era lida na metade da escala (o 17f
+    passava por sorte, com o impostor da torcida assado entre as capturas);
+  - duas capturas comparadas esperam o impostor da torcida assado: assado entre elas, a torcida inteira muda e a diferença deixa de
+    ser da peça medida.
 - Testes da Etapa 1 (Node, `node golaco/tools/rodar-testes.mjs`, ~30 s): bola, determinismo, entrada/zona morta,
   laço, resposta (≤ 0,1 s), condução (16 cenas + 4), cortes/giro/puxada, perda (60 s × 20 sementes), patinação,
   domínio, proteção, dribles. Navegador (`golaco/tools/`): `teste-carga.mjs` (erros, download ≤ 4 MB, hash Node =
