@@ -1112,7 +1112,11 @@ function cameraReacao(c) {
       cands.push({ x: mx + Math.cos(a0) * dist, y: C.reacao3.altura, z: mz + Math.sin(a0) * dist, pref: (s === sg ? 0 : 1.2) + Math.abs(da) * 0.5 + (dist - C.reacao3.dist) * 0.5 });
     }
     _a.length = 0; _a.push(pun, arb); if (c.apoio) _a.push(c.apoio);
-    return { ...melhorCamera(c, cands, _a), tres: true };
+    // (02/12) a câmera da 2ª distância (+1,2 m) fecha o fov na mesma proporção: o mesmo enquadramento do plano de três (o
+    // caberNoQuadro abre se alguém sair); com o fov de sempre o punido ficava abaixo de 25% da altura do quadro (o 2º amarelo
+    // 'segurado' do estado 97:3200, a amostra alternativa 3 do teste-cenas, na partida dos itens 26 e 27)
+    const r = melhorCamera(c, cands, _a), dr = Math.hypot(r.x - mx, r.z - mz);
+    return { ...r, tres: true, zoom: dr > C.reacao3.dist + 0.6 ? C.reacao3.dist / dr : 1 };
   }
   // de frente para ele (o rumo em que vai andar) ou a steadicam do A3: a câmera anda com ele (o lado com menos gente)
   let dx, dz;
@@ -1174,7 +1178,8 @@ function planoIndice(c, ip, t, opc, out) {
       if (cam.tres) {
         _g.length = 0; _g.push(px, pz, ax, az);
         if (c.apoio && Math.hypot(c.apoio.j.x - pun.j.x, c.apoio.j.z - pun.j.z) < 4) _g.push(lerp(c.apoio.x0, c.apoio.x1, al), lerp(c.apoio.z0, c.apoio.z1, al));
-        definirPlanoGrupo(out, 'reacao', cam.x, cam.y, cam.z, _g, 0.95, C.reacao3.fov, opc);
+        const fov3 = cam.zoom < 1 ? (Math.atan(Math.tan((C.reacao3.fov * Math.PI) / 360) * cam.zoom) * 360) / Math.PI : C.reacao3.fov;
+        definirPlanoGrupo(out, 'reacao', cam.x, cam.y, cam.z, _g, 0.95, fov3, opc);
         _cab.length = 0; _cab.push(pun.atu);
         return caberNoQuadro(out, opc, _cab);
       }

@@ -1002,6 +1002,16 @@ export function fugirDaLente(c, a, raio = CENAS.lente + 0.9, evitar = null) {
   a.fugindo = true; soltar(a);
   let ux = d > 0.05 ? ex / d : 1, uz = d > 0.05 ? ez / d : 0;
   a.alvoX = cd.x + ux * (raio + 0.6); a.alvoZ = cd.z + uz * (raio + 0.6);
+  // (02/12) fugindo de uma lente, sem entrar na roda da OUTRA (a do plano de agora e a do próximo): quem fugia da lente do
+  // próximo plano pela reta ia para a do plano de agora e ficava a 2,4 m dela no fim do plano (o amarelo 'aceita' do estado
+  // 31:3100, a amostra alternativa 1 do teste-cenas, na partida dos itens 26 e 27); o alvo vai para o lado que se afasta das duas
+  const co = cd === c.camDe ? c.camDe2 : c.camDe;
+  if (co && Math.hypot(a.alvoX - co.x, a.alvoZ - co.z) < raio + 0.6) {
+    const ox = a.j.x - co.x, oz = a.j.z - co.z, ol = Math.hypot(ox, oz) || 1;
+    ux += ox / ol; uz += oz / ol; const l = Math.hypot(ux, uz);
+    if (l > 1e-3) { ux /= l; uz /= l; } else { ux = -oz / ol; uz = ox / ol; }
+    a.alvoX = a.j.x + ux * (raio + 0.6); a.alvoZ = a.j.z + uz * (raio + 0.6);
+  }
   // sem entrar na roda de quem não pode ser invadido (o árbitro do IFAB): sai de lado, para o lado que se afasta dele
   if (evitar && Math.hypot(a.alvoX - evitar.x, a.alvoZ - evitar.z) < evitar.r) {
     const sg = (evitar.x - cd.x) * -uz + (evitar.z - cd.z) * ux >= 0 ? -1 : 1;
