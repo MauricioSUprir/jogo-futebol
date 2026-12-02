@@ -34,6 +34,10 @@
 //     pode dominar (o bote da #471 manda a bola para o lado ou para trás no caminho do condutor: 3169 t 6291 #10 e 2220
 //     t 17834 #7, 2 m "atrás" e o adversário com ela) e quem foi empurrado por trombada (2220 t 5359 #105: parado com a
 //     bola dominada, empurrado a 3,7 m/s para longe dela por quem pressionava — a carga é da frente das faltas, #480);
+//  H. (02/12, na partida dos itens 26 e 27) fora da conta também a bola que bateu no corpo de OUTRO jogador depois do último
+//     toque dele, até 0,5 s antes do lance (como a da trave): lado 2237 t 10853 #109 — o marcador #10 no caminho da bola
+//     conduzida a 1,4 m/s, ela volta a 2,3 m/s (bateuCorpo) com a posse ainda do condutor, que freava e virava, e o #10
+//     fica com ela; contava como "passou da bola e o adversário ficou com ela";
 // (Fica para depois: logo depois do domínio a bola ao lado do pé, fora do alcance da frente do pé — ele vai buscá-la e
 // corre ao lado dela a ~0,6 m até passar, lado 1102 t 19824 #107. O toque com a parte de dentro/fora do pé resolvia, mas
 // tirava os chutes de fora da área no painel: 39 → 32–34%, abaixo da meta de 35–40%.)
@@ -99,11 +103,11 @@ res.sort((a, b) => ordem.get(`${a.cena} ${a.sem}`) - ordem.get(`${b.cena} ${b.se
 const n = res.length;
 const todos = res.flatMap(r => r.cs), bloq = res.flatMap(r => r.bl), velhos = res.filter(r => r.cena !== 'ia').flatMap(r => r.pv).filter(x => x.hum);
 const perdeu = todos.filter(c => c.perdeu);
-const lin = [['cena', 'partidas', 'passou da bola', 'do controlado', 'perdeu a bola', 'bola atrás p50 / máx (m)', 'passe colado no pé de outro', 'domínio velho (do controlado)', 'fora da conta: roubado / empurrado / trave (perdeu)']];
+const lin = [['cena', 'partidas', 'passou da bola', 'do controlado', 'perdeu a bola', 'bola atrás p50 / máx (m)', 'passe colado no pé de outro', 'domínio velho (do controlado)', 'fora da conta: roubado / empurrado / trave / desvio (perdeu)']];
 for (const [cena] of CENAS) {
   const rr = res.filter(r => r.cena === cena), cs = rr.flatMap(r => r.cs), at = cs.map(c => c.atras).sort((a, b) => a - b);
   lin.push([cena, rr.length, cs.length, cs.filter(c => c.hum).length, cs.filter(c => c.perdeu).length, at.length ? `${fmt(at[Math.floor(at.length / 2)], 2)} / ${fmt(at[at.length - 1], 2)}` : '—', rr.flatMap(r => r.bl).length, `${rr.flatMap(r => r.pv).length} (${rr.flatMap(r => r.pv).filter(x => x.hum).length})`,
-    (fo => `${fo.filter(c => c.fora === 'roubado').length} / ${fo.filter(c => c.fora === 'empurrado').length} / ${fo.filter(c => c.fora === 'trave').length} (${fo.filter(c => c.perdeu).length})`)(rr.flatMap(r => r.fo))]);
+    (fo => `${fo.filter(c => c.fora === 'roubado').length} / ${fo.filter(c => c.fora === 'empurrado').length} / ${fo.filter(c => c.fora === 'trave').length} / ${fo.filter(c => c.fora === 'desvio').length} (${fo.filter(c => c.perdeu).length})`)(rr.flatMap(r => r.fo))]);
 }
 console.log(`"Passou da bola" na partida — lógica de ${path.relative(process.cwd(), JS) || '.'} (${n} partidas de 2 × ${MIN} min; ${nPar} processos, ${fmt((Date.now() - t0) / 1000, 0)} s)`);
 console.log(tabelaTexto(lin));
