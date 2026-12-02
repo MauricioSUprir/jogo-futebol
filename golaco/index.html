@@ -268,7 +268,7 @@
             <button class="btn" type="button" data-cmd="replay" data-so="partida penaltis livre" aria-describedby="desc-replay"><span class="item-txt">Replay</span> <small class="desc" id="desc-replay">os últimos 10 segundos</small></button>
             <button class="btn" type="button" data-cmd="opcoes" id="btn-opcoes"><span class="item-txt">Opções</span></button>
             <button class="btn" type="button" data-cmd="modos" id="btn-modos"><span class="item-txt">Modo de jogo</span> <small class="estado" id="estado-modo">partida</small></button>
-            <button class="btn" type="button" data-cmd="ajuda"><span class="item-txt">Ajuda e controles</span></button>
+            <button class="btn" type="button" data-cmd="ajuda" id="btn-ajuda"><span class="item-txt">Ajuda e controles</span></button>
             <button class="btn" type="button" data-cmd="reiniciar-partida" data-so="partida penaltis" id="btn-reiniciar-partida"><span class="item-txt">Reiniciar partida</span></button>
             <!-- Total Match (?tm; hud.js aplicarModoNoMenu): sem ?tm ficam escondidos -->
             <button class="btn" type="button" data-cmd="simular-resto" id="btn-simular-resto" aria-describedby="desc-simular" hidden><span class="item-txt">Simular o resto</span> <small class="desc" id="desc-simular">até o apito final</small></button>
@@ -378,6 +378,87 @@
             </div>
             <table class="pausa-est"></table>
           </div>
+          <!-- Ajuda e controles (item 94; contrato "Pausa (item 58)", parte "A Ajuda"): um nível da pausa como as Opções — antes uma
+               janela à parte, que rolava no celular deitado. As abas Teclado | Controle | Toque (ao chegar, a do meio de entrada em uso:
+               #menu[data-entrada], como o "Button Help" do EA FC mostra os botões do aparelho em uso); o nível não rola, só a lista
+               (.ajuda-conteudo, focável: as setas e o controle a rolam, com o foco à vista). Aberta pelo H / View no jogo, o Voltar
+               fecha a pausa; pela pausa, volta ao 1º nível. O id "ajuda" e o data-cmd "fechar-ajuda" são de antes (os testes) -->
+          <div class="menu-acoes submenu ajuda" id="ajuda" role="group" aria-labelledby="ajuda-titulo" hidden>
+            <div class="sub-topo">
+              <button class="btn btn-voltar" type="button" data-cmd="fechar-ajuda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Voltar</button>
+              <h3 class="sub-titulo" id="ajuda-titulo">Ajuda e controles</h3>
+            </div>
+            <div class="ajuda-abas" role="tablist" aria-label="Controles do">
+              <button type="button" role="tab" id="aba-ajuda-teclado" data-aba="teclado" aria-controls="ajuda-teclado" aria-selected="true">Teclado</button>
+              <button type="button" role="tab" id="aba-ajuda-pad" data-aba="pad" aria-controls="ajuda-pad" aria-selected="false">Controle</button>
+              <button type="button" role="tab" id="aba-ajuda-toque" data-aba="toque" aria-controls="ajuda-toque" aria-selected="false">Toque</button>
+            </div>
+            <div class="ajuda-conteudo" id="ajuda-conteudo" tabindex="0" data-foco="rolar" role="region" aria-label="Lista dos controles">
+              <section class="ajuda-painel" id="ajuda-teclado" role="tabpanel" aria-labelledby="aba-ajuda-teclado">
+                <dl>
+                  <dt class="so-disputa">Pênaltis</dt><dd class="so-disputa">Batendo: as setas miram, segure <kbd>K</kbd> e solte (dois toques rápidos: cavadinha). Defendendo: <kbd>←</kbd> ou <kbd>→</kbd> (esquerda ou direita da tela) antes do chute escolhem o canto; sem isso, o goleiro fica no meio</dd>
+                  <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas</dt><dd>Mover / conduzir (mira do passe e do chute)</dd>
+                  <dt><kbd>J</kbd></dt><dd>Passe (segure: mais força)</dd>
+                  <dt><kbd>K</kbd></dt><dd>Chute (segure: mais força)</dd>
+                  <dt><kbd>I</kbd></dt><dd>Bola enfiada (goleiro com a bola nas mãos: solta no chão)</dd>
+                  <dt><kbd>L</kbd></dt><dd>Lançamento; na ponta, cruzamento (dois toques: rasteiro). Na defesa, carrinho (com a bola alta, lançamento)</dd>
+                  <dt><kbd>Shift</kbd></dt><dd>Correr (arrancada)</dd>
+                  <dt><kbd>E</kbd></dt><dd>Modificador: chute colocado, enfiada pelo alto, cruzamento tenso; condução curta e proteção</dd>
+                  <dt><kbd>E</kbd> <kbd>E</kbd></dt><dd>Dois toques rápidos: pedalada</dd>
+                  <dt><kbd>Q</kbd></dt><dd>Trocar de jogador; segure: vai para o goleiro (partida)</dd>
+                  <dt><kbd>Z</kbd> <kbd>X</kbd></dt><dd>Escanteio e falta: curva para a esquerda e para a direita (um toque, um degrau; segure: repete). As setas giram a mira; o anel verde no gramado mostra onde a bola cai</dd>
+                  <dt>Pênalti: <kbd>F</kbd> <kbd>Espaço</kbd></dt><dd>Batendo: <kbd>F</kbd> paradinha, <kbd>Espaço</kbd> pulinho (antes de soltar o <kbd>K</kbd> ou na corrida); <kbd>Shift</kbd> ao soltar: forte; <kbd>E</kbd>: colocado; <kbd>K</kbd> duas vezes: cavadinha</dd>
+                  <dt>Defesa: <kbd>G</kbd></dt><dd>Segure: o goleiro sai do gol</dd>
+                  <dt>Goleiro: <kbd>O</kbd></dt><dd>Com a bola no pé, na área: pega com a mão (não no recuo de um companheiro)</dd>
+                  <dt>Goleiro</dt><dd>As setas o movem, com e sem a bola nas mãos. Com ela: J rola, L ou K é o chutão, I solta no chão; até 8 s.<span class="so-partida-pen"> No pênalti contra, as setas para a esquerda ou para a direita (para uma das traves) escolhem o canto; sem isso, ele fica no meio</span></dd>
+                  <dt>Defesa: <kbd>J</kbd></dt><dd>Segure: conter (acompanha quem está com a bola)</dd>
+                  <dt>Defesa: <kbd>K</kbd></dt><dd>Dividida (bote em pé)</dd>
+                  <dt>Defesa: <kbd>L</kbd></dt><dd>Carrinho (desliza na bola; errar deixa no chão)</dd>
+                  <dt>Defesa: <kbd>O</kbd></dt><dd>Segure: um companheiro pressiona</dd>
+                  <dt><kbd>R</kbd> <kbd>M</kbd> <kbd>N</kbd></dt><dd>Recomeçar, máquina de passes, marcador (só nos treinos; no Modo Livre, R põe a bola no pé)</dd>
+                  <dt><kbd>C</kbd></dt><dd>Câmera TV / aproximada (no Modo Livre, as 6 câmeras)</dd>
+                  <dt><kbd>H</kbd> / <kbd>Esc</kbd></dt><dd>Esta ajuda / pausa e menu</dd>
+                </dl>
+
+              </section>
+              <section class="ajuda-painel" id="ajuda-pad" role="tabpanel" aria-labelledby="aba-ajuda-pad" hidden>
+                <dl>
+                  <dt class="so-disputa">Pênaltis</dt><dd class="so-disputa">Batendo: o analógico mira, segure <kbd>B</kbd> e solte (dois toques rápidos: cavadinha). Defendendo: o analógico para a esquerda ou a direita da tela antes do chute escolhe o canto</dd>
+                  <dt>Analógico esquerdo</dt><dd>Mover / mirar</dd>
+                  <dt><kbd>A</kbd></dt><dd>Passe. Defesa: segure, conter</dd>
+                  <dt><kbd>B</kbd></dt><dd>Chute. Defesa: dividida</dd>
+                  <dt><kbd>Y</kbd></dt><dd>Ataque: bola enfiada (goleiro com a bola nas mãos: solta no chão). Defesa: segure, o goleiro sai</dd>
+                  <dt><kbd>X</kbd></dt><dd>Lançamento / cruzamento (dois toques: rasteiro). Defesa: carrinho (com a bola alta, lançamento)</dd>
+                  <dt><kbd>RB</kbd></dt><dd>Goleiro com a bola no pé, na área: pega com a mão. Defesa: segure, um companheiro pressiona</dd>
+                  <dt><kbd>LB</kbd></dt><dd>Trocar de jogador; segure: vai para o goleiro (partida)</dd>
+                  <dt>Goleiro</dt><dd>O analógico o move, com e sem a bola nas mãos.<span class="so-partida-pen"> No pênalti contra, o analógico para a esquerda ou para a direita (para uma das traves) escolhe o canto; sem isso, ele fica no meio</span></dd>
+                  <dt><kbd>RT</kbd></dt><dd>Correr (arrancada)</dd>
+                  <dt><kbd>LT</kbd></dt><dd>Modificador (colocado, enfiada alta, cruzamento tenso, proteção)</dd>
+                  <dt>Analógico direito</dt><dd>Escanteio e falta: curva (para o lado: um degrau; segure: repete)</dd>
+                  <dt>Pênalti</dt><dd>Batendo: <kbd>LT</kbd> paradinha, <kbd>LB</kbd> pulinho (antes de soltar o <kbd>B</kbd> ou na corrida); <kbd>RT</kbd> ao soltar: forte; <kbd>RB</kbd>: colocado; <kbd>B</kbd> duas vezes: cavadinha</dd>
+                  <dt><kbd>R3</kbd></dt><dd>Câmera</dd>
+                  <dt><kbd>Start</kbd> / <kbd>View</kbd></dt><dd>Pausa e menu / esta ajuda</dd>
+                  <dt>Na pausa</dt><dd>Cruz ou analógico escolhem, <kbd>A</kbd> confirma, <kbd>B</kbd> volta</dd>
+                </dl>
+                <p class="nota">Segurar o botão carrega a força (cheia em 0,8 s); soltar executa. Com a bola chegando, a jogada sai de primeira.</p>
+              </section>
+              <section class="ajuda-painel" id="ajuda-toque" role="tabpanel" aria-labelledby="aba-ajuda-toque" hidden>
+                <dl>
+                  <dt class="so-disputa">Pênaltis</dt><dd class="so-disputa">Batendo: o analógico mira, segure o CHUTE e solte (dois toques: cavadinha). Defendendo: o analógico para a esquerda ou a direita da tela antes do chute escolhe o canto</dd>
+                  <dt>Metade esquerda</dt><dd>Analógico: encoste o dedo onde quiser e arraste</dd>
+                  <dt>Com a bola</dt><dd>CHUTE (o maior), PASSE (seta), ENFIADA (seta cortando a linha), LANÇAMENTO (curva; dois toques na ponta: cruzamento rasteiro) e CORRER (seta dupla), em arco ao alcance do polegar</dd>
+                  <dt>Sem a bola</dt><dd>TROCAR (o maior; segure: vai para o goleiro), GOLEIRO (segure: ele sai), PRESSÃO (segure: um companheiro aperta), DIVIDIDA (toque: bote; segure: conter), CARRINHO (toque: desliza na bola) e CORRER</dd>
+                  <dt>Goleiro</dt><dd>Segure TROCAR para controlar o goleiro; o analógico o move, com e sem a bola nas mãos. Bola no pé, na área: PEGAR (mão; não aparece no recuo de um companheiro). Bola nas mãos: PASSE rola, LANÇAMENTO ou CHUTE é o chutão, ENFIADA solta no chão, TROCAR passa para um jogador de linha; até 8 s.<span class="so-partida-pen"> No pênalti contra, o analógico para a esquerda ou para a direita (para uma das traves) escolhe o canto; sem isso, ele fica no meio</span></dd>
+                  <dt>Escanteio e falta</dt><dd>O analógico gira a mira; segure CHUTE ou LANÇAMENTO (a força) e arraste o polegar para o lado: a curva (as setinhas no botão; o arco verde junto da bola). Soltar bate</dd>
+                  <dt>Pênalti</dt><dd>Batendo: PARADINHA e PULINHO aparecem (antes de soltar o CHUTE ou na corrida); CORRER ao soltar: forte; CHUTE duas vezes: cavadinha</dd>
+                  <dt>Segurar</dt><dd>Mais força (a barra aparece perto do jogador)</dd>
+                  <dt>Botão do topo</dt><dd>Pausa e menu (Editar time na partida, treinos, câmera)</dd>
+                </dl>
+                <p class="nota">Os botões mostram o ícone e o nome; em Opções, "Nomes nos botões" deixa só o ícone. Tamanho, transparência e o minimapa também ficam em Opções.</p>
+              </section>
+              <p class="nota creditos">Sons da torcida: Work With Sounds / Torsten Nilsson e Gregor Quendel (CC BY 4.0); apito: SpliceSound (CC0). Detalhes em assets/sons/CREDITOS.md.</p>
+            </div>
+          </div>
         </div>
         <!-- a linha dos comandos (só no PC; data-entrada no #menu pelo último meio usado: teclado ou controle) -->
         <div class="pausa-comandos" aria-hidden="true">
@@ -401,85 +482,6 @@
         </div>
         <section class="pausa-time" id="pausa-time" role="region" hidden></section>
       </div>
-    </div>
-  </div>
-
-  <!-- Ajuda: mapa dos botões -->
-  <div id="ajuda" class="sobreposicao" hidden>
-    <div class="janela janela-ajuda" role="dialog" aria-modal="true" aria-labelledby="ajuda-titulo">
-      <div class="janela-topo">
-        <h2 id="ajuda-titulo">Controles</h2>
-        <button class="btn-fechar" type="button" data-cmd="fechar-ajuda" aria-label="Fechar a ajuda">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-        </button>
-      </div>
-      <div class="ajuda-colunas">
-        <section>
-          <h3>Teclado</h3>
-          <dl>
-            <dt class="so-disputa">Pênaltis</dt><dd class="so-disputa">Batendo: as setas miram, segure <kbd>K</kbd> e solte (dois toques rápidos: cavadinha). Defendendo: <kbd>←</kbd> ou <kbd>→</kbd> (esquerda ou direita da tela) antes do chute escolhem o canto; sem isso, o goleiro fica no meio</dd>
-            <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas</dt><dd>Mover / conduzir (mira do passe e do chute)</dd>
-            <dt><kbd>J</kbd></dt><dd>Passe (segure: mais força)</dd>
-            <dt><kbd>K</kbd></dt><dd>Chute (segure: mais força)</dd>
-            <dt><kbd>I</kbd></dt><dd>Bola enfiada (goleiro com a bola nas mãos: solta no chão)</dd>
-            <dt><kbd>L</kbd></dt><dd>Lançamento; na ponta, cruzamento (dois toques: rasteiro). Na defesa, carrinho (com a bola alta, lançamento)</dd>
-            <dt><kbd>Shift</kbd></dt><dd>Correr (arrancada)</dd>
-            <dt><kbd>E</kbd></dt><dd>Modificador: chute colocado, enfiada pelo alto, cruzamento tenso; condução curta e proteção</dd>
-            <dt><kbd>E</kbd> <kbd>E</kbd></dt><dd>Dois toques rápidos: pedalada</dd>
-            <dt><kbd>Q</kbd></dt><dd>Trocar de jogador; segure: vai para o goleiro (partida)</dd>
-            <dt><kbd>Z</kbd> <kbd>X</kbd></dt><dd>Escanteio e falta: curva para a esquerda e para a direita (um toque, um degrau; segure: repete). As setas giram a mira; o anel verde no gramado mostra onde a bola cai</dd>
-            <dt>Pênalti: <kbd>F</kbd> <kbd>Espaço</kbd></dt><dd>Batendo: <kbd>F</kbd> paradinha, <kbd>Espaço</kbd> pulinho (antes de soltar o <kbd>K</kbd> ou na corrida); <kbd>Shift</kbd> ao soltar: forte; <kbd>E</kbd>: colocado; <kbd>K</kbd> duas vezes: cavadinha</dd>
-            <dt>Defesa: <kbd>G</kbd></dt><dd>Segure: o goleiro sai do gol</dd>
-            <dt>Goleiro: <kbd>O</kbd></dt><dd>Com a bola no pé, na área: pega com a mão (não no recuo de um companheiro)</dd>
-            <dt>Goleiro</dt><dd>As setas o movem, com e sem a bola nas mãos. Com ela: J rola, L ou K é o chutão, I solta no chão; até 8 s.<span class="so-partida-pen"> No pênalti contra, as setas para a esquerda ou para a direita (para uma das traves) escolhem o canto; sem isso, ele fica no meio</span></dd>
-            <dt>Defesa: <kbd>J</kbd></dt><dd>Segure: conter (acompanha quem está com a bola)</dd>
-            <dt>Defesa: <kbd>K</kbd></dt><dd>Dividida (bote em pé)</dd>
-            <dt>Defesa: <kbd>L</kbd></dt><dd>Carrinho (desliza na bola; errar deixa no chão)</dd>
-            <dt>Defesa: <kbd>O</kbd></dt><dd>Segure: um companheiro pressiona</dd>
-            <dt><kbd>R</kbd> <kbd>M</kbd> <kbd>N</kbd></dt><dd>Recomeçar, máquina de passes, marcador (só nos treinos; no Modo Livre, R põe a bola no pé)</dd>
-            <dt><kbd>C</kbd></dt><dd>Câmera TV / aproximada (no Modo Livre, as 6 câmeras)</dd>
-            <dt><kbd>H</kbd> / <kbd>Esc</kbd></dt><dd>Esta ajuda / pausa e menu</dd>
-          </dl>
-        </section>
-        <section>
-          <h3>Controle</h3>
-          <dl>
-            <dt class="so-disputa">Pênaltis</dt><dd class="so-disputa">Batendo: o analógico mira, segure <kbd>B</kbd> e solte (dois toques rápidos: cavadinha). Defendendo: o analógico para a esquerda ou a direita da tela antes do chute escolhe o canto</dd>
-            <dt>Analógico esquerdo</dt><dd>Mover / mirar</dd>
-            <dt><kbd>A</kbd></dt><dd>Passe. Defesa: segure, conter</dd>
-            <dt><kbd>B</kbd></dt><dd>Chute. Defesa: dividida</dd>
-            <dt><kbd>Y</kbd></dt><dd>Ataque: bola enfiada (goleiro com a bola nas mãos: solta no chão). Defesa: segure, o goleiro sai</dd>
-            <dt><kbd>X</kbd></dt><dd>Lançamento / cruzamento (dois toques: rasteiro). Defesa: carrinho (com a bola alta, lançamento)</dd>
-            <dt><kbd>RB</kbd></dt><dd>Goleiro com a bola no pé, na área: pega com a mão. Defesa: segure, um companheiro pressiona</dd>
-            <dt><kbd>LB</kbd></dt><dd>Trocar de jogador; segure: vai para o goleiro (partida)</dd>
-            <dt>Goleiro</dt><dd>O analógico o move, com e sem a bola nas mãos.<span class="so-partida-pen"> No pênalti contra, o analógico para a esquerda ou para a direita (para uma das traves) escolhe o canto; sem isso, ele fica no meio</span></dd>
-            <dt><kbd>RT</kbd></dt><dd>Correr (arrancada)</dd>
-            <dt><kbd>LT</kbd></dt><dd>Modificador (colocado, enfiada alta, cruzamento tenso, proteção)</dd>
-            <dt>Analógico direito</dt><dd>Escanteio e falta: curva (para o lado: um degrau; segure: repete)</dd>
-            <dt>Pênalti</dt><dd>Batendo: <kbd>LT</kbd> paradinha, <kbd>LB</kbd> pulinho (antes de soltar o <kbd>B</kbd> ou na corrida); <kbd>RT</kbd> ao soltar: forte; <kbd>RB</kbd>: colocado; <kbd>B</kbd> duas vezes: cavadinha</dd>
-            <dt><kbd>R3</kbd></dt><dd>Câmera</dd>
-            <dt><kbd>Start</kbd> / <kbd>View</kbd></dt><dd>Pausa e menu / esta ajuda</dd>
-            <dt>Na pausa</dt><dd>Cruz ou analógico escolhem, <kbd>A</kbd> confirma, <kbd>B</kbd> volta</dd>
-          </dl>
-          <p class="nota">Segurar o botão carrega a força (cheia em 0,8 s); soltar executa. Com a bola chegando, a jogada sai de primeira.</p>
-        </section>
-        <section>
-          <h3>Toque</h3>
-          <dl>
-            <dt class="so-disputa">Pênaltis</dt><dd class="so-disputa">Batendo: o analógico mira, segure o CHUTE e solte (dois toques: cavadinha). Defendendo: o analógico para a esquerda ou a direita da tela antes do chute escolhe o canto</dd>
-            <dt>Metade esquerda</dt><dd>Analógico: encoste o dedo onde quiser e arraste</dd>
-            <dt>Com a bola</dt><dd>CHUTE (o maior), PASSE (seta), ENFIADA (seta cortando a linha), LANÇAMENTO (curva; dois toques na ponta: cruzamento rasteiro) e CORRER (seta dupla), em arco ao alcance do polegar</dd>
-            <dt>Sem a bola</dt><dd>TROCAR (o maior; segure: vai para o goleiro), GOLEIRO (segure: ele sai), PRESSÃO (segure: um companheiro aperta), DIVIDIDA (toque: bote; segure: conter), CARRINHO (toque: desliza na bola) e CORRER</dd>
-            <dt>Goleiro</dt><dd>Segure TROCAR para controlar o goleiro; o analógico o move, com e sem a bola nas mãos. Bola no pé, na área: PEGAR (mão; não aparece no recuo de um companheiro). Bola nas mãos: PASSE rola, LANÇAMENTO ou CHUTE é o chutão, ENFIADA solta no chão, TROCAR passa para um jogador de linha; até 8 s.<span class="so-partida-pen"> No pênalti contra, o analógico para a esquerda ou para a direita (para uma das traves) escolhe o canto; sem isso, ele fica no meio</span></dd>
-            <dt>Escanteio e falta</dt><dd>O analógico gira a mira; segure CHUTE ou LANÇAMENTO (a força) e arraste o polegar para o lado: a curva (as setinhas no botão; o arco verde junto da bola). Soltar bate</dd>
-            <dt>Pênalti</dt><dd>Batendo: PARADINHA e PULINHO aparecem (antes de soltar o CHUTE ou na corrida); CORRER ao soltar: forte; CHUTE duas vezes: cavadinha</dd>
-            <dt>Segurar</dt><dd>Mais força (a barra aparece perto do jogador)</dd>
-            <dt>Botão do topo</dt><dd>Pausa e menu (Editar time na partida, treinos, câmera)</dd>
-          </dl>
-          <p class="nota">Os botões mostram só o ícone; o nome aparece com o botão "Nomes nos botões" no alto do menu. Tamanho e transparência: menu, "Controles de toque". Minimapa: menu, botão "Minimapa" no alto.</p>
-        </section>
-      </div>
-      <p class="nota creditos">Sons da torcida: Work With Sounds / Torsten Nilsson e Gregor Quendel (CC BY 4.0); apito: SpliceSound (CC0). Detalhes em assets/sons/CREDITOS.md.</p>
     </div>
   </div>
 

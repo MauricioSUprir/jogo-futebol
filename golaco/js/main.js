@@ -169,7 +169,8 @@ import { criarPartida, passoPartida, entradaDemoPartida, minutoDeJogo, acrescimo
 // o tempo de jogo e a dificuldade (item 33; puro, fora do fecho do hash: os ciclos da pausa, os textos, o pedido do TM)
 import { ajustesDoPedido, classicoDoPedido, notasOcultasDoPedido, mataMataDoPedido, minutosValidos, nivelValido, proximaDuracao, proximoNivel, duracaoAnterior, nivelAnterior, maisFacil, nivelDoPasso, textoDuracao, textoNivel, resultadoComAjustes } from './ajustes-partida.js';
 // o relógio do placar em MM:SS (item 32): a conta pura FORA do fecho do hash (só lê m.tick e m.partida)
-import { segundoDeJogo } from './relogio-placar.js';
+import { segundoDeJogo, textoMinuto } from './relogio-placar.js';
+import { capitaoDe } from './capitao.js';
 import { montarFalta } from './faltas.js';
 import { pressionadorVisivel } from './defesa.js';
 // a bola alta (o mesmo predicado que barra o disparo do carrinho): na defesa, o L e o X apertados com ela ficam LANÇAMENTO
@@ -210,7 +211,7 @@ import { registrarElenco } from './elenco.js';
 // replays nas paradas: o classificador de lances (puro; fora do fecho do hash: só lê o mundo e os eventos)
 import { criarLances, lancesPasso, decidirReplay, registrarReplay, montaNoProximoPasso, REPLAY_PARADA } from './lances.js';
 // a súmula da partida (o resultado do TM e as estatísticas das cenas; puro, só lê: fora do fecho do hash)
-import { criarSumula, sumulaPasso, resultadoTM, minutoTM, estatisticas as estatisticasDaSumula, autoresPorTime, melhorEmCampo } from './sumula.js';
+import { criarSumula, sumulaPasso, resultadoTM, minutoTM, acrescimoTM, estatisticas as estatisticasDaSumula, autoresPorTime, melhorEmCampo } from './sumula.js';
 // a pausa do item 58: o cartão do meu time lê o rascunho da escalação (o time que VAI valer, com a edição na fila) — puros, só
 // leem; a cor do time sem o TM é a da escalação do pré-jogo
 import { rascunhoDe } from './escalacao.js';
@@ -413,7 +414,7 @@ function temWebGL2() {
 // (aoAbrirMenu: a pausa abriu — o cartão do time e a competição são refeitos: atualizarPausa)
 // (assistindo, item 39: a pausa sem o Editar time, como a do travado — ninguém do time é da pessoa)
 const hud = criarHud({ aoComando: comando, tm: TM ? { trava: TRAVA_TM != null || ASSISTIR_TM, timeHumano: TIME_HUMANO } : null, online: ONLINE,
-  aoAbrirMenu: () => atualizarPausa(true),
+  aoAbrirMenu: () => { redesenharPausa(); atualizarPausa(true); },
   aoFaixaFinal: final => { if (!final) try { entrada?.reposicionar?.(); } catch (_) { /* antes de a entrada existir */ } },
   layoutToque: () => { try { return entrada?.layoutToque?.() ?? null; } catch (_) { return null; } } });
 // "Editar time" (partida; editor-time.js sob demanda: carregarSobDemanda): a tela entrega a edição no PRONTO (aoPronto)
@@ -590,8 +591,9 @@ const SOB = {
   },
   editor: {
     carga: null, ok: false,
-    baixar: () => { pedirFontesDisp(); return Promise.all([import('./editor-time.js'), cssSobDemanda('css/editor.css', 'css/prejogo.css')]).then(([md]) => md); },
-    criar(md) { editor = md.criarEditorTime({ raiz: document.getElementById('editar-time'), aoPronto: ed => aoPronto(ed), aoFechar: () => aoFecharEditor(), notasOcultas: NOTAS_OCULTAS }); },
+    // (item 105: a Inter TM da pausa também — o texto do editor é o da tela antes do jogo, com e sem ?tm — sem esperar por ela)
+    baixar: () => { fontesPausa(); return Promise.all([import('./editor-time.js'), cssSobDemanda('css/editor.css', 'css/prejogo.css')]).then(([md]) => md); },
+    criar(md) { editor = md.criarEditorTime({ raiz: document.getElementById('editar-time'), aoPronto: ed => aoPronto(ed), aoFechar: () => aoFecharEditor(), notasOcultas: NOTAS_OCULTAS, camisas: t => camisasDoTime(mundo, t) }); },
   },
   // as cenas das paradas (o cartão e o intervalo): as cenas puras, as constantes delas (js/cenas-config.js chega junto, pelo
   // import delas), o cartão 3D, a tela das tarjas e o CSS dela (antes do prejogo.css, como o do editor); o guardador de lances
@@ -1758,7 +1760,7 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   torcida.atualizar(agoraMs / 1000, emocao, cam.camera, som ? som.relogioBatida : null, renderizar, cam.misturaBolaParada > 0 ? cam.camera.position : null);
   if (som) som.atualizar(emocao, pausado(), agoraMs / 1000);
   const td0 = performance.now();
-  if (renderizar) cena3d.desenhar(cam.camera);
+  if (renderizar) { cena3d.desenhar(cam.camera); desenhos3d++; }
   const td1 = performance.now();
   render.bola.x = _bp.x; render.bola.y = _bp.y; render.bola.z = _bp.z;
   render.jogador.x = hx; render.jogador.z = hz;
@@ -2869,7 +2871,7 @@ function desenharReplay(dt, agoraMs, renderizar = true) {
   hud.placar(mundo.placar?.[0] ?? 0, mundo.placar?.[1] ?? 0);
   hud.relogio(mundo.partida && !disputaModo(mundo) && !mundo.livre ? lerRelogio() : null);
   { const ms = performance.now() - tq; custoReplay.v[custoReplay.n & 4095] = ms; custoReplay.n++; custoReplay.ms += ms; }
-  if (renderizar) cena3d.desenhar(diretor.camera);
+  if (renderizar) { cena3d.desenhar(diretor.camera); desenhos3d++; }
   render.bola.x = _bpR.x; render.bola.y = _bpR.y; render.bola.z = _bpR.z;
   const cp = diretor.camera.position;
   render.camera.x = cp.x; render.camera.y = cp.y; render.camera.z = cp.z;
@@ -3246,10 +3248,38 @@ function quadroCorpo(agoraMs, desenhar = true) {
   }
   // a faixa ENTRA/SAI no relógio do laço (na cena, a página do plano; no jogo, pelo tempo)
   hud.faixaSubstQuadro(agoraMs, cenaSub ? infoFaixaCena() : null);
-  // em pé no celular a tela "Gire o celular" cobre tudo: não gasta bateria desenhando por baixo
-  if (diretor && diretor.ativo && !cenaSub && !cenaCartao) desenharReplay(dt, agoraMs, desenhar && !retratoBloqueado());
+  // em pé no celular a tela "Gire o celular" cobre tudo: não gasta bateria desenhando por baixo; com a pausa aberta fora do online
+  // o 3D fica PARADO (item 96): só o som e, quando algo muda, um quadro novo
+  if (pausaParada()) quadroParado(agoraMs);
+  else if (diretor && diretor.ativo && !cenaSub && !cenaCartao) desenharReplay(dt, agoraMs, desenhar && !retratoBloqueado());
   else desenharQuadro(dt, agoraMs, desenhar && !retratoBloqueado());
   adaptarQualidade(dtReal, agoraMs);
+}
+
+// ------------------------------------------------------------------ (item 96) a pausa aberta com o 3D parado
+// Com a pausa (a Ajuda é um nível dela) ou o Editar time abertos FORA do online (lá o jogo anda por baixo, de propósito), o mundo
+// está congelado: desenhar a cena inteira a cada quadro só gastava bateria e esquentava o celular. O quadro que está na tela fica
+// (a tela guarda o último desenho) e só se desenha de novo quando algo muda o que ela mostra: ao abrir (os primeiros
+// PAUSA_QUADROS quadros: o HUD sai e o som abafa), num comando da pausa (a qualidade, o horário, a câmera, os do Livre),
+// na mudança de tamanho, no contexto recriado e na volta do Editar time. A torcida e as bandeiras param junto (o jogo está
+// congelado). O som continua a cada quadro (a torcida abafada da pausa e os cantos que acabam). Só desenho e página: o mundo e o
+// hash não mudam. ?pausa3d=1 desenha como antes (comparações).
+const PAUSA_QUADROS = 2;
+const PAUSA_DESENHA = params.get('pausa3d') === '1';
+let pausaQuadros = 0, pausaVista = false, desenhos3d = 0;
+/** Pede quadros novos com a pausa aberta (algo mudou o que o 3D mostra). */
+function redesenharPausa(n = PAUSA_QUADROS) { if (n > pausaQuadros) pausaQuadros = n; }
+/** Este quadro fica sem o 3D? (a pausa ou o editor abertos, fora do online, dos prints e da tela antes do jogo; nada pedido) */
+function pausaParada() {
+  const aberta = !mundo.online && !PRINTS && !PAUSA_DESENHA && (hud.menuAberto || hud.ajudaAberta || !!editor?.aberto);
+  if (!aberta) { pausaVista = false; return false; }
+  if (!pausaVista) { pausaVista = true; redesenharPausa(); }
+  if (pausaQuadros > 0) { pausaQuadros--; return false; }
+  return true;
+}
+/** O quadro sem o 3D: só o som (a mixagem da pausa e os cantos que acabam). */
+function quadroParado(agoraMs) {
+  if (som) som.atualizar(emocao, true, agoraMs / 1000);
 }
 
 /**
@@ -3573,6 +3603,7 @@ function desenharAgora() {
 
 function redimensionar() {
   const w = window.innerWidth, h = window.innerHeight;
+  redesenharPausa();
   // (a tela cedo liga o resize antes do 3D: item 106)
   cena3d?.redimensionar(w, h);
   campo?.definirAlturaTela(h);
@@ -3596,7 +3627,8 @@ function tratarAcao(a) {
   if (pp && pp.aberta) {
     if (a.startsWith('menu-')) { if (hud.menuAberto || hud.ajudaAberta) hud.navegarPad(a.slice(5)); else if (!editor?.aberto) pp.acao(a); return; }
     if (editor?.aberto) { if (a === 'pausa') editor.voltar(); return; }
-    if (hud.ajudaAberta) { if (a === 'pausa' || a === 'ajuda') { hud.fecharAjuda(); voltarParaTela(); } return; }
+    // (a Ajuda é um nível da pausa desde o item 94: o H a fecha — de volta ao 1º nível se veio dele, ou à tela —; o P fecha tudo)
+    if (hud.ajudaAberta && a === 'ajuda') { hud.fecharAjuda(); if (!hud.menuAberto) voltarParaTela(); return; }
     if (hud.menuAberto) { if (a === 'pausa') { hud.fecharMenu(); voltarParaTela(); } return; }
     if (a === 'qps') { mostrarPainel(!hud.qpsVisivel); return; }
     pp.acao(a);
@@ -3625,7 +3657,7 @@ function tratarAcao(a) {
   if (cenaFim && !(cenaFim.tipo === 'fim' && cenaFim.geral) && !pausado() && a !== 'qps' && a !== 'pausa') { proximoBlocoFim(); return; }
   if (a === 'pular') return;
   if (a === 'pausa') {
-    if (hud.ajudaAberta) { hud.fecharAjuda(); return; }
+    // (o P e o Start fecham tudo, também com a Ajuda à vista: ela é um nível da pausa desde o item 94)
     if (hud.menuAberto) hud.fecharMenu(); else { entrada.soltarTudo(); hud.abrirMenu(); }
     return;
   }
@@ -3690,6 +3722,7 @@ function aoPronto(ed) {
 }
 function aoFecharEditor() {
   entrada?.soltarTudo();
+  redesenharPausa();
   // (com a tela antes do jogo ou o pré-jogo, a entrada continua bloqueada: só a tela e o diretor recebem)
   if (!pp?.aberta && !(prejogo && prejogo.ativo)) entrada?.bloquear?.(false);
 }
@@ -3746,6 +3779,10 @@ function dadosPausaTime() {
     fichas.push({ vaga: v.id, fila: v.fila, col: v.col, id, num: f?.num ?? '', nome: f?.camisa ?? f?.nome ?? '', gol: v.pos === 'GOL',
       amarelos: cartoes[id] ?? 0, expulso, entra: entra.has(id), voce: id === voce });
   }
+  // (item 97) o capitão: a regra da fila do pré-jogo (capitao.js) no time que vai valer — sem os expulsos e o goleiro da vaga dele
+  const gol = fichas.find(x => x.gol && !x.expulso)?.id ?? null;
+  const cap = capitaoDe(fichas.filter(x => !x.expulso).map(x => x.id), id => fichaDe(id), gol);
+  for (const x of fichas) x.capitao = x.id === cap;
   const chaveGol = el?.uniforme?.goleiro ?? `goleiro${T}`;
   return {
     nome: el?.nome ?? hud.times[T]?.nome ?? '', sigla: el?.sigla ?? '', escudo: document.getElementById(`escudo-${T}`)?.getAttribute('href') ?? null,
@@ -3967,20 +4004,28 @@ const corTexto = hex => {
   const v = parseInt(m[1], 16), r = (v >> 16) / 255, g = ((v >> 8) & 255) / 255, b = (v & 255) / 255;
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? '#050807' : '#ffffff';
 };
+/** As camisas de linha e do goleiro do time t ({corpo, acento, texto}): a da tela antes do jogo e (item 105) a do busto das cartas do
+ * Editar time. */
+function camisasDoTime(m, t) {
+  const el = ELENCOS[m.times?.[t]?.elenco];
+  const kL = el?.uniforme?.linha ?? `linha${t}`, kG = el?.uniforme?.goleiro ?? `goleiro${t}`;
+  const cL = IDENT?.kits?.[kL] ?? KITS[kL] ?? KITS[`linha${t}`], cG = IDENT?.kits?.[kG] ?? KITS[kG] ?? KITS[`goleiro${t}`];
+  return {
+    camisa: { corpo: cL?.camisa, acento: cL?.acento, texto: corTexto(cL?.camisa) },
+    camisaGol: { corpo: cG?.camisa, acento: cG?.acento, texto: corTexto(cG?.camisa) },
+  };
+}
 /** Os dados da tela (prepartida.js dadosDaPartida: só lê o mundo) com o que é da página: escudos, cores, textos. */
 function dadosPrepartida() {
   const m = mundo;
   const nomesOn = ONLINE_TM ? PEDIDO_TM.online.nomes : ['Lado 0', 'Lado 1'];
   const times = [0, 1].map(t => {
     const el = ELENCOS[m.times?.[t]?.elenco];
-    const kL = el?.uniforme?.linha ?? `linha${t}`, kG = el?.uniforme?.goleiro ?? `goleiro${t}`;
-    const cL = IDENT?.kits?.[kL] ?? KITS[kL] ?? KITS[`linha${t}`], cG = IDENT?.kits?.[kG] ?? KITS[kG] ?? KITS[`goleiro${t}`];
     const e = IDENT?.times?.[t]?.escudo;
     const simbolo = el && document.getElementById(`escudo-${el.id}`) ? `escudo-${el.id}` : e?.simbolo ?? null;
     return {
       escudo: e?.url ? { url: e.url } : simbolo ? { simbolo } : null,
-      camisa: { corpo: cL?.camisa, acento: cL?.acento, texto: corTexto(cL?.camisa) },
-      camisaGol: { corpo: cG?.camisa, acento: cG?.acento, texto: corTexto(cG?.camisa) },
+      ...camisasDoTime(m, t),
       pessoa: m.online ? String(nomesOn?.[t] ?? '') : null,
     };
   });
@@ -4465,8 +4510,8 @@ function mostrarSimulando() {
   // minuto (o hud.relogio sai cedo e só escreve o que mudou). A disputa não tem relógio: o placar dela fica sem ele também
   // enquanto simula
   hud.relogio(disputaModo(mundo) ? null : lerRelogio());
-  // (a disputa do mata-mata, item 37: o placar do jogo e o da disputa)
-  const t = disputaModo(mundo) ? textoPlacar() : mundo.disputa ? textoPlacarDisputa() : `${minutoTM(mundo)}' · ${textoPlacar()}`;
+  // (a disputa do mata-mata, item 37: o placar do jogo e o da disputa; o minuto nos acréscimos "45+2'", como a tarja: item 82)
+  const t = disputaModo(mundo) ? textoPlacar() : mundo.disputa ? textoPlacarDisputa() : `${textoMinuto(minutoTM(mundo), acrescimoTM(mundo))} · ${textoPlacar()}`;
   if (t === textoSimulando) return;
   textoSimulando = t;
   hud.faixa({ titulo: mundo.disputa ? 'Simulando o resto da disputa…' : 'Simulando o resto da partida…', placar: t });
@@ -4598,7 +4643,7 @@ function atualizarBancoHud() {
 }
 function mostrarAvancando() {
   hud.relogio(lerRelogio());
-  const t = `${minutoTM(mundo)}' · ${textoPlacar()}`;
+  const t = `${textoMinuto(minutoTM(mundo), acrescimoTM(mundo))} · ${textoPlacar()}`;
   if (t === textoSimulando) return;
   textoSimulando = t;
   hud.faixa({ titulo: 'Avançando até a sua entrada…', placar: t });
@@ -4663,6 +4708,9 @@ function comando(c, v, opc) {
   comandosVistos.push([c, v ?? null]);
   if (comandosVistos.length > 400) comandosVistos.splice(0, 200);
   if (comandosSecos?.has(c)) return;
+  // (item 96) com a pausa aberta o 3D está parado: o comando pode mudar o que ele mostra (a qualidade, o horário, a câmera, os do
+  // Livre) — os quadros seguintes desenham
+  redesenharPausa();
   // Modo Livre: o submenu Jogadores e os recomeços (livre-pagina.js); com a tela antes do jogo, o Voltar dos submenus volta à
   // tela e o Jogar de dentro do submenu Jogadores começa (item 64)
   if (pp?.aberta && (c === 'livre-voltar' || c === 'livre-jogar')) {
@@ -4773,7 +4821,8 @@ function comando(c, v, opc) {
           .catch(() => { /* o navegador recusou: segue sem tela cheia */ });
       }
       break;
-    case 'fechar-ajuda': hud.fecharAjuda(); break;
+    // (a Ajuda aberta pelo H na tela antes do jogo: o Voltar dela fecha a pausa e volta à tela)
+    case 'fechar-ajuda': hud.fecharAjuda(); if (pp?.aberta && !hud.menuAberto) voltarParaTela(); break;
     // a qualidade (item 45, C12): pela pausa com a tela "Ajustando os gráficos…"; a API dos testes (opc.imediato) troca já
     case 'qualidade': if (opc?.imediato) trocarQualidadeJa(v); else trocarQualidadePelaPausa(v); break;
     case 'hora':
@@ -5020,6 +5069,7 @@ async function iniciar() {
   // contexto restaurado, um quadro já — com a pausa aberta ou o relógio manual ninguém mais desenharia
   cena3d.aoRecriar(ev => {
     aquecerMira();
+    redesenharPausa();
     if (ev.motivo === 'contexto') { try { desenharAgora(); } catch (e) { console.error('contexto restaurado: o quadro falhou', e); } }
   });
   // o torcedor 3D de perto (item 69, PR 2) senta nas cadeiras 3D quando elas chegam (render/torcedor3d.js)
@@ -5099,6 +5149,8 @@ async function iniciar() {
   prejogo = criarPrejogo({
     cena3d, cam, jog3d, bola3d, campo, torcida, som: () => som, mundo: () => mundo, hora: () => hora, qualidade: () => qAtual,
     comToque: () => document.documentElement.classList.contains('com-toque'), aoFim: fimDoPrejogo, identidade: IDENT,
+    // (item 110) a foto da edição pro nas cartas da escalação (no PC): só a já decodificada
+    fotoDe: id => fotoPronta(id),
   });
   marcarPrejogo();
   marcarSubst();
@@ -5654,7 +5706,7 @@ const api = {
   /**
    * A pausa do item 58 (testes): aberta, o nível ('acoes', 'opcoes', 'modos', 'estatisticas', 'livre', 'camera-livre'), sub(nome)
    * abre um submenu (null volta), tela = o que o cartão e a tabela desenham (js/pausa-tela.js estado), pronta = o módulo chegou,
-   * carregar() (Promise), dados() = os do cartão agora.
+   * carregar() (Promise), dados() = os do cartão agora; desenhos3d e parada (item 96: o 3D parado com a pausa aberta).
    */
   pausa: {
     get aberta() { return hud.menuAberto; },
@@ -5665,6 +5717,9 @@ const api = {
     carregar() { return carregarSobDemanda('pausa').then(() => true); },
     dados() { return dadosPausaTime(); },
     competicao: () => textoCompeticao(),
+    /** (item 96) os desenhos do 3D até agora (o quadro e o replay; a tela antes do jogo conta à parte) e se o quadro está parado */
+    get desenhos3d() { return desenhos3d; },
+    get parada() { return pausaVista && pausaQuadros === 0; },
   },
   /** Os comandos que chegaram ao comando() ([c, v]; os últimos 200–400) e os "secos" (só registrados: null = todos executam). */
   get comandosVistos() { return comandosVistos.map(x => x.slice()); },

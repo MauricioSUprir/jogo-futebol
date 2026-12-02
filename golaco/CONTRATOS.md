@@ -7715,3 +7715,45 @@ mudam. Pesquisa: `PESQUISA-ETAPA5.md` "O físico de cada jogador".
   pose e a expressão do índice (`foto.av`, o R7) são as medidas na foto usada.
 - O autor do crédito sai do nome do modelo Creator quando a página o usa (`commons_paginas.py autor_da_celula`).
 - O índice, as texturas, as formas e os créditos saem do `processar_liga.py` da árvore; quem não mudou fica com os mesmos bytes.
+
+## As telas da categoria F (02/12; itens 82, 83, 94, 96, 97, 103, 104, 105 e 110; complementa "Pausa (item 58)", "Tela antes do jogo (item 64)", "Pré-jogo", "Cenas das paradas" e "Placar (17/10)")
+
+- **O minuto dos acréscimos (item 82).** A súmula (`sumula.js`, fora do fecho) põe no gol e no cartão dos acréscimos o campo
+  OPCIONAL `acrescimo` (os minutos já decorridos: `acrescimoTM(m)`, a mesma conta do "+N" do placar; ausente no tempo normal). O
+  texto é `relogio-placar.js textoMinuto(minuto, acrescimo)` ("45+2'", "90+3'"; sem acréscimo, "45'"), usado pela tarja das cenas
+  (`cenas-tela.js textoAutor`) e pelas faixas do "Simular o resto" e do "Avançar até entrar" (`main.js`). O `resultadoTM` NÃO muda:
+  o minuto vai ao TM como antes (45/90) e com as mesmas chaves.
+- **O capitão (item 97).** `capitao.js capitaoDe(ids, ficha, excluir)` (puro, fora do fecho) é a ÚNICA regra: o de linha de maior
+  nível; empate, o menor número. A fila do pré-jogo (`cortejo.js`, excluindo o goleiro) e o cartão da pausa (`main.js
+  dadosPausaTime`, no time que vai valer, sem os expulsos) a chamam. O "C" (`.pt-capitao`) é desenho; o resumo do leitor de tela
+  diz "Capitão: N Nome.". O fôlego espera o cansaço na partida.
+- **A pausa com o 3D parado (item 96).** Com a pausa, a Ajuda ou o Editar time abertos, fora do online, dos prints e do
+  `?pausa3d=1`, o laço não desenha: `main.js pausaParada()` deixa passar só os `PAUSA_QUADROS` (2) quadros pedidos por
+  `redesenharPausa()` — a abertura da pausa, todo `comando()`, o `redimensionar`, o `cena3d.aoRecriar` e a volta do Editar time.
+  Peça nova da pausa que muda o que se vê atrás dela chama `redesenharPausa()`. O som continua a cada quadro. API:
+  `__golaco.pausa.desenhos3d` (a conta dos desenhos) e `parada`.
+- **A Ajuda é um nível da pausa (item 94).** `#ajuda` é um submenu do `#menu` (`hud.js SUBMENUS.ajuda`), não uma sobreposição: o
+  Voltar, o título e as abas Teclado · Controle · Toque (`role=tablist`; a aba do aparelho em uso, pelo `#menu[data-entrada]`); só a
+  lista (`.ajuda-conteudo`, `data-foco="rolar"`) rola, dentro da faixa. Controle: cima/baixo rolam a lista, esquerda/direita trocam a
+  aba. O H abre e fecha (de volta ao 1º nível se veio dele; na tela antes do jogo, à tela); o P e o Start fecham tudo; o Esc volta um
+  nível. `hud.ajudaAberta` = o menu aberto com esse submenu; `hud.abrirAjuda()` abre a pausa se ela estiver fechada.
+- **Os nomes nos discos da Visão tática (item 103).** `prepartida.js etiquetasVisao(L, V, nomes, medir)` (puro; `PREPARTIDA.etiqueta`)
+  põe o nome de camisa embaixo, em cima ou ao lado de cada disco, na largura que sobra sem encostar em disco, nome, borda do campinho
+  nem cantos; com menos de 370 px de altura de tela no celular, nenhum. A tela só desenha (`.pp-etq.fixo`).
+- **O selo da competição no PC (item 104).** No PC a faixa da competição leva o escudo desenhado (`prepartida-tela.js IC.selo`, a
+  altura da faixa, 6vh: de 5% a 11% da altura) e o nome a 2,9vh; no celular, o ícone de sempre. O pedido do TM manda o nome, não a
+  logo.
+- **A foto nas cartas da escalação (item 110).** `escalacao-tela.js fotoNaCarta(T, alturaTela)` (puro): no PC, a foto quadrada ao
+  lado do número com 0,44 da altura da carta, só onde a carta inteira cabe com ela; no celular (≤ 480 px de altura) 0. A foto é a
+  `fotoDe(id)` do `criarEscalacaoTela(raiz, ident, {fotoDe})` (`main.js fotoPronta`: só a já decodificada); a que chega depois entra
+  no próximo quadro. A conta do item 29 (`tamanhoEscalacao`, `tamanhosDasFolhas`) não muda.
+- **O Editar time com a cara da tela antes do jogo (item 105).** `carta-tm.js` (puro, fora do fecho; sob demanda) guarda a
+  `raridade(nota)` (os cortes do `ultimate.js rarOf`; o `prepartida.js` a reexporta) e o `svgBusto(camisa, classe)`. As cartas do
+  campinho levam a classe `r-b|s|g|l` pela nota MOSTRADA (`r-n` com as notas escondidas), a moldura `.c-mold` (camada atrás do
+  conteúdo, z-index −1 com `isolation`; o botão não recorta: o anel do foco fica fora do chanfro), o filete `.c-filete` e o busto
+  `.c-rosto` na camisa do time (`opc.camisas(timeId)` do `criarEditorTime`; no goleiro, a do goleiro). O busto entra pelo
+  `ladoRetrato(modo, cw, ch, letraNome)` (≥ 24 px, ≤ 45% da carta; nunca no celular deitado) e sai do campinho inteiro se uma linha
+  de cima não couber. O texto do editor é a Inter TM (`--fonte` na `.editor`), pedida junto com o módulo (`main.js fontesPausa`).
+- **O orçamento do HUD do celular (item 83).** O `teste-hud-minimo` H1g (`--so-grade`) mede a régua do H1 em 19 telas deitadas de
+  aparelho, com e sem entalhe, em 4 letras (DejaVu, Roboto, a Inter TM no lugar da SF Pro e a cara do TM). Peça nova no topo ou na
+  faixa de baixo do celular passa nele e no H1. O `navegador.mjs` serve o CSS do Google Fonts como `text/css`.
