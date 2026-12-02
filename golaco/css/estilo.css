@@ -190,7 +190,8 @@ html.em-partida .painel-jogo { display: none; }
   color: var(--texto); background: var(--painel); border: 1px solid var(--linha); border-radius: 10px;
   pointer-events: auto;
 }
-.btn-menu svg { width: 22px; height: 22px; }
+/* (item 42) a caixa justa nas 3 linhas do ≡ (o desenho de 22 px igual; o viewBox recortado no index.html) */
+.btn-menu svg { width: 18px; height: 12px; }
 .btn-menu:hover, .btn-menu:focus-visible { border-color: var(--verde); color: var(--verde); outline: none; }
 /* partida: só o ícone, com sombra, sem o painel (44 px: o mínimo da Apple para toque) */
 html.em-partida .btn-menu { width: 44px; height: 44px; background: transparent; border-color: transparent; }

@@ -2098,7 +2098,7 @@ tapando e atrapalhando o jogo" (60). Pesquisa e medidas em `PESQUISA-ESTADIO.md`
   `__golaco.nomeCantoDeTeste(spec | 'nenhum' | null)` e `__golaco.nomeCantoEstado`.
 - **Orçamento** (`teste-hud-minimo`): o nome conta no H1 (o mais largo, forçado no canto da fase) e a régua mede pelo que se
   vê a caixa `[data-caixa]` sem fundo, sem borda e sem sombra (a união dos filhos visíveis: o ≡ da partida, alvo de 44×44
-  transparente, conta o ícone de 22×22). H2: o nome é exceção escrita, só "número nome". Testes: `teste-entrada` (E-faixa),
+  transparente, conta o ícone: 22×22 até o item 42, 18×12 desde ele — a caixa justa nas 3 linhas, o mesmo desenho). H2: o nome é exceção escrita, só "número nome". Testes: `teste-entrada` (E-faixa),
   `teste-hud-minimo` (H1, H2, H12a–f, H13a–g), `teste-controles` (o nome não pega toque; os layouts de 70–140% com os dois
   nomes), `teste-tm-tela` 5b, `teste-substituicao-tela` T8, `teste-penaltis-tela` 1b.
 - **Medidas** (base 643e2a87 → PR, `teste-hud-minimo`, `teste-entrada`): faixa livre embaixo do arco 12,0 → 22,0 px; o
@@ -5316,8 +5316,8 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   do jogo." / "{nome} ainda está no pré-jogo." no lugar de "A conexão parou". Sem Personalizar no online (v1; item 107).
 - **O sinal da conexão (item 42, 02/12; no lugar do selo de texto "Conexão instável")**: `#online-sinal[data-caixa="sinal"]` DENTRO
   do `#hud` (o orçamento do HUD o conta; some com o HUD no pré-jogo e na tela antes do jogo; inert com a pausa), 3 barras em SVG sem
-  texto (`role="img"`, o `aria-label` "Sinal da conexão: bom | razoável | fraco | instável | medindo"), 14×14 px (16 no PC) a 6 px à
-  esquerda do ícone do ≡, na altura dele, dentro do alvo de 44 px do ≡ e sem pegar toque. As barras (`online-pagina.js`, puras:
+  texto (`role="img"`, o `aria-label` "Sinal da conexão: bom | razoável | fraco | instável | medindo"), 14×14 px (16 no PC) a 8 px à
+  esquerda das linhas do ≡, na altura dele, dentro do alvo de 44 px do ≡ e sem pegar toque. As barras (`online-pagina.js`, puras:
   `leituraSinal`, `proximoSinal`, `criarMedidorSinal`, `SINAL`) = a MENOR de duas réguas do RTT dos últimos 3 s (o `s.rtts` do
   `online.js`, as amostras dos pacotes que chegaram na janela, no mínimo as 6 últimas): a mediana pelas faixas da linha "Conexão
   boa/razoável/lenta" do lobby do TM (≤ 80 / ≤ 160 ms) e o p95 pelo atraso D que o lockstep consegue esconder (≤ 160 ms: D ≤ 6;
@@ -5333,7 +5333,11 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   = instável em ≤ 1,3 s), `teste-online-tela --so p12` (a rede de mentira do BroadcastChannel: `?atrasoRede=<ms>` e
   `__golaco.online.redeTeste({atraso, corte})`, SÓ no transporte dos testes; o sinal forçado por `__golaco.online.sinalDeTeste`) e
   `teste-hud-minimo --so-online` (H15: a área com ele nas 4 telas ≤ 11/12%, nada encosta nele com os botões de 70 a 140%, 0
-  caracteres, o PC ≤ 2,5%). Achado: o degrau do O2 ("20 → 120 → 20 ms") só mudava a latência se um quadro caísse naquele ms exato —
+  caracteres, o PC ≤ 2,5%). Com a letra do CI (a DejaVu Sans, a mais larga: o H1g do item 83) o sinal não cabia (667×375 11,05%, 640×360 11,03%;
+  sem ele 10,95%) e nem com 10 px (11,00%): a caixa do ícone do ≡ ficou JUSTA nas 3 linhas (`index.html` o viewBox `2.1818 5.4545
+  19.6364 13.0909`, `estilo.css` 18 × 12 px; o mesmo desenho do viewBox 24 a 22 px, com as bordas no pixel inteiro dentro do alvo
+  de 44 e do botão de 48 — 0 pixel diferente em 844×390, 1280×720 e no treino), porque o orçamento conta o ≡ pelo que se vê e a caixa
+  de 22 × 22 contava as margens vazias. Com a DejaVu: 667×375 10,91%, 640×360 10,89%, 568×320 11,80%; o H1g 10,95 → 10,81%. Achado: o degrau do O2 ("20 → 120 → 20 ms") só mudava a latência se um quadro caísse naquele ms exato —
   a volta para 20 ms nunca acontecia (o degrau agora é no relógio da rede).
 - **O convite pela lista de amigos (item 43, 02/12; só no TM — o golaço não muda)**: na sala esperando do Online 3D
   (`legacy-total-match/js/online3d.js`, protocolo na seção 1 do topo) o anfitrião vê "Chamar um amigo" com os amigos dele do TM ao

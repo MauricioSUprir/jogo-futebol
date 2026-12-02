@@ -136,7 +136,8 @@ const pronta = pg => pg.waitForFunction(() => window.__golaco && window.__golaco
 
 // formas do HUD visíveis (no navegador): retângulos e círculos; e o texto visível fora do placar
 // (itens 59 e 60: a caixa SEM fundo, sem borda e sem sombra — o ≡ da partida, um alvo de toque de 44 × 44 transparente com o
-// ícone de 22 × 22 — conta pelo que se vê: a união dos filhos visíveis. A régua de antes contava o alvo inteiro)
+// ícone — conta pelo que se vê: a união dos filhos visíveis. A régua de antes contava o alvo inteiro. Desde o item 42 a caixa
+// do ícone é justa nas 3 linhas, 18 × 12 — o mesmo desenho de antes, pixel a pixel; a de 22 × 22 contava as margens vazias)
 const FORMAS = () => {
   const vis = e => e && e.offsetParent !== null && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0.01;
   const alfa = c => { const v = (c.match(/[\d.]+/g) ?? []).map(Number); return v.length > 3 ? v[3] : v.length ? 1 : 0; };

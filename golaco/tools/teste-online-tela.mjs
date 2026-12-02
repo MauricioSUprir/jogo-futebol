@@ -803,8 +803,8 @@ async function secaoP12() {
     await B.setViewportSize({ width: 844, height: 390 });
     await quadrosDe(B, 3);
     const okForma = x => !x.falta && x.noHud && x.vis && x.barras === 3 && x.texto === 0 && x.papel === 'img' && /^Sinal da conexão/.test(x.nome)
-      && x.eventos === 'none' && Math.abs(x.dy) <= 1 && x.gap >= 4 && x.gap <= 8 && x.dentro;
-    meta('P12a o sinal no #hud: 3 barras, 0 caracteres, role img com o nome, na altura do ≡ (± 1 px) e a 4–8 px dele, dentro da área segura, sem pegar toque (844×390, 568×320, 1280×720)',
+      && x.eventos === 'none' && Math.abs(x.dy) <= 1 && x.gap >= 6 && x.gap <= 10 && x.dentro;
+    meta('P12a o sinal no #hud: 3 barras, 0 caracteres, role img com o nome, na altura do ≡ (± 1 px) e a 6–10 px das linhas dele (a caixa do ícone justa nelas), dentro da área segura, sem pegar toque (844×390, 568×320, 1280×720)',
       formas.map(([t, x]) => (x.falta ? `${t}: SEM o sinal` : `${t}: ${x.w}×${x.h} px, ${x.barras} barras, ${x.texto} caracteres, "${x.nome}", Δy ${x.dy.toFixed(1)}, a ${x.gap.toFixed(1)} px do ≡${x.dentro ? '' : ', FORA da área segura'}${x.noHud ? '' : ', fora do #hud'}`)).join(' · '),
       formas.every(([, x]) => okForma(x)));
     // P12d: a cadência (2 leituras por segundo) e as escritas (só quando muda), em B por 8 s de relógio
