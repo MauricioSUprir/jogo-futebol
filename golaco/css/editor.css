@@ -11,6 +11,12 @@
   -webkit-user-select: none; user-select: none;
 }
 .editor[hidden] { display: none; }
+/* (item 105) a letra da tela antes do jogo também sem ?tm: o texto corrido na Inter TM (a da pausa; @font-face no estilo.css, pedida
+   junto com o editor — main.js SOB.editor), os títulos, os números e os nomes na TM Cond (o --f-disp, item 125) */
+.editor {
+  --fonte: 'Inter TM', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --f-texto: var(--fonte); font-family: var(--fonte);
+}
 .editor.ed-pc { padding: calc(var(--sa-t) + 12px) calc(var(--sa-r) + 12px) calc(var(--sa-b) + 12px) calc(var(--sa-l) + 12px); }
 /* (:where: a especificidade de um elemento — as classes dos botões com a TM Cond, item 125, ficam por cima) */
 :where(.editor) button { font-family: var(--fonte); }
@@ -169,6 +175,68 @@
 .carta.sai { border-color: rgba(255, 122, 102, 0.6); }
 .carta.entra { border-color: rgba(25, 224, 122, 0.7); }
 .carta.treme { animation: ed-treme 150ms linear; }
+
+/* (item 105, a revisão visual V17 do item 64) as cartas do CAMPINHO com a cara da ficha da tela antes do jogo (prepartida.css): a
+   moldura chanfrada no degradê da raridade da carta do TM (bronze, prata, ouro e o verde do TM; grafite com as notas escondidas), o
+   miolo escuro, o busto vestido na camisa do time (onde cabe: editor-time.js ladoRetrato — PC e janela em pé), a nota branca em
+   degradê, o filete da raridade e o nome na TM Cond. A moldura é uma camada atrás do conteúdo (.c-mold, z-index −1 no isolamento do
+   botão): o botão não recorta nada, e o anel do foco e o da escolha ficam fora do chanfro */
+.carta.r-b { --f1: #f3c9a1; --f2: #8a5733; --f3: #e2a676; --f4: #5b3820; --acc: #cd8f5c; --acc2: #f1c39a; }
+.carta.r-s { --f1: #ffffff; --f2: #7d8894; --f3: #e6ebf0; --f4: #4d5762; --acc: #b8c3cd; --acc2: #f1f5f8; }
+.carta.r-g { --f1: #fff3c2; --f2: #b8860b; --f3: #ffd966; --f4: #6e4f08; --acc: #e5b53a; --acc2: #ffe38c; }
+.carta.r-l { --f1: #c8ffe0; --f2: #14903f; --f3: #4ade80; --f4: #064d22; --acc: #22c55e; --acc2: #86efac; }
+.carta.r-n { --f1: #6b7680; --f2: #262e35; --f3: #46505a; --f4: #151a1f; --acc: #4b5560; --acc2: #8a949e; }
+.carta.no-campo, .carta.no-campo[aria-pressed="true"] {
+  --chanfro: 6px; isolation: isolate; background: none; border: 0; box-shadow: none; padding-top: 4px; padding-bottom: 5px; gap: 1px;
+}
+.ed-pc .carta.no-campo { --chanfro: calc(9px * var(--ed-k, 1)); padding-left: 7px; padding-right: 7px; }
+/* (o número no pé direito fora do chanfro: o canto cortado comia o "4" na 1920 × 1010) */
+.carta.no-campo .c-num { margin-right: calc(var(--chanfro) * 0.45); }
+/* (sem a borda do botão a escolhida não muda o recuo: o conteúdo não pula 1 px) */
+.ed-deitado .carta.no-campo[aria-pressed="true"], .ed-empe .carta.no-campo[aria-pressed="true"] { padding-left: 4px; padding-right: 4px; }
+.tem-escolha .carta.no-campo:not([aria-pressed="true"]):not(.saiu) { outline-offset: -5px; }
+.c-mold {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(135deg, var(--f1) 0%, var(--f2) 34%, var(--f3) 58%, var(--f4) 100%);
+  clip-path: polygon(var(--chanfro) 0, 100% 0, 100% calc(100% - var(--chanfro)), calc(100% - var(--chanfro)) 100%, 0 100%, 0 var(--chanfro));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+}
+.c-mold::after {
+  content: ""; position: absolute; inset: 1.5px;
+  clip-path: polygon(calc(var(--chanfro) - 1px) 0, 100% 0, 100% calc(100% - var(--chanfro) + 1px), calc(100% - var(--chanfro) + 1px) 100%, 0 100%, 0 calc(var(--chanfro) - 1px));
+  background: linear-gradient(172deg, #1a2219 0%, #0b0f0c 50%, #040506 100%);
+}
+.carta.no-campo:hover .c-mold { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45)) brightness(1.18); }
+/* a escolhida: a moldura no verde do TM, mais grossa e com brilho (o anel de antes era a borda e a sombra do botão) */
+.carta.no-campo[aria-pressed="true"] .c-mold {
+  background: linear-gradient(135deg, #c8ffe0 0%, #22c55e 38%, #4ade80 62%, #14903f 100%);
+  filter: drop-shadow(0 0 2px rgba(74, 222, 128, 0.95)) drop-shadow(0 0 6px rgba(25, 224, 122, 0.55));
+}
+.carta.no-campo[aria-pressed="true"] .c-mold::after { inset: 2.5px; background: linear-gradient(172deg, #1d3a28 0%, #102116 55%, #08120c 100%); }
+/* entra, sai e expulso: um contorno por dentro do miolo (o da borda de antes) */
+.carta.no-campo.entra .c-mold::after { box-shadow: inset 0 0 0 1.5px rgba(25, 224, 122, 0.8); }
+.carta.no-campo.sai .c-mold::after { box-shadow: inset 0 0 0 1.5px rgba(255, 122, 102, 0.8); }
+.carta.no-campo.expulso .c-mold::after { box-shadow: inset 0 0 0 1.5px rgba(229, 72, 77, 0.85); }
+.carta.no-campo .c-topo { align-items: center; min-width: 0; }
+.carta.no-campo .c-nota {
+  margin-right: auto; color: #fff;
+  background: linear-gradient(180deg, #fff 35%, #c4ccc8); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+/* o filete da raridade entre a nota e o nome (o da ficha da tela antes do jogo) */
+.c-filete { display: block; flex: none; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--acc), var(--acc2)); }
+.carta.no-campo[aria-pressed="true"] .c-filete { background: linear-gradient(90deg, #22c55e, #86efac); }
+.carta.no-campo .c-nome { color: #fff; text-shadow: 0 1px 2px #000; }
+/* o busto (carta-tm.js svgBusto, a cabeça na cor da raridade) num quadro escuro à esquerda da nota; só com lugar (.com-rosto) */
+.c-rosto { display: none; }
+.campinho.com-rosto .c-rosto {
+  display: block; flex: none; position: relative; width: var(--rosto); height: var(--rosto); overflow: hidden; border-radius: 3px;
+  background: linear-gradient(172deg, #222c22 0%, #0b0f0c 60%, #040506 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.c-busto { position: absolute; left: 6%; top: 8%; width: 88%; height: 96%; color: var(--acc2); }
+.c-busto ellipse { opacity: 0.5; }
+/* nas reservas, a cor da raridade numa faixa à esquerda da carta (a carta da lista continua o retângulo de sempre) */
+.carta.na-lista { box-shadow: inset 3px 0 0 var(--acc, transparent), 0 2px 6px rgba(0, 0, 0, 0.35); }
+.carta.na-lista[aria-pressed="true"] { box-shadow: inset 3px 0 0 var(--acc, transparent), 0 0 0 3px rgba(25, 224, 122, 0.3), 0 2px 8px rgba(0, 0, 0, 0.4); }
 @keyframes ed-treme { 0%, 100% { translate: 0; } 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
 
 /* ------------------------------------------------------------------ coluna: info, rótulo, lista */

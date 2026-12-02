@@ -24,6 +24,8 @@ import { posicaoTatica } from './tatica.js';
 import { svgCampinho, posicaoNaTela } from './campinho.js';
 import { PARTIDA, TATICA, CAMPO } from './config.js';
 import { aoTocar } from './toque-botao.js';
+// (item 105) a carta do TM nas cartas do campinho: a raridade pela nota e o busto vestido, os mesmos da tela antes do jogo
+import { raridade, svgBusto } from './carta-tm.js';
 
 const ABAS = ['escalacao', 'formacao', 'taticas'];
 const NOME_ABA = { escalacao: 'Escalação', formacao: 'Formação', taticas: 'Táticas' };
@@ -109,8 +111,22 @@ export function tamanhoCarta(modo, W, H, k = 1) {
 }
 
 /**
+ * (item 105) O lado do busto (px) nas cartas do campinho de cw × ch no modo da tela, ou 0 (sem busto): a altura da linha de cima da
+ * carta (a carta menos o nome, o filete, os vãos e o respiro de cima e de baixo), só fora do celular deitado e com ≥ RETRATO.min px.
+ * Pura (o teste chama). letraNome = a letra do nome da carta (px).
+ */
+export const RETRATO = Object.freeze({ min: 24, pad: 9, filete: 3, vaos: 4, linhaNome: 1.05 });
+export function ladoRetrato(modo, cw, ch, letraNome) {
+  if (modo === 'deitado') return 0;
+  // (no máximo 45% da largura: o resto da linha é a nota, o selo e a posição)
+  const lado = Math.min(Math.floor(ch - RETRATO.pad - RETRATO.filete - RETRATO.vaos - RETRATO.linhaNome * letraNome), Math.floor(cw * 0.45));
+  return lado >= RETRATO.min ? lado : 0;
+}
+
+/**
  * Cria a tela. opc = {raiz (o #editar-time), aoPronto(ed | null), aoFechar(), notasOcultas (o Modo Leilão do TM com o Overall
- * escondido, PR 6: nenhuma nota na tela — o geral, as estrelas, a nota das cartas e os números da carta; só a tela)}.
+ * escondido, PR 6: nenhuma nota na tela — o geral, as estrelas, a nota das cartas e os números da carta; só a tela), camisas(timeId)
+ * (item 105: {camisa, camisaGol} = {corpo, acento} do uniforme do time, para o busto das cartas; sem ela, o busto cinza)}.
  * Devolve {abrir(snapshot), voltar(), esc(), fechar(), aberto, rascunho, aba}.
  * snapshot = {time: cópia de m.times[t], fila: edição na fila | null, timeId: t}.
  */
@@ -284,6 +300,11 @@ export function criarEditorTime(opc) {
     el.nota.setAttribute('role', 'img');
   }
 
+  /** (item 105) A camisa do busto da carta: a do goleiro na vaga GOL, a de linha nas outras (opc.camisas do main.js). */
+  function camisaDe(posVaga) {
+    const c = typeof opc.camisas === 'function' ? opc.camisas(st.timeId) : null;
+    return (posVaga === 'GOL' ? c?.camisaGol : c?.camisa) ?? null;
+  }
   function textoCarta(id, posVaga, comVaga) {
     const j = fichaDe(id);
     if (!j) return '';
@@ -317,7 +338,13 @@ export function criarEditorTime(opc) {
     else if (sai) selo = `<span class="c-selo c-sai" title="Sai na próxima parada">${SVG.sai}</span>`;
     else if (t.enc === 'fora') selo = '<span class="c-selo c-fora" title="Fora de posição">!</span>';
     const alt = t.enc === 'alternativa' ? '<span class="c-alt" aria-hidden="true">°</span>' : '';
-    bt.innerHTML = `<span class="c-topo"><span class="c-nota">${oculta ? '?' : t.nota}${alt}</span><span class="c-dir">${selo}<span class="c-pos">${t.pos}</span></span></span>`
+    // (item 105) a raridade da carta do TM pela nota mostrada (grafite com as notas escondidas); no campinho a ficha da tela antes do
+    // jogo: a moldura chanfrada (c-mold), o busto vestido na camisa do time (c-rosto; o CSS o mostra só onde cabe: layout) e o filete
+    bt.classList.add(`r-${oculta ? 'n' : raridade(t.nota)}`);
+    const rosto = noCampo ? `<span class="c-rosto" aria-hidden="true">${svgBusto(camisaDe(posVaga), 'c-busto')}</span>` : '';
+    bt.innerHTML = (noCampo ? '<span class="c-mold" aria-hidden="true"></span>' : '')
+      + `<span class="c-topo">${rosto}<span class="c-nota">${oculta ? '?' : t.nota}${alt}</span><span class="c-dir">${selo}<span class="c-pos">${t.pos}</span></span></span>`
+      + (noCampo ? '<i class="c-filete" aria-hidden="true"></i>' : '')
       + `<span class="c-base"><span class="c-nome">${esc(j.camisa)}</span><span class="c-num">${j.num}</span></span>`;
     let aria = t.aria;
     if (entra) aria += `, entra no lugar de ${camisa(par.sai)} na próxima parada`;
@@ -516,8 +543,20 @@ export function criarEditorTime(opc) {
         s.left = `${(p.x - cw / 2).toFixed(1)}px`; s.top = `${(p.y - ch / 2).toFixed(1)}px`;
         s.width = `${cw}px`; s.height = `${ch}px`;
       }
+      // (item 105) o busto da ficha onde cabe: a linha de cima da carta (ladoRetrato) e, medida, a linha inteira sem estourar
+      const nome0 = el.campinho.querySelector('.c-nome');
+      const lado = ladoRetrato(st.modo, cw, ch, nome0 ? parseFloat(getComputedStyle(nome0).fontSize) || 12 : 12);
+      el.campinho.style.setProperty('--rosto', `${lado}px`);
+      el.campinho.classList.toggle('com-rosto', lado > 0);
     }
     ajustarNomes();
+    // (o busto sai do campinho inteiro se em alguma carta a linha de cima não couber com ele: o selo de fora de posição e a posição
+    // larga numa carta estreita; todas as cartas iguais)
+    if (el.campinho.classList.contains('com-rosto')) {
+      for (const tp of el.campinho.querySelectorAll('.carta .c-topo')) {
+        if (tp.scrollWidth > tp.clientWidth + 0.5) { el.campinho.classList.remove('com-rosto'); ajustarNomes(); break; }
+      }
+    }
   }
   /**
    * (item 125, revisão V2) A escala do PC: a janela de 1120 × 640 é a 1; maior que ela, as cartas, as letras delas e as reservas

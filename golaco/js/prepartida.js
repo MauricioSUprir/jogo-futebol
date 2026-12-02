@@ -10,6 +10,7 @@ import { FORMACOES } from './formacoes.js';
 import { ELENCOS, fichaDe, notaExibida, notaTime, estrelas, h32 } from './elenco.js';
 import { posicaoTatica, TATICA_PADRAO } from './tatica.js';
 import { larguraCond, larguraCondInteira } from './letra-cond.js';
+import { raridade } from './carta-tm.js';
 
 /** As constantes da tela (medidas da maquete da proposta FC e as contas da proposta do celular; spec §1). */
 export const PREPARTIDA = Object.freeze({
@@ -468,8 +469,8 @@ export function arbitroDe(semente, elencos = []) {
 }
 
 // ------------------------------------------------------------------------------------------------ dados
-/** A raridade pela nota exibida (os cortes do ultimate.js rarOf): bronze, prata, ouro e o verde do TM. */
-export function raridade(nota) { return nota >= 85 ? 'l' : nota >= 75 ? 'g' : nota >= 65 ? 's' : 'b'; }
+// (a raridade pela nota exibida mora no carta-tm.js desde o item 105: o Editar time pinta as cartas com a mesma conta)
+export { raridade };
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const MESES_C = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];

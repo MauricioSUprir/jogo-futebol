@@ -567,8 +567,9 @@ const SOB = {
   },
   editor: {
     carga: null, ok: false,
-    baixar: () => { pedirFontesDisp(); return Promise.all([import('./editor-time.js'), cssSobDemanda('css/editor.css', 'css/prejogo.css')]).then(([md]) => md); },
-    criar(md) { editor = md.criarEditorTime({ raiz: document.getElementById('editar-time'), aoPronto: ed => aoPronto(ed), aoFechar: () => aoFecharEditor(), notasOcultas: NOTAS_OCULTAS }); },
+    // (item 105: a Inter TM da pausa também — o texto do editor é o da tela antes do jogo, com e sem ?tm — sem esperar por ela)
+    baixar: () => { fontesPausa(); return Promise.all([import('./editor-time.js'), cssSobDemanda('css/editor.css', 'css/prejogo.css')]).then(([md]) => md); },
+    criar(md) { editor = md.criarEditorTime({ raiz: document.getElementById('editar-time'), aoPronto: ed => aoPronto(ed), aoFechar: () => aoFecharEditor(), notasOcultas: NOTAS_OCULTAS, camisas: t => camisasDoTime(mundo, t) }); },
   },
   // as cenas das paradas (o cartão e o intervalo): as cenas puras, as constantes delas (js/cenas-config.js chega junto, pelo
   // import delas), o cartão 3D, a tela das tarjas e o CSS dela (antes do prejogo.css, como o do editor); o guardador de lances
@@ -3902,20 +3903,28 @@ const corTexto = hex => {
   const v = parseInt(m[1], 16), r = (v >> 16) / 255, g = ((v >> 8) & 255) / 255, b = (v & 255) / 255;
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? '#050807' : '#ffffff';
 };
+/** As camisas de linha e do goleiro do time t ({corpo, acento, texto}): a da tela antes do jogo e (item 105) a do busto das cartas do
+ * Editar time. */
+function camisasDoTime(m, t) {
+  const el = ELENCOS[m.times?.[t]?.elenco];
+  const kL = el?.uniforme?.linha ?? `linha${t}`, kG = el?.uniforme?.goleiro ?? `goleiro${t}`;
+  const cL = IDENT?.kits?.[kL] ?? KITS[kL] ?? KITS[`linha${t}`], cG = IDENT?.kits?.[kG] ?? KITS[kG] ?? KITS[`goleiro${t}`];
+  return {
+    camisa: { corpo: cL?.camisa, acento: cL?.acento, texto: corTexto(cL?.camisa) },
+    camisaGol: { corpo: cG?.camisa, acento: cG?.acento, texto: corTexto(cG?.camisa) },
+  };
+}
 /** Os dados da tela (prepartida.js dadosDaPartida: só lê o mundo) com o que é da página: escudos, cores, textos. */
 function dadosPrepartida() {
   const m = mundo;
   const nomesOn = ONLINE_TM ? PEDIDO_TM.online.nomes : ['Lado 0', 'Lado 1'];
   const times = [0, 1].map(t => {
     const el = ELENCOS[m.times?.[t]?.elenco];
-    const kL = el?.uniforme?.linha ?? `linha${t}`, kG = el?.uniforme?.goleiro ?? `goleiro${t}`;
-    const cL = IDENT?.kits?.[kL] ?? KITS[kL] ?? KITS[`linha${t}`], cG = IDENT?.kits?.[kG] ?? KITS[kG] ?? KITS[`goleiro${t}`];
     const e = IDENT?.times?.[t]?.escudo;
     const simbolo = el && document.getElementById(`escudo-${el.id}`) ? `escudo-${el.id}` : e?.simbolo ?? null;
     return {
       escudo: e?.url ? { url: e.url } : simbolo ? { simbolo } : null,
-      camisa: { corpo: cL?.camisa, acento: cL?.acento, texto: corTexto(cL?.camisa) },
-      camisaGol: { corpo: cG?.camisa, acento: cG?.acento, texto: corTexto(cG?.camisa) },
+      ...camisasDoTime(m, t),
       pessoa: m.online ? String(nomesOn?.[t] ?? '') : null,
     };
   });
