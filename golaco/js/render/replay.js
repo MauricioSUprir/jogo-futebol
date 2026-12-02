@@ -117,17 +117,19 @@ export function criarDiretor({ anel, aspecto }) {
     const k = corte ? 1 : 1 - Math.exp(-Math.max(0, dtR) * REPLAY.atras.mola);
     seg.lx += (bp.x - seg.lx) * k; seg.lz += (bp.z - seg.lz) * k; seg.ly += (Math.min(bp.y, 3) - seg.ly) * k;
     const s = ro.lado >= 0 ? 1 : -1, MX = CAMPO.meioX;
-    if (p.cam === 'tv') {
-      // o replay SABE para onde a bola vai: a câmera de TV antecipa pela velocidade da bola gravada à frente (o jogo ao
-      // vivo antecipa pela do controlado), limitada, sem atravessar o fim do plano
+    // o replay SABE para onde a bola vai: a câmera de TV antecipa pela velocidade da bola gravada à frente (o jogo ao vivo
+    // antecipa pela do controlado), limitada, sem atravessar o fim do plano (o 'tv' e, desde o item 85, o 'fechada')
+    let vx = 0, vz = 0;
+    if (p.cam === 'tv' || p.cam === 'fechada') {
       const T = REPLAY.tv, t0 = Math.floor(rel.t), t1 = Math.min(p.ate, t0 + Math.round(T.olhaFrente * 60));
       const b0 = bolaNoTick(src, t0, _b0), b1 = t1 > t0 ? bolaNoTick(src, t1, _b1) : null;
-      let vx = 0, vz = 0;
       if (b0 && b1) {
         vx = (b1.x - b0.x) * 60 / (t1 - t0); vz = (b1.z - b0.z) * 60 / (t1 - t0);
         const v = Math.hypot(vx, vz);
         if (v > T.velMax) { vx *= T.velMax / v; vz *= T.velMax / v; }
       }
+    }
+    if (p.cam === 'tv') {
       _alvo.jx = bp.x; _alvo.jz = bp.z; _alvo.jvx = vx; _alvo.jvz = vz; _alvo.bx = bp.x; _alvo.bz = bp.z;
       // a TV nova do item 66 (a mesma do jogo): a bola com a velocidade à frente, o ataque pelo lado do lance (a área no gol)
       _alvo.by = bp.y; _alvo.bvx = vx; _alvo.bvz = vz; _alvo.dir = Math.sign(ro.lado || 0); _alvo.legado = false;
@@ -143,8 +145,9 @@ export function criarDiretor({ anel, aspecto }) {
       // (camera.js limX ±38,5) e, com o campo de visão × lento.fov, a falta perto da linha de fundo saía do quadro
       const lx = Number.isFinite(ro.x) ? ro.x : bp.x, lz = Number.isFinite(ro.z) ? ro.z : bp.z;
       _alvo.jx = lx; _alvo.jz = lz; _alvo.jvx = 0; _alvo.jvz = 0; _alvo.bx = bp.x; _alvo.bz = bp.z;
-      // (o foco de HOJE, o legado do enquadramento.js: o olhar desviado abaixo conta com ele — teste-replay-paradas-tela V11)
-      _alvo.legado = true;
+      // (item 85: a TV nova do item 66, como no plano 'tv' — a bola com a velocidade gravada à frente, o lance puxando como o
+      // controlado e o lado do lance; antes, o foco de hoje, o legado do enquadramento.js — teste-replay-paradas-tela V11)
+      _alvo.by = bp.y; _alvo.bvx = vx; _alvo.bvz = vz; _alvo.dir = Math.sign(ro.lado || 0); _alvo.legado = false;
       tv.atualizar(dtR, _alvo, corte);
       const Ln = REPLAY_PARADA.lento;
       let ax = lx + (bp.x - lx) * Ln.mistura, az = lz + (bp.z - lz) * Ln.mistura;
