@@ -19,7 +19,7 @@ const VERDE = new THREE.Color(TRACO_TM.verde), BRANCO = new THREE.Color(TRACO_TM
 
 export function criarMarcasLateral(cena) {
   const M = MARCAS_LATERAL;
-  const T = criarTraco(cena, 4 * (M.lados + 1), { nome: 'opcoes-lateral', renderOrder: 4, profundidade: true, deslocar: true, chao: 0.012 });
+  const T = criarTraco(cena, 4 * (M.lados + 1), { nome: 'opcoes-lateral', ...TRACO_TM.marca, renderOrder: 4, profundidade: true, deslocar: true, chao: 0.012 });
   const ops = [];
   let vis = 0, mirada = -1;
   const ids = [-1, -1, -1];

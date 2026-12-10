@@ -1,6 +1,7 @@
 // O traço com a cara do TM (item 65, a mira das bolas paradas; item 91, as outras marcas no gramado): polilinhas de largura
 // CONSTANTE na tela (px CSS pela altura H da tela: max(a, b·H)), com o miolo na cor do traço e o contorno preto do TM (#050807,
-// α 0,8) dos dois lados, o antisserrilhado analítico (fwidth: a Média e a Baixa não têm MSAA), num ShaderMaterial pequeno e
+// α 0,8; nas marcas do gramado o preto cheio: TRACO_TM.marca) dos dois lados, o antisserrilhado analítico (fwidth: a Média e
+// a Baixa não têm MSAA), num ShaderMaterial pequeno e
 // numa malha só — UMA chamada de desenho por traço. Quem usa: render/bola-parada.js (a linha da mira, o anel do alvo e o arco
 // da curva; sem teste de profundidade, por cima do cobrador), render/marcas.js (a marca de queda da bola alta) e
 // render/marcas-lateral.js (as 3 opções do lateral) — estes no gramado, com o teste de profundidade (os pés passam por cima).
@@ -17,14 +18,18 @@ export const TRACO_TM = {
   linha: { miolo: [2, 0.005], contorno: [1, 0.002] },
   verdeLargura: { miolo: [2.5, 0.0065], contorno: [1, 0.002] },
   aa: 0.75, // px de geometria além do contorno (o antisserrilhado)
+  // o contorno das marcas no gramado (item 91; CI do #675): PRETO cheio. O verde do TM (luminância 0,41) e o preto do TM a α 0,8
+  // não chegam a 3:1 os dois no mesmo gramado de luminância ~0,10 (o iluminado de noite: 2,95–2,99 com o verde e ~2,1 com o
+  // contorno); com o preto puro opaco, um dos dois passa em todo fundo (no pior, ~3,04)
+  marca: { contorno: 0x000000, alfaContorno: 1 },
 };
 export const pxTela = (par, H) => Math.max(par[0], par[1] * H);
 /**
- * O contorno das marcas no gramado (item 91), em px CSS: o do traço, mas com ≥ 2 pixels do APARELHO — com 1 px de tela (o PC,
- * dpr 1) o antisserrilhado deixava o pixel mais escuro do contorno a meio caminho e o verde do miolo, sozinho, não chega a 3:1
- * contra o gramado claro de noite (no celular, dpr 2, já são 2).
+ * O contorno das marcas no gramado (item 91), em px CSS: o do traço, mas com ≥ 3 pixels do APARELHO — o antisserrilhado come
+ * 1,5 pixel (meio do miolo e um da borda), e o contorno só chega ao preto cheio com ≥ 1 pixel do aparelho sem ele (com 2, ficava
+ * meio pixel: o verde do miolo, sozinho, não chega a 3:1 contra o gramado claro de noite).
  */
-export const contornoMarca = H => Math.max(pxTela(TRACO_TM.verdeLargura.contorno, H), 2 / Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+export const contornoMarca = H => Math.max(pxTela(TRACO_TM.verdeLargura.contorno, H), 3 / Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
 
 const VERT = `
 attribute float aLado;
@@ -59,7 +64,8 @@ void main() {
 /**
  * Um traço: uma malha com até `max` pontos de polilinha (2 vértices por ponto, viradas para a câmera). opc: {nome,
  * renderOrder, profundidade (o teste de profundidade; sem ele, por cima de tudo), deslocar (polygonOffset: no gramado, sem
- * brigar com ele), chao (m: nenhum vértice abaixo disto — os de baixo andam pelo raio até a câmera)}. Por quadro: inicio(câmera three, H) → ponto(…)… fechar(n0)… → fim() (desenha só o que entrou).
+ * brigar com ele), chao (m: nenhum vértice abaixo disto — os de baixo andam pelo raio até a câmera), contorno e alfaContorno (a cor
+ * e o α do contorno; padrão os do TRACO_TM — as marcas no gramado passam os do TRACO_TM.marca)}. Por quadro: inicio(câmera three, H) → ponto(…)… fechar(n0)… → fim() (desenha só o que entrou).
  */
 export function criarTraco(cena, max, opc = {}) {
   const N = max;
@@ -74,7 +80,7 @@ export function criarTraco(cena, max, opc = {}) {
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4);
   const prof = !!opc.profundidade, chao = Number.isFinite(opc.chao) ? opc.chao : null;
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uContorno: { value: new THREE.Color(TRACO_TM.contorno) }, uAlfaContorno: { value: TRACO_TM.alfaContorno } },
+    uniforms: { uContorno: { value: new THREE.Color(opc.contorno ?? TRACO_TM.contorno) }, uAlfaContorno: { value: opc.alfaContorno ?? TRACO_TM.alfaContorno } },
     vertexShader: VERT, fragmentShader: FRAG,
     transparent: true, depthWrite: false, depthTest: prof, side: THREE.DoubleSide, toneMapped: false, fog: false,
     ...(opc.deslocar ? { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 } : {}),
