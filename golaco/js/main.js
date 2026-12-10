@@ -526,6 +526,17 @@ function aquecerMira() {
   // cada 10 ms que, com o renderizador recriado no meio, jogava um TypeError sem dono no console: a revisão do bloco 4)
   try { cena3d.renderer.compile(bp.tela.malha, cam.camera, cena3d.cena); } catch (_) { /* compila no 1º desenho */ }
 }
+/**
+ * O programa do traço do TM (render/traco-tm.js: o MESMO ShaderMaterial das marcas do gramado — a queda da bola e as opções do
+ * lateral, item 91 — e da mira) no renderizador de AGORA, sem esperar: depois do 1º quadro e a cada contexto novo (os ganchos
+ * cena3d.aoRecriar). As malhas das marcas nascem escondidas e só a tela antes do jogo compilava a cena inteira: sem ela (com
+ * webdriver, ?prepartida=0, o online, os treinos) o programa compilava na 1ª marca à vista — um engasgo no 1º lateral da pessoa
+ * (o T9 do teste-substituicao-tela: 41 → 42 programas, o lateral depois da cena de substituição).
+ */
+function aquecerTracos() {
+  if (!cena3d || !cam || !marcasLat) return;
+  try { cena3d.renderer.compile(marcasLat.malha, cam.camera, cena3d.cena); } catch (_) { /* compila no 1º desenho */ }
+}
 function novoMundo(opc) {
   const ini = DEMO_ON && S.DEMO && modoPagina === 'conducao' ? S.DEMO.inicio : { x: 0, z: 0, rumo: 0 };
   return criarMundoTreino({ ...ini, marcador: params.get('marcador') === '1', ...opc });
@@ -5180,6 +5191,7 @@ async function iniciar() {
   // contexto restaurado, um quadro já — com a pausa aberta ou o relógio manual ninguém mais desenharia
   cena3d.aoRecriar(ev => {
     aquecerMira();
+    aquecerTracos();
     redesenharPausa();
     if (ev.motivo === 'contexto') { try { desenharAgora(); } catch (e) { console.error('contexto restaurado: o quadro falhou', e); } }
   });
@@ -5306,6 +5318,8 @@ async function iniciar() {
   // primeiro quadro (compila os shaders) e some a tela de carregamento
   if (prejogo.ativo) prejogo.quadro(0, performance.now(), true);
   else desenharQuadro(PASSO, performance.now());
+  // (o traço das marcas, escondido no 1º quadro: o programa dele já, com as luzes e a névoa do jogo)
+  aquecerTracos();
   RITMO.reiniciar(performance.now());
   hud.pronto();
   api.pronto = true;
