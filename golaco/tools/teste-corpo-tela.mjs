@@ -927,7 +927,12 @@ async function cabelosNaTela(pg) {
   const out = {};
   await pg.evaluate(() => { const g = window.__golaco; g.relogio.usarManual(true); document.documentElement.classList.add('sem-hud'); });
   const cab = JSON.parse(fs.readFileSync(path.join(RAIZ, 'assets/rostos-reais/br-cabelo.json'), 'utf8')).jogadores;
-  await pg.waitForFunction(() => { const c = window.__golaco.estadio.corpo?.cabelos; window.__golaco.relogio.avancar(1000 / 60); return c?.pronto || c?.erro; }, null, { timeout: 60000, polling: 200 }).catch(() => {});
+  // (um quadro DESENHADO por volta, sem andar o relógio: o lance do C12b e do C14 não depende de quanto a carga demorou — item 54)
+  for (let i = 0; i < 120; i++) {
+    const ok = await pg.evaluate(() => { const g = window.__golaco, c = g.estadio.corpo?.cabelos; g.desenhar(); return !!(c?.pronto || c?.erro); });
+    if (ok) break;
+    await new Promise(ok2 => setTimeout(ok2, 500));
+  }
   const lista = await pg.evaluate(() => window.__golaco.estadio.cabelos?.lista?.() ?? null);
   out.estado = await pg.evaluate(() => window.__golaco.estadio.corpo?.cabelos ?? null);
   const fotos = (lista ?? []).filter(x => x.origem === 'foto');
@@ -945,6 +950,19 @@ async function cabelosNaTela(pg) {
     return true;
   }, [id, ang, d, fov]);
   const foto = async () => (await pg.screenshot({ type: 'png', timeout: 180000 })).toString('base64');
+  // o PAR conferido (C12b, C14): o quadro A, o B e o A de novo; se o A mudou sozinho, algo chegou no meio (o que chega depois do
+  // pronto: um módulo sob demanda, o impostor da torcida) e o par se refaz. Com o índice da 2ª liga dos rostos reais (item 54) a
+  // carga mudou de tempo e a torcida inteira mudava entre o A e o B do C14 (250 mil px; o cabelo, nada)
+  const par = async (fazA, fazB) => {
+    let A, B;
+    for (let t = 0; t < 4; t++) {
+      await fazA(); A = await foto(); await fazB(); B = await foto(); await fazA();
+      if ((await foto()) === A) break;
+      await new Promise(r => setTimeout(r, 1500));
+    }
+    await fazB();   // (termina no B, como antes: a máscara da parte do C12b é tirada sem o cabelo forçado)
+    return [A, B];
+  };
   // (só desenha: sem avançar o relógio, a torcida e as bandeiras ficam no mesmo quadro — o que muda é só o cabelo)
   const forcar = m => pg.evaluate(m => { window.__golaco.estadio.cabelos.forcar(m); window.__golaco.desenhar(); }, m);
   // (cores claras: o cabelo pintado na textura do rosto é escuro, a diferença fica nítida)
@@ -958,8 +976,7 @@ async function cabelosNaTela(pg) {
     const alvo = await pg.evaluate(() => { const g = window.__golaco; return g.mundo.jogadores.filter(j => j.time === 0 && !j.goleiro)[3]?.id ?? null; });
     await pg.evaluate(() => window.__golaco.pausar(true));
     if (alvo != null && await mirar(alvo, 0, 0.9, 26)) {
-      await forcar({ [alvo]: BP }); const A = await foto();
-      await forcar({ [alvo]: { estilo: 'nenhum' } }); const B = await foto();
+      const [A, B] = await par(() => forcar({ [alvo]: BP }), () => forcar({ [alvo]: { estilo: 'nenhum' } }));
       await varianteCorpo(pg, 'parte', '', MASCARA_PARTE); const M = await foto(); await varianteCorpo(pg, null);
       out.close = { id: alvo, ...(await compararCabelo(pg, A, B, M, 0.08 * pxm(0.9, 26))) };
       // C14: OCULTA no mesmo jogador. (a) só a cabeça: a instância do cabelo dele some (as visíveis caem 1); (b) a cabeça e o
@@ -969,8 +986,7 @@ async function cabelosNaTela(pg) {
       await pg.evaluate(id => { const c = window.__golaco.estadio.cabelos; c.ocultar({ [id]: c.OCULTA.cabeca }); window.__golaco.desenhar(); }, alvo);
       const visOc = await pg.evaluate(() => window.__golaco.estadio.corpo.cabelos.visiveis);
       await pg.evaluate(id => { const c = window.__golaco.estadio.cabelos; c.ocultar({ [id]: c.OCULTA.cabeca | c.OCULTA.tronco }); }, alvo);
-      await forcar({ [alvo]: BP }); const OA = await foto();
-      await forcar({ [alvo]: { estilo: 'nenhum' } }); const OB = await foto();
+      const [OA, OB] = await par(() => forcar({ [alvo]: BP }), () => forcar({ [alvo]: { estilo: 'nenhum' } }));
       await pg.evaluate(() => window.__golaco.estadio.cabelos.ocultar(null));
       out.oculta = { visCom, visOc, ...(await compararCabelo(pg, OA, OB, null, 0)) };
       if (PRINTS) { fs.mkdirSync(PRINTS, { recursive: true }); fs.writeFileSync(path.join(PRINTS, 'cabelo-oculta-com.png'), Buffer.from(OA, 'base64')); fs.writeFileSync(path.join(PRINTS, 'cabelo-oculta-sem.png'), Buffer.from(OB, 'base64')); }
@@ -1494,8 +1510,28 @@ async function rostosNoPedido(edicao) {
   await nav.pagina.waitForFunction(() => window.__golaco && window.__golaco.pronto, null, { timeout: 180000 });
   await nav.pagina.waitForFunction(() => window.__golaco.estadio.corpo?.pronto || window.__golaco.estadio.corpo?.erro, null, { timeout: 120000 }).catch(() => {});
   await nav.pagina.evaluate(() => { const g = window.__golaco; g.relogio.usarManual(true); for (let i = 0; i < 60; i++) g.relogio.avancar(1000 / 60); });
-  // as texturas entram uma a uma, a cada quadro: espera todas (ou 20 s)
-  await nav.pagina.waitForFunction(() => { const c = window.__golaco.estadio.corpo, r = c?.rostos, l = c?.logos; window.__golaco.relogio.avancar(1000 / 60); return r && r.pedidos > 0 && r.carregados >= r.pedidos && l && l.pedidos > 0 && l.carregados >= l.pedidos; }, null, { timeout: 20000, polling: 100 }).catch(() => {});
+  // as texturas entram uma a uma, a cada quadro: espera todas (ou 30 s). Um quadro DESENHADO por volta, sem andar o relógio (item
+  // 54): antes cada volta da espera andava um passo da partida, e o lance medido embaixo (a pose, quem está perto da câmera)
+  // dependia de quanto a carga demorava — com o índice da 2ª liga a carga mudou de tempo e o C11a e o C12b passaram a medir outro
+  // lance. Assim o lance é sempre o dos 60 passos de cima
+  for (let i = 0; i < 120; i++) {
+    const ok = await nav.pagina.evaluate(() => { const g = window.__golaco, c = g.estadio.corpo, r = c?.rostos, l = c?.logos; g.desenhar(); return !!(r && r.pedidos > 0 && r.carregados >= r.pedidos && l && l.pedidos > 0 && l.carregados >= l.pedidos); });
+    if (ok) break;
+    await new Promise(ok2 => setTimeout(ok2, 250));
+  }
+  // (as medidas de baixo comparam quadros e variantes do shader no MESMO quadro: o que chega sozinho depois do pronto — os módulos
+  // sob demanda que desenham, as cadeiras com o torcedor 3D e os fotógrafos — não pode chegar no meio delas. Com o índice da 2ª
+  // liga dos rostos reais (item 54) a carga mudou de tempo e eles chegavam entre o A e o B do C12b e do C14 (a torcida inteira,
+  // 250 mil px). Espera com a página livre: pedidos já, e prontos os que esta página carrega (o mocap e o físico estão desligados)
+  for (let i = 0; i < 60; i++) {
+    const ok = await nav.pagina.evaluate(() => {
+      const g = window.__golaco; g.sobDemanda.ja(); const e = g.sobDemanda.estado;
+      return e.replay && e.editor && e.cenas && e.cadeiras && e.pausa && e.fotografos;
+    });
+    if (ok) break;
+    await new Promise(ok2 => setTimeout(ok2, 1000));
+  }
+  await nav.pagina.evaluate(() => window.__golaco.desenhar());
   const r = await nav.pagina.evaluate(() => window.__golaco.estadio.corpo?.rostos ?? null);
   const lg = await nav.pagina.evaluate(() => window.__golaco.estadio.corpo?.logos ?? null);
   let nuca = null;
