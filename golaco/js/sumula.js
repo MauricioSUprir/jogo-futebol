@@ -22,6 +22,8 @@
 //  - posse: a cada passo com a bola rolando, o time do dono da bola (no pé ou na mão), senão o do passe/chute no ar;
 //  - cartões: um por evento 'cartao' (o 2º amarelo sai como amarelo + vermelho, como o TM espera);
 //  - minuto: minutoDeJogo (o do placar: 0–45 e 45–90; os acréscimos ficam em 45 e 90), no mínimo 1 no 1º tempo e 46 no 2º;
+//    o gol e o cartão nos acréscimos levam também o campo OPCIONAL `acrescimo` (os minutos de acréscimo já decorridos,
+//    acrescimoTM; item 82: a tarja das cenas escreve "45+2'"), que NÃO vai ao TM (o resultadoTM continua com o minuto 45/90);
 //  - escanteios (cenas das paradas, PLANO-CENAS.md R17): contados na BOLA MORTA — o passo que deixa m.parada nova com tipo
 //    'escanteio' (o time de quem cobra) —, não no evento 'escanteio', que só sai na montagem: o escanteio cuja montagem
 //    não chega (o tempo acabou na espera) também conta;
@@ -31,7 +33,7 @@
 // Desde o PR 3 das cenas a súmula é criada SEMPRE na partida (main.js, import estático: no download inicial), não só com ?tm.
 
 import { criarAutorGol, autorEventos, TOQUES } from './render/autor-gol.js';
-import { minutoDeJogo } from './partida.js';
+import { minutoDeJogo, ticksDoPeriodo } from './partida.js';
 
 /** Ticks em que o desfecho do chute é procurado (4 s, o do painel). */
 export const JANELA_CHUTE = 240;
@@ -99,6 +101,23 @@ export function minutoTM(m) {
   return t >= 2 ? Math.max(46, Math.min(90, mi)) : Math.max(1, Math.min(45, mi));
 }
 
+/**
+ * Os minutos de acréscimo JÁ decorridos no tick (item 82): o `decorrido` do partida.js acrescimoDeJogo (floor(a·45/T), até o
+ * anunciado) — a mesma conta do relógio do placar ("47:13" = 45 + 2) —, também no passo em que o tempo acaba (o
+ * acrescimoDeJogo dá null com o estado 'intervalo'/'fim'). 0 no tempo regulamentar e sem acréscimo anunciado. Só lê.
+ */
+export function acrescimoTM(m) {
+  const p = m.partida;
+  if (!p || p.acrescimo == null) return 0;
+  // (na prorrogação, itens 36 e 37, o tempo é o dela, de 15 minutos de jogo: a mesma conta do partida.js acrescimoDeJogo)
+  const T = ticksDoPeriodo(p), alem = m.tick - p.tick0Tempo - T;
+  if (alem < 0) return 0;
+  return Math.min(p.acrescimo, Math.floor(alem * (p.tempo >= 3 ? 15 : 45) / T));
+}
+
+/** O campo opcional do lance nos acréscimos: {acrescimo: N} com N ≥ 1, senão nada (a súmula de antes, chave a chave). */
+function comAcrescimo(m) { const a = acrescimoTM(m); return a > 0 ? { acrescimo: a } : null; }
+
 /** Fecha o chute em aberto; o defendido que não virou gol (porGol falso) conta no alvo e credita a defesa ao goleiro. */
 function fecharChute(s, noAlvo, porGol = false) {
   const a = s.aberto;
@@ -164,7 +183,7 @@ export function sumulaPasso(s, m, eventos) {
         }
         const pen = !contra && (penGol || (!!s.pen && s.pen.time === e.time && s.pen.id === id));
         s.pen = null;
-        s.gols.push({ time: e.time, id, contra, penalti: pen, desvio: !!(g.ativo && g.tick === m.tick && g.desvio), assist, tick: m.tick, minuto: minutoTM(m) });
+        s.gols.push({ time: e.time, id, contra, penalti: pen, desvio: !!(g.ativo && g.tick === m.tick && g.desvio), assist, tick: m.tick, minuto: minutoTM(m), ...comAcrescimo(m) });
         if (id != null) { if (contra) numeros(s, id).contra++; else numeros(s, id).gols++; }
         if (assist != null) numeros(s, assist).assist++;
         s.passe = null; s.passeCerto = null;
@@ -190,7 +209,7 @@ export function sumulaPasso(s, m, eventos) {
         s.passe = null; s.passeCerto = null; s.pen = null;
         break;
       case 'cartao': {
-        s.cartoes.push({ time: e.time, id: e.id, cor: e.cor, segundo: !!e.segundo, tick: m.tick, minuto: minutoTM(m) });
+        s.cartoes.push({ time: e.time, id: e.id, cor: e.cor, segundo: !!e.segundo, tick: m.tick, minuto: minutoTM(m), ...comAcrescimo(m) });
         const n = numeros(s, e.id);
         if (e.cor === 'vermelho') n.vermelhos++; else n.amarelos++;
         break;
@@ -307,8 +326,8 @@ export function estatisticas(s, tempo = null) {
 }
 
 /**
- * Os autores dos gols por time beneficiado (a tarja do placar das cenas): {0: [{id, contra, gols: [{minuto, penalti,
- * contra}]}], 1: [...]}, cada autor uma vez (na ordem do 1º gol dele; o gol contra separado do normal do mesmo jogador),
+ * Os autores dos gols por time beneficiado (a tarja do placar das cenas): {0: [{id, contra, gols: [{minuto, acrescimo?,
+ * penalti, contra}]}], 1: [...]}, cada autor uma vez (na ordem do 1º gol dele; o gol contra separado do normal do mesmo jogador),
  * os minutos na ordem do jogo. Até `tempo` (1: só os do 1º tempo). Só lê.
  */
 export function autoresPorTime(s, tempo = null) {
@@ -319,7 +338,7 @@ export function autoresPorTime(s, tempo = null) {
     const lista = out[g.time];
     let a = lista.find(q => q.id === g.id && q.contra === !!g.contra);
     if (!a) { a = { id: g.id, contra: !!g.contra, gols: [] }; lista.push(a); }
-    a.gols.push({ minuto: g.minuto, penalti: !!g.penalti, contra: !!g.contra });
+    a.gols.push({ minuto: g.minuto, ...(g.acrescimo ? { acrescimo: g.acrescimo } : null), penalti: !!g.penalti, contra: !!g.contra });
   }
   return out;
 }

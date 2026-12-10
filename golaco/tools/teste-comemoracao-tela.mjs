@@ -61,10 +61,16 @@
 //         solto no meio da lateral antes e depois dele e pulava ~61 px na passagem para o replay — reprova nos commits 2eb96fa6–e60e2c7c);
 //      e o H3 passa a pedir a foto de 44–48 px (antes 88–96) e o nome na TM Cond 800 carregada (≥ 16 px; o número ≥ 12); o H10 ganha
 //      o 568×320 pro (o nome inteiro também lá); H17 (item 125) as famílias do cartão com @font-face e as letras ≥ 11 px.
+//   I) (pedido do dono de 12/10: "quando sai gol, pode ter cenas de torcida e treinador comemorando") os CORTES do gol com as Cenas
+//      ligadas (?cenas=1), no PC 1280×720 e no celular 844×390 com toque: I1 as fases rede → corrida → final → abraço → torcida →
+//      treinador → reação (torcida 0,8–1,5 s, treinador 1,5 s, ≤ 10 s); I2 um treinador por time em todo quadro e a cópia da cena
+//      só no plano dele, no lugar do vivo; I3 ele inteiro no quadro com ≥ 40% da altura (no celular, sem o "Pular" em cima); I4 o
+//      cartão do autor nunca nos cortes; I5 a saída no gol + 150 e o mesmo hash que sem a comemoração; I6 (PC) a torcida enche
+//      ≥ 45% do quadro no corte dela; I7 a CPU do quadro na cena com × sem os cortes ≤ + 1 ms. Na versão sem os cortes reprova.
 // Na versão sem a cena (--raiz <cópia da main>) reprova: A2 (o autor fica fora do quadro) e o resto que pede a cena. Na versão
 // sem o cartão (a base do item 31) reprovam H1–H7 e H9–H12; antes das correções da revisão (b719f4ed) reprovam H9–H12. Na base do
 // item 126 (29d67bad, o cartão em cima, grande) reprovam H3, H10 (568 pro), H12, H13, H14, H15 (no celular) e H16.
-//   node tools/teste-comemoracao-tela.mjs [--raiz <pasta do jogo>] [--so A,B,C,D,E,F,H]
+//   node tools/teste-comemoracao-tela.mjs [--raiz <pasta do jogo>] [--so A,B,C,D,E,F,H,I]
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
 import fs from 'node:fs';
@@ -563,6 +569,124 @@ if (faz('F')) try {
     }
   } finally { await P.fechar(); }
 } catch (e) { meta('F execução', e.message.split('\n')[0], 'sem exceção', false); }
+
+// ------------------------------------------------------------------------------------------------ I (os cortes do gol, pedido de 12/10)
+// "Quando sai gol, pode ter cenas de torcida e treinador comemorando": com as Cenas ligadas (?cenas=1; desligadas com webdriver),
+// o corte da torcida no fim do abraço e o plano do treinador antes da reação. Anda o gol roteirizado do A quadro a quadro.
+/** Pixels que mudam entre dois PNGs (fração da tela; > 20 de diferença média nos 3 canais). */
+async function fracaoDiferente(contexto, a, b) {
+  const aux = await contexto.newPage();
+  await aux.setContent('<canvas id="c"></canvas>');
+  const frac = await aux.evaluate(async ({ a, b }) => {
+    const ler = async src => { const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode(); return i; };
+    const [ia, ib] = [await ler(a), await ler(b)];
+    const c = document.getElementById('c'); c.width = ia.width; c.height = ia.height;
+    const g = c.getContext('2d');
+    g.drawImage(ia, 0, 0); const da = g.getImageData(0, 0, c.width, c.height).data;
+    g.drawImage(ib, 0, 0); const db = g.getImageData(0, 0, c.width, c.height).data;
+    let mud = 0, n = 0;
+    for (let i = 0; i < da.length; i += 4) { const d = (Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2])) / 3; n++; if (d > 20) mud++; }
+    return mud / n;
+  }, { a: a.toString('base64'), b: b.toString('base64') });
+  await aux.close();
+  return frac;
+}
+/** Anda a cena do gol (o gol já feito) quadro a quadro até o gol + 600, amostrando os cortes. Para no meio da torcida (`parar`). */
+const andarCortes = (pg, gol, parar = null) => pg.evaluate(({ gol, parar }) => {
+  const g = window.__golaco, m = g.mundo, out = { q: [], saidaTick: null, hash: null, desde: m.partida.desde, parou: false };
+  for (let n = 0; n < 3000; n++) {
+    g.relogio.avancar(1000 / 60, { desenhar: false });
+    const e = g.comemoracao.estado;
+    if (e) {
+      const tr = e.treinador, cam = g.comemoracao.camera, ag = g.comemoracao.cartaoTela;
+      const caixa = tr && e.fase === 'treinador' ? g.comemoracao.naTela(tr.id) : null;
+      const pu = document.querySelector('#comemoracao-pular')?.getBoundingClientRect();
+      out.q.push({ t: e.t, fase: e.fase, plano: e.plano, estado: e.estado, tick: m.tick, torcida: e.torcida, tr, tec: g.comemoracao.tecnicosDesenhados, caixa,
+        cam: cam ? { nome: cam.nome, de: cam.de, fov: cam.fovReal } : null, cartao: !!(ag && ag.visivel), pular: pu && pu.width > 0 ? { x0: pu.left, y0: pu.top, x1: pu.right, y1: pu.bottom } : null });
+      if (parar && e.fase === parar && e.t * 60 >= (e.kTorcida + e.kFimAbraco) / 2) { out.parou = true; return out; }
+    }
+    if (out.saidaTick == null && m.partida.estado !== 'gol' && m.tick > gol.golTick + 10) out.saidaTick = m.tick;
+    if (m.tick >= gol.golTick + 600) { out.hash = g.hash(); break; }
+  }
+  return out;
+}, { gol, parar });
+if (faz('I')) try {
+  // a base: o mesmo gol sem a comemoração (a saída e o hash)
+  let hashBase = null, saidaBase = null;
+  {
+    const P = await pagina('?q=baixa&hora=dia&semente=5&cenas=1&comemoracao=0');
+    try { const gol = await golRoteirizado(P.pagina, { semente: 5, time: 0 }); const r = await andarCortes(P.pagina, gol); hashBase = r.hash; saidaBase = r.saidaTick - r.desde; } finally { await P.fechar(); }
+  }
+  for (const T of [{ W: 1280, H: 720, cel: false, nome: 'PC 1280×720' }, { W: 844, H: 390, cel: true, toque: true, nome: 'celular 844×390' }]) {
+    const P = await pagina('?q=media&hora=dia&semente=5&cenas=1', { largura: T.W, altura: T.H, toque: T.toque });
+    try {
+      const pg = P.pagina;
+      const tem = await pg.evaluate(() => { const e = window.__golaco.comemoracao; return !!e && 'tecnicosDesenhados' in e; });
+      if (!tem) { meta(`I1 ${T.nome}: os cortes da torcida e do treinador`, 'não existem (do abraço direto à reação)', 'existem', false); continue; }
+      const gol = await golRoteirizado(pg, { semente: 5, time: 0 });
+      const r = await andarCortes(pg, gol);
+      const q = r.q.filter(x => x.estado === 'rodando');
+      const fases = []; for (const x of q) if (fases[fases.length - 1] !== x.fase) fases.push(x.fase);
+      const nT = q.filter(x => x.fase === 'torcida').length, nTr = q.filter(x => x.fase === 'treinador').length, dur = q.length / 60;
+      meta(`I1 ${T.nome}: as fases com os cortes e as durações`, `${fases.join(' → ')}; torcida ${f2(nT / 60)} s (${q.find(x => x.torcida)?.torcida ?? '-'}), treinador ${f2(nTr / 60)} s; cena ${f2(dur)} s`,
+        'rede → corrida → final → abraço → torcida → treinador → reação; 0,8–1,5 s; 1,5 s; ≤ 10 s',
+        fases.join(',') === 'rede,corrida,final,abraco,torcida,treinador,reacao' && nT >= 47 && nT <= 91 && Math.abs(nTr - 90) <= 1 && dur <= 10);
+      // um treinador por time em todo quadro; no plano do treinador, o do time que marcou é a cópia da cena (onde o plano diz), fora dele o vivo
+      let dobro = 0, faltou = 0, copiaFora = 0, copiaNoPlano = 0, vivoNoPlano = 0, longe = 0;
+      for (const x of q) {
+        const t0 = x.tec.filter(o => o.time === 0).length, t1 = x.tec.filter(o => o.time === 1).length;
+        if (t0 > 1 || t1 > 1) dobro++;
+        if (t0 < 1 || t1 < 1) faltou++;
+        const copia = x.tec.find(o => o.daCena);
+        if (x.fase === 'treinador') { if (copia) { copiaNoPlano++; if (Math.hypot(copia.x - x.tr.x, copia.z - x.tr.z) > 0.05) longe++; } else vivoNoPlano++; }
+        else if (copia) copiaFora++;
+      }
+      meta(`I2 ${T.nome}: um treinador por time em todo quadro; a cópia da cena só no plano dele (no lugar do vivo)`, `em dobro ${dobro}, faltando ${faltou}; a cópia no plano ${copiaNoPlano}/${nTr} (o vivo no plano ${vivoNoPlano}; fora do lugar ${longe}); a cópia fora do plano ${copiaFora}`,
+        '0; 0; todos; 0', q.length > 0 && dobro === 0 && faltou === 0 && copiaNoPlano === nTr && nTr > 0 && vivoNoPlano === 0 && longe === 0 && copiaFora === 0);
+      // ele no quadro, grande; no celular à esquerda do "Pular"
+      const cx = q.filter(x => x.fase === 'treinador');
+      const dentro = cx.filter(x => x.caixa && x.caixa.dentro && !x.caixa.atras).length, altMin = Math.min(...cx.map(x => (x.caixa ? x.caixa.altura : 0) / T.H));
+      const cobrePular = cx.filter(x => x.caixa && x.pular && x.caixa.x0 < x.pular.x1 && x.pular.x0 < x.caixa.x1 && x.caixa.y0 < x.pular.y1 && x.pular.y0 < x.caixa.y1).length;
+      meta(`I3 ${T.nome}: o treinador inteiro no quadro (a pose desenhada), ≥ 40% da altura da tela${T.cel ? ', sem o "Pular" em cima' : ''}`, `${dentro}/${cx.length} quadros dentro; altura ≥ ${f2(100 * altMin)}%${T.cel ? `; o "Pular" em cima em ${cobrePular}` : ''}`, `${cx.length}/${cx.length}; ≥ 40%${T.cel ? '; 0' : ''}`,
+        cx.length > 0 && dentro === cx.length && altMin >= 0.4 && cobrePular === 0);
+      // o cartão do autor: nunca nos cortes
+      const cartaoNoCorte = q.filter(x => x.cartao && (x.fase === 'torcida' || x.fase === 'treinador')).length, cartaoQ = q.filter(x => x.cartao).length;
+      meta(`I4 ${T.nome}: o cartão do autor nunca nos cortes (na tela ${f2(cartaoQ / 60)} s)`, `${cartaoNoCorte} quadros`, '0; ≥ 3,0 s', cartaoNoCorte === 0 && cartaoQ >= 180);
+      // a partida não muda: a saída no mesmo tick e o mesmo hash que sem a comemoração
+      meta(`I5 ${T.nome}: a saída no gol + 150 e o mesmo hash (gol + 600) que sem a comemoração`, `saída gol + ${r.saidaTick - r.desde} (sem: + ${saidaBase}); hash ${r.hash} × ${hashBase}`, '+ 150; iguais',
+        r.saidaTick - r.desde === 150 && saidaBase === 150 && r.hash === hashBase && r.hash != null);
+      // a torcida enche o quadro no corte dela (o mesmo quadro com e sem a torcida)
+      if (!T.cel) {
+        const gol2 = await golRoteirizado(pg, { semente: 5, time: 0 });
+        const r2 = await andarCortes(pg, gol2, 'torcida');
+        await pg.evaluate(() => { const g = window.__golaco; g.desenhar(); document.documentElement.classList.add('sem-hud'); g.desenhar(); });
+        const com = await pg.screenshot({ type: 'png' });
+        await pg.evaluate(() => { const g = window.__golaco; g.estadio.mostrarTorcida(false); g.estadio.mostrarFesta(false); g.desenhar(); });
+        const sem = await pg.screenshot({ type: 'png' });
+        await pg.evaluate(() => { const g = window.__golaco; g.estadio.mostrarTorcida(true); g.estadio.mostrarFesta(true); document.documentElement.classList.remove('sem-hud'); });
+        const frac = await fracaoDiferente(P.contexto, com, sem);
+        meta('I6 PC: no corte da torcida ela enche o quadro', r2.parou ? `${f2(frac * 100)}% da tela é torcida (${r2.q[r2.q.length - 1].torcida})` : 'o corte não chegou', '≥ 45%', r2.parou && frac >= 0.45);
+      }
+    } finally { await P.fechar(); }
+  }
+  // I7 a CPU do quadro na cena (sem o desenho) com × sem os cortes, o mesmo gol na mesma página: uma cena de aquecimento (o JIT; a
+  // 1ª cena medida saía ~2× mais cara) e depois sem/com alternados 3 × 3, a mediana de cada
+  {
+    const P = await pagina('?q=baixa&hora=dia&semente=5&cenas=1');
+    try {
+      const pg = P.pagina, med = { com: [], sem: [], msCom: [], msSem: [] };
+      for (const lig of [null, false, true, false, true, false, true]) {
+        await pg.evaluate(b => window.__golaco.cenas.ligar(b), lig ?? true);
+        await golRoteirizado(pg, { semente: 5, time: 0, reiniciar: true });
+        const x = await pg.evaluate(() => { const g = window.__golaco; g.medirQuadro({ zerar: true }); g.comemoracao.zerarCusto(); let n = 0; while (g.comemoracao.ativa && g.comemoracao.estado.estado === 'rodando' && n < 800) { g.relogio.avancar(1000 / 60, { desenhar: false }); n++; } return { q: g.medirQuadro({ zerar: true }), custo: g.comemoracao.custo, n }; });
+        if (lig == null) continue;
+        med[lig ? 'com' : 'sem'].push(x.q.cpu.p95); med[lig ? 'msCom' : 'msSem'].push(x.custo.msPorTick);
+      }
+      const mx = a => [...a].sort((u, v) => u - v)[a.length >> 1];
+      meta('I7 CPU do quadro na cena com × sem os cortes (o mesmo gol; a mediana de 3, depois do aquecimento)', `p95 ${f2(mx(med.com))} × ${f2(mx(med.sem))} ms; a cena ${f2(mx(med.msCom))} × ${f2(mx(med.msSem))} ms/tick`, 'com ≤ sem + 1 ms', mx(med.com) <= mx(med.sem) + 1);
+    } finally { await P.fechar(); }
+  }
+} catch (e) { meta('I execução', e.message.split('\n')[0], 'sem exceção', false); }
 
 // ------------------------------------------------------------------------------------------------ H (o cartão do autor, item 31)
 // H3/H4/H7: o pedido do TM (PED_A) com as fotos pela rota /__fotos/ desta origem

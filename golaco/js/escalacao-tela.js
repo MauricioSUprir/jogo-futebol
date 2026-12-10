@@ -55,7 +55,23 @@ export const ESCALACAO = Object.freeze({
   nomeTimeLongo: 22,
   // a janela de PC em pé: até 3 refeitas com a altura menor quando a largura não dá
   refazMax: 3,
+  // (item 110) a FOTO da edição pro na carta, ao lado do número: a altura = k × a carta, só no PC (no celular não cabe: com 5 fileiras
+  // em 364 px a carta tem ≤ 62 px — a foto pediria refazer a escala do item 29) e só se a carta inteira couber com ela (min = o menor
+  // rosto que ainda se reconhece)
+  foto: Object.freeze({ k: 0.44, min: 26, vao: 4 }),
 });
+
+/**
+ * (item 110) A altura (px) da foto na carta da conta `T` (tamanhoEscalacao) numa tela de altura `alturaTela`, ou 0 (sem foto): no
+ * PC, quando a foto + o nome + a posição + os vãos + a borda cabem na carta e a foto tem ≥ foto.min px. Pura.
+ */
+export function fotoNaCarta(T, alturaTela) {
+  const E = ESCALACAO;
+  if (!T || alturaTela <= E.celularMaxH) return 0;
+  const fh = Math.round(T.ch * E.foto.k);
+  const conteudo = fh + E.nome.linha * T.fonteNome + (T.comPos ? T.fontePos : 0) + E.vaos + E.bordaV;
+  return fh >= E.foto.min && conteudo <= T.ch ? fh : 0;
+}
 
 /**
  * Tamanho do campo em pé e das cartas (px) — pura (os testes chamam). W = a largura máxima do grupo do campo, H = a altura da
@@ -172,11 +188,14 @@ export function larguraNomes(nomes) {
 
 /**
  * Cria a escalação dentro de `raiz` (o #prejogo). ident (identidade.js, só com ?tm): a cor de cada time e o escudo dele
- * em cima do nome. Devolve {montar(times), mostrar(e), esconder(), estado, cartas(t), folha(t), campo(t)}.
+ * em cima do nome. opc.fotoDe(id) (item 110): o endereço da foto já decodificada do titular (a edição pro), ou null — no PC ela entra
+ * na carta ao lado do número (fotoNaCarta). Devolve {montar(times), mostrar(e), esconder(), estado, cartas(t), folha(t), campo(t)}.
  * e = prejogo-roteiro.js escalacaoEm(r, t) ({time, entrando, saindo, saiTime, cheia}) mais tau (s desde que a folha
  * começou a entrar) para a cascata das cartas.
  */
-export function criarEscalacaoTela(raiz, ident = null) {
+export function criarEscalacaoTela(raiz, ident = null, opc = {}) {
+  // (item 110) a foto de cada titular (a da edição pro do TM, já decodificada: main.js fotoPronta), ou null
+  const fotoDe = typeof opc.fotoDe === 'function' ? opc.fotoDe : null;
   const folhas = [0, 1].map(t => {
     const s = document.createElement('section');
     s.className = 'pj-esc';
@@ -186,7 +205,7 @@ export function criarEscalacaoTela(raiz, ident = null) {
     s.innerHTML = `<div class="pj-esc-info"><i class="pj-esc-faixa"></i><span class="pj-esc-rotulo">Escalação</span><h2 class="pj-esc-nome"></h2><span class="pj-esc-forma"></span></div>`
       + `<div class="pj-esc-area"><div class="pj-esc-campo"><svg class="pj-esc-linhas" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>`;
     raiz.appendChild(s);
-    return { s, info: s.querySelector('.pj-esc-info'), campo: s.querySelector('.pj-esc-campo'), area: s.querySelector('.pj-esc-area'), linhas: s.querySelector('.pj-esc-linhas'), cartas: [], vagas: [], largura: null, tam: null, conta: null, larguraNome: () => 0 };
+    return { s, info: s.querySelector('.pj-esc-info'), campo: s.querySelector('.pj-esc-campo'), area: s.querySelector('.pj-esc-area'), linhas: s.querySelector('.pj-esc-linhas'), cartas: [], vagas: [], largura: null, tam: null, conta: null, larguraNome: () => 0, fh: 0 };
   });
   const estado = { visivel: false, time: null, cheia: null };
   let ultimoTam = '';
@@ -223,7 +242,8 @@ export function criarEscalacaoTela(raiz, ident = null) {
       d.dataset.id = String(id);
       d.dataset.vaga = v.id;
       d.setAttribute('aria-label', `${j.num} ${j.camisa}, ${v.pos}`);
-      d.innerHTML = `<span class="pj-num">${j.num}</span><span class="pj-nome">${esc(j.camisa)}</span><span class="pj-pos">${esc(v.pos)}</span>`;
+      // (item 110: a foto ao lado do número, escondida até ter a foto e o lugar — aplicarConta / mostrar)
+      d.innerHTML = `<span class="pj-cab"><img class="pj-foto" alt="" decoding="async" hidden><span class="pj-num">${j.num}</span></span><span class="pj-nome">${esc(j.camisa)}</span><span class="pj-pos">${esc(v.pos)}</span>`;
       f.campo.appendChild(d);
       f.cartas.push(d);
       f.vagas.push(v);
@@ -263,6 +283,18 @@ export function criarEscalacaoTela(raiz, ident = null) {
       d.style.width = `${cw}px`; d.style.height = `${ch}px`;
       d.classList.toggle('sem-pos', !T.comPos);
     });
+    // (item 110) a foto no PC, onde cabe
+    f.fh = fotoNaCarta(T, window.innerHeight);
+    st.setProperty('--fh', `${f.fh}px`);
+    for (const d of f.cartas) colocarFoto(f, d);
+  }
+  /** (item 110) A foto na carta: com o lugar (f.fh) e a foto já decodificada, à vista; senão escondida (a carta de sempre). */
+  function colocarFoto(f, d) {
+    const im = d.querySelector('.pj-foto');
+    if (!im) return;
+    const u = f.fh > 0 && fotoDe ? fotoDe(+d.dataset.id) : null;
+    if (u) { if (im.getAttribute('src') !== u) im.src = u; if (im.hidden) im.hidden = false; d.classList.add('com-foto'); }
+    else if (!im.hidden) { im.hidden = true; d.classList.remove('com-foto'); }
   }
 
   /**
@@ -303,6 +335,8 @@ export function criarEscalacaoTela(raiz, ident = null) {
     if (!mostra) { if (!s.hidden) { s.hidden = true; s.classList.remove('cheia'); } return; }
     if (s.hidden) { s.hidden = false; f.tam = null; }
     layout(f);
+    // (item 110) a foto que chegou depois do layout (a pré-carga ociosa decodifica no meio do pré-jogo)
+    if (f.fh > 0 && fotoDe) for (const d of f.cartas) if (!d.classList.contains('com-foto')) colocarFoto(f, d);
     if (reduz()) { s.style.transform = 'none'; s.style.opacity = String(Math.max(0, Math.min(1, 1 - Math.abs(x)))); }
     else { s.style.transform = `translate3d(${(x * 110).toFixed(2)}%, 0, 0)`; s.style.opacity = '1'; }
     // cartas em cascata (40 ms entre uma e outra, do goleiro ao ataque) enquanto a folha entra
@@ -348,9 +382,12 @@ export function criarEscalacaoTela(raiz, ident = null) {
         const r = d.getBoundingClientRect();
         const fonte = Math.min(...[...d.children].filter(c => getComputedStyle(c).display !== 'none').map(c => parseFloat(getComputedStyle(c).fontSize)));
         const nome = d.querySelector('.pj-nome');
+        const im = d.querySelector('.pj-foto'), ri = im && !im.hidden && im.getClientRects().length ? im.getBoundingClientRect() : null;
         return {
           id: +d.dataset.id, vaga: d.dataset.vaga, num: d.querySelector('.pj-num').textContent, nome: nome.textContent, pos: d.querySelector('.pj-pos').textContent,
           rect: { x: r.left, y: r.top, w: r.width, h: r.height }, fonteMin: fonte, cortado: nome.scrollWidth > nome.clientWidth + 1,
+          // (item 110) a foto à vista: a caixa e se ela carregou
+          foto: ri ? { x: ri.left, y: ri.top, w: ri.width, h: ri.height, carregada: im.complete && im.naturalWidth > 0 } : null,
         };
       });
     },
@@ -366,7 +403,7 @@ export function criarEscalacaoTela(raiz, ident = null) {
       const r = f.campo.getBoundingClientRect();
       return {
         x: r.left, y: r.top, w: r.width, h: r.height, viewBox: f.linhas.getAttribute('viewBox'), largura: T.largura,
-        cw: T.cw, ch: T.ch, fonteNome: T.fonteNome, fontePos: T.fontePos, comPos: T.comPos, inset: T.inset, fora: T.fora, teto: T.teto,
+        cw: T.cw, ch: T.ch, fonteNome: T.fonteNome, fontePos: T.fontePos, comPos: T.comPos, inset: T.inset, fora: T.fora, teto: T.teto, fh: f.fh,
       };
     },
   };

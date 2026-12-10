@@ -107,10 +107,10 @@ const LISTA = [
   ['replay: anel dos últimos 10 s, roteiros do gol/impedimento/pausa e o replay de lances de verdade', 'teste-replay-anel.mjs'],
   ['replays nas paradas: o classificador de lances (árbitro independente), o roteiro, o orçamento, a pureza e o predicado da montagem', 'teste-replay-paradas.mjs'],
   ['replay: a cena semiautomática do impedimento e a checagem de posição legal (durações, critério, câmera, selo, coerência)', 'teste-saot.mjs'],
-  ['comemoração do gol: cena pura (locomoção, golpes, gestos, abraço, quem sofreu, câmera; o mundo não muda)', 'teste-comemoracao.mjs'],
+  ['comemoração do gol: cena pura (locomoção, golpes, gestos, abraço, quem sofreu, câmera, os cortes da torcida e do treinador; o mundo não muda)', 'teste-comemoracao.mjs'],
   ['cena de substituição: quem sai pela linha mais perto (Regra 3.3), quem entra pelo meio, placa, câmera; o mundo não muda', 'teste-substituicao.mjs'],
   // Cenas das paradas (dono, 22/10: "as cenas de cartões")
-  ['cenas das paradas: canhão de 144 cartões (árbitro, cartão no alto, IFAB, as 3 + 3 variações, o expulso no túnel, corpo, câmera), 56 intervalos e 56 pós-jogos (planos, cumprimentos, troca de camisa, melhor em campo, treinadores), variedade, pureza, relógio do estádio e custo', 'teste-cenas.mjs'],
+  ['cenas das paradas: canhão de 144 cartões (árbitro, cartão no alto, IFAB, as 3 + 3 variações, o expulso no túnel, corpo, câmera), 56 intervalos e 56 pós-jogos (planos, cumprimentos, troca de camisa, melhor em campo, treinadores), o corte da torcida do gol nos estádios, variedade, pureza, relógio do estádio e custo', 'teste-cenas.mjs'],
   ['guardador de lances do intervalo e do fim: memória fixa, quantização, tocar no mini-anel, prioridade, custo e as janelas dos gols e das paradas em 24 partidas', 'teste-lances-guarda.mjs'],
   // Área técnica e treinadores (dono, 12/10: "quero a área técnica e o treinador")
   // (4 vagas = SOZINHO, com as partidas em 4 processos: o T14 mede o TEMPO do passo dos treinadores, e com os 2 processos dele
@@ -184,6 +184,9 @@ const LISTA = [
   ['sombra do estádio (item 46): a máscara do chão × o raio até o sol pelos sólidos (Golaço, Maracanã, genéricas), sem cobertura, um sol só, a leitura, o GLSL e o custo', 'teste-sombra-estadio.mjs', [], 'padrao', 4],
   ['cadeiras e degraus (item 69): a grade das 3 malhas — medidas da pesquisa, textura = grade, torcida nas cadeiras, degrau em escada, blocos de perto', 'teste-cadeiras.mjs'],
   ['cadeiras e torcida nos 524 estádios (item 69, PR 4): escadas, caimento ≤ 34°, fileiras, sólidos, torcida na cadeira, escala, densidade perto, cores = base, lotação', 'teste-cadeiras-estadios.mjs', [], 'padrao', 3],
+  // Item 48 (a fila antiga do dono: "fotógrafos atrás do gol (hoje péssimos)"): os lugares, os cones das câmeras de trás do gol,
+  // os trilhos do pré-jogo, o modelo e a reação (só desenho: fora do fecho)
+  ['fotógrafos atrás do gol (item 48): atrás das placas, fora dos sólidos e da área técnica (Golaço e as 105 plantas), o cone da câmera do gol, do "atrás do gol" do replay e do "Atrás" do Livre, os trilhos do pré-jogo, o modelo, a mira, a câmera que sobe, o flash, a pureza e o custo', 'teste-fotografos.mjs'],
   // Etapa 5 (corpo humano realista; só desenho): o esqueleto do desenho a partir das juntas e o nível de detalhe
   ['corpo humano: esqueleto do desenho pelas juntas (juntas exatas, sem saltos, sola no chão, dobra com volume — também a 120° —, a cabeça e a luva na bola no toque) e os assets', 'teste-ossos.mjs'],
   ['corpo humano: nível de detalhe pela altura na tela (histerese, ≤ 2 na LOD0, ≤ 3 níveis, teto de triângulos)', 'teste-lod-humano.mjs'],

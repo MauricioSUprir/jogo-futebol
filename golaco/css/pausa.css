@@ -74,6 +74,17 @@
   position: absolute; top: -3px; right: calc(50% + var(--pt-disco, 22px) / 2 - var(--pt-disco, 22px) * 0.22);
   width: max(11px, calc(var(--pt-disco, 22px) * 0.4)); height: max(11px, calc(var(--pt-disco, 22px) * 0.4)); display: grid; place-items: center; border-radius: 50%; background: #050807;
 }
+/* (item 97) o capitão: o "C" numa plaquinha verde-clara à esquerda do disco, no meio da altura dele (a braçadeira do FIFA 19–23;
+   o ↑ fica em cima à esquerda e o amarelo em cima à direita: nada se cruza). Letra ≥ 11 px também no 568×320 */
+#menu .pt-capitao {
+  position: absolute; top: calc(var(--pt-disco, 22px) / 2); right: calc(50% + var(--pt-disco, 22px) / 2 - 3px); transform: translateY(-50%);
+  display: grid; place-items: center; box-sizing: border-box; min-width: calc(max(11px, var(--pt-disco, 22px) * 0.4) + 4px);
+  height: calc(max(11px, var(--pt-disco, 22px) * 0.4) + 3px); padding: 0 2px; border-radius: 3px; font-style: normal;
+  font: 800 max(11px, calc(var(--pt-disco, 22px) * 0.4)) / 1 var(--f-disp); color: #050807; background: var(--p-verde-cl);
+  box-shadow: 0 0 0 1px rgba(5, 8, 7, 0.85);
+}
+/* (o capitão que entra na próxima parada: o ↑ mora em cima à esquerda; o "C" vai para a direita — quem entra não tem amarelo) */
+#menu .pt-ficha.entra .pt-capitao { right: auto; left: calc(50% + var(--pt-disco, 22px) / 2 - 3px); }
 #menu .pt-entra svg { width: 80%; height: 80%; fill: none; stroke: var(--p-verde-cl); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---- as Estatísticas: o valor de cada time dos lados e o rótulo no meio, como o painel da cena do intervalo */
