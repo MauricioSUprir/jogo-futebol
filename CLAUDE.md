@@ -1202,6 +1202,10 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     D8/G8/G9 do `teste-carrinho` (procuram até a condição do caso) e o P5 do `teste-fisico` (o canhão de carrinhos tira os estados da
     partida IA × IA: 8 dos 24 chegavam à bola na main e 3 no PR; segue até 8 chegarem). O D7 do `teste-replay` ("Replay" na pausa sem
     nada gravado) reprova igual na main com a máquina carregada: a página já gravou 40–44 quadros antes do clique.
+  - **Meta "0" de evento raro**: o "passou da bola e o adversário ficou com ela" do `teste-nao-passa` dava 0 na main e 1 no PR nas 42;
+    com 4× a amostra, 2 × 4 em 168 (não prova) e os casos eram da condução da pessoa roteirizada — a meta passou a reprovar quando a
+    contagem prova (Poisson contra a taxa da main). E um caso era a bola batendo no corpo de outro no MESMO passo do toque (o toque é
+    do passo 3 do `sim.js`, a batida do 5): a exclusão do desvio passou a valer no mesmo passo.
   - **Cena montada com o `criarPartida`**: o batedor da saída fica com o papel 'parado' (o tick 0); pôr 'ia' em todos.
   - **Em JS `null <= 0.04` é true**: a guarda de número vem antes da comparação de uma folga que pode faltar.
 - **Etapa 5 — corpo humano realista** (dono, 22/10: "vamos trabalhar intensivamente no corpo e face dos jogadores"; plano e

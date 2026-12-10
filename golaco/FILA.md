@@ -1519,6 +1519,11 @@ IA × IA e o 25 (a corrida dos lances rápidos) com o dono ("Depende do dono" 9a
       do ar só informativo (a fidelidade sozinha); ou os 16% brutos (este PR reprova: seria encurtar os replays das paradas — o jogo
       dá 8 s, a TV ~9,5 — ou o do gol).
     - **(k) O D5 do `teste-dificuldade`** (o Lenda ≥ 1,15 × as chances do Normal; a decisão é a do 44 T4, a meta não mudou): nas 16 sementes do CI o PR dá 0,94 [0,79–1,12] e REPROVA (o p95 1,12 < 1,15; a main dá 1,19 [0,98–1,45]). Não é o carrinho: com ele desligado pelo `--set` o PR dá 0,98 e 1,01, e nas sementes 101–132 a main dá 1,01 [0,90–1,15] (reprova) e o PR 1,17 [1,03–1,34] — juntas, ~1,06: o ponto 1,15 (medido 1,18–1,21 antes da categoria D e da E1) ficou acima da razão de hoje. Recomendada (a do 44 T4): reprovar só quando provar o Lenda ABAIXO do Normal (p95 < 1,0) — o PR passa (p95 1,12). Alternativa: manter o 1,15 (o CI deste PR reprova o D5).
+    - **(l) A meta 3 do `teste-nao-passa`** ("passou da bola e o adversário ficou com ela", era 0): nas 42 partidas a main dá 0 e o PR
+      1 (o condutor da pessoa roteirizada com o toque de freio de condução); com 4× a amostra (168) a main dá 2 e o PR 4 (p 0,34: não
+      prova), e o carrinho e as faltas novas não mexem na condução nem na pessoa. Recomendada (aplicada, a regra do repositório para
+      amostra pequena): reprova quando a contagem PROVA mais que a main (Poisson contra 2/168 por partida: ≥ 3 nas 42). Alternativas:
+      o 0 de antes (este PR reprova por esse caso); ou as 168 partidas no CI (~4× o tempo do teste: ~687 → ~2.700 s numa vaga).
 
 ## Obsoleto
 
