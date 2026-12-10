@@ -18,7 +18,7 @@ const COR = new THREE.Color(TRACO_TM.verde);
 export function criarMarcas(cena, opc = {}) {
   const timeHumano = opc.timeHumano === undefined ? 0 : opc.timeHumano;
   const M = MARCA_QUEDA;
-  const T = criarTraco(cena, 2 * (M.lados + 1), { nome: 'queda-da-bola', renderOrder: 4, profundidade: true, deslocar: true, chao: 0.012 });
+  const T = criarTraco(cena, 2 * (M.lados + 1), { nome: 'queda-da-bola', ...TRACO_TM.marca, renderOrder: 4, profundidade: true, deslocar: true, chao: 0.012 });
   const grupo = T.malha;
   let vis = 0;          // 0–1 (aparece e some suave)
   const ultimo = { x: 0, z: 0, ok: false }; // último alvo mostrado (some no mesmo lugar)

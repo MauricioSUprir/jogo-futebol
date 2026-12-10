@@ -722,25 +722,27 @@ const MEDIR_MARCAS = async ([tipo, raios]) => {
   // C e D: em volta de cada anel (o centro e o raio de cada um, do chamador)
   const aneis = [];
   for (const r of raios) {
-    let vistos = 0, bons = 0, verdes = 0, px = 0;
+    let verdes = 0, px = 0;
+    const pts = [];
     for (let j = 0; j < 24; j++) {
       const t = j / 24 * 2 * Math.PI, p = g.naTela(r.x + r.raio * Math.cos(t), 0.03, r.z + r.raio * Math.sin(t));
       if (p.atras) continue;
       const bx = Math.round(p.x * k), by = Math.round(p.y * k), R = Math.round(6 * k);
-      let melhor = 0, algum = false;
+      let melhor = 0, cnt = 0;
       for (let y = by - R; y <= by + R; y++) for (let x = bx - R; x <= bx + R; x++) {
         if (x < 0 || y < 0 || x >= CW || y >= CH) continue;
         const i = (y * CW + x) * 4;
         if (!muda(i)) continue;
-        algum = true; px++;
+        cnt++; px++;
         const la = lum(A, i), lb = lum(B, i), c = (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
         if (c > melhor) melhor = c;
         const h = matiz(i); if (h >= 120 && h <= 165) verdes++;
       }
-      if (!algum) continue;
-      vistos++; if (melhor >= 3) bons++;
+      if (cnt) pts.push({ cnt, melhor });
     }
-    aneis.push({ escolhida: !!r.escolhida, vistos, bons, verdes: verdes / Math.max(1, px) });
+    // (os pontos abaixo de 3:1 vão na saída: quantos pixels da marca e o contraste)
+    aneis.push({ escolhida: !!r.escolhida, vistos: pts.length, bons: pts.filter(q => q.melhor >= 3).length,
+      piores: pts.filter(q => q.melhor < 3).map(q => `${q.cnt}px/${q.melhor.toFixed(2)}`), verdes: verdes / Math.max(1, px) });
   }
   return { n: n / (k * k), amarelo: amarelo / (k * k), chamadas: cA - cB, nMats: mats.length, aneis };
 };
@@ -794,7 +796,7 @@ if (!SECOES || SECOES.includes('9')) {
       if (PRINTS) await pg.screenshot({ path: path.join(PRINTS, `marcas-${T.id}-${hora}.png`) });
     }
     await pg.evaluate(() => window.__golaco.definirHora('dia'));
-    const txt = (m, rot) => !m ? `${rot}: não apareceu` : `${rot}: ${Math.round(m.n)} px, +${m.chamadas} chamada(s), ${Math.round(m.amarelo)} px amarelos, contraste ≥ 3:1 em ${m.aneis.map(a => `${a.bons}/${a.vistos}${a.escolhida ? ` (escolhida, ${Math.round(100 * a.verdes)}% verde)` : rot === 'lateral' ? ` (${Math.round(100 * a.verdes)}% verde)` : ''}`).join(', ')}`;
+    const txt = (m, rot) => !m ? `${rot}: não apareceu` : `${rot}: ${Math.round(m.n)} px, +${m.chamadas} chamada(s), ${Math.round(m.amarelo)} px amarelos, contraste ≥ 3:1 em ${m.aneis.map(a => `${a.bons}/${a.vistos}${a.piores.length ? ` [abaixo de 3:1: ${a.piores.join(' ')}]` : ''}${a.escolhida ? ` (escolhida, ${Math.round(100 * a.verdes)}% verde)` : rot === 'lateral' ? ` (${Math.round(100 * a.verdes)}% verde)` : ''}`).join(', ')}`;
     const okM = (m, lateral) => !!m && m.n >= 50 && m.chamadas <= 1 && m.amarelo === 0
       && m.aneis.length >= 1 && m.aneis.reduce((a, x) => a + x.bons, 0) >= 0.95 * m.aneis.reduce((a, x) => a + x.vistos, 0) && m.aneis.reduce((a, x) => a + x.vistos, 0) >= 12
       && (!lateral || m.aneis.every(a => (a.escolhida ? a.verdes >= 0.2 : a.verdes <= 0.05)));
