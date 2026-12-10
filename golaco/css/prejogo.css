@@ -78,6 +78,11 @@ html.prejogo .hud, html.prejogo .toque, html.prejogo .dica, html.prejogo .vinhet
   border-radius: 9px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); line-height: 1; overflow: hidden;
 }
 .pj-num { font-family: var(--f-disp); font-weight: 800; font-size: calc(var(--ch, 60px) * 0.34); font-variant-numeric: tabular-nums; }
+/* a linha de cima da carta: o número e (item 110, no PC com a edição pro) a FOTO ao lado dele, quadrada, o rosto no alto
+   (escalacao-tela.js fotoNaCarta: só onde a carta inteira cabe com ela) */
+.pj-cab { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: calc(var(--ch, 60px) * 0.34); line-height: 1; }
+.pj-foto { flex: none; display: block; width: var(--fh, 0px); height: var(--fh, 0px); object-fit: cover; object-position: 50% 18%; border-radius: 5px; background: rgba(255, 255, 255, 0.06); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.pj-foto[hidden] { display: none; }
 /* o nome de camisa em TM Cond 800, caixa normal, no tamanho da conta (--fn: a letra mínima do §7.4/§7.5); a entrelinha 1,25 não
    corta os traços de baixo (g, y, ç); o que não cabe sai com "…" (só os nomes de estresse) */
 .pj-nome {

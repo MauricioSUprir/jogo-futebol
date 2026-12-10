@@ -57,9 +57,11 @@
 //      o Maracanã (16/10: a forma própria, tigela oval com o anel de cobertura, estadio-planta.js + render/estadio-real.js):
 //      o estádio achado na base com o desenho dele (o Maracanã com a forma dele carregada), cada plano com cor, ≤ 40
 //      chamadas e ≤ 130 mil triângulos, a marquise escondida só no pré-jogo da 'nenhuma' (de volta no jogo) e 0 erros.
+//  16) (item 110) a FOTO da edição pro nas cartas da escalação: no PC (1280×720, 1920×1080) 10/11 cartas de cada folha com a foto
+//      carregada ao lado do número, tudo dentro da carta, a folga e nenhum nome cortado; no celular (844×390), nenhuma foto (--so-foto).
 // Na versão publicada não há pré-jogo (reprova no item 1).
 //   node tools/teste-prejogo.mjs [--raiz <pasta do jogo>] [--so-tm (só o item 14)] [--so-esc (só os itens 4, 4b e 15, com
-//   ?prejogo=escalacao)] [--corpo humano (o pré-jogo com o corpo humano e o cabelo 3D, a Etapa 5)] [--so-cel (só o celular)]
+//   ?prejogo=escalacao)] [--so-foto (só o item 16)] [--corpo humano (o pré-jogo com o corpo humano e o cabelo 3D, a Etapa 5)] [--so-cel (só o celular)]
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -68,7 +70,8 @@ import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
 const args = process.argv.slice(2);
 const raiz = path.resolve(args.includes('--raiz') ? args[args.indexOf('--raiz') + 1] : RAIZ);
 const soTm = args.includes('--so-tm');
-const soEsc = args.includes('--so-esc');
+const soFoto = args.includes('--so-foto');
+const soEsc = args.includes('--so-esc') || soFoto;
 const corpoQ = args.includes('--corpo') ? `&corpo=${args[args.indexOf('--corpo') + 1]}` : '';
 const soCel = args.includes('--so-cel');
 const imp = f => import(pathToFileURL(path.join(raiz, 'js', f)).href);
@@ -301,10 +304,19 @@ async function conferirEmPe(pg, t) {
   }, { t, VAGAS });
 }
 
+/**
+ * (item 139) O tamanho da janela, saindo antes da tela cheia: o toque no celular pede a tela cheia (main.js pedirTelaCheia, a do
+ * Android deitado; também o prejogo.comecar) e, com a página nela, o setViewportSize do Playwright quebra (a seção 10, ao girar).
+ */
+async function tamanhoJanela(pg, width, height) {
+  await pg.evaluate(async () => { if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}); });
+  await pg.setViewportSize({ width, height });
+}
+
 /** O item 4 e o 4b nas telas da lista (o perfil do PC: dpr 1, sem toque). tela = {w, h, entalhe?, item4?}. */
 async function telasEscalacao(pg, telas, { prefixo = 'Escalação', cortadosOk = null } = {}) {
   for (const T of telas) {
-    if (T.w !== pg.viewportSize().width || T.h !== pg.viewportSize().height) await pg.setViewportSize({ width: T.w, height: T.h });
+    if (T.w !== pg.viewportSize().width || T.h !== pg.viewportSize().height) await tamanhoJanela(pg, T.w, T.h);
     await pg.evaluate(e => document.documentElement.classList.toggle('entalhe-simulado', !!e), !!T.entalhe);
     const nome = `${T.w}×${T.h}${T.entalhe ? ' com entalhe' : ''}${T.rotulo ? ' ' + T.rotulo : ''}`;
     let pior = { folga: Infinity, fora: 0, fonte: Infinity, cortados: 0, ordem: true, n: 11, pular: 0 };
@@ -484,7 +496,7 @@ try {
       await telasEscalacao(pg, [{ w: P.largura, h: P.altura, item4: false, rotulo: '(celular, dpr 2, toque)' }]);
       // ---------------------------------------------------------------- 10) celular em pé no meio do pré-jogo
       await pg.evaluate(() => { const g = window.__golaco, pj = g.prejogo; pj.irPara(12); g.relogio.avancar(16); g.relogio.avancar(16); });
-      await pg.setViewportSize({ width: P.altura, height: P.largura });
+      await tamanhoJanela(pg, P.altura, P.largura);
       const emPe = await pg.evaluate(() => {
         const g = window.__golaco, pj = g.prejogo, t0 = pj.tempo;
         for (let i = 0; i < 30; i++) g.relogio.avancar(16);
@@ -492,7 +504,7 @@ try {
       });
       await pg.touchscreen.tap(P.altura / 2, P.largura / 2);
       const aposToque = await pg.evaluate(() => { const g = window.__golaco, pj = g.prejogo; g.relogio.avancar(16); return { bloco: pj.bloco, ativo: pj.ativo }; });
-      await pg.setViewportSize({ width: P.largura, height: P.altura });
+      await tamanhoJanela(pg, P.largura, P.altura);
       const deitado = await pg.evaluate(() => {
         const g = window.__golaco, pj = g.prejogo, t0 = pj.tempo;
         for (let i = 0; i < 30; i++) g.relogio.avancar(16);
@@ -555,7 +567,7 @@ try {
     await navegador.close();
   }
   // --so-esc: só os itens 4 e 4b (o perfil do PC com ?prejogo=escalacao) e o 15
-  if (soEsc) {
+  if (soEsc && !soFoto) {
     const { navegador, pagina: pg, erros } = await abrir({ largura: 1280, altura: 720 });
     await pg.goto(`${srv.url}?prejogo=escalacao&semente=${SEMENTE}&q=media&hora=dia&replay=0&comemoracao=0`, { waitUntil: 'load' });
     await pg.waitForFunction(() => window.__golaco && window.__golaco.pronto && (window.__golaco.sobDemanda?.ja() ?? true), null, { timeout: 180000 });
@@ -566,7 +578,7 @@ try {
     await navegador.close();
   }
   // ---------------------------------------------------------------- 15) a escalação com ?tm e nomes longos (item 29)
-  if (!soTm) {
+  if (!soTm && !soFoto) {
     const { PED_NOMES_LONGOS, PED_NOMES_MISTOS, CAM_ESTRESSE } = await import(new URL('./lib/pedidos-tm.mjs', import.meta.url).href);
     const { navegador, contexto, pagina: pg, erros } = await abrir({ largura: 1366, altura: 600 });
     await contexto.addInitScript(ps => { try { for (const p of ps) localStorage.setItem('tm3d:pedido:' + p.id, JSON.stringify(p)); } catch (_) { /* nada */ } }, [PED_NOMES_LONGOS, PED_NOMES_MISTOS]);
@@ -646,6 +658,78 @@ try {
     for (let i = erros.length - 1; i >= nErros; i--) if (/Failed to load resource|ERR_FAILED/.test(erros[i])) erros.splice(i, 1);
     meta('?tm com nomes longos: sem erro no console', `${erros.length}${erros.length ? ': ' + erros.slice(0, 2).join(' | ') : ''}`, '0', erros.length === 0);
     await navegador.close();
+  }
+  // ---------------------------------------------------------------- 16) (item 110) a FOTO da edição pro nas cartas da escalação
+  // O PED_A pro com as fotos pela rota /__fotos/ (JPGs de verdade do TM, como o E22 do teste-prepartida-tela; um titular de cada lado
+  // SEM foto). No PC (1280×720 e 1920×1080): 10 de 11 cartas de cada folha com a foto carregada ao lado do número, DENTRO da carta, o
+  // conteúdo da carta (a foto, o nome, a posição) dentro dela, as cartas com a folga de sempre (≥ 9 px) e nenhum nome cortado; o
+  // titular sem foto com a carta de sempre. No celular (844×390), nenhuma foto (não cabe: fica para refazer a escala do item 29). Na
+  // base (sem a foto nas cartas) reprova
+  if (!soTm && (!soEsc || soFoto)) {
+    const { PED_A, comFotos } = await import(new URL('./lib/pedidos-tm.mjs', import.meta.url).href);
+    const PASTA = path.resolve(raiz, '../legacy-total-match/assets/jogadores');
+    const JPGS = fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(f => /^br-.*\.jpg$/.test(f)).sort().slice(0, 80) : [];
+    const jpgDe = k => { let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return fs.readFileSync(path.join(PASTA, JPGS[h % JPGS.length])); };
+    for (const [w, h, toque] of [[1280, 720, false], [1920, 1080, false], [844, 390, true]]) {
+      const { navegador, contexto, pagina: pg, erros } = await abrir({ largura: w, altura: h, toque });
+      try {
+        const origem = new URL(srv.url).origin;
+        const ped = comFotos({ ...PED_A, id: `f110esc${w}` }, origem, { sem: ['home:3', 'away:5'] });
+        await contexto.addInitScript(([id, json]) => { try { localStorage.setItem('tm3d:pedido:' + id, json); } catch (_) { /* */ } }, [ped.id, JSON.stringify(ped)]);
+        await contexto.route('**/__fotos/**', r => (JPGS.length ? r.fulfill({ status: 200, contentType: 'image/jpeg', headers: { 'cache-control': 'max-age=600' }, body: jpgDe(new URL(r.request().url()).pathname) }) : r.fulfill({ status: 404, body: '' })));
+        await pg.goto(`${srv.url}?tm=${ped.id}&prejogo=escalacao&replay=0&comemoracao=0&semente=${SEMENTE}&q=media&hora=dia&corpo=manequim${toque ? '&toque=1' : ''}`, { waitUntil: 'load' });
+        await pg.waitForFunction(() => window.__golaco && window.__golaco.pronto && (window.__golaco.sobDemanda?.ja() ?? true), null, { timeout: 180000 });
+        // as fotos decodificadas (a pré-carga ociosa: 20 de 22 titulares)
+        await pg.waitForFunction(() => (window.__golaco.tm?.fotos?.prontas ?? 0) >= 20, null, { timeout: 30000 }).catch(() => null);
+        const r = await pg.evaluate(async () => {
+          const g = window.__golaco; g.relogio.usarManual(true); g.relogio.avancar(16); g.relogio.avancar(16);
+          if (!g.prejogo) return null;
+          g.prejogo.comecar(); g.relogio.avancar(16);
+          await document.fonts.ready;
+          const pj = g.prejogo, out = [];
+          for (const t of [0, 1]) {
+            const p = pj.planos.find(q => q.id === `escalacao${t}`);
+            pj.irPara(p.t0 + 2); g.relogio.avancar(16); g.relogio.avancar(16);
+            // (as imagens decodificadas pintam no quadro seguinte)
+            await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+            const folha = document.querySelectorAll('.pj-esc')[t];
+            // A <img> da carta recebe o endereço da foto JÁ decodificada pela pré-carga (main.js fotoPronta). Sem o cache desligado, o
+            // Chromium a reusa (a lista de imagens disponíveis do HTML): completa no mesmo quadro, sem pedido à rede — o que a pessoa vê
+            // (medido no 141 e no 158). Mas uma rota do Playwright desliga o cache (Network.setCacheDisabled) e, no Chromium 141 do CI,
+            // a <img> nova pede a foto DE NOVO pela rota (as 20, no 1º layout das duas folhas): no runner lento a 1ª folha era medida
+            // antes de a rota responder (0/11 em 1920×1080) e a 2ª já com as fotos. A carga das <img> à vista espera aqui (até 5 s; as
+            // prontas em 2 quadros e a espera ficam no texto, só para ler)
+            const vis = [...folha.querySelectorAll('.pj-foto:not([hidden])')];
+            const naHora = vis.filter(im => im.complete && im.naturalWidth > 0).length, t0c = performance.now();
+            while (vis.some(im => !im.complete) && performance.now() - t0c < 5000) await new Promise(ok => setTimeout(ok, 10));
+            const espera = Math.round(performance.now() - t0c);
+            if (espera > 0) await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+            const cs = pj.escalacao.cartas(t);
+            const dentro = [], transborda = [];
+            for (const d of folha.querySelectorAll('.pj-carta')) {
+              const rc = d.getBoundingClientRect();
+              for (const k of d.querySelectorAll('.pj-foto:not([hidden]), .pj-num, .pj-nome, .pj-pos')) {
+                if (getComputedStyle(k).display === 'none') continue;
+                const rk = k.getBoundingClientRect();
+                if (rk.left < rc.left - 0.5 || rk.right > rc.right + 0.5 || rk.top < rc.top - 0.5 || rk.bottom > rc.bottom + 0.5) (k.classList.contains('pj-foto') ? dentro : transborda).push(`${d.dataset.vaga} ${k.className}`);
+              }
+            }
+            let folga = Infinity;
+            for (let i = 0; i < cs.length; i++) for (let k = i + 1; k < cs.length; k++) { const a = cs[i].rect, b = cs[k].rect; folga = Math.min(folga, Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w), b.y - (a.y + a.h), a.y - (b.y + b.h))); }
+            out.push({ t, n: cs.length, naHora, espera, comFoto: cs.filter(c => c.foto && c.foto.carregada).length, semFoto: cs.filter(c => !c.foto).map(c => c.id), fora: dentro, transborda, folga, cortados: cs.filter(c => c.cortado).map(c => c.nome), fh: pj.escalacao.campo(t)?.fh ?? null });
+          }
+          return { folhas: out, prontas: g.tm?.fotos?.prontas ?? null };
+        });
+        if (!r) { meta(`16 (item 110) ${w}×${h}: a escalação com as fotos`, 'o pré-jogo não ligou', 'ativo', false); continue; }
+        const pc = !toque;
+        const txt = r.folhas.map(f => `time ${f.t}: ${f.comFoto}/${f.n} com foto (fh ${f.fh}${pc ? `; prontas em 2 quadros ${f.naHora}, espera da carga ${f.espera} ms` : ''}), sem [${f.semFoto}]${f.fora.length ? `, foto FORA ${f.fora[0]}` : ''}${f.transborda.length ? `, transborda ${f.transborda[0]}` : ''}, folga ${f.folga.toFixed(1)}${f.cortados.length ? `, cortados ${f.cortados.join('/')}` : ''}`).join(' · ');
+        const ok = r.folhas.length === 2 && r.folhas.every(f => f.n === 11 && f.fora.length === 0 && f.transborda.length === 0 && f.folga >= 9 && f.cortados.length === 0
+          && (pc ? f.comFoto === 10 && f.semFoto.length === 1 : f.comFoto === 0));
+        meta(`16 (item 110) ${w}×${h}${toque ? ' com toque' : ''}: ${pc ? '10/11 cartas de cada folha com a foto ao lado do número, tudo dentro da carta' : 'nenhuma foto (no celular não cabe)'}`,
+          `${txt} (fotos prontas ${r.prontas})`, pc ? '10/11 × 2; dentro; folga ≥ 9; 0 cortado' : '0 fotos; o resto igual', ok);
+        meta(`16 (item 110) ${w}×${h}: sem erro no console`, `${erros.length}${erros.length ? ': ' + erros.slice(0, 2).join(' | ') : ''}`, '0', erros.length === 0);
+      } finally { await navegador.close(); }
+    }
   }
   // Esc no PC (pular tudo) e a memória (item 8)
   if (!soTm && !soEsc) {

@@ -169,7 +169,8 @@ import { criarPartida, passoPartida, entradaDemoPartida, minutoDeJogo, acrescimo
 // o tempo de jogo e a dificuldade (item 33; puro, fora do fecho do hash: os ciclos da pausa, os textos, o pedido do TM)
 import { ajustesDoPedido, classicoDoPedido, notasOcultasDoPedido, mataMataDoPedido, minutosValidos, nivelValido, proximaDuracao, proximoNivel, duracaoAnterior, nivelAnterior, maisFacil, nivelDoPasso, textoDuracao, textoNivel, resultadoComAjustes } from './ajustes-partida.js';
 // o relógio do placar em MM:SS (item 32): a conta pura FORA do fecho do hash (só lê m.tick e m.partida)
-import { segundoDeJogo } from './relogio-placar.js';
+import { segundoDeJogo, textoMinuto } from './relogio-placar.js';
+import { capitaoDe } from './capitao.js';
 import { montarFalta } from './faltas.js';
 import { pressionadorVisivel } from './defesa.js';
 // a bola alta (o mesmo predicado que barra o disparo do carrinho): na defesa, o L e o X apertados com ela ficam LANÇAMENTO
@@ -188,8 +189,11 @@ import { criarTecnicos, criarLeitura, leituraDoMundo, passoTecnicos, afastarDeTe
 import { OCULTA, KITS } from './render/jogador3d.js';
 import {
   planejarComemoracao, criarCena as criarCenaComemoracao, passoCena as passoCenaComemoracao, planoCamera, criarPlanoCamera, faseCena,
-  tempoCena, duracaoCena, infoAtores,
+  tempoCena, duracaoCena, infoAtores, infoTreinador, corteCena,
 } from './comemoracao.js';
+// os cortes da torcida e do treinador no gol (pedido de 12/10): os enquadramentos da torcida pelos trilhos do pré-jogo do
+// estádio (fora do fecho: o comemoracao.js não importa o pré-jogo)
+import { candidatosTorcida } from './comemoracao-cortes.js';
 // a passada natural na comemoração (item 61; marcha.js, fora do fecho do hash): o braço e o tronco de quem anda, depois de
 // cada passo da cena (comemoracao.js é do fecho: a camada vem por fora, só no desenho)
 import { avancarComMarcha, ligarMocap, ligarClipes } from './marcha.js';
@@ -207,7 +211,7 @@ import { registrarElenco } from './elenco.js';
 // replays nas paradas: o classificador de lances (puro; fora do fecho do hash: só lê o mundo e os eventos)
 import { criarLances, lancesPasso, decidirReplay, registrarReplay, montaNoProximoPasso, REPLAY_PARADA } from './lances.js';
 // a súmula da partida (o resultado do TM e as estatísticas das cenas; puro, só lê: fora do fecho do hash)
-import { criarSumula, sumulaPasso, resultadoTM, minutoTM, estatisticas as estatisticasDaSumula, autoresPorTime, melhorEmCampo } from './sumula.js';
+import { criarSumula, sumulaPasso, resultadoTM, minutoTM, acrescimoTM, estatisticas as estatisticasDaSumula, autoresPorTime, melhorEmCampo } from './sumula.js';
 // a pausa do item 58: o cartão do meu time lê o rascunho da escalação (o time que VAI valer, com a edição na fila) — puros, só
 // leem; a cor do time sem o TM é a da escalação do pré-jogo
 import { rascunhoDe } from './escalacao.js';
@@ -246,6 +250,13 @@ const PARAMS0 = new URLSearchParams(location.search);
 const ONLINE_BC = !ID_TM && !!PARAMS0.get('online') && PARAMS0.get('transporte') === 'bc';
 const ONLINE = ONLINE_TM || ONLINE_BC;
 const LADO_ONLINE = ONLINE_TM ? (PEDIDO_TM.online.lado === 1 ? 1 : 0) : ONLINE_BC && PARAMS0.get('lado') === '1' ? 1 : 0;
+// (item 44, contrato "Online 1×1", parte "A volta depois de recarregar") VOLTA_ACEITA = este aparelho responde ao pedido de log do
+// outro (o pedido do TM com online.volta; no BroadcastChannel, sempre); RETOMAR_ON = ESTE aparelho volta a uma partida em
+// andamento (o TM com online.retomar; no BroadcastChannel, a marca da aba gravada no 1º passo jogado; ?volta=0 desliga)
+const VOLTA_ACEITA = ONLINE_TM ? PEDIDO_TM.online.volta === true : ONLINE_BC;
+const MARCA_VOLTA_BC = ONLINE_BC ? `golaco.online.volta:${PARAMS0.get('online')}:${LADO_ONLINE}` : null;
+const RETOMAR_ON = ONLINE_TM ? PEDIDO_TM.online.retomar === true
+  : ONLINE_BC && PARAMS0.get('volta') !== '0' && (() => { try { return !!sessionStorage.getItem(MARCA_VOLTA_BC); } catch (_) { return false; } })();
 // o time do humano: 0 (o mandante) sem ?tm; com ?tm, o lado do usuário no TM (o time 0 é sempre o mandante do TM); no online, o
 // MEU lado (o anfitrião é o 0)
 const TIME_HUMANO = ONLINE ? LADO_ONLINE : TM ? TM.humano : 0;
@@ -262,7 +273,10 @@ const MOD_BANCO = BANCO_TM ? await import('./banco-tm.js') : null;
 if (ASSISTIR_TM) document.documentElement.classList.add('assistir-tm');
 let bancoMinHud = null; // (o minuto que a pausa mostra no "Avançar até entrar"; atualizarBancoHud)
 // online: a sessão (online.js, pura) e a página (online-pagina.js: transporte, avisos, pausa combinada) só por import dinâmico
-const [MOD_ON, MOD_PAG_ON] = ONLINE ? await Promise.all([import('./online.js'), import('./online-pagina.js')]) : [null, null];
+// (item 44: e, só no aparelho que volta a uma partida em andamento, a volta — online-volta.js)
+const [MOD_ON, MOD_PAG_ON, MOD_VOLTA] = ONLINE
+  ? await Promise.all([import('./online.js'), import('./online-pagina.js'), RETOMAR_ON ? import('./online-volta.js') : null])
+  : [null, null, null];
 let PAG_ONLINE = null;
 // a tela antes do jogo (item 64; o bloco "a tela antes do jogo" mais abaixo): o módulo DOM, as contas, a tela criada, o fundo, a
 // escalação do Personalizar (vale nos mundos novos desta página), a pausa/o editor por cima no quadro anterior e os 30 qps
@@ -410,7 +424,7 @@ function temWebGL2() {
 // (aoAbrirMenu: a pausa abriu — o cartão do time e a competição são refeitos: atualizarPausa)
 // (assistindo, item 39: a pausa sem o Editar time, como a do travado — ninguém do time é da pessoa)
 const hud = criarHud({ aoComando: comando, tm: TM ? { trava: TRAVA_TM != null || ASSISTIR_TM, timeHumano: TIME_HUMANO } : null, online: ONLINE,
-  aoAbrirMenu: () => atualizarPausa(true),
+  aoAbrirMenu: () => { redesenharPausa(); atualizarPausa(true); },
   aoFaixaFinal: final => { if (!final) try { entrada?.reposicionar?.(); } catch (_) { /* antes de a entrada existir */ } },
   layoutToque: () => { try { return entrada?.layoutToque?.() ?? null; } catch (_) { return null; } } });
 // "Editar time" (partida; editor-time.js sob demanda: carregarSobDemanda): a tela entrega a edição no PRONTO (aoPronto)
@@ -495,9 +509,10 @@ function yawEntrada() { return mundo.disputa && MOD_DISP ? MOD_DISP.yawDisputa(m
 // bola parada no estilo FIFA (render/bola-parada.js, sob demanda): câmera atrás do cobrador (bp.yaw) e a mira (a linha, o anel
 // do alvo e o arco da curva). O programa da mira (um ShaderMaterial) compila na CARGA do módulo (renderer.compile, sem esperar;
 // item 65): a 1ª cobrança mirada da pessoa não paga a compilação
-const bp = { tela: null, carga: null, yaw: null, plano: null, linha: true };
+const bp = { tela: null, carga: null, yaw: null, plano: null, linha: true, baixaPx: 0 };
 const carregarBP = () => (bp.carga ??= import('./render/bola-parada.js').then(md => {
   bp.tela = md.criarTelaBolaParada(cena3d.cena);
+  bp.baixaPx = md.TELA_BAIXA;
   aquecerMira();
 }));
 /**
@@ -510,6 +525,17 @@ function aquecerMira() {
   // (o compile() manda compilar e cria o programa já; ninguém espera ficar pronto — o compileAsync de antes deixava uma sonda a
   // cada 10 ms que, com o renderizador recriado no meio, jogava um TypeError sem dono no console: a revisão do bloco 4)
   try { cena3d.renderer.compile(bp.tela.malha, cam.camera, cena3d.cena); } catch (_) { /* compila no 1º desenho */ }
+}
+/**
+ * O programa do traço do TM (render/traco-tm.js: o MESMO ShaderMaterial das marcas do gramado — a queda da bola e as opções do
+ * lateral, item 91 — e da mira) no renderizador de AGORA, sem esperar: depois do 1º quadro e a cada contexto novo (os ganchos
+ * cena3d.aoRecriar). As malhas das marcas nascem escondidas e só a tela antes do jogo compilava a cena inteira: sem ela (com
+ * webdriver, ?prepartida=0, o online, os treinos) o programa compilava na 1ª marca à vista — um engasgo no 1º lateral da pessoa
+ * (o T9 do teste-substituicao-tela: 41 → 42 programas, o lateral depois da cena de substituição).
+ */
+function aquecerTracos() {
+  if (!cena3d || !cam || !marcasLat) return;
+  try { cena3d.renderer.compile(marcasLat.malha, cam.camera, cena3d.cena); } catch (_) { /* compila no 1º desenho */ }
 }
 function novoMundo(opc) {
   const ini = DEMO_ON && S.DEMO && modoPagina === 'conducao' ? S.DEMO.inicio : { x: 0, z: 0, rumo: 0 };
@@ -587,8 +613,9 @@ const SOB = {
   },
   editor: {
     carga: null, ok: false,
-    baixar: () => { pedirFontesDisp(); return Promise.all([import('./editor-time.js'), cssSobDemanda('css/editor.css', 'css/prejogo.css')]).then(([md]) => md); },
-    criar(md) { editor = md.criarEditorTime({ raiz: document.getElementById('editar-time'), aoPronto: ed => aoPronto(ed), aoFechar: () => aoFecharEditor(), notasOcultas: NOTAS_OCULTAS }); },
+    // (item 105: a Inter TM da pausa também — o texto do editor é o da tela antes do jogo, com e sem ?tm — sem esperar por ela)
+    baixar: () => { fontesPausa(); return Promise.all([import('./editor-time.js'), cssSobDemanda('css/editor.css', 'css/prejogo.css')]).then(([md]) => md); },
+    criar(md) { editor = md.criarEditorTime({ raiz: document.getElementById('editar-time'), aoPronto: ed => aoPronto(ed), aoFechar: () => aoFecharEditor(), notasOcultas: NOTAS_OCULTAS, camisas: t => camisasDoTime(mundo, t) }); },
   },
   // as cenas das paradas (o cartão e o intervalo): as cenas puras, as constantes delas (js/cenas-config.js chega junto, pelo
   // import delas), o cartão 3D, a tela das tarjas e o CSS dela (antes do prejogo.css, como o do editor); o guardador de lances
@@ -610,6 +637,12 @@ const SOB = {
       pausaChave = null;
       if (hud.menuAberto) atualizarPausa(true);
     },
+  },
+  // os fotógrafos atrás do gol (item 48): a TV do 1º quadro (a saída no meio-campo) não chega neles
+  fotografos: {
+    carga: null, ok: false,
+    baixar: () => (FOTOGRAFOS_ON ? import('./render/fotografos.js') : Promise.resolve(null)),
+    criar(md) { MOD_FOT = md; criarFotografos(); },
   },
   fisico: {
     carga: null, ok: false,
@@ -735,6 +768,10 @@ let cenaGol = null, cenaEstado = null, cenaRapida = false, cenaCortou = false;
 let cenaBotoes = 0;          // botões segurados no começo (ou apertados antes de poder pular): só valem soltos e de novo
 let ultimaFinal = null;      // a finalização do gol anterior (a próxima não repete)
 let forcarFinal = null;      // testes e prints: a finalização do próximo gol
+// os cortes do gol (pedido de 12/10; com as "Cenas" ligadas, fora do Livre, da disputa e do online, fora da cena curta): o
+// enquadramento da torcida e o gesto do treinador do gol anterior (o próximo não repete)
+let ultimaTorcida = null, ultimoTreinador = null;
+const tecDesenhados = [];    // testes: os treinadores do último quadro da comemoração (id, time, da cena, x, z)
 const planoCam = criarPlanoCamera();
 const custoCena = { n: 0, ms: 0 };
 // O cartão do autor (item 31; js/autor-cartao.js): {id, time, janela, fase, mostrado} da cena em andamento ou null; ?autorGol=0
@@ -746,6 +783,11 @@ let cartaoAutor = null;
 // deles veio da cena (simulação segura): o desenho interpola com o alfa da cena
 const TECNICOS_ON = params.get('tecnicos') !== '0';
 let tecnicos = null, tecAlfaCena = false, tecVisiveis = true;
+// Fotógrafos atrás do gol (item 48; render/fotografos.js sob demanda: SOB.fotografos; ?fotografos=0 nunca baixa): só desenho,
+// lendo a bola desenhada (na comemoração, o autor); até o módulo chegar, nenhum
+const FOTOGRAFOS_ON = params.get('fotografos') !== '0';
+let fotografos = null, MOD_FOT = null;
+const ctxFot = { alvo: { x: 0, y: 0.11, z: 0 }, comemora: 0, prejogo: false, corte: false };
 // x/z de cada treinador no último passo GRAVADO no anel (por time): os passos de uma cena com o mundo parado não são
 // gravados — se ele andou neles, o passo seguinte vira corte (REPLAY.saltoTecnico)
 const tecGravado = [NaN, NaN, NaN, NaN];
@@ -1078,6 +1120,10 @@ function tempoAteBola(j, b) {
 function faseDoMundo() {
   const m = mundo;
   if (m.posse != null) return timeDe(m.posse) === TIME_HUMANO ? 'ataque' : 'defesa';
+  // a bola parada do meu time, da bola morta até rolar (item 90): o ataque desde o apito — na montagem a posse fica sem dono
+  // até o cobrador pegar a bola (~1 s na falta e no escanteio) e os botões eram os da DEFESA (o grande, TROCAR); a do
+  // adversário segue defesa. Só a página: cada botão manda o bit dele (o mundo não lê a fase)
+  if (m.parada && !m.parada.rolou) return m.parada.time === TIME_HUMANO ? 'ataque' : 'defesa';
   if (m.voo && timeDe(m.voo.de) === TIME_HUMANO) return 'ataque';
   const c = jogadorPorId(m, idControlado());
   if (c && c.recebe) return 'ataque';
@@ -1576,6 +1622,7 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   const rel = mundo.partida && !ASSISTIR_TM ? relogioMao(mundo, TIME_HUMANO) : null;
   let n = 0;
   let hx = 0, hz = 0, achou = false;
+  let trDaCena = -1;   // o time cujo treinador está desenhado pela cena da comemoração (o plano do treinador): o vivo sai
   if (cenaCartao || cenaFim) {
     // cartão e intervalo: os atores da cena (as cópias dos 22, o expulso, o árbitro, os assistentes e os treinadores parados
     // na área técnica), sem anel do controlado; o árbitro com o uniforme dele e os treinadores com o deles. No intervalo,
@@ -1623,6 +1670,21 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
       it.v = Math.hypot(a.x1 - a.x0, a.z1 - a.z0) / PASSO;
       n++;
     }
+    // o plano do treinador (os cortes do gol): a cópia dele comemorando, no lugar do vivo (que segue andando e volta no corte
+    // seguinte); só nesse plano: nos outros, o vivo
+    const tr = cenaGol.tr;
+    if (tr && faseCena(cenaGol) === 'treinador') {
+      const des = tr.des ?? (tr.des = new Float32Array(NJX * 3));
+      poseDesenho(tr, al, des);
+      const it = lista[n] ?? (lista[n] = {});
+      it.id = tr.id; it.time = tr.time; it.pose = des; it.controlado = false; it.goleiro = false; it.proximo = false;
+      it.pressiona = false; it.relogio = -1; it.tecnico = true; it.ocultar = 0; it.grito = 1;
+      it.kit = tr.kit ?? kitTecnico(tr.time);
+      it.x = lerp(tr.x0, tr.x1, al); it.z = lerp(tr.z0, tr.z1, al); it.rumo = lerpAng(tr.r0, tr.r1, al);
+      it.v = Math.hypot(tr.x1 - tr.x0, tr.z1 - tr.z0) / PASSO;
+      n++;
+      trDaCena = tr.time;
+    }
   } else for (const j of mundo.jogadores) {
     const e = estJ.get(j.id);
     if (!e) continue;
@@ -1642,8 +1704,10 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   // os treinadores (na partida; também com as cenas da comemoração e da substituição no lugar dos jogadores: os últimos
   // passos deles vieram da cena, que interpola com o alfa dela)
   // (nas cenas do cartão e do intervalo os vivos ficam fora: quem aparece é a cópia da cena — no intervalo, até a saída)
-  if (!cenaCartao && !cenaFim) n = anexarTecnicos(lista, n, tecAlfaCena && cenaGol ? cenaGol.alfa : tecAlfaCena && cenaSub ? cenaSub.alfa : alfa);
+  if (!cenaCartao && !cenaFim) n = anexarTecnicos(lista, n, tecAlfaCena && cenaGol ? cenaGol.alfa : tecAlfaCena && cenaSub ? cenaSub.alfa : alfa, tecnicos, trDaCena);
   lista.length = n;
+  // (testes: os treinadores desenhados na comemoração — o vivo ou a cópia da cena no plano do treinador, nunca os dois)
+  if (cenaGol) { tecDesenhados.length = 0; for (let i = 0; i < n; i++) if (lista[i].tecnico) tecDesenhados.push(lista[i].id, lista[i].time, lista[i].id === cenaGol.tr?.id && trDaCena === lista[i].time ? 1 : 0, lista[i].x, lista[i].z); }
   const tl1 = performance.now();
   const h = controlado();
   if (!achou && h) { hx = h.x; hz = h.z; }
@@ -1661,7 +1725,9 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   else if (mundo.disputa) cam.definirCinema(MOD_DISP.planoCameraDisputa(mundo, planoDisputa, posDesenhada));
   if (!bp.carga && mundo.partida && /^(esc|tiro|pen)/.test(mundo.parada?.tipo)) carregarBP();
   // (assistindo, item 39: nenhuma cobrança é da pessoa — a TV de sempre, sem a câmera atrás do cobrador)
-  bp.plano = bp.tela && !cenaSub && !cenaGol && !cenaCartao && !cenaFim && !ASSISTIR_TM ? bp.tela.camera(mundo, TIME_HUMANO) : null;
+  // (a tela baixa com toque, item 88: o tiro de meta com a bola mais alta no quadro, fora da faixa dos botões)
+  bp.plano = bp.tela && !cenaSub && !cenaGol && !cenaCartao && !cenaFim && !ASSISTIR_TM
+    ? bp.tela.camera(mundo, TIME_HUMANO, window.innerHeight <= bp.baixaPx && document.documentElement.classList.contains('com-toque')) : null;
   bp.yaw = bp.plano?.yaw ?? null;
   cam.bolaParada(bp.plano?.plano);
   cam.atualizar(dt, alvoCam, corteCamera);
@@ -1707,12 +1773,12 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
     marcasLat.atualizar(mundo, semPosicao, agoraMs / 1000, dt);
     linhaImped.mostrar(null);
   } else {
-    marcas.atualizar(mundo, _bp, agoraMs / 1000, dt);
+    marcas.atualizar(mundo, _bp, agoraMs / 1000, dt, cam.camera);
     // a linha do lance já passou (congelada) no replay do impedimento: não fica parada de novo no jogo
     const ui = mundo.partida?.ultimoImped;
     if (linhaNoReplay != null && ui && ui.tick === linhaNoReplay && mundo.partida.estado !== 'jogo') linhaImped.mostrar(null);
     else linhaImped.atualizar(mundo, dt, renderizar);
-    marcasLat.atualizar(mundo, posDesenhada, agoraMs / 1000, dt);
+    marcasLat.atualizar(mundo, posDesenhada, agoraMs / 1000, dt, cam.camera);
   }
   if (bp.tela) {
     const cena = cenaGol || cenaSub || cenaCartao || cenaFim || ASSISTIR_TM, v = bp.tela.desenhar(cena ? null : mundo, cam.camera, dt, bp.linha);
@@ -1731,16 +1797,18 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   // (com a câmera da bola parada — a do escanteio sobe atrás do cobrador até em cima da arquibancada, item 66 — as bandeiras de
   // mastro perto da lente abaixam e o fogo e a fumaça dos sinalizadores perto dela somem: revisão R2 do item 65)
   torcida.atualizar(agoraMs / 1000, emocao, cam.camera, som ? som.relogioBatida : null, renderizar, cam.misturaBolaParada > 0 ? cam.camera.position : null);
+  if (fotografos) atualizarFotografos(pausado() || pausaTeste ? 0 : dt, cam.camera, renderizar, _bp);
   if (som) som.atualizar(emocao, pausado(), agoraMs / 1000);
   const td0 = performance.now();
-  if (renderizar) cena3d.desenhar(cam.camera);
+  if (renderizar) { cena3d.desenhar(cam.camera); desenhos3d++; }
   const td1 = performance.now();
   render.bola.x = _bp.x; render.bola.y = _bp.y; render.bola.z = _bp.z;
   render.jogador.x = hx; render.jogador.z = hz;
   const cp = cam.camera.position;
   render.camera.x = cp.x; render.camera.y = cp.y; render.camera.z = cp.z;
   render.alfa = alfa;
-  if (marcas.grupo.visible) { _queda.x = marcas.grupo.position.x; _queda.z = marcas.grupo.position.z; render.queda = _queda; }
+  const aq = marcas.alvo;
+  if (aq) { _queda.x = aq.x; _queda.z = aq.z; render.queda = _queda; }
   else render.queda = null;
   render.quadros++;
   // HUD
@@ -1803,9 +1871,11 @@ function poseDesenho(a, al, des) {
  * Acrescenta os 2 treinadores à lista do desenho a partir de n (interpolados por al; o kit deles e o estilo de treinador):
  * os ramos do jogo, da comemoração e do pré-jogo usam esta mesma função. Devolve o novo n.
  */
-function anexarTecnicos(L, n, al, T = tecnicos) {
+function anexarTecnicos(L, n, al, T = tecnicos, pular = -1) {
   if (!T || !tecVisiveis) return n;
   for (const tc of T.tecs) {
+    // (o do time `pular` está na cena: a cópia do plano do treinador da comemoração no lugar dele)
+    if (tc.time === pular) continue;
     const it = L[n] ?? (L[n] = {});
     const des = tc.des ?? (tc.des = new Float32Array(NJX * 3));
     poseDesenho(tc, al, des);
@@ -1822,9 +1892,18 @@ function anexarTecnicos(L, n, al, T = tecnicos) {
 function iniciarComemoracao(ev) {
   const g = autorGol.gol, deAgora = g.ativo && g.tick === mundo.tick;
   const gol = { tick: mundo.tick, time: deAgora ? g.time : ev.time, id: deAgora ? g.id : (ev.autor ?? null), contra: deAgora ? g.contra : false };
-  const plano = planejarComemoracao(mundo, gol, { timeHumano: TIME_HUMANO, ultima: ultimaFinal, variante: forcarFinal });
+  // os cortes da torcida e do treinador (só desenho; as "Cenas" do Modo de jogo: desligadas com webdriver, prints, demo e no
+  // online); o treinador pelo gancho dos treinadores vivos (onde ele está agora)
+  const cortes = cenasLigadas() && !mundo.livre && !mundo.disputa;
+  const planta = IDENT?.forma3d?.planta ?? null;
+  const plano = planejarComemoracao(mundo, gol, {
+    timeHumano: TIME_HUMANO, ultima: ultimaFinal, variante: forcarFinal, cortes,
+    torcidas: cortes ? candidatosTorcida(gol.time, { ultima: ultimaTorcida, ajuste: planta?.ajustarPlano ?? null, dividida: !!IDENT?.torcida?.dividida }) : null,
+    treinador: cortes && tecnicos && tecVisiveis ? treinadorDoTime(tecnicos, gol.time) : null, ultimoTreinador,
+  });
   forcarFinal = null;
   ultimaFinal = plano.variante;
+  if (plano.gestoTreinador) ultimoTreinador = plano.gestoTreinador;
   cenaGol = criarCenaComemoracao(plano, mundo);
   cenaEstado = 'rodando'; cenaRapida = false; cenaCortou = false;
   // o que já está segurado (o chute do gol) não pula: só um aperto novo, depois de COMEM.pularDepois
@@ -1851,7 +1930,7 @@ function iniciarComemoracao(ev) {
 function quadroCartaoAutor(c) {
   const ca = cartaoAutor;
   if (!ca || !c) return;
-  const f = faseCartao(ca.janela, tempoCena(c), duracaoCena(c));
+  const f = faseCartao(ca.janela, tempoCena(c), duracaoCena(c), corteCena(c));
   if (f === ca.fase) return;
   if ((f === 'entra' || f === 'fica') && !ca.mostrado) {
     if (!cenaCortou) return;
@@ -1903,6 +1982,7 @@ function quadroComemoracao(dt, ent, semPulo = false) {
   const segura = seguraSimulacao();
   const nCena = avancarComMarcha(c, dt, passoCenaComemoracao);
   custoCena.n += nCena;
+  if (c.torcida) ultimaTorcida = c.torcida.nome;
   quadroCartaoAutor(c);
   if (segura && tecnicos && nCena > 0) {
     leituraDoMundo(mundo, _leituraVazia, leituraTec);
@@ -2827,18 +2907,37 @@ function desenharReplay(dt, agoraMs, renderizar = true) {
   // a arquibancada do lado de cá (e a torcida dela) some/aparece pela câmera do replay, como no jogo pela da TV
   campo.atualizar(agoraMs / 1000, diretor.camera, renderizar);
   torcida.atualizar(agoraMs / 1000, emocao, diretor.camera, som ? som.relogioBatida : null, renderizar);
+  if (fotografos) atualizarFotografos(pausado() ? 0 : dt * (diretor.velocidade ?? 1), diretor.camera, renderizar, _bpR);
   if (som) som.atualizar(emocao, pausado(), agoraMs / 1000);
   hud.carga(null); hud.cartao(null);
   hud.placar(mundo.placar?.[0] ?? 0, mundo.placar?.[1] ?? 0);
   hud.relogio(mundo.partida && !disputaModo(mundo) && !mundo.livre ? lerRelogio() : null);
   { const ms = performance.now() - tq; custoReplay.v[custoReplay.n & 4095] = ms; custoReplay.n++; custoReplay.ms += ms; }
-  if (renderizar) cena3d.desenhar(diretor.camera);
+  if (renderizar) { cena3d.desenhar(diretor.camera); desenhos3d++; }
   render.bola.x = _bpR.x; render.bola.y = _bpR.y; render.bola.z = _bpR.z;
   const cp = diretor.camera.position;
   render.camera.x = cp.x; render.camera.y = cp.y; render.camera.z = cp.z;
   render.quadros++;
 }
 const semPosicao = () => null;
+/** Os fotógrafos (item 48) quando o módulo e o estádio (o campo: a planta ligada) estão prontos; uma vez. */
+function criarFotografos() {
+  if (!MOD_FOT || fotografos || !cena3d || !campo) return;
+  fotografos = MOD_FOT.criarFotografos(cena3d.cena, { qualidade: qAtual, hora, sombras: QUALIDADE[qAtual].sombras });
+}
+/**
+ * Os fotógrafos (item 48) num quadro: a mira na bola desenhada (bola) — na comemoração no autor, com os da ponta do gol
+ * fotografando; no pré-jogo (prejogo: true) metade com a câmera no olho — e o desenho pela câmera do quadro.
+ */
+function atualizarFotografos(dt, camera, renderizar, bola, prejogo = false) {
+  const A = ctxFot.alvo;
+  ctxFot.prejogo = prejogo; ctxFot.comemora = 0;
+  const a = cenaGol && !prejogo ? cenaGol.autor : null;
+  if (a) { A.x = lerp(a.x0, a.x1, cenaGol.alfa); A.y = 1.3; A.z = lerp(a.z0, a.z1, cenaGol.alfa); ctxFot.comemora = Math.sign(bola.x) || 1; }
+  else if (prejogo) { A.x = 0; A.y = 1.2; A.z = 4; }
+  else { A.x = bola.x; A.y = bola.y; A.z = bola.z; }
+  fotografos.atualizar(dt, ctxFot, camera, renderizar);
+}
 // a lista da análise (referências aos itens do anel; nada alocado por quadro) e quantos jogadores o replay desenhou
 const listaCena = [];
 let desenhadosReplay = 0, ultimaListaReplay = null, ultimoDesenhoReplay = null;
@@ -3101,6 +3200,8 @@ function quadroCorpo(agoraMs, desenhar = true) {
   }
   // "Simular o resto" (Total Match): os passos rodam em pedaços fora daqui (simularResto), sem desenhar; o laço só espera
   if (simulandoTM) { laco.ultimo = agoraMs; entrada.ler(yawEntrada(), agoraMs); entrada.consumirAcoes(); return; }
+  // (item 44) voltando a uma partida online: os passos refeitos andam fora daqui (online-volta.js); o laço só espera
+  if (voltaPg?.ativo) { laco.ultimo = agoraMs; entrada.ler(yawEntrada(), agoraMs); entrada.consumirAcoes(); voltaPg.quadro(agoraMs); return; }
   const dt = Math.min(0.1, dtReal);
   ultimoAgora = agoraMs;
   const ent = entrada.ler(yawEntrada(), agoraMs);
@@ -3209,10 +3310,38 @@ function quadroCorpo(agoraMs, desenhar = true) {
   }
   // a faixa ENTRA/SAI no relógio do laço (na cena, a página do plano; no jogo, pelo tempo)
   hud.faixaSubstQuadro(agoraMs, cenaSub ? infoFaixaCena() : null);
-  // em pé no celular a tela "Gire o celular" cobre tudo: não gasta bateria desenhando por baixo
-  if (diretor && diretor.ativo && !cenaSub && !cenaCartao) desenharReplay(dt, agoraMs, desenhar && !retratoBloqueado());
+  // em pé no celular a tela "Gire o celular" cobre tudo: não gasta bateria desenhando por baixo; com a pausa aberta fora do online
+  // o 3D fica PARADO (item 96): só o som e, quando algo muda, um quadro novo
+  if (pausaParada()) quadroParado(agoraMs);
+  else if (diretor && diretor.ativo && !cenaSub && !cenaCartao) desenharReplay(dt, agoraMs, desenhar && !retratoBloqueado());
   else desenharQuadro(dt, agoraMs, desenhar && !retratoBloqueado());
   adaptarQualidade(dtReal, agoraMs);
+}
+
+// ------------------------------------------------------------------ (item 96) a pausa aberta com o 3D parado
+// Com a pausa (a Ajuda é um nível dela) ou o Editar time abertos FORA do online (lá o jogo anda por baixo, de propósito), o mundo
+// está congelado: desenhar a cena inteira a cada quadro só gastava bateria e esquentava o celular. O quadro que está na tela fica
+// (a tela guarda o último desenho) e só se desenha de novo quando algo muda o que ela mostra: ao abrir (os primeiros
+// PAUSA_QUADROS quadros: o HUD sai e o som abafa), num comando da pausa (a qualidade, o horário, a câmera, os do Livre),
+// na mudança de tamanho, no contexto recriado e na volta do Editar time. A torcida e as bandeiras param junto (o jogo está
+// congelado). O som continua a cada quadro (a torcida abafada da pausa e os cantos que acabam). Só desenho e página: o mundo e o
+// hash não mudam. ?pausa3d=1 desenha como antes (comparações).
+const PAUSA_QUADROS = 2;
+const PAUSA_DESENHA = params.get('pausa3d') === '1';
+let pausaQuadros = 0, pausaVista = false, desenhos3d = 0;
+/** Pede quadros novos com a pausa aberta (algo mudou o que o 3D mostra). */
+function redesenharPausa(n = PAUSA_QUADROS) { if (n > pausaQuadros) pausaQuadros = n; }
+/** Este quadro fica sem o 3D? (a pausa ou o editor abertos, fora do online, dos prints e da tela antes do jogo; nada pedido) */
+function pausaParada() {
+  const aberta = !mundo.online && !PRINTS && !PAUSA_DESENHA && (hud.menuAberto || hud.ajudaAberta || !!editor?.aberto);
+  if (!aberta) { pausaVista = false; return false; }
+  if (!pausaVista) { pausaVista = true; redesenharPausa(); }
+  if (pausaQuadros > 0) { pausaQuadros--; return false; }
+  return true;
+}
+/** O quadro sem o 3D: só o som (a mixagem da pausa e os cantos que acabam). */
+function quadroParado(agoraMs) {
+  if (som) som.atualizar(emocao, true, agoraMs / 1000);
 }
 
 /**
@@ -3299,6 +3428,8 @@ function quadroOnline(dt, ent, agoraMs) {
   // ninguém mais limpa o aperto curto) — preso, o pulso do toque deixava o bit sempre "segurado" e o aperto novo do mesmo botão,
   // já com o menu fechado, não pulava a cena
   if (cenaMenu && rodou === 0) entrada.limparPulsos();
+  // (item 44, só nos testes do BroadcastChannel) a partida começou: recarregar esta aba volta a ela
+  if (rodou && !marcaVoltaGravada) gravarMarcaVolta();
   const parado = quer > 0 && rodou === 0 && !segurou;
   MOD_ON.marcarParado(s, parado, agoraMs);
   // parado esperando o outro: o tempo parado não é recuperado depois (correr para alcançar gasta a folga do atraso D)
@@ -3312,6 +3443,45 @@ function quadroOnline(dt, ent, agoraMs) {
   cenaPendOn = MOD_PAG_ON.marcaCena(cenaPendOn, cenaIni || emCenaLocal(), rodou);
   const emCena = cenaPendOn && !pausado();
   PAG_ONLINE.enviarPacote(agoraMs, (trintaQps() ? MOD_ON.E_30QPS : 0) | (ia ? MOD_ON.E_MENU : 0) | (emCena ? MOD_PAG_ON.E_CENA : 0));
+}
+
+// ------------------------------------------------------------------ a volta depois de recarregar (item 44)
+// Contrato "Online 1×1", parte "A volta depois de recarregar": o pedido do log e os passos refeitos moram no online-volta.js (sob
+// demanda, só no aparelho que volta); aqui, o passo refeito e o desenho que volta do estado do mundo no fim.
+let voltaPg = null, marcaVoltaGravada = false;
+function iniciarVolta() {
+  if (!PAG_ONLINE || !MOD_VOLTA) return;
+  voltaPg = MOD_VOLTA.criarVoltaPagina({
+    ON: MOD_ON, PAG: MOD_PAG_ON, pagina: () => PAG_ONLINE, hud, tm: !!TM, sairTM, passoRefeito, aoTerminar: depoisDaVolta,
+  });
+  voltaPg.iniciar();
+}
+/** Um passo refeito: a mesma conta do passo do online (passoOnline) e o que a página guarda dele (a súmula e o autor do gol). */
+function passoRefeito(s) {
+  const { e, acoes } = MOD_ON.entradas(s);
+  const ev = MOD_ON.passoOnline(mundo, e, acoes, FNS_ONLINE) ?? mundo.eventos ?? [];
+  MOD_ON.passou(s);
+  contPassos++; passosTotais++;
+  sumulaPasso(sumula, mundo, ev);
+  autorEventos(autorGol, ev, mundo.tick, timeDe);
+  const n = s.n - 1;
+  if (n % MOD_ON.HASH_CADA === 0) MOD_ON.registrarHash(s, n, hashMundo(mundo));
+}
+/** O fim dos passos refeitos: o desenho volta do estado do mundo (o placar e, com a partida acabada, a faixa do fim). */
+function depoisDaVolta() {
+  voltarDaSimulacao();
+  hud.placar(mundo.placar?.[0] ?? 0, mundo.placar?.[1] ?? 0);
+  if (mundo.partida?.estado === 'fim') {
+    hud.definirEstado({ fim: true });
+    hud.faixa({ titulo: 'Fim de jogo', placar: textoPlacar(), botao: !!TM, botaoTexto: 'Voltar ao Total Match', botaoCmd: 'voltar-tm', final: true });
+  }
+  gravarMarcaVolta();
+}
+/** (só nos testes do BroadcastChannel) a marca da aba: esta partida já começou — recarregar volta a ela. */
+function gravarMarcaVolta() {
+  if (!MARCA_VOLTA_BC || marcaVoltaGravada) return;
+  marcaVoltaGravada = true;
+  try { sessionStorage.setItem(MARCA_VOLTA_BC, String(Date.now())); } catch (_) { /* sem armazenamento: não volta */ }
 }
 
 // ------------------------------------------------------------------ o painel ?perf / ?qps (item 45, PLANO-GRAFICOS.md passo 6)
@@ -3454,6 +3624,7 @@ function aplicarQualidade(recriar) {
   const sombras = QUALIDADE[qAtual].sombras;
   bola3d.definirSombras(sombras);
   jog3d.definirSombras(sombras);
+  fotografos?.definirQualidade(qAtual, sombras);
   redimensionar();
   marcarQualidade();
   return recriou;
@@ -3536,6 +3707,7 @@ function desenharAgora() {
 
 function redimensionar() {
   const w = window.innerWidth, h = window.innerHeight;
+  redesenharPausa();
   // (a tela cedo liga o resize antes do 3D: item 106)
   cena3d?.redimensionar(w, h);
   campo?.definirAlturaTela(h);
@@ -3559,7 +3731,8 @@ function tratarAcao(a) {
   if (pp && pp.aberta) {
     if (a.startsWith('menu-')) { if (hud.menuAberto || hud.ajudaAberta) hud.navegarPad(a.slice(5)); else if (!editor?.aberto) pp.acao(a); return; }
     if (editor?.aberto) { if (a === 'pausa') editor.voltar(); return; }
-    if (hud.ajudaAberta) { if (a === 'pausa' || a === 'ajuda') { hud.fecharAjuda(); voltarParaTela(); } return; }
+    // (a Ajuda é um nível da pausa desde o item 94: o H a fecha — de volta ao 1º nível se veio dele, ou à tela —; o P fecha tudo)
+    if (hud.ajudaAberta && a === 'ajuda') { hud.fecharAjuda(); if (!hud.menuAberto) voltarParaTela(); return; }
     if (hud.menuAberto) { if (a === 'pausa') { hud.fecharMenu(); voltarParaTela(); } return; }
     if (a === 'qps') { mostrarPainel(!hud.qpsVisivel); return; }
     pp.acao(a);
@@ -3588,7 +3761,7 @@ function tratarAcao(a) {
   if (cenaFim && !(cenaFim.tipo === 'fim' && cenaFim.geral) && !pausado() && a !== 'qps' && a !== 'pausa') { proximoBlocoFim(); return; }
   if (a === 'pular') return;
   if (a === 'pausa') {
-    if (hud.ajudaAberta) { hud.fecharAjuda(); return; }
+    // (o P e o Start fecham tudo, também com a Ajuda à vista: ela é um nível da pausa desde o item 94)
     if (hud.menuAberto) hud.fecharMenu(); else { entrada.soltarTudo(); hud.abrirMenu(); }
     return;
   }
@@ -3653,6 +3826,7 @@ function aoPronto(ed) {
 }
 function aoFecharEditor() {
   entrada?.soltarTudo();
+  redesenharPausa();
   // (com a tela antes do jogo ou o pré-jogo, a entrada continua bloqueada: só a tela e o diretor recebem)
   if (!pp?.aberta && !(prejogo && prejogo.ativo)) entrada?.bloquear?.(false);
 }
@@ -3709,6 +3883,10 @@ function dadosPausaTime() {
     fichas.push({ vaga: v.id, fila: v.fila, col: v.col, id, num: f?.num ?? '', nome: f?.camisa ?? f?.nome ?? '', gol: v.pos === 'GOL',
       amarelos: cartoes[id] ?? 0, expulso, entra: entra.has(id), voce: id === voce });
   }
+  // (item 97) o capitão: a regra da fila do pré-jogo (capitao.js) no time que vai valer — sem os expulsos e o goleiro da vaga dele
+  const gol = fichas.find(x => x.gol && !x.expulso)?.id ?? null;
+  const cap = capitaoDe(fichas.filter(x => !x.expulso).map(x => x.id), id => fichaDe(id), gol);
+  for (const x of fichas) x.capitao = x.id === cap;
   const chaveGol = el?.uniforme?.goleiro ?? `goleiro${T}`;
   return {
     nome: el?.nome ?? hud.times[T]?.nome ?? '', sigla: el?.sigla ?? '', escudo: document.getElementById(`escudo-${T}`)?.getAttribute('href') ?? null,
@@ -3767,6 +3945,8 @@ function trocarModo(v) {
  * (navigator.webdriver), nos prints e na demonstração; senão a preferência salva (padrão: completo — o dono pediu).
  */
 function modoPrejogo() {
+  // (item 44: quem volta a uma partida online em andamento entra direto nela)
+  if (RETOMAR_ON) return 'desligado';
   const p = params.get('prejogo');
   if (p === '0' || p === 'desligado') return 'desligado';
   if (p === '1') return 'completo';
@@ -3861,6 +4041,8 @@ function fimDoPrejogo() {
 const PP_PARAM = params.get('prepartida');
 function prepartidaLigada(m = mundo) {
   if (!m || !ehJogo(m)) return false;
+  // (item 44: quem volta a uma partida online em andamento entra direto nela)
+  if (RETOMAR_ON) return false;
   if (PP_PARAM === '1') return true;
   if (PP_PARAM === '0') return false;
   return !(navigator.webdriver || PRINTS || DEMO_ON);
@@ -3930,20 +4112,28 @@ const corTexto = hex => {
   const v = parseInt(m[1], 16), r = (v >> 16) / 255, g = ((v >> 8) & 255) / 255, b = (v & 255) / 255;
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? '#050807' : '#ffffff';
 };
+/** As camisas de linha e do goleiro do time t ({corpo, acento, texto}): a da tela antes do jogo e (item 105) a do busto das cartas do
+ * Editar time. */
+function camisasDoTime(m, t) {
+  const el = ELENCOS[m.times?.[t]?.elenco];
+  const kL = el?.uniforme?.linha ?? `linha${t}`, kG = el?.uniforme?.goleiro ?? `goleiro${t}`;
+  const cL = IDENT?.kits?.[kL] ?? KITS[kL] ?? KITS[`linha${t}`], cG = IDENT?.kits?.[kG] ?? KITS[kG] ?? KITS[`goleiro${t}`];
+  return {
+    camisa: { corpo: cL?.camisa, acento: cL?.acento, texto: corTexto(cL?.camisa) },
+    camisaGol: { corpo: cG?.camisa, acento: cG?.acento, texto: corTexto(cG?.camisa) },
+  };
+}
 /** Os dados da tela (prepartida.js dadosDaPartida: só lê o mundo) com o que é da página: escudos, cores, textos. */
 function dadosPrepartida() {
   const m = mundo;
   const nomesOn = ONLINE_TM ? PEDIDO_TM.online.nomes : ['Lado 0', 'Lado 1'];
   const times = [0, 1].map(t => {
     const el = ELENCOS[m.times?.[t]?.elenco];
-    const kL = el?.uniforme?.linha ?? `linha${t}`, kG = el?.uniforme?.goleiro ?? `goleiro${t}`;
-    const cL = IDENT?.kits?.[kL] ?? KITS[kL] ?? KITS[`linha${t}`], cG = IDENT?.kits?.[kG] ?? KITS[kG] ?? KITS[`goleiro${t}`];
     const e = IDENT?.times?.[t]?.escudo;
     const simbolo = el && document.getElementById(`escudo-${el.id}`) ? `escudo-${el.id}` : e?.simbolo ?? null;
     return {
       escudo: e?.url ? { url: e.url } : simbolo ? { simbolo } : null,
-      camisa: { corpo: cL?.camisa, acento: cL?.acento, texto: corTexto(cL?.camisa) },
-      camisaGol: { corpo: cG?.camisa, acento: cG?.acento, texto: corTexto(cG?.camisa) },
+      ...camisasDoTime(m, t),
       pessoa: m.online ? String(nomesOn?.[t] ?? '') : null,
     };
   });
@@ -4428,8 +4618,8 @@ function mostrarSimulando() {
   // minuto (o hud.relogio sai cedo e só escreve o que mudou). A disputa não tem relógio: o placar dela fica sem ele também
   // enquanto simula
   hud.relogio(disputaModo(mundo) ? null : lerRelogio());
-  // (a disputa do mata-mata, item 37: o placar do jogo e o da disputa)
-  const t = disputaModo(mundo) ? textoPlacar() : mundo.disputa ? textoPlacarDisputa() : `${minutoTM(mundo)}' · ${textoPlacar()}`;
+  // (a disputa do mata-mata, item 37: o placar do jogo e o da disputa; o minuto nos acréscimos "45+2'", como a tarja: item 82)
+  const t = disputaModo(mundo) ? textoPlacar() : mundo.disputa ? textoPlacarDisputa() : `${textoMinuto(minutoTM(mundo), acrescimoTM(mundo))} · ${textoPlacar()}`;
   if (t === textoSimulando) return;
   textoSimulando = t;
   hud.faixa({ titulo: mundo.disputa ? 'Simulando o resto da disputa…' : 'Simulando o resto da partida…', placar: t });
@@ -4561,7 +4751,7 @@ function atualizarBancoHud() {
 }
 function mostrarAvancando() {
   hud.relogio(lerRelogio());
-  const t = `${minutoTM(mundo)}' · ${textoPlacar()}`;
+  const t = `${textoMinuto(minutoTM(mundo), acrescimoTM(mundo))} · ${textoPlacar()}`;
   if (t === textoSimulando) return;
   textoSimulando = t;
   hud.faixa({ titulo: 'Avançando até a sua entrada…', placar: t });
@@ -4626,6 +4816,9 @@ function comando(c, v, opc) {
   comandosVistos.push([c, v ?? null]);
   if (comandosVistos.length > 400) comandosVistos.splice(0, 200);
   if (comandosSecos?.has(c)) return;
+  // (item 96) com a pausa aberta o 3D está parado: o comando pode mudar o que ele mostra (a qualidade, o horário, a câmera, os do
+  // Livre) — os quadros seguintes desenham
+  redesenharPausa();
   // Modo Livre: o submenu Jogadores e os recomeços (livre-pagina.js); com a tela antes do jogo, o Voltar dos submenus volta à
   // tela e o Jogar de dentro do submenu Jogadores começa (item 64)
   if (pp?.aberta && (c === 'livre-voltar' || c === 'livre-jogar')) {
@@ -4736,12 +4929,13 @@ function comando(c, v, opc) {
           .catch(() => { /* o navegador recusou: segue sem tela cheia */ });
       }
       break;
-    case 'fechar-ajuda': hud.fecharAjuda(); break;
+    // (a Ajuda aberta pelo H na tela antes do jogo: o Voltar dela fecha a pausa e volta à tela)
+    case 'fechar-ajuda': hud.fecharAjuda(); if (pp?.aberta && !hud.menuAberto) voltarParaTela(); break;
     // a qualidade (item 45, C12): pela pausa com a tela "Ajustando os gráficos…"; a API dos testes (opc.imediato) troca já
     case 'qualidade': if (opc?.imediato) trocarQualidadeJa(v); else trocarQualidadePelaPausa(v); break;
     case 'hora':
       if (v !== 'dia' && v !== 'noite') break;
-      hora = v; cena3d.definirHora(v); campo.definirHora(v); torcida.definirHora(v);
+      hora = v; cena3d.definirHora(v); campo.definirHora(v); torcida.definirHora(v); fotografos?.definirHora(v);
       document.documentElement.classList.toggle('noite', v === 'noite');
       hud.definirEstado({ hora: v });
       prefs.hora = v; salvarPrefs(prefs);
@@ -4894,8 +5088,14 @@ async function iniciar() {
       // (o par do Leilão: a ligação que cai é o simulado, não o W.O. — os textos do aviso)
       quedaSimula: simularOnline(),
       transporte: ONLINE_TM ? 'porta' : 'bc', sala: on ? on.sala : params.get('online'),
+      // (item 42, só nos testes do BroadcastChannel) ?atrasoRede=<ms>: a rede de mentira deste lado
+      redeTeste: ONLINE_BC ? { atraso: +params.get('atrasoRede') || 0 } : null,
       ao: {
         menuPausar: () => { if (PAG_ONLINE.pausar(performance.now())) hud.fecharMenu(); },
+        // (item 98) o "Continuar a partida" da lista com a minha pausa combinada: a contagem de 3 s já começou; fecha a pausa
+        menuRetomar: () => hud.fecharMenu(),
+        // (item 98) o último meio de entrada usado agora (o texto do Sair armado: o #menu[data-entrada] só muda no fim do quadro)
+        meio: () => entrada?.ultimoMeio ?? null,
         // sair no meio = derrota (fair play no TM); o 'abandono' vai antes, para o outro ver o W.O. na hora
         menuSair: () => { hud.fecharMenu(); PAG_ONLINE.sair(); setTimeout(() => { if (TM) avisarTM('tm3d:sair', { abandono: true }); }, 400); },
         // (o resultado do W.O. leva o online.wo também no que fica gravado em localStorage — o placar parcial não é o do apito: o
@@ -4910,6 +5110,9 @@ async function iniciar() {
         fase: () => saidaOnlineTela(),
         // (o par do Leilão) o outro escolheu "Simular partida": eu saio também
         simular: () => simularOnlineTela(false),
+        // (item 44) a volta: o log chegou (refazer os passos) ou não deu
+        log: txt => voltaPg?.log(txt),
+        voltaFalhou: fase => voltaPg?.falhou(fase),
         // (item 30, só no convidado) as opções do anfitrião chegaram: a cena de substituição dele vale aqui também
         opcoes: m => {
           const v = MOD_PAG_ON.substOnline(LADO_ONLINE, substLigada, m.subst);
@@ -4918,7 +5121,10 @@ async function iniciar() {
       },
       // (item 30, só no anfitrião) o que ele decide pelos dois: a cena de substituição (a regra local dele, acima)
       opcoes: LADO_ONLINE === 0 ? { subst: substLigada } : null,
+      // (item 44) a volta depois de recarregar: responder ao pedido de log do outro e/ou voltar a esta partida
+      volta: { aceita: VOLTA_ACEITA, retomar: RETOMAR_ON },
     });
+
   }
   // TM: o "Simular partida" fora da tela (a "Gire o celular" e a abertura de texto da reserva — item 124, revisões A1/A6): já aqui,
   // com a tela cedo
@@ -4970,6 +5176,8 @@ async function iniciar() {
   campo.definirMedidor(() => cena3d.info().render);
   if (MOD_CAD) campo.ligarCadeiras(MOD_CAD);
   campo.definirHora(hora);
+  // os fotógrafos (item 48) que chegaram antes do campo (a pré-carga com a tela cedo): os lugares pela planta dele
+  criarFotografos();
   hud.progresso('Enchendo as arquibancadas…');
   progressoCedo(0.35);
   await proximoQuadro();
@@ -4983,6 +5191,8 @@ async function iniciar() {
   // contexto restaurado, um quadro já — com a pausa aberta ou o relógio manual ninguém mais desenharia
   cena3d.aoRecriar(ev => {
     aquecerMira();
+    aquecerTracos();
+    redesenharPausa();
     if (ev.motivo === 'contexto') { try { desenharAgora(); } catch (e) { console.error('contexto restaurado: o quadro falhou', e); } }
   });
   // o torcedor 3D de perto (item 69, PR 2) senta nas cadeiras 3D quando elas chegam (render/torcedor3d.js)
@@ -5062,6 +5272,9 @@ async function iniciar() {
   prejogo = criarPrejogo({
     cena3d, cam, jog3d, bola3d, campo, torcida, som: () => som, mundo: () => mundo, hora: () => hora, qualidade: () => qAtual,
     comToque: () => document.documentElement.classList.contains('com-toque'), aoFim: fimDoPrejogo, identidade: IDENT,
+    // (item 110) a foto da edição pro nas cartas da escalação (no PC): só a já decodificada
+    fotoDe: id => fotoPronta(id),
+    aoQuadro: (dt, camera, renderizar) => { if (fotografos) atualizarFotografos(dt, camera, renderizar, _bp, true); },
   });
   marcarPrejogo();
   marcarSubst();
@@ -5098,15 +5311,20 @@ async function iniciar() {
   pronto3d = true;
   api.carga = 'pronta';
   const comTela = pp?.aberta ? ligarFundo3D() : prepartidaLigada() && !!MOD_PP && abrirPrepartida();
-  if (!comTela && !comecarPrejogo(modoPrejogo(), true)) eventosIniciais();
+  // (item 44: quem volta a uma partida online não toca o começo dela — o apito, a torcida: a volta começa depois do pronto)
+  if (!comTela && !RETOMAR_ON && !comecarPrejogo(modoPrejogo(), true)) eventosIniciais();
   if (PAINEL_URL) mostrarPainel(true);
   hud.ajustarTopo();
   // primeiro quadro (compila os shaders) e some a tela de carregamento
   if (prejogo.ativo) prejogo.quadro(0, performance.now(), true);
   else desenharQuadro(PASSO, performance.now());
+  // (o traço das marcas, escondido no 1º quadro: o programa dele já, com as luzes e a névoa do jogo)
+  aquecerTracos();
   RITMO.reiniciar(performance.now());
   hud.pronto();
   api.pronto = true;
+  // (item 44) a volta a uma partida online em andamento: a tela de carregar fica ("Voltando à partida…") até os passos refeitos
+  if (RETOMAR_ON) iniciarVolta();
   // as fotos da edição pro do TM (item 31): pedidas ociosas DEPOIS do pronto
   agendarFotosTM();
   // o replay e o "Editar time" (fora do download inicial): pré-carga no 1º gesto ou ociosa depois deste 1º quadro
@@ -5347,6 +5565,13 @@ const api = {
       // (o par do Leilão: o "Simular partida" — 'eu' | 'outro' | null — e o que o outro mandou)
       simular: ppOnline.simular ?? null, simularRemoto: PAG_ONLINE.simularRemoto, simularPendente: PAG_ONLINE.simularPendente, comSimular: simularOnline(),
       aviso: (() => { const a = document.getElementById('online-aviso'); return a && !a.hidden ? a.textContent : ''; })(),
+      // (item 44) a volta depois de recarregar: a da página do online (eu, outro, logs, pedidos), a desta página (fase, alvo, p) e a
+      // última feita (passos refeitos, ms deles e da espera toda)
+      volta: { ...PAG_ONLINE.volta, pagina: voltaPg?.estado ?? null, feita: voltaPg?.feita ?? null, retomar: RETOMAR_ON },
+      // (item 42) o sinal à vista e a rede de mentira (só com o BroadcastChannel)
+      sinal: PAG_ONLINE.sinal, redeTeste: v => PAG_ONLINE.redeTeste(v), sinalDeTeste: v => PAG_ONLINE.sinalDeTeste(v),
+      pausaCombinada: PAG_ONLINE.pausaCombinada, sairArmadoDeTeste: m => PAG_ONLINE.sairArmadoDeTeste(m),
+      pausasRestam: PAG_ONLINE.pausasRestam, pausasDeTeste: n => PAG_ONLINE.pausasDeTeste(n),
       pausar: () => PAG_ONLINE.pausar(performance.now()), retomar: () => PAG_ONLINE.retomar(performance.now()) };
   },
   /** Carrega o Livre (livre.js + livre-pagina.js) antes de um reiniciar({modo: 'livre'}) — o trocarModo já carrega. */
@@ -5358,9 +5583,9 @@ const api = {
    * chegaram — os testes de navegador esperam por ele depois do pronto (waitForFunction); estado = {replay, editor, cenas}.
    */
   sobDemanda: {
-    ja() { if (!SOB.replay.ok || !SOB.editor.ok || !SOB.cenas.ok || !SOB.cadeiras.ok || !SOB.pausa.ok || !SOB.mocap.ok || !SOB.fisico.ok) carregarSobDemanda().catch(() => {}); return SOB.replay.ok && SOB.editor.ok && SOB.cenas.ok && SOB.cadeiras.ok && SOB.pausa.ok && SOB.mocap.ok && SOB.fisico.ok; },
-    get carregado() { return SOB.replay.ok && SOB.editor.ok && SOB.cenas.ok && SOB.cadeiras.ok && SOB.pausa.ok && SOB.mocap.ok && SOB.fisico.ok; },
-    get estado() { return { replay: SOB.replay.ok, editor: SOB.editor.ok, cenas: SOB.cenas.ok, cadeiras: SOB.cadeiras.ok, pausa: SOB.pausa.ok, mocap: SOB.mocap.ok && !!MOC_D, fisico: SOB.fisico.ok && !!MOD_FIS, prepartida: !!MOD_PP }; },
+    ja() { if (!this.carregado) carregarSobDemanda().catch(() => {}); return this.carregado; },
+    get carregado() { return SOB.replay.ok && SOB.editor.ok && SOB.cenas.ok && SOB.cadeiras.ok && SOB.pausa.ok && SOB.mocap.ok && SOB.fisico.ok && SOB.fotografos.ok; },
+    get estado() { return { replay: SOB.replay.ok, editor: SOB.editor.ok, cenas: SOB.cenas.ok, cadeiras: SOB.cadeiras.ok, pausa: SOB.pausa.ok, mocap: SOB.mocap.ok && !!MOC_D, fisico: SOB.fisico.ok && !!MOD_FIS, fotografos: SOB.fotografos.ok && !!fotografos, prepartida: !!MOD_PP }; },
   },
   /** A tela "Editar time" (aberto, abrir, voltar = PRONTO, esc, aba, rascunho). */
   editor: {
@@ -5617,7 +5842,7 @@ const api = {
   /**
    * A pausa do item 58 (testes): aberta, o nível ('acoes', 'opcoes', 'modos', 'estatisticas', 'livre', 'camera-livre'), sub(nome)
    * abre um submenu (null volta), tela = o que o cartão e a tabela desenham (js/pausa-tela.js estado), pronta = o módulo chegou,
-   * carregar() (Promise), dados() = os do cartão agora.
+   * carregar() (Promise), dados() = os do cartão agora; desenhos3d e parada (item 96: o 3D parado com a pausa aberta).
    */
   pausa: {
     get aberta() { return hud.menuAberto; },
@@ -5628,6 +5853,9 @@ const api = {
     carregar() { return carregarSobDemanda('pausa').then(() => true); },
     dados() { return dadosPausaTime(); },
     competicao: () => textoCompeticao(),
+    /** (item 96) os desenhos do 3D até agora (o quadro e o replay; a tela antes do jogo conta à parte) e se o quadro está parado */
+    get desenhos3d() { return desenhos3d; },
+    get parada() { return pausaVista && pausaQuadros === 0; },
   },
   /** Os comandos que chegaram ao comando() ([c, v]; os últimos 200–400) e os "secos" (só registrados: null = todos executam). */
   get comandosVistos() { return comandosVistos.map(x => x.slice()); },
@@ -5855,15 +6083,25 @@ const api = {
         cartao: cartaoAutor ? { id: cartaoAutor.id, entra: cartaoAutor.janela.entra, sai: cartaoAutor.janela.sai, fase: cartaoAutor.fase, mostrado: cartaoAutor.mostrado, foto: cartaoAutor.foto } : null,
         plano: cam?.cinema ?? (cam?.planoGol === 'fechado' ? 'rede' : null),
         kFinal: c.kFinal, kFimFinal: c.kFimFinal, kFimAbraco: c.kFimAbraco, kFim: c.kFim, kPulo: c.kPulo,
+        // os cortes do gol (pedido de 12/10): pedidos no plano, o enquadramento da torcida (no tick do corte), os ticks do
+        // corte da torcida (−1 = sem), do 1º corte para longe do autor e da reação, e o treinador da cena (infoTreinador)
+        cortes: !!c.plano.cortes, torcidas: c.plano.torcidas ? c.plano.torcidas.map(q => q.nome) : null,
+        torcida: c.torcida ? c.torcida.nome : null, kTorcida: c.kTorcida, kCorte: c.kCorte, kReacao: c.kReacao,
+        treinador: infoTreinador(c), camTreinador: c.camTr ? { de: [...c.camTr.de] } : null,
       };
     },
     atores() { return cenaGol ? infoAtores(cenaGol) : null; },
+    /** Os treinadores desenhados no último quadro da cena: [{id, time, daCena (a cópia do plano do treinador), x, z}]. */
+    get tecnicosDesenhados() { const o = []; for (let i = 0; i < tecDesenhados.length; i += 5) o.push({ id: tecDesenhados[i], time: tecDesenhados[i + 1], daCena: !!tecDesenhados[i + 2], x: tecDesenhados[i + 3], z: tecDesenhados[i + 4] }); return o; },
+    /** O plano de câmera do último quadro (comemoracao.js planoCamera) e a câmera de verdade (posição e fov do three). */
+    get camera() { return cenaGol ? { nome: planoCam.nome, fase: planoCam.fase, torcida: planoCam.torcida, de: [...planoCam.de], para: [...planoCam.para], fov: planoCam.fov, posicao: cam ? { x: cam.camera.position.x, y: cam.camera.position.y, z: cam.camera.position.z } : null, fovReal: cam ? cam.camera.fov : null } : null; },
     /** O cartão do autor na tela (hud.js autorGolEstado: visível, saindo, foto, número, nome, caixas, letras). */
     get cartaoTela() { return hud.autorGolEstado; },
     /** Caixa (px CSS) da pose DESENHADA de um ator (o autor, por padrão): {x0, y0, x1, y1, altura, dentro, atras}. */
     naTela(id) {
       if (!cenaGol || !cam) return null;
-      const a = cenaGol.atores.find(q => q.id === (id ?? cenaGol.plano.autorId));
+      // (o treinador da cena: o id dele, 210 | 211, no plano dele)
+      const a = cenaGol.tr && id === cenaGol.tr.id ? cenaGol.tr : cenaGol.atores.find(q => q.id === (id ?? cenaGol.plano.autorId));
       if (!a || !a.des) return null;
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, atras = false;
       for (let i = 0; i < NJ; i++) {
@@ -6178,6 +6416,12 @@ const api = {
     /** O torcedor 3D (testes: as malhas, o modelo e a VAT de render/torcedor3d.js) e a torcida (os dados do quadro). */
     get torcedor3d() { return campo?.torcedor3d ?? null; },
     get torcidaObj() { return torcida ?? null; },
+    /**
+     * Os fotógrafos atrás do gol (item 48; render/fotografos.js, sob demanda): null até chegarem; {info (n, perto, longe, fora,
+     * triangulos, flashes, brilhos, ms, desenhados, niveis), lista, estado (a mira, a câmera erguida e o flash de cada um),
+     * vertices (os da malha agora), malha, brilho, obj}.
+     */
+    get fotografos() { return fotografos ? { info: fotografos.info, lista: fotografos.lista, estado: fotografos.estado, vertices: fotografos.vertices, malha: fotografos.malha, brilho: fotografos.brilho, obj: fotografos } : null; },
     /**
      * O IMPOSTOR octaédrico da torcida (item 69, PR 3: render/impostor.js): {pronto, assando, falhou, ms, spec, blocos,
      * torcedores, mapeados} do impostor, a parte da torcida {ligado, falhou, torcedores, grupos, perto} e o objeto (testes).

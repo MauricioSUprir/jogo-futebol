@@ -575,6 +575,29 @@ cartão acima dele), o `teste-comemoracao-tela` H15 dá 0 quadros sobre os outro
   legibilidade conferida no Chromium daqui (sem GPU, sem posição subpixel do texto), não num celular de verdade — o espaçamento da
   TM Cond pequena em caixa normal ("Per sonalizar") pode ser do rasterizador; a margem de 5% da TV × a margem do HUD.
 
+### 7.7 O sinal da conexão no HUD do online (item 42, 02/12; `js/online-pagina.js`, `js/main.js`)
+- **EA SPORTS FC, "Connection monitoring"** (help.ea.com/en/articles/ea-sports-fc/connection-monitoring/): os ícones de ping alto,
+  perda de pacote e *jitter* ("uma mudança súbita e grande do ping numa janela curta") aparecem na partida quando um limiar é
+  passado; laranja = "alguma perda na qualidade", vermelho = "perda maior"; a opção "Ping only" mostra o RTT em ms atualizado a cada
+  segundo. **Aproveitado**: duas réguas — a latência de sempre (a MEDIANA) e os picos da janela curta (o P95, o "jitter") —, as cores
+  de alerta (âmbar e vermelho) e a atualização curta (aqui 2 vezes por segundo, como o plano pedia). **Não aproveitado**: o número em
+  ms na tela (texto: a "tela limpa" do dono) e os ícones que só aparecem no problema (as barras ficam sempre, como o plano do item
+  42; a alternativa está no "Depende do dono" 52).
+- **Brawl Stars** (relatos: pingpackettest.com/game/brawl-stars, lagx.app/blog/brawl-stars-fix-lag/): o ícone de Wi-Fi do jogo
+  muda de verde para vermelho pela rota até o servidor, não pelo sinal do rádio ("full Wi-Fi bars can still mean a poor match").
+  **Aproveitado**: as barras medem o RTT do canal do jogo (o eco dos pacotes do lockstep), nunca a rede do aparelho.
+- **O próprio Total Match**: a linha "Conexão boa / razoável / lenta (N ms)" do lobby do Online 3D, com 3 barras de 5/9/13 px
+  (`online3d.js faixa`: ≤ 80 / ≤ 160 ms) — as mesmas faixas na mediana, a mesma forma, para a pessoa ler igual antes e durante o jogo;
+  e o atraso D do lockstep (`online.js atrasoPorRtt`) para o p95: até 160 ms o D fica em ≤ 6 passos, até 300 o teto D 10 ainda
+  esconde a rede, acima disso o jogo para esperando.
+- **Status bar dos celulares** (as barras de sinal): 3 barras crescendo da esquerda para a direita, as que faltam apagadas — a
+  leitura que todo mundo já tem; o "piscando" do instável a 1 Hz (WCAG 2.3.1: bem abaixo de 3 por segundo), parado com "reduzir
+  movimento".
+- **Medido** (`teste-online` O18 e `teste-online-tela` P12): nas redes de mentira do O2, 15±10 ms → 3 barras em 100% das leituras,
+  40±20 → 2, 80±40 → 1, o degrau 20 → 120 → 20 ms → 3 → 1 → 3 sem nenhum "instável", a ausência de 20 s → "instável" em 1,0 s; no
+  Chromium daqui com duas abas o RTT do BroadcastChannel fica em ~300–700 ms (o desenho por software segura as mensagens no fio da
+  página): 1 barra, e a rede de mentira dele (`?atrasoRede`) move a mediana como devia.
+
 ## 8. Rede véu de noiva e branca (pedido de 11/10; `js/rede-forma.js`, `js/bola.js`, `js/render/rede-onda.js`, `js/render/campo.js`)
 
 Pedido do dono: "as redes têm que ser brancas, e ter uma movimentação na rede quando a bola toca nela, quero que seja
@@ -805,6 +828,31 @@ autor no celular). Desde o item 126: embaixo à direita no PC e no celular (com 
 cartão logo acima dele), a foto 182 → 73 px no PC 1920×1010 e 92 → 47 px no 844×390, a altura 20,6 → 9,0% e 27,2 → 14,6% da
 janela, o nome em caixa alta na TM Cond 800 (inteiro também em 568×320, onde antes saía "Eduardo Pa…"), a entrada de 280 ms
 pela borda da direita. Os tempos (`autor-cartao.js`) não mudaram. Contrato "Comemoração do gol".
+
+### 10.2 Os cortes da torcida e do treinador no gol (item 7 da FILA, categoria A; pedido do dono de 12/10: "quando sai gol, pode ter cenas de torcida e treinador comemorando"; `js/comemoracao.js`, `js/comemoracao-cortes.js`, `main.js`, `autor-cartao.js`)
+
+Antes: depois do abraço a câmera ia direto à reação de quem sofreu; a torcida só aparecia no fundo do contraplano e o treinador
+nunca era o assunto de um plano da comemoração (só da 4ª câmera do replay, §13). O pedido estava só na branch `golaco/cenas-jogo`
+(20d2e906, com um treinador falso e enquadramentos de torcida digitados para o Estádio Golaço); veio para a main com o gancho dos
+treinadores de verdade e os trilhos de torcida de cada estádio.
+
+| Fonte | O que diz | O que aproveitamos |
+|---|---|---|
+| UEFA, European Qualifiers Broadcast Partner Production Manual 2024–26 (o trecho do MRO do fim de jogo) | O pacote depois do lance mostra as comemorações dos times, os planos de torcida e os ângulos isolados das câmeras | A ordem da transmissão: o time comemorando primeiro, a torcida e o técnico depois, o replay por último (a fila de sempre: comemoração → replay → saída) |
+| Torcedores reclamando da transmissão (X, 2026: "I HATE when the camera cuts away after a goal to random fans in the crowd. Show the full celebration and the players first") | O corte para a torcida no meio da comemoração irrita: primeiro os jogadores | O corte da torcida só no FIM do abraço, depois da corrida, da finalização e de ≥ 1,0 s do abraço no contraplano (`COMEMORACAO.torcida.depoisFinal`); nunca na corrida nem na finalização; sem espaço (o abraço < 1,8 s: ~9% dos gols em 32 cenas naturais), sem corte |
+| Transmissão da UEFA: câmera baixa na lateral dos bancos; Steadicam no gramado depois do gol (§12, §13) | O técnico aparece num plano próximo e estável, com o banco e a torcida atrás | O plano do treinador: a câmera parada no gramado, de frente para ele (até 40° fora da frente), a 5,6–7,4 m, na altura do peito, com o banco, as placas e a arquibancada de cá atrás; o "push-in" lento de 0,4 m |
+| Os trilhos de torcida do pré-jogo (`prejogo-roteiro.js`: organizada, arquibancada de lá, setor visitante) e as plantas dos estádios de forma própria (`ajustarPlano`) | Já conferidos fora dos sólidos de todo estádio (`teste-prejogo-roteiro`) e usados pela cena do cartão e pelo pós-jogo | O corte da torcida anda no MESMO trilho do estádio da partida (o mandante: a organizada ou a arquibancada de lá, sem repetir a do gol anterior; o visitante: o setor dele), na velocidade do pré-jogo; a página manda as amostras no plano (o `comemoracao.js` é do fecho e não importa o pré-jogo). Os enquadramentos digitados da branch velha (a 10–15 m da arquibancada do Estádio Golaço) erravam nos estádios de forma própria |
+| Os treinadores vivos (`tecnicos.js`: o estado 'comemora' com socos, pulinhos e punho; dura 4–6 s a partir de 0,2 s do gol, depois palmas) | No fim do abraço (≥ 6,5 s) o vivo já passou da comemoração (palmas ou de volta a observar) e, em 2 das 3 variantes, está de costas para o campo, virado para o banco | A cópia do gancho (`treinadorDoTime`: onde o vivo está no gol) faz a comemoração no plano dele, de frente para o campo, com os gestos dos vivos (socos, braços em V com pulinhos, punhos para o céu) sem repetir o do gol anterior; o vivo segue andando, escondido só nesse plano, e volta no corte seguinte — nenhum quadro tem os dois |
+| John Nesky, GDC 2014, "50 Game Camera Mistakes" (já em §13) | Não mudar o campo de visão dentro de um plano | O avanço do plano do treinador é de posição (0,4 m), com o fov fixo; no celular o quadro de 2,16:1 já é mais baixo que o de 16:9: o plano do treinador NÃO fecha o fov (os outros planos fecham 12%) — fechado, cortava os pés |
+
+Medidas (Node: `teste-comemoracao` 16–18 nos 8 gols, `teste-cenas` D nos 8 estádios; navegador: `teste-comemoracao-tela` I):
+o corte da torcida em 7 dos 8 gols (o outro sem espaço no abraço: 1,20 s), 1,02–1,50 s, depois de 1,00–2,02 s de contraplano; a
+câmera a ≤ 0,04 m da curva do trilho de cada estádio (24/24 trilhos iguais nas amostras, 21 com o trilho próprio da planta), a
+lente a ≥ 3,7 m de todo ator; a torcida enche 57–58% do quadro no PC (o contraplano, ≥ 30%); o treinador no quadro em 90/90
+quadros no PC e no celular, com 65–66% da altura da tela, a câmera a ≤ 25° da frente dele; os atores tick a tick e o fim da cena
+IGUAIS com a torcida (3630 ticks), e com o treinador iguais até o fim de antes + 1,5 s; a saída no gol + 150 com o mesmo hash;
+o cartão do autor sai antes do 1º corte (fica 3,4–3,7 s); a CPU do quadro da cena p95 1,10 × 1,20 ms (com × sem os cortes) e a
+cena 0,19 × 0,22 ms/tick no navegador (Node: 0,07 ms/tick nos dois).
 
 ## 11. Cena de substituição e faixa ENTRA/SAI (`js/substituicao.js`, `render/placa-subst.js`, `main.js`, `hud.js`; pedido do dono de 12/10)
 
@@ -1305,7 +1353,8 @@ em 26–48 m de largura no foco (p10–p90, mediana ~35 m), o piso é o jogador 
 | StatsBomb Open Data 360 (66.524 quadros de TV de 22 jogos da Copa 2022 e da Euro 2024; `tools/pesquisa/sb_quadro.py`) | As réguas: no meio-campo a bola fica um pouco atrás do centro (u mediano 0,37; 74% com mais quadro à frente), no último terço centrada (0,50), quase nunca nos 10% das bordas (2,2%); a TV mostra ~93% da área com a bola a < 16 m da linha mas a área INTEIRA só em 33–42% — o dono pede mais que a TV (decisão D4) |
 
 De Kato et al. (ITE 1995; SMPTE 1997) NÃO entrou a frenagem do pan ~60% mais longa que a arrancada: a mola é crítica e
-simétrica, e só a chegada à borda do campo freia mais devagar (√(2·A·d)). Lidas, com pouco ou nada aproveitado: os guias Dexerto,
+simétrica, e só a chegada à borda do campo freia mais devagar (√(2·A·d); desde 02/12 pela posição do fim do quadro, com o eixo
+que freia na frente do outro no teto: o contrato "Câmera de TV (item 66)"). Lidas, com pouco ou nada aproveitado: os guias Dexerto,
 Realsport101, Mein-MMO e 90min (o Tele Broadcast com zoom 0 quase unânime entre os competitivos) — reforçam o "afastar" (D1);
 os de eFootball (pesmodding; FIFPlay, PES 2020: a "Dynamic Wide" anda de lado atrás da bola) e Shapiro (Game Developer, 2012)
 — o padrão da câmera lateral que persegue a bola, sem número; "The World Cup Camera Angles Edition" (Why Is This Interesting,
@@ -1421,6 +1470,48 @@ câmera "agitada": o `acelMax` a ~120. O custo no celular (teste-desempenho-celu
 28 e triângulos p95 101,2 mil = base (teste-camera-tela J5). O `fecho-hash --diff` acusa só o `config.js` (o `CAMERA`, que a
 simulação não lê): tirar as medidas da TV dele deixaria o `CAMERA` com os valores velhos ao lado dos novos no
 enquadramento.js (e os testes de estádio leem o `CAMERA`) — ficou; `hash-igual` e `hash-partida` IGUAIS.
+
+### 18.1 A mesma TV na aproximada, no retrato e no plano 'fechada', e a bola alta no Livre (itens 85 e 86, categoria F)
+
+O que faltava do item 66: a câmera aproximada, a janela em pé do PC e o plano 'fechada' do replay das paradas seguiam no foco
+de antes (`alvoLegado`), e o `enquadrar` do Modo Livre, com a Altura alta e a Distância baixa, girava a câmera para baixo até
+o controlado e deixava a bola alta sair por cima. Contratos: "Câmera de TV (item 66)", parte "Os planos fechados (item 85)", e
+"Modo Livre" (`pontosDoQuadro`).
+
+| Fonte | O que diz | O que foi aproveitado |
+|---|---|---|
+| StreamGeeks, "Setting Up for Different Types of Sports – Chapter 11" (streamgeeks.us/setting-up-for-different-types-of-sports-chapter-11/) | A câmera 2 do futebol ("Tight Follow") é um plano de corpo inteiro do jogador com a bola e de 1–2 marcadores; segue o lance como a principal | A aproximada é a MESMA TV fechada: o mesmo foco (a bola pesando, o condutor, a velocidade à frente), não outra regra |
+| r/VIDEOENGINEERING, "Best budget setup for streaming 11v11 soccer" (reddit.com/r/VIDEOENGINEERING/comments/1sdafzm/) e Sports Camera Planner (sportscameraplanner.com) | A aberta (câmera 1) mostra de 1/2 a 2/3 do campo; a fechada fica na mesma posição, com outra lente (55° na aberta) | O que depende da lente vira conta da LARGURA VISTA: a área só quando cabe, senão as traves; a zona morta pela largura (2 m na TV, 3 m abaixo de 23 m vistos) |
+| §18 acima: Kato (o limite confortável ~200°/s² no giro de câmera), Keren GDC 2015 e Cinemachine (a zona morta) | O desconforto vem da aceleração ANGULAR, e a zona morta segura o vai e volta | O teto de aceleração × min(1, distância / 46 m): o mesmo giro em °/s² perto e longe (a aproximada a 18 m ia a 480°/s² no p99,9; agora ~185); a zona morta maior no plano fechado |
+| Reddit r/fut, "Tele broadcast is NOT the best camera angle", e r/EASportsFC, "What camera setting are you using and why" (as discussões das câmeras do FC; só os títulos e resumos da busca) | Quem joga troca a câmera pelo quanto do campo vê; a fechada é escolha de quem quer ver o jogador | Nada da forma; reforça que a aproximada tem de seguir a bola tão bem quanto a TV (é escolha de jogo, não de cena) |
+
+Medido (`teste-camera` P2: 4 partidas da demo e 6 com a pessoa passiva; o foco de antes → o novo, as mesmas partidas):
+
+| | antes | depois | meta |
+|---|---|---|---|
+| bola fora do quadro, aproximada (celular · PC; demo) | 9,10 · 5,76% | 0,31 · 0,14% | ≤ 2% |
+| bola fora, aproximada no PC em pé (demo · passiva) | 10,96 · 14,47% | 0,98 · 1,68% | ≤ 2% |
+| bola fora, TV no PC em pé (demo · passiva) | 0,77 · 1,58% | 0,01 · 0,03% | ≤ 0,25% |
+| atraso no sentido da bola a ≥ 8 m/s, p90 (aproximada no celular, demo) | 10,0 m | 6,2 m | ≤ 8 m |
+| vai e volta do foco (aproximada no celular, demo · passiva) | 18,9 · 10,0/min | 14,7 · 9,6/min | ≤ o de antes + 1 |
+| aceleração do olhar, p99,9 da pior partida (aproximada no celular) | 274°/s² | 185°/s² | ≤ 200 |
+| as 2 traves no quadro com a bola na área (aproximada no celular; informativo) | 24,5% | 75,5% | — |
+| a bola no miolo 50% × 50% (TV no PC em pé; informativo) | 87,5% | 83,8% | — |
+
+A TV larga (deitada) fica bit a bit igual (`teste-camera` P sem mudança). O que NÃO entrou (medido): a zona morta de 2 m na
+aproximada (o vai e volta com a pessoa passiva 11,3/11,8 por minuto, acima do de antes + 1) e 2,5 m (10,5/10,9); a mola mais
+dura (ômega 3,6), a antecipação de 3 m e o avanço de 0,35 não seguraram o vai e volta. A TV do item 66 sem os ajustes do plano
+fechado (a área pelo intervalo vazio e o teto em m/s² fixo) reprovava o M11 (480–559°/s²) nas 8 linhas. No PC em pé a bola sai
+um pouco do miolo (87,5 → 83,8%, informativo): a TV nova põe espaço à frente da bola, e a janela estreita tem pouca largura.
+
+**A bola alta no Modo Livre (item 86).** O `enquadrar` recebia só o ponto da bola no gramado: com a Altura 20 e a Distância 0
+(a câmera alta e perto), a bola subindo saía por cima. Agora os pontos são os de `pontosDoQuadro`: nas câmeras de lado, a bola
+na altura dela até a que cabe nas margens com o chão debaixo dela (`alturaQueCabe`, a mesma régua da TV do §18) e o chão
+debaixo dela, os dois com a prioridade (`nBola`: se tudo não cabe, só eles). No Livre de verdade com a pessoa parada (6
+partidas de 3 min, `teste-camera` L2): a bola acima de 3 m fora 4,6 → 0,5% no celular (sem o enquadrar, 0,6%) e 1,4 → 0,0% no
+PC; o controlado fora 18,0 → 15,2% e 16,4 → 12,5%; nas 3 partidas da demo (`teste-camera` L, a mesma Altura e Distância)
+28,6 → 0,0% no celular e 12,5 → 0,0% no PC; na página (?modo=livre no celular, Altura 20 e Distância 0, sementes 4 e 5) a bola
+alta fora 3,1 → 0,0% e 7,3 → 0,5%.
 
 ## 19. Gráficos do celular (item 45 da FILA; plano em `PLANO-GRAFICOS.md`; `js/render/cena.js`, `render/campo.js`, `render/texturas.js`, `render/gramado.js`, `render/bandeiras.js`, `render/torcida.js`, `render/impostor.js`, `main.js`, `hud.js`, `tools/lib/cor-aces.mjs`)
 Pedido do dono (fila antiga, "Urgente"): "melhora extrema dos gráficos no celular (qualidade baixa/média)"; na FILA (item 45,
@@ -1747,3 +1838,56 @@ discordância longe da borda (> 0,3 m) e 97% de concordância de 0,1 a 0,3 m del
 mesmos pontos (2419 de 2419 no Allianz e 127 de 127 no Golaço com diferença ≤ 1 de 255). O custo que falta medir é o de uma GPU
 de celular de verdade: no SwiftShader a leitura a mais no gramado e nos jogadores pesa +4–9% no quadro (uma `textureLod` R8 e ~15
 contas por pixel, a mesma em qualquer estádio).
+
+## 21. Os fotógrafos atrás do gol (item 48 da FILA, categoria I; `js/render/fotografos-dados.js`, `render/fotografos.js`, `main.js`, `render/prejogo.js`, `render/enquadramento.js`, `render/replay-roteiro.js`)
+O pedido (a fila antiga do dono: "fotógrafos atrás do gol (hoje péssimos)"; a linha 48 da FILA). Antes: nenhum fotógrafo no
+`golaco/` (os "péssimos" eram os do `futebol3d/`, que não se lê nem se copia).
+
+| Fonte | O que diz | O que aproveitamos |
+|---|---|---|
+| UEFA, *Regulations of the UEFA Champions League 2025/26*, art. 87 ("Photographer facilities"; documents.uefa.com) | "Photographers may work behind the advertising boards along the goal lines and, if space allows, along the touchline opposite the team benches" | Os fotógrafos ficam ATRÁS das placas do fundo, nas duas pontas; nenhum na lateral dos bancos (a área técnica fica livre) |
+| UEFA, *Regulations of the UEFA Conference League 2025/26*, art. 88; *Women's Under-19 2026/27*, art. 78 | "Adequate positions for photographers must be available alongside audiovisual rights-holder cameras behind the advertising boards, in principle behind each goal" | O lugar de cada um é atrás das placas do fundo, ao lado das zonas das câmeras de TV |
+| UEFA, *Regulations of the UEFA Champions League 2025/26*, E.2.4 ("Low behind-goal cameras") | As câmeras baixas da TV ficam "in the two areas made available behind each goal, one on the side closest to the main camera and one on the far side of the goal" | A zona da TV no lado de LÁ do gol (z −7 a −23 m nas placas) fica vazia: é a que a câmera do gol do jogo (13 m para o lado da TV, a 60° do eixo) vê PELA boca do gol, com a rede e a torcida atrás dela |
+| UEFA, *Stadium Infrastructure Regulations*, art. 5 | "At least 2m of operational space should be available behind any advertising boards to allow for pitchside operations involving ball kids, stewards, photographers, cameras and camera operators" | A pelve a 1,0 m do fundo das placas (o banquinho, o monopé e a lente cabem nos 2 m); nas plantas com a arquibancada encostada, até 0,5 m, e quem não cabe fica de fora |
+| Federação de Liechtenstein (LFV), *Photographer Guidelines* (2018; as regras da UEFA nos jogos internacionais) | O colete ("bib") sempre à vista; só nas zonas reservadas atrás das linhas de fundo, nunca nas da TV; "may never work in front of the advertising boards"; espaço para o escanteio; "once the match has begun, photographers must not move from their dedicated seat"; "flash photography during the game is not permitted"; ~10 min antes, a foto do time no meio da lateral | O colete de alta visibilidade em todos; ninguém na frente da face das placas (nem a ponta da lente); cada um sentado no lugar dele o jogo todo (só a mira e a câmera se mexem); o FLASH: a regra o proíbe — fica como a escolha do dono (o plano aprovado da FILA pede o flash de noite: "Depende do dono" 53, `flash.ligado`); a foto do time no meio-campo também (idem) |
+| CBF, *Diretriz Técnica Operacional — Competições CBF 2022* (o capítulo 5, Imprensa) | "Fotógrafos e profissionais de comunicação dos clubes poderão se posicionar no gramado (atrás das placas)"; "as posições mais próximas da bandeira de escanteio serão reservadas aos profissionais de fotografia dos clubes e das agências"; a cota de "FOTÓGRAFOS 24"; o supervisor de imprensa distribui e recolhe os coletes | 24 → a Média com 20 (a folga do orçamento do pré-jogo no celular), a Baixa 12, a Alta 28; um grupo perto da bandeira em cada lado (o colete amarelo-limão: clubes e agências) e o grupo perto do gol (o laranja: a imprensa); os coletes FICTÍCIOS, sem marca nem número |
+| Canon (*EF 400mm f/2.8L IS III USM*: Ø 163 × 362 mm, 2,84 kg) e Sony (*FE 400mm F2.8 GM OSS*: Ø 158 × 360 mm, 2,9 kg); Canon Europe e Digital Camera World (como fotografar futebol) | A teleobjetiva fixa de 400 mm é a do futebol, num monopé; "sitting on an end line or kneeling on a sideline"; a posição boa é ao longo da linha de fundo, para o lado da bandeira | A lente de 37 cm × 16 cm (branca em 55%, preta no resto; o para-sol escuro) no monopé apoiado no chão; sentado num banquinho baixo (~40 cm) em 70% e de joelhos em 30% |
+| ANSUR II (as medidas do corpo sentado) | A altura do olho sentado ~0,79 m acima do assento | O olho a ~1,12 m sentado no banquinho de 0,40 m (a lente passa por cima da placa de 0,9 m) e a ~1,25 m de joelhos |
+| EA SPORTS FC 25 (a apresentação; godisageek.com, realsport101.com) | Fotógrafos, câmeras e gruas como elementos vivos do estádio que acompanham o lance | A cabeça e a lente seguem a bola e a câmera SOBE ao olho no lance perto do gol deles; na comemoração os da ponta do gol fotografam o autor |
+| O próprio jogo | A luz falsa dos sinalizadores (`render/luz-falsa.js`: um uniform, nunca `PointLight`, que mudaria a chave de programa de todos os materiais do three r170); a pré-carga com 0 instâncias (a torcida, os sinalizadores); o corte por caixa contra a câmera (a torcida); a sombra do estádio (`comSombraEstadio`) | O flash: um brilho aditivo (+1 chamada só enquanto um dispara) e a luz dele num uniform só do material dos fotógrafos, 0,7 m à frente da lente (o flash aponta para o campo: a lente, as mãos e os vizinhos clareiam, a torcida atrás dele não); as malhas como `InstancedBufferGeometry` de 1 instância (0 = nada, nenhuma chamada; a do 1º quadro compila o programa sem desenhar); o corte por fotógrafo (a esfera que envolve o corpo em todas as miras) |
+
+**A técnica.**
+- **Uma malha montada na CPU por quadro, só com quem está no quadro**: os vértices de cada fotógrafo saem da pose dele (4 quadros
+  rígidos — a base, o tronco, a cabeça e a câmera — e os segmentos dos braços e do monopé entre as juntas: a IK de dois ossos do
+  ombro à mão, o monopé do pé no chão ao colar da lente). A mesma conta em JS dá os testes (o `teste-estadio` 17d confere a malha
+  da página contra ela) e o desenho; nada de shader próprio para o corpo (o Lambert do three com as cores por vértice, a sombra do
+  estádio, a sombra dos jogadores e a luz falsa).
+- **Dois níveis pela distância**, com folga: o de perto (~270 triângulos: as pernas, o banquinho, o tronco com o colete, a cabeça
+  com o cabelo, os braços, a câmera, a lente, o para-sol e o flash) até 38 m da câmera; o de longe (a LOD baixa, 30 triângulos: o
+  bloco das pernas, o tronco, a cabeça e a lente) até 76 m; depois, nada (na TV do celular, a 40–70 m, eles têm 10–25 px). Assim o
+  pior plano do pré-jogo, que já estava no limite (128,9 mil triângulos no plano geral e nas escalações), recebe só os de longe.
+- **O cone das câmeras de trás do gol** decide onde NÃO ficam: a câmera do gol do jogo (o corte depois do gol) vê pela boca do gol
+  o fundo do lado de lá; o plano "atrás do gol" do replay fica 13 m atrás da linha, alto, por cima dos fotógrafos; a "Atrás" do
+  Livre nunca passa das placas. A conta da câmera do gol saiu do `render/camera.js` (three) para o `render/enquadramento.js` (puro,
+  `poseCameraGol`), e a do plano do replay para o `render/replay-roteiro.js` (`poseAtrasReplay`): o `teste-fotografos` usa as
+  MESMAS funções do desenho.
+
+### 21.1 O resultado: antes → depois
+Celular 844×390, dpr 2, Média, a main `b22c69f9` × o item 48; os testes `teste-fotografos` (Node) e `teste-estadio` 17 (navegador).
+
+| medida | antes (main) | depois |
+|---|---|---|
+| fotógrafos no estádio (Baixa / Média / Alta) | 0 | 12 / 20 / 28 (por ponta: o grupo perto do gol e o da bandeira no lado de cá, o da bandeira no de lá) |
+| nas 105 plantas (o Maracanã e as genéricas) | — | 20 de 20 em todas (o mínimo 20), nenhum dentro de um sólido, na frente das placas ou na área técnica |
+| o cone da câmera do gol pela boca do gol (as duas pontas, a bola do gol, PC e celular; Golaço Alta e as 105 plantas) | — | 0 fotógrafo em 28 poses (contraprova: um fotógrafo na zona da TV, z −12, aparece em 14 de 28) |
+| o plano "atrás do gol" do replay (da lente até a bola e até a boca) / a "Atrás" do Livre (da lente até o lance e a boca) | — | 0 em 918 poses / 0 em 21 600 poses, a lente a ≥ 0,6 m de todos |
+| os trilhos do pré-jogo (a lente até o fotógrafo mais perto) | — | Golaço 16,9 m (o plano dos visitantes); plantas 2,8 m (o Centenário de Caxias) |
+| triângulos por fotógrafo (de perto / de longe) | — | 256–284 / 30 |
+| chamadas de desenho na TV da saída | — | +0 (nenhum no quadro) |
+| chamadas de perto (atrás das placas) / com o flash de noite | — | +1 / +2 (o brilho só enquanto um dispara) |
+| a partida ao vivo na TV do celular (20 instantes) | — | no pior instante +1 chamada |
+| o pré-jogo no celular Média, plano a plano (`tools/medir-prejogo-planos.mjs`): o pior plano | 40 chamadas / 128,9 mil triângulos | 40 / 128,9 mil (a organizada e os visitantes +1 chamada e +1,2 mil triângulos, 4 de perto e 3 de longe; o "dentro" e o começo do geral, 1–4 de longe: +1 chamada e +30–120 triângulos; as escalações, a 75–90 m, longe demais: +0) |
+| download inicial (`teste-carga`, a folga até os 4 MB) | ~307 KB | 303,2 KB (+4 KB: os ganchos do `main.js`, a câmera do gol e o plano "atrás" puros; os dois módulos novos, 56 KB, sob demanda) |
+| a CPU por quadro em Node (a reação, os quadros e os vértices; o pior caso, os 20 de perto) | — | 0,19 ms (4 928 vértices); na TV, ~7 de longe |
+| a câmera sobe ao olho / desce | — | 0,30 s / 0,85 s; a mira segue a bola com 7–10 rad/s (erro ≤ 2° em 0,8 s) |
+| o flash (só de noite, na câmera no olho e no lance a menos de 15–24 m do gol) | — | de dia 0; de noite ≥ 2 por fotógrafo com flash em 3 s de lance quente, ≥ 0,33 s entre dois, 0,075 s cada |

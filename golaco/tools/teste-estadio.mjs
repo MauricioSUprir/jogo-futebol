@@ -51,6 +51,13 @@
 //      0 ela aparece); (e) de noite nada; (f) no Estádio Golaço, a sombra do painel da torre do canto −x de cá no gramado, o
 //      cálculo em fatias no tempo ocioso e as mesmas chamadas de desenho e triângulos que com ?sombra=0. `--so-sombra` roda só
 //      ele (e não abre as outras páginas).
+//  17) os FOTÓGRAFOS atrás do gol (item 48; render/fotografos.js sob demanda; celular 844×390 Média): (a) chegam pela pré-carga
+//      (20 na Média); (b) na TV da saída nenhum é desenhado (+0 chamadas: o 1º quadro não chega neles); (c) de perto, atrás das
+//      placas do fundo, aparecem (pixels com × sem no mesmo quadro), +1 chamada e os triângulos da malha = os do modelo; (d) os
+//      vértices da malha = a conta do JS (render/fotografos-dados.js montarFotografo); (e) de longe a LOD baixa (30 triângulos);
+//      (f) de noite o flash (forçado) acende o brilho: +1 chamada só com ele e o ponto do flash clareia; de dia, sem o forçado,
+//      nenhum brilho; (g) na partida IA × IA ao vivo (TV, 20 instantes) ≤ +2 chamadas e a câmera sobe com a bola perto do gol;
+//      (h) ?fotografos=0 nada baixa; 0 erros. `--so-fotografos` roda só ele.
 //  14c) o ORÇAMENTO de triângulos por quadro do 3D de perto (PR 2; render/cadeiras-dados.js criarOrcamento3D) na página:
 //      medido (o renderer.info), na TV gasto 0; perto, o total do quadro = o resto medido + o gasto do 3D de perto
 //      (cadeiras × 18 + os triângulos do torcedor), o gasto ≤ o orçamento − a margem e o orçamento = o alvo da qualidade −
@@ -59,7 +66,7 @@
 // do gol (tools/teste-comemoracao-tela.mjs) segurariam a simulação ~10 s e ~7,5 s depois do gol, e os itens 4 e 10 andam
 // o relógio atravessando a saída — o que eles medem é a câmera do gol do jogo (com a comemoração ligada ela é o plano da
 // rede, os primeiros 1,2 s da cena).
-//   node tools/teste-estadio.mjs [--raiz <pasta do jogo>] [--so-sombra]
+//   node tools/teste-estadio.mjs [--raiz <pasta do jogo>] [--so-sombra] [--so-fotografos]
 import fs from 'node:fs';
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
@@ -80,7 +87,10 @@ async function diferenca(contexto, a, b, reg) {
     const [ia, ib] = [await ler(a), await ler(b)];
     const c = document.getElementById('c'); c.width = ia.width; c.height = ia.height;
     const g = c.getContext('2d');
-    const k = ia.width / window.innerWidth > 1.5 ? ia.width / reg.larguraCss : 1;
+    // a escala da captura pela largura CSS da página capturada (dpr 2 no celular: 1688 / 844), nunca pelo innerWidth desta página:
+    // num contexto de celular (toque) o canvas largo faz a página auxiliar se afastar (innerWidth 980 → 1697) e a região era lida
+    // na metade da escala, em cima e à esquerda do lugar medido (o 17f lia a torcida acima do flash: 0,00 com ela parada)
+    const k = reg.larguraCss ? ia.width / reg.larguraCss : 1;
     const R = { x: Math.round(reg.x * k), y: Math.round(reg.y * k), w: Math.max(1, Math.round(reg.w * k)), h: Math.max(1, Math.round(reg.h * k)) };
     const dados = img => { g.drawImage(img, 0, 0); return g.getImageData(R.x, R.y, R.w, R.h).data; };
     const da = dados(ia), db = dados(ib);
@@ -100,7 +110,8 @@ const srv = await servidor(0, raiz);
 const SO_SOMBRA = args.includes('--so-sombra');
 // `--so-gol` roda só o item 8 (o "GOL!" no celular; item 71 da FILA)
 const SO_GOL = args.includes('--so-gol');
-if (!SO_SOMBRA) {
+const SO_FOT = args.includes('--so-fotografos');
+if (!SO_SOMBRA && !SO_FOT) {
 if (!SO_GOL) {
 const { navegador, contexto, pagina: pg, erros } = await abrir({ largura: 1280, altura: 720 });
 // contagem de AudioContext criados e de sons baixados (nada antes do gesto; nada com o som desligado)
@@ -154,14 +165,32 @@ try {
     // o que chega sozinho DEPOIS (o modelo do torcedor 3D, pedido no quadro seguinte ao das cadeiras, e o impostor assado em
     // fatias ociosas entre os desenhos) assenta ANTES da contagem, desenhando até lá: senão chegava no meio da medida e parecia
     // vazamento (a revisão do bloco 3 do item 45: geometrias 26 → 29 e texturas 14 → 15 numa rodada da main, sem vazar nada)
-    await pg.evaluate(async () => {
+    // (item 137) A espera NÃO desenha a cada volta: o impostor assa em fatias do tempo OCIOSO (~0,3 s de CPU) e um quadro da Alta
+    // no SwiftShader leva até ~1 s com a máquina carregada — desenhando a cada 100 ms o ocioso sumia, o assamento andava ~1,5% por
+    // volta e a espera estourava os 60 s com ele em ~88%; ele acabava no meio da medida (geometrias 29 → 30, texturas 16 → 18,
+    // sem vazar nada; reproduzido com a carga ~6). Agora: um quadro a cada 2 s (o modelo do torcedor chega pelo quadro), até
+    // 180 s, e a base só quando a contagem fica igual em 3 leituras seguidas, cada uma com um quadro e 0,4 s ocioso (o C15 do
+    // item 45). Sem o impostor pronto no prazo, a medida reprova dizendo isso (não parece vazamento)
+    const espera = await pg.evaluate(async () => {
       const g = window.__golaco, t0 = performance.now();
       const ok = () => {
         const e = g.estadio, tor = e?.cadeiras?.torcedores, io = e?.impostorObj, imp = io ? io.estado : null;
         return !e?.torcida || e.torcida.qualidade === 'baixa' || (!!tor?.carregado && (!imp || imp.pronto || imp.falhou));
       };
-      while (!ok() && performance.now() - t0 < 60000) { g.desenhar(); await new Promise(res => setTimeout(res, 100)); }
-      for (let i = 0; i < 3; i++) g.relogio.avancar(1000 / 60, { desenhar: true });
+      let ult = -1e9;
+      while (!ok() && performance.now() - t0 < 180000) {
+        if (performance.now() - ult > 2000) { g.desenhar(); ult = performance.now(); }
+        await new Promise(res => setTimeout(res, 100));
+      }
+      const pronto = ok();
+      let n0 = null, iguais = 0;
+      for (let k = 0; k < 20 && iguais < 3; k++) {
+        g.relogio.avancar(1000 / 60, { desenhar: true });
+        await new Promise(res => setTimeout(res, 400));
+        const e = g.estado(), n = `${e.geometrias}/${e.texturas}`;
+        iguais = n === n0 ? iguais + 1 : 1; n0 = n;
+      }
+      return { pronto, s: (performance.now() - t0) / 1000, iguais, assando: g.estadio?.impostor?.assando ?? null };
     });
     const mem0 = await pg.evaluate(() => { const e = window.__golaco.estado(); return { geo: e.geometrias, tex: e.texturas }; });
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
@@ -176,8 +205,10 @@ try {
     await pg.evaluate(() => { const g = window.__golaco; for (let i = 0; i < 3; i++) g.relogio.avancar(1000 / 60, { desenhar: true }); });
     const mem1 = await pg.evaluate(() => { const e = window.__golaco.estado(); return { geo: e.geometrias, tex: e.texturas, n: window.__golaco.estadio.torcida.n }; });
     const pior = trocas ? Math.max(...trocas) : Infinity;
-    meta('Trocar a qualidade não remonta a torcida (CPU 4× mais lenta)', trocas ? `pior troca da torcida ${f2(pior)} ms (${trocas.map(t => t.toFixed(1)).join(' · ')}); geometrias ${mem0.geo}→${mem1.geo}, texturas ${mem0.tex}→${mem1.tex}` : 'sem medida (a troca remonta a torcida)', '≤ 5 ms; sem vazamento',
-      trocas && pior <= 5 && mem1.geo <= mem0.geo && mem1.tex <= mem0.tex && mem1.n === q.alta.n);
+    const base = espera.pronto && espera.iguais >= 3 ? `base depois de ${f2(espera.s)} s (o impostor pronto, 3 leituras iguais)`
+      : `a base NÃO assentou em ${f2(espera.s)} s (impostor ${espera.pronto ? 'pronto' : `assando ${f2(espera.assando)}`}, ${espera.iguais} leituras iguais)`;
+    meta('Trocar a qualidade não remonta a torcida (CPU 4× mais lenta)', trocas ? `pior troca da torcida ${f2(pior)} ms (${trocas.map(t => t.toFixed(1)).join(' · ')}); geometrias ${mem0.geo}→${mem1.geo}, texturas ${mem0.tex}→${mem1.tex}; ${base}` : 'sem medida (a troca remonta a torcida)', '≤ 5 ms; sem vazamento',
+      trocas && pior <= 5 && mem1.geo <= mem0.geo && mem1.tex <= mem0.tex && mem1.n === q.alta.n && espera.pronto && espera.iguais >= 3);
   }
 
   // 2) torcida aparece (pixels da arquibancada) de dia e de noite
@@ -1329,7 +1360,7 @@ try {
 
 // ------------------------------------------------------------------------------------------------------------------
 // 16) a SOMBRA DO ESTÁDIO (item 46): ver o cabeçalho
-if (!SO_GOL) {
+if (!SO_GOL && !SO_FOT) {
   const ESTADIOS = JSON.parse(fs.readFileSync(path.join(raiz, 'assets/tm/estadios.json'), 'utf8'));
   const { PED_A } = await import(new URL('./lib/pedidos-tm.mjs', import.meta.url).href);
   const lum = c => (c ? 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] : NaN);
@@ -1510,6 +1541,164 @@ void main() { vec4 e = texelFetch(uEntrada, ivec2(int(gl_FragCoord.x), 0), 0); c
     } finally { await B.navegador.close(); await C.navegador.close(); }
   } catch (e) {
     meta('16 Execução (sombra do estádio)', e.message, 'sem exceção', false);
+  }
+}
+// ------------------------------------------------------------------------------------------------------------------
+// 17) os FOTÓGRAFOS atrás do gol (item 48): ver o cabeçalho
+if (!SO_GOL && !SO_SOMBRA) {
+  // abre o celular Média (dia ou noite), parado, com os módulos sob demanda; extra: parâmetros a mais
+  async function paginaFot(hora, extra = '') {
+    const ab = await abrir({ largura: 844, altura: 390, dpr: 2, toque: true });
+    const pedidos = [];
+    ab.contexto.on('request', r => pedidos.push(r.url()));
+    await ab.pagina.goto(`${srv.url}?q=media&toque=1&semente=7&hora=${hora}&replay=0&comemoracao=0&prejogo=0${extra}`, { waitUntil: 'load' });
+    await ab.pagina.waitForFunction(() => window.__golaco && window.__golaco.pronto && (window.__golaco.sobDemanda?.ja() ?? true), null, { timeout: 120000 });
+    // o impostor da torcida assado (em fatias ociosas, ~4–6 s depois do pronto): assado entre as duas capturas de uma comparação
+    // (com × sem os fotógrafos, com × sem o flash), a torcida inteira muda de desenho e a diferença deixa de ser deles
+    await ab.pagina.waitForFunction(() => { const i = window.__golaco.estadio?.impostor; return !i || i.pronto || i.falhou; }, null, { timeout: 90000, polling: 100 }).catch(() => {});
+    await ab.pagina.evaluate(() => { const g = window.__golaco; g.relogio.usarManual(true); for (let i = 0; i < 30; i++) g.relogio.avancar(1000 / 60, { desenhar: false }); g.desenhar(); });
+    return { ...ab, pedidos };
+  }
+  const PERTO = { de: [55.5, 1.5, 12.5], para: [59.6, 0.9, 9.5], fov: 45 }, LONGE = { de: [38.5, 13.04, 48.76], para: [46, 0, 5], fov: 26 };
+  const PERTO_GOL = { alvo: { x: 45, y: 0.11, z: 4 }, comemora: 0, prejogo: false };
+  try {
+    const A = await paginaFot('dia');
+    try {
+      const r = await A.pagina.evaluate(async ([PERTO, LONGE, PERTO_GOL]) => {
+        const g = window.__golaco, Fo = g.estadio.fotografos;
+        if (!Fo) return { erro: 'sem __golaco.estadio.fotografos' };
+        const o = {}, est = () => g.estado();
+        // (b) a TV da saída
+        Fo.obj.mostrar(true); g.desenhar();
+        const tv1 = est(), infoTv = Fo.obj.info;
+        Fo.obj.mostrar(false); g.desenhar(); const tv0 = est(); Fo.obj.mostrar(true);
+        o.tv = { n: Fo.info.n, desenhados: infoTv.desenhados.length, cham: tv1.desenhoChamadas - tv0.desenhoChamadas };
+        // (c) de perto, com a bola perto do gol (a câmera no olho)
+        Fo.obj.mirar(PERTO_GOL);
+        g.cameraLivre(PERTO); g.desenhar(); g.desenhar();
+        const p1 = est(), ip = Fo.obj.info;
+        Fo.obj.mostrar(false); g.desenhar(); const p0 = est(); Fo.obj.mostrar(true); g.desenhar();
+        o.perto = { perto: ip.perto, longe: ip.longe, cham: p1.desenhoChamadas - p0.desenhoChamadas, tri: p1.desenhoTriangulos - p0.desenhoTriangulos, triInfo: ip.triangulos, brilhos: ip.brilhos };
+        // (d) os vértices da malha = a conta do JS (os mesmos quadros e o mesmo estado)
+        const D = await import('./js/render/fotografos-dados.js');
+        const V = Fo.vertices, L = Fo.lista, E = Fo.estado, Q = D.criarQuadros();
+        let nv = 0, dif = 0;
+        for (let k = 0; k < ip.desenhados.length; k++) {
+          const i = ip.desenhados[k], M = D.modeloFotografo(L[i], ip.niveis[k]);
+          const pos = new Float64Array(M.nv * 3), nrm = new Float64Array(M.nv * 3);
+          D.quadrosFotografo(L[i], E.y[i], E.q[i], E.e[i], Q); D.montarFotografo(M, Q, pos, nrm, 0);
+          for (let j = 0; j < M.nv * 3; j++) dif = Math.max(dif, Math.abs(pos[j] - V.pos[nv * 3 + j]));
+          nv += M.nv;
+        }
+        o.vert = { nv, dif, ergueram: ip.desenhados.filter(i => E.e[i] >= 0.999).length };
+        // (e) de longe: a LOD baixa
+        g.cameraLivre(LONGE); g.desenhar(); g.desenhar();
+        const il = Fo.obj.info;
+        o.longe = { perto: il.perto, longe: il.longe, tri: il.triangulos };
+        // (f, dia) sem o flash forçado, nenhum brilho de dia
+        g.cameraLivre(PERTO); g.desenhar();
+        o.diaBrilhos = Fo.obj.info.brilhos;
+        g.cameraLivre(null);
+        return o;
+      }, [PERTO, LONGE, PERTO_GOL]);
+      if (r.erro) throw new Error(r.erro);
+      meta('17a Os fotógrafos chegam sob demanda: 20 na Média', `${r.tv.n}`, '20', r.tv.n === 20);
+      meta('17b Na TV da saída nenhum fotógrafo desenhado: +0 chamadas (o quadro do jogo de sempre)', `${r.tv.desenhados} desenhados; +${r.tv.cham} chamadas`, '0; +0', r.tv.desenhados === 0 && r.tv.cham === 0);
+      meta('17c De perto (atrás das placas do fundo, a bola perto do gol): desenhados de perto, +1 chamada, os triângulos da malha = os do modelo, a câmera no olho',
+        `${r.perto.perto} de perto e ${r.perto.longe} de longe; +${r.perto.cham} chamada; +${r.perto.tri} triângulos (a malha: ${r.perto.triInfo}); ${r.vert.ergueram} com a câmera no olho`,
+        '≥ 3; +1; iguais; todos', r.perto.perto >= 3 && r.perto.cham === 1 && r.perto.tri === r.perto.triInfo && r.vert.ergueram === r.perto.perto + r.perto.longe);
+      meta('17d Os vértices da malha = a conta do JS (fotografos-dados.js montarFotografo, o mesmo estado)', `${r.vert.nv} vértices; diferença até ${(r.vert.dif * 1000).toFixed(3)} mm`, '≤ 0,05 mm', r.vert.nv > 0 && r.vert.dif <= 5e-5);
+      meta('17e De longe (a TV perto do gol): a LOD baixa, 30 triângulos cada', `${r.longe.perto} de perto, ${r.longe.longe} de longe; ${r.longe.tri} triângulos`, '0; ≥ 3; 30 × de longe', r.longe.perto === 0 && r.longe.longe >= 3 && r.longe.tri === 30 * r.longe.longe);
+      // (c) os pixels: com × sem os fotógrafos no mesmo quadro de perto
+      // (a tela inteira e a caixa deles na tela — os vértices da malha projetados: o que muda com × sem eles fica dentro dela)
+      const caixa = await A.pagina.evaluate(p => {
+        const g = window.__golaco;
+        // (8 quadros: o 3D de perto das cadeiras entra alguns quadros depois do corte, como no 17f)
+        g.cameraLivre(p); g.estadio.fotografos.obj.mostrar(true); for (let k = 0; k < 8; k++) g.desenhar();
+        const W = g.estadio.fotografos.vertices;
+        let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        for (let k = 0; k < W.n; k++) {
+          const v = W.idx[k], t = g.naTela(W.pos[3 * v], W.pos[3 * v + 1], W.pos[3 * v + 2]);
+          if (t.atras) continue;
+          x0 = Math.min(x0, t.x); x1 = Math.max(x1, t.x); y0 = Math.min(y0, t.y); y1 = Math.max(y1, t.y);
+        }
+        x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(844, x1); y1 = Math.min(390, y1);
+        return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+      }, PERTO);
+      const com = await A.pagina.screenshot({ timeout: 120000 });
+      await A.pagina.evaluate(() => { const g = window.__golaco; g.estadio.fotografos.obj.mostrar(false); g.desenhar(); });
+      const sem = await A.pagina.screenshot({ timeout: 120000 });
+      await A.pagina.evaluate(() => { const g = window.__golaco; g.estadio.fotografos.obj.mostrar(true); g.cameraLivre(null); });
+      const frTela = await diferenca(A.contexto, com, sem, { x: 0, y: 0, w: 844, h: 390, larguraCss: 844, fracao: true });
+      const frCaixa = caixa ? await diferenca(A.contexto, com, sem, { ...caixa, larguraCss: 844, fracao: true }) : NaN;
+      const dentro = caixa && frTela > 0 ? (frCaixa * caixa.w * caixa.h) / (frTela * 844 * 390) : 0;
+      meta('17c Os fotógrafos aparecem de perto (pixels que mudam com × sem eles, no mesmo quadro) e só onde eles estão (a caixa deles na tela)',
+        `${(frTela * 100).toFixed(2)}% da tela; ${f2(Math.min(1, dentro) * 100)}% deles dentro da caixa (${caixa ? `${Math.round(caixa.w)} × ${Math.round(caixa.h)} px` : 'nenhuma'})`,
+        '≥ 1%; ≥ 90%', frTela >= 0.01 && dentro >= 0.9);
+      meta('17f De dia, sem o flash forçado, nenhum brilho', `${r.diaBrilhos}`, '0', r.diaBrilhos === 0);
+      // (g) a partida IA × IA ao vivo na TV: ≤ +2 chamadas com × sem e a câmera sobe com a bola perto do gol
+      const vivo = await A.pagina.evaluate(async () => {
+        const g = window.__golaco, Fo = g.estadio.fotografos;
+        let pior = 0, desenhados = 0, sobe = 0, perto = 0;
+        for (let k = 0; k < 20; k++) {
+          for (let i = 0; i < 300; i++) g.relogio.avancar(1000 / 60, { desenhar: i % 30 === 0 });
+          Fo.obj.mostrar(true); g.desenhar(); const a = g.estado().desenhoChamadas, inf = Fo.obj.info;
+          Fo.obj.mostrar(false); g.desenhar(); const b = g.estado().desenhoChamadas; Fo.obj.mostrar(true);
+          pior = Math.max(pior, a - b); desenhados += inf.desenhados.length;
+          // a bola perto de um gol (a menos de 20 m do meio dele): os dessa ponta com a câmera no olho
+          const bp = g.render.bola, L = Fo.lista, E = Fo.estado;
+          for (const s of [1, -1]) if (Math.hypot(bp.x - s * 52.5, bp.z) < 20) { perto++; if (L.every((f, i) => f.lado !== s || E.e[i] > 0.5)) sobe++; }
+        }
+        return { pior, desenhados, sobe, perto };
+      });
+      meta('17g Na partida ao vivo (a TV, 20 instantes): ≤ +2 chamadas; com a bola a < 20 m de um gol, os dessa ponta com a câmera erguida',
+        `pior +${vivo.pior}; ${vivo.desenhados} desenhados no total; ${vivo.sobe} de ${vivo.perto} instantes perto do gol`, '≤ +2; todos', vivo.pior <= 2 && vivo.sobe === vivo.perto);
+      meta('17 Sem erro no console (dia)', A.erros.length ? A.erros.slice(0, 3).join(' | ') : '0', '0', A.erros.length === 0);
+    } finally { await A.navegador.close(); }
+    // (f) de noite: o flash forçado (a câmera de perto já assentada: o 3D de perto das cadeiras entra alguns quadros depois do corte)
+    const B = await paginaFot('noite');
+    try {
+      const r = await B.pagina.evaluate(async ([PERTO, PERTO_GOL]) => {
+        const g = window.__golaco, Fo = g.estadio.fotografos, D = await import('./js/render/fotografos-dados.js');
+        Fo.obj.mirar(PERTO_GOL);
+        g.cameraLivre(PERTO);
+        for (let k = 0; k < 8; k++) g.desenhar();
+        Fo.obj.acender(1); g.desenhar(); g.desenhar();
+        const c1 = g.estado().desenhoChamadas, b1 = Fo.obj.info.brilhos;
+        Fo.obj.acender(0); g.desenhar(); g.desenhar();
+        const c0 = g.estado().desenhoChamadas, b0 = Fo.obj.info.brilhos;
+        // a região dos pontos do flash na tela (os desenhados que têm flash)
+        const L = Fo.lista, E = Fo.estado, Q = D.criarQuadros();
+        let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        for (const i of Fo.obj.info.desenhados) {
+          if (!L[i].temFlash) continue;
+          D.quadrosFotografo(L[i], E.y[i], E.q[i], E.e[i], Q);
+          const p = D.pontoFlash(Q), t = g.naTela(p[0], p[1], p[2]);
+          if (t.atras) continue;
+          x0 = Math.min(x0, t.x); x1 = Math.max(x1, t.x); y0 = Math.min(y0, t.y); y1 = Math.max(y1, t.y);
+        }
+        Fo.obj.acender(1); g.desenhar(); g.desenhar();
+        const reg = { x: Math.max(0, x0 - 5), y: Math.max(0, y0 - 5), w: Math.min(844, x1 + 5) - Math.max(0, x0 - 5), h: Math.min(390, y1 + 5) - Math.max(0, y0 - 5) };
+        return { c1, b1, c0, b0, reg };
+      }, [PERTO, PERTO_GOL]);
+      const com = await B.pagina.screenshot({ timeout: 120000 });
+      await B.pagina.evaluate(() => { const g = window.__golaco; g.estadio.fotografos.obj.acender(0); g.desenhar(); g.desenhar(); });
+      const sem = await B.pagina.screenshot({ timeout: 120000 });
+      await B.pagina.evaluate(() => { const g = window.__golaco; g.estadio.fotografos.obj.acender(null); g.cameraLivre(null); });
+      const dl = r.reg.w > 0 && r.reg.h > 0 ? await diferenca(B.contexto, com, sem, { ...r.reg, larguraCss: 844 }) : NaN;
+      meta('17f De noite, o flash (forçado): o brilho entra (+1 chamada só com ele) e o ponto do flash clareia', `${r.b1} brilhos (${r.b0} sem); chamadas ${r.c0} → ${r.c1}; a região do flash (${Math.round(r.reg.w)} × ${Math.round(r.reg.h)} px) muda ${f2(dl)} de 255 em média`,
+        '≥ 1 (0); +1; ≥ 25', r.b1 >= 1 && r.b0 === 0 && r.c1 - r.c0 === 1 && dl >= 25);
+      meta('17 Sem erro no console (noite)', B.erros.length ? B.erros.slice(0, 3).join(' | ') : '0', '0', B.erros.length === 0);
+    } finally { await B.navegador.close(); }
+    // (h) ?fotografos=0: nada baixa
+    const C = await paginaFot('dia', '&fotografos=0');
+    try {
+      const r = await C.pagina.evaluate(() => ({ tem: !!window.__golaco.estadio.fotografos, ok: window.__golaco.sobDemanda.estado.fotografos }));
+      const baixou = C.pedidos.filter(u => /\/render\/fotografos/.test(u));
+      meta('17h ?fotografos=0: nenhum fotógrafo e nada baixado', `${r.tem ? 'TEM' : 'nenhum'}; ${baixou.length} pedidos`, 'nenhum; 0', !r.tem && baixou.length === 0 && C.erros.length === 0);
+    } finally { await C.navegador.close(); }
+  } catch (e) {
+    meta('17 Execução (fotógrafos)', e.message, 'sem exceção', false);
   }
 }
 await srv.fechar();

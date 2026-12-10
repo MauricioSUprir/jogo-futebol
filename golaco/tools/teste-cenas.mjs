@@ -25,6 +25,8 @@
 //   G) custo: CPU do fio por tick ≤ 0,6 ms (a meta da comemoração, teste-comemoracao 12): a mediana de 5 medidas por
 //      situação, a parede MENOS a espera na fila do escalonador (/proc/thread-self/schedstat);
 //   P) o plano da torcida do vermelho no trilho do pré-jogo do estádio (a planta: Maracanã e 6 genéricos, e o padrão);
+//   D) o corte da TORCIDA do gol (comemoracao.js + comemoracao-cortes.js; pedido de 12/10) no trilho do pré-jogo do estádio (o
+//      padrão, o Maracanã e 6 genéricos; os 2 times, cada um no setor da torcida dele), a lente fora dos sólidos do estádio;
 //   C) o INTERVALO (PR 3, PLANO-CENAS.md §4.6; js/cena-fim.js): 56 intervalos de partidas IA × IA (do jeito que acabaram,
 //      gol no último lance, vermelho e amarelo no último apito — o time com 10 —, goleiro expulso; metade com o bloco dos
 //      lances): os planos e os tempos do plano, as fases na ordem, a espera dos lances (9,0 s, a cena parada), a tarja do
@@ -44,7 +46,7 @@
 // Em toda cena dos canhões A, A-L, C e F-fim, também o FIXO NO LUGAR (27/10): quem está fixo (parado respirando, desenhado
 // pela pose de base) tem a pelve desenhada a ≤ 0,10 m do corpo (j) em todo tick — o j de um fixo nunca anda sem soltar.
 // Na base (sem os módulos) cada seção REPROVA com o motivo.
-//   node tools/teste-cenas.mjs [--js <pasta js>] [--so A,B,C,E,F,FIM,G,P] [--detalhe] [--estados 3:900,5:2600,...]
+//   node tools/teste-cenas.mjs [--js <pasta js>] [--so A,B,C,D,E,F,FIM,G,P] [--detalhe] [--estados 3:900,5:2600,...]
 //                              [--sem-c 300] [--sem-fim 700] [--min-fim 0.3]
 // A amostra (27/10): o padrão é o do CI; --estados troca os estados do meio (semente:tick) do A, do A-L, do E e do G, --sem-c
 // a semente de partida do canhão C e --sem-fim a do F-fim. A amostra alternativa da revisão de 27/10 (a que achou o apoio
@@ -1420,6 +1422,54 @@ if (roda('P')) {
       }
     }
     reg('P o plano da torcida do vermelho no trilho do pré-jogo do estádio (a planta: Maracanã e 6 genéricos; e o padrão)', `${iguais}/${n} iguais${ruins.length ? ` (diferentes: ${ruins.slice(0, 4).join('; ')}${ruins.length > 4 ? '…' : ''})` : ''}; ${proprios} com trilho próprio da planta`, `todos; ≥ 1 próprio`, iguais === n && n === chaves.length * 2 && proprios >= 1);
+  }
+}
+
+// ------------------------------------------------------------------------------------------------ D) os cortes do gol nos estádios
+// (pedido do dono de 12/10: "quando sai gol, pode ter cenas de torcida e treinador comemorando"; o porte do teste D da branch
+// golaco/cenas-jogo) O corte da TORCIDA da comemoração (js/comemoracao.js, do fecho) anda nas amostras que a página manda
+// (js/comemoracao-cortes.js candidatosTorcida): num estádio de forma própria (TM, edição pro) a planta troca a câmera dos
+// planos de torcida (ajustarPlano) e o corte tem de andar no MESMO trilho do pré-jogo daquele estádio (prejogo-roteiro.js
+// criarRoteiro + cameraEm), com a lente fora dos sólidos dele; o corte de cada time no setor da torcida dele. Sem planta, o
+// trilho de sempre (o Estádio Golaço). Os outros 16–18 (tempos, atores iguais, o treinador) ficam no teste-comemoracao.
+if (roda('D')) {
+  const CO = await tentar('comemoracao-cortes.js'), CM = await tentar('comemoracao.js');
+  if (!CO || !CM || typeof CM.cameraTorcida !== 'function') reg('D o corte da torcida do gol nos trilhos de torcida do estádio', 'não existe (sem js/comemoracao-cortes.js: do abraço direto à reação)', 'o trilho do pré-jogo do estádio', false);
+  else {
+    const R = await imp('prejogo-roteiro.js'), PL = await imp('estadio-planta.js'), GE = await imp('estadio-generico.js'), EF = await imp('estadio-forma.js');
+    const base = JSON.parse(fs.readFileSync(path.join(pastaJs, '../assets/tm/estadios.json'), 'utf8')).estadios;
+    const chaves = [null, 'maracana', 'brinco de ouro', 'estadio da ressacada', 'estadio raulino de oliveira', 'estadio olimpico colosso da lagoa', 'moises lucarelli', 'novelli junior'];
+    const setor = { organizada: 0, ladoDeLa: 0, visitantes: 1 };
+    let n = 0, iguais = 0, proprios = 0, piorInterp = 0, solidos = 0, timeErrado = 0;
+    const ruins = [];
+    const out = { de: [0, 0, 0], para: [0, 0, 0], fov: 0 }, q = {};
+    for (const k of chaves) {
+      const e = k ? base[k] : null;
+      const planta = !e ? null : e.forma?.entorno === 'maracana' ? PL.criarPlanta(PL.validarForma(e.forma)) : GE.criarPlantaGenerica(e.forma);
+      if (k && !planta) { ruins.push(`${k}: sem planta`); continue; }
+      const ajuste = planta ? planta.ajustarPlano : null, solido = planta ? planta.solido : EF.solidoEm;
+      const rot = R.criarRoteiro('completo', ajuste), rot0 = R.criarRoteiro('completo');
+      for (const time of [0, 1]) for (const cand of CO.candidatosTorcida(time, { ajuste })) {
+        n++;
+        if (setor[cand.nome] !== time) timeErrado++;
+        const pr = rot.planos.find(p => p.id === cand.nome), p0 = rot0.planos.find(p => p.id === cand.nome);
+        let dif = 0, dPadrao = 0;
+        for (let i = 0; i <= 90; i++) {
+          const t = i * PASSO;
+          CM.cameraTorcida(cand, t, out);
+          const c = R.cameraEm(rot, pr.t0 + t, q);
+          const d = Math.max(Math.hypot(out.de[0] - c.px, out.de[1] - c.py, out.de[2] - c.pz), Math.hypot(out.para[0] - c.lx, out.para[1] - c.ly, out.para[2] - c.lz), Math.abs(out.fov - c.fov) * 0.01);
+          if (i % 15 === 0) dif = Math.max(dif, d); else piorInterp = Math.max(piorInterp, d);
+          const c0 = R.cameraEm(rot0, p0.t0 + t, {});
+          dPadrao = Math.max(dPadrao, Math.hypot(c.px - c0.px, c.py - c0.py, c.pz - c0.pz));
+          if (solido(out.de[0], out.de[1], out.de[2], 0.2, false)) solidos++;
+        }
+        if (dif < 1e-6) iguais++; else ruins.push(`${k ?? 'padrão'}/${cand.nome}: ${f3(dif)} m`);
+        if (dPadrao > 1) proprios++;
+      }
+    }
+    reg('D o corte da torcida do gol no trilho do pré-jogo do estádio (a planta: Maracanã e 6 genéricos; e o padrão), os dois times', `${iguais}/${n} iguais nas amostras${ruins.length ? ` (diferentes: ${ruins.slice(0, 4).join('; ')})` : ''}; entre elas ≤ ${f3(piorInterp)} m; ${proprios} com trilho próprio da planta; a lente em sólido ${solidos}; fora do setor do time ${timeErrado}`,
+      'todos; ≤ 0,05 m; ≥ 1 próprio; 0; 0', iguais === n && n === chaves.length * 3 && piorInterp <= 0.05 && proprios >= 1 && solidos === 0 && timeErrado === 0);
   }
 }
 

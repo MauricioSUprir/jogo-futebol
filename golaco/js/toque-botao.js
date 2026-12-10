@@ -10,12 +10,17 @@
 //    click do mesmo toque — senão ele caía no que ficou embaixo (o ≡ no canto, e a pausa abria de novo). Com o evento do
 //    pointerdown, o click é engolido enquanto aquele dedo está na tela e até JANELA_MS depois de ele sair (o click vem
 //    logo depois do pointerup, por mais que o dedo fique na tela).
+//  - clicarPeloControle(el): o click do CONTROLE (o Ⓐ na pausa e na Ajuda: hud.js navegarPad) marca a origem e nunca é
+//    engolido — só o click SEM a marca (o que o navegador gera do toque) é. Antes, o Ⓐ até JANELA_MS depois de um toque que agiu
+//    (o ≡, um item da pausa) sumia: o at.click() do controle e o click sintético do toque eram a mesma coisa (item 140).
 const JANELA_MS = 450;   // o click do mesmo toque chega logo depois do pointerup (ms, relógio do navegador)
 const DEDO_MAX_MS = 8000; // um dedo marcado cujo pointerup nunca veio deixa de engolir depois disto
 const FOLGA_PX = 10;     // o dedo pode escorregar um pouco para fora do botão, como no click
 let engolirAte = 0;
 const dedos = new Map(); // pointerId → quando desceu (dedos de camadas que sumiram no pointerdown)
 let instalado = false;
+// os clicks do controle em andamento (o el.click() despacha na hora: a marca vale só durante ele)
+const doControle = new Set();
 
 function engolindo() {
   const agora = performance.now();
@@ -29,6 +34,7 @@ function instalar() {
   instalado = true;
   // na captura, antes de qualquer ouvinte: o click do toque que já agiu não chega a ninguém
   document.addEventListener('click', e => {
+    if (doControle.has(e.target)) return;
     if (engolindo()) { e.stopPropagation(); e.preventDefault(); }
   }, true);
   // o dedo marcado saiu da tela: o click dele ainda vem logo depois
@@ -45,6 +51,14 @@ export function engolirClique(e = null) {
   instalar();
   if (e && e.pointerId != null && e.type === 'pointerdown') dedos.set(e.pointerId, performance.now());
   else engolirAte = Math.max(engolirAte, performance.now() + JANELA_MS);
+}
+
+/** O click do controle em `el` (o Ⓐ): marcado com a origem, nunca engolido pelo toque de antes (item 140). */
+export function clicarPeloControle(el) {
+  if (!el) return;
+  instalar();
+  doControle.add(el);
+  try { el.click(); } finally { doControle.delete(el); }
 }
 
 /** Dentro do elemento (com folga): o dedo saiu da tela em cima dele. */

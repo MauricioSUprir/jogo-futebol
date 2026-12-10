@@ -2157,6 +2157,24 @@ export const COMEMORACAO = {
   // `encolhe` m), aterrissa em `aterrissa` s; o giro dá uma volta inteira no voo
   pulo: { agacha: 0.2, estende: 0.1, desce: 0.14, altura: 0.5, encolhe: 0.16, aterrissa: 0.35, espera: 0.8 },
   festa: { altura: 0.13, freq: 1.8 },             // pulo do grupo no abraço (m, Hz)
+  // CORTES da transmissão no gol (pedido do dono de 12/10: "quando sai gol, pode ter cenas de torcida e treinador
+  // comemorando"; só a câmera e o desenho, com a opção "Cenas" e fora da cena curta; comemoracao.js planoCamera).
+  // TORCIDA do time que marcou no fim do abraço — os atores e o fim da cena IGUAIS aos de sem ela —: de max(fim da
+  // finalização + `depoisFinal`, fim do abraço − `max`) ao fim do abraço, só com ≥ `min` s e com a lente a ≥ `lente` m (no
+  // chão) de todo ator; a câmera nos trilhos de torcida do pré-jogo do estádio (a página manda as amostras no plano:
+  // js/comemoracao-cortes.js). O abraço fica ≥ `depoisFinal` s no contraplano (um plano de < 1 s é um piscar).
+  torcida: { depoisFinal: 1.0, min: 0.8, max: 1.5, lente: 2.5 },
+  // TREINADOR do time que marcou (o gancho tecnicos.js treinadorDoTime: a cópia dele na área técnica) por `dur` s entre o
+  // abraço e a reação: ele vai para a frente da área (z ≤ `zFrente`) de frente para o campo; a câmera no gramado, a `dist` m
+  // dele e `ang` graus fora da frente dele (para o meio do campo primeiro), na altura `altura`, olhando `olharY`, fov
+  // vertical para 16:9 (a teleobjetiva de longe das transmissões: ele dos joelhos aos punhos no alto, também no celular),
+  // chegando `avanca` m mais perto no plano; os braços entram `antes` s antes do corte (o corte pega a comemoração andando)
+  // em `entra` s, socos a `socos` Hz e pulinhos de `pulo` m
+  treinador: {
+    dur: 1.5, zFrente: 36.2, vel: 1.3,
+    camera: { dist: [6.5, 5.6, 7.4], ang: [25, 40, 12], altura: 1.5, olharY: 1.35, fov: 26, avanca: 0.4 },
+    gesto: { antes: 0.5, entra: 0.3, socos: 2.0, pulo: 0.08 },
+  },
   // câmera (fov vertical em graus para 16:9; o celular fecha `celular` e põe o autor no terço esquerdo)
   camera: {
     steadicam: { frente: 6.5, lado: 2.4, altura: 1.6, fov: 32, media: 0.3, rumo: 0.5 },

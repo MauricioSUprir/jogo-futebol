@@ -11,7 +11,7 @@
 // minimapa fica EMBAIXO no meio, entre o analógico e os botões (ajustarBaixo; no PC ele já ficava), e o nome do jogador com a
 // bola fica nos CANTOS de baixo — o do time da esquerda do placar à esquerda, o da direita à direita (nomeCanto).
 
-import { aoTocar, engolirClique } from './toque-botao.js';
+import { aoTocar, engolirClique, clicarPeloControle } from './toque-botao.js';
 // o texto do relógio do placar em MM:SS (item 32): a conta pura, fora do fecho do hash
 import { textoRelogio } from './relogio-placar.js';
 
@@ -220,9 +220,10 @@ export function criarHud(opc) {
   el.menu?.addEventListener('pointerdown', e => {
     if (fundoPausa.has(e.target)) { engolirClique(e); cmd('continuar'); }
   });
-  el.ajuda?.addEventListener('pointerdown', e => {
-    if (e.target === el.ajuda) { engolirClique(e); cmd('fechar-ajuda'); }
-  });
+  // (a Ajuda é um nível da pausa desde o item 94: o fundo dela é o da pausa)
+  // as abas da Ajuda (Teclado | Controle | Toque): o toque, o clique, o Enter e o Ⓐ escolhem (o foco do mouse não: o item com o
+  // mouse em cima ganha o foco, e a aba trocaria só de passar por ela)
+  el.ajuda?.querySelectorAll('[role="tab"][data-aba]').forEach(b => aoTocar(b, () => escolherAbaAjuda(b.dataset.aba)));
   // o cartão do meu time (js/pausa-tela.js): tocar nele (ou clicar) abre o Editar time, o mesmo comando do item da lista —
   // menos com a trava do Rumo ao Estrelato e onde não há editor (data-editavel). Fora da ordem do foco: o teclado e o controle
   // usam o item "Editar time"
@@ -566,7 +567,28 @@ export function criarHud(opc) {
   // livre-pagina.js, que chama marcarNivel ao trocar
   const fecharSubLivre = () => document.querySelectorAll('.submenu-livre').forEach(e => { e.hidden = true; });
   // submenu → [id do submenu, id do item que o abre]
-  const SUBMENUS = { modos: ['menu-modos', 'btn-modos'], opcoes: ['menu-opcoes', 'btn-opcoes'], estatisticas: ['menu-estatisticas', 'btn-estatisticas'] };
+  const SUBMENUS = { modos: ['menu-modos', 'btn-modos'], opcoes: ['menu-opcoes', 'btn-opcoes'], estatisticas: ['menu-estatisticas', 'btn-estatisticas'], ajuda: ['ajuda', 'btn-ajuda'] };
+  // ---- a Ajuda (item 94): um nível da pausa com as abas pelo meio de entrada; só a lista (.ajuda-conteudo) rola
+  const ABAS_AJUDA = ['teclado', 'pad', 'toque'];
+  /** A aba da Ajuda ('teclado' | 'pad' | 'toque'): a aba marcada, o painel dela à vista e a lista de volta ao começo. */
+  function escolherAbaAjuda(aba) {
+    if (!el.ajuda || !ABAS_AJUDA.includes(aba)) return;
+    for (const b of el.ajuda.querySelectorAll('[role="tab"][data-aba]')) b.setAttribute('aria-selected', String(b.dataset.aba === aba));
+    for (const pn of el.ajuda.querySelectorAll('[role="tabpanel"]')) pn.hidden = pn.id !== `ajuda-${aba}`;
+    const c = el.ajuda.querySelector('.ajuda-conteudo');
+    if (c) c.scrollTop = 0;
+    el.ajuda.dataset.aba = aba;
+    marcarRolagemAjuda();
+  }
+  /** A lista da Ajuda com mais embaixo: o fim esmaece (dá para ver que rola; no celular a barra de rolagem não aparece parada). */
+  function marcarRolagemAjuda() {
+    const c = el.ajuda?.querySelector('.ajuda-conteudo');
+    if (!c || !c.getClientRects().length) return;
+    const mais = c.scrollHeight - c.clientHeight - c.scrollTop > 2;
+    if (c.classList.contains('mais') !== mais) c.classList.toggle('mais', mais);
+  }
+  el.ajuda?.querySelector('.ajuda-conteudo')?.addEventListener('scroll', marcarRolagemAjuda, { passive: true });
+  if (typeof addEventListener === 'function') addEventListener('resize', () => { if (subAberto === 'ajuda') marcarRolagemAjuda(); });
   let subAberto = null;
   // a âncora <!--fim--> do #menu-acoes: o Reiniciar, o Simular o resto e o Voltar ao TM moram antes dela (o 1º nível na ordem
   // do FC 24); no fim de jogo o primário do fim (Jogar de novo ou Voltar ao TM) sobe para o 1º lugar e volta depois
@@ -592,8 +614,8 @@ export function criarHud(opc) {
     if (el.janelaMenu.dataset.nivel !== nivel) el.janelaMenu.dataset.nivel = nivel;
     if (vis) { if (el.janelaMenu.dataset.sub !== vis.id) el.janelaMenu.dataset.sub = vis.id; } else delete el.janelaMenu.dataset.sub;
   }
-  /** Os botões e deslizantes à vista (não desligados) dentro de `r`, na ordem do DOM. */
-  const visiveis = r => (r ? [...r.querySelectorAll('button, input[type="range"]')] : [])
+  /** Os botões e deslizantes à vista (não desligados) dentro de `r`, na ordem do DOM (e a lista da Ajuda, que rola: data-foco). */
+  const visiveis = r => (r ? [...r.querySelectorAll('button, input[type="range"], [data-foco]')] : [])
     .filter(b => !b.disabled && !b.hidden && b.getClientRects().length > 0 && getComputedStyle(b).visibility !== 'hidden');
   /** Os focáveis do nível da pausa à vista (a .menu-acoes visível); comX: mais o X (o Tab passa por ele; o controle e as setas não). */
   function focaveisDoNivel(comX) {
@@ -637,8 +659,8 @@ export function criarHud(opc) {
   }
   /** Volta um nível (o B do controle e o Esc): a Ajuda fecha (volta à pausa se veio dela), o submenu volta ao 1º nível, o 1º fecha. */
   function voltarNivel() {
-    if (!el.ajuda.hidden) { cmd('fechar-ajuda'); return; }
     if (el.menu.hidden) return;
+    if (subAberto === 'ajuda') { cmd('fechar-ajuda'); return; }
     if (document.querySelector('.submenu-livre:not([hidden])')) { cmd('livre-voltar'); return; }
     for (const [nome, [id]] of Object.entries(SUBMENUS)) { const e = $(id); if (e && !e.hidden) { cmd(nome + '-voltar'); return; } }
     cmd('continuar');
@@ -658,7 +680,7 @@ export function criarHud(opc) {
     let alvo = null;
     if (subAberto) {
       const l = visiveis($(SUBMENUS[subAberto][0])), semVoltar = l.filter(b => !b.classList.contains('btn-voltar'));
-      alvo = semVoltar.find(b => b.getAttribute('aria-pressed') === 'true') ?? semVoltar[0] ?? l[0] ?? null;
+      alvo = semVoltar.find(b => b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true') ?? semVoltar[0] ?? l[0] ?? null;
     } else if (volta) alvo = $(SUBMENUS[volta][1]);
     if (alvo && alvo.getClientRects().length) alvo.focus({ preventScroll: true });
   }
@@ -671,19 +693,18 @@ export function criarHud(opc) {
   const ATRAS = ['toque', 'cena'].map($).filter(Boolean);
   const hudEl = $('hud');
   function marcarAberta() {
-    const aberta = !el.menu.hidden || !el.ajuda.hidden;
+    const aberta = !el.menu.hidden;
     if (raiz.classList.contains('pausa-aberta') !== aberta) raiz.classList.toggle('pausa-aberta', aberta);
     for (const e of ATRAS) if (e.inert !== aberta) e.inert = aberta;
     if (hudEl) for (const e of hudEl.children) { const v = aberta && e !== el.aviso; if (e.inert !== v) e.inert = v; }
   }
   // (as tarjas e o painel das cenas entram no #hud quando o módulo delas chega — a pré-carga ociosa pode chegar com a pausa aberta)
   if (hudEl && typeof MutationObserver !== 'undefined') new MutationObserver(() => { if (raiz.classList.contains('pausa-aberta')) marcarAberta(); }).observe(hudEl, { childList: true });
-  // o Tab preso na pausa (o nível à vista mais o X, na ordem do DOM) e na Ajuda: dá a volta, nunca sai para o jogo
+  // o Tab preso na pausa (o nível à vista mais o X, na ordem do DOM; a Ajuda é um nível dela): dá a volta, nunca sai para o jogo
   document.addEventListener('keydown', e => {
     if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey) return;
-    const aberta = !el.ajuda.hidden ? el.ajuda : !el.menu.hidden ? el.menu : null;
-    if (!aberta) return;
-    const lista = aberta === el.menu ? focaveisDoNivel(true) : visiveis(aberta);
+    if (el.menu.hidden) return;
+    const lista = focaveisDoNivel(true);
     if (!lista.length) return;
     e.preventDefault();
     const i = lista.indexOf(document.activeElement);
@@ -704,7 +725,7 @@ export function criarHud(opc) {
   // jogo", o escolhido do submenu, o item que o abriu) se perdia, e o destaque com ele (revisão do item 58, F4). O mousedown de um
   // toque só dá o foco se a pausa continua no nível em que o dedo desceu (tocar num controle do mesmo nível continua focando ele)
   let nivelNoToque = null, fimDoToque = -1e9;
-  const nivelAgora = () => (el.menu.hidden ? (el.ajuda.hidden ? '-' : 'ajuda') : `${el.janelaMenu?.dataset.nivel ?? ''}:${el.janelaMenu?.dataset.sub ?? ''}`);
+  const nivelAgora = () => (el.menu.hidden ? '-' : `${el.janelaMenu?.dataset.nivel ?? ''}:${el.janelaMenu?.dataset.sub ?? ''}`);
   window.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') nivelNoToque = nivelAgora(); }, true);
   window.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') fimDoToque = performance.now(); }, true);
   window.addEventListener('mousedown', e => {
@@ -1053,21 +1074,36 @@ export function criarHud(opc) {
       mostrarAviso(texto, d.ms, d.forte ? 'forte' : '', d.prio ?? 1, tipo);
     },
     get menuAberto() { return !el.menu.hidden; },
-    get ajudaAberta() { return !el.ajuda.hidden; },
+    get ajudaAberta() { return !el.menu.hidden && subAberto === 'ajuda'; },
     /**
      * O controle e as setas na pausa ou na Ajuda (main.js, ações 'menu-*'): cima/baixo/esq/dir movem o foco pela navegação
      * ESPACIAL entre os focáveis do nível à vista (vizinho; o X fica de fora: o B faz o papel dele); no deslizante em foco,
      * esquerda/direita mudam o valor; ok aperta o botão em foco; voltar volta um nível (voltarNivel).
      */
     navegarPad(acao) {
-      const raizAberta = !el.ajuda.hidden ? el.ajuda : !el.menu.hidden ? el.menu : null;
-      if (!raizAberta) return;
+      if (el.menu.hidden) return;
       if (acao === 'voltar') { voltarNivel(); return; }
-      const lista = raizAberta === el.menu ? focaveisDoNivel(false) : visiveis(raizAberta);
+      const lista = focaveisDoNivel(false);
       if (!lista.length) return;
       const at = document.activeElement, i = lista.indexOf(at);
+      // (item 94) a lista da Ajuda com o foco: cima/baixo a ROLAM enquanto há o que rolar (depois, o foco sai dela como de um item:
+      // em cima, as abas; embaixo, dá a volta); esquerda/direita trocam a aba (o LB/RB do "Button Help" do FC)
+      if (i >= 0 && at.dataset?.foco === 'rolar') {
+        if (acao === 'cima' || acao === 'baixo') {
+          const max = at.scrollHeight - at.clientHeight, desce = acao === 'baixo';
+          if (desce ? at.scrollTop < max - 1 : at.scrollTop > 1) {
+            at.scrollTop = Math.max(0, Math.min(max, at.scrollTop + (desce ? 1 : -1) * Math.max(40, Math.round(at.clientHeight * 0.45))));
+            return;
+          }
+        } else if (acao === 'esq' || acao === 'dir') {
+          const k = ABAS_AJUDA.indexOf(el.ajuda?.dataset.aba ?? 'teclado');
+          escolherAbaAjuda(ABAS_AJUDA[(k + (acao === 'dir' ? 1 : ABAS_AJUDA.length - 1)) % ABAS_AJUDA.length]);
+          return;
+        } else if (acao === 'ok') return;
+      }
       if (acao === 'ok') {
-        if (i >= 0 && at.tagName === 'BUTTON') at.click();
+        // (item 140) o click do controle leva a marca da origem: o toque de antes não o engole
+        if (i >= 0 && at.tagName === 'BUTTON') clicarPeloControle(at);
         else if (i < 0) focar(lista[0]);
         return;
       }
@@ -1087,7 +1123,7 @@ export function criarHud(opc) {
      */
     abrirMenu(forcar = false, foco = null) {
       if (prints && !forcar) return;
-      el.ajuda.hidden = true; el.menu.hidden = false;
+      el.menu.hidden = false;
       if (el.acoes) el.acoes.hidden = false;
       for (const [, [id]] of Object.entries(SUBMENUS)) { const e = $(id); if (e) e.hidden = true; }
       subAberto = null;
@@ -1104,7 +1140,13 @@ export function criarHud(opc) {
     // (fechando, o foco sai do botão que ficou escondido: com ele lá, o Enter seguinte — que no jogo é o 'pular' — também
     // CLICAVA o botão escondido, e abrir e fechar a pausa com Esc deixava o foco no "Reiniciar partida". O padrão do APG
     // devolveria o foco ao ≡, mas aí o Enter seguinte reabriria a pausa: de propósito, o foco sai)
-    fecharMenu() { el.menu.hidden = true; soltarFoco(el.menu); marcarAberta(); },
+    fecharMenu() {
+      el.menu.hidden = true; soltarFoco(el.menu);
+      // (a Ajuda fechada junto com a pausa: na próxima, o 1º nível — o id "ajuda" escondido diz "a Ajuda fechada", como antes)
+      if (subAberto === 'ajuda') { subAberto = null; el.ajuda.hidden = true; if (el.acoes) el.acoes.hidden = false; marcarNivel(); }
+      ajudaDaPausa = false;
+      marcarAberta();
+    },
     /** Um submenu da pausa ('modos' | 'opcoes' | 'estatisticas') ou de volta ao 1º nível (null). */
     submenu,
     /**
@@ -1211,19 +1253,28 @@ export function criarHud(opc) {
     get faixaVisivel() { return !!el.faixa && !el.faixa.hidden; },
     /** O título da faixa na tela (null escondida): quem vai trocá-la sabe qual é (main.js guardarFaixaExpulso). */
     get faixaTitulo() { return el.faixa && !el.faixa.hidden ? el.faixaTitulo.textContent : null; },
-    /** Abre a Ajuda; aberta pela pausa, fechar volta para a pausa (antes o jogo recomeçava sem aviso). */
+    /**
+     * Abre a Ajuda (item 94: um nível da pausa) na aba do meio de entrada em uso (o data-entrada da pausa). Pela pausa, fechar volta
+     * ao 1º nível dela (o foco no item "Ajuda e controles"); pelo H / View no jogo, fechar fecha a pausa.
+     */
     abrirAjuda(forcar = false) {
       if (prints && !forcar) return;
-      ajudaDaPausa = !el.menu.hidden;
-      el.menu.hidden = true; el.ajuda.hidden = false;
-      soltarFoco(el.menu);
-      marcarAberta();
+      const daPausa = !el.menu.hidden;
+      if (!daPausa) this.abrirMenu(forcar);
+      if (el.menu.hidden) return;
+      ajudaDaPausa = daPausa;
+      escolherAbaAjuda(ABAS_AJUDA.includes(el.menu.dataset.entrada) ? el.menu.dataset.entrada : 'teclado');
+      submenu('ajuda');
+      marcarRolagemAjuda();
     },
     fecharAjuda() {
-      el.ajuda.hidden = true; soltarFoco(el.ajuda);
-      marcarAberta();
-      if (ajudaDaPausa) { ajudaDaPausa = false; this.abrirMenu(true, '#menu-acoes [data-cmd="ajuda"]'); }
+      if (el.menu.hidden || subAberto !== 'ajuda') return;
+      if (ajudaDaPausa) { ajudaDaPausa = false; submenu(null); }
+      else this.fecharMenu();
     },
+    /** A aba da Ajuda à vista (os testes; 'teclado' | 'pad' | 'toque') e a escolha dela. */
+    get abaAjuda() { return el.ajuda?.dataset.aba ?? null; },
+    escolherAbaAjuda,
     /** Recalcula o topo do HUD e a faixa de baixo (os controles de toque apareceram ou a tela mudou). */
     ajustarTopo,
     /**

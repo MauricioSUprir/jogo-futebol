@@ -237,14 +237,19 @@ export function criarRastreioPosse() {
  * adversário bate no corpo de um defensor, 'bateuCorpo'). Chamar atualizar(m, eventos) a cada passo.
  */
 export function criarContadorPPDA() {
-  const passes = { 0: 0, 1: 0 }, acoes = { 0: 0, 1: 0 };
+  // faltas (item 119, à parte: `acoes` e o ppda() não mudam): as faltas de quem defende na mesma faixa — a Wyscout conta a falta
+  // como ação defensiva; aqui só o teste-pressao --classico lê (o clássico troca roubada por falta)
+  const passes = { 0: 0, 1: 0 }, acoes = { 0: 0, 1: 0 }, faltas = { 0: 0, 1: 0 };
   let vooAnt = null;
   const jog = (m, id) => m.jogadores.find(o => o.id === id);
   return {
-    passes, acoes,
+    passes, acoes, faltas,
     atualizar(m, eventos) {
       for (const e of eventos) {
-        if (e.tipo === 'passe') {
+        if (e.tipo === 'falta') {
+          const j = jog(m, e.def);
+          if (j && j.posicao !== 'GOL' && uDe(m, j.time, j.x) > -0.1 * 2 * MEIO_X) faltas[j.time]++;
+        } else if (e.tipo === 'passe') {
           const j = jog(m, e.id);
           if (j && uDe(m, j.time, j.x) < 0.1 * 2 * MEIO_X) passes[j.time]++;
         } else if (e.tipo === 'roubada' || (e.tipo === 'bateuCorpo' && vooAnt && vooAnt.tipo !== 'chute')) {

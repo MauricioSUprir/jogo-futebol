@@ -52,7 +52,7 @@ export const TEMPOS_NODE = {
   'teste-rede-veu.mjs': 3,
   'teste-gramado.mjs': 5, // item 45, C4: medido 4,5 s aqui sozinho (a maior parte no GLSL interpretado em 140 mil x)
   'teste-ritmo-desenho.mjs': 1, // item 45, C12 e C13: medido 0,35 s aqui sozinho
-  'teste-camera.mjs': 186, // item 66: S ~1 s, G ~17 s (o G5 com as 32 bandeiras de mastro e os sinalizadores — a fumaça de toda a queima — nos 106 estádios: revisão R2 do item 65), P 10 partidas inteiras em 2 processos (~56 s aqui numa máquina de 4 vCPU sozinha), T 8 do Rumo ao Estrelato (~40 s), L 3 do Livre (~20 s)
+  'teste-camera.mjs': 270, // item 66: S ~1 s, G ~17 s (o G5 com as 32 bandeiras de mastro e os sinalizadores — a fumaça de toda a queima — nos 106 estádios: revisão R2 do item 65), P 10 partidas inteiras em 2 processos (~56 s aqui numa máquina de 4 vCPU sozinha), T 8 do Rumo ao Estrelato (~40 s), L 3 do Livre (~20 s); + P2 a aproximada e o PC em pé (item 85: 10 partidas, ~45 s) e L2 o Livre de verdade (item 86: 6 × 3 min, ~40 s)
   'teste-torcida.mjs': 12, // item 69, PR 3: + H (o assamento 2×, o Banorte: ~+1,5 s aqui)
   'teste-replay-anel.mjs': 715, // (C3: + G18, o canhão de 60 cruzamentos gravado no anel: ~25 s)
   'teste-replay-paradas.mjs': 680, // 28/10: 24 → 48 partidas (localmente 623–640 s com 2 processos; as 24, 285–315 s)
@@ -82,8 +82,15 @@ export const TEMPOS_NODE = {
   'teste-pressao.mjs --humano': 300, // (31/10: 96 sementes, eram 48)
   // (item 33: 4 níveis × 4 roteiros × 8 sementes = 128 partidas de 2 × 4 min + ~30 cenas de hash de 2 × 1 min; localmente 732 s
   // com 2 processos numa máquina de 4 vCPU; estimado com 3)
-  'teste-dificuldade.mjs': 1190, // 791,9 s no log do 1º CI do #618 (item 114) × 1,5: o D5 ganhou 64 partidas (Normal e Lenda até a semente 16; #670) — aqui 570 s com --par 2, 192 partidas
-  'teste-classico.mjs': 600, // item 35 (revisão): 160 partidas de 2 × 4 min + 21 cenas de hash em 3 processos (463 s aqui com 2 e a máquina livre; 390–690 s antes, com ela dividida; estimado — corrigir pelo log do 1º CI, FILA 123)
+  // (item 114: 791,9 s no log do 1º CI do #618; era 1190, aquilo × 1,5 pelas 64 partidas do D5 no #670.) Pelos logs do job
+  // testes-golaco do deploy da main (02/12): antes do #670, 237,7 / 242,1 s no runner normal (5016ddb2, ba57c550) e 429,3 / 433,7 s
+  // no lento (61c25be8, 929e1bd4); depois do #670, 382,2 / 408,4 / 461,0 s (b22c69f9, a25c2233, 2a4bc9db; o interceptação dos
+  // mesmos jobs no tempo do runner normal, 390–428 s)
+  'teste-dificuldade.mjs': 410,
+  // item 35 (revisão): 160 partidas de 2 × 4 min + 21 cenas de hash em 3 processos. Item 123, pelos logs do job testes-golaco do
+  // deploy da main: 313,5 / 314,2 / 321,2 / 327,2 s (5016ddb2, ba57c550, 2a4bc9db, a25c2233) e 563,2 / 563,5 / 571,1 s com o runner
+  // LENTO (929e1bd4, 61c25be8, b22c69f9: os outros testes do mesmo job ~1,6–1,8× também). Era 600, estimado
+  'teste-classico.mjs': 320,
   'teste-goleiro-regras.mjs': 160, // (item 11: o G5e, 8 cenas do indireto perto do gol)
   'teste-reposicao.mjs': 150, // C5: 12 partidas da demo (31/10: eram 6; o canhão de ~200 reposições) + 4 cenas do gesto; estimado
   'teste-goleiro-realista.mjs': 150, // (estimado: 8 sementes do canhão do goleiro em 4 processos, ~100 s na máquina de dev)
@@ -104,6 +111,7 @@ export const TEMPOS_NODE = {
   'teste-sombra-estadio.mjs': 20, // item 46 (medido: ~25 s aqui com outro teste rodando; 29 estádios × 900 pontos com o raio até o sol)
   'teste-cadeiras.mjs': 30, // item 69 (estimado: ~20 s aqui sozinho; as 104 genéricas)
   'teste-cadeiras-estadios.mjs': 40, // item 69, PR 4 (medido: 33 s aqui com 3 linhas de execução — ocupa 3 vagas; ~70 s numa só)
+  'teste-fotografos.mjs': 40, // item 48 (medido: ~37 s aqui com outra frente rodando; as 105 plantas no P5, no C1 e no T1)
   'teste-corrida-cobranca.mjs': 40, // item 70 P1 (medido: ~15 s aqui com outro processo; 01/11, + o C11 com o canhão de 75 cobradores: ~19 s) (01/11, P2: + o canhão de estilos, 68 cobranças)
   'teste-estilos-penalti.mjs': 130, // item 70 P2: 1.760 cobranças da IA em 3 processos + a pessoa, a disputa e a IA (~80 s aqui com 3 processos e a máquina livre; estimado)
   'teste-ossos.mjs': 32, // + O10–O12 da Etapa 5.4 (o canhão de 60 cruzamentos e a grade de 480 chutes: ~+7 s; 31 s aqui, 29/11)
@@ -123,7 +131,8 @@ export const TEMPOS_NODE = {
   // online 1×1 (medidos aqui, máquina dividida; acertar pelo log do CI)
   'teste-math-proibido.mjs': 30,
   'teste-dois-humanos.mjs': 140,
-  'teste-online.mjs': 30,
+  // (item 44: + os R da volta — 6 quedas com dois aparelhos, como as 5 redes do O2 —: ~+35 s; 100 s aqui com a carga ~14)
+  'teste-online.mjs': 65,
   // ainda fora da main (ramo golaco/dominio-sem-passar): 687 s num processo só no CI
   'teste-nao-passa.mjs': 687,
 };
@@ -131,12 +140,12 @@ export const TEMPOS_NODE = {
 export const TEMPOS_NAVEGADOR = {
   'teste-carga.mjs': 36,
   'teste-controles.mjs': 64,
-  'teste-editor-tela.mjs': 70, // item 125, revisão: + o item 16 (3 páginas com ?tm, ~+20 s)
+  'teste-editor-tela.mjs': 140, // item 125, revisão: + o item 16 (3 páginas com ?tm, ~+20 s); item 105: + o 18 (8 páginas, ~+60 s); item 138: + a tela 568×320 no 10 (~+10 s)
   'teste-estadio.mjs': 400, // item 69, PR 3: + o impostor (9c, 14d/14e nos 2 aparelhos e a página sem o modelo, 15: ~+60 s); item 46: + a sombra do estádio (16: 3 páginas do celular, ~+100 s; 357 s aqui com outro agente rodando)
   // (item 29: + o 4b em 11 telas do PC e no celular e o 15, uma página ?tm com nomes longos em 5 telas — estimado ~+90 s;
   // acertar pelo log do CI; a revisão somou 2 páginas no 15 — o pedido misto e a TM Cond bloqueada —, ~+40 s)
   // (item 109: 580,3 s no log do CI do #614, navegador)
-  'teste-prejogo.mjs': 580,
+  'teste-prejogo.mjs': 640, // item 110: + o 16 (3 páginas da edição pro com as fotos, ~+60 s)
   // (item 64: 498 s aqui com o online — 3 pares de abas —, a máquina dividida com o hash-partida; a revisão somou o E4b/E5b em 3
   // páginas × 7 telas, o E11b, o E19b e os Pênaltis do TM: 573 s aqui com outra página junto; acertar pelo log do CI)
   // (item 100: 440,6 s no log do 1º CI do #613, navegador 2 de 3)
@@ -157,7 +166,10 @@ export const TEMPOS_NAVEGADOR = {
   // (item 65: + H1c/H2c/H1d/H1e/H9c, a cobrança mirada de verdade em 4 páginas: 194 s aqui com a máquina dividida; acertar pelo
   // log do CI)
   // (item 92: 129,7 s no log do CI do #613)
-  'teste-hud-minimo.mjs': 130,
+  // (item 42: + o H15, o online com o sinal — duas abas, 4 telas × 2 caras × 8 estados e 4 tamanhos dos botões: ~95 s aqui sozinho
+  // com a carga ~15; estimado ~+60 s no CI; acertar pelo log do CI)
+  // (item 83: + o H1g, a grade de 19 telas × 2 × 4 letras numa página só: ~65 s aqui) — a base 130 + 60 + 65
+  'teste-hud-minimo.mjs': 255,
   // (24/10, D1: + o C7, uma página até o impedimento do time 0, ~5300 passos; localmente 214 s com outra página junto)
   'teste-replay.mjs': 225,
   // medido aqui (máquina dividida, carga ~4 em 4 núcleos: 396 s, o online em tempo real ~285 s); acertar pelo log do CI
@@ -167,7 +179,7 @@ export const TEMPOS_NAVEGADOR = {
   // (item 31: + o H, 4 páginas novas — 844×390 ?tm pro, 568×320 ?tm pública, a cena curta e o pular no PC, 1366×600 com as fotos
   // em 404 — e 6 gols; 291 s aqui o teste inteiro com outra página junto; estimado ~+70 s no CI; acertar pelo log do CI)
   // (item 126: + 2 páginas com as fotos — 1920×1010 e 568×320 ?tm pro — e 2 gols; ~+30 s estimado; acertar pelo log do CI)
-  'teste-comemoracao-tela.mjs': 115,
+  'teste-comemoracao-tela.mjs': 170, // (+55 s com a seção I, os cortes do gol: medido aqui com a máquina dividida)
   'teste-tecnicos-tela.mjs': 155,
   'teste-substituicao-tela.mjs': 164,
   // medido aqui (23/10, PR 4, máquina livre: 839 s — cartão 201 s, intervalo 68, pós-jogo 569) + o C12d, o I8b, o I13 e o I14
@@ -182,7 +194,11 @@ export const TEMPOS_NAVEGADOR = {
   // (item 93: 242,8 s no log do CI do #613)
   // (item 45, revisão do bloco 4: + o P14, a sessão nova com a queda gravada — base 306 → 328 s aqui)
   // (item 45, C15: 274–383 s nos logs do CI de 4a503804, 7a5337dc e 58f3377a, com o P15 e o P14 do Leilão; a mediana ~295)
-  'teste-pausa-tela.mjs': 300, // a mediana do C15 acima (~295 s); antes 260,8 s no log do CI do 38d6b243 (item 45, run 43187534503) e 249,5 no 1º CI do #618 (item 114)
+  // (item 98: + 3 telas do PC no online — 16:10 e 5:4 — com os 4 textos do Sair armado e a pausa combinada em cada tela: o --so
+  // online 174 s aqui com a carga ~15; ~+40 s estimado)
+  // (itens 94 e 96: + o P17, 9 telas e os 3 meios, e o P16, os quadros contados, 2 páginas: ~+120 s; 582 s inteiro aqui com a
+  // carga 15–19, 02/12) — a base 300 + 40 + 120; (item 140: + o P19, uma página, ~10 s)
+  'teste-pausa-tela.mjs': 470, // a mediana do C15 acima (~295 s); antes 260,8 s no log do CI do 38d6b243 (item 45, run 43187534503) e 249,5 no 1º CI do #618 (item 114)
   // (item 30: + o P8, dois pares de abas a 568×320 com a cena de substituição — 96 s aqui com a máquina livre; 442 s o teste
   // inteiro dividindo a máquina com outro teste de navegador; estimado ~+120 s no CI sobre os 160; acertar pelo log do CI;
   // da revisão, o P8f–P8i na 1ª sessão — o menu de A, B em pé por 6 s e a espera mais longa de A —: o P8 147 s aqui com outro
@@ -192,6 +208,12 @@ export const TEMPOS_NAVEGADOR = {
   // principal 305 s com a carga ~5; estimado ~+130 s; acertar pelo log do CI)
   'teste-online-tela.mjs --so principal,p8,p10': 460,
   'teste-online-tela.mjs --so p11': 330,
+  // (item 44: a volta — duas abas até o fim de uma partida de 2 × 24 s com as duas recargas; 800–900 s aqui com a carga ~25; acertar
+  // pelo log do CI)
+  'teste-online-tela.mjs --so volta': 420,
+  // (item 42: o P12, uma sessão de duas abas com a rede de mentira — 67 s aqui com a carga ~17; item 98: + o P13, outra sessão
+  // de duas abas no PC com as pausas e o Sair armado — 151 s aqui com a carga ~15; estimado; acertar pelo log do CI)
+  'teste-online-tela.mjs --so p12,p13': 230,
   // +C9 (os closes da nuca) e C10 (as 161 máscaras lidas): ~+40 s (itens 62/63; 258 s aqui com carga 9–11); +C9b e C11 (16
   // quadros a mais, 4 variantes do shader): 221 s aqui com carga ~3; +C12–C14 da forma da cabeça (F1: 12 quadros a mais, 3
   // variantes do vertex shader): ~+40 s; +C12–C16 do cabelo 3D (28/11: o close, o cabeceio e o mergulho achados andando a
@@ -208,7 +230,7 @@ export const TEMPOS_NAVEGADOR = {
   // (item 65: + a seção 7, a mira pelos pixels em 3 páginas na Média, e o arrasto com toque de verdade; a base com o teste novo
   // 188 s — reprova cedo —, o teste inteiro ~280 s aqui com a máquina dividida; acertar pelo log do CI)
   // (item 92: 286,5 s no log do CI do #613)
-  'teste-bola-parada-tela.mjs': 287, // (+ o escanteio de lá e as bandeiras em pixels; + os sinalizadores de noite em 3 escanteios: revisão R2 do item 65)
+  'teste-bola-parada-tela.mjs': 390, // (+ o escanteio de lá e as bandeiras em pixels; + os sinalizadores de noite em 3 escanteios: revisão R2 do item 65; + 5b os botões na montagem, 8 o tiro de meta em 6 telas e 9 as marcas no gramado: itens 90, 88 e 91)
   // (item 45, C14: os dois testes dos gráficos do celular entram no CI; medidos aqui inteiros, um teste de navegador por vez, com o
   // Chromium 141 do CI: o celular 126 s com a carga 0,1–2,3; a página 339 s com a carga 1,7–3,5, com a CPU pareada contra a base —
   // a P 49 s (sem a base, ~20 s), o R5 26 s, a P2 do toque 11 s; acertar pelo log do CI)
