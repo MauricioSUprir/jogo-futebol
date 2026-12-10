@@ -176,7 +176,7 @@
 
 ---
 
-## 🎨 I. Visual, corpo e estádios — ~18 h a fazer + lotes
+## 🎨 I. Visual, corpo e estádios — ~3 h a fazer (item 142) + as ligas dos rostos e os lotes dos estádios
 
 | nº | o que é | horas |
 |---|---|---|
@@ -200,8 +200,10 @@
 | 133 | ✅ **A altura e o físico de cada jogador**: cada um com a altura e o porte de verdade — o goleiro e o zagueiro altos, o ponta mais baixo, o forte mais largo e o magro mais fino —, pelos dados do TM ou, nos fictícios, pela posição; os pés, a cabeça no cabeceio, as mãos do goleiro e a perna do carrinho continuam exatos (#666) | ~10 |
 | 134 | ✅ **Os rostos sem manchas e com as cores certas**: a bochecha verde, a linha escura ao lado do nariz e o salpicado saíram; a pele do corpo e do pescoço no tom do rosto; quem não tem rosto real ganhou a cor da pele e do cabelo da foto dele no TM (#668). O brilho que vem da própria foto ficou nos piores (precisa de foto nova) | 8 |
 | 135 | ✅ **Fotos melhores para os rostos reais**: cinco jogadores ganharam uma foto melhor, escolhida pela medida das manchas e da semelhança (o Anthony Valencia e o Weverton com fotos de 2026; o Jhon Arias, o Luiz Gustavo e o Adson com a mesma foto em resolução maior); nenhum rosto novo passou na régua. Para o Pablo Maia, o Felipe Jonatan, o Braithwaite, o Lucas Ramon e o Neto Moura não há foto livre melhor: ficaram, e a troca pela cabeça genérica espera a sua escolha (#669) | ~6 |
-| 54 | Rostos reais das outras ligas (uma por PR) | ~5 por liga |
-| 55 | Os 418 estádios sem forma própria, em lotes | ~10 por lote |
+| 141 | ✅ **O Estádio Total Match com a cara do TM** (a Arena icônica TM): dois anéis com os camarotes no meio, a cobertura escura em volta, a faixa de LED verde com a marca dando a volta no estádio, a marca no teto, 4 telões nos cantos com a marca e os escudos, a fachada preta com lâminas de LED inclinadas como as letras do TM, a praça com a marca no chão e o totem; no gol as luzes piscam começando perto da bola (#676) | 18 |
+| 54 | 🟡 **Rostos reais das outras ligas** (uma por PR): a Premier League pronta, com 116 jogadores com o rosto deles e o formato da cabeça (antes, nenhum); faltam es, it, de, fr, pt, ar e nl (#676) | ~5 por liga |
+| 55 | 🟡 **Os estádios sem forma própria, em lotes**: o lote 2 pronto (os 128 de 30 a 50 mil lugares; 233 estádios com forma própria), o teto visto de dentro sem o verde e 5 fotos de estádio do TM corrigidas (#676); faltam os lotes 3, 4 e 5 (290 estádios) | ~10 por lote |
+| 142 | Os cantos "parciais" da planta genérica (hoje os dois estádios que precisavam vão com os cantos fechados) | 3 |
 
 ---
 
@@ -413,10 +415,45 @@
       contagem prova (dá para voltar ao zero). O teste da dificuldade você já decidiu (10/12): reprova só quando o Lenda cria MENOS
       chances que o Normal.
 
+53. 🏟️ O lote 2 dos estádios (#676): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - Meléndez e Tanger com a capacidade depois da reforma de 2026 (dá para a do TM); Lumen Field e Mercedes-Benz com a da MLS (dá
+      para a cheia, da NFL); os dois clubes do Luigi Ferraris com a mesma forma;
+    - Voronezh pelo estádio de hoje, em obra (dá para desenhar o novo, de 32 mil);
+    - os 2 estádios de cantos "parciais" com os cantos fechados (dá para corrigir a planta: o item 142, ~3 h);
+    - as fachadas de painéis com a 2ª cor neutra e um toque da cor do clube (dá para a cor cheia do clube); o teto visto de dentro
+      cinza com o mesmo brilho (dá para mais claro, como o do Maracanã);
+    - a tela de mídia da fachada da Ak Bars Arena e a pedreira de Braga ficam sem desenho (dá para campos novos na forma, se outros
+      estádios pedirem).
+
+54. 🙂 Os rostos reais da Premier League (#676): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - a régua da escolha é a mesma dos rostos novos do Brasileirão (dá para aceitar quem fica em até 3º na comparação com os outros
+      jogadores da liga: entrariam ~15–20, com mais risco de parecer outro jogador);
+    - 6 que passavam na régua ficaram de fora olhando a folha (sorriso com os dentes, órbitas pretas, sombra dura, borrão; dá para
+      aceitá-los); o Alex Paulsen fica sem rosto (a foto do TM não confirma que é ele);
+    - as 4 fotos do TM que eram de outras pessoas saíram e ele mostra a silhueta (dá para pôr a foto certa de cada um, do Wikidata,
+      e depois o rosto);
+    - o cabelo dos 442 pela foto, olhado um a um; os índices de todas as ligas baixam em toda partida da versão de teste até a 3ª
+      liga (dá para baixar só as ligas do jogo já); os 24 que a busca não viu entram com a próxima liga (dá para um PR só deles).
+
+55. 🏟️ O Estádio Total Match (#676): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - só no Total Match (dá para o GOLAÇO sozinho também, ~2–3 h);
+    - os telões com a marca, os escudos e as cores, sem texto (dá para o placar no telão, ~2–3 h);
+    - o pulso das luzes no gol e um pouco na chance, de dia também (dá para só no gol, na cor do time que marcou ou sem pulso de dia);
+    - a fachada apagada de dia e acesa à noite, com as lâminas inclinadas como as letras do TM (dá para acesa fraca de dia ou as
+      lâminas em X);
+    - a faixa de LED fica no alto, fora da TV do jogo na maior parte do tempo (dá para uma faixa na mureta do anel de baixo, que a TV
+      mostra o jogo todo, ~1–2 h);
+    - 52 mil lugares (dá para 45 mil), o anel de baixo verde e o de cima grafite, a praça com o totem (dá para um portal com a marca)
+      e a cidade com morros em volta (dá para um parque ou a orla).
+    - Para conferir no seu celular: o pré-jogo de noite, um gol de noite e a TV de dia, na Média e na Alta.
+
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🏟️ O Estádio Total Match ficou com a cara do TM: era o Estádio Golaço com o nome trocado; agora é uma arena só dele — dois anéis de arquibancada com os camarotes no meio, a cobertura escura em volta, uma faixa de LED verde com a marca correndo o estádio inteiro entre os anéis, outra pendurada na borda do teto, a marca grande no teto (para quem vê de cima), 4 telões nos cantos com a marca e os escudos dos dois times, e por fora a fachada preta com lâminas de LED inclinadas como as letras do TM — apagadas de dia, acesas à noite. Na entrada, uma praça com a marca no chão e um totem preto com a marca acesa, nas cenas antes do jogo. No gol (e um pouco na chance) as luzes piscam, começando perto da bola e dando a volta no estádio. É o estádio de toda a edição pública, dos jogos neutros e dos clubes sem estádio próprio no jogo, e não pesa mais no celular (item 141, #676).
+- 🏟️ Mais 128 estádios de verdade no jogo: todos os que têm de 30 a 50 mil lugares, cada um com o teto, os anéis, as cores das cadeiras, a fachada e o bairro em volta; já são 233 estádios com forma própria. O teto visto de dentro não sai mais verde-escuro. E 5 clubes do Total Match que mostravam a foto de outro estádio (Sunderland, Nagoya Grampus, Santos Laguna, Krasnodar e Baltika) agora mostram o estádio certo (item 55, lote 2, #676).
+- 🙂 Os rostos reais da Premier League (a versão de teste): 116 jogadores dos 20 clubes ganharam o rosto e o formato da cabeça tirados de fotos livres — Saka, Rice, Haaland, Rashford, Maguire, Robertson, Kepa e outros —, e cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga. O cabelo dos 442 jogadores da liga foi conferido olhando a foto de cada um. De quebra, saíram do Total Match 4 fotos que eram de outras pessoas: um general, o Gnonto no lugar do Ao Tanaka, o tenista Carlos Alcaraz no lugar do Charly Alcaraz e um homônimo do Mathias Jensen; eles mostram a silhueta até ganharem a foto certa (item 54, #676).
 - ⚖️ A IA dá carrinho e as faltas novas: o defensor da IA desliza quando não chega de pé — o último homem ao lado do atacante que escapa para o gol, a bola dividida entre dois, o chute de perto para bloquear —, pelo mesmo carrinho que você dá (a perna, a falta e o cartão pela regra); os seus companheiros não deslizam (o carrinho do seu time é o seu botão). E as faltas que o jogo não tinha: o empurrão e o salto nas costas no duelo pelo alto e o empurrar e o segurar no escanteio, só com os corpos se tocando na tela e na taxa do futebol de verdade. Faltas por minuto de bola rolando 0,27–0,31 → 0,34–0,36 (o real ~0,40), os gols iguais; a categoria E inteira entregue (itens 75 e 28, #675).
 - ⚽ Mais chutes e mais gols: a IA não solta mais o passe perto da área que bateria no adversário, arranca quando tem espaço e sai jogando mais direto; o chute de jogo erra como no jogo de verdade (com marcação, de corpo de lado e em disparada); o goleiro não empurra mais a bola solta para o próprio gol. Chutes 8,6 → 12,2 por partida, no alvo 55% → 41–44%, gols 1,70 → 2,05 (itens 26 e 27, #673).
 - 🔁 A volta à partida online: se a página do jogo recarregar no meio de uma partida do Online 3D, quem caiu volta para o mesmo jogo, no mesmo minuto e com o mesmo placar (o celular refaz a partida em segundos com o que o outro aparelho guardou); quem ficou espera até 90 segundos vendo um aviso com a contagem e o andamento, sem perder por W.O.; ninguém mais entra no lugar de quem caiu (item 44, #674).

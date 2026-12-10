@@ -31,7 +31,7 @@
 //      com flash em 3 s de lance quente e no máximo 1 a cada `intervalo[0]` s; cada disparo dura `dur`; R5 parado (dt = 0) nada
 //      muda; R6 determinístico: a mesma sequência dá o mesmo estado bit a bit, com o Math.random trocado por uma função que lança;
 //   X1 pureza: o fotografos-dados.js sem three.js nem DOM e fora do fecho do hash (nenhum módulo da simulação o importa);
-//   K1 custo: a reação, os quadros e os vértices de todos (o pior caso, que nenhuma câmera faz: os 20 de perto) ≤ 0,8× o passo da
+//   K1 custo: a reação, os quadros e os vértices de todos (o pior caso, que nenhuma câmera faz: os 20 de perto) ≤ 2× o passo da
 //      partida medido no mesmo processo (os 0,25 ms do plano, informativos: o absoluto depende da máquina do CI)
 //      (a menor mediana de 3);
 //   M5 a esfera do corte pela câmera (esferaFotografo) envolve o corpo em todas as miras.
@@ -448,7 +448,10 @@ if (D) {
 
   // ------------------------------------------------------------------ K: custo
   if (quer('K')) {
-    const K1_RAZAO = 0.8; // medido: 0,43× aqui (carga ~10; os fotógrafos 0,144 ms, o passo 0,33 ms); a meta em ~2× o medido
+    // medido: 0,43× com a máquina carregada (carga ~10: os fotógrafos 0,144 ms, o passo 0,33 ms) e 0,88–1,04× com ela livre (carga
+    // 0,7: os fotógrafos 0,145–0,149 ms, o passo 0,14–0,17 ms — o passo, com mais memória, sofre mais com a carga); a meta em ~2× o
+    // maior (a de 0,8× reprovava com a máquina livre, no #676)
+    const K1_RAZAO = 2;
     F.definirForma(null);
     const lista = D.posicoesFotografos('media');
     const est = D.criarEstadoFotografos(lista), Qs = lista.map(() => D.criarQuadros()), Ms = lista.map(f => D.modeloFotografo(f, 0));

@@ -114,8 +114,9 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   #661 (30/11); o mocap da locomoção (fase 3a: os itens 50 e 51) no PR #662 (30/11); a fase 3b (os itens 52 e 53: os clipes nas cenas e a pose
   estendida) no PR #663 (30/11); a altura e o peso reais (item 132, no TM) no PR #665 (30/11); a altura e o físico de cada
   jogador no desenho (item 133) no PR #666 (30/11); as manchas e as cores dos rostos (item
-  134) no PR #668 (30/11); as fotos melhores dos rostos (item 135) no PR #669 (01/12); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33,
-  34, 35, 36, 37, 38, 39, 40, 41, 42 e 43.
+  134) no PR #668 (30/11); as fotos melhores dos rostos (item 135) no PR #669 (01/12); o Estádio Total Match (item 141), o lote 2
+  dos estádios (item 55) e os rostos da Premier League (item 54) no PR #676 (10/12); as escolhas em `golaco/FILA.md` "Depende do
+  dono" 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 55, 56 e 57.
   **Dono, 01/12: "B e E, depois G, e o resto"** (o Amigo Oculto e o Hub da Família saíram: "não são usados", PRs #655 e #108
   fechados) — a ordem em vigor: as categorias B (correções e regras) e E (equilíbrio) em paralelo, depois a G (o 3D no lugar
   da simulação), depois A, F, H e I. Feito no PR #670 (01/12): as REGRAS da B (itens 57, 11, 74, 127, 73 e 78), as correções curtas e os testes da B
@@ -986,6 +987,49 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   torres de luz por lado, cadeiras em setores/raios, bola, cubo; lista no contrato), não ajuste estádio por estádio. Pesquisa grande: o Workflow roda só 2 agentes por vez nesta máquina — para
   ~100 estádios, agentes em segundo plano (Agent) gravando cada fatia num arquivo andam ~4× mais rápido. Mexeu em main.js,
   hud.js, partida.js, acoes.js ou nos desenhos de estádio/torcida? Rodar também `teste-tm-tela` e o `testar-3d`.
+  **Lote 2** (PR #676, 10/12; 128 estádios de 30 a 50 mil lugares; 233 com forma; as escolhas no "Depende do dono" 55):
+  - A pesquisa por script, só com páginas públicas: o OSM (API 0.6) numa caixa em volta da coordenada do Wikidata (SPARQL), a
+    Wikipédia em inglês pelo HTML e a foto do TM em folhas de contato. A Overpass e o stadiumdb não respondem nesta máquina; as
+    miniaturas do Commons dão 429, que passa com espera e nova tentativa (quando a de 1280 não sai, a de 1920 costuma sair).
+  - A lista de cada lote em `tools/estadios/lotes.json` (a meta G10 do `teste-estadio-generico` cobra os lotes entregues); a
+    revisão pelas folhas do `prints-estadios` (`--retomar --dpr 1`), em 4 planos lado a lado com a foto.
+  - O forro das plantas genéricas passa pelo `comForroNeutro` (`render/estadio-generico.js`; `teste-estadio` 18): a face de
+    baixo de um teto só recebe a luz do hemisfério de baixo, que tem a cor da grama — a cor dela vira a luminância dela ali.
+  - Lições: a cúpula vai num fundo, nunca no lado de cá (bate no trilho da fachada: G5); cantos `parciais` com arquibancadas
+    fundas de 2 anéis sobrepõem cadeiras (item 142); o gerador lê das notas o número das colunas e a cor da pista; a 2ª cor dos
+    painéis é um tom neutro (com a cor do clube, metade do mosaico sai vermelha ou rosa); a cor padrão dos mastros é amarela (dar
+    a cor quando eles são brancos); o Wikidata às vezes devolve o estádio antigo, já demolido, de mesmo nome (o Corona, o de
+    Samsun): conferir o nome do contorno no OSM; fotos do TM podem ser de outro estádio (5 no lote 2): conferir cada uma na
+    revisão; testes de navegador com tempo (`teste-tm-tela`, `testar-3d`, `teste-estadio` 16h, G7) reprovam com carga acima de
+    ~12 numa máquina de 4 CPUs, na main também — decidir com carga baixa, um processo pesado por vez.
+- **Estádio Total Match** (dono, 02/12: "o estádio do total match podia ser bem mais legal né" → a "Arena icônica TM"; contrato
+  "Estádio Total Match", `PESQUISA-ESTADIO.md` §22; item 141 da FILA, PR #676; as escolhas no "Depende do dono" 57): só desenho (fecho 0,
+  hashes IGUAIS), só com `?tm` e o Estádio Total Match (a edição pública, o jogo neutro, o estádio fora da base); `?estadioTM=0`
+  volta ao Estádio Golaço com o nome do TM. `js/estadio-tm.js` (puro): `FORMA_TM` = uma forma GENÉRICA da família arena (2 anéis
+  com camarotes nos 4 lados, a cobertura em anel escura, as cadeiras verdes embaixo e grafite em cima, o telão `lado: 'cantos'` —
+  novo na planta genérica —, 52 mil lugares) e `criarPlantaTM` = a planta genérica (os lugares, os sólidos, os trilhos, a festa, a
+  sombra e os fotógrafos já conferidos nos estádios da base) + `P.tm` e o totem no sólido de fora; o LED (`ledBrilho` = `ledGLSL`:
+  dia/noite por tipo, a faixa mais clara dando a volta na fachada à noite, o PULSO do lance pela onda da torcida — nasce na bola a
+  80 m/s, pisca a 2,2 Hz, apaga em τ 2,4 s — e pelo ânimo dela); `pecasTM` (os arrays das peças, testados em Node).
+  `render/estadio-tm.js` (sob demanda): a arena genérica com as peças do TM DENTRO da malha 'cobertura-estrutura' (o atlas do TM;
+  a estrutura e as lâmpadas de antes pelo atributo `aTm`: 0 chamada a mais), a fachada genérica com a textura e o LED do TM (as
+  lâminas diagonais na inclinação das letras da marca), a praça e o totem só nos planos de fora (`uFora`), as peças do lado de cá
+  com a câmera dentro dele (`uSemCa`). Os uniforms do ânimo são os MESMOS objetos da torcida (`render/campo.js ligarTorcida`, no
+  pré-jogo o `materialTorcida`; o `uTempo` por getter). Testes: `teste-estadio-tm` (Node) e `teste-estadio-tm-tela` (CI); o
+  Estádio TM no S1 do `teste-sombra-estadio` e no P5 do `teste-fotografos`; folhas `tools/prints-estadio-tm.mjs`; a medida
+  `tools/medir-prejogo-planos.mjs --publica`. Lições:
+  - **A face dos camarotes e a testeira das plantas são CORDAS** das colunas do desenho (NCOL 96/128/176 pela qualidade): peça
+    colada nelas segue as MESMAS colunas (`colunasDaVolta`) — pela curva de verdade a faixa ficava até 0,7 m atrás da face nos
+    cantos (Baixa) e 0,48 m da testeira.
+  - **Peça nova sem chamada a mais** entra numa malha que já desenha, com um atributo de tipo; o material novo refaz o que a malha
+    tinha (a estrutura sem luz e as lâmpadas acesas só à noite, a cor de antes) pelo atributo.
+  - **Faixa na face entre os anéis vai no ALTO dela**: na base ficavam 65 cabeças da última fileira do anel de baixo a < 0,4 m.
+  - **Uniforms compartilhados com a torcida**: o objeto que ela muda no lugar (o Vector2, o Float32Array) se compartilha direto; o
+    número que ela TROCA (`uTempo`) por um getter.
+  - **Teste de pixels de um efeito ligado a outro módulo**: soltar os uniforms (objetos próprios) e parar a câmera (o mesmo `t` do
+    plano); e a onda tem de ter CHEGADO (local ≥ 0) — com a origem no lado de lá e a idade 0 nada acendia (68 pixels × ruído 41).
+  - **Com a máquina dividida (carga 45–70)** os lugares levam 939–1 298 ms contra a meta de 900 (131 ms em carga normal, como o G7
+    da genérica): reprovou por carga, medir de novo com a máquina livre antes de mexer.
 - **Modo Pênaltis 3D** (dono, 15/10: "crie uma versão só de jogador de pênaltis" → "modo de pênaltis 3d igual ao golaço, só
   que versão de pênaltis"; contrato "Disputa de pênaltis" no `CONTRATOS.md`): `?modo=penaltis`, "Pênaltis" no "Modo de jogo" e,
   no TM, "Pênaltis 3D" em "Mais modos" (`legacy-total-match/js/penaltis3d.js`, o pedido com `modo: "penaltis"`). `js/disputa.js`
@@ -1560,6 +1604,26 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
       acha e o recorte vai ao MediaPipe (e a identidade sai desse recorte, não do maior rosto da foto).
     - **O 429 do Commons tem duas origens**: a geração de miniatura (a largura que não está pronta; alguns segundos depois ela
       está) e as páginas (esperar mais); a página do arquivo só da candidata que passa nos filtros.
+- **Os rostos reais das outras ligas** (item 54, PR #676; contrato "Rostos reais — as outras ligas (item 54)", `tools/rostos-reais/README.md` 4e; as escolhas no "Depende do dono" 56): uma liga por PR.
+  - **A Premier League (`en`):** 116 rostos. No render, SFace 0,076 → 0,448 e confusão 445 → 0. No jogo, 0,501; os de outra foto, 0,446.
+  - Só desenho (fecho 0, hashes IGUAIS), só na pro.
+  - `main.js LIGAS_ROSTOS` é a única lista; os testes leem dela.
+  - Cada chave carrega da pasta da liga dela (`pastaDe`), e a chave sai antes da foto do pedido (`p.foto`).
+  - **Liga nova, na ordem:**
+    1. a 1ª passada pela foto do TM grande (`BUSCA_SO_TM=1`);
+    2. `identidade_tm.py`;
+    3. a escolha pela régua do rosto novo e a folha (`folha_escolhidas.py`);
+    4. a busca inteira de quem ficou sem;
+    5. o cabelo com a curadoria;
+    6. `MIN_ROSTOS`.
+  - **Lições:**
+    - **O caminho de um asset por liga se testa com duas ligas no mesmo jogo.** Com uma liga só, o `base: pastas.br` passava em tudo, e a en daria 404 em `br/en-…webp`.
+    - **A referência de identidade também precisa ser conferida.** A foto do TM é a régua de todo o processo, então a foto de outra pessoa passa em todos os filtros. A foto principal do item do Wikidata (P18) vai contra a do TM antes de a liga entrar. Na en eram 4 erradas: o nome invertido, o recorte do vizinho, o homônimo.
+    - **A régua não pega a expressão nem a textura ruim.** O sorriso com os dentes passa no limite do sorriso, e a foto escura dá órbitas pretas. A folha olhada recusou 6 de 122.
+    - **Teste de navegador não anda a partida enquanto espera uma carga.** A espera que andava um passo por volta fazia o lance medido depender do tempo da carga: um índice a mais mudou o lance, e o C11a e o C12b passaram a medir outro. A espera desenha sem andar o relógio.
+    - **O que chega sozinho depois do pronto não pode cair entre dois quadros comparados.** Esperar os módulos sob demanda que desenham e conferir o par (o 1º quadro de novo no fim).
+    - **Comparar pela MESMA máscara de antes.** O par que terminava no quadro com o cabelo forçado encolheu a máscara da cabeça do C12b.
+    - **Processo longo fora do repositório precisa de laço que retome e de cache em disco.** O contêiner reiniciou três vezes no meio.
 - **O mocap da locomoção** (Etapa 5.3, fase 3a: itens 50 e 51, PR #662; dono, 29/11: "aumente em 100% a taxa de realismo dos
   jogadores ... de uma forma equilibrada e realista"; contrato "Mocap — Etapa 5.3", `PESQUISA-ETAPA5.md` "Etapa 5.3a/5.3b — o mocap
   da locomoção"; as escolhas no "Depende do dono" 38): só desenho (fecho 0, hashes IGUAIS, nada no `config.js`, no `anim.js` nem na
