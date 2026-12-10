@@ -309,9 +309,14 @@ const FASE_MONTAGEM = tipo => {
   const toque = document.documentElement.classList.contains('com-toque');
   const vis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden';
   g.forcarEntrada(null);
-  g.bolaComAdversario();
-  for (let i = 0; i < 30; i++) g.relogio.avancar(1000 / 60, { desenhar: false });
-  const antes = toque ? t.dataset.fase : g.fase;
+  // (10/12, #675) a premissa "vindo da defesa" é condição do próprio teste: com o carrinho da IA e as faltas novas a bola dada ao
+  // adversário às vezes voltava ao time da pessoa nos 30 quadros (a fase visível ainda 'ataque') — dá a bola de novo, até 5 vezes
+  let antes = null;
+  for (let tent = 0; tent < 5 && antes !== 'defesa'; tent++) {
+    g.bolaComAdversario();
+    for (let i = 0; i < 30; i++) g.relogio.avancar(1000 / 60, { desenhar: false });
+    antes = toque ? t.dataset.fase : g.fase;
+  }
   if (tipo === 'falta') g.faltaDeTeste({ u: 22, w: 4 });
   else if (tipo === 'escanteio') g.bolaParadaDeTeste('escanteio', { lado: 'ca' });
   else g.faltaDeTeste({ doMeu: true, u: 22, w: 4 });
