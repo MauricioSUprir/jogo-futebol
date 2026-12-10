@@ -27,8 +27,8 @@
 //      meio (a linha vertical u ≈ 0 / u ≈ 1 da ilha da cabeça, FILA: pendência do item 62).
 //   C11 as BORDAS dos decalques (item 63; R1-2 da revisão: o P6 do teste-patrocinios é só a regra estática): o mesmo quadro
 //      com o shader de sempre, com a derivada implícita (textureGrad/textureLod → texture()) e com a caixa cheia e vazia
-//      (textureGrad → 1 / 0): C11a longe da borda das caixas o de sempre = o implícito (o gradiente de cada projeção e o
-//      nível da cabeça certos); C11b nos pontos da faixa de ±2 px da borda de cada logo onde o implícito escurece (o
+//      (textureGrad → 1 / 0): C11a longe da borda das caixas, no corpo dos jogadores, o de sempre = o implícito (o gradiente
+//      de cada projeção e o nível da cabeça certos); C11b nos pontos da faixa de ±2 px da borda de cada logo onde o implícito escurece (o
 //      tracejado no canto da caixa e na manga; ≥ 5), o de sempre = a camisa. Ver bordasDecalques.
 //   C12–C16 o CABELO 3D (Etapa 5; contrato "Cabelos 3D — Etapa 5"): C12a no pedido pro os jogadores com foto desenham o
 //      penteado do br-cabelo.json; C12b o close de frente com o black power forçado × sem o cabelo (o penteado 'nenhum'):
@@ -519,12 +519,16 @@ async function bordasDecalques(pg) {
         }
         if (mud) perto[i] = 1;
       }
-      let longe = 0, longeRuim = 0, longeMax = 0, faixa = 0, difer = 0, apaga = 0, pontos = 0, sujos = 0, sujoMax = 0, ex = '';
+      // (10/12) longe da borda também só DENTRO do corpo (a ≥ 2 px da silhueta), como a faixa: as variantes só trocam o shader
+      // do corpo, e fora dele o que difere é a torcida entre as fotos — no #675, com o mesmo código e o mesmo instante, 74/33/10
+      // px numa rodada e 12/105/32 na outra (o lado reprovava: ≤ 0,01% = 91 px), todos no alto do quadro, 0 no corpo
+      let longe = 0, longeRuim = 0, longeMax = 0, longeFora = 0, faixa = 0, difer = 0, apaga = 0, pontos = 0, sujos = 0, sujoMax = 0, ex = '';
       for (let i = 0; i < W * H; i++) {
         const la = L(A.d, i * 4), lb = L(B.d, i * 4);
         if (!perto[i]) {
-          longe++;
           const dd = Math.abs(la - lb);
+          if (!corpo[i] || !noCorpo(i)) { if (dd > 2) longeFora++; continue; }
+          longe++;
           if (dd > 2) longeRuim++;
           if (dd > longeMax) longeMax = dd;
         } else if (borda) {
@@ -543,7 +547,7 @@ async function bordasDecalques(pg) {
           }
         }
       }
-      return { nCaixa, longe, longeRuim, longeMax, faixa, difer, apaga, pontos, sujos, sujoMax, ex, foraCorpo };
+      return { nCaixa, longe, longeRuim, longeMax, longeFora, faixa, difer, apaga, pontos, sujos, sujoMax, ex, foraCorpo };
     }, [img[v.nome].A, img[v.nome].B, img[v.nome].Dch, img[v.nome].Dvz, img[v.nome].P, v.borda]);
     res.push({ nome: v.nome, borda: v.borda, ...r });
   }
@@ -1629,11 +1633,11 @@ meta('C6 patrocínios na edição pro (versão de teste): os logos das camisas r
 }
 {
   const dc = rPro?.decais, vs = dc?.vistas ?? [];
-  const okA = vs.length === 3 && vs.every(v => v.nCaixa > 500 && v.longeRuim <= 1e-4 * v.longe);
+  const okA = vs.length === 3 && vs.every(v => v.nCaixa > 500 && v.longe > 20000 && v.longeRuim <= 1e-4 * v.longe);
   const vb = vs.filter(v => v.borda), difer = vb.reduce((a, v) => a + v.difer, 0);
   const okB = vs.length === 3 && vb.every(v => v.faixa > 200 && v.sujos === 0) && difer >= 5;
-  meta('C11a longe da borda dos decalques: o shader de sempre = o com a derivada implícita (o gradiente de cada projeção certo; a cabeça pelo textureLod)',
-    vs.length ? vs.map(v => `${v.nome}: ${v.longeRuim} de ${v.longe} px com |ΔL*| > 2 (máx ${v.longeMax.toFixed(1)}; caixas ${v.nCaixa} px)`).join('; ') : (dc?.erro ?? 'não mediu'),
+  meta('C11a longe da borda dos decalques, nos jogadores: o shader de sempre = o com a derivada implícita (o gradiente de cada projeção certo; a cabeça pelo textureLod)',
+    vs.length ? vs.map(v => `${v.nome}: ${v.longeRuim} de ${v.longe} px do corpo com |ΔL*| > 2 (máx ${v.longeMax.toFixed(1)}; caixas ${v.nCaixa} px; fora do corpo, a torcida entre as fotos: ${v.longeFora})`).join('; ') : (dc?.erro ?? 'não mediu'),
     '≤ 0,01% em cada vista', okA);
   meta('C11b o tracejado: na faixa de ±2 px da borda de cada logo o de sempre ≠ o implícito (≥ 5 px nas vistas de 1 m) e, nos pontos que o implícito escurece, = a camisa',
     vs.length ? `jogador ${dc.id} (${dc.sexto ? 'o 6º' : 'outro'} da casa, sem outro jogador no quadro, ${dc.passos} passos depois): ` + vb.map(v => `${v.nome}: ${v.difer} de ${v.faixa} px da faixa diferem (${v.pontos} pontos, ${v.apaga} em blocos), ${v.sujos} sujos no de sempre (máx |ΔL*| ${v.sujoMax.toFixed(1)}; ${v.foraCorpo ?? 0} px da faixa fora do corpo)${v.ex ? ' ex. ' + v.ex : ''}`).join('; ') : (dc?.erro ?? 'não mediu'),
