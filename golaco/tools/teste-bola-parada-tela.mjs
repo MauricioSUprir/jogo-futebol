@@ -701,9 +701,24 @@ const MEDIR_MARCAS = async ([tipo, raios]) => {
   };
   let n = 0, amarelo = 0;
   // (amarelo POSTO pela marca: o pixel amarelo com ela e não sem ela — o anel branco translúcido por cima de um uniforme amarelo
-  // não conta)
+  // não conta; nem o fundo de cor parecida que só clareou — o mesmo filtro do L6 da seção 7: o fundo sem cor ou com a matiz a
+  // > 20° da nova; sem ele, o anel por cima de uma sombra amarelada, escura demais para ter matiz, contava 1 px no CI do #675)
   const amar = h => h >= 40 && h <= 70;
-  for (let i = 0; i < A.length; i += 4) { if (!muda(i)) continue; n++; if (amar(matiz(i)) && !amar(matiz(i, B))) amarelo++; }
+  const crua = (D, i) => {
+    const r = D[i] / 255, gg = D[i + 1] / 255, bb = D[i + 2] / 255, mx = Math.max(r, gg, bb), mn = Math.min(r, gg, bb), d = mx - mn;
+    let h = 0;
+    if (d > 0) h = mx === r ? 60 * (((gg - bb) / d) % 6) : mx === gg ? 60 * ((bb - r) / d + 2) : 60 * ((r - gg) / d + 4);
+    return { h: (h + 360) % 360, s: mx ? d / mx : 0 };
+  };
+  const difH = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
+  for (let i = 0; i < A.length; i += 4) {
+    if (!muda(i)) continue;
+    n++;
+    const ha = matiz(i);
+    if (!amar(ha) || amar(matiz(i, B))) continue;
+    const cb = crua(B, i);
+    if (cb.s < 0.15 || difH(ha, cb.h) > 20) amarelo++;
+  }
   // C e D: em volta de cada anel (o centro e o raio de cada um, do chamador)
   const aneis = [];
   for (const r of raios) {
