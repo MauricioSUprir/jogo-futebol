@@ -31,7 +31,8 @@
 //      com flash em 3 s de lance quente e no máximo 1 a cada `intervalo[0]` s; cada disparo dura `dur`; R5 parado (dt = 0) nada
 //      muda; R6 determinístico: a mesma sequência dá o mesmo estado bit a bit, com o Math.random trocado por uma função que lança;
 //   X1 pureza: o fotografos-dados.js sem three.js nem DOM e fora do fecho do hash (nenhum módulo da simulação o importa);
-//   K1 custo: a reação, os quadros e os vértices de todos (o pior caso, que nenhuma câmera faz: os 20 de perto) ≤ 0,25 ms por quadro
+//   K1 custo: a reação, os quadros e os vértices de todos (o pior caso, que nenhuma câmera faz: os 20 de perto) ≤ 0,8× o passo da
+//      partida medido no mesmo processo (os 0,25 ms do plano, informativos: o absoluto depende da máquina do CI)
 //      (a menor mediana de 3);
 //   M5 a esfera do corte pela câmera (esferaFotografo) envolve o corpo em todas as miras.
 //   node tools/teste-fotografos.mjs [--js <pasta js>] [--so P,C,T,M,R,X,K] [--passo N (plantas: uma a cada N; padrão 1)]
@@ -445,6 +446,7 @@ if (D) {
 
   // ------------------------------------------------------------------ K: custo
   if (quer('K')) {
+    const K1_RAZAO = 0.8; // medido: 0,43× aqui (carga ~10; os fotógrafos 0,144 ms, o passo 0,33 ms); a meta em ~2× o medido
     F.definirForma(null);
     const lista = D.posicoesFotografos('media');
     const est = D.criarEstadoFotografos(lista), Qs = lista.map(() => D.criarQuadros()), Ms = lista.map(f => D.modeloFotografo(f, 0));
@@ -462,7 +464,20 @@ if (D) {
       v.sort((a, b) => a - b); meds.push(v[v.length >> 1]);
     }
     const ms = Math.min(...meds);
-    reg('K1 custo por quadro: a reação, os quadros e os vértices dos 20 da Média, todos de perto (o pior caso, que nenhuma câmera faz: a menor mediana de 3)', `${ms.toFixed(3)} ms (${nv} vértices)`, '≤ 0,25 ms', ms <= 0.25);
+    // (CI do #674) o custo absoluto depende da máquina — o runner lento do CI deu 0,326 ms com nada mudado (aqui ~0,20) —: a
+    // régua é o PASSO DA PARTIDA (a simulação dos 22, a demo) medido do mesmo jeito no mesmo processo, como o G7 e o O6 do
+    // teste-mocap; os 0,25 ms do plano ficam informativos
+    const P = await imp('partida.js');
+    const mp = P.criarPartida({ semente: 4801, minutosPorTempo: 4 });
+    for (let k = 0; k < 600; k++) P.passoPartida(mp, P.entradaDemoPartida(mp));
+    const medsP = [];
+    for (let r = 0; r < 3; r++) {
+      const v = [];
+      for (let k = 0; k < 300; k++) { const t0 = performance.now(); P.passoPartida(mp, P.entradaDemoPartida(mp)); v.push(performance.now() - t0); }
+      v.sort((a, b) => a - b); medsP.push(v[v.length >> 1]);
+    }
+    const msP = Math.min(...medsP), raz = ms / msP;
+    reg('K1 custo por quadro: a reação, os quadros e os vértices dos 20 da Média, todos de perto (o pior caso, que nenhuma câmera faz: a menor mediana de 3) ÷ o passo da partida', `${ms.toFixed(3)} ms (${nv} vértices); o passo ${msP.toFixed(3)} ms: ${raz.toFixed(2).replace('.', ',')}×`, `≤ 0,25 ms (o plano, informativo); ≤ ${String(K1_RAZAO).replace('.', ',')}× o passo`, raz <= K1_RAZAO);
   }
 }
 
