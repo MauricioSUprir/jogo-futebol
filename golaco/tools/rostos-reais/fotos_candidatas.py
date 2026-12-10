@@ -15,7 +15,10 @@
 # Uso: python -I fotos_candidatas.py <CREDITOS-imagens.md> <face_landmarker.task> <pasta das fotos do TM> <saida_dir> <arquivo_tm>...
 #   ambiente: FOTO_SFACE, FOTO_YUNET (os .onnx do OpenCV Zoo); BUSCA_N (candidatas avaliadas por jogador, 40); BUSCA_OK (para
 #   depois de N boas, 6); BUSCA_EXCLUI (títulos a pular, separados por |: as fotos já usadas); FOTO_YAW/FOTO_SORRISO como no
-#   fotos_html.py
+#   fotos_html.py; BUSCA_TM=1 põe a FOTO DO TM (o arquivo do Commons do CREDITOS-imagens.md) em resolução maior na frente da fila
+#   e, sem ela, a própria foto do TM (220²; README, 4d e 4e) — as duas pela régua da foto do TM (escolher_fotos.py neutra_tm);
+#   BUSCA_SO_TM=1 = só ela (sem o Wikidata, a categoria nem a busca: a 1ª passada de uma liga nova, item 54)
+# A liga sai do nome dos arquivos pedidos (br-…, en-…): os nomes da liga (cita_outro) são os dela.
 import sys, os, re, json, time, math, html, hashlib, urllib.parse, urllib.request, unicodedata
 import numpy as np, cv2, mediapipe as mp
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -177,6 +180,11 @@ YAW, IO = float(os.environ.get('FOTO_YAW', 18)), float(os.environ.get('FOTO_IO',
 SORRISO = float(os.environ.get('FOTO_SORRISO', 0.5))
 bom = lambda av: (av and abs(av['yaw']) <= YAW and -12 <= av['pitch'] <= 15 and av['io'] >= IO and av['boca'] <= 0.12
                   and av['piscada'] < 0.45 and av.get('sorriso', 1) <= SORRISO and av.get('bico', 1) <= 0.4 and abs(av.get('roll', 99)) <= 14)
+# a régua da FOTO DO TM (escolher_fotos.py neutra_tm; o teste-rostos-reais R7 aceita até yaw 22, sorriso 0,65, boca 0,15, bico 0,45):
+# a mesma foto que o TM mostra, em resolução maior — olhos a ≥ 45 px na grande, ≥ 28 px na de 220²
+neutra_tm = lambda av, io=45: (av and abs(av['yaw']) <= 21 and -13 <= av['pitch'] <= 16 and abs(av.get('roll', 99)) <= 15 and av['boca'] <= 0.15
+                               and av.get('sorriso', 1) <= 0.6 and av.get('bico', 1) <= 0.45 and av['piscada'] < 0.5 and av['io'] >= io)
+BUSCA_TM, SO_TM = os.environ.get('BUSCA_TM') == '1' or os.environ.get('BUSCA_SO_TM') == '1', os.environ.get('BUSCA_SO_TM') == '1'
 IDENT = 0.40
 NCAND, NOK = int(os.environ.get('BUSCA_N', 40)), int(os.environ.get('BUSCA_OK', 6))
 EXCLUI = set(x for x in os.environ.get('BUSCA_EXCLUI', '').split('|') if x)
@@ -189,7 +197,9 @@ def busca_imagens(q, fichas):
         t = nome_arq(t)
         if any(f in sem_acento(t) for f in fichas) and t not in out: out.append(t)
     return out
-linhas = {re.search(r'`([^`]+)`', l).group(1): l for l in open(cred, encoding='utf-8') if l.startswith('- `br-')}
+# (item 54: a liga de cada arquivo pedido — br, en, …; antes só o br)
+LIGAS = sorted({a.split('-', 1)[0] for a in ALVOS}) or ['br']
+linhas = {re.search(r'`([^`]+)`', l).group(1): l for l in open(cred, encoding='utf-8') if any(l.startswith('- `' + lg + '-') for lg in LIGAS)}
 NOMES_LIGA = [sem_acento(m.group(1)) for m in (re.search(r'\(([^,]+),', l) for l in linhas.values()) if m and ' ' in m.group(1).strip()]
 def cita_outro(titulo, nome):
     t = sem_acento(titulo).replace('-', ' ').replace('_', ' '); n0 = sem_acento(nome)
@@ -202,28 +212,33 @@ for arq in ALVOS:
     l = linhas[arq]; nome = re.search(r'\(([^,]+),', l).group(1)
     q = re.search(r'wikidata\.org/wiki/(Q\d+)', l)
     ent = {'jogador': nome, 'wikidata': q.group(1) if q else None, 'boas': [], 'vistos': []}
-    if not q: ent['erro'] = 'sem wikidata'; ent['fim'] = True; RES[arq] = ent; continue
-    # o Special:EntityData dá 429 daqui desde 01/12: o JSON só do cache; senão a PÁGINA da entidade (commons_paginas.py)
-    uj = f'https://www.wikidata.org/wiki/Special:EntityData/{q.group(1)}.json'
-    if os.path.exists(os.path.join(saida, 'cache', hashlib.sha1(uj.encode()).hexdigest())): d = pegar(uj, binario=False)
-    else:
-        bh = pegar(f'https://www.wikidata.org/wiki/{q.group(1)}')
-        d = entidade_html(bh.decode('utf-8', 'replace'), q.group(1)) if bh else None
-    if not d: ent['erro'] = 'wikidata não respondeu'; RES[arq] = ent; continue
-    e = next(iter(d['entities'].values())); c = e.get('claims', {})
-    val = lambda p: [x['mainsnak'].get('datavalue', {}).get('value') for x in c.get(p, [])]
+    # a foto do TM (o arquivo do Commons que o TM mostra; o mesmo jogador por construção): BUSCA_TM, na frente da fila
+    mt = re.search(r'https://commons\.wikimedia\.org/wiki/File(?::|%3A)(\S+)', l)
+    tm_tit = ('File:' + urllib.parse.unquote(mt.group(1)).replace('_', ' ')) if mt else None
     arquivos = {}
-    for f in val('P18'):
-        if isinstance(f, str) and IMG.search(f): arquivos['File:' + f] = 0
-    cats = [v for v in val('P373') if isinstance(v, str)]
-    ent['categoria'] = cats[0] if cats else None
-    if cats: categoria(cats[0], 0, cats[0], set(), arquivos)
-    rotulo = (e.get('labels', {}).get('pt') or e.get('labels', {}).get('en') or {}).get('value') or nome
-    nasc = [v.get('text') for v in val('P1477') if isinstance(v, dict) and v.get('text')]
-    fichas = [f for f in sem_acento(rotulo + ' ' + ' '.join(nasc)).split() if len(f) >= 4 and f not in ('silva', 'santos', 'souza', 'junior', 'filho', 'oliveira', 'pereira', 'costa', 'lima')] or [sem_acento(rotulo)]
-    for qq in dict.fromkeys([rotulo] + nasc[:1]):
-        for t in busca_imagens(qq, fichas):
-            if t not in arquivos: arquivos[t] = 0
+    if BUSCA_TM and tm_tit and IMG.search(tm_tit) and tm_tit not in EXCLUI and not DOC.search(tm_tit): arquivos[tm_tit] = 0
+    if not SO_TM:
+        if not q: ent['erro'] = 'sem wikidata'; ent['fim'] = True; RES[arq] = ent; continue
+        # o Special:EntityData dá 429 daqui desde 01/12: o JSON só do cache; senão a PÁGINA da entidade (commons_paginas.py)
+        uj = f'https://www.wikidata.org/wiki/Special:EntityData/{q.group(1)}.json'
+        if os.path.exists(os.path.join(saida, 'cache', hashlib.sha1(uj.encode()).hexdigest())): d = pegar(uj, binario=False)
+        else:
+            bh = pegar(f'https://www.wikidata.org/wiki/{q.group(1)}')
+            d = entidade_html(bh.decode('utf-8', 'replace'), q.group(1)) if bh else None
+        if not d: ent['erro'] = 'wikidata não respondeu'; RES[arq] = ent; continue
+        e = next(iter(d['entities'].values())); c = e.get('claims', {})
+        val = lambda p: [x['mainsnak'].get('datavalue', {}).get('value') for x in c.get(p, [])]
+        for f in val('P18'):
+            if isinstance(f, str) and IMG.search(f): arquivos['File:' + f] = 0
+        cats = [v for v in val('P373') if isinstance(v, str)]
+        ent['categoria'] = cats[0] if cats else None
+        if cats: categoria(cats[0], 0, cats[0], set(), arquivos)
+        rotulo = (e.get('labels', {}).get('pt') or e.get('labels', {}).get('en') or {}).get('value') or nome
+        nasc = [v.get('text') for v in val('P1477') if isinstance(v, dict) and v.get('text')]
+        fichas = [f for f in sem_acento(rotulo + ' ' + ' '.join(nasc)).split() if len(f) >= 4 and f not in ('silva', 'santos', 'souza', 'junior', 'filho', 'oliveira', 'pereira', 'costa', 'lima')] or [sem_acento(rotulo)]
+        for qq in dict.fromkeys([rotulo] + nasc[:1]):
+            for t in busca_imagens(qq, fichas):
+                if t not in arquivos: arquivos[t] = 0
     ref_id = identidade(cv2.imread(os.path.join(REF, arq)))
     cands = []
     for t, ano in arquivos.items():
@@ -235,7 +250,7 @@ for arq in ALVOS:
     # filtros, para a licença, o autor e a data: as páginas do Commons dão 429 bem antes das miniaturas)
     for x in cands:
         if not x['data']: x['data'] = (0, 0, 0)
-    cands.sort(key=lambda x: tuple(x['data']), reverse=True)
+    cands.sort(key=lambda x: (x['titulo'] == tm_tit and BUSCA_TM, tuple(x['data'])), reverse=True)
     ent['candidatos'] = len(arquivos); ent['com_data'] = len(cands)
     os.makedirs(os.path.join(saida, arq[:-4]), exist_ok=True)
     for cnd in cands[:NCAND]:
@@ -254,7 +269,7 @@ for arq in ALVOS:
             prox = {1280: 2560, 2560: 3840}.get(larg) if os.environ.get('BUSCA_GRANDE') == '1' else None
             fila = [prox] if prox and av and av['io'] < 45 and img.shape[1] >= larg else []
         ent['vistos'].append({'titulo': cnd['titulo'], 'data': cnd['data'], 'av': av, 'id': idv})
-        if not bom(av): continue
+        if not (neutra_tm(av) if cnd['titulo'] == tm_tit else bom(av)): continue
         if idv is None or idv < IDENT: continue
         if idv < 0.6 and (av.get('rostos', 1) > 1 or cita_outro(cnd['titulo'], nome)): continue
         inf = cnd.get('info') or info_arquivo(cnd['titulo'])
@@ -273,6 +288,15 @@ for arq in ALVOS:
         ent['boas'].append({'titulo': cnd['titulo'], 'data': list(cnd['data']), 'licenca': inf['licenca'], 'autor': inf['autor'], 'passada': 3, 'id': idv,
                             'pagina': inf['pagina'], 'av': av, 'arquivo': destino, 'fonte': 'commons'})
         if len(ent['boas']) >= NOK: break
+    if BUSCA_TM and tm_tit and not any(b['titulo'] == tm_tit for b in ent['boas']) and len(ent['boas']) < NOK:
+        img = cv2.imread(os.path.join(REF, arq)); av = avaliar(img) if img is not None else None
+        ent['vistos'].append({'titulo': tm_tit + ' (220² do TM)', 'data': (0, 0, 0), 'av': av, 'id': 1.0})
+        inf = info_arquivo(tm_tit) if neutra_tm(av, 28) and not DOC.search(tm_tit) else None
+        if inf and LIVRES.match(inf.get('licenca', '')):
+            dn = data_do_nome(tm_tit); dt = inf['data'] if inf.get('data') and inf.get('fonte_data') == 'Date' else (dn or (0, 0, 0))
+            ent['boas'].append({'titulo': tm_tit, 'data': list(dt), 'licenca': inf['licenca'], 'autor': inf['autor'], 'passada': 3, 'id': 1.0,
+                                'pagina': inf['pagina'], 'av': av, 'arquivo': os.path.join(REF, arq), 'fonte': 'tm'})
+        elif inf: ent['vistos'][-1]['licenca'] = inf.get('licenca')
     ent['fim'] = True
     RES[arq] = ent
     json.dump(RES, open(res_arq, 'w'), ensure_ascii=False, indent=1)

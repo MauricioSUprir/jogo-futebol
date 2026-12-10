@@ -1,0 +1,4410 @@
+{
+"en-arsenal__bruno-guimaraes": {
+"nome": "Bruno Guimarães",
+"pele": "#c8937c",
+"foto": {
+"titulo": "File:Bruno Guimaraes Brazil V Morocco 13 June 2026-78 (cropped).jpg",
+"data": [
+2026,
+6,
+13
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ABruno_Guimaraes_Brazil_V_Morocco_13_June_2026-78_%28cropped%29.jpg",
+"av": {
+"yaw": 10.4,
+"pitch": 6.9,
+"roll": 3.9,
+"sorriso": 0.0,
+"boca": 0.1,
+"bico": 0.02,
+"piscada": 0.04,
+"io": 260.8
+},
+"id": 0.939,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 325.5,
+"io": 226.9
+}
+},
+"forma": {
+"res": 0.0043,
+"olhos": [
+0.998,
+0.992
+]
+}
+},
+"en-arsenal__bukayo-saka": {
+"nome": "Bukayo Saka",
+"pele": "#7e6258",
+"foto": {
+"titulo": "File:Bukayo Saka England v Ghana 23 June 2026-057 (cropped).jpg",
+"data": [
+2026,
+6,
+23
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ABukayo_Saka_England_v_Ghana_23_June_2026-057_%28cropped%29.jpg",
+"av": {
+"yaw": 8.7,
+"pitch": 1.9,
+"roll": 0.8,
+"sorriso": 0.02,
+"boca": 0.0,
+"bico": 0.02,
+"piscada": 0.09,
+"io": 268.0
+},
+"id": 0.704,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 396.5,
+"io": 250.1
+}
+},
+"forma": {
+"res": 0.0049,
+"olhos": [
+0.973,
+0.969
+]
+}
+},
+"en-arsenal__declan-rice": {
+"nome": "Declan Rice",
+"pele": "#bd9684",
+"foto": {
+"titulo": "File:Declan Rice England v Ghana 23 June 2026-172.jpg",
+"data": [
+2026,
+6,
+23
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ADeclan_Rice_England_v_Ghana_23_June_2026-172.jpg",
+"av": {
+"yaw": 5.0,
+"pitch": 0.8,
+"roll": -1.6,
+"sorriso": 0.0,
+"boca": 0.12,
+"bico": 0.06,
+"piscada": 0.04,
+"io": 81.0
+},
+"id": 0.901,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 923.6,
+"io": 80.7
+}
+},
+"forma": {
+"res": 0.0046,
+"olhos": [
+1.03,
+1.035
+]
+}
+},
+"en-arsenal__eberechi-eze": {
+"nome": "Eberechi Eze",
+"pele": "#9e7c6d",
+"foto": {
+"titulo": "File:Eberechi Eze England v Ghana 23 June 2026-039.jpg",
+"data": [
+2026,
+6,
+23
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AEberechi_Eze_England_v_Ghana_23_June_2026-039.jpg",
+"av": {
+"yaw": 6.3,
+"pitch": -4.0,
+"roll": 2.5,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.39,
+"piscada": 0.2,
+"io": 223.1
+},
+"id": 0.849,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 508.9,
+"io": 222.8
+}
+},
+"forma": {
+"res": 0.0047,
+"olhos": [
+0.944,
+0.942
+]
+}
+},
+"en-arsenal__ezri-konsa": {
+"nome": "Ezri Konsa",
+"pele": "#9c6644",
+"foto": {
+"titulo": "File:Ezri Konsa England v Panama 27 June 26-259 (cropped).jpg",
+"data": [
+2026,
+6,
+27
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AEzri_Konsa_England_v_Panama_27_June_26-259_%28cropped%29.jpg",
+"av": {
+"yaw": 11.0,
+"pitch": 15.1,
+"roll": 2.2,
+"sorriso": 0.0,
+"boca": 0.13,
+"bico": 0.18,
+"piscada": 0.03,
+"io": 221.9
+},
+"id": 0.898,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 759.1,
+"io": 230.0
+}
+},
+"forma": {
+"res": 0.0038,
+"olhos": [
+1.036,
+1.038
+]
+}
+},
+"en-arsenal__gabriel-magalhaes": {
+"nome": "Gabriel Magalhães",
+"pele": "#a17a6b",
+"foto": {
+"titulo": "File:Gabriel Magalhaes Brazil V Morocco 13 June 2026-132 (cropped).jpg",
+"data": [
+2026,
+6,
+13
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AGabriel_Magalhaes_Brazil_V_Morocco_13_June_2026-132_%28cropped%29.jpg",
+"av": {
+"yaw": -20.1,
+"pitch": -1.8,
+"roll": -3.3,
+"sorriso": 0.01,
+"boca": 0.0,
+"bico": 0.07,
+"piscada": 0.17,
+"io": 38.5
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 278.1,
+"io": 38.5
+}
+},
+"forma": {
+"res": 0.004,
+"olhos": [
+0.92,
+0.92
+]
+}
+},
+"en-arsenal__kepa-arrizabalaga": {
+"nome": "Kepa Arrizabalaga",
+"pele": "#bc9a8e",
+"foto": {
+"titulo": "File:Group photographs of Chelsea, Al Hilal SFC vs Chelsea F.C., 9 February 2022 (Kepa Arrizabalaga).jpg",
+"data": [
+2022,
+2,
+9
+],
+"autor": "محمد امین انصاری",
+"licenca": "CC BY 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AGroup_photographs_of_Chelsea%2C_Al_Hilal_SFC_vs_Chelsea_F.C.%2C_9_February_2022_%28Kepa_Arrizabalaga%29.jpg",
+"av": {
+"yaw": -12.0,
+"pitch": 3.8,
+"roll": -1.4,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.03,
+"piscada": 0.05,
+"io": 208.8
+},
+"id": 0.768,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 117.9,
+"io": 206.7
+}
+},
+"forma": {
+"res": 0.0037,
+"olhos": [
+0.976,
+0.973
+]
+}
+},
+"en-arsenal__martin-zubimendi": {
+"nome": "Martín Zubimendi",
+"pele": "#bc8871",
+"foto": {
+"titulo": "File:Martin Zubimendi Argentina v Spain 19 July 2026-231 (cropped).jpg",
+"data": [
+2026,
+7,
+19
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMartin_Zubimendi_Argentina_v_Spain_19_July_2026-231_%28cropped%29.jpg",
+"av": {
+"yaw": -2.2,
+"pitch": 11.8,
+"roll": 0.5,
+"sorriso": 0.0,
+"boca": 0.03,
+"bico": 0.0,
+"piscada": 0.15,
+"io": 77.3
+},
+"id": 0.688,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 256.2,
+"io": 76.5
+}
+},
+"forma": {
+"res": 0.0034,
+"olhos": [
+0.92,
+0.92
+]
+}
+},
+"en-arsenal__myles-lewis-skelly": {
+"nome": "Myles Lewis-Skelly",
+"pele": "#b99270",
+"foto": {
+"titulo": "File:Myles Lewis-Skelly 2026 (cropped).jpg",
+"data": [
+2026,
+5,
+24
+],
+"autor": "Chensiyuan",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMyles_Lewis-Skelly_2026_%28cropped%29.jpg",
+"av": {
+"yaw": -15.0,
+"pitch": -2.6,
+"roll": 0.9,
+"sorriso": 0.01,
+"boca": 0.15,
+"bico": 0.01,
+"piscada": 0.12,
+"io": 40.6
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 513.8,
+"io": 40.6
+}
+},
+"forma": {
+"res": 0.005,
+"olhos": [
+0.948,
+0.951
+]
+}
+},
+"en-arsenal__noni-madueke": {
+"nome": "Noni Madueke",
+"pele": "#8e6a59",
+"foto": {
+"titulo": "File:Noni Madueke England v Panama 27 June 26-054.jpg",
+"data": [
+2026,
+6,
+27
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ANoni_Madueke_England_v_Panama_27_June_26-054.jpg",
+"av": {
+"yaw": 18.1,
+"pitch": 1.2,
+"roll": -0.7,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.1,
+"piscada": 0.1,
+"io": 280.1
+},
+"id": 0.848,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 850.8,
+"io": 239.2
+}
+},
+"forma": {
+"res": 0.0042,
+"olhos": [
+0.974,
+0.959
+]
+}
+},
+"en-arsenal__william-saliba": {
+"nome": "William Saliba",
+"pele": "#bf9873",
+"foto": {
+"titulo": "File:1 william saliba arsenal 2025 (cropped).jpg",
+"data": [
+2025,
+7,
+23
+],
+"autor": "Chensiyuan",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3A1_william_saliba_arsenal_2025_%28cropped%29.jpg",
+"av": {
+"yaw": -16.4,
+"pitch": 10.1,
+"roll": -7.4,
+"sorriso": 0.0,
+"boca": 0.09,
+"bico": 0.17,
+"piscada": 0.09,
+"io": 244.5
+},
+"id": 0.959,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 377.5,
+"io": 210.9
+}
+},
+"forma": {
+"res": 0.004,
+"olhos": [
+0.997,
+0.99
+]
+}
+},
+"en-aston-villa__aaron-wan-bissaka": {
+"nome": "Aaron Wan-Bissaka",
+"pele": "#6f5039",
+"foto": {
+"titulo": "File:Aaron Wan-Bissaka of West Ham United.jpeg",
+"data": [
+2024,
+8,
+24
+],
+"autor": "Egghead06",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAaron_Wan-Bissaka_of_West_Ham_United.jpeg",
+"av": {
+"yaw": 2.1,
+"pitch": 8.5,
+"roll": 3.4,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.18,
+"piscada": 0.09,
+"io": 137.3
+},
+"id": 0.859,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 1410.3,
+"io": 135.0
+}
+},
+"forma": {
+"res": 0.0038,
+"olhos": [
+1.011,
+1.01
+]
+}
+},
+"en-aston-villa__amadou-onana": {
+"nome": "Amadou Onana",
+"pele": "#816556",
+"foto": {
+"titulo": "File:Amadou Onana USMNT v Belgium Mar 28 2026-96 (cropped).jpg",
+"data": [
+2026,
+3,
+28
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAmadou_Onana_USMNT_v_Belgium_Mar_28_2026-96_%28cropped%29.jpg",
+"av": {
+"yaw": -14.5,
+"pitch": -4.0,
+"roll": -0.7,
+"sorriso": 0.0,
+"boca": 0.09,
+"bico": 0.07,
+"piscada": 0.02,
+"io": 307.9
+},
+"id": 0.895,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 695.2,
+"io": 243.5
+}
+},
+"forma": {
+"res": 0.006,
+"olhos": [
+0.942,
+0.952
+]
+}
+},
+"en-aston-villa__lamare-bogarde": {
+"nome": "Lamare Bogarde",
+"pele": "#937569",
+"foto": {
+"titulo": "File:Lamare Bogarde July 2025.jpg",
+"data": [
+2025,
+7,
+16
+],
+"autor": "MintyGel",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ALamare_Bogarde_July_2025.jpg",
+"av": {
+"yaw": 5.8,
+"pitch": 9.6,
+"roll": -7.6,
+"sorriso": 0.59,
+"boca": 0.0,
+"bico": 0.04,
+"piscada": 0.17,
+"io": 389.7
+},
+"id": 0.882,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 615.4,
+"io": 278.5
+}
+},
+"forma": {
+"res": 0.0056,
+"olhos": [
+0.989,
+0.983
+]
+}
+},
+"en-aston-villa__marco-bizot": {
+"nome": "Marco Bizot",
+"pele": "#917666",
+"foto": {
+"titulo": "File:Marco-bizot-1379534362.jpg",
+"data": [
+2012,
+6,
+30
+],
+"autor": "Sam Sitepu",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMarco-bizot-1379534362.jpg",
+"av": {
+"yaw": 0.9,
+"pitch": 1.6,
+"roll": -5.2,
+"sorriso": 0.02,
+"boca": 0.01,
+"bico": 0.0,
+"piscada": 0.15,
+"io": 445.4
+},
+"id": 0.968,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 188.3,
+"io": 260.1
+}
+},
+"forma": {
+"res": 0.0037,
+"olhos": [
+0.986,
+0.971
+]
+}
+},
+"en-aston-villa__victor-lindelof": {
+"nome": "Victor Lindelöf",
+"pele": "#ac7e6c",
+"foto": {
+"titulo": "File:Victor Lindelof France v Sweden 6.30.26-236.jpg",
+"data": [
+2026,
+6,
+30
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AVictor_Lindelof_France_v_Sweden_6.30.26-236.jpg",
+"av": {
+"yaw": 10.8,
+"pitch": 9.1,
+"roll": 1.8,
+"sorriso": 0.0,
+"boca": 0.06,
+"bico": 0.21,
+"piscada": 0.09,
+"io": 165.9
+},
+"id": 0.683,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 422.8,
+"io": 166.1
+}
+},
+"forma": {
+"res": 0.004,
+"olhos": [
+0.946,
+0.945
+]
+}
+},
+"en-bournemouth__adrien-truffert": {
+"nome": "Adrien Truffert",
+"pele": "#c08d7b",
+"foto": {
+"titulo": "File:Adrien Truffert 09052026 (1).jpg",
+"data": [
+2026,
+5,
+9
+],
+"autor": "Timmy96",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAdrien_Truffert_09052026_%281%29.jpg",
+"av": {
+"yaw": 9.8,
+"pitch": 6.5,
+"roll": -11.0,
+"sorriso": 0.37,
+"boca": 0.01,
+"bico": 0.0,
+"piscada": 0.12,
+"io": 187.0
+},
+"id": 0.882,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 437.5,
+"io": 186.4
+}
+},
+"forma": {
+"res": 0.004,
+"olhos": [
+0.988,
+0.99
+]
+}
+},
+"en-bournemouth__eli-junior-kroupi": {
+"nome": "Eli Junior Kroupi",
+"pele": "#9b7864",
+"foto": {
+"titulo": "File:Eli Kroupi Jr.png",
+"data": [
+2025,
+10,
+27
+],
+"autor": "AFC Bournemouth",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AEli_Kroupi_Jr.png",
+"av": {
+"yaw": -9.8,
+"pitch": 1.9,
+"roll": -4.3,
+"sorriso": 0.37,
+"boca": 0.09,
+"bico": 0.02,
+"piscada": 0.07,
+"io": 251.6
+},
+"id": 0.96,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 82.3,
+"io": 239.5
+}
+},
+"forma": {
+"res": 0.0052,
+"olhos": [
+0.923,
+0.923
+]
+}
+},
+"en-bournemouth__fraser-forster": {
+"nome": "Fraser Forster",
+"pele": "#a88b77",
+"foto": {
+"titulo": "File:Fraser Forster 09052026 (1).jpg",
+"data": [
+2026,
+5,
+9
+],
+"autor": "Timmy96",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AFraser_Forster_09052026_%281%29.jpg",
+"av": {
+"yaw": -11.1,
+"pitch": 3.4,
+"roll": 4.7,
+"sorriso": 0.0,
+"boca": 0.06,
+"bico": 0.0,
+"piscada": 0.16,
+"io": 154.9
+},
+"id": 0.937,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 146.6,
+"io": 159.4
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.92,
+0.92
+]
+}
+},
+"en-bournemouth__julian-araujo": {
+"nome": "Julián Araujo",
+"pele": "#795a40",
+"foto": {
+"titulo": "File:Julian Araujo.jpg",
+"data": [
+2019,
+6,
+22
+],
+"autor": "Jamie Smed",
+"licenca": "CC BY 2.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AJulian_Araujo.jpg",
+"av": {
+"yaw": 6.5,
+"pitch": 10.6,
+"roll": 4.2,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.3,
+"piscada": 0.07,
+"io": 112.5
+},
+"id": 0.625,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 667.7,
+"io": 112.5
+}
+},
+"forma": {
+"res": 0.0033,
+"olhos": [
+0.993,
+0.996
+]
+}
+},
+"en-bournemouth__lewis-cook": {
+"nome": "Lewis Cook",
+"pele": "#c38b70",
+"foto": {
+"titulo": "File:Lewis Cook 27122025 (6).jpg",
+"data": [
+2025,
+12,
+27
+],
+"autor": "Timmy96",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ALewis_Cook_27122025_%286%29.jpg",
+"av": {
+"yaw": 1.8,
+"pitch": 10.7,
+"roll": -11.9,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.01,
+"piscada": 0.1,
+"io": 137.7
+},
+"id": 0.429,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 185.7,
+"io": 138.7
+}
+},
+"forma": {
+"res": 0.0033,
+"olhos": [
+0.981,
+0.984
+]
+}
+},
+"en-bournemouth__marcus-tavernier": {
+"nome": "Marcus Tavernier",
+"pele": "#9c6e54",
+"foto": {
+"titulo": "File:Marcus Tavernier 2022.jpg",
+"data": [
+2022,
+8,
+6
+],
+"autor": "AFC Bournemouth",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMarcus_Tavernier_2022.jpg",
+"av": {
+"yaw": 20.1,
+"pitch": 2.3,
+"roll": -13.2,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.01,
+"piscada": 0.17,
+"io": 56.8
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 250.9,
+"io": 56.8
+}
+},
+"forma": {
+"res": 0.0034,
+"olhos": [
+0.938,
+0.932
+]
+}
+},
+"en-bournemouth__rayan": {
+"nome": "Rayan",
+"pele": "#85685e",
+"foto": {
+"titulo": "File:Brazil World Cup Roster Brazil V Morocco 13 June 2026-72 (Rayan).jpg",
+"data": [
+2026,
+6,
+13
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ABrazil_World_Cup_Roster_Brazil_V_Morocco_13_June_2026-72_%28Rayan%29.jpg",
+"av": {
+"yaw": 16.2,
+"pitch": -0.8,
+"roll": 1.2,
+"sorriso": 0.0,
+"boca": 0.1,
+"bico": 0.0,
+"piscada": 0.08,
+"io": 214.5
+},
+"id": 0.615,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 149.5,
+"io": 211.7
+}
+},
+"forma": {
+"res": 0.0047,
+"olhos": [
+0.928,
+0.923
+]
+}
+},
+"en-brentford__fabio-carvalho": {
+"nome": "Fábio Carvalho",
+"pele": "#d3ad8c",
+"foto": {
+"titulo": "File:2022-07-21 Fabio Carvalho (cropped).jpg",
+"data": [
+2022,
+7,
+21
+],
+"autor": "Steffen Prößdorf",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3A2022-07-21_Fabio_Carvalho_%28cropped%29.jpg",
+"av": {
+"yaw": 6.3,
+"pitch": 4.8,
+"roll": 2.2,
+"sorriso": 0.51,
+"boca": 0.0,
+"bico": 0.22,
+"piscada": 0.1,
+"io": 285.7
+},
+"id": 0.938,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 564.3,
+"io": 226.8
+}
+},
+"forma": {
+"res": 0.0048,
+"olhos": [
+1.0,
+1.004
+]
+}
+},
+"en-brentford__kristoffer-ajer": {
+"nome": "Kristoffer Ajer",
+"pele": "#ce9376",
+"foto": {
+"titulo": "File:Kristoffer Vassbakk Ajer France v Norway 26 June 26-013.jpg",
+"data": [
+2026,
+6,
+26
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AKristoffer_Vassbakk_Ajer_France_v_Norway_26_June_26-013.jpg",
+"av": {
+"yaw": 15.6,
+"pitch": 14.0,
+"roll": 5.1,
+"sorriso": 0.58,
+"boca": 0.08,
+"bico": 0.0,
+"piscada": 0.08,
+"io": 223.7
+},
+"id": 0.943,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 560.0,
+"io": 201.9
+}
+},
+"forma": {
+"res": 0.005,
+"olhos": [
+0.948,
+0.954
+]
+}
+},
+"en-brentford__nathan-collins": {
+"nome": "Nathan Collins",
+"pele": "#af7865",
+"foto": {
+"titulo": "File:Nathan Collins, Brentford F.C. footballer, August 2025.jpg",
+"data": [
+2025,
+8,
+2
+],
+"autor": "Timmy96",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ANathan_Collins%2C_Brentford_F.C._footballer%2C_August_2025.jpg",
+"av": {
+"yaw": -9.2,
+"pitch": 0.2,
+"roll": -0.8,
+"sorriso": 0.14,
+"boca": 0.1,
+"bico": 0.0,
+"piscada": 0.07,
+"io": 358.8
+},
+"id": 0.905,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 232.1,
+"io": 246.1
+}
+},
+"forma": {
+"res": 0.0044,
+"olhos": [
+0.963,
+0.97
+]
+}
+},
+"en-brentford__sepp-van-den-berg": {
+"nome": "Sepp van den Berg",
+"pele": "#cfaf98",
+"foto": {
+"titulo": "File:Sepp van den berg-1545340900 (cropped).jpeg",
+"data": [
+2018,
+8,
+25
+],
+"autor": "Ruud Goettsch",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ASepp_van_den_berg-1545340900_%28cropped%29.jpeg",
+"av": {
+"yaw": 5.4,
+"pitch": -2.6,
+"roll": 0.0,
+"sorriso": 0.03,
+"boca": 0.0,
+"bico": 0.04,
+"piscada": 0.06,
+"io": 267.3
+},
+"id": 0.951,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 595.7,
+"io": 238.6
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.956,
+0.95
+]
+}
+},
+"en-brighton__charalampos-kostoulas": {
+"nome": "Charalampos Kostoulas",
+"pele": "#9b7c69",
+"foto": {
+"titulo": "File:Charalampos Kostoulas 24012026 (2).jpg",
+"data": [
+2026,
+1,
+24
+],
+"autor": "Timmy96",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ACharalampos_Kostoulas_24012026_%282%29.jpg",
+"av": {
+"yaw": -3.1,
+"pitch": 15.3,
+"roll": -7.4,
+"sorriso": 0.0,
+"boca": 0.06,
+"bico": 0.15,
+"piscada": 0.36,
+"io": 39.5
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 105.9,
+"io": 39.5
+}
+},
+"forma": {
+"res": 0.0042,
+"olhos": [
+0.92,
+0.92
+]
+}
+},
+"en-brighton__evan-ferguson": {
+"nome": "Evan Ferguson",
+"pele": "#d6a290",
+"foto": {
+"titulo": "File:Evan Ferguson YantsImages - Asatur Yesayants 626 (cropped).jpg",
+"data": [
+2025,
+10,
+14
+],
+"autor": "YantsImages",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AEvan_Ferguson_YantsImages_-_Asatur_Yesayants_626_%28cropped%29.jpg",
+"av": {
+"yaw": -17.6,
+"pitch": 0.9,
+"roll": 2.6,
+"sorriso": 0.02,
+"boca": 0.14,
+"bico": 0.0,
+"piscada": 0.19,
+"io": 100.5
+},
+"id": 0.915,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 480.7,
+"io": 99.8
+}
+},
+"forma": {
+"res": 0.0049,
+"olhos": [
+0.926,
+0.92
+]
+}
+},
+"en-brighton__femi-azeez": {
+"nome": "Femi Azeez",
+"pele": "#be8366",
+"foto": {
+"titulo": "File:Femi Azeez 12042025 (2).jpg",
+"data": [
+2025,
+4,
+12
+],
+"autor": "Timmy96",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AFemi_Azeez_12042025_%282%29.jpg",
+"av": {
+"yaw": 7.7,
+"pitch": 13.0,
+"roll": 0.3,
+"sorriso": 0.05,
+"boca": 0.01,
+"bico": 0.01,
+"piscada": 0.2,
+"io": 229.1
+},
+"id": 0.949,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 306.6,
+"io": 222.4
+}
+},
+"forma": {
+"res": 0.0041,
+"olhos": [
+0.96,
+0.955
+]
+}
+},
+"en-brighton__jaouen-hadjam": {
+"nome": "Jaouen Hadjam",
+"pele": "#d6a87b",
+"foto": {
+"titulo": "File:RC Lens - FC Nantes (28-10-2023) 10.jpg",
+"data": [
+2023,
+10,
+28
+],
+"autor": "Supporterhéninois",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ARC_Lens_-_FC_Nantes_%2828-10-2023%29_10.jpg",
+"av": {
+"yaw": 1.1,
+"pitch": 15.2,
+"roll": -0.5,
+"sorriso": 0.0,
+"boca": 0.13,
+"bico": 0.4,
+"piscada": 0.1,
+"io": 41.2
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 90.6,
+"io": 41.2
+}
+},
+"forma": {
+"res": 0.0036,
+"olhos": [
+0.952,
+0.938
+]
+}
+},
+"en-brighton__pascal-gro": {
+"nome": "Pascal Groß",
+"pele": "#d9aa94",
+"foto": {
+"titulo": "File:Pascal Gross Ecuador v Germany 25 June 2026-065.jpg",
+"data": [
+2026,
+6,
+25
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3APascal_Gross_Ecuador_v_Germany_25_June_2026-065.jpg",
+"av": {
+"yaw": 0.1,
+"pitch": 3.6,
+"roll": -2.0,
+"sorriso": 0.15,
+"boca": 0.01,
+"bico": 0.0,
+"piscada": 0.17,
+"io": 217.2
+},
+"id": 0.669,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 365.4,
+"io": 205.7
+}
+},
+"forma": {
+"res": 0.0044,
+"olhos": [
+0.92,
+0.92
+]
+}
+},
+"en-brighton__promise-david": {
+"nome": "Promise David",
+"pele": "#8e705d",
+"foto": {
+"titulo": "File:Promise David Canada v Qatar 18 June 2026-018.jpg",
+"data": [
+2026,
+6,
+18
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3APromise_David_Canada_v_Qatar_18_June_2026-018.jpg",
+"av": {
+"yaw": 3.6,
+"pitch": 8.7,
+"roll": 1.7,
+"sorriso": 0.16,
+"boca": 0.02,
+"bico": 0.07,
+"piscada": 0.18,
+"io": 260.9
+},
+"id": 0.887,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 506.3,
+"io": 246.7
+}
+},
+"forma": {
+"res": 0.0046,
+"olhos": [
+0.924,
+0.928
+]
+}
+},
+"en-brighton__yasin-ayari": {
+"nome": "Yasin Ayari",
+"pele": "#ad7d60",
+"foto": {
+"titulo": "File:Yasin Ayari -18, Michael Olise -11 France v Sweden at 2026 Fifa World Cup by YantsImages 04.jpg",
+"data": [
+2026,
+6,
+30
+],
+"autor": "YantsImages",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AYasin_Ayari_-18%2C_Michael_Olise_-11_France_v_Sweden_at_2026_Fifa_World_Cup_by_YantsImages_04.jpg",
+"av": {
+"yaw": -17.5,
+"pitch": 12.9,
+"roll": -5.2,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.0,
+"piscada": 0.05,
+"io": 54.8
+},
+"id": 0.727,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 156.7,
+"io": 54.2
+}
+},
+"forma": {
+"res": 0.0038,
+"olhos": [
+0.99,
+0.997
+]
+}
+},
+"en-chelsea__danny-welbeck": {
+"nome": "Danny Welbeck",
+"pele": "#866458",
+"foto": {
+"titulo": "File:Danny Welbeck 2018-06-13 1.jpg",
+"data": [
+2018,
+6,
+13
+],
+"autor": "Кирилл Венедиктов",
+"licenca": "CC BY-SA 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ADanny_Welbeck_2018-06-13_1.jpg",
+"av": {
+"yaw": -16.5,
+"pitch": -7.3,
+"roll": -5.5,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.03,
+"piscada": 0.1,
+"io": 401.3
+},
+"id": 0.925,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 478.1,
+"io": 264.3
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.988,
+0.998
+]
+}
+},
+"en-chelsea__emiliano-martinez": {
+"nome": "Emiliano Martínez",
+"pele": "#c59271",
+"foto": {
+"titulo": "File:Emiliano Martinez Palmeiras 2025 07 05 Chelsea.jpg",
+"data": [
+2025,
+7,
+5
+],
+"autor": "Equipos de fútbol",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AEmiliano_Martinez_Palmeiras_2025_07_05_Chelsea.jpg",
+"av": {
+"yaw": 14.3,
+"pitch": 3.7,
+"roll": 4.4,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.0,
+"piscada": 0.02,
+"io": 42.7
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 389.1,
+"io": 42.7
+}
+},
+"forma": {
+"res": 0.0034,
+"olhos": [
+1.036,
+1.034
+]
+}
+},
+"en-chelsea__jordan-henderson": {
+"nome": "Jordan Henderson",
+"pele": "#d3a186",
+"foto": {
+"titulo": "File:Jordan Henderson England v Ghana 23 June 2026-029 (cropped).jpg",
+"data": [
+2026,
+6,
+23
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AJordan_Henderson_England_v_Ghana_23_June_2026-029_%28cropped%29.jpg",
+"av": {
+"yaw": 13.8,
+"pitch": 11.2,
+"roll": 5.1,
+"sorriso": 0.01,
+"boca": 0.01,
+"bico": 0.0,
+"piscada": 0.11,
+"io": 265.7
+},
+"id": 0.958,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 562.1,
+"io": 219.3
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.957,
+0.964
+]
+}
+},
+"en-chelsea__maxence-lacroix": {
+"nome": "Maxence Lacroix",
+"pele": "#cd9877",
+"foto": {
+"titulo": "File:Maxence Lacroix France v Norway 26 June 26-031 (cropped).jpg",
+"data": [
+2026,
+6,
+26
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMaxence_Lacroix_France_v_Norway_26_June_26-031_%28cropped%29.jpg",
+"av": {
+"yaw": -4.7,
+"pitch": 8.2,
+"roll": -0.2,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.0,
+"piscada": 0.16,
+"io": 310.1
+},
+"id": 0.97,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 568.1,
+"io": 251.5
+}
+},
+"forma": {
+"res": 0.0041,
+"olhos": [
+0.932,
+0.934
+]
+}
+},
+"en-chelsea__morgan-rogers": {
+"nome": "Morgan Rogers",
+"pele": "#a97655",
+"foto": {
+"titulo": "File:Morgan Rogers England v Panama 27 June 26-144 (cropped).jpg",
+"data": [
+2026,
+6,
+27
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMorgan_Rogers_England_v_Panama_27_June_26-144_%28cropped%29.jpg",
+"av": {
+"yaw": 3.5,
+"pitch": 3.6,
+"roll": 2.8,
+"sorriso": 0.0,
+"boca": 0.14,
+"bico": 0.07,
+"piscada": 0.08,
+"io": 235.6
+},
+"id": 0.851,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 809.7,
+"io": 217.9
+}
+},
+"forma": {
+"res": 0.0044,
+"olhos": [
+0.947,
+0.949
+]
+}
+},
+"en-chelsea__pedro-neto": {
+"nome": "Pedro Neto",
+"pele": "#d2ac91",
+"foto": {
+"titulo": "File:Pedro Neto USMNT v Portugal Mar 31 2026-48 (cropped).jpg",
+"data": [
+2026,
+3,
+31
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3APedro_Neto_USMNT_v_Portugal_Mar_31_2026-48_%28cropped%29.jpg",
+"av": {
+"yaw": -2.0,
+"pitch": 1.6,
+"roll": 4.0,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.0,
+"piscada": 0.07,
+"io": 356.3
+},
+"id": 0.954,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 546.1,
+"io": 250.6
+}
+},
+"forma": {
+"res": 0.0035,
+"olhos": [
+1.053,
+1.047
+]
+}
+},
+"en-coventry-city__caleb-yirenkyi": {
+"nome": "Caleb Yirenkyi",
+"pele": "#634e41",
+"foto": {
+"titulo": "File:Caleb Yirenkyi England v Ghana 23 June 2026-210.jpg",
+"data": [
+2026,
+6,
+23
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ACaleb_Yirenkyi_England_v_Ghana_23_June_2026-210.jpg",
+"av": {
+"yaw": 12.2,
+"pitch": -1.5,
+"roll": 11.3,
+"sorriso": 0.03,
+"boca": 0.0,
+"bico": 0.08,
+"piscada": 0.11,
+"io": 127.8
+},
+"id": 0.705,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 622.8,
+"io": 127.7
+}
+},
+"forma": {
+"res": 0.0045,
+"olhos": [
+0.955,
+0.951
+]
+}
+},
+"en-coventry-city__haji-wright": {
+"nome": "Haji Wright",
+"pele": "#8b614c",
+"foto": {
+"titulo": "File:Haji Wright Australia v USA 19 June 2026-76.jpg",
+"data": [
+2026,
+6,
+19
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AHaji_Wright_Australia_v_USA_19_June_2026-76.jpg",
+"av": {
+"yaw": 4.9,
+"pitch": 11.9,
+"roll": 2.0,
+"sorriso": 0.19,
+"boca": 0.0,
+"bico": 0.12,
+"piscada": 0.11,
+"io": 262.6
+},
+"id": 0.931,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 422.5,
+"io": 226.7
+}
+},
+"forma": {
+"res": 0.0038,
+"olhos": [
+0.986,
+0.991
+]
+}
+},
+"en-coventry-city__jay-dasilva": {
+"nome": "Jay Dasilva",
+"pele": "#b48165",
+"foto": {
+"titulo": "File:Jay Dasilva 2015.jpg",
+"data": [
+2015,
+4,
+27
+],
+"autor": "@cfcunofficial (Chelsea Debs) London",
+"licenca": "CC BY-SA 2.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AJay_Dasilva_2015.jpg",
+"av": {
+"yaw": -12.4,
+"pitch": 6.5,
+"roll": 0.4,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.08,
+"piscada": 0.11,
+"io": 231.6
+},
+"id": 0.947,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 192.7,
+"io": 235.3
+}
+},
+"forma": {
+"res": 0.0036,
+"olhos": [
+0.977,
+0.973
+]
+}
+},
+"en-coventry-city__sidiki-cherif": {
+"nome": "Sidiki Cherif",
+"pele": "#52382c",
+"foto": {
+"titulo": "File:Sidiki Chérif 26 Fenerbahçe 20260805 (4).JPG",
+"data": [
+2026,
+8,
+5
+],
+"autor": "User:Zafer",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ASidiki_Ch%C3%A9rif_26_Fenerbah%C3%A7e_20260805_%284%29.JPG",
+"av": {
+"yaw": 8.8,
+"pitch": 14.7,
+"roll": 3.4,
+"sorriso": 0.01,
+"boca": 0.07,
+"bico": 0.18,
+"piscada": 0.09,
+"io": 41.3
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 121.6,
+"io": 41.3
+}
+},
+"forma": {
+"res": 0.0045,
+"olhos": [
+0.995,
+0.993
+]
+}
+},
+"en-coventry-city__taiwo-awoniyi": {
+"nome": "Taiwo Awoniyi",
+"pele": "#865f50",
+"foto": {
+"titulo": "File:2018-02-22 Entrainement excel-29 Taiwo Awoniyi.jpg",
+"data": [
+2018,
+2,
+22
+],
+"autor": "V4nco",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3A2018-02-22_Entrainement_excel-29_Taiwo_Awoniyi.jpg",
+"av": {
+"yaw": -6.1,
+"pitch": 8.2,
+"roll": -6.1,
+"sorriso": 0.15,
+"boca": 0.0,
+"bico": 0.07,
+"piscada": 0.33,
+"io": 128.3
+},
+"id": 0.928,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 406.2,
+"io": 125.6
+}
+},
+"forma": {
+"res": 0.0043,
+"olhos": [
+0.925,
+0.92
+]
+}
+},
+"en-crystal-palace__ben-chilwell": {
+"nome": "Ben Chilwell",
+"pele": "#d19b71",
+"foto": {
+"titulo": "File:Ben Chilwell 2020.jpg",
+"data": [
+2020,
+10,
+28
+],
+"autor": "Дмитрий Пукалик",
+"licenca": "CC BY-SA 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ABen_Chilwell_2020.jpg",
+"av": {
+"yaw": 9.5,
+"pitch": 3.7,
+"roll": 6.5,
+"sorriso": 0.0,
+"boca": 0.07,
+"bico": 0.28,
+"piscada": 0.18,
+"io": 110.4
+},
+"id": 0.953,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 62.7,
+"io": 109.7
+}
+},
+"forma": {
+"res": 0.0035,
+"olhos": [
+0.92,
+0.92
+]
+}
+},
+"en-crystal-palace__chris-richards": {
+"nome": "Chris Richards",
+"pele": "#c69178",
+"foto": {
+"titulo": "File:Chris Richards Belgium v USA 6 July 2026-023.jpg",
+"data": [
+2026,
+7,
+6
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AChris_Richards_Belgium_v_USA_6_July_2026-023.jpg",
+"av": {
+"yaw": -11.6,
+"pitch": -3.4,
+"roll": 4.2,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.19,
+"piscada": 0.17,
+"io": 129.6
+},
+"id": 0.674,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 1574.2,
+"io": 129.5
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.957,
+0.966
+]
+}
+},
+"en-crystal-palace__dean-henderson": {
+"nome": "Dean Henderson",
+"pele": "#cdae9f",
+"foto": {
+"titulo": "File:Dean Henderson England v Panama 27 June 26-039.jpg",
+"data": [
+2026,
+6,
+27
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ADean_Henderson_England_v_Panama_27_June_26-039.jpg",
+"av": {
+"yaw": 14.0,
+"pitch": 8.1,
+"roll": 6.9,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.02,
+"piscada": 0.05,
+"io": 206.5
+},
+"id": 0.911,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 1004.9,
+"io": 208.5
+}
+},
+"forma": {
+"res": 0.0034,
+"olhos": [
+0.977,
+0.979
+]
+}
+},
+"en-crystal-palace__walter-benitez": {
+"nome": "Walter Benítez",
+"pele": "#c1997e",
+"foto": {
+"titulo": "File:RC Lens - OGC Nice (10-04-2022) 1.jpg",
+"data": [
+2022,
+4,
+10
+],
+"autor": "Supporterhéninois",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ARC_Lens_-_OGC_Nice_%2810-04-2022%29_1.jpg",
+"av": {
+"yaw": -1.8,
+"pitch": 6.2,
+"roll": -0.8,
+"sorriso": 0.0,
+"boca": 0.08,
+"bico": 0.37,
+"piscada": 0.08,
+"io": 90.0
+},
+"id": 0.949,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 352.2,
+"io": 89.2
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.963,
+0.96
+]
+}
+},
+"en-everton__jack-grealish": {
+"nome": "Jack Grealish",
+"pele": "#ca9c8c",
+"foto": {
+"titulo": "File:ManCity20240722-017 (cropped).jpg",
+"data": [
+2024,
+7,
+22
+],
+"autor": "Hameltion",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AManCity20240722-017_%28cropped%29.jpg",
+"av": {
+"yaw": -20.5,
+"pitch": 2.0,
+"roll": 3.9,
+"sorriso": 0.01,
+"boca": 0.01,
+"bico": 0.0,
+"piscada": 0.08,
+"io": 52.1
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 124.4,
+"io": 52.1
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.992,
+0.988
+]
+}
+},
+"en-everton__james-garner": {
+"nome": "James Garner",
+"pele": "#cb9582",
+"foto": {
+"titulo": "File:James Garner 2025.jpg",
+"data": [
+2025,
+8,
+4
+],
+"autor": "Toffee TV",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AJames_Garner_2025.jpg",
+"av": {
+"yaw": 20.2,
+"pitch": 14.6,
+"roll": 4.8,
+"sorriso": 0.0,
+"boca": 0.02,
+"bico": 0.0,
+"piscada": 0.05,
+"io": 393.2
+},
+"id": 0.96,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 116.0,
+"io": 238.2
+}
+},
+"forma": {
+"res": 0.0044,
+"olhos": [
+0.968,
+0.96
+]
+}
+},
+"en-everton__vitalii-mykolenko": {
+"nome": "Vitalii Mykolenko",
+"pele": "#cda98c",
+"foto": {
+"titulo": "File:Виталий Миколенко — 1182449 (cropped).jpg",
+"data": [
+2021,
+1,
+11
+],
+"autor": "Dynamomania.com",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3A%D0%92%D0%B8%D1%82%D0%B0%D0%BB%D0%B8%D0%B9_%D0%9C%D0%B8%D0%BA%D0%BE%D0%BB%D0%B5%D0%BD%D0%BA%D0%BE_%E2%80%94_1182449_%28cropped%29.jpg",
+"av": {
+"yaw": -8.9,
+"pitch": 2.2,
+"roll": -0.0,
+"sorriso": 0.59,
+"boca": 0.01,
+"bico": 0.06,
+"piscada": 0.05,
+"io": 89.2
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 255.7,
+"io": 89.2
+}
+},
+"forma": {
+"res": 0.0055,
+"olhos": [
+1.014,
+1.022
+]
+}
+},
+"en-fulham__antonee-robinson": {
+"nome": "Antonee Robinson",
+"pele": "#bb9071",
+"foto": {
+"titulo": "File:Antonee Robinson Belgium v USA 6 July 2026-170.jpg",
+"data": [
+2026,
+7,
+6
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAntonee_Robinson_Belgium_v_USA_6_July_2026-170.jpg",
+"av": {
+"yaw": 6.6,
+"pitch": -1.2,
+"roll": -1.5,
+"sorriso": 0.0,
+"boca": 0.02,
+"bico": 0.28,
+"piscada": 0.08,
+"io": 66.9
+},
+"id": 0.668,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 1070.2,
+"io": 66.0
+}
+},
+"forma": {
+"res": 0.005,
+"olhos": [
+1.011,
+1.005
+]
+}
+},
+"en-fulham__joachim-andersen": {
+"nome": "Joachim Andersen",
+"pele": "#986f53",
+"foto": {
+"titulo": "File:Joachim Andersen 22122024 (3).jpg",
+"data": [
+2024,
+12,
+22
+],
+"autor": "Timmy96",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AJoachim_Andersen_22122024_%283%29.jpg",
+"av": {
+"yaw": -2.8,
+"pitch": 15.0,
+"roll": 2.2,
+"sorriso": 0.46,
+"boca": 0.0,
+"bico": 0.0,
+"piscada": 0.11,
+"io": 234.4
+},
+"id": 0.935,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 60.3,
+"io": 222.9
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.976,
+0.97
+]
+}
+},
+"en-fulham__kenny-tete": {
+"nome": "Kenny Tete",
+"pele": "#bb8d61",
+"foto": {
+"titulo": "File:Kenny Tete 04032026 (1) (cropped).jpg",
+"data": [
+2026,
+3,
+4
+],
+"autor": "Timmy96",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AKenny_Tete_04032026_%281%29_%28cropped%29.jpg",
+"av": {
+"yaw": 2.4,
+"pitch": -4.8,
+"roll": -1.5,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.01,
+"piscada": 0.18,
+"io": 464.7
+},
+"id": 0.896,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 215.3,
+"io": 294.9
+}
+},
+"forma": {
+"res": 0.0033,
+"olhos": [
+0.928,
+0.93
+]
+}
+},
+"en-fulham__timothy-castagne": {
+"nome": "Timothy Castagne",
+"pele": "#b28777",
+"foto": {
+"titulo": "File:Timothy Castagne USMNT v Belgium Mar 28 2026-17 (cropped).jpg",
+"data": [
+2026,
+3,
+28
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ATimothy_Castagne_USMNT_v_Belgium_Mar_28_2026-17_%28cropped%29.jpg",
+"av": {
+"yaw": -17.8,
+"pitch": -2.9,
+"roll": 0.3,
+"sorriso": 0.0,
+"boca": 0.14,
+"bico": 0.18,
+"piscada": 0.05,
+"io": 285.8
+},
+"id": 0.849,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 427.1,
+"io": 229.2
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+1.028,
+1.026
+]
+}
+},
+"en-hull-city__jack-butland": {
+"nome": "Jack Butland",
+"pele": "#a97a66",
+"foto": {
+"titulo": "File:Butland 2018 (cropped).jpg",
+"data": [
+2018,
+6,
+24
+],
+"autor": "Антон Зайцев",
+"licenca": "CC BY-SA 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AButland_2018_%28cropped%29.jpg",
+"av": {
+"yaw": 12.3,
+"pitch": 5.4,
+"roll": 5.9,
+"sorriso": 0.0,
+"boca": 0.05,
+"bico": 0.41,
+"piscada": 0.14,
+"io": 448.2
+},
+"id": 0.961,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 145.4,
+"io": 249.8
+}
+},
+"forma": {
+"res": 0.004,
+"olhos": [
+0.924,
+0.928
+]
+}
+},
+"en-ipswich-town__abdul-fatawu": {
+"nome": "Abdul Fatawu",
+"pele": "#6c4e3d",
+"foto": {
+"titulo": "File:Abdul Fatawu England v Ghana 23 June 2026-277 (cropped).jpg",
+"data": [
+2026,
+6,
+23
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAbdul_Fatawu_England_v_Ghana_23_June_2026-277_%28cropped%29.jpg",
+"av": {
+"yaw": -14.2,
+"pitch": -5.6,
+"roll": 5.7,
+"sorriso": 0.01,
+"boca": 0.0,
+"bico": 0.44,
+"piscada": 0.17,
+"io": 54.3
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 302.2,
+"io": 54.3
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.948,
+0.949
+]
+}
+},
+"en-ipswich-town__ben-johnson": {
+"nome": "Ben Johnson",
+"pele": "#965c49",
+"foto": {
+"titulo": "File:Hertha BSC vs. West Ham United 20190731 (201).jpg",
+"data": [
+2019,
+7,
+31
+],
+"autor": "--Steindy (talk) 16:20, 29 August 2019 (UTC)",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AHertha_BSC_vs._West_Ham_United_20190731_%28201%29.jpg",
+"av": {
+"yaw": 7.1,
+"pitch": -6.1,
+"roll": 3.7,
+"sorriso": 0.01,
+"boca": 0.01,
+"bico": 0.11,
+"piscada": 0.14,
+"io": 266.8
+},
+"id": 0.971,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 188.8,
+"io": 236.9
+}
+},
+"forma": {
+"res": 0.0052,
+"olhos": [
+0.943,
+0.941
+]
+}
+},
+"en-ipswich-town__daizen-maeda": {
+"nome": "Daizen Maeda",
+"pele": "#a37861",
+"foto": {
+"titulo": "File:Celtic-20240722-018 (cropped).jpg",
+"data": [
+2024,
+7,
+22
+],
+"autor": "Hameltion",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ACeltic-20240722-018_%28cropped%29.jpg",
+"av": {
+"yaw": 19.2,
+"pitch": -0.8,
+"roll": -1.2,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.04,
+"piscada": 0.15,
+"io": 291.7
+},
+"id": 0.975,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 128.2,
+"io": 231.0
+}
+},
+"forma": {
+"res": 0.0034,
+"olhos": [
+0.921,
+0.92
+]
+}
+},
+"en-ipswich-town__dara-o-shea": {
+"nome": "Dara O'Shea",
+"pele": "#b58979",
+"foto": {
+"titulo": "File:Dara Oshea 2020.jpg",
+"data": [
+2020,
+11,
+14
+],
+"autor": "Irish Football Fan TV",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ADara_Oshea_2020.jpg",
+"av": {
+"yaw": -6.4,
+"pitch": 4.2,
+"roll": 2.4,
+"sorriso": 0.0,
+"boca": 0.02,
+"bico": 0.31,
+"piscada": 0.09,
+"io": 319.1
+},
+"id": 0.95,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 129.7,
+"io": 239.9
+}
+},
+"forma": {
+"res": 0.0034,
+"olhos": [
+0.979,
+0.978
+]
+}
+},
+"en-ipswich-town__florentino-luis": {
+"nome": "Florentino Luís",
+"pele": "#8c5742",
+"foto": {
+"titulo": "File:Florentino Luis 2019.png",
+"data": [
+2019,
+7,
+2
+],
+"autor": "Sport Lisboa e Benfica",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AFlorentino_Luis_2019.png",
+"av": {
+"yaw": 16.7,
+"pitch": -5.4,
+"roll": 2.3,
+"sorriso": 0.02,
+"boca": 0.0,
+"bico": 0.12,
+"piscada": 0.09,
+"io": 389.2
+},
+"id": 0.944,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 70.3,
+"io": 277.8
+}
+},
+"forma": {
+"res": 0.005,
+"olhos": [
+0.97,
+0.962
+]
+}
+},
+"en-ipswich-town__issa-diop": {
+"nome": "Issa Diop",
+"pele": "#7a5641",
+"foto": {
+"titulo": "File:Issa Diop Brazil V Morocco 13 June 2026-172.jpg",
+"data": [
+2026,
+6,
+13
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AIssa_Diop_Brazil_V_Morocco_13_June_2026-172.jpg",
+"av": {
+"yaw": 14.7,
+"pitch": 9.6,
+"roll": -0.5,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.03,
+"piscada": 0.11,
+"io": 83.5
+},
+"id": 0.658,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 779.4,
+"io": 84.1
+}
+},
+"forma": {
+"res": 0.0037,
+"olhos": [
+0.959,
+0.967
+]
+}
+},
+"en-ipswich-town__leif-davis": {
+"nome": "Leif Davis",
+"pele": "#af8b7a",
+"foto": {
+"titulo": "File:Leif Davis 2021.jpg",
+"data": [
+2021,
+7,
+28
+],
+"autor": "AFC Bournemouth",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ALeif_Davis_2021.jpg",
+"av": {
+"yaw": 9.1,
+"pitch": 2.1,
+"roll": 3.8,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.01,
+"piscada": 0.05,
+"io": 363.0
+},
+"id": 0.969,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 154.8,
+"io": 256.2
+}
+},
+"forma": {
+"res": 0.004,
+"olhos": [
+0.997,
+0.996
+]
+}
+},
+"en-ipswich-town__marcelino-nunez": {
+"nome": "Marcelino Núñez",
+"pele": "#b5845c",
+"foto": {
+"titulo": "File:Marcelino Nunez.png",
+"data": [
+2025,
+11,
+17
+],
+"autor": "MilesaMFC",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMarcelino_Nunez.png",
+"av": {
+"yaw": -0.6,
+"pitch": 4.5,
+"roll": 6.0,
+"sorriso": 0.01,
+"boca": 0.02,
+"bico": 0.0,
+"piscada": 0.07,
+"io": 403.9
+},
+"id": 0.957,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 106.1,
+"io": 251.6
+}
+},
+"forma": {
+"res": 0.0034,
+"olhos": [
+0.972,
+0.972
+]
+}
+},
+"en-ipswich-town__zian-flemming": {
+"nome": "Zian Flemming",
+"pele": "#af7a63",
+"foto": {
+"titulo": "File:Zian Flemming with a fan.jpg",
+"data": [
+2024,
+11,
+15
+],
+"autor": "Timmy96",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AZian_Flemming_with_a_fan.jpg",
+"av": {
+"yaw": 2.0,
+"pitch": 7.6,
+"roll": -4.2,
+"sorriso": 0.57,
+"boca": 0.0,
+"bico": 0.0,
+"piscada": 0.16,
+"io": 429.6
+},
+"id": 0.953,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 113.8,
+"io": 258.2
+}
+},
+"forma": {
+"res": 0.0043,
+"olhos": [
+1.044,
+1.04
+]
+}
+},
+"en-leeds-united__alex-cairns": {
+"nome": "Alex Cairns",
+"pele": "#b59b8f",
+"foto": {
+"titulo": "File:Alex Cairns 13092025 (6).jpg",
+"data": [
+2025,
+9,
+13
+],
+"autor": "Timmy96",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAlex_Cairns_13092025_%286%29.jpg",
+"av": {
+"yaw": -0.8,
+"pitch": 6.8,
+"roll": 3.1,
+"sorriso": 0.0,
+"boca": 0.07,
+"bico": 0.01,
+"piscada": 0.13,
+"io": 129.1
+},
+"id": 0.777,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 227.9,
+"io": 127.9
+}
+},
+"forma": {
+"res": 0.0038,
+"olhos": [
+0.973,
+0.962
+]
+}
+},
+"en-leeds-united__harry-wilson": {
+"nome": "Harry Wilson",
+"pele": "#9f7a70",
+"foto": {
+"titulo": "File:Harry Wilson 2020.jpg",
+"data": [
+2020,
+3,
+27
+],
+"autor": "AFC Bournemouth",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AHarry_Wilson_2020.jpg",
+"av": {
+"yaw": 10.6,
+"pitch": 12.4,
+"roll": 4.4,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.0,
+"piscada": 0.09,
+"io": 345.0
+},
+"id": 0.971,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 97.0,
+"io": 242.9
+}
+},
+"forma": {
+"res": 0.0036,
+"olhos": [
+0.968,
+0.965
+]
+}
+},
+"en-leeds-united__jaka-bijol": {
+"nome": "Jaka Bijol",
+"pele": "#a77660",
+"foto": {
+"titulo": "File:Jaka Bijol 2025.png",
+"data": [
+2025,
+12,
+15
+],
+"autor": "Delo",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AJaka_Bijol_2025.png",
+"av": {
+"yaw": -15.6,
+"pitch": -3.6,
+"roll": 3.2,
+"sorriso": 0.1,
+"boca": 0.01,
+"bico": 0.0,
+"piscada": 0.21,
+"io": 402.9
+},
+"id": 0.942,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 103.6,
+"io": 257.2
+}
+},
+"forma": {
+"res": 0.0043,
+"olhos": [
+0.92,
+0.92
+]
+}
+},
+"en-leeds-united__jayden-bogle": {
+"nome": "Jayden Bogle",
+"pele": "#927569",
+"foto": {
+"titulo": "File:Jayden Bogle 13092025 (2).jpg",
+"data": [
+2025,
+9,
+13
+],
+"autor": "Timmy96",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AJayden_Bogle_13092025_%282%29.jpg",
+"av": {
+"yaw": 17.1,
+"pitch": 7.2,
+"roll": -9.3,
+"sorriso": 0.5,
+"boca": 0.08,
+"bico": 0.0,
+"piscada": 0.17,
+"io": 264.3
+},
+"id": 0.695,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 105.6,
+"io": 253.0
+}
+},
+"forma": {
+"res": 0.0057,
+"olhos": [
+0.92,
+0.92
+]
+}
+},
+"en-leeds-united__noah-okafor": {
+"nome": "Noah Okafor",
+"pele": "#ba755c",
+"foto": {
+"titulo": "File:FC RB Salzburg gegen FK Austria Wien (2022-04-24) 68.jpg",
+"data": [
+2022,
+4,
+24
+],
+"autor": "Werner100359",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AFC_RB_Salzburg_gegen_FK_Austria_Wien_%282022-04-24%29_68.jpg",
+"av": {
+"yaw": 19.9,
+"pitch": 0.0,
+"roll": -2.8,
+"sorriso": 0.5,
+"boca": 0.0,
+"bico": 0.03,
+"piscada": 0.12,
+"io": 342.4
+},
+"id": 0.926,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 178.8,
+"io": 243.0
+}
+},
+"forma": {
+"res": 0.0052,
+"olhos": [
+1.001,
+0.997
+]
+}
+},
+"en-liverpool__alexis-mac-allister": {
+"nome": "Alexis Mac Allister",
+"pele": "#bd8773",
+"foto": {
+"titulo": "File:Alexis Mac Allister Argentina v Spain 19 July 2026-162 (cropped).jpg",
+"data": [
+2026,
+7,
+19
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAlexis_Mac_Allister_Argentina_v_Spain_19_July_2026-162_%28cropped%29.jpg",
+"av": {
+"yaw": 11.7,
+"pitch": 8.5,
+"roll": 1.9,
+"sorriso": 0.01,
+"boca": 0.05,
+"bico": 0.0,
+"piscada": 0.08,
+"io": 261.2
+},
+"id": 0.97,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 237.8,
+"io": 210.7
+}
+},
+"forma": {
+"res": 0.0044,
+"olhos": [
+0.939,
+0.945
+]
+}
+},
+"en-liverpool__alisson-becker": {
+"nome": "Alisson Becker",
+"pele": "#ba8e80",
+"foto": {
+"titulo": "File:Alisson Becker Brazil V Morocco 13 June 2026-65 (cropped).jpg",
+"data": [
+2026,
+6,
+13
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAlisson_Becker_Brazil_V_Morocco_13_June_2026-65_%28cropped%29.jpg",
+"av": {
+"yaw": -14.1,
+"pitch": 6.2,
+"roll": -4.8,
+"sorriso": 0.0,
+"boca": 0.02,
+"bico": 0.08,
+"piscada": 0.11,
+"io": 244.3
+},
+"id": 0.932,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 242.6,
+"io": 216.3
+}
+},
+"forma": {
+"res": 0.0037,
+"olhos": [
+0.972,
+0.972
+]
+}
+},
+"en-liverpool__bradley-barcola": {
+"nome": "Bradley Barcola",
+"pele": "#c99e89",
+"foto": {
+"titulo": "File:Bradley Barcola France v Paraguay 4 July 2026-127.jpg",
+"data": [
+2026,
+7,
+4
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ABradley_Barcola_France_v_Paraguay_4_July_2026-127.jpg",
+"av": {
+"yaw": -13.6,
+"pitch": -0.4,
+"roll": -5.6,
+"sorriso": 0.05,
+"boca": 0.06,
+"bico": 0.1,
+"piscada": 0.12,
+"io": 174.1
+},
+"id": 0.714,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 1288.8,
+"io": 176.6
+}
+},
+"forma": {
+"res": 0.0057,
+"olhos": [
+0.952,
+0.963
+]
+}
+},
+"en-liverpool__florian-wirtz": {
+"nome": "Florian Wirtz",
+"pele": "#cea08a",
+"foto": {
+"titulo": "File:Florian Wirtz Ecuador v Germany 25 June 2026-181 (cropped).jpg",
+"data": [
+2026,
+6,
+25
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AFlorian_Wirtz_Ecuador_v_Germany_25_June_2026-181_%28cropped%29.jpg",
+"av": {
+"yaw": -20.9,
+"pitch": 3.5,
+"roll": 1.7,
+"sorriso": 0.0,
+"boca": 0.05,
+"bico": 0.0,
+"piscada": 0.08,
+"io": 37.9
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 197.3,
+"io": 37.9
+}
+},
+"forma": {
+"res": 0.0045,
+"olhos": [
+0.984,
+0.983
+]
+}
+},
+"en-liverpool__milos-kerkez": {
+"nome": "Milos Kerkez",
+"pele": "#b37b67",
+"foto": {
+"titulo": "File:Milot Kerkez (cropped).png",
+"data": [
+2023,
+7,
+20
+],
+"autor": "AFC Bournemouth",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMilot_Kerkez_%28cropped%29.png",
+"av": {
+"yaw": -10.0,
+"pitch": 13.1,
+"roll": -2.9,
+"sorriso": 0.03,
+"boca": 0.0,
+"bico": 0.02,
+"piscada": 0.08,
+"io": 39.9
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 133.7,
+"io": 39.9
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.969,
+0.967
+]
+}
+},
+"en-liverpool__rio-ngumoha": {
+"nome": "Rio Ngumoha",
+"pele": "#ae8a69",
+"foto": {
+"titulo": "File:Rio Ngumoha 04012026 (6).jpg",
+"data": [
+2026,
+1,
+4
+],
+"autor": "Timmy96",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ARio_Ngumoha_04012026_%286%29.jpg",
+"av": {
+"yaw": -17.5,
+"pitch": 9.7,
+"roll": 8.6,
+"sorriso": 0.0,
+"boca": 0.02,
+"bico": 0.07,
+"piscada": 0.25,
+"io": 140.8
+},
+"id": 0.907,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 1065.3,
+"io": 148.3
+}
+},
+"forma": {
+"res": 0.0053,
+"olhos": [
+0.941,
+0.947
+]
+}
+},
+"en-liverpool__ryan-gravenberch": {
+"nome": "Ryan Gravenberch",
+"pele": "#b47f5a",
+"foto": {
+"titulo": "File:2022-07-30 Fußball, Männer, DFL-Supercup, RB Leipzig - FC Bayern München 1DX 3342 by Stepro (cropped).jpg",
+"data": [
+2022,
+7,
+30
+],
+"autor": "crop by Sepguilherme",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3A2022-07-30_Fu%C3%9Fball%2C_M%C3%A4nner%2C_DFL-Supercup%2C_RB_Leipzig_-_FC_Bayern_M%C3%BCnchen_1DX_3342_by_Stepro_%28cropped%29.jpg",
+"av": {
+"yaw": -12.5,
+"pitch": -0.1,
+"roll": 1.4,
+"sorriso": 0.0,
+"boca": 0.1,
+"bico": 0.02,
+"piscada": 0.14,
+"io": 236.9
+},
+"id": 0.894,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 1273.2,
+"io": 215.4
+}
+},
+"forma": {
+"res": 0.0045,
+"olhos": [
+0.937,
+0.941
+]
+}
+},
+"en-manchester-city__abdukodir-khusanov": {
+"nome": "Abdukodir Khusanov",
+"pele": "#c59377",
+"foto": {
+"titulo": "File:Abdukodir Khusanov (cropped).jpg",
+"data": [
+2025,
+8,
+23
+],
+"autor": "olympic.uz",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAbdukodir_Khusanov_%28cropped%29.jpg",
+"av": {
+"yaw": -3.0,
+"pitch": 7.2,
+"roll": 13.3,
+"sorriso": 0.03,
+"boca": 0.0,
+"bico": 0.0,
+"piscada": 0.09,
+"io": 333.1
+},
+"id": 0.916,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 166.0,
+"io": 257.4
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.974,
+0.976
+]
+}
+},
+"en-manchester-city__ayyoub-bouaddi": {
+"nome": "Ayyoub Bouaddi",
+"pele": "#aa785b",
+"foto": {
+"titulo": "File:Ayyoub Bouaddi France v Morocco 9 July 2026-034.jpg",
+"data": [
+2026,
+7,
+9
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAyyoub_Bouaddi_France_v_Morocco_9_July_2026-034.jpg",
+"av": {
+"yaw": 6.3,
+"pitch": 5.7,
+"roll": 2.8,
+"sorriso": 0.0,
+"boca": 0.02,
+"bico": 0.1,
+"piscada": 0.04,
+"io": 86.0
+},
+"id": 0.772,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 768.2,
+"io": 85.3
+}
+},
+"forma": {
+"res": 0.004,
+"olhos": [
+1.013,
+1.009
+]
+}
+},
+"en-manchester-city__elliot-anderson": {
+"nome": "Elliot Anderson",
+"pele": "#d3ac96",
+"foto": {
+"titulo": "File:Elliot Anderson 8 England v Ghana at 2026 Fifa World Cup by YantsImages 01.jpg",
+"data": [
+2026,
+6,
+24
+],
+"autor": "YantsImages",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AElliot_Anderson_8_England_v_Ghana_at_2026_Fifa_World_Cup_by_YantsImages_01.jpg",
+"av": {
+"yaw": -1.1,
+"pitch": 1.0,
+"roll": -0.2,
+"sorriso": 0.0,
+"boca": 0.12,
+"bico": 0.05,
+"piscada": 0.1,
+"io": 61.1
+},
+"id": 0.825,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 291.8,
+"io": 60.7
+}
+},
+"forma": {
+"res": 0.0035,
+"olhos": [
+0.957,
+0.955
+]
+}
+},
+"en-manchester-city__enzo-fernandez": {
+"nome": "Enzo Fernández",
+"pele": "#b3816e",
+"foto": {
+"titulo": "File:Enzo Fernandez Argentina v Spain 19 July 2026-050 (cropped).jpg",
+"data": [
+2026,
+7,
+19
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AEnzo_Fernandez_Argentina_v_Spain_19_July_2026-050_%28cropped%29.jpg",
+"av": {
+"yaw": -16.1,
+"pitch": -9.1,
+"roll": 1.4,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.01,
+"piscada": 0.21,
+"io": 329.7
+},
+"id": 0.893,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 456.4,
+"io": 241.8
+}
+},
+"forma": {
+"res": 0.0037,
+"olhos": [
+0.924,
+0.92
+]
+}
+},
+"en-manchester-city__erling-haaland": {
+"nome": "Erling Haaland",
+"pele": "#d09e8c",
+"foto": {
+"titulo": "File:Erling Haaland France v Norway 26 June 26-008.jpg",
+"data": [
+2026,
+6,
+26
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AErling_Haaland_France_v_Norway_26_June_26-008.jpg",
+"av": {
+"yaw": 18.0,
+"pitch": 7.3,
+"roll": 4.4,
+"sorriso": 0.25,
+"boca": 0.0,
+"bico": 0.0,
+"piscada": 0.07,
+"io": 261.4
+},
+"id": 0.972,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 173.1,
+"io": 226.7
+}
+},
+"forma": {
+"res": 0.0043,
+"olhos": [
+0.955,
+0.96
+]
+}
+},
+"en-manchester-city__geronimo-rulli": {
+"nome": "Gerónimo Rulli",
+"pele": "#8e6241",
+"foto": {
+"titulo": "File:Gerónimo Rulli - Rio 2016.jpg",
+"data": [
+2016,
+8,
+10
+],
+"autor": "Andre Borges/Agência Brasília",
+"licenca": "CC BY 2.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AGer%C3%B3nimo_Rulli_-_Rio_2016.jpg",
+"av": {
+"yaw": 8.3,
+"pitch": 7.2,
+"roll": -7.9,
+"sorriso": 0.25,
+"boca": 0.0,
+"bico": 0.0,
+"piscada": 0.15,
+"io": 158.0
+},
+"id": 0.613,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 135.4,
+"io": 159.9
+}
+},
+"forma": {
+"res": 0.0041,
+"olhos": [
+0.989,
+0.983
+]
+}
+},
+"en-manchester-city__iliman-ndiaye": {
+"nome": "Iliman Ndiaye",
+"pele": "#a36a4e",
+"foto": {
+"titulo": "File:Iliman Ndiaye.png",
+"data": [
+2025,
+6,
+6
+],
+"autor": "Irish Football Fan TV",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AIliman_Ndiaye.png",
+"av": {
+"yaw": -5.1,
+"pitch": 3.4,
+"roll": 9.2,
+"sorriso": 0.05,
+"boca": 0.0,
+"bico": 0.04,
+"piscada": 0.16,
+"io": 251.9
+},
+"id": 0.603,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 276.8,
+"io": 231.6
+}
+},
+"forma": {
+"res": 0.0038,
+"olhos": [
+1.01,
+1.016
+]
+}
+},
+"en-manchester-city__jack-grealish": {
+"nome": "Jack Grealish",
+"pele": "#ca9c8c",
+"foto": {
+"titulo": "File:ManCity20240722-017 (cropped).jpg",
+"data": [
+2024,
+7,
+22
+],
+"autor": "Hameltion",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AManCity20240722-017_%28cropped%29.jpg",
+"av": {
+"yaw": -20.5,
+"pitch": 2.0,
+"roll": 3.9,
+"sorriso": 0.01,
+"boca": 0.01,
+"bico": 0.0,
+"piscada": 0.08,
+"io": 52.1
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 124.4,
+"io": 52.1
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.992,
+0.988
+]
+}
+},
+"en-manchester-city__jeremy-doku": {
+"nome": "Jérémy Doku",
+"pele": "#927567",
+"foto": {
+"titulo": "File:Jérémy Doku USMNT v Belgium Mar 28 2026-27 (cropped).jpg",
+"data": [
+2026,
+3,
+28
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AJ%C3%A9r%C3%A9my_Doku_USMNT_v_Belgium_Mar_28_2026-27_%28cropped%29.jpg",
+"av": {
+"yaw": 12.7,
+"pitch": -1.6,
+"roll": 1.2,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.01,
+"piscada": 0.04,
+"io": 336.6
+},
+"id": 0.915,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 945.8,
+"io": 266.6
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+1.029,
+1.009
+]
+}
+},
+"en-manchester-city__mateo-kovacic": {
+"nome": "Mateo Kovačić",
+"pele": "#c39678",
+"foto": {
+"titulo": "File:Mateo Kovacic Croatia v Portugal 2 July 2026-065.jpg",
+"data": [
+2026,
+7,
+2
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMateo_Kovacic_Croatia_v_Portugal_2_July_2026-065.jpg",
+"av": {
+"yaw": -16.0,
+"pitch": 5.2,
+"roll": -2.0,
+"sorriso": 0.01,
+"boca": 0.01,
+"bico": 0.01,
+"piscada": 0.17,
+"io": 72.9
+},
+"id": 0.713,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 698.6,
+"io": 72.7
+}
+},
+"forma": {
+"res": 0.0043,
+"olhos": [
+0.932,
+0.93
+]
+}
+},
+"en-manchester-city__nico-o-reilly": {
+"nome": "Nico O'Reilly",
+"pele": "#b9866c",
+"foto": {
+"titulo": "File:Nico O'Reilly England v Ghana 23 June 2026-043 (cropped).jpg",
+"data": [
+2026,
+6,
+23
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ANico_O%27Reilly_England_v_Ghana_23_June_2026-043_%28cropped%29.jpg",
+"av": {
+"yaw": 12.1,
+"pitch": 2.3,
+"roll": -0.2,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.17,
+"piscada": 0.09,
+"io": 241.3
+},
+"id": 0.955,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 366.8,
+"io": 242.7
+}
+},
+"forma": {
+"res": 0.0047,
+"olhos": [
+1.017,
+1.008
+]
+}
+},
+"en-manchester-city__omar-marmoush": {
+"nome": "Omar Marmoush",
+"pele": "#c6a699",
+"foto": {
+"titulo": "File:Manchester City 2025 06 26 Juventus (Omar Marmoush).jpg",
+"data": [
+2025,
+6,
+26
+],
+"autor": "Equipos de fútbol",
+"licenca": "CC BY 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AManchester_City_2025_06_26_Juventus_%28Omar_Marmoush%29.jpg",
+"av": {
+"yaw": -1.3,
+"pitch": 14.4,
+"roll": 0.4,
+"sorriso": 0.12,
+"boca": 0.01,
+"bico": 0.0,
+"piscada": 0.19,
+"io": 242.7
+},
+"id": 0.964,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 308.7,
+"io": 225.0
+}
+},
+"forma": {
+"res": 0.0038,
+"olhos": [
+0.944,
+0.948
+]
+}
+},
+"en-manchester-city__rayan-cherki": {
+"nome": "Rayan Cherki",
+"pele": "#cfaea2",
+"foto": {
+"titulo": "File:Rayan Cherki France v Norway 26 June 26-114.jpg",
+"data": [
+2026,
+6,
+26
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ARayan_Cherki_France_v_Norway_26_June_26-114.jpg",
+"av": {
+"yaw": 14.7,
+"pitch": 3.9,
+"roll": 1.0,
+"sorriso": 0.01,
+"boca": 0.07,
+"bico": 0.0,
+"piscada": 0.14,
+"io": 269.2
+},
+"id": 0.954,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 655.1,
+"io": 217.4
+}
+},
+"forma": {
+"res": 0.0038,
+"olhos": [
+0.948,
+0.948
+]
+}
+},
+"en-manchester-city__vitor-reis": {
+"nome": "Vitor Reis",
+"pele": "#855442",
+"foto": {
+"titulo": "File:Vitor-Reis-Palmeiras-Sao-Paulo-ago24.jpg",
+"data": [
+2024,
+8,
+18
+],
+"autor": "NullReason",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AVitor-Reis-Palmeiras-Sao-Paulo-ago24.jpg",
+"av": {
+"yaw": 2.8,
+"pitch": 2.7,
+"roll": 6.2,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.02,
+"piscada": 0.27,
+"io": 164.6
+},
+"id": 0.69,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 100.8,
+"io": 165.8
+}
+},
+"forma": {
+"res": 0.0032,
+"olhos": [
+0.94,
+0.933
+]
+}
+},
+"en-manchester-united__diogo-dalot": {
+"nome": "Diogo Dalot",
+"pele": "#bc9c8a",
+"foto": {
+"titulo": "File:Diogo Dalot USMNT v Portugal Mar 31 2026-169.jpg",
+"data": [
+2026,
+3,
+31
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ADiogo_Dalot_USMNT_v_Portugal_Mar_31_2026-169.jpg",
+"av": {
+"yaw": 14.2,
+"pitch": 8.4,
+"roll": 1.4,
+"sorriso": 0.0,
+"boca": 0.03,
+"bico": 0.01,
+"piscada": 0.09,
+"io": 70.2
+},
+"id": 0.627,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 401.9,
+"io": 71.4
+}
+},
+"forma": {
+"res": 0.0043,
+"olhos": [
+0.975,
+0.972
+]
+}
+},
+"en-manchester-united__harry-maguire": {
+"nome": "Harry Maguire",
+"pele": "#be9c90",
+"foto": {
+"titulo": "File:Harry Maguire Manchester United 16 April 2022.jpg",
+"data": [
+2022,
+4,
+16
+],
+"autor": "Ardfern",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AHarry_Maguire_Manchester_United_16_April_2022.jpg",
+"av": {
+"yaw": -1.4,
+"pitch": 5.6,
+"roll": 4.6,
+"sorriso": 0.43,
+"boca": 0.03,
+"bico": 0.0,
+"piscada": 0.24,
+"io": 167.2
+},
+"id": 0.652,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 83.9,
+"io": 168.5
+}
+},
+"forma": {
+"res": 0.0051,
+"olhos": [
+0.92,
+0.92
+]
+}
+},
+"en-manchester-united__karl-darlow": {
+"nome": "Karl Darlow",
+"pele": "#d39972",
+"foto": {
+"titulo": "File:Karl Darlow 2014.jpg",
+"data": [
+2014,
+7,
+31
+],
+"autor": "james cumberpatch",
+"licenca": "CC BY-SA 2.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AKarl_Darlow_2014.jpg",
+"av": {
+"yaw": -6.9,
+"pitch": 11.2,
+"roll": 5.1,
+"sorriso": 0.29,
+"boca": 0.13,
+"bico": 0.02,
+"piscada": 0.12,
+"io": 172.5
+},
+"id": 0.93,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 644.9,
+"io": 170.9
+}
+},
+"forma": {
+"res": 0.0056,
+"olhos": [
+0.974,
+0.967
+]
+}
+},
+"en-manchester-united__lisandro-martinez": {
+"nome": "Lisandro Martínez",
+"pele": "#cb9178",
+"foto": {
+"titulo": "File:Lisandro Martínez treino 2016.jpg",
+"data": [
+2016,
+8,
+9
+],
+"autor": "Newell's Old Boys",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ALisandro_Mart%C3%ADnez_treino_2016.jpg",
+"av": {
+"yaw": 11.8,
+"pitch": 9.1,
+"roll": 1.4,
+"sorriso": 0.0,
+"boca": 0.03,
+"bico": 0.04,
+"piscada": 0.27,
+"io": 177.1
+},
+"id": 0.523,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 239.3,
+"io": 176.3
+}
+},
+"forma": {
+"res": 0.0043,
+"olhos": [
+0.92,
+0.92
+]
+}
+},
+"en-manchester-united__marcus-rashford": {
+"nome": "Marcus Rashford",
+"pele": "#9e7056",
+"foto": {
+"titulo": "File:Marcus Rashford England v Ghana 23 June 2026-036.jpg",
+"data": [
+2026,
+6,
+23
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMarcus_Rashford_England_v_Ghana_23_June_2026-036.jpg",
+"av": {
+"yaw": -17.7,
+"pitch": 2.6,
+"roll": -0.9,
+"sorriso": 0.01,
+"boca": 0.0,
+"bico": 0.11,
+"piscada": 0.14,
+"io": 214.3
+},
+"id": 0.825,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 538.5,
+"io": 217.3
+}
+},
+"forma": {
+"res": 0.0044,
+"olhos": [
+0.998,
+0.991
+]
+}
+},
+"en-manchester-united__senne-lammens": {
+"nome": "Senne Lammens",
+"pele": "#d9af91",
+"foto": {
+"titulo": "File:Senne Lammens USMNT v Belgium Mar 28 2026-98 (cropped).jpg",
+"data": [
+2026,
+3,
+28
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ASenne_Lammens_USMNT_v_Belgium_Mar_28_2026-98_%28cropped%29.jpg",
+"av": {
+"yaw": -6.9,
+"pitch": -2.9,
+"roll": 0.4,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.01,
+"piscada": 0.17,
+"io": 267.0
+},
+"id": 0.934,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 620.4,
+"io": 235.2
+}
+},
+"forma": {
+"res": 0.0034,
+"olhos": [
+0.986,
+0.989
+]
+}
+},
+"en-newcastle__amar-dedic": {
+"nome": "Amar Dedić",
+"pele": "#ccab8f",
+"foto": {
+"titulo": "File:(2024-09-10 ) FC RB Salzburg gegen SCR Altach 24.jpg",
+"data": [
+2024,
+10,
+19
+],
+"autor": "Werner100359",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3A%282024-09-10_%29_FC_RB_Salzburg_gegen_SCR_Altach_24.jpg",
+"av": {
+"yaw": 15.3,
+"pitch": 15.9,
+"roll": 1.3,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.2,
+"piscada": 0.13,
+"io": 174.2
+},
+"id": 0.945,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 387.7,
+"io": 177.1
+}
+},
+"forma": {
+"res": 0.0034,
+"olhos": [
+0.966,
+0.964
+]
+}
+},
+"en-newcastle__bazoumana-toure": {
+"nome": "Bazoumana Touré",
+"pele": "#7e6258",
+"foto": {
+"titulo": "File:Bazoumana Toure Cote D'Ivoire v Ecuador 14 June 2026-50.jpg",
+"data": [
+2026,
+6,
+14
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ABazoumana_Toure_Cote_D%27Ivoire_v_Ecuador_14_June_2026-50.jpg",
+"av": {
+"yaw": -6.0,
+"pitch": 8.8,
+"roll": 0.8,
+"sorriso": 0.07,
+"boca": 0.0,
+"bico": 0.0,
+"piscada": 0.06,
+"io": 212.5
+},
+"id": 0.883,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 891.5,
+"io": 214.8
+}
+},
+"forma": {
+"res": 0.0044,
+"olhos": [
+0.996,
+0.991
+]
+}
+},
+"en-newcastle__dan-burn": {
+"nome": "Dan Burn",
+"pele": "#c99178",
+"foto": {
+"titulo": "File:Dan Burn England v Ghana 23 June 2026-055.jpg",
+"data": [
+2026,
+6,
+23
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ADan_Burn_England_v_Ghana_23_June_2026-055.jpg",
+"av": {
+"yaw": 15.0,
+"pitch": 5.3,
+"roll": 5.6,
+"sorriso": 0.13,
+"boca": 0.1,
+"bico": 0.0,
+"piscada": 0.24,
+"io": 154.9
+},
+"id": 0.951,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 847.4,
+"io": 155.6
+}
+},
+"forma": {
+"res": 0.0055,
+"olhos": [
+0.92,
+0.928
+]
+}
+},
+"en-newcastle__joelinton": {
+"nome": "Joelinton",
+"pele": "#b4876c",
+"foto": {
+"titulo": "File:Joelinton (cropped).jpg",
+"data": [
+2019,
+5,
+11
+],
+"autor": "Silesia711",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AJoelinton_%28cropped%29.jpg",
+"av": {
+"yaw": 11.1,
+"pitch": 4.3,
+"roll": 5.0,
+"sorriso": 0.0,
+"boca": 0.03,
+"bico": 0.05,
+"piscada": 0.16,
+"io": 193.1
+},
+"id": 0.972,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 111.6,
+"io": 194.2
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.938,
+0.936
+]
+}
+},
+"en-newcastle__malick-thiaw": {
+"nome": "Malick Thiaw",
+"pele": "#c68d70",
+"foto": {
+"titulo": "File:Malick Thiaw Ecuador v Germany 25 June 2026-153.jpg",
+"data": [
+2026,
+6,
+25
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMalick_Thiaw_Ecuador_v_Germany_25_June_2026-153.jpg",
+"av": {
+"yaw": 9.4,
+"pitch": -5.8,
+"roll": 0.2,
+"sorriso": 0.02,
+"boca": 0.0,
+"bico": 0.02,
+"piscada": 0.17,
+"io": 245.7
+},
+"id": 0.918,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 436.2,
+"io": 236.2
+}
+},
+"forma": {
+"res": 0.0046,
+"olhos": [
+0.92,
+0.92
+]
+}
+},
+"en-nottingham-forest__neco-williams": {
+"nome": "Neco Williams",
+"pele": "#cdae99",
+"foto": {
+"titulo": "File:Neco Williams 22122025 (2).jpg",
+"data": [
+2025,
+12,
+22
+],
+"autor": "Timmy96",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ANeco_Williams_22122025_%282%29.jpg",
+"av": {
+"yaw": -13.2,
+"pitch": 10.8,
+"roll": -1.3,
+"sorriso": 0.01,
+"boca": 0.0,
+"bico": 0.01,
+"piscada": 0.16,
+"io": 94.4
+},
+"id": 0.602,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 289.8,
+"io": 94.9
+}
+},
+"forma": {
+"res": 0.0036,
+"olhos": [
+0.968,
+0.952
+]
+}
+},
+"en-nottingham-forest__nikola-milenkovic": {
+"nome": "Nikola Milenković",
+"pele": "#c2a693",
+"foto": {
+"titulo": "File:Nikola Milenković 2018 (cropped).jpg",
+"data": [
+2018,
+6,
+27
+],
+"autor": "Екатерина Лаут",
+"licenca": "CC BY-SA 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ANikola_Milenkovi%C4%87_2018_%28cropped%29.jpg",
+"av": {
+"yaw": -19.7,
+"pitch": -7.1,
+"roll": 6.5,
+"sorriso": 0.18,
+"boca": 0.01,
+"bico": 0.0,
+"piscada": 0.08,
+"io": 473.1
+},
+"id": 0.954,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 285.2,
+"io": 254.4
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.929,
+0.93
+]
+}
+},
+"en-nottingham-forest__ola-aina": {
+"nome": "Ola Aina",
+"pele": "#604537",
+"foto": {
+"titulo": "File:Ola Aina-Nigeria.jpg",
+"data": [
+2017,
+11,
+18
+],
+"autor": "Дмитрий Пукалик",
+"licenca": "CC BY-SA 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AOla_Aina-Nigeria.jpg",
+"av": {
+"yaw": -8.7,
+"pitch": 3.4,
+"roll": -3.3,
+"sorriso": 0.49,
+"boca": 0.02,
+"bico": 0.02,
+"piscada": 0.16,
+"io": 39.8
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 72.4,
+"io": 39.8
+}
+},
+"forma": {
+"res": 0.0047,
+"olhos": [
+0.968,
+0.977
+]
+}
+},
+"en-nottingham-forest__ousmane-diomande": {
+"nome": "Ousmane Diomande",
+"pele": "#725a4f",
+"foto": {
+"titulo": "File:Ousmane Diomandé Cote D'Ivoire v Ecuador 14 June 2026-58.jpg",
+"data": [
+2026,
+6,
+14
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AOusmane_Diomand%C3%A9_Cote_D%27Ivoire_v_Ecuador_14_June_2026-58.jpg",
+"av": {
+"yaw": -17.4,
+"pitch": -10.9,
+"roll": -0.8,
+"sorriso": 0.02,
+"boca": 0.0,
+"bico": 0.24,
+"piscada": 0.12,
+"io": 49.4
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 244.6,
+"io": 49.4
+}
+},
+"forma": {
+"res": 0.0051,
+"olhos": [
+0.987,
+0.998
+]
+}
+},
+"en-nottingham-forest__xaver-schlager": {
+"nome": "Xaver Schlager",
+"pele": "#aa7158",
+"foto": {
+"titulo": "File:20180610 FIFA Friendly Match Austria vs. Brazil Xaver Schlager 850 1680.jpg",
+"data": [
+2018,
+6,
+10
+],
+"autor": "Granada",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3A20180610_FIFA_Friendly_Match_Austria_vs._Brazil_Xaver_Schlager_850_1680.jpg",
+"av": {
+"yaw": -9.7,
+"pitch": 7.8,
+"roll": -3.4,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.03,
+"piscada": 0.2,
+"io": 302.3
+},
+"id": 0.673,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 183.3,
+"io": 224.8
+}
+},
+"forma": {
+"res": 0.0034,
+"olhos": [
+0.968,
+0.96
+]
+}
+},
+"en-sunderland__alan-browne": {
+"nome": "Alan Browne",
+"pele": "#bf9789",
+"foto": {
+"titulo": "File:Alan Browne.jpg",
+"data": [
+2016,
+7,
+25
+],
+"autor": "Preston North End F.C.",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAlan_Browne.jpg",
+"av": {
+"yaw": -2.8,
+"pitch": 15.4,
+"roll": -1.1,
+"sorriso": 0.45,
+"boca": 0.0,
+"bico": 0.01,
+"piscada": 0.09,
+"io": 41.4
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 237.9,
+"io": 41.4
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+1.006,
+1.008
+]
+}
+},
+"en-sunderland__jules-ahoka": {
+"nome": "Jules Ahoka",
+"pele": "#654a3f",
+"foto": {
+"titulo": "File:Jules Ahoka 01082026 (5).jpg",
+"data": [
+2026,
+8,
+1
+],
+"autor": "Timmy96",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AJules_Ahoka_01082026_%285%29.jpg",
+"av": {
+"yaw": -10.1,
+"pitch": 9.3,
+"roll": 4.6,
+"sorriso": 0.18,
+"boca": 0.01,
+"bico": 0.1,
+"piscada": 0.2,
+"io": 185.8
+},
+"id": 0.927,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 949.2,
+"io": 184.1
+}
+},
+"forma": {
+"res": 0.0045,
+"olhos": [
+0.99,
+0.995
+]
+}
+},
+"en-sunderland__nilson-angulo": {
+"nome": "Nilson Angulo",
+"pele": "#89604a",
+"foto": {
+"titulo": "File:Nilson Angulo Cote D'Ivoire v Ecuador 14 June 2026-32.jpg",
+"data": [
+2026,
+6,
+14
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ANilson_Angulo_Cote_D%27Ivoire_v_Ecuador_14_June_2026-32.jpg",
+"av": {
+"yaw": -20.7,
+"pitch": 9.8,
+"roll": 3.7,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.25,
+"piscada": 0.03,
+"io": 46.8
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 241.3,
+"io": 46.8
+}
+},
+"forma": {
+"res": 0.0035,
+"olhos": [
+1.06,
+1.056
+]
+}
+},
+"en-sunderland__noah-sadiki": {
+"nome": "Noah Sadiki",
+"pele": "#856044",
+"foto": {
+"titulo": "File:Noah Sadiki versus Real Betis 2nd August 2025.jpg",
+"data": [
+2025,
+8,
+2
+],
+"autor": "13tez",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ANoah_Sadiki_versus_Real_Betis_2nd_August_2025.jpg",
+"av": {
+"yaw": 19.5,
+"pitch": 12.6,
+"roll": 2.4,
+"sorriso": 0.03,
+"boca": 0.02,
+"bico": 0.14,
+"piscada": 0.13,
+"io": 75.1
+},
+"id": 0.935,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 159.5,
+"io": 74.4
+}
+},
+"forma": {
+"res": 0.0055,
+"olhos": [
+0.928,
+0.93
+]
+}
+},
+"en-tottenham__andy-robertson": {
+"nome": "Andy Robertson",
+"pele": "#c8b09e",
+"foto": {
+"titulo": "File:Andrew Robertson v Russia 2019.jpg",
+"data": [
+2019,
+10,
+10
+],
+"autor": "Анна Джалалян",
+"licenca": "CC BY-SA 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAndrew_Robertson_v_Russia_2019.jpg",
+"av": {
+"yaw": 14.8,
+"pitch": -4.4,
+"roll": -2.9,
+"sorriso": 0.0,
+"boca": 0.02,
+"bico": 0.01,
+"piscada": 0.04,
+"io": 218.2
+},
+"id": 0.675,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 197.2,
+"io": 218.2
+}
+},
+"forma": {
+"res": 0.0032,
+"olhos": [
+0.997,
+0.991
+]
+}
+},
+"en-tottenham__lucas-bergvall": {
+"nome": "Lucas Bergvall",
+"pele": "#cf9f8c",
+"foto": {
+"titulo": "File:Lucas Bergvall France v Sweden 6.30.26-050.jpg",
+"data": [
+2026,
+6,
+30
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ALucas_Bergvall_France_v_Sweden_6.30.26-050.jpg",
+"av": {
+"yaw": 15.9,
+"pitch": 1.9,
+"roll": 3.2,
+"sorriso": 0.0,
+"boca": 0.07,
+"bico": 0.21,
+"piscada": 0.09,
+"io": 208.3
+},
+"id": 0.636,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 465.6,
+"io": 207.0
+}
+},
+"forma": {
+"res": 0.0042,
+"olhos": [
+0.963,
+0.96
+]
+}
+},
+"en-tottenham__marcos-senesi": {
+"nome": "Marcos Senesi",
+"pele": "#d8aa8c",
+"foto": {
+"titulo": "File:Marcos Senesi Argentina v Egypt 7 July 2026-024.jpg",
+"data": [
+2026,
+7,
+7
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMarcos_Senesi_Argentina_v_Egypt_7_July_2026-024.jpg",
+"av": {
+"yaw": -6.9,
+"pitch": -0.6,
+"roll": -1.6,
+"sorriso": 0.0,
+"boca": 0.12,
+"bico": 0.0,
+"piscada": 0.07,
+"io": 224.3
+},
+"id": 0.703,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 1106.1,
+"io": 219.9
+}
+},
+"forma": {
+"res": 0.0038,
+"olhos": [
+0.964,
+0.967
+]
+}
+},
+"en-tottenham__richarlison": {
+"nome": "Richarlison",
+"pele": "#c7a086",
+"foto": {
+"titulo": "File:Richarlison é homenageado na ALES (10.July.2019) 08 (cropped).jpg",
+"data": [
+2019,
+7,
+10
+],
+"autor": "Assembleia Legislativa do Espírito Santo",
+"licenca": "CC BY 2.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ARicharlison_%C3%A9_homenageado_na_ALES_%2810.July.2019%29_08_%28cropped%29.jpg",
+"av": {
+"yaw": -3.6,
+"pitch": 8.4,
+"roll": -2.1,
+"sorriso": 0.14,
+"boca": 0.0,
+"bico": 0.04,
+"piscada": 0.26,
+"io": 327.5
+},
+"id": 0.972,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 333.0,
+"io": 259.8
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.956,
+0.958
+]
+}
+}
+}

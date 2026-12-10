@@ -14,6 +14,7 @@
 //   node tools/rostos-reais/closes-jogo.mjs <pasta> [--q alta] [--hora dia] [--chaves a,b] [--vistas frente,foto,tres4] [--lado 720]
 //     [--suor 0–1] (a pele dos closes, Etapa 5.4: o suor de todos forçado pelo rosto vivo — a calibração contra as fotos em jogo)
 //     [--sem-pele] (a página com ?pele=0: a luz e o relevo da pele de antes)
+//     [--liga br] (item 54: o índice da liga, assets/rostos-reais/<liga>.json; a chave "<liga>-<clube>__<jogador>")
 import fs from 'node:fs';
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from '../lib/navegador.mjs';
@@ -28,13 +29,14 @@ const SUOR = opc('--suor', null), SEM_PELE = args.includes('--sem-pele');
 // os sinais da pose da foto na câmera (conferidos pelo medir_jogo.py: a pose medida no render × a da foto)
 const SY = +opc('--sinal-yaw', 1), SP = +opc('--sinal-pitch', 1);
 fs.mkdirSync(saida, { recursive: true });
-const indice = JSON.parse(fs.readFileSync(path.join(RAIZ, 'assets/rostos-reais/br.json'), 'utf8'));
+const LIGA = opc('--liga', 'br');
+const indice = JSON.parse(fs.readFileSync(path.join(RAIZ, `assets/rostos-reais/${LIGA}.json`), 'utf8'));
 // (--chaves só escolhe quem é FOTOGRAFADO: as páginas e os lados saem sempre do índice inteiro — a mesma luz de antes)
 const so = opc('--chaves', null)?.split(',');
 const chaves = Object.keys(indice).sort();
 // os clubes em ordem e, em cada um, no máximo 11 por página (os que sobram vão para a página seguinte do mesmo clube)
 const porClube = {};
-for (const k of chaves) (porClube[k.slice(3).split('__')[0]] ??= []).push(k);
+for (const k of chaves) (porClube[k.slice(LIGA.length + 1).split('__')[0]] ??= []).push(k);
 const grupos = [];
 for (const [cl, ks] of Object.entries(porClube).sort()) for (let i = 0; i < ks.length; i += 11) grupos.push({ clube: cl, chaves: ks.slice(i, i + 11) });
 const paginas = [];

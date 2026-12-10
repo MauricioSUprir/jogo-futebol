@@ -206,7 +206,8 @@ export function validarFormaGenerica(f) {
   const cadeiras = (Array.isArray(f.cad) ? f.cad.map(corOk).filter(Boolean) : []).slice(0, 4);
   if (!cadeiras.length) cadeiras.push('#3b4246');
   const marcas = (Array.isArray(f.marcas) ? f.marcas : []).filter(m => m && MARCAS.includes(m.tipo)).slice(0, 8).map(m => ({
-    tipo: m.tipo, lado: LADOS.includes(m.lado) ? m.lado : null, n: clamp(Math.round(num(m.n, 0)), 0, N_MARCA[m.tipo] ?? 24), alto: clamp(num(m.alto, 0), 0, 180),
+    // (o telão aceita também o lado 'cantos': um em cada canto, na diagonal — o Estádio Total Match, estadio-tm.js)
+    tipo: m.tipo, lado: LADOS.includes(m.lado) || (m.tipo === 'telao' && m.lado === 'cantos') ? m.lado : null, n: clamp(Math.round(num(m.n, 0)), 0, N_MARCA[m.tipo] ?? 24), alto: clamp(num(m.alto, 0), 0, 180),
     cor: corOk(m.cor), texto: typeof m.texto === 'string' ? m.texto.slice(0, 30) : null,
   }));
   const ent = f.entorno && typeof f.entorno === 'object' ? f.entorno : {};
@@ -1004,6 +1005,25 @@ export function criarPlantaGenerica(formaBruta, opc = {}) {
         const c0 = cobEm(-Math.PI / 2), c1 = cobEm(0);
         const hx = Math.max(CAMPO.meioX + 4, (c1 ? c1.dentro : Fr.fa) + 2), hz = Math.max(CAMPO.meioZ + 4, (c0 ? c0.dentro : Fr.la) + 2);
         out.push({ tipo: 'vigas', hx, hz, y: Math.max(...LADOS.map((_, k) => topoLado(k))) + (C.folga ?? 6) + 6, alto: 7, cor: m.cor ?? '#c62828' });
+      } else if (m.tipo === 'telao' && m.lado === 'cantos') {
+        // um telão em cada canto (o Estádio Total Match: os 4 telões de canto das arenas de hoje — M&T Bank Stadium, Bryant-
+        // Denny —, fora da linha da bola alta: pendurados debaixo da borda de dentro da cobertura sobre a arquibancada do canto,
+        // nunca sobre o campo), na diagonal da 1ª fileira (thDivisa), virados para o meio; 16:9
+        if (abertos) continue;
+        const alt = m.alto ? clamp(m.alto, 4, 12) : 8.4, larg = alt * 16 / 9;
+        for (const th of thDivisa) {
+          const c = cobEm(th);
+          let r = rB(th) + 1.4, y = yTopo(th) + 1.2 + alt / 2 + 0.4, pendurado = false;
+          if (c) {
+            for (const dd of [6, 3, 9, 12]) {
+              const rr = c.dentro + dd, yc = lerp(c.yFora, c.yDentro, (c.fora - rr) / (c.fora - c.dentro)) - 1.8 - alt / 2;
+              const sAbaixo = clamp((rr - rF(th)) / Math.max(1e-6, rB(th) - rF(th)), 0, 1);
+              if (yc - alt / 2 >= perfil(sAbaixo, th) + 3.2) { r = rr; y = yc; pendurado = true; break; }
+            }
+            if (!pendurado) { r = c.fora - 2; y = c.yFora + 1.2 + alt / 2; }
+          }
+          out.push({ tipo: 'telao', k: ladoEm(th), canto: true, x: r * Math.cos(th), z: r * Math.sin(th), y, th, larg, alt, pendurado });
+        }
       } else if (m.tipo === 'telao') {
         // telões em cima dos fundos (um em cada; com lado, só nele)
         const ks = m.lado ? [LADOS.indexOf(m.lado)] : [1, 2];

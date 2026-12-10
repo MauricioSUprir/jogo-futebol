@@ -3700,8 +3700,15 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
 - **Testes**: `teste-estadio-generico` (Node, padrão; os 5 de exemplo + a base inteira: G1 forma válida/quina/túnel, G2
   lugares no degrau e fora dos sólidos, G3 festa, G4 câmera de TV, G5 trilhos do pré-jogo, G6 clássico, G7 desempenho, G8 sem
   forma nada muda, G9 os homônimos: o da mesma cidade com a forma da principal e os do Brasil com forma válida — os de outra
-  cidade com forma entram em G1–G7 como "<chave>|<cidade>"); `teste-prejogo` item 14 com os Aflitos; prints de conferência
-  `tools/prints-estadios.mjs`.
+  cidade com forma entram em G1–G7 como "<chave>|<cidade>"; G10 os lotes entregues do item 55, a lista FIXA de cada lote em
+  `tools/estadios/lotes.json`, e toda entrada com ≥ 30 mil lugares com forma válida); `teste-prejogo` item 14 com os Aflitos;
+  prints de conferência `tools/prints-estadios.mjs` (`--retomar`, `--dpr`).
+- **O forro da cobertura** (revisão do lote 2 do item 55): a face virada para baixo só recebe a luz do hemisfério de baixo, a
+  cor da grama (`cena.js hemiChao`), e o forro saía verde-escuro. `render/estadio-generico.js comForroNeutro` (nos materiais
+  da chapa, da estrutura e da malha de cá, encadeado com a luz falsa e a sombra do estádio) troca no `lights_fragment_begin` a
+  cor de baixo pela luminância dela (o mesmo brilho, cinza) nas faces com a normal do mundo para baixo (y < −0,25; inteira
+  abaixo de −0,7); o resto igual. `FORRO.uNeutro` (1; 0 = como antes) e a troca que não acha o trecho avisa no console.
+  Só desenho (fecho 0); as mesmas chamadas. Teste: `teste-estadio` item 17 (`--so-forro`).
 - **Homônimo de outra cidade com forma própria** (item 8 da FILA: o Estádio Centenário de Caxias do Sul, do Caxias, ×
   o Estadio Centenario de Montevidéu): a entrada da pesquisa (`tools/estadios/pesquisa-forma-homonimos.json`) leva `cidade`; o
   `gerar-formas.mjs` grava a forma no homônimo daquela cidade (`homonimos[chave]`) e o ajuste à mão dele é a chave
@@ -5671,8 +5678,9 @@ por PR (a 1ª: o Brasileirão, `br`).
 - **`main.js ligarRostosReais()`** (só com o TM, `corpo=humano` e a edição pro):
   - baixa os índices de `LIGAS_ROSTOS`;
   - monta o perfil de cada jogador do pedido (`TM.mapa[id]` → o jogador do pedido → a chave
-    `<liga>-${slug(clube)}__${slug(nomeCompleto || name)}`);
-  - entrega tudo em `jog3d.definirPerfis(perfil, {indice, base, ligaDe})`.
+    `<liga>-${slug(clube)}__${slug(nomeCompleto || name)}`; desde o item 54, antes a chave da foto do pedido, `p.foto`);
+  - entrega tudo em `jog3d.definirPerfis(perfil, {indice, base, ligaDe, pastaDe})` (a pasta da liga de cada chave: "as outras
+    ligas", item 54).
 - **`render/humano3d.js`**:
   - os rostos ficam numa `DataArrayTexture`, `CAMADAS` 40, de `LADO_R` 512 na Alta e 256 nas outras qualidades;
   - `camadaDe(chave)` pede a textura na 1ª vez que o jogador é desenhado (0 enquanto não chegou);
@@ -8029,6 +8037,35 @@ mudam. Pesquisa: `PESQUISA-ETAPA5.md` "O físico de cada jogador".
 - O autor do crédito sai do nome do modelo Creator quando a página o usa (`commons_paginas.py autor_da_celula`).
 - O índice, as texturas, as formas e os créditos saem do `processar_liga.py` da árvore; quem não mudou fica com os mesmos bytes.
 
+## Rostos reais — as outras ligas (02/12–10/12; item 54; complementa "Rostos reais — Etapa 5.2", "o v5" e "as fotos melhores")
+
+Uma liga por PR, na ordem en, es, it, de, fr, pt, ar, nl (a 1ª: a Premier League, `en`). SÓ DESENHO (`fecho-hash --diff` 0,
+`hash-igual` e `hash-partida` IGUAIS) e só na edição pro com o corpo humano.
+
+- **A lista**: `main.js LIGAS_ROSTOS` (hoje `['br', 'en']`) é a única fonte. O jogo baixa o `<liga>.json` e o `<liga>-cabelo.json` de
+  cada uma; o `teste-rostos-reais` (R1–R9 e F2–F7 por liga; o F1, o molde, uma vez), o `teste-cabelos` A5 e o `teste-corpo-tela`
+  C20/C34/C35 leem a lista de lá. Liga nova = a entrada na lista + os assets + a cobertura mínima dela no F7 (`MIN_ROSTOS`).
+- **A pasta de cada liga**: a textura, o retângulo do rosto e a forma de uma chave moram em `assets/rostos-reais/<liga>/`, a liga
+  da chave (`ligaDe`). `jog3d.definirPerfis(perfil, {indice, base, ligaDe, pastaDe})` e `humano3d.definirRostos(indice, base,
+  pastaDe)`: `pastaDe(chave)` → a URL da pasta da liga (sem ela, todas em `base`). Antes TODA chave era pedida na pasta do br. O
+  molde continua um só (`../forma-molde.json` de qualquer pasta de liga).
+- **A chave de cada jogador**: primeiro a da FOTO do pedido (`p.foto` com `/assets/jogadores/<chave>.jpg`: o transferido leva a foto
+  do clube de origem, e é ela a chave do índice), depois `<liga>-${slug(clube)}__${slug(nomeCompleto || name)}` em cada liga da
+  lista. Só vale a chave que está no índice: um endereço que chega de outro aparelho no online nunca vira pedido por isso.
+- **O cabelo da liga**: `<liga>-cabelo.json` (`tools/humano/cabelos_fotos.py` com a curadoria `tools/humano/cabelos-curadoria-
+  <liga>.json`; todas as fotos da liga olhadas nas folhas de contato), o mesmo formato do br.
+- **A escolha da foto** de uma liga nova: a régua do ROSTO NOVO de "as fotos melhores" (nitidez ≥ 60, manchas v2 ≤ 8%, SFace ≥ 0,25,
+  o 1º lugar na galeria DA LIGA, o C20 em zero) e a folha das escolhidas olhada (`folha_escolhidas.py`). A 1ª passada é a foto do TM
+  em resolução maior (`fotos_candidatas.py BUSCA_SO_TM=1`, a régua da foto do TM); a 2ª, a busca inteira para quem ficou sem.
+- **A identidade da foto do TM** (`identidade_tm.py`): a foto do TM é a referência de identidade; antes de uma liga entrar, a foto
+  principal do item do Wikidata de cada jogador contra a do TM, e as duvidosas olhadas. A foto do TM que é de outra pessoa sai do TM
+  (o arquivo, a linha do `CREDITOS-imagens.md`, a entrada do `photo-index.js` e a cor do `cores-jogadores.json`; a altura do
+  `fisico.js` fica: vem do item do Wikidata do jogador).
+- **Testes**: `teste-rostos-reais` (as ligas da lista; a que falta reprova no R1), `teste-cabelos` A5 (cada liga), `teste-corpo-tela`
+  C4b (`--so-ligas`: um clube da en em casa e um do br fora, edição pro — todos os rostos carregam com a forma, cada um da pasta da
+  liga dele, nenhum pedido com erro, e o jogador com o nome trocado e a foto do TM no `foto` tem o rosto dele; com a pasta do br de
+  antes, 11/19 e 24 pedidos 404) e C20/C34/C35 (os rostos de todas as ligas).
+
 ## As telas da categoria F (02/12; itens 82, 83, 94, 96, 97, 103, 104, 105 e 110; complementa "Pausa (item 58)", "Tela antes do jogo (item 64)", "Pré-jogo", "Cenas das paradas" e "Placar (17/10)")
 
 - **O minuto dos acréscimos (item 82).** A súmula (`sumula.js`, fora do fecho) põe no gol e no cartão dos acréscimos o campo
@@ -8070,3 +8107,59 @@ mudam. Pesquisa: `PESQUISA-ETAPA5.md` "O físico de cada jogador".
 - **O orçamento do HUD do celular (item 83).** O `teste-hud-minimo` H1g (`--so-grade`) mede a régua do H1 em 19 telas deitadas de
   aparelho, com e sem entalhe, em 4 letras (DejaVu, Roboto, a Inter TM no lugar da SF Pro e a cara do TM). Peça nova no topo ou na
   faixa de baixo do celular passa nele e no H1. O `navegador.mjs` serve o CSS do Google Fonts como `text/css`.
+
+## Estádio Total Match (02/12; a "Arena icônica TM"; complementa "Estádio de cada clube no pré-jogo" e "Estádios de forma genérica")
+Pedido do dono (02/12): "o estádio do total match podia ser bem mais legal né" → a "Arena icônica TM" (forma própria: arena
+fechada de 2 anéis com camarotes, fachada preta com faixas de LED verde que acendem à noite e pulsam no gol, o anel do teto com a
+marca TM, 4 telões nos cantos e a praça da entrada com a marca, vista no pré-jogo). Pesquisa: `PESQUISA-ESTADIO.md` §22. Só
+DESENHO: placas, gols, túnel e bancos são os de `config.js`; `fecho-hash --diff` 0; `hash-igual` e `hash-partida` IGUAIS.
+- **Onde vale**: com `?tm` e o Estádio Total Match de hoje (`identidade.js`: a edição pública, o jogo neutro, a base que não veio e
+  o estádio fora dela — `ident.estadio.real` false). `render/identidade-pagina.js` baixa, só aí e por `import()`, `estadio-tm.js`,
+  `render/estadio-tm.js` (com `render/estadio-generico.js` e `estadio-generico.js`, os da forma genérica) e `assets/tm/logo.png`
+  (`ident.estadio.logoImg`; o símbolo já vinha: `simboloImg`) e liga a planta (`ident.forma3d = {planta, real}`,
+  `ident.estadio.tm = true`). `?estadioTM=0` volta ao Estádio Golaço com o nome do TM. **Sem `?tm` nada muda** (o download do
+  `teste-carga`: nenhum arquivo novo; `render/identidade-pagina.js` +0,9 KB e `render/campo.js` +32 B, a cola). Alternativa (o
+  "Depende do dono" 57): o mesmo estádio também sem `?tm`.
+- **`js/estadio-tm.js`** (puro): `FORMA_TM` = uma forma GENÉRICA da família `arena` (cantos fechados, `retangular_cantos_curvos`;
+  os 4 lados com 2 anéis e camarotes — lá e cá 38 m/29 m, fundos 32 m/25 m —, a cobertura `anel` escura sobre o anel de
+  compressão, a fachada `paineis` preta com o LED #22c55e, as cadeiras `faixas` verde #1e8048 embaixo e grafite #2a312d em cima,
+  o telão `{tipo: 'telao', lado: 'cantos'}`, o entorno `urbano_denso` com morros; 52 mil lugares, ~23 mil torcedores).
+  `criarPlantaTM(opc)` = `criarPlantaGenerica(FORMA_TM, opc)` (a MESMA interface: lugares, sólidos, trilhos, festa, sombra,
+  fotógrafos) + `P.tm = {forma, faixa: {s0, s1} (a face dos camarotes no perfil), teto: [as marcas no teto], praca: {x, z, raio},
+  totem: {x, z, larg, prof, alto, rumo}, teloes, noTotem}` e `P.estadioTM`; o `P.solido` ganha o TOTEM (só com `fora`: o pré-jogo;
+  a faixa do anel mora no sólido da cobertura, os telões são os da planta genérica); o `P.pecasRua` tira as bancas e os mastros de
+  perto do totem. `PECAS_TM` (as medidas), `CORES_TM`, `colunasDaVolta(P, q)` (as colunas da arena genérica: NCOL 96/128/176),
+  `pecasTM(P, q)` → os arrays da malha das peças ({pos, uv, cr, tm, idx}; `aTm` = (tipo, 0 | 1 lado de cá | 2 praça); os tipos 0 a
+  faixa dos camarotes, 1 a faixa do anel e as marcas do teto, 2 as telas, 3 a praça e o totem, −1 a estrutura sem luz),
+  `ATLAS`/`uvDe`/`UV_BR`/`UV_VD` (o atlas 1024 × 512).
+- **O LED**: `ledBrilho(x, z, tipo, U)` (JS) = `ledGLSL(vagas)` (GLSL; GPU = JS no `teste-estadio-tm-tela` E2). `LED_TM`: o brilho
+  de dia e de noite por tipo (de dia a fachada 0,04, as telas 0,55–0,92; de noite 0,85–1), a CHASE da fachada à noite (3 faixas
+  dando a volta, 0,9 rad/s, +0,32), o PULSO do lance (a amplitude = max(suave(0,3; 0,95; excitação), 0,4 · suave(0,5; 1; tensão));
+  a onda do lance mais novo — `uOndaO[0]`, a de `render/emocao.js uniformsOnda` — andando a 80 m/s da origem, piscando a 2,2 Hz,
+  apagando em τ 2,4 s, × 1,35). Os uniforms `uTempo`, `uExcita`, `uTensao`, `uOndaO` são os MESMOS objetos da torcida
+  (`render/torcida.js uniforms`): no jogo por `render/campo.js ligarTorcida → arq.userData.ligarTorcida`, no pré-jogo pelo
+  `materialTorcida` que o `render/prejogo.js` passa ao lado de fora; o `uTempo` por um getter (a torcida troca o número). Nada por
+  quadro. Nunca `PointLight`.
+- **`render/estadio-tm.js`** (three, sob demanda): `ligarForma` = o da genérica; `criarTigela(P, opc)` = a da genérica com as peças
+  do TM DENTRO da malha 'cobertura-estrutura' (a geometria dela + a de `pecasTM`, o material Lambert com o atlas como mapa e
+  textura emissiva, `alphaTest` 0,5, DoubleSide; a estrutura e as lâmpadas de antes pelo `aTm.x` −1/−2: as lâmpadas acesas só à
+  noite, a cor de antes) — **nenhuma chamada de desenho a mais**; o `userData.definirHora` e o `userData.atualizarLod` de sempre
+  ganham a hora (`uLedNoite`) e o lado de cá (`uSemCa` = `cameraNoLadoDeCa`); `userData.ligarTorcida(t)`; `userData.tm = {malha,
+  material, uniforms, atlas, ligada}` (os testes). `criarForaForma(cena, opc, P, pecas)` = o da genérica com a fachada do TM (a MESMA
+  malha: a textura do TM e o LED, só nos texels em que o verde manda; as portas pela hora) e a praça ligada (`uFora` = 1 nos planos
+  de fora, 0 de dentro e no jogo; `fo.tm` para os testes). `desenharAtlas(ident)` (o canvas): a faixa dos camarotes (o símbolo e o
+  nome), a do anel (a marca e o nome), a tela do telão (a marca, os 2 escudos `ident.times[t].escudo.img` e as cores primárias, nada
+  de texto de lance), a marca (o teto, o piso da praça, a face do totem; alfa 0 em volta) e os blocos branco e verde.
+- **`estadio-generico.js`**: o `telao` aceita `lado: 'cantos'` (um em cada canto, na diagonal da 1ª fileira `thDivisa`, 16:9 de
+  8,4 m de altura, pendurado debaixo da borda de dentro da cobertura sobre a arquibancada do canto, `canto: true`); sem ele, os 105
+  estádios da base bit a bit iguais.
+- **Custo** (o celular 844 × 390, Média): o pior plano do pré-jogo 39 chamadas / 126,5 mil triângulos de dia e 39 / 125,9 mil de
+  noite (antes, o Estádio Golaço: 40 / 119,2 mil e 44 / 119,2 mil); a TV do jogo 28 chamadas = 28 (máx), 89,4 → 91,7 mil
+  triângulos; no PC Alta 28 → 29 chamadas (a torcida do alto do lado de cá da arena genérica). O atlas: 1024 × 512 (uma textura).
+- **Testes**: `teste-estadio-tm` (Node, padrão: T1 a forma, T2 os telões de canto fora da linha da bola alta, T3 os lugares, T4 a
+  câmera de TV, T5 os trilhos com o totem, T6 as faixas na face e na testeira, nenhuma cabeça perto e a praça só fora, T7 a sombra,
+  T8 os fotógrafos, T9 o LED e o GLSL com os uniforms da torcida, T10 o custo; reprova na base), `teste-estadio-tm-tela` (navegador,
+  CI: E1 carrega só com `?tm`, E2 GPU = JS, E3 o pulso no gol pelos pixels e pela torcida, E4 a TV sem chamada a mais e o lado de
+  cá, E5 a praça, E6 o pré-jogo ≤ 40 / 130 mil de dia e de noite, E7 sem erro), o Estádio TM no S1 do `teste-sombra-estadio` e no P5
+  do `teste-fotografos`; folhas: `tools/prints-estadio-tm.mjs` (PC Alta e celular Média, dia e noite: os planos do pré-jogo, a TV e
+  o gol); a medida `tools/medir-prejogo-planos.mjs --publica`.

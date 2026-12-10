@@ -1,0 +1,2486 @@
+[
+ {
+  "chave": "estadio carlos tartiere",
+  "nome_oficial": "Estadio Carlos Tartiere",
+  "capacidade": 30500,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "trelica",
+   "altura_m": 34,
+   "notas": "Teto contínuo (2000)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro e azul.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul do Oviedo (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Oviedo, com as montanhas das Astúrias em volta.",
+   "marcos": [
+    "Monte Naranco"
+   ]
+  },
+  "orientacao_graus": 164.4,
+  "foto_confere": true,
+  "notas": "Cantos cheios (OSM: 95% da caixa). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Carlos_Tartiere",
+   "http://www.wikidata.org/wiki/Q1369536",
+   "https://www.openstreetmap.org/way/242234184",
+   "https://www.openstreetmap.org/way/10610083",
+   "foto do TM (es2-oviedo.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio gran canaria",
+  "nome_oficial": "Estadio de Gran Canaria",
+  "capacidade": 32400,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 11,
+   "fundo": 16
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 50,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 50,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Naciente",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 46,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Poniente",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 46,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "balanco",
+   "altura_m": 30,
+   "notas": "Teto só na tribuna."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e2dccb",
+   "cor2": "#fde100",
+   "descricao": "Concreto claro com o amarelo e azul do Las Palmas.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "setores",
+   "texto": "Amarelo e azul (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Siete Palmas, Las Palmas, entre os morros da ilha.",
+   "marcos": []
+  },
+  "orientacao_graus": 8.9,
+  "foto_confere": true,
+  "notas": "A pista saiu em 2014–16: as arquibancadas desceram até o campo (Wikipédia). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Gran_Canaria_Stadium",
+   "http://www.wikidata.org/wiki/Q991419",
+   "https://www.openstreetmap.org/way/838353907",
+   "https://www.openstreetmap.org/way/838329851",
+   "foto do TM (es2-las-palmas.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio martinez valero",
+  "nome_oficial": "Estadio Manuel Martínez Valero",
+  "capacidade": 33732,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 14
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 38,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 38,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "balanco",
+   "altura_m": 28,
+   "notas": "Teto só na tribuna."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e2dccb",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto claro com o verde e branco do Elche.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Verde e branco"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na borda de Elche, entre bairros e palmeirais.",
+   "marcos": []
+  },
+  "orientacao_graus": 175.5,
+  "foto_confere": false,
+  "notas": "Sem foto no TM. Oval de dois anéis (1976). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Mart%C3%ADnez_Valero",
+   "http://www.wikidata.org/wiki/Q953600",
+   "https://www.openstreetmap.org/way/79833556",
+   "https://www.openstreetmap.org/way/79833561"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "la rosaleda",
+  "nome_oficial": "Estadio La Rosaleda",
+  "capacidade": 30044,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 14
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Tetos sobre os lados compridos."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e2dccb",
+   "cor2": "#6cace4",
+   "descricao": "Concreto claro com o azul-celeste e branco do Málaga.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#6cace4",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Azul-celeste e branco (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Málaga, na margem do rio Guadalmedina.",
+   "marcos": [
+    "rio Guadalmedina"
+   ]
+  },
+  "orientacao_graus": 3.7,
+  "foto_confere": true,
+  "notas": "Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_La_Rosaleda",
+   "http://www.wikidata.org/wiki/Q695879",
+   "https://www.openstreetmap.org/way/146539049",
+   "https://www.openstreetmap.org/way/146539044",
+   "foto do TM (es-malaga.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "mestalla",
+  "nome_oficial": "Camp de Mestalla",
+  "capacidade": 49430,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Central",
+    "aneis": 3,
+    "altura_m": 36,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A única coberta, de três anéis."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Grada Central",
+    "aneis": 3,
+    "altura_m": 34,
+    "profundidade_m": 40,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Muito íngreme."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Gol Gran",
+    "aneis": 3,
+    "altura_m": 32,
+    "profundidade_m": 38,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Gol Xicotet",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 32,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "balanco",
+   "altura_m": 40,
+   "notas": "Teto só na tribuna central."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#ef7d1a",
+   "descricao": "Concreto com o laranja, preto e branco do Valencia.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#ef7d1a",
+    "#1c1c1c",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Laranja e preto com VCF (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No bairro de Mestalla, colado na Avinguda de Suècia.",
+   "marcos": []
+  },
+  "orientacao_graus": 11.5,
+  "foto_confere": true,
+  "notas": "O estádio mais íngreme da Espanha; o Nou Mestalla ainda não está pronto. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Mestalla_Stadium",
+   "http://www.wikidata.org/wiki/Q202762",
+   "https://www.openstreetmap.org/way/8082830",
+   "https://www.openstreetmap.org/way/24044927",
+   "foto do TM (es-valencia.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "ramon sanchez pizjuan",
+  "nome_oficial": "Estadio Ramón Sánchez-Pizjuán",
+  "capacidade": 43883,
+  "tipo": "tigela",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Preferencia",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Fondo / Gol Norte",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 38,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Gol Norte",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 38,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Gol Sur",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 38,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#2f3337",
+   "sustentacao": "balanco",
+   "altura_m": 32,
+   "notas": "Teto só na preferência (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e2dccb",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro com o grande mosaico de cerâmica na fachada principal (Santiago del Campo, 1982).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho com SEVILLA em branco (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Nervión, Sevilha, entre prédios.",
+   "marcos": []
+  },
+  "orientacao_graus": 5.6,
+  "foto_confere": true,
+  "notas": "Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Ram%C3%B3n_S%C3%A1nchez-Pizju%C3%A1n_Stadium",
+   "http://www.wikidata.org/wiki/Q275429",
+   "https://www.openstreetmap.org/way/22742138",
+   "https://www.openstreetmap.org/way/22742144",
+   "foto do TM (es-sevilla.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "rcde stadium",
+  "nome_oficial": "RCDE Stadium",
+  "capacidade": 40500,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lateral",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Gol Nord",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Gol Sud",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e8e8e6",
+   "sustentacao": "trelica",
+   "altura_m": 36,
+   "notas": "Teto contínuo com a treliça branca à mostra (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e6e7e8",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis brancos e azuis.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul com RCD ESPANYOL em branco (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Entre Cornellà e El Prat, ao lado de rodovias e do rio Llobregat.",
+   "marcos": [
+    "rio Llobregat"
+   ]
+  },
+  "orientacao_graus": 9.6,
+  "foto_confere": true,
+  "notas": "O OSM não tem o contorno: medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/RCDE_Stadium",
+   "http://www.wikidata.org/wiki/Q473223",
+   "https://www.openstreetmap.org/way/111793518",
+   "foto do TM (es-espanyol.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "reale arena",
+  "nome_oficial": "Reale Arena (Anoeta)",
+  "capacidade": 39913,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Desceu até o campo quando a pista saiu (2017–19)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e8e8e6",
+   "sustentacao": "trelica",
+   "altura_m": 34,
+   "notas": "Teto contínuo novo."
+  },
+  "fachada": {
+   "estilo": "membrana",
+   "cor": "#1d5fa8",
+   "cor2": "#e6e7e8",
+   "descricao": "A pele azul translúcida que envolve o estádio com o letreiro REALE ARENA (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Azul e branco da Real Sociedad"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Amara, San Sebastián, junto do rio Urumea, com os morros em volta.",
+   "marcos": [
+    "rio Urumea"
+   ]
+  },
+  "orientacao_graus": 143.5,
+  "foto_confere": true,
+  "notas": "A pista saiu na reforma de 2017–19 (Wikipédia). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Anoeta_Stadium",
+   "http://www.wikidata.org/wiki/Q917845",
+   "https://www.openstreetmap.org/way/1426500083",
+   "https://www.openstreetmap.org/way/38622725",
+   "foto do TM (es-real-sociedad.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "riazor",
+  "nome_oficial": "Estadio Abanca-Riazor",
+  "capacidade": 32490,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Pabellón",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Marathón",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e8e8e6",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Teto contínuo."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e6e7e8",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis brancos e azuis da reforma.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Azul e branco do Deportivo"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "orla",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "A Coruña, de frente para a praia de Riazor.",
+   "marcos": [
+    "praia de Riazor",
+    "oceano Atlântico"
+   ]
+  },
+  "orientacao_graus": 77.2,
+  "foto_confere": true,
+  "notas": "Colado no campo e na orla (OSM: 25–34 m). Medidas pelo OSM.",
+  "fontes": [
+   "http://www.wikidata.org/wiki/Q3399382",
+   "https://www.openstreetmap.org/way/34237293",
+   "https://www.openstreetmap.org/way/34237294",
+   "foto do TM (es-deportivo-la-coruna.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "st jakob park",
+  "nome_oficial": "St. Jakob-Park",
+  "capacidade": 38512,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegentribüne",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Muttenzerkurve",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Gästesektor",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e1e4e6",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Teto contínuo."
+  },
+  "fachada": {
+   "estilo": "membrana",
+   "cor": "#d7dde2",
+   "cor2": "#c8102e",
+   "descricao": "A pele translúcida que acende à noite em vermelho e azul.",
+   "led": "#c8102e"
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1d4f91"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho e azul do Basel"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "pele_led",
+    "descricao": "A pele da fachada que acende em vermelho e azul",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Na saída de Basileia, junto da ferrovia e perto do Reno.",
+   "marcos": [
+    "rio Reno"
+   ]
+  },
+  "orientacao_graus": 113.1,
+  "foto_confere": true,
+  "notas": "Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/St._Jakob-Park",
+   "http://www.wikidata.org/wiki/Q190010",
+   "https://www.openstreetmap.org/way/24887273",
+   "https://www.openstreetmap.org/way/24887272",
+   "foto do TM (ch-basel.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stade de geneve",
+  "nome_oficial": "Stade de Genève",
+  "capacidade": 30084,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Principale",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Nord",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Sud",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e1e4e6",
+   "sustentacao": "trelica",
+   "altura_m": 30,
+   "notas": "Teto contínuo (2003)."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#c3cdd3",
+   "cor2": "#7b1f2a",
+   "descricao": "Vidro e painéis com o grená do Servette.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#7b1f2a",
+    "#9aa1a6"
+   ],
+   "padrao": "misto",
+   "texto": "Grená e cinza"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "La Praille, entre galpões e a ferrovia, com o Salève ao fundo.",
+   "marcos": [
+    "Salève"
+   ]
+  },
+  "orientacao_graus": 177.8,
+  "foto_confere": true,
+  "notas": "Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_de_Gen%C3%A8ve",
+   "http://www.wikidata.org/wiki/Q215295",
+   "https://www.openstreetmap.org/way/80962096",
+   "https://www.openstreetmap.org/way/311021104",
+   "foto do TM (ch-servette.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stadion wankdorf",
+  "nome_oficial": "Stadion Wankdorf",
+  "capacidade": 31783,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegentribüne",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Ostkurve",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Westkurve",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#3a3d40",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Teto contínuo com painéis solares."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#c3cdd3",
+   "cor2": "#fde100",
+   "descricao": "Vidro e o amarelo e preto do Young Boys; o centro comercial embaixo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e preto"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Wankdorf, Berna, entre a ferrovia e a feira BEA.",
+   "marcos": []
+  },
+  "orientacao_graus": 117.5,
+  "foto_confere": true,
+  "notas": "Cantos cheios (OSM: 99% da caixa).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadion_Wankdorf",
+   "http://www.wikidata.org/wiki/Q194479",
+   "https://www.openstreetmap.org/way/32485183",
+   "https://www.openstreetmap.org/way/48124462",
+   "foto do TM (ch-young-boys.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "diyarbakir stadium",
+  "nome_oficial": "Diyarbakır Stadyumu",
+  "capacidade": 33000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribün",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribün",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kale arkası",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Kale arkası",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e8e8e6",
+   "sustentacao": "trelica",
+   "altura_m": 34,
+   "notas": "Teto contínuo (2018)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e6e7e8",
+   "cor2": "#c8102e",
+   "descricao": "Painéis claros.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1f7a3a",
+    "#fde100"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho, verde e amarelo do Amedspor"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na periferia de Diyarbakır, entre terrenos abertos.",
+   "marcos": []
+  },
+  "orientacao_graus": 1.2,
+  "foto_confere": true,
+  "notas": "O contorno do OSM é o complexo: medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Diyarbak%C4%B1r_Stadium",
+   "http://www.wikidata.org/wiki/Q20988336",
+   "https://www.openstreetmap.org/way/674429982",
+   "https://www.openstreetmap.org/way/675333817",
+   "foto do TM (tr-amedspor.jpg)"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "gaziantep stadium",
+  "nome_oficial": "Gaziantep Stadyumu (Kalyon)",
+  "capacidade": 33000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribün",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribün",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kale arkası",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Kale arkası",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e8e8e6",
+   "sustentacao": "trelica",
+   "altura_m": 34,
+   "notas": "Teto contínuo (2017)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#b8262e",
+   "cor2": "#1c1c1c",
+   "descricao": "As lâminas verticais vermelhas que envolvem o oval (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e preto"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na periferia de Gaziantep.",
+   "marcos": []
+  },
+  "orientacao_graus": 179.4,
+  "foto_confere": true,
+  "notas": "Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Gaziantep_Stadium",
+   "http://www.wikidata.org/wiki/Q17512849",
+   "https://www.openstreetmap.org/way/475533317",
+   "https://www.openstreetmap.org/way/622175385",
+   "foto do TM (tr-gaziantep-fk.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "kocaeli stadium",
+  "nome_oficial": "Kocaeli Stadyumu",
+  "capacidade": 34000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribün",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribün",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kale arkası",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Kale arkası",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e8e8e6",
+   "sustentacao": "trelica",
+   "altura_m": 34,
+   "notas": "Teto contínuo (2018)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e6e7e8",
+   "cor2": "#1f7a3a",
+   "descricao": "Painéis brancos com a faixa verde e o nome KOCAELİ STADYUMU (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e preto do Kocaelispor"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "morros",
+   "agua": "mar",
+   "descricao": "İzmit, perto do golfo de İzmit.",
+   "marcos": [
+    "golfo de İzmit"
+   ]
+  },
+  "orientacao_graus": 0.7,
+  "foto_confere": true,
+  "notas": "Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Kocaeli_Stadium",
+   "http://www.wikidata.org/wiki/Q19611724",
+   "https://www.openstreetmap.org/relation/9509541",
+   "https://www.openstreetmap.org/way/685267008",
+   "foto do TM (tr-kocaelispor.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "konya buyuksehir stadyumu",
+  "nome_oficial": "Konya Büyükşehir Stadyumu",
+  "capacidade": 42000,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribün",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribün",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kale arkası",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Kale arkası",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e8e8e6",
+   "sustentacao": "trelica",
+   "altura_m": 38,
+   "notas": "Totalmente coberto (Wikipédia)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#f2f2f0",
+   "cor2": "#1f7a3a",
+   "descricao": "A fachada de triângulos brancos e verdes, de tela semitransparente que acende à noite (Wikipédia e foto do TM).",
+   "led": "#1f7a3a"
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "setores",
+   "texto": "Verde e branco do Konyaspor"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Selçuklu, na periferia de Konya.",
+   "marcos": []
+  },
+  "orientacao_graus": 179.6,
+  "foto_confere": true,
+  "notas": "Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Konya_Metropolitan_Municipality_Stadium",
+   "http://www.wikidata.org/wiki/Q7009690",
+   "https://www.openstreetmap.org/way/1208378509",
+   "https://www.openstreetmap.org/way/527090983",
+   "foto do TM (tr-konyaspor.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "new samsun 19 mayis stadium",
+  "nome_oficial": "Samsun Yeni 19 Mayıs Stadyumu",
+  "capacidade": 33000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribün",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribün",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kale arkası",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Kale arkası",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e8e8e6",
+   "sustentacao": "trelica",
+   "altura_m": 34,
+   "notas": "Teto contínuo (2017)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c8102e",
+   "cor2": "#f2f2f0",
+   "descricao": "Painéis vermelhos e brancos.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do Samsunspor"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "Em Tekkeköy, perto da costa do Mar Negro.",
+   "marcos": [
+    "Mar Negro"
+   ]
+  },
+  "orientacao_graus": 1.0,
+  "foto_confere": true,
+  "notas": "Inaugurado em 2017 com 34,4 mil lugares (Wikipédia). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Samsun_19_May%C4%B1s_Stadium",
+   "https://www.openstreetmap.org/relation/8677343",
+   "https://www.openstreetmap.org/way/558363387",
+   "foto do TM (tr-samsunspor.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "papara park",
+  "nome_oficial": "Papara Park (Şenol Güneş Spor Kompleksi)",
+  "capacidade": 40000,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribün",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 50,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribün",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 50,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kale arkası",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 50,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Kale arkası",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 50,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e8e8e6",
+   "sustentacao": "trelica",
+   "altura_m": 38,
+   "notas": "Teto contínuo (2016)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#7b1f2a",
+   "cor2": "#6cace4",
+   "descricao": "Painéis grená e azul-claro do Trabzonspor.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#7b1f2a",
+    "#6cace4"
+   ],
+   "padrao": "setores",
+   "texto": "Grená e azul-claro"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "orla",
+   "relevo": "morros",
+   "agua": "mar",
+   "descricao": "Akyazı, Trabzon, na beira do Mar Negro.",
+   "marcos": [
+    "Mar Negro"
+   ]
+  },
+  "orientacao_graus": 24.0,
+  "foto_confere": true,
+  "notas": "Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/%C5%9Eenol_G%C3%BCne%C5%9F_Sports_Complex",
+   "http://www.wikidata.org/wiki/Q7012155",
+   "https://www.openstreetmap.org/relation/7093416",
+   "https://www.openstreetmap.org/way/470197421",
+   "foto do TM (tr-trabzonspor.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "sukru saracoglu stadium",
+  "nome_oficial": "Şükrü Saracoğlu Stadyumu (Chobani)",
+  "capacidade": 47000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Maraton",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Açık Tribün",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kale arkası",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Kale arkası",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e8e8e6",
+   "sustentacao": "trelica",
+   "altura_m": 36,
+   "notas": "Teto contínuo."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#fde100",
+   "cor2": "#1f3557",
+   "descricao": "Painéis com o amarelo e azul-marinho do Fenerbahçe.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1f3557"
+   ],
+   "padrao": "faixas",
+   "texto": "Amarelo e azul-marinho"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "Kadıköy, no lado asiático de Istambul, perto do Mar de Mármara.",
+   "marcos": [
+    "Mar de Mármara"
+   ]
+  },
+  "orientacao_graus": 154.4,
+  "foto_confere": true,
+  "notas": "Cantos cheios (OSM: 96% da caixa).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/%C5%9E%C3%BCkr%C3%BC_Saraco%C4%9Flu_Stadium",
+   "http://www.wikidata.org/wiki/Q222865",
+   "https://www.openstreetmap.org/way/66321024",
+   "https://www.openstreetmap.org/way/128542335",
+   "foto do TM (tr-fenerbahce.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "tupras stadyumu",
+  "nome_oficial": "Tüpraş Stadyumu (Beşiktaş)",
+  "capacidade": 42000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Numaralı",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Kale arkası / Doğu",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kapalı",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Eski Açık",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#d8cfb9",
+   "sustentacao": "trelica",
+   "altura_m": 36,
+   "notas": "Teto contínuo cor de areia (2016; foto do TM)."
+  },
+  "fachada": {
+   "estilo": "aberto",
+   "cor": "#e2dccb",
+   "cor2": "#1c1c1c",
+   "descricao": "A fachada clássica de arcos do antigo İnönü mantida na entrada.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Preto e branco do Beşiktaş"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "colunas",
+    "descricao": "A colunata clássica do antigo İnönü na fachada, 24 colunas",
+    "posicao": "principal"
+   }
+  ],
+  "entorno": {
+   "tipo": "orla",
+   "relevo": "morros",
+   "agua": "mar",
+   "descricao": "Na beira do Bósforo, em Beşiktaş, ao lado do Palácio Dolmabahçe.",
+   "marcos": [
+    "Bósforo",
+    "Palácio Dolmabahçe"
+   ]
+  },
+  "orientacao_graus": 142.1,
+  "foto_confere": true,
+  "notas": "O contorno do OSM inclui a praça; medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Be%C5%9Fikta%C5%9F_Stadium",
+   "http://www.wikidata.org/wiki/Q14914703",
+   "https://www.openstreetmap.org/way/1328815936",
+   "https://www.openstreetmap.org/way/440559216",
+   "foto do TM (tr-besiktas.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "geodis park",
+  "nome_oficial": "GEODIS Park",
+  "capacidade": 30000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "The Backline (North)",
+    "aneis": 1,
+    "altura_m": 22,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "O maior setor de pé da MLS."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "trelica",
+   "altura_m": 34,
+   "notas": "Cobertura sobre todos os lugares (Populous, 2022)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#2b2f33",
+   "cor2": "#e8c22a",
+   "descricao": "Painéis escuros e o dourado do Nashville SC.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#e8c22a",
+    "#1f3557"
+   ],
+   "padrao": "setores",
+   "texto": "Dourado e azul-marinho"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No antigo parque de exposições de Nashville.",
+   "marcos": [
+    "Nashville Fairgrounds"
+   ]
+  },
+  "orientacao_graus": 163.6,
+  "foto_confere": true,
+  "notas": "O maior estádio de futebol só para o futebol nos EUA (2022). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Geodis_Park",
+   "http://www.wikidata.org/wiki/Q47528203",
+   "https://www.openstreetmap.org/way/1056868015",
+   "https://www.openstreetmap.org/way/1056868016",
+   "foto do TM (us-nashville-sc.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "lumen field",
+  "nome_oficial": "Lumen Field",
+  "capacidade": 37722,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 9,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Sideline",
+    "aneis": 3,
+    "altura_m": 46,
+    "profundidade_m": 64,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Coberto pelo arco do teto."
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Sideline",
+    "aneis": 3,
+    "altura_m": 46,
+    "profundidade_m": 64,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Coberto pelo arco do teto."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "South End",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 50,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Hawks Nest (North End)",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 40,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "O fundo aberto para o centro da cidade e o telão."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "arco",
+   "altura_m": 64,
+   "notas": "Os dois tetos em arco sobre os lados (cobrem ~70% dos lugares)."
+  },
+  "fachada": {
+   "estilo": "trelica",
+   "cor": "#8c9096",
+   "cor2": "#1f3557",
+   "descricao": "A treliça de aço e os arcos do teto à mostra.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f3557",
+    "#6cace4"
+   ],
+   "padrao": "misto",
+   "texto": "Azul-marinho e azul"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "telao",
+    "descricao": "Telão sobre o fundo norte aberto",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "SoDo, Seattle, ao lado do T-Mobile Park e da baía de Elliott.",
+   "marcos": [
+    "T-Mobile Park",
+    "Elliott Bay",
+    "Space Needle"
+   ]
+  },
+  "orientacao_graus": 0.0,
+  "foto_confere": true,
+  "notas": "O estádio da NFL inteiro tem 68 mil lugares; a capacidade da MLS fecha os anéis de cima (o TM dá 37,7 mil). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Lumen_Field",
+   "http://www.wikidata.org/wiki/Q612736",
+   "https://www.openstreetmap.org/relation/5838734",
+   "https://www.openstreetmap.org/way/174251770",
+   "foto do TM (us-seattle-sounders.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "mercedes benz stadium",
+  "nome_oficial": "Mercedes-Benz Stadium",
+  "capacidade": 42500,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 9,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Sideline",
+    "aneis": 3,
+    "altura_m": 48,
+    "profundidade_m": 66,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Sideline",
+    "aneis": 3,
+    "altura_m": 48,
+    "profundidade_m": 66,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "End zone",
+    "aneis": 2,
+    "altura_m": 36,
+    "profundidade_m": 56,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "End zone (janela da cidade)",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 50,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "retratil",
+   "material": "membrana",
+   "cor": "#e8ecee",
+   "sustentacao": "trelica",
+   "altura_m": 70,
+   "notas": "O teto retrátil de 8 pétalas de ETFE que abre como o diafragma de uma câmera."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#b9bfc4",
+   "cor2": "#7c848b",
+   "descricao": "As placas prateadas em ângulo e os panos de vidro e ETFE (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho e preto"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "cubo",
+    "descricao": "O telão em halo de 360° pendurado no meio do teto",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No centro de Atlanta, ao lado do Centennial Olympic Park.",
+   "marcos": [
+    "Centennial Olympic Park",
+    "State Farm Arena"
+   ]
+  },
+  "orientacao_graus": 68.7,
+  "foto_confere": true,
+  "notas": "O estádio da NFL inteiro tem 71 mil lugares; a capacidade da MLS fecha parte do anel de cima (o TM dá 42,5 mil). O OSM não tem o campo: medidas pelo contorno.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Mercedes-Benz_Stadium",
+   "http://www.wikidata.org/wiki/Q7007552",
+   "https://www.openstreetmap.org/way/536744534",
+   "foto do TM (us-atlanta-united.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "arena lviv",
+  "nome_oficial": "Arena Lviv",
+  "capacidade": 34915,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Zakhidna",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Skhidna",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Pivnichna",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Pivdenna",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e1e4e6",
+   "sustentacao": "trelica",
+   "altura_m": 36,
+   "notas": "Teto contínuo (Euro 2012)."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#9aa6b0",
+   "cor2": "#1d4f91",
+   "descricao": "Vidro e painéis cinza.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "setores",
+   "texto": "Amarelo e azul"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No sul de Lviv, entre campos abertos.",
+   "marcos": []
+  },
+  "orientacao_graus": 1.0,
+  "foto_confere": true,
+  "notas": "Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Arena_Lviv",
+   "http://www.wikidata.org/wiki/Q215399",
+   "https://www.openstreetmap.org/relation/5715364",
+   "https://www.openstreetmap.org/way/1092813978",
+   "foto do TM (ru-shakhtar-donetsk.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "chornomorets stadium",
+  "nome_oficial": "Chornomorets Stadium",
+  "capacidade": 34164,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Zakhidna",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 50,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Skhidna",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 50,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Pivnichna",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 50,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Pivdenna",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 50,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e1e4e6",
+   "sustentacao": "trelica",
+   "altura_m": 36,
+   "notas": "Teto contínuo (2011); parte danificada por um drone em agosto de 2026 (Wikipédia)."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#9aa6b0",
+   "cor2": "#1d4f91",
+   "descricao": "Vidro e painéis.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e preto do Chornomorets"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "No Parque Shevchenko de Odesa, de frente para o Mar Negro.",
+   "marcos": [
+    "Parque Shevchenko",
+    "Mar Negro"
+   ]
+  },
+  "orientacao_graus": 0.2,
+  "foto_confere": true,
+  "notas": "Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Chornomorets_Stadium",
+   "http://www.wikidata.org/wiki/Q190797",
+   "https://www.openstreetmap.org/way/439144333",
+   "https://www.openstreetmap.org/way/352967267",
+   "foto do TM (ru-chornomorets.jpg)"
+  ],
+  "confianca": "media"
+ }
+]
