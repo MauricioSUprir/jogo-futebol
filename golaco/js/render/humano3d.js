@@ -1019,9 +1019,12 @@ export function criarHumano3D(cena, dados, opc = {}) {
     get malhaCabelos() { return cab?.malha ?? null; },
     /** As juntas DESENHADAS da pose po (a postura do desenho por cima: esqueleto.js postura), em out (NJ·3). */
     postura(po, v, peso, out, fis = null) { return E.postura(po, v, peso, out, fis); },
-    /** O índice dos rostos reais ({chave: {nome, pele, foto}}) e a pasta das texturas (edição pro). */
-    definirRostos(indice, base) {
-      rost.indice = indice; rost.base = base;
+    /**
+     * O índice dos rostos reais ({chave: {nome, pele, foto}}) e a pasta das texturas (edição pro). pastaDe(chave) → a pasta da
+     * LIGA da chave (item 54: cada liga na sua, assets/rostos-reais/<liga>/; sem ela, todas em `base` — o br de antes).
+     */
+    definirRostos(indice, base, pastaDe = null) {
+      rost.indice = indice; rost.base = base; rost.pastaDe = pastaDe;
       uniforms.uPisoRosto.value = PISO_ROSTO;
       rost.molde ??= fetch(new URL('../forma-molde.json', base)).then(r => (r.ok ? r.json() : null)).then(aplicarMolde).catch(() => null);
     },
@@ -1037,7 +1040,7 @@ export function criarHumano3D(cena, dados, opc = {}) {
       if (!rost.pendentes.has(chave) && rost.prox < CAMADAS) {
         rost.pendentes.add(chave);
         const camada = rost.prox++;
-        carregarRosto(chave, new URL(chave + '.webp', rost.base).href, camada).catch(e => console.warn('rosto', chave, e));
+        carregarRosto(chave, new URL(chave + '.webp', rost.pastaDe?.(chave) ?? rost.base).href, camada).catch(e => console.warn('rosto', chave, e));
       }
       return 0;
     },

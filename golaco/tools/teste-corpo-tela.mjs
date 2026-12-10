@@ -6,6 +6,10 @@
 //   C3 sem o ?corpo=humano nada muda: o corpo não é baixado (nenhum pedido a assets/jogador nem a humano3d.js);
 //   C4 rostos reais (Etapa 5.2, a versão de teste da edição PRO do TM): num pedido pro com jogadores do índice
 //      (assets/rostos-reais/br.json), cada um com rosto real pede a textura dele e todas carregam (carregados = pedidos ≥ 3);
+//   C4b os rostos de DUAS LIGAS no mesmo jogo (item 54: cada liga na sua pasta, assets/rostos-reais/<liga>/): um pedido pro com
+//      um clube da Premier League em casa e um do Brasileirão fora — todos os rostos pedidos carregam (cada um com a forma),
+//      cada um da pasta da liga dele (nenhum pedido a assets/rostos-reais respondido com erro) e um jogador achado só pela FOTO
+//      do pedido (o nome trocado, a foto do TM no `foto`: o transferido que leva a foto do clube de origem) tem o rosto dele;
 //   C5 na edição PÚBLICA (o mesmo pedido) e sem o TM nada de rosto real é pedido (nenhum pedido a assets/rostos-reais);
 //   C6 patrocínios (só a versão de teste da pro): no mesmo pedido pro, as máscaras dos logos das camisas reais são
 //      pedidas e todas carregam (carregados = pedidos ≥ 3); C7 na pública nada de patrocínio é pedido;
@@ -99,7 +103,9 @@
 // base do cabelo 3D e da forma (71c3035c) reprovam o C4 (sem formas), o C12a–C14, o C16 e o C17; na do v3 (73c85c01), o C20
 // (9 rostos com mancha), o C21 e o C22; na do rosto vivo (3c230e3e), o C23–C27 (não há estadio.vivo); na da pele dos closes
 // (9bc23b0e), o C28–C33 (não há a pele no material) — o C30 com o pescoço ~38 L* abaixo do rosto pela luz.
-//   node tools/teste-corpo-tela.mjs [--so-pro] [--so-cabelo] [--so-vivo] [--so-pele] [--so-manchas] [--prints <pasta>]   (--so-pro: só o pedido pro — C4,
+// O C4b (item 54) reprova na base: lá não há o índice da Premier League (e, com ele, a textura da en era pedida na pasta do br).
+// O C20, o C34 e o C35 medem os rostos de TODAS as ligas de main.js LIGAS_ROSTOS.
+//   node tools/teste-corpo-tela.mjs [--so-pro] [--so-cabelo] [--so-vivo] [--so-pele] [--so-manchas] [--so-ligas] [--prints <pasta>]   (--so-ligas: só o C4b e o C8; --so-pro: só o pedido pro — C4, C4b,
 //   C6, C8–C14, C17–C27; --so-cabelo: só o cabelo — C1, C3, C8, C12–C16; --so-vivo: só o rosto vivo — C4, C8, C23–C27;
 //   --so-pele: só a pele dos closes — C4, C8, C22, C28–C33; --so-manchas: só as manchas e a cor das texturas — C20, C34, C35; --prints: grava os closes do C9, do C13, da forma, do C21/C22, do rosto
 //   vivo e da pele)
@@ -117,7 +123,13 @@ const URL0 = '?demo=1&semente=4&hora=dia&replay=0&comemoracao=0';
 const SO_VIVO = process.argv.includes('--so-vivo');    // só o rosto vivo (C4, C8, C23–C27)
 const SO_PELE = process.argv.includes('--so-pele');    // só a pele dos closes (C4, C8, C22, C28–C33)
 const SO_MANCHAS = process.argv.includes('--so-manchas');   // só as manchas e a cor das texturas dos rostos (C20, C34, C35)
-const SO_PRO = process.argv.includes('--so-pro') || SO_VIVO || SO_PELE || SO_MANCHAS;
+const SO_LIGAS = process.argv.includes('--so-ligas');   // só os rostos de duas ligas no mesmo jogo (C4b, C8)
+const SO_PRO = process.argv.includes('--so-pro') || SO_VIVO || SO_PELE || SO_MANCHAS || SO_LIGAS;
+// as ligas dos rostos reais: a MESMA lista que o jogo carrega (main.js LIGAS_ROSTOS)
+const LIGAS_ROSTOS = (() => {
+  const m = /const LIGAS_ROSTOS = \[([^\]]*)\]/.exec(fs.readFileSync(path.join(RAIZ, 'js/main.js'), 'utf8'));
+  return m ? [...m[1].matchAll(/'([a-z0-9]+)'/g)].map(x => x[1]) : ['br'];
+})();
 const SO_CABELO = process.argv.includes('--so-cabelo');   // só o cabelo 3D (C1, C3, C8, C12–C16)
 const PRINTS = process.argv.includes('--prints') ? process.argv[process.argv.indexOf('--prints') + 1] : null; // os closes do C9 (conferência)
 
@@ -719,30 +731,86 @@ async function formaNoRosto(pg) {
  * tools/lib/manchas-rosto.mjs com as regiões do molde).
  */
 async function manchasNosRostos(pg) {
-  return pg.evaluate(async () => {
+  return pg.evaluate(async ligas => {
     const { manchasRosto, manchasRosto2, marcosNoRetangulo, corDaPele, deltaE00, hexLab } = await import(new URL('tools/lib/manchas-rosto.mjs', location.href).href);
     const base = new URL('assets/rostos-reais/', location.href);
-    const [ind, molde] = await Promise.all(['br.json', 'forma-molde.json'].map(a => fetch(new URL(a, base)).then(r => r.json())));
+    // (item 54: os rostos de todas as ligas; cada chave na pasta da liga dela)
+    const molde = await fetch(new URL('forma-molde.json', base)).then(r => r.json()), ind = {}, ligaDe = {};
+    for (const l of ligas) {
+      const t = await fetch(new URL(l + '.json', base)).then(r => (r.ok ? r.json() : {}));
+      for (const [k, v] of Object.entries(t)) { ind[k] = v; ligaDe[k] = l; }
+    }
     if (!molde.rosto?.testa) return { erro: 'o molde sem as regiões do rosto (rosto.testa, rosto.macas)' };
     const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
     const com = []; let n = 0;
     // C34/C35 (v5): as manchas v2 e a cor da pele no RETÂNGULO DO ROSTO (o que o close mostra), com os marcos do molde
     const v2 = molde.rosto.marcos ? [] : null, marcos = molde.rosto.marcos ? marcosNoRetangulo(molde.rosto.marcos, molde.rosto.ret, 512) : null;
     for (const k of Object.keys(ind)) {
-      const im = new Image(); im.src = new URL('br/' + k + '.webp', base).href; await im.decode();
+      const im = new Image(); im.src = new URL(ligaDe[k] + '/' + k + '.webp', base).href; await im.decode();
       cv.width = im.width; cv.height = im.height; g.drawImage(im, 0, 0);
       const r = manchasRosto(g.getImageData(0, 0, cv.width, cv.height).data, cv.width, molde.rosto);
       n++;
       if (r.pior > 0) com.push(`${k.slice(3)} (${r.regioes.filter(x => x.manchas.length).map(x => x.nome + ' ' + x.manchas.map(m => (100 * m.frac).toFixed(1) + '%/' + m.prof).join(',')).join('; ')})`);
       if (v2) {
-        const id = new Image(); id.src = new URL('br/' + k + '.rosto.webp', base).href; await id.decode();
+        const id = new Image(); id.src = new URL(ligaDe[k] + '/' + k + '.rosto.webp', base).href; await id.decode();
         cv.width = 512; cv.height = 512; g.drawImage(id, 0, 0, 512, 512);
         const px = g.getImageData(0, 0, 512, 512).data, m2 = manchasRosto2(px, 512, marcos), cor = corDaPele(px, 512, marcos);
-        v2.push({ k: k.slice(3), frac: m2.frac, n: m2.n, salp: m2.salpicado, de: deltaE00(cor, hexLab(ind[k].pele)), cor: cor.map(x => +x.toFixed(1)), pele: ind[k].pele });
+        v2.push({ k: k.slice(3), liga: ligaDe[k], frac: m2.frac, n: m2.n, salp: m2.salpicado, de: deltaE00(cor, hexLab(ind[k].pele)), cor: cor.map(x => +x.toFixed(1)), pele: ind[k].pele });
       }
     }
     return { n, com, v2 };
-  });
+  }, LIGAS_ROSTOS);
+}
+/**
+ * C4b (item 54): os rostos de DUAS LIGAS no mesmo jogo — um clube da 2ª liga da lista (a Premier League) em casa e um do br
+ * fora, edição pro. Um jogador da casa vai com o nome trocado e a FOTO do TM no `foto` (o transferido: o main.js acha o rosto
+ * pela foto antes do clube e do nome). Devolve o estado dos rostos, os endereços pedidos e os que responderam com erro.
+ */
+async function rostosDuasLigas() {
+  const lerInd = l => { const a = path.join(RAIZ, `assets/rostos-reais/${l}.json`); return fs.existsSync(a) ? JSON.parse(fs.readFileSync(a, 'utf8')) : {}; };
+  const maior = (ind, l) => {
+    const pc = {};
+    for (const k of Object.keys(ind)) (pc[k.slice(l.length + 1).split('__')[0]] ??= []).push(k);
+    return Object.entries(pc).sort((a, b) => b[1].length - a[1].length)[0] ?? null;
+  };
+  const l2 = LIGAS_ROSTOS.find(l => l !== 'br') ?? 'en';
+  const i1 = lerInd('br'), i2 = lerInd(l2), c1 = maior(i1, 'br'), c2 = maior(i2, l2);
+  if (!c1 || !c2) return { erro: `sem o índice ${!c2 ? 'da ' + l2 : 'do br'} (assets/rostos-reais/${!c2 ? l2 : 'br'}.json)` };
+  const casa = timeTM(c2[0].replace(/-/g, ' '), 'CAS', '4-3-3', 80, 11), fora = timeTM(c1[0].replace(/-/g, ' '), 'VIS', '4-2-3-1', 80, 23);
+  casa.players.forEach((p, i) => { if (c2[1][i]) p.nomeCompleto = i2[c2[1][i]].nome; });
+  fora.players.forEach((p, i) => { if (c1[1][i]) p.nomeCompleto = i1[c1[1][i]].nome; });
+  // o transferido: o nome trocado, a foto do TM no pedido (a chave só pela foto)
+  const kFoto = c2[1][Math.min(2, c2[1].length - 1)], iFoto = Math.min(2, c2[1].length - 1);
+  casa.players[iFoto].nomeCompleto = 'Nome Trocado Teste';
+  // (de OUTRA origem: o tm-fotos.js não a pede — o servidor do teste não serve o TM —, e o main.js só lê a chave do endereço)
+  casa.players[iFoto].foto = `http://outra-origem.invalid/legacy-total-match/assets/jogadores/${kFoto}.jpg`;
+  const ped = { v: 2, id: 'rr2l', titulo: 'R', origem: 'teste', userSide: 'home', controle: null, edicao: 'pro',
+    partida: { neutro: true, publico: 0.8, classico: false, nomeClassico: null, competicao: 'Teste' }, home: casa, away: fora };
+  const nav = await abrir({ largura: 1280, altura: 720 });
+  await nav.contexto.addInitScript(([id, j]) => { localStorage.setItem('tm3d:pedido:' + id, j); }, [ped.id, JSON.stringify(ped)]);
+  const pedidos = [], ruins = [];
+  nav.pagina.on('request', r => pedidos.push(r.url()));
+  nav.pagina.on('response', r => { if (r.status() >= 400 && /assets\/rostos-reais\//.test(r.url())) ruins.push(`${r.status()} ${r.url().replace(/^.*rostos-reais\//, '')}`); });
+  nav.pagina.on('requestfailed', r => { if (/assets\/rostos-reais\//.test(r.url())) ruins.push(`falhou ${r.url().replace(/^.*rostos-reais\//, '')}`); });
+  await nav.pagina.goto(srv.url + `index.html?tm=${ped.id}&q=media&replay=0&comemoracao=0&prejogo=0&hora=dia&corpo=humano&mocap=0&fisico=0`, { waitUntil: 'load' });
+  await nav.pagina.waitForFunction(() => window.__golaco && window.__golaco.pronto, null, { timeout: 180000 });
+  await nav.pagina.waitForFunction(() => window.__golaco.estadio.corpo?.pronto || window.__golaco.estadio.corpo?.erro, null, { timeout: 120000 }).catch(() => {});
+  await nav.pagina.evaluate(() => { const g = window.__golaco; g.relogio.usarManual(true); for (let i = 0; i < 60; i++) g.relogio.avancar(1000 / 60); });
+  // (um quadro por segundo, com a página livre entre eles: com a máquina carregada, o waitForFunction que desenha a cada 100 ms
+  // deixava a página sem folga e o molde não chegava em 90 s; com folga, os 19 chegam em ~10 s)
+  let r = null;
+  for (let t = 0; t < 120; t++) {
+    r = await nav.pagina.evaluate(() => { window.__golaco.relogio.avancar(1000 / 60); return window.__golaco.estadio.corpo?.rostos ?? null; });
+    if (r && r.pedidos > 0 && r.carregados >= r.pedidos && r.formas >= r.carregados) break;
+    await new Promise(ok => setTimeout(ok, 1000));
+  }
+  const lista = await nav.pagina.evaluate(() => window.__golaco.estadio.cabelos.lista() ?? []);
+  const err = nav.erros.slice();
+  await nav.navegador.close();
+  const rr = pedidos.filter(u => /assets\/rostos-reais\/[a-z0-9]+\/[^/]+\.webp$/.test(u) && !/\.rosto\.webp$/.test(u)).map(u => u.replace(/^.*rostos-reais\//, ''));
+  const foraDaPasta = rr.filter(u => { const [pasta, arq] = u.split('/'); return !arq.startsWith(pasta + '-'); });
+  return { r, l2, c1: c1[0], c2: c2[0], kFoto, chaveFoto: lista.find(x => x.chave === kFoto)?.chave ?? null, ruins, err, foraDaPasta,
+    porLiga: Object.fromEntries(['br', l2].map(l => [l, rr.filter(u => u.startsWith(l + '/')).length])) };
 }
 /**
  * C21 e C22: o close de FRENTE (a 1,1 m e 15°) com o shader de sempre e com as variantes sem o retângulo do rosto (C21) e sem o
@@ -990,7 +1058,12 @@ async function cabelosNaTela(pg) {
   const out = {};
   await pg.evaluate(() => { const g = window.__golaco; g.relogio.usarManual(true); document.documentElement.classList.add('sem-hud'); });
   const cab = JSON.parse(fs.readFileSync(path.join(RAIZ, 'assets/rostos-reais/br-cabelo.json'), 'utf8')).jogadores;
-  await pg.waitForFunction(() => { const c = window.__golaco.estadio.corpo?.cabelos; window.__golaco.relogio.avancar(1000 / 60); return c?.pronto || c?.erro; }, null, { timeout: 60000, polling: 200 }).catch(() => {});
+  // (um quadro DESENHADO por volta, sem andar o relógio: o lance do C12b e do C14 não depende de quanto a carga demorou — item 54)
+  for (let i = 0; i < 120; i++) {
+    const ok = await pg.evaluate(() => { const g = window.__golaco, c = g.estadio.corpo?.cabelos; g.desenhar(); return !!(c?.pronto || c?.erro); });
+    if (ok) break;
+    await new Promise(ok2 => setTimeout(ok2, 500));
+  }
   const lista = await pg.evaluate(() => window.__golaco.estadio.cabelos?.lista?.() ?? null);
   out.estado = await pg.evaluate(() => window.__golaco.estadio.corpo?.cabelos ?? null);
   const fotos = (lista ?? []).filter(x => x.origem === 'foto');
@@ -1008,6 +1081,19 @@ async function cabelosNaTela(pg) {
     return true;
   }, [id, ang, d, fov]);
   const foto = async () => (await pg.screenshot({ type: 'png', timeout: 180000 })).toString('base64');
+  // o PAR conferido (C12b, C14): o quadro A, o B e o A de novo; se o A mudou sozinho, algo chegou no meio (o que chega depois do
+  // pronto: um módulo sob demanda, o impostor da torcida) e o par se refaz. Com o índice da 2ª liga dos rostos reais (item 54) a
+  // carga mudou de tempo e a torcida inteira mudava entre o A e o B do C14 (250 mil px; o cabelo, nada)
+  const par = async (fazA, fazB) => {
+    let A, B;
+    for (let t = 0; t < 4; t++) {
+      await fazA(); A = await foto(); await fazB(); B = await foto(); await fazA();
+      if ((await foto()) === A) break;
+      await new Promise(r => setTimeout(r, 1500));
+    }
+    await fazB();   // (termina no B, como antes: a máscara da parte do C12b é tirada sem o cabelo forçado)
+    return [A, B];
+  };
   // (só desenha: sem avançar o relógio, a torcida e as bandeiras ficam no mesmo quadro — o que muda é só o cabelo)
   const forcar = m => pg.evaluate(m => { window.__golaco.estadio.cabelos.forcar(m); window.__golaco.desenhar(); }, m);
   // (cores claras: o cabelo pintado na textura do rosto é escuro, a diferença fica nítida)
@@ -1021,8 +1107,7 @@ async function cabelosNaTela(pg) {
     const alvo = await pg.evaluate(() => { const g = window.__golaco; return g.mundo.jogadores.filter(j => j.time === 0 && j.posicao !== 'GOL')[3]?.id ?? null; });
     await pg.evaluate(() => window.__golaco.pausar(true));
     if (alvo != null && await mirar(alvo, 0, 0.9, 26)) {
-      await forcar({ [alvo]: BP }); const A = await foto();
-      await forcar({ [alvo]: { estilo: 'nenhum' } }); const B = await foto();
+      const [A, B] = await par(() => forcar({ [alvo]: BP }), () => forcar({ [alvo]: { estilo: 'nenhum' } }));
       await varianteCorpo(pg, 'parte', '', MASCARA_PARTE); const M = await foto(); await varianteCorpo(pg, null);
       out.close = { id: alvo, ...(await compararCabelo(pg, A, B, M, 0.08 * pxm(0.9, 26))) };
       // C14: OCULTA no mesmo jogador. (a) só a cabeça: a instância do cabelo dele some (as visíveis caem 1); (b) a cabeça e o
@@ -1032,8 +1117,7 @@ async function cabelosNaTela(pg) {
       await pg.evaluate(id => { const c = window.__golaco.estadio.cabelos; c.ocultar({ [id]: c.OCULTA.cabeca }); window.__golaco.desenhar(); }, alvo);
       const visOc = await pg.evaluate(() => window.__golaco.estadio.corpo.cabelos.visiveis);
       await pg.evaluate(id => { const c = window.__golaco.estadio.cabelos; c.ocultar({ [id]: c.OCULTA.cabeca | c.OCULTA.tronco }); }, alvo);
-      await forcar({ [alvo]: BP }); const OA = await foto();
-      await forcar({ [alvo]: { estilo: 'nenhum' } }); const OB = await foto();
+      const [OA, OB] = await par(() => forcar({ [alvo]: BP }), () => forcar({ [alvo]: { estilo: 'nenhum' } }));
       await pg.evaluate(() => window.__golaco.estadio.cabelos.ocultar(null));
       out.oculta = { visCom, visOc, ...(await compararCabelo(pg, OA, OB, null, 0)) };
       if (PRINTS) { fs.mkdirSync(PRINTS, { recursive: true }); fs.writeFileSync(path.join(PRINTS, 'cabelo-oculta-com.png'), Buffer.from(OA, 'base64')); fs.writeFileSync(path.join(PRINTS, 'cabelo-oculta-sem.png'), Buffer.from(OB, 'base64')); }
@@ -1584,8 +1668,28 @@ async function rostosNoPedido(edicao) {
   await nav.pagina.waitForFunction(() => window.__golaco && window.__golaco.pronto, null, { timeout: 180000 });
   await nav.pagina.waitForFunction(() => window.__golaco.estadio.corpo?.pronto || window.__golaco.estadio.corpo?.erro, null, { timeout: 120000 }).catch(() => {});
   await nav.pagina.evaluate(() => { const g = window.__golaco; g.relogio.usarManual(true); for (let i = 0; i < 60; i++) g.relogio.avancar(1000 / 60); });
-  // as texturas entram uma a uma, a cada quadro: espera todas (ou 20 s)
-  await nav.pagina.waitForFunction(() => { const c = window.__golaco.estadio.corpo, r = c?.rostos, l = c?.logos; window.__golaco.relogio.avancar(1000 / 60); return r && r.pedidos > 0 && r.carregados >= r.pedidos && l && l.pedidos > 0 && l.carregados >= l.pedidos; }, null, { timeout: 20000, polling: 100 }).catch(() => {});
+  // as texturas entram uma a uma, a cada quadro: espera todas (ou 30 s). Um quadro DESENHADO por volta, sem andar o relógio (item
+  // 54): antes cada volta da espera andava um passo da partida, e o lance medido embaixo (a pose, quem está perto da câmera)
+  // dependia de quanto a carga demorava — com o índice da 2ª liga a carga mudou de tempo e o C11a e o C12b passaram a medir outro
+  // lance. Assim o lance é sempre o dos 60 passos de cima
+  for (let i = 0; i < 120; i++) {
+    const ok = await nav.pagina.evaluate(() => { const g = window.__golaco, c = g.estadio.corpo, r = c?.rostos, l = c?.logos; g.desenhar(); return !!(r && r.pedidos > 0 && r.carregados >= r.pedidos && l && l.pedidos > 0 && l.carregados >= l.pedidos); });
+    if (ok) break;
+    await new Promise(ok2 => setTimeout(ok2, 250));
+  }
+  // (as medidas de baixo comparam quadros e variantes do shader no MESMO quadro: o que chega sozinho depois do pronto — os módulos
+  // sob demanda que desenham, as cadeiras com o torcedor 3D e os fotógrafos — não pode chegar no meio delas. Com o índice da 2ª
+  // liga dos rostos reais (item 54) a carga mudou de tempo e eles chegavam entre o A e o B do C12b e do C14 (a torcida inteira,
+  // 250 mil px). Espera com a página livre: pedidos já, e prontos os que esta página carrega (o mocap e o físico estão desligados)
+  for (let i = 0; i < 60; i++) {
+    const ok = await nav.pagina.evaluate(() => {
+      const g = window.__golaco; g.sobDemanda.ja(); const e = g.sobDemanda.estado;
+      return e.replay && e.editor && e.cenas && e.cadeiras && e.pausa && e.fotografos;
+    });
+    if (ok) break;
+    await new Promise(ok2 => setTimeout(ok2, 1000));
+  }
+  await nav.pagina.evaluate(() => window.__golaco.desenhar());
   const r = await nav.pagina.evaluate(() => window.__golaco.estadio.corpo?.rostos ?? null);
   const lg = await nav.pagina.evaluate(() => window.__golaco.estadio.corpo?.logos ?? null);
   let nuca = null;
@@ -1621,10 +1725,18 @@ async function rostosNoPedido(edicao) {
   await nav.navegador.close();
   return { r, lg, nuca, decais, forma, cabelos, manchas, copia, vivo, pele, err, baixou: pedidos.filter(u => /assets\/rostos-reais\//.test(u)), baixouPat: pedidos.filter(u => /assets\/tm\/patrocinios/.test(u)) };
 }
-let rPro = null, rPub = null;
-try { rPro = await rostosNoPedido('pro'); erros.push(...rPro.err.map(e => 'rostos pro: ' + e)); } catch (e) { erros.push('rostos pro: ' + e.message); }
+let rPro = null, rPub = null, r2l = null;
+if (!SO_LIGAS) try { rPro = await rostosNoPedido('pro'); erros.push(...rPro.err.map(e => 'rostos pro: ' + e)); } catch (e) { erros.push('rostos pro: ' + e.message); }
 if (!SO_PRO && !SO_CABELO) try { rPub = await rostosNoPedido('publica'); erros.push(...rPub.err.map(e => 'rostos pública: ' + e)); } catch (e) { erros.push('rostos pública: ' + e.message); }
-meta('C4 rostos reais na edição pro: cada jogador com rosto pede a textura e todas carregam, cada uma com a sua forma',
+if (!SO_MANCHAS && !SO_VIVO && !SO_PELE && !SO_CABELO) {
+  try { r2l = await rostosDuasLigas(); erros.push(...(r2l.err ?? []).map(e => 'rostos de duas ligas: ' + e)); } catch (e) { r2l = { erro: e.message }; }
+  const r = r2l?.r;
+  meta('C4b os rostos de duas ligas no mesmo jogo: todos carregam com a forma, cada um da pasta da liga dele, nenhum pedido com erro; o jogador achado pela foto do pedido tem o rosto',
+    r ? `${r2l.c2} (${r2l.l2}) × ${r2l.c1} (br): ${r.carregados}/${r.pedidos} carregados, ${r.formas} formas; texturas por liga ${Object.entries(r2l.porLiga).map(([l, n]) => l + ' ' + n).join(', ')}; fora da pasta ${r2l.foraDaPasta.length}; com erro ${r2l.ruins.length}${r2l.ruins.length ? ' (' + r2l.ruins.slice(0, 2).join(', ') + ')' : ''}; pela foto ${r2l.chaveFoto ? 'sim' : 'não'} (${r2l.kFoto})` : (r2l?.erro ?? 'não abriu'),
+    'carregados = pedidos = formas; ≥ 3 de cada liga; 0; 0; sim',
+    r && r.pedidos >= 6 && r.carregados === r.pedidos && r.formas === r.carregados && Object.values(r2l.porLiga).every(n => n >= 3) && !r2l.foraDaPasta.length && !r2l.ruins.length && r2l.chaveFoto === r2l.kFoto);
+}
+if (!SO_LIGAS) meta('C4 rostos reais na edição pro: cada jogador com rosto pede a textura e todas carregam, cada uma com a sua forma',
   rPro?.r ? `${clube}: índice ${rPro.r.indice ? 'sim' : 'não'}; ${rPro.r.carregados}/${rPro.r.pedidos} carregados (${nomes.length} no índice); ${rPro.r.formas ?? 0} formas, ${rPro.r.vertices ?? 0} vértices no molde` : 'sem índice ou não abriu',
   'carregados = pedidos ≥ 3; formas = carregados', rPro?.r && rPro.r.indice && rPro.r.pedidos >= 3 && rPro.r.carregados === rPro.r.pedidos && rPro.r.formas === rPro.r.carregados && rPro.r.vertices > 0);
 {
@@ -1816,7 +1928,8 @@ meta('C2 triângulos dos jogadores ≤ o teto (Média 60 mil no celular, Alta 12
   `celular ${h?.maxTri ?? '-'}; PC ${pc?.maxTri ?? '-'}`, '≤ 60000; ≤ 120000', h && pc && h.maxTri <= 6e4 && pc.maxTri <= 1.2e5 && pc.corpo?.pronto);
 meta('C8 sem erro no console', erros.length ? erros.slice(0, 3).join(' | ').slice(0, 300) : '0', '0', erros.length === 0);
 
-if (SO_PRO) for (let i = res.length - 1; i >= 0; i--) if (!/^C([4689]|9b|10|11[ab]|12[ab]|13|14|1[789]|2[0-9]|3[0-5]) /.test(res[i].nome)) res.splice(i, 1);
+if (SO_PRO) for (let i = res.length - 1; i >= 0; i--) if (!/^C([4689]|4b|9b|10|11[ab]|12[ab]|13|14|1[789]|2[0-9]|3[0-5]) /.test(res[i].nome)) res.splice(i, 1);
+if (SO_LIGAS) for (let i = res.length - 1; i >= 0; i--) if (!/^C(4b|8) /.test(res[i].nome)) res.splice(i, 1);
 if (SO_MANCHAS) for (let i = res.length - 1; i >= 0; i--) if (!/^C(20|34|35) /.test(res[i].nome)) res.splice(i, 1);
 if (SO_PELE) for (let i = res.length - 1; i >= 0; i--) if (!/^C([48]|22|2[89]|3[0-3]) /.test(res[i].nome)) res.splice(i, 1);
 if (SO_VIVO) for (let i = res.length - 1; i >= 0; i--) if (!/^C([48]|2[3-7]) /.test(res[i].nome)) res.splice(i, 1);

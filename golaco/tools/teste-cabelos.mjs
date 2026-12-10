@@ -10,8 +10,9 @@
 //   A4 a escolha determinística: o mesmo jogador dá o mesmo penteado e a mesma cor (foto, look do TM, sorteio do id) em duas
 //      chamadas; o `look.hair` do TM cobre os 7 valores; os fictícios cobrem ≥ 10 penteados em 2000 ids e a mistura pelo tom
 //      de pele (o black power e os dreads só nos escuros); o 'nenhum' dos testes dá null;
-//   A5 a cobertura: TODA foto do Brasileirão no TM (legacy-total-match/assets/jogadores/br-*.jpg) tem penteado e cor no
-//      br-cabelo.json (penteado da lista, cor '#rrggbb', a origem), toda chave dos rostos reais (br.json) também, e nenhuma
+//   A5 a cobertura: em CADA liga dos rostos reais (main.js LIGAS_ROSTOS; item 54: o br e a Premier League) TODA foto da liga
+//      no TM (legacy-total-match/assets/jogadores/<liga>-*.jpg) tem penteado e cor no <liga>-cabelo.json (penteado da lista,
+//      cor '#rrggbb', a origem; conferido nas folhas de contato), toda chave dos rostos reais (<liga>.json) também, e nenhuma
 //      chave sobrando sem foto;
 //   A6 nas poses do JOGO (partidas IA × IA com os cabeceios e os mergulhos do goleiro, a pose do anim.js, a pele do
 //      esqueleto.js como no shader): o cabelo rígido no osso da cabeça (o vértice do cabelo a distância constante dos vértices
@@ -234,19 +235,27 @@ const CURTOS = ['degrade', 'moicano', 'curto_liso', 'curto_espetado', 'topete'];
 // ------------------------------------------------------------------------------------------------------------ A5
 {
   const FOTOS = path.join(RAIZ, '../legacy-total-match/assets/jogadores');
-  const arqC = path.join(RAIZ, 'assets/rostos-reais/br-cabelo.json');
-  const ok = fs.existsSync(arqC) && fs.existsSync(FOTOS);
-  const C = ok ? JSON.parse(fs.readFileSync(arqC, 'utf8')).jogadores : {};
-  const fotos = ok ? fs.readdirSync(FOTOS).filter(f => /^br-.*\.jpg$/.test(f)).map(f => f.slice(0, -4)) : [];
-  const rostos = JSON.parse(fs.readFileSync(path.join(RAIZ, 'assets/rostos-reais/br.json'), 'utf8'));
-  const faltam = fotos.filter(k => !C[k]), sobram = Object.keys(C).filter(k => !fotos.includes(k));
-  const ruins = Object.entries(C).filter(([, v]) => CD.IDX_ESTILO[v.estilo] == null || !/^#[0-9a-f]{6}$/i.test(v.cor ?? '') || !v.origem);
-  const semRosto = Object.keys(rostos).filter(k => !C[k]);
-  const conta = {};
-  for (const v of Object.values(C)) conta[v.estilo] = (conta[v.estilo] ?? 0) + 1;
-  reg('A5 a cobertura: toda foto do Brasileirão no TM tem penteado e cor (br-cabelo.json), os rostos reais também, nenhuma sobrando',
-    `${fotos.length} fotos, ${Object.keys(C).length} no arquivo; faltam ${faltam.length}${faltam.length ? ' (ex.: ' + faltam[0] + ')' : ''}, sobram ${sobram.length}, inválidos ${ruins.length}, rostos sem ${semRosto.length}; ${Object.entries(conta).sort((a, b) => b[1] - a[1]).map(([e, n]) => `${e} ${n}`).join(', ')}`,
-    '≥ 273 fotos; 0; 0; 0; 0', ok && fotos.length >= 273 && !faltam.length && !sobram.length && !ruins.length && !semRosto.length);
+  // as ligas dos rostos reais: a MESMA lista que o jogo carrega (main.js LIGAS_ROSTOS); o mínimo de fotos de cada uma no TM
+  const ml = /const LIGAS_ROSTOS = \[([^\]]*)\]/.exec(fs.readFileSync(path.join(RAIZ, 'js/main.js'), 'utf8'));
+  const LIGAS = ml ? [...ml[1].matchAll(/'([a-z0-9]+)'/g)].map(x => x[1]) : [];
+  const MIN_FOTOS = { br: 273, en: 440 };
+  for (const lg of LIGAS) {
+    const arqC = path.join(RAIZ, `assets/rostos-reais/${lg}-cabelo.json`), arqR = path.join(RAIZ, `assets/rostos-reais/${lg}.json`);
+    const ok = fs.existsSync(arqC) && fs.existsSync(FOTOS);
+    const C = ok ? JSON.parse(fs.readFileSync(arqC, 'utf8')).jogadores : {};
+    const fotos = ok ? fs.readdirSync(FOTOS).filter(f => f.startsWith(lg + '-') && f.endsWith('.jpg')).map(f => f.slice(0, -4)) : [];
+    const rostos = fs.existsSync(arqR) ? JSON.parse(fs.readFileSync(arqR, 'utf8')) : {};
+    const faltam = fotos.filter(k => !C[k]), sobram = Object.keys(C).filter(k => !fotos.includes(k));
+    const ruins = Object.entries(C).filter(([, v]) => CD.IDX_ESTILO[v.estilo] == null || !/^#[0-9a-f]{6}$/i.test(v.cor ?? '') || !v.origem);
+    const semRosto = Object.keys(rostos).filter(k => !C[k]);
+    const conta = {};
+    for (const v of Object.values(C)) conta[v.estilo] = (conta[v.estilo] ?? 0) + 1;
+    const min = MIN_FOTOS[lg] ?? 1;
+    reg(`A5 a cobertura (${lg}): toda foto da liga no TM tem penteado e cor (${lg}-cabelo.json), os rostos reais também, nenhuma sobrando`,
+      `${fotos.length} fotos, ${Object.keys(C).length} no arquivo; faltam ${faltam.length}${faltam.length ? ' (ex.: ' + faltam[0] + ')' : ''}, sobram ${sobram.length}, inválidos ${ruins.length}, rostos sem ${semRosto.length}; ${Object.entries(conta).sort((a, b) => b[1] - a[1]).map(([e, n]) => `${e} ${n}`).join(', ')}`,
+      `≥ ${min} fotos; 0; 0; 0; 0`, ok && fotos.length >= min && !faltam.length && !sobram.length && !ruins.length && !semRosto.length);
+  }
+  if (!LIGAS.length) reg('A5 a cobertura: as ligas dos rostos reais (main.js LIGAS_ROSTOS)', 'a lista não foi achada', 'existe', false);
 }
 
 // ------------------------------------------------------------------------------------------------------------ A6

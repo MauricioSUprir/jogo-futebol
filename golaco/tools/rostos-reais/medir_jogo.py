@@ -10,14 +10,14 @@
 #       bochechas e a testa) — o render × a foto;
 #   também a pose medida no render × a da foto (confere a câmera do closes-jogo.mjs).
 # Uso: python -I medir_jogo.py <golaco> <pasta dos closes> <manifesto.json (a foto de origem: escolhida.arquivo)> <modelos>
-#        <saida.json>
+#        <saida.json> [--liga br]   (item 54: a liga do índice e da galeria)
 import sys, os, json, glob, math, numpy as np, cv2
 import mediapipe as mp
 from mediapipe.tasks import python as mpt
 from mediapipe.tasks.python import vision
 
 G, pasta, manif, modelos, saida = sys.argv[1:6]
-LIGA = 'br'
+LIGA = sys.argv[sys.argv.index('--liga') + 1] if '--liga' in sys.argv else 'br'
 idx = json.load(open(os.path.join(G, 'assets/rostos-reais', LIGA + '.json')))
 mapa = json.load(open(os.path.join(pasta, 'mapa.json')))['jogadores']
 man = json.load(open(manif))

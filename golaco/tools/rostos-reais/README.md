@@ -172,6 +172,34 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
      rosto, 11 com a busca inteira (2 candidatas, recusadas) e todos com a própria foto do TM grande (2 passam nos limites da
      foto do TM, recusadas olhando: os olhos borrados do JPEG antigo e a nitidez 34). As fotos de jogo do Commons saem quase
      todas de lado, de cima ou com a boca aberta: em 148 fotos do TM grandes, yaw 71, pitch 48, sorriso 28, boca 22.
+4e. **As outras ligas (02/12–10/12; item 54: "os rostos reais das outras ligas na pro, uma liga por PR"; a 1ª: a Premier League,
+   `en`).** O processo é o mesmo do br (v5, a escolha pela medida do 4d); o que muda numa liga NOVA:
+   - **A 1ª passada é a foto do TM em resolução maior** (`fotos_candidatas.py` com `BUSCA_SO_TM=1`: só o arquivo do Commons que o
+     TM já mostra — o mesmo jogador por construção, a licença lida na página —, pela miniatura de 1280 e, sem ela, a própria foto
+     de 220²), pela régua da foto do TM (`neutra_tm`: |yaw| ≤ 21°, pitch −13…16°, |roll| ≤ 15°, boca ≤ 0,15, sorriso ≤ 0,6, bico
+     ≤ 0,45, olhos abertos; os olhos a ≥ 45 px na grande e ≥ 28 px na de 220²). ~1,5 pedido por jogador: na en, 445 jogadores em
+     ~25 min, 130 com candidata (102 pela grande, 28 pela de 220²).
+   - **A 2ª passada é a busca inteira** (o Wikidata, a categoria, a busca de imagens; `BUSCA_TM=1`, `BUSCA_N=20`, `BUSCA_OK=3`)
+     para quem ficou sem candidata, os clubes alternados (todo clube anda junto), num laço que retoma depois dos 429 (o cache em
+     disco guarda tudo). Na en: 291 de 315 vistos (o resto fica para o próximo PR), 82 com candidata (130 candidatas).
+   - **A identidade da PRÓPRIA foto do TM** (`identidade_tm.py`): ela é a referência de todo o processo, então a foto do TM de
+     outra pessoa passa em tudo. A foto principal do item do Wikidata (P18) contra a do TM (o mesmo arquivo em 311 de 444; nas
+     outras, o SFace entre as duas; abaixo de 0,25, olhadas lado a lado) e as fotos parecidas demais entre jogadores diferentes
+     (`--pares`). Na en eram QUATRO fotos erradas, tiradas do TM: o Shea Charles (o general "Charles W. Shea"), o Ao Tanaka (o
+     recorte do Wilfried Gnonto), o Charly Alcaraz (o tenista Carlos Alcaraz) e o Mathias Jensen (um homônimo do Brøndby). A do
+     Shea Charles passava em todos os filtros da 1ª passada.
+   - **A escolha** (`avaliar_candidatas.py --liga en`): a régua do ROSTO NOVO do 4d (nitidez ≥ 60, manchas v2 ≤ 8%, SFace ≥ 0,25,
+     o 1º lugar na galeria DA LIGA, o C20 em zero) e, depois, OLHAR a folha das escolhidas (`folha_escolhidas.py`: a foto do TM |
+     a candidata | o rosto na textura). Na en a folha recusou 6 que passavam na régua: o sorriso com os dentes (o Altay Bayındır),
+     as órbitas pretas da foto escura (o Matt Targett), o meio rosto desencontrado da foto pequena (o Mohamed-Ali Cho), a sombra
+     dura ao lado do nariz (o David Brooks), as faixas escuras nos olhos (o Daniel James) e o rosto borrado (o 2º Omar Marmoush).
+   - **A liga no jogo**: `main.js LIGAS_ROSTOS` (o `teste-rostos-reais`, o `teste-cabelos` A5 e o `teste-corpo-tela` C20/C34/C35
+     leem a lista de lá); a textura de cada chave vem da pasta da liga dela (`humano3d.js definirRostos(indice, base, pastaDe)`:
+     antes TODA chave era pedida na pasta do br); a chave sai primeiro da FOTO do pedido (`p.foto`, `assets/jogadores/<chave>.jpg`:
+     o transferido leva a foto do clube de origem) e depois do clube e do nome. `MIN_ROSTOS` no `teste-rostos-reais` (F7).
+   - **O cabelo da liga** (`tools/humano/cabelos_fotos.py` com as folhas de contato e a curadoria
+     `tools/humano/cabelos-curadoria-<liga>.json`, todas as fotos da liga olhadas): `assets/rostos-reais/<liga>-cabelo.json`.
+   - **O ambiente de 10/12**: mediapipe 1.2.3 e opencv 5.1 (o molde refeito saiu IGUAL ao publicado, byte a byte no json).
 5. **`avaliar_sface.py`: a medida.** O SFace entre o render de frente da cabeça com o rosto (e a forma) e a foto do TM; a
    confusão contra a galeria de todas as fotos do TM da liga. `--sem-forma` mede a cabeça única.
 
@@ -215,6 +243,21 @@ FOTO_SFACE=$M/face_recognition_sface_2021dec.onnx FOTO_YUNET=$M/face_detection_y
 ROSTO_MOLDE=$R/molde.npz ROSTO_FOTOS_TM=$TM/jogadores $P -I $H/avaliar_candidatas.py golaco $E/cands/busca.json \
   golaco/assets/rostos-reais $M $E/aval $E/escolha.json --par 3
 # o manifesto da liga com as escolhidas (escolha.json: 'manifesto' de cada jogador) → o processar_liga.py da liga inteira
+```
+
+Uma liga NOVA (4e; ex.: `en`): a 1ª passada, a escolha, a identidade da foto do TM, a busca inteira de quem ficou sem e a
+liga inteira numa rodada:
+
+```bash
+L=en; ls $TM/jogadores/$L-*.jpg | xargs -n1 basename > $E/alvos.txt
+FOTO_SFACE=$M/face_recognition_sface_2021dec.onnx FOTO_YUNET=$M/face_detection_yunet_2023mar.onnx BUSCA_SO_TM=1 BUSCA_OK=1 \
+  $P -I $H/fotos_candidatas.py $TM/CREDITOS-imagens.md $M/face_landmarker.task $(pwd)/$TM/jogadores $E/cands-tm $(cat $E/alvos.txt)
+$P -I $H/identidade_tm.py $TM/CREDITOS-imagens.md $TM/jogadores $M $E/cache-p18 $E/p18.json $L   # e --pares; olhar as duvidosas
+ROSTO_MOLDE=$R/molde.npz ROSTO_FOTOS_TM=$(pwd)/$TM/jogadores $P -I $H/avaliar_candidatas.py golaco $E/cands-tm/busca.json \
+  golaco/assets/rostos-reais $M $E/aval $E/escolha-tm.json --par 2 --liga $L
+$P -I $H/folha_escolhidas.py $E/aval $TM/jogadores $E/folhas   # olhar; as recusadas saem do manifesto
+# a busca inteira (BUSCA_TM=1 BUSCA_N=20 BUSCA_OK=3) para quem ficou sem candidata, a escolha e a folha de novo; o manifesto com
+# o 'manifesto' das escolhidas → processar_liga.py <manifesto> $L … golaco/assets/rostos-reais (ROSTO_PAR=2)
 ```
 
 A medida NO JOGO (v4): `closes-jogo.mjs` (os closes de frente, na pose da foto e a 3/4 de todos os rostos, na página de

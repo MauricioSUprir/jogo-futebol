@@ -5678,8 +5678,9 @@ por PR (a 1ª: o Brasileirão, `br`).
 - **`main.js ligarRostosReais()`** (só com o TM, `corpo=humano` e a edição pro):
   - baixa os índices de `LIGAS_ROSTOS`;
   - monta o perfil de cada jogador do pedido (`TM.mapa[id]` → o jogador do pedido → a chave
-    `<liga>-${slug(clube)}__${slug(nomeCompleto || name)}`);
-  - entrega tudo em `jog3d.definirPerfis(perfil, {indice, base, ligaDe})`.
+    `<liga>-${slug(clube)}__${slug(nomeCompleto || name)}`; desde o item 54, antes a chave da foto do pedido, `p.foto`);
+  - entrega tudo em `jog3d.definirPerfis(perfil, {indice, base, ligaDe, pastaDe})` (a pasta da liga de cada chave: "as outras
+    ligas", item 54).
 - **`render/humano3d.js`**:
   - os rostos ficam numa `DataArrayTexture`, `CAMADAS` 40, de `LADO_R` 512 na Alta e 256 nas outras qualidades;
   - `camadaDe(chave)` pede a textura na 1ª vez que o jogador é desenhado (0 enquanto não chegou);
@@ -8035,6 +8036,35 @@ mudam. Pesquisa: `PESQUISA-ETAPA5.md` "O físico de cada jogador".
   pose e a expressão do índice (`foto.av`, o R7) são as medidas na foto usada.
 - O autor do crédito sai do nome do modelo Creator quando a página o usa (`commons_paginas.py autor_da_celula`).
 - O índice, as texturas, as formas e os créditos saem do `processar_liga.py` da árvore; quem não mudou fica com os mesmos bytes.
+
+## Rostos reais — as outras ligas (02/12–10/12; item 54; complementa "Rostos reais — Etapa 5.2", "o v5" e "as fotos melhores")
+
+Uma liga por PR, na ordem en, es, it, de, fr, pt, ar, nl (a 1ª: a Premier League, `en`). SÓ DESENHO (`fecho-hash --diff` 0,
+`hash-igual` e `hash-partida` IGUAIS) e só na edição pro com o corpo humano.
+
+- **A lista**: `main.js LIGAS_ROSTOS` (hoje `['br', 'en']`) é a única fonte. O jogo baixa o `<liga>.json` e o `<liga>-cabelo.json` de
+  cada uma; o `teste-rostos-reais` (R1–R9 e F2–F7 por liga; o F1, o molde, uma vez), o `teste-cabelos` A5 e o `teste-corpo-tela`
+  C20/C34/C35 leem a lista de lá. Liga nova = a entrada na lista + os assets + a cobertura mínima dela no F7 (`MIN_ROSTOS`).
+- **A pasta de cada liga**: a textura, o retângulo do rosto e a forma de uma chave moram em `assets/rostos-reais/<liga>/`, a liga
+  da chave (`ligaDe`). `jog3d.definirPerfis(perfil, {indice, base, ligaDe, pastaDe})` e `humano3d.definirRostos(indice, base,
+  pastaDe)`: `pastaDe(chave)` → a URL da pasta da liga (sem ela, todas em `base`). Antes TODA chave era pedida na pasta do br. O
+  molde continua um só (`../forma-molde.json` de qualquer pasta de liga).
+- **A chave de cada jogador**: primeiro a da FOTO do pedido (`p.foto` com `/assets/jogadores/<chave>.jpg`: o transferido leva a foto
+  do clube de origem, e é ela a chave do índice), depois `<liga>-${slug(clube)}__${slug(nomeCompleto || name)}` em cada liga da
+  lista. Só vale a chave que está no índice: um endereço que chega de outro aparelho no online nunca vira pedido por isso.
+- **O cabelo da liga**: `<liga>-cabelo.json` (`tools/humano/cabelos_fotos.py` com a curadoria `tools/humano/cabelos-curadoria-
+  <liga>.json`; todas as fotos da liga olhadas nas folhas de contato), o mesmo formato do br.
+- **A escolha da foto** de uma liga nova: a régua do ROSTO NOVO de "as fotos melhores" (nitidez ≥ 60, manchas v2 ≤ 8%, SFace ≥ 0,25,
+  o 1º lugar na galeria DA LIGA, o C20 em zero) e a folha das escolhidas olhada (`folha_escolhidas.py`). A 1ª passada é a foto do TM
+  em resolução maior (`fotos_candidatas.py BUSCA_SO_TM=1`, a régua da foto do TM); a 2ª, a busca inteira para quem ficou sem.
+- **A identidade da foto do TM** (`identidade_tm.py`): a foto do TM é a referência de identidade; antes de uma liga entrar, a foto
+  principal do item do Wikidata de cada jogador contra a do TM, e as duvidosas olhadas. A foto do TM que é de outra pessoa sai do TM
+  (o arquivo, a linha do `CREDITOS-imagens.md`, a entrada do `photo-index.js` e a cor do `cores-jogadores.json`; a altura do
+  `fisico.js` fica: vem do item do Wikidata do jogador).
+- **Testes**: `teste-rostos-reais` (as ligas da lista; a que falta reprova no R1), `teste-cabelos` A5 (cada liga), `teste-corpo-tela`
+  C4b (`--so-ligas`: um clube da en em casa e um do br fora, edição pro — todos os rostos carregam com a forma, cada um da pasta da
+  liga dele, nenhum pedido com erro, e o jogador com o nome trocado e a foto do TM no `foto` tem o rosto dele; com a pasta do br de
+  antes, 11/19 e 24 pedidos 404) e C20/C34/C35 (os rostos de todas as ligas).
 
 ## As telas da categoria F (02/12; itens 82, 83, 94, 96, 97, 103, 104, 105 e 110; complementa "Pausa (item 58)", "Tela antes do jogo (item 64)", "Pré-jogo", "Cenas das paradas" e "Placar (17/10)")
 
