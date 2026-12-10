@@ -2245,10 +2245,15 @@ if (roda('FO')) try {
     await Promise.all([A, B].map(p => p.waitForFunction(() => window.__golaco && window.__golaco.pronto && window.__golaco.online && (window.__golaco.sobDemanda?.ja() ?? true), null, { timeout: 600000 })));
     const fim = p => p.waitForFunction(() => window.__golaco.online?.estado === 'fim', null, { timeout: 900000, polling: 250 }).then(() => true, () => false);
     const [fa, fb] = await Promise.all([fim(A), fim(B)]);
-    // (o hash com o tick no lugar de 0: no 'fim' só o tick anda — R5)
+    // (o hash com o tick no lugar de 0: no 'fim' só o tick anda — R5. O último toque de quem está COM a bola no apito segue o tick
+    // — `partida.js atualizarUltimoToque` marca m.tick − 1 —: é o tick, e sai junto; com o carrinho da IA o 1º fim achado tinha
+    // a bola no pé de alguém, e o hash "mudava" só por isso — 10/12, #675)
     const amostra = p => p.evaluate(() => {
       const g = window.__golaco, o = g.online, m = g.mundo, e = g.cenas?.estado ?? null;
-      const k = m.tick; m.tick = 0; const hst = g.hash(); m.tick = k;
+      const k = m.tick, ut = m.partida.ultimoTick, doTick = ut === k - 1;
+      m.tick = 0; if (doTick) m.partida.ultimoTick = -2;
+      const hst = g.hash();
+      m.tick = k; if (doTick) m.partida.ultimoTick = ut;
       return { tick: k, n: o.n, hst, dessinc: !!o.dessinc, hashes: o.hashes, cena: g.cenas?.ativo ? g.cenas.tipo : null, fase: e?.fase ?? null, segura: e?.segura ?? null, planos: e?.planos?.length ?? 0 };
     });
     await A.waitForTimeout(1500);
