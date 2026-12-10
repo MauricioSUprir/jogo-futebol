@@ -33,7 +33,7 @@
 //          do jogo (J = PASSE, segurado) nem o H a pulam — o H abre a Ajuda; Esc fecha a Ajuda e o menu, a cena continua;
 //      P8g B em pé (320×568) por 6 s logo depois do fim da cena de A (o pulo), com a de B andando: a de B congela e A, esperando,
 //          NÃO lê "Lado 1 ainda está vendo a cena" (B não a está vendo; a marca sai com o celular em pé). A conta do 1º quadro de
-//          B em pé (+ 0,8 s), nunca antes de 1,5 s do giro: o redimensionamento do Chromium sem GPU segura B por segundos e, até
+//          B em pé (+ 0,8 s + 2 quadros de A), nunca antes de 1,5 s do giro: o redimensionamento do Chromium sem GPU segura B por segundos e, até
 //          o 1º pacote dele em pé, A só tem o de antes do giro (no CI do #674, com a marca);
 //      P8h o fim da espera de A pela cena de B sem piscar: do último quadro da cena de B até o aviso de A sumir, nenhum
 //          "ainda não voltou ao jogo" (a marca vai até o 1º passo de B depois da cena; com a entrada de B chegada o aviso sai
@@ -482,15 +482,18 @@ async function secaoP8() {
       if (G && G.t0 != null && G.t1 != null) {
         const janB = LB.filter(l => l[0] >= Math.max(G.t0 + 1000, G.tPe ?? 0) && l[0] <= G.t1);
         const tB = janB.filter(l => l[3]).map(l => l[4]);
-        // (A conta do 1º quadro de B em pé + 0,8 s — o pacote sem a marca e um quadro de A —, nunca antes dos 1,5 s de sempre: o que
-        // B mandou antes de girar é o último pacote que A tem enquanto o redimensionamento segura B)
-        const iniA = Math.max(G.t0 + 1500, (G.tPe ?? Infinity) + 800);
+        // (A conta do 1º quadro de B em pé + 0,8 s — o pacote sem a marca — + 2 quadros de A, nunca antes dos 1,5 s de sempre: o que
+        // B mandou antes de girar é o último pacote que A tem enquanto o redimensionamento segura B. Os 2 quadros de A pela mediana
+        // da própria rodada: no deploy do #676, com o runner a 2–3 quadros/s, 1 quadro de A ainda mostrava o aviso de antes)
+        const tsA = LA.filter(l => l[0] >= G.t0 && l[0] <= G.t1).map(l => l[0]);
+        const dA = tsA.slice(1).map((t, i) => t - tsA[i]).sort((x, y) => x - y), quadroA = dA.length ? dA[dA.length >> 1] : 0;
+        const iniA = Math.max(G.t0 + 1500, (G.tPe ?? Infinity) + 800 + 2 * quadroA);
         const janA = LA.filter(l => l[0] >= iniA && l[0] <= G.t1);
         const avisos = [...new Set(janA.map(l => l[7]).filter(Boolean))];
         const vendo = janA.filter(l => /vendo a cena/.test(l[7])).length;
         const congelou = tB.length >= 2 && Math.max(...tB) - Math.min(...tB) <= 0.05;
         ok = G.tPe != null && G.cenaIni === true && G.cenaFim === true && janB.length >= 2 && janB.every(l => l[10] === 1 && l[3] === 1) && congelou && janA.length >= 3 && vendo === 0;
-        txt = `B em pé ${f1((G.t1 - G.t0) / 1000)} s (o 1º quadro em pé ${G.tPe != null ? `${f1((G.tPe - G.t0) / 1000)} s depois do giro` : 'NÃO veio'}) com a cena ${G.cenaIni && G.cenaFim ? 'ativa' : 'NÃO ativa'} (${janB.filter(l => l[10] === 1).length}/${janB.length} quadros em pé; tempo da cena ${tB.length ? `${f2(Math.min(...tB))}–${f2(Math.max(...tB))} s` : '—'}); A em ${janA.length} quadros: avisos ${avisos.map(t => `"${t}"`).join(' · ') || 'nenhum'} ("vendo a cena" em ${vendo})`;
+        txt = `B em pé ${f1((G.t1 - G.t0) / 1000)} s (o 1º quadro em pé ${G.tPe != null ? `${f1((G.tPe - G.t0) / 1000)} s depois do giro` : 'NÃO veio'}) com a cena ${G.cenaIni && G.cenaFim ? 'ativa' : 'NÃO ativa'} (${janB.filter(l => l[10] === 1).length}/${janB.length} quadros em pé; tempo da cena ${tB.length ? `${f2(Math.min(...tB))}–${f2(Math.max(...tB))} s` : '—'}); A em ${janA.length} quadros: avisos ${avisos.map(t => `"${t}"`).join(' · ') || 'nenhum'} ("vendo a cena" em ${vendo}; o quadro de A ${Math.round(quadroA)} ms)`;
       }
       meta('P8g B em pé na cena dele: a cena de B congela e A, esperando, não lê "Lado 1 ainda está vendo a cena"', txt, ok);
     }
@@ -962,6 +965,11 @@ async function secaoP12() {
     await A.evaluate(() => window.__golaco.online.redeTeste({ atraso: 700 }));
     const subiu = await B.waitForFunction(m => { const x = window.__golaco.online.sinal; return x.mediana != null && x.mediana >= (m ?? 0) + 500; }, base, { timeout: 60000, polling: 200 }).then(() => true, () => false);
     await Promise.all([quadrosDe(A, 4), quadrosDe(B, 4)]);
+    // (o estado à vista com o atraso parado: até 15 s pelas duas em "ok" com 1 barra — no deploy do #676, com o runner a 2–3
+    // quadros/s, B estava "instável" no instante da leitura: os pacotes atrasados 700 ms e a máquina lenta passavam do limite do
+    // corte por um momento)
+    const umaBarra = () => { const v = window.__golaco.online.sinal.aVista; return v?.estado === 'ok' && v?.barras === 1; };
+    await Promise.all([A, B].map(p => p.waitForFunction(umaBarra, null, { timeout: 15000, polling: 200 }).catch(() => {})));
     const [cA, cB] = await Promise.all([sinal(A), sinal(B)]);
     await A.evaluate(() => window.__golaco.online.redeTeste({ atraso: 0 }));
     const voltou = await B.waitForFunction(m => { const x = window.__golaco.online.sinal; return x.mediana != null && x.mediana < (m ?? 0) + 250; }, base, { timeout: 60000, polling: 200 }).then(() => true, () => false);

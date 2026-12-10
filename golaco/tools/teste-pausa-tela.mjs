@@ -1509,10 +1509,13 @@ async function sessaoQuadros() {
       await pg.evaluate(() => window.__golaco.fecharMenu());
       await pg.waitForTimeout(500);
       const deNovo = await porSegundo(2000);
-      // (a taxa da fechada depende da máquina — o SwiftShader carregado desenha 2–3 quadros/s —: a aberta ≤ 1/s E ≤ 30% dela)
-      const ok = fechada >= 1 && aberta <= Math.min(1, 0.3 * fechada) && hora >= 1 && l1 < l0 - 3 && depoisHora <= Math.min(1, 0.3 * fechada) && tam >= 1 && l2 > 8
-        && editor <= Math.min(1, 0.3 * fechada) && volta >= 1 && deNovo >= 0.5;
-      P.p16.push({ ok, medido: `${rot}: fechada ${fechada.toFixed(0)}/s; aberta ${aberta.toFixed(1)}/s; o Horário ${hora} desenho(s), a luz ${l0.toFixed(0)} → ${l1.toFixed(0)}, depois ${depoisHora.toFixed(1)}/s; `
+      // (a taxa da fechada depende da máquina — o SwiftShader carregado desenha 2–3 quadros/s —: a aberta ≤ 1/s E ≤ 30% dela, com
+      // 1 quadro na janela sempre tolerado — no deploy do #676 a fechada veio 1,5/s e 30% dela dava menos de um quadro em 2 s: o
+      // único quadro da aberta reprovou; a base, que desenhava aberta como fechada, continua reprovando)
+      const parado = (v, ms) => v <= Math.min(1, Math.max(1000 / ms, 0.3 * fechada));
+      const ok = fechada >= 1 && parado(aberta, 2000) && hora >= 1 && l1 < l0 - 3 && parado(depoisHora, 1000) && tam >= 1 && l2 > 8
+        && parado(editor, 1000) && volta >= 1 && deNovo >= 0.5;
+      P.p16.push({ ok, medido: `${rot}: fechada ${fechada.toFixed(1)}/s; aberta ${aberta.toFixed(1)}/s; o Horário ${hora} desenho(s), a luz ${l0.toFixed(0)} → ${l1.toFixed(0)}, depois ${depoisHora.toFixed(1)}/s; `
         + `o tamanho ${tam} desenho(s), a luz ${l2.toFixed(0)}; o editor ${editor.toFixed(1)}/s, a volta ${volta}; fechada de novo ${deNovo.toFixed(0)}/s` });
     } catch (e) { erros.push(`quadros ${rot}: ${e.stack ?? e}`); P.p16.push({ ok: false, medido: `${rot}: ${String(e.message ?? e).slice(0, 120)}` }); }
     finally { erros.push(...s.erros.map(x => `quadros ${rot}: ${x}`)); await s.navegador.close(); }
@@ -1573,7 +1576,7 @@ if (P.p10custo.length || P.p10.length) {
 if (P.p17.length) meta('P17 (item 94) a "Ajuda e controles" como um nível da pausa: nada rola fora da lista, 3 abas e 1 painel, a aba do meio em uso, a lista que rola pelas setas e pelo controle com o foco à vista, Esc um nível',
   P.p17.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'tudo certo', P.p17.every(x => x.ok));
 if (P.p16.length) meta('P16 (item 96) o 3D parado com a pausa aberta: ≤ 1 desenho/s aberta e com o editor; desenha na mudança (o Horário, o tamanho, a volta do editor) e volta a andar fechada',
-  P.p16.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'aberta ≤ 1/s e ≤ 30% da fechada; ≥ 1 desenho em cada mudança; fechada de novo ≥ 0,5/s', P.p16.every(x => x.ok));
+  P.p16.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'aberta ≤ 1/s e ≤ 30% da fechada (1 quadro na janela tolerado); ≥ 1 desenho em cada mudança; fechada de novo ≥ 0,5/s', P.p16.every(x => x.ok));
 if (P.p15.length) meta('P15 a linha da queda automática da qualidade (item 45, C12): à vista nas Opções (também no celular), uma linha inteira no celular, sem rolar',
   P.p15.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'todas', P.p15.every(x => x.ok));
 if (P.p11n) meta('P11 a linha "Duração | Dificuldade" (item 33): à vista onde vale, escondida no resto; os rótulos inteiros; no celular a altura do nível igual',
