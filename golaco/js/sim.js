@@ -27,7 +27,7 @@ import { nivelContra, timeDaPessoa } from './tatica.js';
 // CONTER/DIVIDIDA/PRESSÃO apertados (nenhum roteiro do treino aperta).
 import { entradaIATatica, olhaBolaPartida, entradaGoleiroPe, cortandoPasse } from './ia-tatica.js';
 import { trocaAerea, alvoAereo, escolhaManual } from './troca.js';
-import { entradaConter, dividida, pedidoPressao, rumoConter, chanceDividida, pressaoPedida, semAtropelar, chamadoRecente, boteContidoDoChamado, encerrarPressao, entradaPressaoPropria, carrinho, contatosCarrinho, fimDoDeslize, contatosHomemCarrinho, carrinhoIA, iaDaCarrinho } from './defesa.js';
+import { entradaConter, dividida, pedidoPressao, rumoConter, chanceDividida, pressaoPedida, semAtropelar, chamadoRecente, boteContidoDoChamado, encerrarPressao, entradaPressaoPropria, carrinho, contatosCarrinho, fimDoDeslize, contatosHomemCarrinho, carrinhoIA, iaDaCarrinho, pertoDoCarrinhoIA } from './defesa.js';
 // o carrinho (item 34; carrinho.js): o corpo pelo quadro do plano, como o mergulho do goleiro
 import { passoCarrinho, fixarCarrinho, pesCarrinho, segSeg } from './carrinho.js';
 import { misturarTimes } from './escalacao.js';
@@ -658,7 +658,7 @@ export function passo(m, entradas) {
     // (o carrinho da IA, item 75: quem a IA guia — e o controlado da demo, a IA jogando pelo humano —, no time em que a IA
     // desliza: defesa.js iaDaCarrinho/carrinhoIA)
     if (j.carrinho || ((j.botoes & BOTAO.CARRINHO) && !(j.botoesAnt & BOTAO.CARRINHO) && ehControlado(m, j) && carrinho(m, j))
-      || (m.times && j.posicao !== 'GOL' && (guiadoPelaIA(m, j) || (m.iaJoga?.[j.time] && ehControlado(m, j)))
+      || (m.times && j.posicao !== 'GOL' && pertoDoCarrinhoIA(m, j) && (guiadoPelaIA(m, j) || (m.iaJoga?.[j.time] && ehControlado(m, j)))
         && iaDaCarrinho(m, j.time) && carrinhoIA(m, j))) {
       passoCarrinho(m, j);
       continue;

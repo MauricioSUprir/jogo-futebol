@@ -489,16 +489,25 @@ export function lanceCarrinhoIA(m, j, o) {
 const _lance = { adv: null, t: 0 };
 
 /**
+ * O filtro mais barato do carrinho da IA (puro, sem sortear): fora do descanso do bote e da recepção, a bola na faixa do
+ * deslize (≤ d[1] m) e o corpo correndo (≥ vMin). O sim.js o confere ANTES das guardas do time (guiadoPelaIA, iaDaCarrinho):
+ * só ~3% dos jogadores de linha passam por ele a cada passo, e a ordem de funções puras não muda a decisão (02/12: as ~19
+ * chamadas por passo do carrinhoIA custavam mais que os planos de teste dos lances que existem).
+ */
+export function pertoDoCarrinhoIA(m, j) {
+  if (j.descansoBote > 0 || j.semBoteAte > m.tick || j.recebe) return false;
+  const dx = m.bola.p.x - j.x, dz = m.bola.p.z - j.z;
+  return !(dx * dx + dz * dz > KI.d[1] * KI.d[1] || j.vx * j.vx + j.vz * j.vz < KI.vMin * KI.vMin);
+}
+
+/**
  * O CARRINHO DA IA (gancho do passo 2 do sim.js, para quem a IA guia; o portão iaDaCarrinho do time vem antes): monta o plano
  * em j.carrinho e devolve true quando o lance existe (lanceCarrinhoIA), a ponta da perna do plano chega à bola prevista
  * (dMira ≤ mira em tMira ≤ tMax; na bola livre, antes do adversário) e o sorteio passa. Evento `carrinho {id, fase: 'inicio',
  * ia: true, lance}`.
  */
 export function carrinhoIA(m, j) {
-  if (j.descansoBote > 0 || j.semBoteAte > m.tick || j.recebe) return false;
-  // (o mais barato antes: a bola na faixa do deslize e o corpo correndo — o lanceCarrinhoIA confere de novo)
-  const dx = m.bola.p.x - j.x, dz = m.bola.p.z - j.z;
-  if (dx * dx + dz * dz > KI.d[1] * KI.d[1] || j.vx * j.vx + j.vz * j.vz < KI.vMin * KI.vMin) return false;
+  if (!pertoDoCarrinhoIA(m, j)) return false;
   if (!podeDarCarrinho(m, j)) return false;
   const lance = lanceCarrinhoIA(m, j, _lance);
   if (!lance) return false;

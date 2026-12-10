@@ -2923,6 +2923,36 @@ else {
   }
 }
 
+// ---- A11 (02/12, o custo da partida): a PONTA da perna da bola sozinha (carrinho.js pontaCarrinho, que a busca do encontro e a
+// intenção leem: ~75 por plano) = a do quadro inteiro (quadroCarrinho po[frente]), bit a bit, em planos de estados de partida
+// com e sem a direção pedida e a ajuda de mira, de antes do aperto ao fim do levantar (e além dele)
+if (typeof K.pontaCarrinho === 'function') {
+  const q = K.novoQuadroCarrinho(), o = { x: 0, y: 0, z: 0 };
+  let n = 0, dif = 0, planos = 0, ex = '';
+  for (const sem of [21, 22]) {
+    const m = P.criarPartida({ semente: sem, minutosPorTempo: 1 });
+    for (let i = 0; i < 3600; i++) {
+      P.passoPartida(m, P.entradaDemoPartida(m));
+      if (i % 61) continue;
+      for (const j of m.jogadores) {
+        if (j.posicao === 'GOL') continue;
+        const ang = ((i * 7 + j.id * 13) % 360) * Math.PI / 180, bola = { x: m.bola.p.x, z: m.bola.p.z };
+        const prever = (t, out) => { out.x = bola.x + Math.cos(ang) * 3 * t; out.z = bola.z + Math.sin(ang) * 3 * t; };
+        const c = K.montarCarrinho(j, m.tick, { bola, prever, dir: (i / 61) % 2 ? { x: Math.cos(ang), z: Math.sin(ang) } : null });
+        planos++;
+        const tF = (c.fim - c.tick0) * PASSO;
+        for (let k = -1; k <= 60; k++) {
+          const t = k < 0 ? -0.1 : k * (tF + 0.4) / 57 + (k % 3) * 0.0007;
+          K.quadroCarrinho(c, t, q); K.pontaCarrinho(c, t, o); n++;
+          const P0 = q.po[c.frente];
+          if (!Object.is(P0.x, o.x) || !Object.is(P0.y, o.y) || !Object.is(P0.z, o.z)) { dif++; ex ||= `s${sem} t${m.tick} #${j.id} t ${f3(t)}`; }
+        }
+      }
+    }
+  }
+  reg('A11 a ponta da perna da bola sozinha (pontaCarrinho) = a do quadro inteiro, bit a bit', `${dif} de ${n} instantes em ${planos} planos${ex ? ' (ex.: ' + ex + ')' : ''}`, '0', dif === 0 && planos >= 1000);
+} else reg('A11 a ponta da perna da bola sozinha (pontaCarrinho)', 'não existe nesta lógica', 'existe', false);
+
 // ---- C: o canhão contra o condutor (a metade de baixo dos estados aqui, a de cima no filho) e o Modo Livre (C7)
 if (TEM_HOMEM) {
   const meu = canhaoC(0, Math.min(1, MEIO_C), { f2: true });

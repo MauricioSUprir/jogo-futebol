@@ -34,7 +34,7 @@ import { BOTAO, CAMPO, PASSO, IA, IA_DEFESA, IA_ATAQUE, IA_PESSOA, TATICA, ACOES
 import { MD } from './matdet.js';
 import { difAng, clamp, lerp } from './mat.js';
 import { entradaIA, para, pontoInterceptacao, acaoIA } from './ia.js';
-import { preverBola } from './conducao.js';
+import { preverBolaCorte } from './conducao.js';
 import { riscoLinha } from './acoes.js';
 import { goleiroNoPe } from './regras-goleiro.js';
 import { apoioTatico, condutorTatico, primeiraIA } from './ia-ataque.js';
@@ -211,7 +211,7 @@ const _corte = { i: 0, x: 0, z: 0, t: 0 };
  */
 function pontoDeCorte(m, o, le) {
   const L = IA_DEFESA.livre, n = L.horizonte;
-  const pb = preverBola(m.bola, n);
+  const pb = preverBolaCorte(m.bola, n); // (a previsão própria do corte, que desliza: conducao.js; a mesma conta)
   for (let i = 2; i <= n; i += 2) {
     if (pb.ys[i] > L.alturaMax) continue;
     const t = tempoCorte(o, pb.xs[i], pb.zs[i]) + le;
