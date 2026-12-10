@@ -1285,6 +1285,12 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     do passo 3 do `sim.js`, a batida do 5): a exclusão do desvio passou a valer no mesmo passo.
   - **Cena montada com o `criarPartida`**: o batedor da saída fica com o papel 'parado' (o tick 0); pôr 'ia' em todos.
   - **Em JS `null <= 0.04` é true**: a guarda de número vem antes da comparação de uma folga que pode faltar.
+  - **O `teste-custo` é uma RAZÃO (partida ÷ treino)**: otimizar código que o treino também usa (a previsão da bola, a leitura do
+    chute) deixava o treino 26% mais rápido e a partida 15%, e a razão SUBIA (2,2 → 2,6). As memórias que deslizam pela trajetória já
+    prevista (`conducao.js preverBolaCorte`/`preverBolaGoleiro`) ficaram só nos caminhos da partida (o corte do passe, a leitura do
+    chute com `m.partida`); a do carrinho da IA (`carrinho.js pontaCarrinho`) e a ordem das guardas puras (`pertoDoCarrinhoIA`) são
+    da partida por natureza. Medir a razão no MESMO processo em blocos intercalados, com a ordem girando: o `teste-custo` varia
+    ±0,15 entre rodadas com a máquina dividida. Toda memória nova se confere chamada a chamada contra a conta inteira antes do hash.
 - **Etapa 5 — corpo humano realista** (dono, 22/10: "vamos trabalhar intensivamente no corpo e face dos jogadores"; plano e
   pesquisa em `golaco/PESQUISA-ETAPA5.md`, contrato "Corpo humano realista — Etapa 5.1" no `CONTRATOS.md`): o Rocketbox
   `Sports_Male_02` (MIT) encaixado nas medidas do jogo (`tools/humano/`, README), 25 ossos do desenho pelas juntas
