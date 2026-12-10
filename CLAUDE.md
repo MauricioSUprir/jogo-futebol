@@ -1240,6 +1240,57 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   recuo); um teste que reprova com estados novos pode achar um defeito antigo (o B4 achou a bola solta que o domínio marcado de
   longe segurava); nunca editar `golaco/js` com um painel rodando (os filhos importam os arquivos a cada partida); a triagem de 24
   partidas tem ±0,3 gol: decidir no painel de 144 com duas levas de sementes.
+- **O carrinho da IA e as faltas no alto e no escanteio** (itens 75 e 28, categoria E, PR #675; contratos "Carrinho (item 34)",
+  parte "O carrinho da IA", e "Faltas com sentido", parte "No alto e no escanteio"; `PESQUISA-ETAPA4.md` §21; as escolhas no
+  "Depende do dono" 48). Só na partida: o treino bit a bit igual (`hash-igual` IGUAL). A IA desliza pelo MESMO carrinho da pessoa
+  (`defesa.js carrinhoIA`: o plano, a perna desenhada e a Regra 12 de sempre; só a decisão é nova) nos três lances da pesquisa — o
+  último homem ao lado do condutor que escapa para o gol, a bola rolando entre dois, o bloqueio do chute de perto —, só quando a
+  ponta da perna do PLANO DE TESTE chega à bola prevista (≤ 0,45 m, ≤ 0,75 s); nunca no time da pessoa (`tatica.js timeDaPessoa`),
+  no Livre nem no goleiro; `config.js IA_DEFESA.carrinhoIA`. As faltas novas (`faltas.js faltaNoAlto`/`faltaNoEscanteio`): no
+  duelo pelo alto, quem entra no outro (`forcaContato`), e no escanteio o atacante que empurra e o marcador que segura, só com os
+  corpos de cima DESENHADOS a ≤ 4 cm (`sim.js folgaCorpos`) e nada a passo; `config.js FALTAS.alto`/`FALTAS.escanteio`. Painéis
+  de 144 sobre a main do #673 (1001 / 3001): carrinhos 3,25 e 4,28 por time em 57 min de bola rolando (falta em 22,7% e 17,8%;
+  ganhou a bola em 54%), faltas 0,308 → 0,362 e 0,273 → 0,344 por minuto de bola rolando, amarelos por falta 28,2 → 25,9% e 29,5
+  → 26,0%, falta no alto 2,8% e 2,5% dos duelos, o empurrão em 1,3–1,5% dos escanteios. Juntas as duas levas: gols 2,05 → 2,02
+  (z −0,2), vermelhos 0,056 → 0,083 e pênaltis 0,06 → 0,09 por partida, impedimentos 1,17 → 1,00 (z −2,0), gols de fora 12,2 →
+  10,3% (z −1,0). Testes: `teste-carrinho-ia` (padrão), `teste-faltas-sentido` C e D; o teto do ar do `teste-replay-paradas`
+  desconta a FOLGA DA TV (`TV_MAIN`). Lições:
+  - **"Na fração de uma partida" pede a régua escrita**: por minuto de bola rolando, a mesma das faltas (o jogo tem ~7,8 min de
+    bola rolando; o real ~57). 2–5,5 carrinhos por partida de 2 × 4 min seria ~7× a densidade real e estouraria faltas e cartões.
+  - **Contato que dura se calibra pelo RISCO ACUMULADO**: o marcador colado no escanteio encosta ~220 pares-tick por escanteio; a
+    chance por passo sai da soma do `fatorForca` por escanteio, não de "um contato = uma chance". E a mesma chance por passo dá mais
+    carrinho no lance que dura mais ticks (a bola livre era 70% da 1ª versão).
+  - **Calibrar pela falta que cada lance DÁ**: a sonda separou a falta por lance (bola livre 9,5%, arrancada 38%, bloqueio 50%) —
+    a mistura certa saiu da chance por lance, não de um fator geral. O bloqueio daqui vai à BOLA e pega o pé de quem chuta; o de
+    verdade vai à LINHA do chute: na área, quase nunca (× 0,1).
+  - **O dado real que separa quem leva a falta**: na StatsBomb, das faltas no alto na área, 4 são de quem defende e 71 de quem
+    ataca — o pênalti no alto quase não existe; a regra simétrica "quem entra com mais força" dava 3 de 16 pênaltis.
+  - **Decisão de IA sobre um plano físico se decide pelo que o plano de teste alcança**: o mapa do plano mostrou que, de trás, o
+    carrinho nunca chega à bola, só ao homem (por isso "ao lado": até 1,6 m à frente e fora do caminho).
+  - **Uma meta de EFEITO absoluta reprova a partida mais realista**: com mais faltas de verdade a TV repetiria mais bolas mortas e o
+    ar em replay sobe com a fidelidade igual; a régua é a fidelidade, e o teto do ar desconta o que a TV faria a mais (a folga da TV).
+  - **Junção com a main que mudou a partida**: provar primeiro que a partida IA × IA da main é a mesma da base medida antes
+    (`hash-partida --base` com as duas cópias) — aí as partidas do PR saem iguais byte a byte às de antes e o painel antigo vale;
+    conferir pelo cache do painel (`--cache`), partida a partida.
+  - **Dois lados que corrigiram o mesmo teste pela IA × IA embaralhada**: juntar as CONDIÇÕES dos dois (o O8: o levantar do apoio
+    que começou no chão, da main, e o carrinho da IA à parte; o G9: a 1ª defesa ainda em andamento depois do assentar, da main, e a
+    montagem que para os outros e a volta do relógio), nunca escolher um lado.
+  - **Premissa de semente vira condição** (a IA × IA embaralhada): o O8 do `teste-ossos` (o carrinho da IA à parte, informativo), o
+    D8/G8/G9 do `teste-carrinho` (procuram até a condição do caso) e o P5 do `teste-fisico` (o canhão de carrinhos tira os estados da
+    partida IA × IA: 8 dos 24 chegavam à bola na main e 3 no PR; segue até 8 chegarem). O D7 do `teste-replay` ("Replay" na pausa sem
+    nada gravado) reprova igual na main com a máquina carregada: a página já gravou 40–44 quadros antes do clique.
+  - **Meta "0" de evento raro**: o "passou da bola e o adversário ficou com ela" do `teste-nao-passa` dava 0 na main e 1 no PR nas 42;
+    com 4× a amostra, 2 × 4 em 168 (não prova) e os casos eram da condução da pessoa roteirizada — a meta passou a reprovar quando a
+    contagem prova (Poisson contra a taxa da main). E um caso era a bola batendo no corpo de outro no MESMO passo do toque (o toque é
+    do passo 3 do `sim.js`, a batida do 5): a exclusão do desvio passou a valer no mesmo passo.
+  - **Cena montada com o `criarPartida`**: o batedor da saída fica com o papel 'parado' (o tick 0); pôr 'ia' em todos.
+  - **Em JS `null <= 0.04` é true**: a guarda de número vem antes da comparação de uma folga que pode faltar.
+  - **O `teste-custo` é uma RAZÃO (partida ÷ treino)**: otimizar código que o treino também usa (a previsão da bola, a leitura do
+    chute) deixava o treino 26% mais rápido e a partida 15%, e a razão SUBIA (2,2 → 2,6). As memórias que deslizam pela trajetória já
+    prevista (`conducao.js preverBolaCorte`/`preverBolaGoleiro`) ficaram só nos caminhos da partida (o corte do passe, a leitura do
+    chute com `m.partida`); a do carrinho da IA (`carrinho.js pontaCarrinho`) e a ordem das guardas puras (`pertoDoCarrinhoIA`) são
+    da partida por natureza. Medir a razão no MESMO processo em blocos intercalados, com a ordem girando: o `teste-custo` varia
+    ±0,15 entre rodadas com a máquina dividida. Toda memória nova se confere chamada a chamada contra a conta inteira antes do hash.
 - **Etapa 5 — corpo humano realista** (dono, 22/10: "vamos trabalhar intensivamente no corpo e face dos jogadores"; plano e
   pesquisa em `golaco/PESQUISA-ETAPA5.md`, contrato "Corpo humano realista — Etapa 5.1" no `CONTRATOS.md`): o Rocketbox
   `Sports_Male_02` (MIT) encaixado nas medidas do jogo (`tools/humano/`, README), 25 ossos do desenho pelas juntas

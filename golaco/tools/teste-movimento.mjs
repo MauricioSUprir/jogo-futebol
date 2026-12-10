@@ -124,6 +124,9 @@ function medirSemente(sem) {
       const s = st.get(j.id) ?? { ultInv: -999, ultTrem: -999, rapido: false, paradoEm: -1 };
       st.set(j.id, s);
       if (j.id === ctrl || m.posse === j.id || m.naMao === j.id) continue;
+      // (item 75: o carrinho da IA — o deslize, o chão e o levantar — é o desarme, não a decisão de andar e parar: fora da
+      // conta, e o estado recomeça de pé; sem o carrinho da IA, nada muda)
+      if (j.carrinho) { s.paradoEm = -1; s.rapido = false; s.ultInv = i; s.ultTrem = i; continue; }
       A.seg += PASSO;
       if (est) A.segEst += PASSO;
       const v = Math.hypot(j.vx, j.vz), dirv = Math.atan2(j.vz, j.vx);

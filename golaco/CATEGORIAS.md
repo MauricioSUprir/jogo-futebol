@@ -80,14 +80,14 @@
 
 ---
 
-## ⚖️ E. Equilíbrio — ~18 h a fazer ⚙️ *(escolhida em 01/12)*
+## ⚖️ E. Equilíbrio — ✅ FEITA (02/12) ⚙️
 
 | nº | o que é | horas |
 |---|---|---|
 | 26 | ✅ Mais chutes e menos precisos: 8,6 → 12,2 chutes por partida e 55% → 41–44% no alvo (o real é 33%). A IA não solta o passe que bateria no adversário perto da área, arranca com espaço, sai jogando mais direto e o chute de jogo erra como o de verdade (#673) | 16 |
 | 27 | ✅ Gols por partida: 1,70 → 2,05 com o goleiro nas faixas; os 2,3 só chegam com o goleiro defendendo menos (a escolha é sua) (#673) | 4 |
-| 28 | Faltas que ainda não existem (duelo pelo alto, segurar no escanteio) | 6 |
-| 75 | 🔎 A IA também dar carrinho (2–5,5 por time por partida, como no real) | 12 |
+| 28 | ✅ Faltas que ainda não existiam: o empurrão e o salto nas costas no duelo pelo alto e o empurrar e o segurar no escanteio, só com os corpos se tocando na tela e na taxa do real (falta em ~2,5–2,8% dos duelos pelo alto; faltas por minuto de bola rolando 0,27–0,31 → 0,34–0,36, o real ~0,40) (#675) | 6 |
+| 75 | ✅ A IA também dá carrinho: o último homem ao lado do atacante que escapa para o gol, a bola dividida entre dois e o chute de perto para bloquear, pelo mesmo carrinho que você dá; 3,3–4,3 por time na fração do jogo (o real 2–5,5), falta em 18–23% (o real ~16%); os seus companheiros não deslizam (#675) | 12 |
 
 ---
 
@@ -400,10 +400,24 @@
     - quem volta entra direto no jogo, sem os replays do que passou (dá para uma faixa com o placar e os gols), e o "Sair" na tela da
       volta não conta como abandono (dá para contar).
 
+52. ⚖️ A IA dá carrinho e as faltas novas (#675): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - a IA desliza também contra você, pela mesma regra (dá para só entre as IAs); os seus companheiros não deslizam — o carrinho do
+      seu time é o seu botão (dá para eles deslizarem como a IA);
+    - ~3–4 carrinhos por time na fração do jogo, 0,4–0,6 por partida de 2 × 4 min, como os 2–5,5 de um jogo de verdade (dá para ~1–2
+      por partida, com mais faltas e cartões);
+    - o mesmo em toda dificuldade e nada no Modo Livre; a IA quase não desliza na própria área (menos pênalti);
+    - as faltas no alto e no escanteio na taxa do jogo de verdade, nos dois sentidos (dá para mais frequentes, ou só entre as IAs);
+    - os impedimentos caem um pouco (1,17 → 1,00 por partida) com as faltas a mais (dá para devolver pela IA de ataque, outra frente);
+    - duas réguas de teste, sem mudar nada no jogo: o tempo de replay desconta os replays que a TV faria nas faltas a mais (dá para
+      deixá-lo só informativo, ou manter os 16% brutos e reprovar); o "passou da bola e o adversário ficou com ela" reprova só quando a
+      contagem prova (dá para voltar ao zero). O teste da dificuldade você já decidiu (10/12): reprova só quando o Lenda cria MENOS
+      chances que o Normal.
+
 ---
 
 ## ✅ Entregue nesta rodada
 
+- ⚖️ A IA dá carrinho e as faltas novas: o defensor da IA desliza quando não chega de pé — o último homem ao lado do atacante que escapa para o gol, a bola dividida entre dois, o chute de perto para bloquear —, pelo mesmo carrinho que você dá (a perna, a falta e o cartão pela regra); os seus companheiros não deslizam (o carrinho do seu time é o seu botão). E as faltas que o jogo não tinha: o empurrão e o salto nas costas no duelo pelo alto e o empurrar e o segurar no escanteio, só com os corpos se tocando na tela e na taxa do futebol de verdade. Faltas por minuto de bola rolando 0,27–0,31 → 0,34–0,36 (o real ~0,40), os gols iguais; a categoria E inteira entregue (itens 75 e 28, #675).
 - ⚽ Mais chutes e mais gols: a IA não solta mais o passe perto da área que bateria no adversário, arranca quando tem espaço e sai jogando mais direto; o chute de jogo erra como no jogo de verdade (com marcação, de corpo de lado e em disparada); o goleiro não empurra mais a bola solta para o próprio gol. Chutes 8,6 → 12,2 por partida, no alvo 55% → 41–44%, gols 1,70 → 2,05 (itens 26 e 27, #673).
 - 🔁 A volta à partida online: se a página do jogo recarregar no meio de uma partida do Online 3D, quem caiu volta para o mesmo jogo, no mesmo minuto e com o mesmo placar (o celular refaz a partida em segundos com o que o outro aparelho guardou); quem ficou espera até 90 segundos vendo um aviso com a contagem e o andamento, sem perder por W.O.; ninguém mais entra no lugar de quem caiu (item 44, #674).
 - 📸 Os fotógrafos atrás do gol: 20 fotógrafos de campo atrás das placas do fundo, sentados ou de joelhos, com a teleobjetiva e o colete; eles acompanham a bola com a cabeça e a lente, erguem a câmera no lance perto do gol e na comemoração, e de noite o flash pisca; não atrapalham a câmera do gol nem os replays e não pesam no celular; só desenho, o jogo continua igual (item 48, #674).

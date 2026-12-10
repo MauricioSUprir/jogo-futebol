@@ -173,7 +173,9 @@ export function rodarPartida(Pm, sem, cena, min, opc = {}) {
     // o jogador de linha mais perto da bola (para a bola solta)
     let maisPerto = null, dMin = Infinity;
     for (const j of m.jogadores) {
-      if (j.posicao === 'GOL' || j.papel === 'parado' || j.papel === 'marcador') continue;
+      // (item 75: quem está no carrinho não domina — sim.js — e não é "da bola": o carrinho que erra a bola é o desarme que
+      // falhou, não o jogador que passou da bola quase dominada; sem o carrinho da IA, nada muda)
+      if (j.posicao === 'GOL' || j.papel === 'parado' || j.papel === 'marcador' || j.carrinho) continue;
       const d = Math.hypot(b.p.x - j.x, b.p.z - j.z);
       if (d < dMin) { dMin = d; maisPerto = j; }
     }
@@ -182,6 +184,7 @@ export function rodarPartida(Pm, sem, cena, min, opc = {}) {
       if (opc.so != null && j.id !== opc.so) continue;
       const dx = b.p.x - j.x, dz = b.p.z - j.z, d = Math.hypot(dx, dz);
       const w = jan.get(j.id);
+      if (w && j.carrinho) { jan.delete(j.id); continue; } // (deslizou com a janela aberta: o desarme, não o passar da bola)
       if (w) {
         // outro jogador ficou com a bola / tocou: acabou
         const outro = (m.posse != null && m.posse !== j.id) || ev.some(x => (x.tipo === 'toque' || x.tipo === 'roubada' || x.tipo === 'bateuCorpo' || x.tipo === 'passe' || x.tipo === 'chute') && x.id != null && x.id !== j.id);
@@ -198,8 +201,11 @@ export function rodarPartida(Pm, sem, cena, min, opc = {}) {
             const aX = j.imag > 0 ? Math.abs(Math.atan2(w.hx * j.iz - w.hz * j.ix, w.hx * j.ix + w.hz * j.iz)) : null;
             // (02/12) a bola que bateu no corpo de OUTRO jogador depois do último toque dele (até 0,5 s antes do lance) voltou
             // por conta da batida: a posse continua com ele, mas não foi o corpo que passou (lado 2237 t 10853 #109, na partida
-            // dos itens 26 e 27: o marcador #10 no caminho da bola, ela volta a 2,3 m/s e o condutor, que freava, fica de costas)
-            const desviada = desvio.id !== j.id && desvio.tick >= w.t0 - 30 && desvio.tick > (ultToque.get(j.id) ?? -1e9);
+            // dos itens 26 e 27: o marcador #10 no caminho da bola, ela volta a 2,3 m/s e o condutor, que freava, fica de costas).
+            // Também a batida no MESMO passo do toque dele: no sim.js o toque é do passo 3 (ações) e a batida do 5 (a bola), então
+            // ela vem sempre depois (02/12, itens 28 e 75: frente 6120 t 340 #9 — o toque de condução a 5,1 m/s bate no corpo do
+            // #108 parado na frente e volta a 0,4 m/s; na main e no PR)
+            const desviada = desvio.id !== j.id && desvio.tick >= w.t0 - 30 && desvio.tick >= (ultToque.get(j.id) ?? -1e9);
             const fora = w.fora ?? ((empurrado.get(j.id) ?? -1e9) >= w.t0 ? 'empurrado' : traveTick >= w.t0 - 30 ? 'trave' : desviada ? 'desvio' : null);
             const c = { sem, tick: m.tick, t0: w.t0, id: j.id, time: j.time, hum: j.id === m.controlado[0], sit: w.sit, s: w.s, vb: w.vb, tocou: w.desdeToque, posse: m.posse === j.id, volta: null, perdeu: false, tipoUlt: w.tipoUlt, salto: w.salto, aIn: w.aIn, fora, inv: w.inv,
               aX, inversao: aX != null && aX > INV_ANG, atras: -fr, prot: w.prot, mod: w.mod, freada: w.freada };
@@ -209,8 +215,8 @@ export function rodarPartida(Pm, sem, cena, min, opc = {}) {
           continue;
         }
       }
-      // abre a janela
-      if (d > 1.0 || vb > 4) continue;
+      // abre a janela (nunca no carrinho: acima)
+      if (d > 1.0 || vb > 4 || j.carrinho) continue;
       const s = Math.hypot(j.vx, j.vz);
       if (s < 2.0) continue;
       const hx = j.vx / s, hz = j.vz / s;

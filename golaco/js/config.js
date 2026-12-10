@@ -1229,6 +1229,15 @@ export const FALTAS = {
     excessivoF: 6.0, excessivoP: 0.25,
     amarelo: { frente: 0.30, lado: 0.35, tras: 0.55 },
   },
+  // NO ALTO E NO ESCANTEIO (item 28; faltas.js faltaNoAlto/faltaNoEscanteio; sim.js folgaCorpos: os corpos de cima desenhados a
+  // ≤ `alto.folga` m — encostando). StatsBomb Open Data (275 jogos; tools/pesquisa/faltas_sb.py): a falta em 2,7–4,0% dos
+  // duelos pelo alto; no escanteio, longe da disputa, a de quem ataca em ~1,0% dos escanteios e a de quem defende (o pênalti)
+  // em ~0,1%. CALIBRAÇÃO (o painel de 144 e o canhão do teste-faltas-sentido C): `alto.chance` × fatorForca(f) da força de
+  // quem entra (× `porTras` nas costas); `escanteio.empurra` (por passo, × fatorForca) e `escanteio.segura` (por passo, com o
+  // atacante escapando) com os corpos a ≤ `dist` m. `alto.naArea`: quem defende na própria área (o pênalti) × isto — na
+  // StatsBomb, das faltas no alto na área, 4 são de quem defende (todas pênalti) e 71 de quem ataca (1,4% e 24% das 291)
+  alto: { chance: 0.06, porTras: 1.5, folga: 0.04, naArea: 0.1 },
+  escanteio: { dist: 1.2, empurra: 0.00007, segura: 0.012 },
 };
 
 export const IMPEDIMENTO = {
@@ -1460,6 +1469,40 @@ export const IA_DEFESA = {
   // filtro só recomeça com o ponto novo a mais de `saltoPressa` m (antes recomeçava a cada troca e o avanço de 0,9 s sumia
   // por 0,3–0,5 s: contraprova de 11/10)
   saltoPressa: 3,
+  // O CARRINHO DA IA (item 75 da FILA; PESQUISA-ETAPA4.md §21; contrato "Carrinho (item 34)", parte "O carrinho da IA";
+  // defesa.js carrinhoIA). O mesmo plano, a mesma perna e a mesma Regra 12 do carrinho da pessoa; aqui só QUANDO a IA desliza:
+  // quando o bote em pé (ACOES.boteIA.alcance) não chega, nos três lances da pesquisa ("last resort": o atacante que escapa, a
+  // bola entre dois, o bloqueio do chute — coaching da US Soccer/soccer.com/soccerscience; Wyscout 2017/18: 46% no próprio
+  // terço, 38% no meio). Comum: a bola a `d` m (entre a perna de pé e o alcance do deslize), o defensor a ≥ `vMin` m/s, a ponta
+  // da perna do plano de teste a ≤ `mira` m da bola prevista em ≤ `tMax` s (carrinho.js montarCarrinho: dMira, tMira), o
+  // sorteio por passo `chance` do lance; depois do carrinho, o descanso do bote (ACOES.boteIA.descanso). Por lance:
+  //  - arrancada (o último homem): o condutor adversário a ≥ `vCond` m/s indo para o meu gol (cos ≥ `rumoGol`) a ≤ `distGol`
+  //    m dele, com o toque longo (a bola ≥ `solta` m à frente do pé: colada, nem o carrinho), o defensor ao lado ou atrás
+  //    (≤ `frente` m à frente do condutor e fora do caminho dele, a ≥ `noCaminho` m de lado: no caminho é conter) correndo
+  //    junto (cos ≥ `junto`), e nenhum companheiro de linha entre o condutor e o gol (no corredor de ±(`cobLado` + 0,35·dist) m);
+  //  - livre (a bola entre dois): sem dono, no chão, fora de um passe do meu time; o adversário mais perto (de linha) chega
+  //    antes ou junto (a `vEta` m/s: ≤ a minha + `folgaEta` s) a ≤ `dAdv` m dela; a perna chega junto dele (tMira ≤ o dele +
+  //    `folgaPerna` s: a dividida de verdade, em que a perna às vezes pega o homem — a falta);
+  //  - bloqueio (o chute de perto): o condutor adversário carregando ou com o CHUTE pedido a ≤ `distChute` m do meu gol, o
+  //    defensor entre a bola e o gol (≥ `bloqFrente` m à frente da bola nessa linha, a ≤ `bloqLado` m dela).
+  // `trasFator`: por trás do condutor (Fuller 2004: 42,5% de falta) a chance × isto (menos no bloqueio, sempre de frente);
+  // `naArea`: com o adversário na minha área (o pênalti; "avoid sliding in the penalty box unless absolutely necessary") ×
+  // isto, nos três lances. A chance de cada lance pela falta que ele dá (a sonda de 72 partidas da 1ª versão: a bola livre
+  // em 9,5% dos carrinhos, a arrancada em 38%, o bloqueio em 50% — a perna que vai à bola do chute pega o pé de quem chuta;
+  // 11 dos 16 pênaltis vinham do carrinho, 6 do bloqueio; com `naArea` 0,25 os pênaltis ainda iam de 0,06 a 0,11 por
+  // partida nos dois painéis — o real na fração do jogo é ~0,03 — e o 0,1 é o mesmo cuidado da falta no alto, `FALTAS.alto`).
+  // Escolhas recomendadas (FILA
+  // "Depende do dono" 48): IA × IA nos dois times e a IA contra a pessoa; nunca os companheiros da pessoa (o carrinho é o
+  // botão dela) nem no Modo Livre; o mesmo em toda dificuldade. Calibração: a taxa do painel de 144 (Wyscout 5,5 e PL 2–4
+  // por time em ~57 min de bola rolando, na fração do jogo) e a falta em ~15–20% (Wyscout 15,8%).
+  carrinhoIA: {
+    d: [1.0, 4.0], vMin: 3.0, mira: 0.45, tMax: 0.75,
+    chance: { arrancada: 0.035, livre: 0.017, bloqueio: 0.04 },
+    vCond: 5.0, rumoGol: 0.5, distGol: 40, solta: 0.55, frente: 1.6, noCaminho: 0.8, junto: 0.6, cobLado: 3,
+    vEta: 6.0, folgaEta: 0.15, folgaPerna: 0.25, dAdv: 4.0,
+    distChute: 22, bloqFrente: 0.6, bloqLado: 1.6,
+    trasFator: 0.3, naArea: 0.1,
+  },
 };
 
 // ----------------------------------------------------------------------------- Parte 3: com bola

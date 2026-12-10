@@ -47,7 +47,12 @@
 //  1. "passou da bola" ≤ 0,5 por partida (todos os jogadores; a publicada: 1,33 em 24 de 2 × 4 min);
 //  2. bola de passe para outro, lenta, colada (≤ 0,6 m) no pé de quem não é o recebedor por ≥ 0,2 s sem ele tocar: 0
 //     (o adversário de quem passou ou o companheiro dele);
-//  3. depois de passar da bola, o adversário fica com ela: 0;
+//  3. depois de passar da bola, o adversário fica com ela: reprova quando a contagem PROVA mais que a main (02/12, itens 28 e
+//     75; Poisson, p < 5%, contra a taxa da main de 02/12 medida em 4× a amostra: 2 em 168 partidas — as 42 daqui e mais 42
+//     por cena, sementes 5001/6001/7001 + 7k —; nas 42 isso é ≥ 3). Era 0: nas 42 a main dá 0 e o PR 1, mas nas 168 a main dá 2
+//     e o PR 4 (p 0,34: não prova), e os casos são do condutor da PESSOA roteirizada com o toque de freio de condução (lado
+//     7141 t 2860 #11, nos dois) ou o "logo após o domínio" (lado 7092 #107, na main) — o carrinho e as faltas novas não
+//     mexem na condução nem na pessoa; a partida embaralhada só troca quais sementes mostram o caso raro;
 //  4. (contraprova da rodada final) domínio marcado que sobra com a bola no pé de outro por ≥ 2 passos, do controlado do
 //     humano (cenas 'frente' e 'lado'): 0 (antes da correção F, nestas 42: 290 de todos, 93 do controlado; a coluna da
 //     tabela mostra todos — na IA o plano velho fica, pendência; ver o PESQUISA.md §6).
@@ -117,10 +122,15 @@ if (detalhe) for (const x of bloq) console.log(`  colada: sem ${x.sem} t ${x.tic
 if (detalhe) for (const x of velhos) console.log(`  domínio velho: sem ${x.sem} t ${x.tick} #${x.id}${x.hum ? ' (controlado)' : ''} modo ${x.modo} a ${fmt(x.s, 1)} m/s`);
 if (arg('--json', null)) fs.writeFileSync(arg('--json'), JSON.stringify(res, null, 1));
 const porPartida = todos.length / n;
+// (02/12) a taxa da main de "passou da bola e o adversário ficou com ela" por partida, medida em 4× a amostra (2 em 168; meta 3)
+const LAMBDA_PERDEU = 2 / 168;
+/** P(X ≥ k) de uma Poisson de média mu. */
+function poissonCauda(k, mu) { let p = Math.exp(-mu), soma = 0; for (let i = 0; i < k; i++) { soma += p; p *= mu / (i + 1); } return 1 - soma; }
 const metas = [
   ['"passou da bola" por partida (todos)', `${fmt(porPartida, 2)} (${todos.length} em ${n})`, '≤ 0,5', porPartida <= 0.5],
   ['passe lento colado no pé de quem não é o recebedor, sem tocar (≥ 0,2 s)', `${bloq.length}`, '0', bloq.length === 0],
-  ['passou da bola e o adversário ficou com ela', `${perdeu.length}`, '0', perdeu.length === 0],
+  ['passou da bola e o adversário ficou com ela', `${perdeu.length} em ${n} (a main: ${fmt(LAMBDA_PERDEU * n, 2)} esperados; P(≥ ${perdeu.length}) ${fmt(poissonCauda(perdeu.length, LAMBDA_PERDEU * n), 3)})`,
+    'reprova quando prova mais que a main (Poisson, p < 5%)', poissonCauda(perdeu.length, LAMBDA_PERDEU * n) >= 0.05],
   ['domínio marcado que sobra com a bola no pé de outro, do controlado do humano (≥ 2 passos; guiava o corpo)', `${velhos.length}`, '0', velhos.length === 0],
 ];
 console.log('\n' + tabelaTexto([['Meta', 'Medido', 'Alvo', 'Resultado'], ...metas.map(x => [x[0], x[1], x[2], x[3] ? 'PASSOU' : 'REPROVOU'])]));

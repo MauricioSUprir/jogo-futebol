@@ -224,7 +224,7 @@ function definirDirecao(c, ux, uz, bola) {
 }
 
 const _enc = { t: 0, d: 0, px: 0, pz: 0, bx: 0, bz: 0 };
-const _qe = novoQuadroCarrinho(), _be = { x: 0, z: 0 };
+const _qe = novoQuadroCarrinho(), _be = { x: 0, z: 0 }, _pp = { x: 0, y: 0, z: 0 };
 
 /** O instante do encontro (para a mira): nos instantes de `encontro` (de 2 em 2 ticks), o 1º em que a ponta da perna da
  * bola chega à distância (do corpo no aperto) em que a bola prevista está — interpolado entre as duas amostras; sem
@@ -232,13 +232,12 @@ const _qe = novoQuadroCarrinho(), _be = { x: 0, z: 0 };
  * convergia devagar: com a ponta passando à frente da bola, a menor distância cai depois do encontro e as duas voltas
  * paravam a ~5° dele — 0,33–0,34 m no A9 do teste-carrinho a 4 e 5,5 m.) */
 function encontro(c, prever, o) {
-  const pe = c.frente;
   let gA = 0, tA = 0, melhor = Infinity, tM = N_ENC0 * PASSO, tX = -1;
   for (let n = N_ENC0; n <= N_ENC1; n += 2) {
     const t = n * PASSO;
-    quadroCarrinho(c, t, _qe);
+    pontaCarrinho(c, t, _pp);
     prever(t, _be);
-    const px = _qe.po[pe].x - c.x0, pz = _qe.po[pe].z - c.z0, bx = _be.x - c.x0, bz = _be.z - c.z0;
+    const px = _pp.x - c.x0, pz = _pp.z - c.z0, bx = _be.x - c.x0, bz = _be.z - c.z0;
     const g = Math.sqrt(px * px + pz * pz) - Math.sqrt(bx * bx + bz * bz);
     if (n > N_ENC0 && gA < 0 && g >= 0) { tX = tA + (t - tA) * gA / (gA - g); break; }
     const ag = g < 0 ? -g : g;
@@ -246,21 +245,20 @@ function encontro(c, prever, o) {
     gA = g; tA = t;
   }
   const t = tX >= 0 ? tX : tM;
-  quadroCarrinho(c, t, _qe);
+  pontaCarrinho(c, t, _pp);
   prever(t, _be);
-  o.t = t; o.px = _qe.po[pe].x; o.pz = _qe.po[pe].z; o.bx = _be.x; o.bz = _be.z;
+  o.t = t; o.px = _pp.x; o.pz = _pp.z; o.bx = _be.x; o.bz = _be.z;
 }
 
 /** A menor distância (horizontal), nos instantes de `encontro`, entre a ponta da perna da bola no quadro e a bola prevista
  * no mesmo instante (o 1º no empate), em `o.d` — a intenção de jogar a bola (mirou). */
 function procurar(c, prever, o) {
   let best = Infinity;
-  const pe = c.frente;
   for (let n = N_ENC0; n <= N_ENC1; n += 2) {
     const t = n * PASSO;
-    quadroCarrinho(c, t, _qe);
+    pontaCarrinho(c, t, _pp);
     prever(t, _be);
-    const px = _qe.po[pe].x, pz = _qe.po[pe].z;
+    const px = _pp.x, pz = _pp.z;
     const dx = _be.x - px, dz = _be.z - pz, d2 = dx * dx + dz * dz;
     if (d2 < best) { best = d2; o.t = t; o.px = px; o.pz = pz; o.bx = _be.x; o.bz = _be.z; }
   }
@@ -283,18 +281,19 @@ function procurar(c, prever, o) {
  * a perna tirou a bola, −1 sem isso: a falta 'depois' nele desfaz o desarme — tocarBolaCarrinho/homemDoCarrinho).
  */
 export function montarCarrinho(j, tick, opc = {}) {
-  const bola = opc.bola ?? null, prever = opc.prever ?? null;
+  const bola = opc.bola ?? null, prever = opc.prever ?? null, dir = opc.dir ?? null;
   const esc = escalaCarrinho(j);
   const c = {
     tick0: tick, x0: j.x, z0: j.z, vx0: j.vx, vz0: j.vz, rumo0: j.rumo, h0: j.quadril ?? C.hPe,
     ux: 1, uz: 0, ve: 0, tq: T_AR, v1: 0, aD: C.desac / esc, tD: T_D, tS: T_D,
     frente: 1, p0: [peDesenhado(j.pes[0]), peDesenhado(j.pes[1])], levX: j.x, levZ: j.z,
-    esc, mirou: false, tChao: C.chaoErrou, fim: tick, bola: -1, homem: null, desarmou: -1,
+    esc, mirou: false, dMira: -1, tMira: -1, tChao: C.chaoErrou, fim: tick, bola: -1, homem: null, desarmou: -1,
   };
-  // 1) a direção pedida
+  // 1) a direção pedida (opc.dir: a da IA, defesa.js carrinhoIA — no lugar do analógico)
   let ux, uz;
   const im = Math.sqrt(j.ix * j.ix + j.iz * j.iz);
-  if (j.imag >= ENTRADA.magDirecao && im > 1e-9) { ux = j.ix / im; uz = j.iz / im; }
+  if (dir) { ux = dir.x; uz = dir.z; }
+  else if (j.imag >= ENTRADA.magDirecao && im > 1e-9) { ux = j.ix / im; uz = j.iz / im; }
   else {
     const dx = bola ? bola.x - j.x : 0, dz = bola ? bola.z - j.z : 0, d = Math.sqrt(dx * dx + dz * dz);
     if (bola && d > 1e-6 && d <= C.assistLonge) { ux = dx / d; uz = dz / d; }
@@ -316,6 +315,8 @@ export function montarCarrinho(j, tick, opc = {}) {
     // 3) a intenção de jogar a bola (Regra 12.4): a ponta passa a ≤ tentouMira da bola prevista no mesmo instante
     procurar(c, prever, _enc);
     c.mirou = _enc.d <= C.tentouMira;
+    // (a decisão da IA, item 75: a menor distância e o instante dela — defesa.js carrinhoIA; a simulação não lê)
+    c.dMira = _enc.d; c.tMira = _enc.t;
   }
   // 4) o ponto do pé dobrado no levantar: o tornozelo dele no quadro da parada (o corpo fica parado de tS em diante)
   quadroCarrinho(c, c.tS, _qe);
@@ -498,6 +499,79 @@ export function quadroCarrinho(c, t, q) {
   const ap0 = lev && (d === 0 || t >= tF), ap1 = lev && (d === 1 || t >= tF);
   q.apoio0 = ap0; q.apoio1 = ap1;
   return q;
+}
+
+/**
+ * Só a PONTA da perna da bola (q.po[c.frente] do quadroCarrinho) no t, em o.x/o.y/o.z: a MESMA conta, operação por operação,
+ * sem a outra perna, o joelho (a ponta sai do tornozelo, que a conta de 2 ossos põe na reta do quadril ao alvo, sem o polo)
+ * nem a mão — a busca do encontro e a intenção de jogar a bola (encontro, procurar) leem só ela, ~75 quadros por plano. O
+ * plano de teste do carrinho da IA (defesa.js carrinhoIA, item 75) monta um a cada vez que um dos três lances existe; com
+ * o quadro inteiro ele custava ~3% da partida IA × IA (02/12, o teste-custo). Bit a bit igual: teste-carrinho A11 (as pontas
+ * de 2.400 planos × 62 instantes, Object.is) e o hash da partida.
+ */
+const _cp = { x: 0, z: 0, vx: 0, vz: 0 }, _cl = { x: 0, z: 0 }, _ap = { x: 0, y: 0, z: 0 }, _ap0 = { x: 0, y: 0, z: 0 };
+export function pontaCarrinho(c, t, o) {
+  const tF = (c.fim - c.tick0) * PASSO;
+  if (!(t > 0)) t = 0; else if (t > tF) t = tF;
+  const tS = c.tS, tL = tS > tF - C.levantar ? tS : tF - C.levantar, dL = tF - tL;
+  const lev = t > tL;
+  centroEm(c, lev ? tS : t, _cp);
+  const yawU = MD.atan2(c.uz, c.ux);
+  const yaw = t < c.tq ? c.rumo0 + normAng(yawU - c.rumo0) * sm(t / c.tq) : yawU;
+  const fx = MD.cos(yaw), fz = MD.sin(yaw), rx = -fz, rz = fx;
+  const b = c.frente, sb = b === 1 ? 1 : -1;
+  let h, w, sL = 0;
+  if (lev) sL = (t - tL) / dL;
+  if (t <= T_AR) { const k = t / T_AR; h = c.h0 - (c.h0 - C.hImpacto) * k * k; }
+  else if (t <= T_D) h = C.hImpacto + (C.hChao - C.hImpacto) * sm((t - T_AR) / T_IMP);
+  else if (!lev) h = C.hChao;
+  else h = C.hChao + (C.hPe - C.hChao) * sm(sL);
+  w = t < T_D ? sm(t / T_D) : !lev ? 1 : 1 - sm(sL);
+  let qx = _cp.x, qz = _cp.z;
+  if (lev) {
+    const pfx = c.levX + rx * sb * AF, pfz = c.levZ + rz * sb * AF;
+    const k = sm(sL);
+    _cl.x = qx; _cl.z = qz;
+    qx = _cl.x + (pfx - _cl.x) * k; qz = _cl.z + (pfz - _cl.z) * k;
+  }
+  const hy = h - 0.03 * (1 - w);
+  const tr = t < T_D ? sm(t / T_D) : 1;
+  const k = b, s = k === 0 ? -1 : 1;
+  const Hx = qx + rx * s * MQ, Hy = hy, Hz = qz + rz * s * MQ;
+  if (!lev) {
+    alvoTornozelo(c, k, qx, qz, rx, rz, hy, _ap);
+    if (tr < 1) {
+      alvoTornozelo(c, k, c.x0, c.z0, -MD.sin(c.rumo0), MD.cos(c.rumo0), c.h0 - 0.03, _ap0);
+      const p0 = c.p0[k], e = 1 - tr;
+      _ap.x -= (_ap0.x - p0.x) * e; _ap.y -= (_ap0.y - p0.y) * e; _ap.z -= (_ap0.z - p0.z) * e;
+    }
+  } else {
+    alvoTornozelo(c, k, _cl.x, _cl.z, rx, rz, C.hChao, _ap0);
+    const k2 = sm(sL);
+    const ex = c.levX + rx * sb * 2 * AF, ez = c.levZ + rz * sb * 2 * AF;
+    _ap.x = _ap0.x + (ex - _ap0.x) * k2;
+    _ap.y = _ap0.y + (TORN - _ap0.y) * k2 + C.passoLevanta * 4 * sL * (1 - sL);
+    _ap.z = _ap0.z + (ez - _ap0.z) * k2;
+  }
+  let ax = _ap.x - Hx, ay = _ap.y - Hy, az = _ap.z - Hz;
+  const da = Math.sqrt(ax * ax + ay * ay + az * az);
+  if (da > LMAX) { const f = LMAX / da; ax *= f; ay *= f; az *= f; }
+  // o tornozelo da conta de 2 ossos (joelho2Ossos: só a parte dele; o joelho e o joelhoFora não o mexem)
+  const dx = (Hx + ax) - Hx, dy = (Hy + ay) - Hy, dz = (Hz + az) - Hz;
+  const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+  const ux = dx / d, uy = dy / d, uz = dz / d;
+  const dd = clamp(d, 0.05, LMAX);
+  const Tx = Hx + ux * dd, Ty = Hy + uy * dd, Tz = Hz + uz * dd;
+  const dp = lev ? 0 : normAng(c.p0[k].r - c.rumo0);
+  const pf = yaw + dp;
+  const giroResto = t < c.tq ? normAng(yawU - c.rumo0) * (1 - sm(t / c.tq)) : 0;
+  const rp = pf + w * (giroResto + normAng(0 - dp));
+  const el = EL_PE + (EL_BOLA - EL_PE) * w, ce = MD.cos(el);
+  const L = PONTA_DE_PE + (PONTA - PONTA_DE_PE) * w;
+  o.x = Tx + MD.cos(rp) * ce * L; o.y = Ty + MD.sin(el) * L; o.z = Tz + MD.sin(rp) * ce * L;
+  const yMin = PONTA_Y0 + (PONTA_Y1 - PONTA_Y0) * w;
+  if (o.y < yMin) o.y = yMin;
+  return o;
 }
 
 // ------------------------------------------------------------------ o corpo na simulação (o molde do mergulho)

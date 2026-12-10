@@ -240,24 +240,56 @@ export function preverCorpo(m, j, n, comBola, prot, rec, assist) {
 // SEGUNDA bola nova seguinte; nenhum chamador a guarda tanto), e a bola de trabalho, que fica no último
 // tick previsto: a MESMA bola pedida com um horizonte maior continua a conta de onde parou (passoBola é
 // função pura do estado, então as posições já calculadas são as mesmas, bit a bit).
-const _pbs = [0, 1].map(() => ({ cap: 0, res: { xs: null, zs: null, ys: null, rol: null } }));
-let _pbVez = 0;
-const _bolaTrab = copiarBola({ p: { x: 0, y: 0, z: 0 }, v: { x: 0, y: 0, z: 0 }, w: { x: 0, y: 0, z: 0 }, q: { x: 0, y: 0, z: 0, w: 1 }, rolando: true });
-const _prevBola = { n: -1, rol: false, px: 0, py: 0, pz: 0, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, res: null, buf: null };
+// (02/12, o custo da partida) Duas previsões independentes, cada uma com os seus vetores, a sua bola de trabalho e a sua
+// chave: a de todos (preverBola) e a do corte do passe na partida (preverBolaCorte, ia-tatica.js pontoDeCorte), que além
+// disso DESLIZA pela trajetória já prevista (ver prever).
 const CAP_BOLA = 256; // o maior horizonte pedido hoje é 240 (ia.js, enfiada)
+// quantos ticks à frente uma bola nova é procurada na trajetória já prevista (a previsão que desliza)
+const DESLIZE_MAX = 30;
+const novaPrevisao = () => ({
+  pbs: [0, 1].map(() => ({ cap: 0, n: -1, res: { xs: null, zs: null, ys: null, rol: null, vx: null, vy: null, vz: null }, vx: null, vy: null, vz: null, wx: null, wy: null, wz: null })),
+  vez: 0,
+  c: copiarBola({ p: { x: 0, y: 0, z: 0 }, v: { x: 0, y: 0, z: 0 }, w: { x: 0, y: 0, z: 0 }, q: { x: 0, y: 0, z: 0, w: 1 }, rolando: true }),
+  k: { n: -1, rol: false, px: 0, py: 0, pz: 0, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, res: null, buf: null },
+});
+const _prevTodos = novaPrevisao(), _prevCorte = novaPrevisao(), _prevGoleiro = novaPrevisao();
 
 /** Garante capacidade para n + 1 posições (crescendo, copia o que já foi calculado até `ate`). */
 function capBola(buf, n, ate) {
   if (buf.cap >= n + 1) return;
   const cap = Math.max(n + 1, CAP_BOLA), r = buf.res;
   const xs = new Float64Array(cap), zs = new Float64Array(cap), ys = new Float64Array(cap), rol = new Uint8Array(cap);
-  if (ate >= 0 && r.xs) { xs.set(r.xs.subarray(0, ate + 1)); zs.set(r.zs.subarray(0, ate + 1)); ys.set(r.ys.subarray(0, ate + 1)); rol.set(r.rol.subarray(0, ate + 1)); }
-  r.xs = xs; r.zs = zs; r.ys = ys; r.rol = rol;
+  const vx = new Float64Array(cap), vy = new Float64Array(cap), vz = new Float64Array(cap);
+  const wx = new Float64Array(cap), wy = new Float64Array(cap), wz = new Float64Array(cap);
+  if (ate >= 0 && r.xs) {
+    const k = ate + 1;
+    xs.set(r.xs.subarray(0, k)); zs.set(r.zs.subarray(0, k)); ys.set(r.ys.subarray(0, k)); rol.set(r.rol.subarray(0, k));
+    vx.set(buf.vx.subarray(0, k)); vy.set(buf.vy.subarray(0, k)); vz.set(buf.vz.subarray(0, k));
+    wx.set(buf.wx.subarray(0, k)); wy.set(buf.wy.subarray(0, k)); wz.set(buf.wz.subarray(0, k));
+  }
+  r.xs = xs; r.zs = zs; r.ys = ys; r.rol = rol; r.vx = vx; r.vy = vy; r.vz = vz;
+  buf.vx = vx; buf.vy = vy; buf.vz = vz; buf.wx = wx; buf.wy = wy; buf.wz = wz;
   buf.cap = cap;
 }
 
+/** O estado da bola b é, bit a bit, o do tick i previsto no buffer? (a posição, a velocidade, o giro e se rola) */
+function estadoNoTick(buf, i, b) {
+  const r = buf.res, ig = Object.is;
+  return ig(r.xs[i], b.p.x) && ig(r.zs[i], b.p.z) && ig(r.ys[i], b.p.y) && (r.rol[i] === 1) === b.rolando
+    && ig(buf.vx[i], b.v.x) && ig(buf.vy[i], b.v.y) && ig(buf.vz[i], b.v.z)
+    && ig(buf.wx[i], b.w.x) && ig(buf.wy[i], b.w.y) && ig(buf.wz[i], b.w.z);
+}
+
+/** Grava o estado da bola de trabalho no tick i do buffer. */
+function gravarTick(buf, i, c) {
+  const r = buf.res;
+  r.xs[i] = c.p.x; r.zs[i] = c.p.z; r.ys[i] = c.p.y; r.rol[i] = c.rolando ? 1 : 0;
+  buf.vx[i] = c.v.x; buf.vy[i] = c.v.y; buf.vz[i] = c.v.z; buf.wx[i] = c.w.x; buf.wy[i] = c.w.y; buf.wz[i] = c.w.z;
+}
+
 /**
- * Bola prevista n ticks à frente (física pura): {xs, zs, ys, rol} (rol[i] = 1 se ela rola no tick i).
+ * Bola prevista n ticks à frente (física pura): {xs, zs, ys, rol, vx, vy, vz} (rol[i] = 1 se ela rola no tick i; a
+ * velocidade no tick i em vx/vy/vz).
  * Os arrays devolvidos são SÓ DE LEITURA, REAPROVEITADOS (valem até a segunda bola nova prevista
  * depois desta) e podem ter mais de n + 1 posições: a mesma bola prevista de novo — a bola livre testa o
  * domínio de cada candidato no mesmo passo, a IA, a condução e a bola alta (acoes.js bolaAltaPassando)
@@ -266,11 +298,35 @@ function capBola(buf, n, ate) {
  * (tools/hash-igual.mjs); nenhum chamador escreve nos arrays nem os guarda.
  */
 export function preverBola(b, n) {
-  const k = _prevBola;
+  return prever(_prevTodos, b, n, false);
+}
+
+/**
+ * A mesma previsão (o mesmo contrato e a mesma conta, bit a bit), numa memória SÓ do corte do passe na partida
+ * (ia-tatica.js pontoDeCorte: cada defensor e cada companheiro dele a cada passo com o passe no ar) e que DESLIZA: a bola
+ * de agora já está na trajetória prevista no passo anterior (seguiu só a física: nenhum toque, nenhum corpo) — o tick s
+ * dela é, bit a bit, este estado — e a previsão é a de lá a partir do tick s; só os ticks do fim se calculam. (02/12, o
+ * custo da partida: a conta inteira de 120 ticks a cada passo de passe no ar era ~7% da partida IA × IA.)
+ */
+export function preverBolaCorte(b, n) {
+  return prever(_prevCorte, b, n, true);
+}
+
+/**
+ * A mesma previsão numa memória SÓ da leitura do chute do goleiro NA PARTIDA (goleiro.js lerChute → preverPassagem), que
+ * também desliza: toda bola rápida indo para o gol que não chega à linha era lida de novo a cada passo, 2 × 150 ticks
+ * (02/12, ~6% da partida IA × IA). Com a velocidade em vx/vy/vz (o preverPassagem lê a do tick).
+ */
+export function preverBolaGoleiro(b, n) {
+  return prever(_prevGoleiro, b, n, true);
+}
+
+function prever(E, b, n, desliza) {
+  const k = E.k;
   const p = b.p, v = b.v, w = b.w;
   // Object.is: −0 e +0 são estados diferentes para a conta (atan2 etc.)
   const ig = Object.is;
-  const c = _bolaTrab;
+  const c = E.c;
   let i0;
   if (k.res && k.rol === b.rolando && ig(k.px, p.x) && ig(k.py, p.y) && ig(k.pz, p.z) && ig(k.vx, v.x) && ig(k.vy, v.y)
     && ig(k.vz, v.z) && ig(k.wx, w.x) && ig(k.wy, w.y) && ig(k.wz, w.z)) {
@@ -279,24 +335,58 @@ export function preverBola(b, n) {
     capBola(k.buf, n, k.n);
     i0 = k.n + 1;
   } else {
-    const buf = _pbs[_pbVez];
-    _pbVez ^= 1;
-    capBola(buf, n, -1);
-    c.p.x = p.x; c.p.y = p.y; c.p.z = p.z; c.v.x = v.x; c.v.y = v.y; c.v.z = v.z;
-    c.w.x = w.x; c.w.y = w.y; c.w.z = w.z; // (a orientação q é só do desenho: a física não a lê)
-    c.rolando = b.rolando;
-    const r = buf.res;
-    r.xs[0] = c.p.x; r.zs[0] = c.p.z; r.ys[0] = c.p.y; r.rol[0] = c.rolando ? 1 : 0;
+    // a bola nova numa trajetória já prevista (só com `desliza`): procura no buffer da última previsão (s ≥ 1) e no outro
+    // (s ≥ 0), até DESLIZE_MAX ticks; achando, copia de lá a partir do tick s. Sem achar, a conta inteira.
+    const novo = E.pbs[E.vez];
+    let fonte = null, s = -1;
+    if (desliza && k.buf) {
+      for (const bf of [k.buf, k.buf === E.pbs[0] ? E.pbs[1] : E.pbs[0]]) {
+        const ate = Math.min(bf.n, DESLIZE_MAX);
+        for (let i = bf === k.buf ? 1 : 0; i <= ate; i++) if (estadoNoTick(bf, i, b)) { fonte = bf; s = i; break; }
+        if (fonte) break;
+      }
+    }
+    E.vez ^= 1;
+    if (fonte) {
+      const resto = fonte.n - s;
+      if (fonte === novo) {
+        if (s > 0) {
+          const r = novo.res, e = fonte.n + 1;
+          r.xs.copyWithin(0, s, e); r.zs.copyWithin(0, s, e); r.ys.copyWithin(0, s, e); r.rol.copyWithin(0, s, e);
+          novo.vx.copyWithin(0, s, e); novo.vy.copyWithin(0, s, e); novo.vz.copyWithin(0, s, e);
+          novo.wx.copyWithin(0, s, e); novo.wy.copyWithin(0, s, e); novo.wz.copyWithin(0, s, e);
+        }
+        capBola(novo, n, resto);
+      } else {
+        capBola(novo, Math.max(n, resto), -1);
+        const r = novo.res, f = fonte.res, e = fonte.n + 1;
+        r.xs.set(f.xs.subarray(s, e)); r.zs.set(f.zs.subarray(s, e)); r.ys.set(f.ys.subarray(s, e)); r.rol.set(f.rol.subarray(s, e));
+        novo.vx.set(fonte.vx.subarray(s, e)); novo.vy.set(fonte.vy.subarray(s, e)); novo.vz.set(fonte.vz.subarray(s, e));
+        novo.wx.set(fonte.wx.subarray(s, e)); novo.wy.set(fonte.wy.subarray(s, e)); novo.wz.set(fonte.wz.subarray(s, e));
+      }
+      novo.n = resto;
+      // a bola de trabalho no último tick já previsto (o estado gravado, exato)
+      const r = novo.res;
+      c.p.x = r.xs[resto]; c.p.y = r.ys[resto]; c.p.z = r.zs[resto]; c.rolando = r.rol[resto] === 1;
+      c.v.x = novo.vx[resto]; c.v.y = novo.vy[resto]; c.v.z = novo.vz[resto]; c.w.x = novo.wx[resto]; c.w.y = novo.wy[resto]; c.w.z = novo.wz[resto];
+      i0 = resto + 1;
+    } else {
+      capBola(novo, n, -1);
+      c.p.x = p.x; c.p.y = p.y; c.p.z = p.z; c.v.x = v.x; c.v.y = v.y; c.v.z = v.z;
+      c.w.x = w.x; c.w.y = w.y; c.w.z = w.z; // (a orientação q é só do desenho: a física não a lê)
+      c.rolando = b.rolando;
+      gravarTick(novo, 0, c);
+      i0 = 1;
+    }
     k.rol = b.rolando; k.px = p.x; k.py = p.y; k.pz = p.z; k.vx = v.x; k.vy = v.y; k.vz = v.z;
-    k.wx = w.x; k.wy = w.y; k.wz = w.z; k.res = r; k.buf = buf;
-    i0 = 1;
+    k.wx = w.x; k.wy = w.y; k.wz = w.z; k.res = novo.res; k.buf = novo;
   }
-  const { xs, zs, ys, rol } = k.res;
+  const buf = k.buf;
   for (let i = i0; i <= n; i++) {
     passoBola(c, null);
-    xs[i] = c.p.x; zs[i] = c.p.z; ys[i] = c.p.y; rol[i] = c.rolando ? 1 : 0;
+    gravarTick(buf, i, c);
   }
-  k.n = n;
+  k.n = buf.n = i0 - 1 > n ? i0 - 1 : n;
   return k.res;
 }
 

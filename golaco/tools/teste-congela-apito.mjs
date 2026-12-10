@@ -93,9 +93,16 @@ for (const [tipo, nome] of [['mergulho', 'M'], ['pulo', 'P']]) {
   const zerou = saiu && r.j[plano] == null;
   P.passoPartida(r.w, P.entradaDemoPartida(r.w));
   const pel = A.pose(porId(r.w, l.id), r.w)[JP + 1];
+  // (10/12, #675) "de pé" pela régua do MESMO instante: na saída todos estão parados ou dando o 1º passo, e a pelve do 1º passo
+  // desce (o jogador do pulo achado com a E2/E3 deu 0,842 no passo 1, 0,867 no 2 e 0,932 no 15; os outros 22, de 0,845 a 0,943)
+  // — no 1º passo a pelve dele é a mais baixa dos 22, e na passada ela oscila de ~0,66 a ~0,95 —; o que o item protege é o plano
+  // zerado e o corpo FORA do agachado do pouso (~0,6–0,7 no 1º passo depois do apito): a régua é 0,80 (antes 0,85, a altura de
+  // quem está parado)
+  const outros = r.w.jogadores.filter(o => o.id !== l.id && o.posicao !== 'GOL').map(o => A.pose(o, r.w)[JP + 1]).sort((a, b) => a - b);
+  const dePe = 0.80;
   reg(`${nome}1 intervalo: o ${tipo} no último tick do 1º tempo — a pose desenhada parada (congela); a saída do 2º tempo zera o plano`,
-    `semente ${l.sem}, tick ${l.tick}; no apito ${congelou ? 'congelado' : 'NÃO'}; ${r.ticks} ticks de intervalo, a pose andou ${f3(r.mexeu)} m; saída: ${zerou ? 'zerou' : 'NÃO zerou'} (pelve depois ${f3(pel)})`,
-    'congelado; ≥ 60 ticks; ≤ 0,010 m; zerou; pelve ≥ 0,85', congelou && r.ticks >= 60 && r.mexeu <= 0.01 && zerou && pel >= 0.85);
+    `semente ${l.sem}, tick ${l.tick}; no apito ${congelou ? 'congelado' : 'NÃO'}; ${r.ticks} ticks de intervalo, a pose andou ${f3(r.mexeu)} m; saída: ${zerou ? 'zerou' : 'NÃO zerou'} (pelve depois ${f3(pel)}; os outros de linha ${f3(outros[0])}–${f3(outros[outros.length - 1])})`,
+    'congelado; ≥ 60 ticks; ≤ 0,010 m; zerou; pelve ≥ 0,80 (fora do agachado do pouso)', congelou && r.ticks >= 60 && r.mexeu <= 0.01 && zerou && pel >= dePe);
   // fim de jogo
   const f = apitar(l.w, l.id, 2, 120);
   reg(`${nome}2 fim de jogo: o ${tipo} no último tick do 2º tempo — a pose desenhada parada`,

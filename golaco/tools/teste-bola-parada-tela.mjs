@@ -309,9 +309,14 @@ const FASE_MONTAGEM = tipo => {
   const toque = document.documentElement.classList.contains('com-toque');
   const vis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden';
   g.forcarEntrada(null);
-  g.bolaComAdversario();
-  for (let i = 0; i < 30; i++) g.relogio.avancar(1000 / 60, { desenhar: false });
-  const antes = toque ? t.dataset.fase : g.fase;
+  // (10/12, #675) a premissa "vindo da defesa" é condição do próprio teste: com o carrinho da IA e as faltas novas a bola dada ao
+  // adversário às vezes voltava ao time da pessoa nos 30 quadros (a fase visível ainda 'ataque') — dá a bola de novo, até 5 vezes
+  let antes = null;
+  for (let tent = 0; tent < 5 && antes !== 'defesa'; tent++) {
+    g.bolaComAdversario();
+    for (let i = 0; i < 30; i++) g.relogio.avancar(1000 / 60, { desenhar: false });
+    antes = toque ? t.dataset.fase : g.fase;
+  }
   if (tipo === 'falta') g.faltaDeTeste({ u: 22, w: 4 });
   else if (tipo === 'escanteio') g.bolaParadaDeTeste('escanteio', { lado: 'ca' });
   else g.faltaDeTeste({ doMeu: true, u: 22, w: 4 });
@@ -696,31 +701,48 @@ const MEDIR_MARCAS = async ([tipo, raios]) => {
   };
   let n = 0, amarelo = 0;
   // (amarelo POSTO pela marca: o pixel amarelo com ela e não sem ela — o anel branco translúcido por cima de um uniforme amarelo
-  // não conta)
+  // não conta; nem o fundo de cor parecida que só clareou — o mesmo filtro do L6 da seção 7: o fundo sem cor ou com a matiz a
+  // > 20° da nova; sem ele, o anel por cima de uma sombra amarelada, escura demais para ter matiz, contava 1 px no CI do #675)
   const amar = h => h >= 40 && h <= 70;
-  for (let i = 0; i < A.length; i += 4) { if (!muda(i)) continue; n++; if (amar(matiz(i)) && !amar(matiz(i, B))) amarelo++; }
+  const crua = (D, i) => {
+    const r = D[i] / 255, gg = D[i + 1] / 255, bb = D[i + 2] / 255, mx = Math.max(r, gg, bb), mn = Math.min(r, gg, bb), d = mx - mn;
+    let h = 0;
+    if (d > 0) h = mx === r ? 60 * (((gg - bb) / d) % 6) : mx === gg ? 60 * ((bb - r) / d + 2) : 60 * ((r - gg) / d + 4);
+    return { h: (h + 360) % 360, s: mx ? d / mx : 0 };
+  };
+  const difH = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
+  for (let i = 0; i < A.length; i += 4) {
+    if (!muda(i)) continue;
+    n++;
+    const ha = matiz(i);
+    if (!amar(ha) || amar(matiz(i, B))) continue;
+    const cb = crua(B, i);
+    if (cb.s < 0.15 || difH(ha, cb.h) > 20) amarelo++;
+  }
   // C e D: em volta de cada anel (o centro e o raio de cada um, do chamador)
   const aneis = [];
   for (const r of raios) {
-    let vistos = 0, bons = 0, verdes = 0, px = 0;
+    let verdes = 0, px = 0;
+    const pts = [];
     for (let j = 0; j < 24; j++) {
       const t = j / 24 * 2 * Math.PI, p = g.naTela(r.x + r.raio * Math.cos(t), 0.03, r.z + r.raio * Math.sin(t));
       if (p.atras) continue;
       const bx = Math.round(p.x * k), by = Math.round(p.y * k), R = Math.round(6 * k);
-      let melhor = 0, algum = false;
+      let melhor = 0, cnt = 0;
       for (let y = by - R; y <= by + R; y++) for (let x = bx - R; x <= bx + R; x++) {
         if (x < 0 || y < 0 || x >= CW || y >= CH) continue;
         const i = (y * CW + x) * 4;
         if (!muda(i)) continue;
-        algum = true; px++;
+        cnt++; px++;
         const la = lum(A, i), lb = lum(B, i), c = (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
         if (c > melhor) melhor = c;
         const h = matiz(i); if (h >= 120 && h <= 165) verdes++;
       }
-      if (!algum) continue;
-      vistos++; if (melhor >= 3) bons++;
+      if (cnt) pts.push({ cnt, melhor });
     }
-    aneis.push({ escolhida: !!r.escolhida, vistos, bons, verdes: verdes / Math.max(1, px) });
+    // (os pontos abaixo de 3:1 vão na saída: quantos pixels da marca e o contraste)
+    aneis.push({ escolhida: !!r.escolhida, vistos: pts.length, bons: pts.filter(q => q.melhor >= 3).length,
+      piores: pts.filter(q => q.melhor < 3).map(q => `${q.cnt}px/${q.melhor.toFixed(2)}`), verdes: verdes / Math.max(1, px) });
   }
   return { n: n / (k * k), amarelo: amarelo / (k * k), chamadas: cA - cB, nMats: mats.length, aneis };
 };
@@ -774,7 +796,7 @@ if (!SECOES || SECOES.includes('9')) {
       if (PRINTS) await pg.screenshot({ path: path.join(PRINTS, `marcas-${T.id}-${hora}.png`) });
     }
     await pg.evaluate(() => window.__golaco.definirHora('dia'));
-    const txt = (m, rot) => !m ? `${rot}: não apareceu` : `${rot}: ${Math.round(m.n)} px, +${m.chamadas} chamada(s), ${Math.round(m.amarelo)} px amarelos, contraste ≥ 3:1 em ${m.aneis.map(a => `${a.bons}/${a.vistos}${a.escolhida ? ` (escolhida, ${Math.round(100 * a.verdes)}% verde)` : rot === 'lateral' ? ` (${Math.round(100 * a.verdes)}% verde)` : ''}`).join(', ')}`;
+    const txt = (m, rot) => !m ? `${rot}: não apareceu` : `${rot}: ${Math.round(m.n)} px, +${m.chamadas} chamada(s), ${Math.round(m.amarelo)} px amarelos, contraste ≥ 3:1 em ${m.aneis.map(a => `${a.bons}/${a.vistos}${a.piores.length ? ` [abaixo de 3:1: ${a.piores.join(' ')}]` : ''}${a.escolhida ? ` (escolhida, ${Math.round(100 * a.verdes)}% verde)` : rot === 'lateral' ? ` (${Math.round(100 * a.verdes)}% verde)` : ''}`).join(', ')}`;
     const okM = (m, lateral) => !!m && m.n >= 50 && m.chamadas <= 1 && m.amarelo === 0
       && m.aneis.length >= 1 && m.aneis.reduce((a, x) => a + x.bons, 0) >= 0.95 * m.aneis.reduce((a, x) => a + x.vistos, 0) && m.aneis.reduce((a, x) => a + x.vistos, 0) >= 12
       && (!lateral || m.aneis.every(a => (a.escolhida ? a.verdes >= 0.2 : a.verdes <= 0.05)));

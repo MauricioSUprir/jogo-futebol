@@ -9,7 +9,7 @@ import { clamp, lerp, difAng, tabela } from './mat.js';
 import { uniforme } from './rng.js';
 import { criarBola, passoBola, chutar } from './bola.js';
 import { maoPermitida, registrarToque } from './regras-goleiro.js';
-import { preverBola } from './conducao.js';
+import { preverBola, preverBolaGoleiro } from './conducao.js';
 import { alcanceCabeceio, preparoPulo, subidaPara } from './cabeceio.js';
 
 const DT = PASSO;
@@ -38,8 +38,13 @@ export function pontoBissetriz(bx, bz, gx, d) {
   return { x: xAlvo, z: clamp(bz + uz * t, -MEIO - 0.4, MEIO + 0.4) };
 }
 
-/** Prevê onde a bola passa pelo plano x = xPlano: {ticks, y, z} ou null. */
-export function preverPassagem(b, xPlano, max = 120) {
+/**
+ * Prevê onde a bola passa pelo plano x = xPlano: {ticks, y, z} ou null. `partida`: pela previsão que desliza
+ * (conducao.js preverBolaGoleiro: a mesma física, passoBola tick a tick do mesmo estado, então a mesma resposta, bit a bit;
+ * a leitura a cada passo da bola rápida indo para o gol que não chega à linha era ~6% da partida IA × IA — 02/12, o custo).
+ */
+export function preverPassagem(b, xPlano, max = 120, partida = false) {
+  if (partida) return passagemPrevista(b, xPlano, max);
   const t = criarBola(b.p.x, b.p.z);
   Object.assign(t.p, b.p); Object.assign(t.v, b.v); Object.assign(t.w, b.w); t.rolando = b.rolando;
   const sentido = Math.sign(xPlano - b.p.x);
@@ -52,6 +57,23 @@ export function preverPassagem(b, xPlano, max = 120) {
     }
     if (MD.hypot(t.v.x, t.v.z) < 0.5) return null;
     xAnt = t.p.x; yAnt = t.p.y; zAnt = t.p.z;
+  }
+  return null;
+}
+
+/** preverPassagem pela previsão do goleiro na partida (os ticks da trajetória prevista, com a velocidade de cada um). */
+function passagemPrevista(b, xPlano, max) {
+  const r = preverBolaGoleiro(b, max);
+  const sentido = Math.sign(xPlano - b.p.x);
+  let xAnt = r.xs[0], yAnt = r.ys[0], zAnt = r.zs[0];
+  for (let i = 1; i <= max; i++) {
+    const x = r.xs[i], y = r.ys[i], z = r.zs[i];
+    if ((x - xPlano) * sentido >= 0) {
+      const f = (xPlano - xAnt) / ((x - xAnt) || 1e-9);
+      return { ticks: i, y: yAnt + (y - yAnt) * f, z: zAnt + (z - zAnt) * f, v: MD.hypot(r.vx[i], r.vy[i], r.vz[i]) };
+    }
+    if (MD.hypot(r.vx[i], r.vz[i]) < 0.5) return null;
+    xAnt = x; yAnt = y; zAnt = z;
   }
   return null;
 }
@@ -174,12 +196,12 @@ export function lerChute(m, j) {
   // (partida: a saída no alto desta bola que ele abandonou — não chegava mais — não é leitura de chute: lê agora)
   if (j.defesa && j.defesa.chave === m.voo?.tickChave && !(m.desvio > j.defesa.lido) && !(j.defesa.saidaAlta && j.defesa.fora)) return;
   // onde a bola cruza a linha do gol e o plano do goleiro
-  const linha = preverPassagem(b, gx, 150);
+  const linha = preverPassagem(b, gx, 150, !!m.partida);
   if (!linha) return;
   const noGol = Math.abs(linha.z) < MEIO + 0.25 && linha.y < CAMPO.gol.altura + 0.25;
   if (!noGol) { j.defesa = { chave: m.voo?.tickChave, fora: true, tick: m.tick + linha.ticks, lido: m.tick }; return; }
   const xPlano = Math.abs(j.x - gx) > 0.3 ? j.x : gx - sentido * 0.3;
-  const plano0 = preverPassagem(b, xPlano, 150);
+  const plano0 = preverPassagem(b, xPlano, 150, !!m.partida);
   // (partida, C3) o goleiro ATRÁS da bola — ela entre ele e o gol, indo para o gol: ela nunca cruza o plano dele e a leitura
   // caía no cruzamento da LINHA do gol medindo só o lado (o goleiro driblado no meio-campo "espalmava" uma cobrança a 56 m
   // dele: o gol vazio defendido). Agora ele só a alcança voltando atrás dela (recuoBolaAlta: o 1º ponto, antes da linha, a

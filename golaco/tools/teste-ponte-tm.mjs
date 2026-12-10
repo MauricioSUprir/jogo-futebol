@@ -402,19 +402,25 @@ linhas.push(['tempo', `${((Date.now() - t0) / 1000).toFixed(1).replace('.', ',')
 // OBJETO m.parada (nova, de tipo 'escanteio', para o time de quem cobra) e as faltas cometidas pelo lado do `def` no mapa do
 // TM; o porTempo aparece no apito do 1º tempo com os números até ali; o resultadoTM continua só com as chaves de antes.
 if (typeof SU.estatisticas === 'function') {
-  const m = partidaDo(TA, { semente: +arg('--sem-p7', 5), min: Math.max(4, 4 * MIN) });
-  const s = SU.criarSumula();
-  const esc = [0, 0], fal = [0, 0];
-  let prAnt = null, escNoApito = null, passos = 0;
-  while (m.partida.estado !== 'fim' && passos < 200000) {
-    const ev = P.passoPartida(m, P.entradaDemoPartida(m));
-    SU.sumulaPasso(s, m, ev);
-    passos++;
-    const pr = m.parada;
-    if (pr && pr !== prAnt && pr.tipo === 'escanteio' && (pr.time === 0 || pr.time === 1)) esc[pr.time]++;
-    prAnt = pr;
-    for (const e of ev) if (e.tipo === 'falta' && e.def != null && TA.mapa[e.def]) fal[TA.mapa[e.def].lado]++;
-    if (ev.some(e => e.tipo === 'intervalo')) escNoApito = [...esc];
+  // (a premissa "a partida tem escanteio ou falta" é condição do próprio teste — 10/12, #675: com o carrinho da IA e as faltas novas
+  // a partida da semente 5 com os times do TM acabou 2 gols, 0 escanteio e 0 falta, ~0,5% das partidas —: a próxima semente até
+  // ter algum, no máximo 6)
+  let m, s, esc, fal, prAnt, escNoApito, passos, semP7 = +arg('--sem-p7', 5);
+  for (let tent = 0; tent < 6; tent++, semP7++) {
+    m = partidaDo(TA, { semente: semP7, min: Math.max(4, 4 * MIN) });
+    s = SU.criarSumula();
+    esc = [0, 0]; fal = [0, 0]; prAnt = null; escNoApito = null; passos = 0;
+    while (m.partida.estado !== 'fim' && passos < 200000) {
+      const ev = P.passoPartida(m, P.entradaDemoPartida(m));
+      SU.sumulaPasso(s, m, ev);
+      passos++;
+      const pr = m.parada;
+      if (pr && pr !== prAnt && pr.tipo === 'escanteio' && (pr.time === 0 || pr.time === 1)) esc[pr.time]++;
+      prAnt = pr;
+      for (const e of ev) if (e.tipo === 'falta' && e.def != null && TA.mapa[e.def]) fal[TA.mapa[e.def].lado]++;
+      if (ev.some(e => e.tipo === 'intervalo')) escNoApito = [...esc];
+    }
+    if (esc[0] + esc[1] + fal[0] + fal[1] > 0) break;
   }
   const pt = s.porTempo?.[1];
   const r = SU.resultadoTM(s, m, TA.mapa);
@@ -422,7 +428,7 @@ if (typeof SU.estatisticas === 'function') {
   const chaves = Object.keys(r).filter(k => k !== 'jogador' && k !== 'melhor').sort().join(',');
   const chavesSt = Object.keys(r.stats).sort().join(',');
   reg('P7 escanteios e faltas por time = contadores independentes (partida inteira)',
-    `escanteios ${s.escanteios.join('/')} × ${esc.join('/')} · faltas ${s.faltas.join('/')} × ${fal.join('/')}`, 'iguais',
+    `escanteios ${s.escanteios.join('/')} × ${esc.join('/')} · faltas ${s.faltas.join('/')} × ${fal.join('/')} (semente ${semP7})`, 'iguais',
     s.escanteios[0] === esc[0] && s.escanteios[1] === esc[1] && s.faltas[0] === fal[0] && s.faltas[1] === fal[1] && esc[0] + esc[1] + fal[0] + fal[1] > 0);
   reg('P7 porTempo no apito do 1º tempo (os escanteios até ali)', pt ? `escanteios ${pt.escanteios?.join('/')} × ${escNoApito?.join('/')}` : 'sem porTempo',
     'iguais', !!pt && !!escNoApito && pt.escanteios?.[0] === escNoApito[0] && pt.escanteios?.[1] === escNoApito[1]);

@@ -48,3 +48,9 @@ A pasta `tools/` não vai para o site.
   da ESPN: Brasil, Argentina, Inglaterra, Espanha, Itália), `classico_analise_espn.py` (a mesma conta por liga e temporada) e
   `classico_junta.py` (os conjuntos juntos por variância inversa no log da razão: os 226 clássicos). Os comandos no §4 da
   pesquisa; os dados brutos não ficam no repositório.
+
+- `faltas_sb.py` — itens 28 e 75 (categoria E; `PESQUISA-ETAPA4.md` §21): na StatsBomb Open Data (os events/<id>.json), a falta
+  no duelo pelo alto (a última bola um passe alto chegando, sem toque no chão no meio, perto de onde ele desce; e a variante
+  larga, com o corte e o soco do goleiro), os duelos pelo alto por jogo, e as faltas na área até 6 s depois do escanteio: de quem
+  defende (o pênalti) e de quem ataca, na disputa da bola ou longe dela. Só a biblioteca padrão:
+  `python3 -I tools/pesquisa/faltas_sb.py <pasta com os events>`.

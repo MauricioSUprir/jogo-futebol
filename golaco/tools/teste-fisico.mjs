@@ -7,7 +7,7 @@
 //      (dentro de 0,6 cm e de 15%), o mesmo id dá o mesmo corpo; A3 mais alto no look = mais alto no desenho, o IMC mais alto
 //      = mais largo, as larguras em [0,86; 1,16] e a cabeça, o pescoço, as mãos e os pés sem largura.
 //  P — a PARTIDA IA × IA, o canhão de CRUZAMENTOS (o do teste-cabeceio A, 40 cenas) e o de CARRINHOS (o do teste-carrinho C, 24
-//      cenas), cada jogador com um look forçado de 1,62 a 2,04 m e IMC 20, 23 ou 26: P1 os tornozelos e as pontas dos pés = os do
+//      cenas e, até 96, enquanto menos de 8 carrinhos chegam à bola), cada jogador com um look forçado de 1,62 a 2,04 m e IMC 20, 23 ou 26: P1 os tornozelos e as pontas dos pés = os do
 //      jogo (≤ 1 mm; a régua do pé plantado); P2 o joelho nunca abaixo do do jogo nem do piso; P3 a CABEÇA no toque do cabeceio =
 //      a do jogo (no ar p95 ≤ 5 mm e máximo ≤ 8 mm — a rampa de 0,15 s do peso —; de pé, o mais baixo que o corpo de hoje é
 //      informativo: a perna curta não chega e o contato da cabeça do corpo humano, render/contato-cabeca.js, encosta até 6 cm);
@@ -378,11 +378,15 @@ for (let sem = 1; sem <= NSEM; sem++) {
     for (let i = 0; i < 200 && m.partida.estado === 'jogo'; i++) medirPasso(m, P.passoPartida(m, P.entradaDemoPartida(m)), ctx);
   }
 }
-// o canhão de CARRINHOS (o do teste-carrinho C): o mais perto da bola do time 0 vem de 2–4 m e aperta o CARRINHO
+// o canhão de CARRINHOS (o do teste-carrinho C): o mais perto da bola do time 0 vem de 2–4 m e aperta o CARRINHO. (02/12, itens 28
+// e 75: os estados saem da partida IA × IA, que o carrinho da IA embaralha — nos 24 casos de antes, 8 carrinhos chegavam com a
+// perna a ≤ 0,3 m da bola na main e 3 no PR, 58 × 12 instantes do P5 com a mesma régua. A condição do caso: o canhão segue pelas
+// sementes seguintes até 8 carrinhos chegarem à bola — os 24 de sempre e, se faltar, até 96; na main nada muda)
 {
   const AC = await imp('acoes.js');
   const B = C.BOTAO;
-  for (let k = 0; k < 24; k++) {
+  let chegaram = 0;
+  for (let k = 0; k < 96 && (k < 24 || chegaram < 8); k++) {
     const m = P.criarPartida({ semente: 3101 + k, minutosPorTempo: 4 });
     const ok = () => { const d = m.posse != null ? m.jogadores.find(o => o.id === m.posse) : null; return m.partida.estado === 'jogo' && !(m.parada && !m.parada.rolou) && m.golTick == null && m.naMao == null && !m.voo && d && d.time === 1 && d.posicao !== 'GOL'; };
     for (let i = 0; i < 6000 && !(i >= 1500 + 300 * (k % 4) && ok()); i++) P.passoPartida(m, P.entradaDemoPartida(m));
@@ -396,7 +400,9 @@ for (let sem = 1; sem <= NSEM; sem++) {
     j.vx = vel * rx / rl; j.vz = vel * rz / rl;
     AC.assumirControle(m, 0, j);
     const ctx = { bola: { ok: false }, est: new Map(), ant: new Map(), hist: new Map(), bAnt: null };
+    const antes = st.carr.length;
     for (let i = 0; i < 120; i++) medirPasso(m, P.passoPartida(m, { x: rx / rl, z: rz / rl, botoes: i === 0 ? B.CARRINHO : 0 }), ctx);
+    if (st.carr.length > antes) chegaram++;
   }
 }
 reg('P1 os tornozelos e as pontas dos pés = os do jogo (todo passo, todo jogador; 1,62–2,04 m)', `${f3(st.pes * 1000)} mm em ${st.n} poses`, '≤ 1 mm', st.pes <= 0.001);

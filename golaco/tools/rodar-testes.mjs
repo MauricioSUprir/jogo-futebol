@@ -127,6 +127,8 @@ const LISTA = [
   ['faltas com sentido: contato a passo não é falta, quem só corre atrás não atropela, a falta de verdade continua', 'teste-faltas-sentido.mjs'],
   // Item 34 (dono, 17/10 e 23/10: "preciso do botão de carrinho"): o canhão de 576 carrinhos (parte C) em 2 processos
   ['carrinho: o corpo pelo quadro (resposta, pés, pose, esqueleto), a perna desenhada na bola, a falta e o cartão pela Regra 12, as travas, o determinismo e as cenas', 'teste-carrinho.mjs', [], 'padrao', 2],
+  // Item 75 (categoria E): a IA dá carrinho quando o bote em pé não chega (o último homem na arrancada, a bola entre dois, o bloqueio)
+  ['carrinho da IA: os três lances, nunca no time da pessoa, a taxa e a falta na partida IA × IA', 'teste-carrinho-ia.mjs', [], 'padrao', 2],
   // Item 72 (categoria B): o mergulho e o pulo do cabeceio param no apito (o `congela` do carrinho)
   ['o mergulho do goleiro e o pulo do cabeceio param no apito (intervalo e fim, só o desenho; a saída zera; as cenas sem o congela)', 'teste-congela-apito.mjs'],
   // Pedidos do dono de 11/10 (regras e controles)

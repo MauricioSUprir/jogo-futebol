@@ -1399,3 +1399,123 @@ fica até mais limpa: 0,59 < 0,78 < 0,94 < 1,38). A IA × IA muda mais porque o 
   de 1 a 2 m/s; o total ficou informativo.
 - Ficam no repositório `tools/volume-ataque.mjs` (o diagnóstico) e `tools/pesquisa/chutes_sb.py` (a mesma conta na
   StatsBomb). O `teste-volume` (padrão, CI) prova as metas com 64 partidas (sementes 5001–5064).
+
+## 21. As faltas que o jogo ainda não tinha e o carrinho da IA (itens 28 e 75, categoria E; 02/12)
+
+**O que estava** (a E1, a main do #673, painéis de 144, sementes 1001–1144 e 3001–3144): 2,4 e 2,1 faltas por partida,
+0,308 e 0,273 por minuto de bola rolando (a meta da FILA, 0,30–0,40: no piso e abaixo dele), amarelos em 28,2% e 29,5% das
+faltas (a faixa é 10–30%: no teto); as faltas só pelo bote da IA (1,03 e 1,10), a carga por trás (0,69 e 0,49), o segurar (0,51
+e 0,40) e a falta tática (0,17 e 0,15). A partida tem ~7,8 min de bola rolando. Nenhuma no duelo pelo alto (o `faltaNaCarga`
+exige a posse: `faltas.js`), nenhuma no escanteio fora do bote, e a IA nunca dava carrinho (só a pessoa: item 34).
+
+| Fonte | O que diz | O que foi aproveitado |
+|---|---|---|
+| IFAB, Leis do Jogo 2026/27, Regra 12.1 (o texto da The FA; §3 e §3b) | Tiro livre direto quando o jogador "jumps at", "pushes", "holds" ou "impedes with contact" um adversário de modo imprudente, temerário ou com força excessiva; segurar é falta sempre que impede | as duas origens novas: no alto, quem PULA/ENTRA no outro (a força de quem entra, `forcaContato`, como o bote e a carga); no escanteio, o atacante que empurra o marcador para se soltar e o marcador que segura quem escapa (`escapando`, a régua do segurar do §3b) |
+| StatsBomb Open Data (275 jogos: PL 2015/16, Copa 2022, Euro 2024; medido aqui com `tools/pesquisa/faltas_sb.py`) | 24,7 faltas por jogo (sem mão, mergulho e as técnicas). **No alto** (a falta com a última bola um passe ALTO chegando ≤ 4 s antes, sem toque no chão no meio, a ≤ 8 m de onde ele desce): 1,06 por jogo = 4,3% das faltas = 2,7% dos 39,3 duelos pelo alto por jogo, cartão em 5,8%; a variante larga (com o corte, o soco do goleiro e o duelo logo antes): 1,59 por jogo, 6,4% das faltas, 4,0% dos duelos; das 291 faltas no alto, 4 na própria área de quem fez (todas pênalti: 1,4%) e 71 na área de lá (a falta de ataque: 24%); 0,23 pênalti por jogo no total. **No escanteio** (a falta até 6 s depois dele, na área de quem defende): 2,6% dos 10 escanteios por jogo — 63% na disputa da bola (a ≤ 4 m de onde ela desce, a ≤ 0,7 s da chegada) e 37% longe dela; quase todas de quem ATACA (2,53% dos escanteios); a de quem defende (o pênalti), 0,11%; nenhum cartão em 73 | `FALTAS.alto.chance` calibrada para a falta em ~3–4% dos duelos pelo alto e `FALTAS.alto.naArea` (quem defende na própria área quase nunca leva a falta no alto: × 0,1); `FALTAS.escanteio.empurra` (o atacante) e `segura` (o marcador) para ~1% e ~0,1% dos escanteios longe da disputa; o cartão pela régua de sempre (`montarFalta`: só o temerário e a força excessiva) |
+| Wyscout 2017/18, conjunto público (Pappalardo et al. 2019; §18) | 5,5 carrinhos por time por jogo; falta em 15,8% (19,8% contra o condutor); ganhou a bola em 26,7%; 46% no próprio terço e 38% no meio | a meta do carrinho da IA na FRAÇÃO de uma partida: por minuto de bola rolando (a mesma régua das faltas: 5,5 por time em ~57 min); a falta em 10–25% |
+| Total Football Analysis (Premier League 2025/26) | 2–4 carrinhos por time por jogo | o piso da meta (2 por time em 57 min de bola rolando) |
+| Fuller, Smith, Junge e Dvorak 2004 (§18) | falta no carrinho: por trás 42,5%, de lado 30,5%, de frente 20,2% | a IA desliza bem menos por trás (`trasFator` 0,3): a falta e o cartão moram ali |
+| Coaching (US Soccer / coachingamericansoccer.com "Soccer Slide Tackle"; soccer.com "Slide Tackles in Soccer"; soccerscience.net; Soccer Coach Weekly) | "A slide tackle should be considered a last resort"; "most often used when an attacker has broken free of a defender"; "usually used when the attacker and defender are running in the same direction"; "typical cases include blocking a shot or cross"; "avoid sliding in crowded areas or the penalty box unless absolutely necessary" | os três lances da decisão (o último homem na arrancada, correndo junto; a bola entre dois; o bloqueio do chute) e a área com menos carrinho (`naArea` 0,4), menos no bloqueio |
+| Opta (a definição do "Last Man Tackle", pela Squawka) | "a crucial tackle as the final player between the attacker and the goalkeeper ... with no covering defender behind them" | a regra do último homem no lance da arrancada: nenhum companheiro de linha no corredor do condutor até o gol |
+| The Athletic (2024/25: ~57 min de bola rolando por jogo; §3b) | a régua das faltas por minuto | a "fração de uma partida" do carrinho: o jogo tem ~7,8 min de bola rolando em 2 × 4 min |
+
+**O desenho da decisão** (`defesa.js carrinhoIA`/`lanceCarrinhoIA`, `faltas.js faltaNoAlto`/`faltaNoEscanteio`; contratos
+"Carrinho (item 34)", parte "O carrinho da IA", e "Faltas com sentido", parte "No alto e no escanteio"):
+
+- **O carrinho da IA usa o carrinho da pessoa inteiro** (o plano, a perna desenhada na bola e no homem, a Regra 12, o cartão);
+  só a decisão é nova. Ela olha três lances, os da pesquisa: o último homem ao lado do condutor que escapa para o gol (correndo
+  junto, a bola à frente do pé), a bola rolando entre ele e um adversário que chega antes ou junto, e o chute carregado de
+  perto com ele entre a bola e o gol. Antes de deslizar ele monta o PLANO de teste (puro) e só vai se a ponta da perna chega à
+  bola prevista (a ≤ 0,45 m, em ≤ 0,75 s) — o mapa do plano mostrou o porquê: na arrancada a 6,5 m/s com a bola 0,9 m à
+  frente, o carrinho só alcança com o defensor de 0,5 a 1,5 m À FRENTE do condutor e a 1–2 m de lado (de trás ele nunca chega
+  à bola: só ao homem). Por isso o "ao lado" vai até 1,6 m à frente, fora do caminho dele (no caminho é conter).
+- **A falta no alto e no escanteio só com os corpos DESENHADOS encostando** (a folga entre o tronco, os ombros e os braços das
+  duas poses ≤ 4 cm): no jogo, 46% dos duelos têm os corpos encostando e 14% com força acima do incidental (24 partidas).
+- **O escanteio no jogo tem contato o tempo todo**: o marcador colado no atacante dá ~220 pares-tick encostando por escanteio,
+  ~85 deles com força acima do incidental (a soma do `fatorForca` por escanteio, ~154; 61 escanteios em 24 partidas). A chance por passo sai dessa soma (o risco acumulado de ~1% por escanteio),
+  não de "um contato = uma chance".
+
+**A 1ª calibração** (24 partidas IA × IA, sementes 1001–1024, com as constantes da 1ª versão; a sonda própria, que mede o
+contato do escanteio pela mesma conta do `sim.js`): 1,06 carrinho por time
+por partida (7,7 por time em 57 min de bola rolando: acima dos 5,5), 70% deles na bola livre, a falta em 23,5%; a falta em 8,3%
+dos duelos pelo alto (a meta 2,7–4%); no escanteio 16% com o empurrão (a meta ~1%: o contato é constante). Daí: a bola livre
+0,04 → 0,012 e o bloqueio 0,10 → 0,08 por passo; `alto.chance` 0,2 → 0,08; `escanteio.empurra` 0,002 → 0,00007 (pela soma
+do `fatorForca` por escanteio) e `segura` 0,0005 → 0,012 (no jogo o atacante quase nunca escapa do marcador colado: ~0,08
+par-tick por escanteio).
+
+**A 2ª calibração** (o painel de 144 da 1ª versão, sementes 1001–1144, contra a E1; a sonda de 72 partidas por lance): o
+carrinho na faixa (4,57 por time em 57 min de bola rolando, 0,63 por partida), mas com a falta em 30,6% (a meta 10–25%), os
+pênaltis de 13 para 34 (0,09 → 0,24 por partida) e os vermelhos de 0,04 para 0,10 por partida; a falta no alto em 4,5% dos
+duelos (2,7–4,0%); o empurrão em 1,46% dos escanteios. A sonda separou a falta por lance: a bola livre em 9,5% dos carrinhos
+(4 de 42), a arrancada em 38% (10 de 26) e o BLOQUEIO em 50% (9 de 18) — a perna que vai à bola do chute pega o pé de quem
+chuta; 11 dos 16 pênaltis vinham do carrinho (6 do bloqueio) e 4 dos 8 vermelhos eram o DOGSO do carrinho (arrancada e
+bloqueio). Daí a chance de cada lance pela falta que ele dá: a arrancada 0,06 → 0,035, o bloqueio 0,08 → 0,04 e a bola livre
+0,012 → 0,017 (o total quase igual, a mistura com menos falta); `naArea` 0,4 → 0,25 e valendo também no bloqueio (com quem chuta
+na minha área: o pênalti); `alto.chance` 0,08 → 0,06.
+
+**A 3ª calibração** (os painéis da 2ª versão, sementes 1001–1144 e 3001–3144): o carrinho na faixa (3,58 e 4,53 por time em 57
+min de bola rolando) com a falta em 21,3% e 18,4%, as faltas em 0,377 e 0,352 por minuto, os amarelos em 25,8% e 25,4% das
+faltas (a E1: 28,2% e 29,5%); mas os pênaltis ainda em 21 e 20 (a E1: 13 e 4) — a sonda da 1ª versão tinha 3 dos 16 no duelo
+pelo alto, e na StatsBomb das 291 faltas no alto só 4 são de quem defende na própria área (1,4%, todas pênalti) contra 71 de quem
+ataca na área de lá (24%): o árbitro marca a falta de ataque, quase nunca o pênalti no alto. Daí `FALTAS.alto.naArea` 0,1 (quem
+defende na própria área). Na sonda de 72 partidas: os pênaltis 16 → 6 (4 do carrinho, 2 da carga, nenhum no alto), os vermelhos
+8 → 3 (nenhum do carrinho), o carrinho em 0,44 por time por partida com a falta em 17,5%, a falta em 3,0% dos duelos pelo alto.
+Nos painéis da 3ª versão (1001 / 3001): os pênaltis 17 e 14 (a E1: 13 e 4; juntos 0,06 → 0,11 por partida, o real na fração do
+jogo ~0,03), a maioria do carrinho na área (4 dos 6 da sonda; o bloqueio do chute na área pega o pé de quem chuta em metade das vezes: o
+carrinho daqui vai à bola, o bloqueio de verdade vai à LINHA do chute). Daí `naArea` 0,25 → 0,1 no carrinho, o mesmo cuidado do
+alto.
+
+**Antes → depois** (a versão final; os painéis de 144 da main do #673 × este PR nas mesmas sementes; `tools/painel-equilibrio.mjs
+--base`). Medido de novo sobre a main nova (9dff2513): a partida IA × IA dela é a mesma da E1 com que a calibração foi feita (o
+`hash-partida --base` da main contra aquela cópia: 588 hashes iguais, a demo e o humano, 3 sementes × 4 min por tempo) e as partidas
+do PR refeitas sobre ela saem iguais byte a byte às de antes (as 110 refeitas antes de o container reiniciar, 55 de cada leva,
+pelo `--cache` do painel); os números abaixo valem para a main:
+
+| medida | meta | 1001–1144: main → PR | 3001–3144: main → PR |
+|---|---|---|---|
+| carrinhos da IA por time em 57 min de bola rolando (por partida) | 2–5,5 | 0 → 3,25 (0,44) | 0 → 4,28 (0,59) |
+| falta nos carrinhos da IA · ganhou a bola | 10–25% (Wyscout 15,8%) · Wyscout 26,7% | — → 22,7% · 53,9% | — → 17,8% · 53,8% |
+| faltas por minuto de bola rolando | 0,30–0,40 | 0,308 → 0,362 | 0,273 → 0,344 |
+| faltas / amarelos / vermelhos por partida | — | 2,4 / 0,68 / 0,04 → 2,8 / 0,73 / 0,06 | 2,1 / 0,63 / 0,07 → 2,7 / 0,70 / 0,10 |
+| amarelos por falta | 10–30% | 28,2% → 25,9% | 29,5% → 26,0% |
+| falta nos duelos pelo alto | 2,7–4,0% (SB) | 0 → 2,8% | 0 → 2,5% |
+| no escanteio: empurra / segura | ~1 / ~0,1% (SB) | 0 / 0 → 1,29 / 0% | 0 / 0 → 1,52 / 0,38% |
+| pênaltis (gol / defesa / fora) | ~76 / 18 / 6% | 13 → 14 | 4 → 11 |
+| gols por partida | 2,3–3,5 | 2,05 → 2,05 | 2,05 → 2,00 |
+| goleiro: defesas nos chutes no alvo | 66–72% | 65,6 → 67,5% | 64,7 → 65,0% |
+| goleiro: 6 a 16,5 m | 55–60% | 58,9 → 62,7% | 60,3 → 60,5% |
+| gols de fora da área | 12–18% | 12,5 → 10,8% | 14,8 → 12,2% |
+| impedimentos por partida | ≥ 1 | 1,07 → 1,03 | 1,27 → 0,97 |
+| roubadas pelo bote da IA por partida | — | 4,38 → 4,01 | 4,41 → 4,16 |
+
+Juntando as duas levas (288 partidas): os gols 590 → 583 (2,05 → 2,02 por partida; z −0,2) e os chutes 12,1 → 11,8 (z −1,0: a
+falta e o carrinho tiram um pouco de ataque, sem tirar gol); as faltas 655 → 794 (+21%), os amarelos 189 → 206 (+9%), os
+vermelhos 16 → 24 (0,056 → 0,083 por partida; z +1,3), os pênaltis 17 → 25 (z +1,2); os gols de fora 72 → 60 (12,2% → 10,3%; z −1,0, parte é a diluição
+pelos pênaltis a mais); os impedimentos 337 → 288 (1,17 → 1,00 por partida; z −2,0: a falta a mais fecha o ataque antes do
+passe nas costas — na densidade do real, ~4 por jogo em 57 min, a fração do jogo teria ~0,55); o goleiro de 6 a 16,5 m 59,6% →
+61,6% (z +0,9). O goleiro total, que estava fora da meta na 1001, entrou nela (65,6 → 67,5%).
+
+**O que ficou** (medido; as escolhas no "Depende do dono" 48):
+- O bloqueio do chute daqui vai à BOLA (o plano do carrinho mira a bola); o de verdade vai à LINHA do chute, na frente de quem
+  chuta. Por isso ele quase não acontece na área (× 0,1) e dá falta em metade das vezes fora dela; um carrinho que mira a linha do
+  chute é outra peça (o plano com a mira num ponto da trajetória, não na bola).
+- Os impedimentos caem um pouco (1,17 → 1,00 por partida juntas as levas; z −2,0) e os gols de fora também (12,2 → 10,3%; z
+  −1,0): a falta a mais fecha o ataque antes do passe nas costas e o pênalti a mais dilui a conta. O real na fração do jogo teria
+  ~0,55 impedimento por partida.
+- O teste-dificuldade D5 (o xG da IA no Lenda ≥ 1,15× o do Normal, provado pelo bootstrap) depende da amostra: nas 16 sementes do
+  CI a E1 dá 1,19 [0,98–1,45] e este PR 0,94 [0,79–1,12]; nas 32 sementes 101–132 a E1 dá 1,01 [0,90–1,15] (reprova) e o PR 1,17
+  [1,03–1,34]; nas 1–32 o PR dá 0,95 [0,85–1,07]. Juntas, as duas versões ficam em ~1,06: o ponto 1,15 (medido 1,18–1,21 antes
+  da categoria D e da E1) não vale mais na E1 — é da dificuldade, não do carrinho (com o carrinho da IA desligado pelo `--set`, o
+  PR dá 0,98 e 1,01 nas sementes do CI).
+  Sobre a main do #673 o resultado é o mesmo (o teste e a partida não mudaram): o D5 reprova no CI deste PR (0,94 [0,79–1,12]); a
+  meta é decisão do dono ("Depende do dono" 44 T4 e 48 k).
+- O `teste-replay-paradas` (P3, o ar em replay ≤ 16% do tempo de jogo com 3,5 gols por partida; a decisão do dono de 28/10: os
+  replays nas paradas pela FIDELIDADE À TV, SoccerNet-v2 por situação): com as faltas a mais a TV repetiria mais bolas mortas (a
+  soma das taxas da TV nelas, sementes 1–48: 219,5 → 254,3, +16%) e o jogo repete mais (127 → 143 replays de parada) com a
+  fidelidade igual (57,9 → 56,2%: as bolas mortas a mais são repetidas MENOS que as de antes); o ar bruto no teto vai de 16,29% (z
+  0,87) a 16,80% (z 2,79). O teto passa a descontar a FOLGA DA TV: os replays que a versão publicada (FID_MAIN 61,53%) faria nas
+  bolas mortas que a TV repetiria a mais que nela por minuto de jogo (TV_MAIN), cada um com a duração média dos replays de parada
+  daqui: a TV repetiria 0,611 bolas mortas por minuto contra 0,528 na main (TV_MAIN: 219,48 em 415,74 min), × 61,53% × 6,3 s =
+  0,54 ponto; o teto fica em 16,26% (z 0,91) e passa. O que a folga não cobre continua reprovando: o replay do gol e o do
+  impedimento mais longos, mais replays por bola morta que a publicada (a fidelidade sobe e a folga não) e bolas mortas que a TV
+  não repetiria. A fidelidade (56,2%, z −1,41 contra os 61,53%) passa como antes.

@@ -62,7 +62,9 @@ export async function medirPressaoPareada(JS, { sementes = [1, 2], min = 4, T = 
   function ramo(m, com, modelo, cond0) {
     const r = { d: [], t2: null, alcBote: null, faltas: 0, origens: {}, perdeu: null, corre: 0, correTot: 0, corre1: 0, correTot1: 0, dj: {}, esc1: -1, marcaOk: 0, marcaTot: 0, p1Dobra: 0, p1Tot: 0, rouba: false, choques: 0 };
     let segue = true, esc = -1, escDesde = 0, spAnt = -1;
+    const noCarr = new Set(); // (item 75) quem esteve no CARRINHO neste ramo (o deslize, o levantar)
     for (let i = 1; i <= NT; i++) {
+      for (const o of m.jogadores) if (o.carrinho) noCarr.add(o.id);
       const dAntes = condutorAdv(m);
       const e = entradaHumano(m, modelo);
       const ev = P.passoPartida(m, com ? { ...e, botoes: (e.botoes | 0) | BOTAO.PRESSAO } : e);
@@ -87,7 +89,8 @@ export async function medirPressaoPareada(JS, { sementes = [1, 2], min = 4, T = 
         if (q && id === esc && d) {
           const sp = Math.hypot(q.vx, q.vz);
           if (spAnt > 3 && spAnt - sp > 0.6) {
-            for (const o of m.jogadores) if (o !== q && o.id !== d.id && Math.hypot(o.x - q.x, o.z - q.z) < 0.7) { r.choques++; break; }
+            // (item 75) quem está ou esteve no CARRINHO neste ramo (o deslize e o levantar da IA na bola): conta à parte
+            for (const o of m.jogadores) if (o !== q && o.id !== d.id && Math.hypot(o.x - q.x, o.z - q.z) < 0.7) { if (noCarr.has(o.id)) r.choquesCarr = (r.choquesCarr | 0) + 1; else r.choques++; break; }
           }
         }
         spAnt = q ? Math.hypot(q.vx, q.vz) : -1;

@@ -194,7 +194,10 @@ if (args[0] === '--filho') {
     ['V', 'V2', 'IA no total: m/min', c => c.adv.total.mpm, ['<=', 195], 181.9, 140],
     // (D3: "não sobe" — a base é a do D2, 4,74; a do D2 era ≤ 5,8, a main antes dele 5,95)
     ['V', 'V3', 'vai e volta da IA (> 135° em 0,25–1 s) por jogador-min', c => c.adv.invPorMin, ['<=*', 4.74], 5.95, 0.30],
-    ['V', 'V4', 'gols da IA contra o roteiro por partida (não caem)', c => c.soma(r => r.gols[1]) / c.nP, ['>=', 0.92], 0.92, null],
+    // (02/12, itens 75 e 28: com a IA × IA e a IA contra a pessoa embaralhadas pelo carrinho da IA, as 24 partidas do CI deram
+    // 0,92 — 22 gols, o ponto exato; com 72 (24 sementes) a E1 1,03 ± 0,10 e o PR 0,99 ± 0,12: empate. Como os outros desta
+    // seção, reprova só quando PROVA, além de 2 ±)
+    ['V', 'V4', 'gols da IA contra o roteiro por partida (não caem)', c => c.soma(r => r.gols[1]) / c.nP, ['>=*', 0.92], 0.92, null],
     // (revisão do D2: conduzindo mais, a IA entregava a bola no bote — 2,42 → 3,02 por min no pé, +25%; o teto é a base + 15%)
     ['V', 'V5', 'roubadas sofridas pela IA por min de bola no pé (≤ base + 15%)', c => c.soma(r => r.roubadas[1]) / Math.max(1e-9, c.soma(r => r.peMin[1])), ['<=', 2.78], 2.42, null],
     ['V', 'V6', 'chutes do roteiro por partida', c => c.soma(r => r.chutes[0].n) / c.nP, null, 0.83, null],

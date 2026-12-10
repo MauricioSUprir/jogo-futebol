@@ -239,6 +239,60 @@ export function faltaNoCarrinho(m, d, c, ctx) {
   return montarFalta(m, d, c, 'carrinho', !!ctx.tentouBola, exc, tem);
 }
 
+// ------------------------------------------------------------------------------------ NO ALTO E NO ESCANTEIO (item 28)
+// As faltas que o jogo ainda não tinha (FILA item 28; PESQUISA-ETAPA4.md §21; CONTRATOS.md "Faltas com sentido", parte "No alto
+// e no escanteio"). IFAB Regra 12.1: "jumps at", "pushes", "holds" e "impedes with contact" — o desafio de quem ENTRA no outro.
+// StatsBomb Open Data (275 jogos, tools/pesquisa/faltas_sb.py): a falta em 2,7–4,0% dos duelos pelo alto (1,1–1,6 por jogo,
+// 4–6% das faltas; cartão em ~6%); no escanteio, a falta na área em 2,6% deles — 63% na disputa da bola (o duelo) e 37% longe
+// dela, quase toda de quem ATACA (o empurrão para se soltar, 2,5% dos escanteios); a de quem defende (o segurar: pênalti) em
+// 0,11%. Nos dois, só com os corpos DESENHADOS encostando (a falta aparece no desenho: sim.js mede a folga entre o tronco, os
+// ombros e os braços da pose) e a força de quem entra (forcaContato) acima do incidental (forca.min: nenhuma a passo).
+
+/**
+ * A falta no DUELO PELO ALTO (sim.js bolaAltaNoCorpo, no tick do contato de j com a bola e o rival o junto): quem ENTRA no
+ * outro com mais força (forcaContato, um contra o outro) faz a falta com a chance FALTAS.alto.chance × fatorForca(f) (× porTras
+ * pulando nas costas; × naArea quem defende na própria área). `folga` = a distância entre os corpos de cima desenhados (m; ≤ FALTAS.alto.folga: encostam). Sorteia pelo
+ * m.rng só com o contato e a força (no Livre e fora da partida, nada). Devolve a falta montada (origem 'alto': tentou a bola) ou
+ * null.
+ */
+export function faltaNoAlto(m, j, o, folga) {
+  if (!m.partida || m.livre || m.faltaPendente || typeof folga !== 'number' || !(folga <= FALTAS.alto.folga)) return null;
+  const fj = forcaContato(m, j, o), fo = forcaContato(m, o, j);
+  const d = fj >= fo ? j : o, c = d === j ? o : j, f = Math.max(fj, fo);
+  const ff = fatorForca(f);
+  if (!(ff > 0)) return null;
+  // na própria área quem defende quase nunca leva a falta no alto (StatsBomb: 4 pênaltis contra 71 faltas de ataque na área):
+  // × `alto.naArea`
+  const p = Math.min(0.95, FALTAS.alto.chance * ff * (chegada(d, c) === 'tras' ? FALTAS.alto.porTras : 1)
+    * (naAreaDe(m, d.time, c.x, c.z) ? FALTAS.alto.naArea : 1));
+  if (uniforme(m.rng) >= p) return null;
+  return montarFalta(m, d, c, 'alto', true);
+}
+
+/**
+ * O SEGURAR e o EMPURRAR no escanteio (sim.js, a cada passo com o cruzamento do escanteio no ar: bolas-paradas.js
+ * bolaParadaAtiva): cada par marcador × atacante marcado (o papel 'marca' da defesa mista) com os corpos desenhados encostando.
+ * O atacante que ENTRA no marcador (forcaContato ≥ forca.min) para se soltar empurra: FALTAS.escanteio.empurra × fatorForca(f)
+ * por passo (tiro livre direto para quem defende); o marcador de quem escapa (faltas.js escapando: ≥ tatica.escapa m/s) segura:
+ * FALTAS.escanteio.segura por passo (o pênalti). `folga(d, a)` = a distância entre os corpos de cima desenhados. Devolve a falta
+ * montada (origem 'empurra' ou 'segura', sem tentar a bola) ou null.
+ */
+export function faltaNoEscanteio(m, pares, folga) {
+  if (!m.partida || m.livre || m.faltaPendente) return null;
+  const K = FALTAS.escanteio;
+  for (let i = 0; i < pares.length; i += 2) {
+    const d = pares[i], a = pares[i + 1];
+    if (!d || !a || d.carrinho || a.carrinho) continue;
+    if (MD.hypot(d.x - a.x, d.z - a.z) > K.dist) continue;
+    const g = folga(d, a);
+    if (typeof g !== 'number' || !(g <= FALTAS.alto.folga)) continue;
+    const fa = forcaContato(m, a, d), ff = fatorForca(fa);
+    if (ff > 0 && uniforme(m.rng) < Math.min(0.95, K.empurra * ff)) return montarFalta(m, a, d, 'empurra', false);
+    if (escapando(d, a) && uniforme(m.rng) < K.segura) return montarFalta(m, d, a, 'segura', false);
+  }
+  return null;
+}
+
 /**
  * Falta tática (sim.js boteIA, antes do alcance da bola): o defensor da IA batido — atrás do condutor, colado (≤
  * FALTAS.tatica.dist) — num ataque promissor (não na chance clara: seria vermelho) puxa a camisa (SPA: amarelo); fora dele
