@@ -1,0 +1,1172 @@
+[
+ {
+  "chave": "estadio ciudad de lanus",
+  "nome_oficial": "Estadio Ciudad de Lanús – Néstor Díaz Pérez (La Fortaleza)",
+  "capacidade": 47027,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Platea Oeste (principal)",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Dois anéis com cabines e o prédio do clube atrás; o maior lado no OSM (60 m do campo até o contorno)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Platea Este",
+    "aneis": 1,
+    "altura_m": 17,
+    "profundidade_m": 29,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Um anel de concreto, coberto por chapa metálica em balanço."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Popular local",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 31,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Atrás do gol, a da torcida local; o teto de 2010 (Wikipédia) cobre a cabeceira inteira."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Popular visitante",
+    "aneis": 1,
+    "altura_m": 15,
+    "profundidade_m": 24,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Atrás do outro gol, descoberta."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Coberturas de chapa sobre as plateias e a cabeceira local (o OSM marca um telhado de 152 × 121 m em U); a visitante sem teto."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#c9c4bd",
+   "cor2": "#7b1f2a",
+   "descricao": "Paredão de concreto aparente com faixas grená e portões; as arquibancadas coladas às ruas do bairro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#7b1f2a",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Degraus e cadeiras grená com faixas brancas"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "telao",
+    "descricao": "Telão no alto da cabeceira",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Bairro de casas baixas do Gran Buenos Aires sul, com o clube social ao lado.",
+   "marcos": [
+    "sede do Club Atlético Lanús"
+   ]
+  },
+  "orientacao_graus": 41.4,
+  "foto_confere": true,
+  "notas": "Retangular de cantos cheios (o contorno ocupa 96% da caixa). Os lados cobertos são da foto do TM (vista de dentro com o teto por cima) e da Wikipédia (o teto da cabeceira local em 2010); medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Ciudad_de_Lan%C3%BAs_%E2%80%93_N%C3%A9stor_D%C3%ADaz_P%C3%A9rez",
+   "http://www.wikidata.org/wiki/Q533015",
+   "https://www.openstreetmap.org/way/90181353",
+   "https://www.openstreetmap.org/way/621407841",
+   "foto do TM (ar-lanus.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio florencio sola",
+  "nome_oficial": "Estadio Florencio Sola (El Lencho)",
+  "capacidade": 34901,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Platea Valentín Suárez",
+    "aneis": 2,
+    "altura_m": 13,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Platea de dois níveis com o teto de chapa e as cabines."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Platea lateral",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Em 2019 tiraram o alambrado e puseram 2.500 cadeiras (Wikipédia)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Popular local",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 13,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Cabeceira de concreto."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Popular visitante",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 13,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Cabeceira de concreto."
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#cfd2d4",
+   "sustentacao": "pilares",
+   "altura_m": 16,
+   "notas": "Só a platea principal tem teto (a foto do TM mostra o lado coberto com os refletores no alto)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d7d9d6",
+   "cor2": "#0f6b3a",
+   "descricao": "Muro de concreto pintado de verde e branco, colado nas casas de Banfield.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#0f6b3a",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Verde e branco, as cores do Banfield"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor nos cantos",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Quarteirões de casas baixas e arborizados de Banfield, Gran Buenos Aires.",
+   "marcos": []
+  },
+  "orientacao_graus": 8.7,
+  "foto_confere": true,
+  "notas": "Arquibancadas baixas e muito perto do campo (o contorno fica a 20–27 m da linha). Medidas estimadas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Florencio_Sola",
+   "http://www.wikidata.org/wiki/Q599468",
+   "https://www.openstreetmap.org/way/28664564",
+   "https://www.openstreetmap.org/way/616659386",
+   "foto do TM (ar-banfield.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio gigante de arroyito",
+  "nome_oficial": "Estadio Gigante de Arroyito",
+  "capacidade": 41654,
+  "tipo": "inglesa",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Platea Río",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A maior, do lado do rio Paraná; amarela no OSM (roof:colour #FFE128)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Platea Cordiviola",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Dois níveis, azul."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Popular Regatas",
+    "aneis": 1,
+    "altura_m": 15,
+    "profundidade_m": 23,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Cabeceira azul em degraus."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Popular Génova",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Cabeceira azul; a reforma de 2024 subiu a capacidade."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 27,
+   "notas": "Tetos em balanço sobre a parte de cima das duas plateias; as cabeceiras descobertas."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#1d4f91",
+   "cor2": "#fde100",
+   "descricao": "Concreto pintado de azul e amarelo, as cores do Rosario Central, por fora e por dentro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#fde100"
+   ],
+   "padrao": "faixas",
+   "texto": "Degraus e cadeiras azuis com faixas amarelas"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "Refletores novos (2024) em postes no alto das arquibancadas",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Bairro Arroyito, a duas quadras do rio Paraná.",
+   "marcos": [
+    "rio Paraná"
+   ]
+  },
+  "orientacao_graus": 178.2,
+  "foto_confere": true,
+  "notas": "Cantos cheios e arredondados (OSM: os 4 lados ligados). As cores e os nomes das tribunas vêm das partes do OSM; a reforma de 2023–24 rebaixou o gramado (Wikipédia). Medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Gigante_de_Arroyito",
+   "http://www.wikidata.org/wiki/Q713597",
+   "https://www.openstreetmap.org/way/73878564",
+   "https://www.openstreetmap.org/way/257640754",
+   "foto do TM (ar-rosario-central.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio jorge luis hirschi",
+  "nome_oficial": "Estadio UNO Jorge Luis Hirschi",
+  "capacidade": 32000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Platea principal",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Reconstruída de 2008 a 2019, com camarotes e o teto metálico."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Platea lateral",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Um anel, cadeiras vermelhas e brancas."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabeceira",
+    "aneis": 1,
+    "altura_m": 15,
+    "profundidade_m": 25,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Cadeiras em listras vermelhas e brancas (foto do TM)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabeceira",
+    "aneis": 1,
+    "altura_m": 15,
+    "profundidade_m": 25,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#d6d9db",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Só a principal coberta, um teto plano de treliça."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d9d6cf",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro com faixas vermelhas; reconstruído em 2019.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "raios",
+   "texto": "Cadeiras vermelhas cortadas por listras brancas (a camisa do Estudiantes)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "telao",
+    "descricao": "Telão no alto da cabeceira",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na beira do Paseo del Bosque de La Plata, com árvores grandes em volta.",
+   "marcos": [
+    "Paseo del Bosque",
+    "estádio do Gimnasia a 600 m"
+   ]
+  },
+  "orientacao_graus": 132.1,
+  "foto_confere": true,
+  "notas": "Reaberto em 2019 (Wikipédia). Medidas pelo OSM (contorno 24–43 m) e pela foto do TM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Jorge_Luis_Hirschi",
+   "http://www.wikidata.org/wiki/Q678824",
+   "https://www.openstreetmap.org/relation/3882033",
+   "https://www.openstreetmap.org/way/119812616",
+   "foto do TM (ar-estudiantes.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio jose amalfitani",
+  "nome_oficial": "Estadio José Amalfitani (El Fortín)",
+  "capacidade": 49540,
+  "tipo": "inglesa",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Platea Norte",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 50,
+    "coberta": false,
+    "camarotes": true,
+    "notas": "Dois anéis de concreto (1951) com as cabines; sem teto."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Platea Sur",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 50,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Dois anéis, o de cima alto e íngreme (foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Popular Este",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 23,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Cabeceira baixa."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Popular Oeste",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Cabeceira baixa."
+   }
+  ],
+  "cobertura": {
+   "tipo": "nenhuma",
+   "material": "nenhum",
+   "cor": null,
+   "sustentacao": "nenhuma",
+   "altura_m": null,
+   "notas": "Sem cobertura; os refletores em postes altos nos cantos."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#c8c6c0",
+   "cor2": "#1d4f91",
+   "descricao": "Estrutura de concreto aparente de 1951 vista de fora, com o V azul do Vélez.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Azul e branco"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor nos cantos",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Liniers, ao lado da Avenida Juan B. Justo e da linha de trem Sarmiento.",
+   "marcos": [
+    "Av. Juan B. Justo",
+    "ferrovia Sarmiento"
+   ]
+  },
+  "orientacao_graus": 81.7,
+  "foto_confere": true,
+  "notas": "Lados altos de dois anéis e cabeceiras baixas (OSM: 60 m nos lados, 33 m nos fundos). Sem teto (Wikipédia: não é todo de cadeiras). Medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Jos%C3%A9_Amalfitani_Stadium",
+   "http://www.wikidata.org/wiki/Q1196603",
+   "https://www.openstreetmap.org/way/23243149",
+   "https://www.openstreetmap.org/way/310741554",
+   "foto do TM (ar-velez-sarsfield.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio juan carmelo zerillo",
+  "nome_oficial": "Estadio Juan Carmelo Zerillo (El Bosque)",
+  "capacidade": 33000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Platea cubierta",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A estrutura coberta de concreto do meio do campo (1931), com cadeiras desde os anos 1940."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Platea",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 21,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Popular",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 13,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Concreto que substituiu a madeira (FIFA, 2001)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Popular",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 13,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "concreto",
+   "cor": "#bfc0bc",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "Só o centro da principal coberto (a marquise de concreto de 1931)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e4e2dc",
+   "cor2": "#1f3557",
+   "descricao": "Concreto pintado de branco e azul-marinho; a entrada com a torre de concreto (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f3557",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Azul-marinho e branco do Gimnasia"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor nos cantos",
+    "posicao": ""
+   },
+   {
+    "tipo": "estatua",
+    "descricao": "Monumento na praça da entrada",
+    "posicao": "principal"
+   }
+  ],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "lago",
+   "descricao": "Dentro do Paseo del Bosque de La Plata, cercado de árvores e do lago do bosque.",
+   "marcos": [
+    "Paseo del Bosque",
+    "Lago del Bosque"
+   ]
+  },
+  "orientacao_graus": 89.4,
+  "foto_confere": true,
+  "notas": "Cantos parciais (OSM: 4 tribunas separadas, o contorno chanfrado). Marquise só no centro: cob.comp na revisão.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Juan_Carmelo_Zerillo",
+   "http://www.wikidata.org/wiki/Q1194137",
+   "https://www.openstreetmap.org/way/1392060296",
+   "https://www.openstreetmap.org/way/119812617",
+   "foto do TM (ar-gimnasia-lp.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio julio cesar villagra",
+  "nome_oficial": "Estadio Julio César Villagra (Gigante de Alberdi)",
+  "capacidade": 30000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Platea",
+    "aneis": 2,
+    "altura_m": 17,
+    "profundidade_m": 25,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Platea principal com teto pequeno."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Arturo Orgaz",
+    "aneis": 1,
+    "altura_m": 15,
+    "profundidade_m": 24,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Popular",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Popular",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 21,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d0d4d6",
+   "sustentacao": "pilares",
+   "altura_m": 20,
+   "notas": "Só a platea coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8e7f2",
+   "cor2": "#6cace4",
+   "descricao": "Concreto pintado de celeste e branco no bairro Alberdi.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#6cace4",
+    "#f2f2f0"
+   ],
+   "padrao": "liso",
+   "texto": "Degraus e cadeiras celestes"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor nos cantos",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Bairro Alberdi, no centro de Córdoba, com prédios em volta (a torre ao fundo na foto do TM).",
+   "marcos": [
+    "bairro Alberdi"
+   ]
+  },
+  "orientacao_graus": 20.1,
+  "foto_confere": true,
+  "notas": "Dois cantos fechados e dois abertos (OSM: diagonais de 9 e 31 m). Ampliado em 2017 (Wikipédia).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/El_Gigante_de_Alberdi",
+   "http://www.wikidata.org/wiki/Q1369290",
+   "https://www.openstreetmap.org/way/182759265",
+   "https://www.openstreetmap.org/way/304145625",
+   "foto do TM (ar-belgrano.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio libertadores de america",
+  "nome_oficial": "Estadio Libertadores de América – Ricardo Enrique Bochini",
+  "capacidade": 48069,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Platea Erico",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, dois anéis com camarotes e o teto (foto do TM: o teto branco à direita)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Platea Bochini",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 30,
+    "coberta": false,
+    "camarotes": true,
+    "notas": "Dois anéis de cadeiras vermelhas."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Popular local (Pavoni)",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 40,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Popular visitante",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 36,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e8e9",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Teto só sobre a platea principal."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d9d6d1",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro com o vermelho do Independiente; estádio \"de estilo europeu\" reconstruído (2009).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#e9e9e7"
+   ],
+   "padrao": "liso",
+   "texto": "Cadeiras vermelhas; cinza nos setores ainda sem cadeira"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "telao",
+    "descricao": "Telão sobre a cabeceira",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Avellaneda, a 300 m do estádio do Racing (o Cilindro).",
+   "marcos": [
+    "El Cilindro (Racing)",
+    "Riachuelo"
+   ]
+  },
+  "orientacao_graus": 132.8,
+  "foto_confere": true,
+  "notas": "Retangular de cantos cheios (OSM). A reconstrução ficou incompleta em partes (foto do TM: setores de concreto). Medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Libertadores_de_Am%C3%A9rica",
+   "http://www.wikidata.org/wiki/Q1192458",
+   "https://www.openstreetmap.org/way/159001699",
+   "https://www.openstreetmap.org/way/1267590998",
+   "foto do TM (ar-independiente.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio marcelo bielsa",
+  "nome_oficial": "Estadio Marcelo Bielsa (El Coloso del Parque)",
+  "capacidade": 42000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Oeste",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A primeira de cimento coberta (1929); com o teto branco (OSM: telhado plano branco 119 × 17)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Este",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 32,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Este baja + o anel de cima; listras vermelhas e pretas."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna Diego Armando Maradona",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 26,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribuna Lionel Andrés Messi",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A cabeceira sul."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#f2f2f0",
+   "sustentacao": "pilares",
+   "altura_m": 28,
+   "notas": "Teto branco só na oeste."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#3a3a3a",
+   "cor2": "#c8102e",
+   "descricao": "Concreto pintado de preto e vermelho, cercado pelas árvores do parque.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "raios",
+   "texto": "Vermelho e preto em listras (OSM e foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor nos cantos",
+    "posicao": ""
+   },
+   {
+    "tipo": "cupula",
+    "descricao": "O ginásio coberto Claudio Newell ao lado",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "lago",
+   "descricao": "Dentro do Parque Independencia de Rosario, com o lago e as árvores.",
+   "marcos": [
+    "Parque Independencia",
+    "lago do parque",
+    "Hipódromo de Rosario"
+   ]
+  },
+  "orientacao_graus": 178.3,
+  "foto_confere": true,
+  "notas": "Os nomes e as cores das tribunas vêm do OSM. Cantos fechados nas quinas (diagonais de 25–31 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Marcelo_Bielsa",
+   "http://www.wikidata.org/wiki/Q1369357",
+   "https://www.openstreetmap.org/way/462624889",
+   "https://www.openstreetmap.org/way/187023737",
+   "foto do TM (ar-newell-s-old-boys.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio pedro bidegain",
+  "nome_oficial": "Estadio Pedro Bidegain (Nuevo Gasómetro)",
+  "capacidade": 47964,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Platea Norte",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 44,
+    "coberta": false,
+    "camarotes": true,
+    "notas": "Dois anéis com as cabines."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Platea Sur",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 38,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Popular Este",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 46,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Cabeceira alta de dois anéis."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Popular Oeste",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 50,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "nenhuma",
+   "material": "nenhum",
+   "cor": null,
+   "sustentacao": "nenhuma",
+   "altura_m": null,
+   "notas": "Sem cobertura."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#c9c7c2",
+   "cor2": "#1d4f91",
+   "descricao": "Estrutura de concreto aparente com o azul e o vermelho do San Lorenzo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#c8102e"
+   ],
+   "padrao": "raios",
+   "texto": "Azul com listras vermelhas (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor nos cantos",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Bajo Flores, ao lado da Avenida Perito Moreno e do Parque Indoamericano.",
+   "marcos": [
+    "Av. Perito Moreno",
+    "Parque Indoamericano"
+   ]
+  },
+  "orientacao_graus": 87.2,
+  "foto_confere": true,
+  "notas": "As 4 arquibancadas são separadas em um canto (OSM: diagonal de 10 m num canto, 48–56 m nos outros). Medidas estimadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Pedro_Bidegain",
+   "http://www.wikidata.org/wiki/Q1192472",
+   "https://www.openstreetmap.org/relation/4164015",
+   "https://www.openstreetmap.org/way/114003668",
+   "foto do TM (ar-san-lorenzo.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio tomas adolfo duco",
+  "nome_oficial": "Estadio Tomás Adolfo Ducó (Palacio Ducó)",
+  "capacidade": 48314,
+  "tipo": "tigela",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Platea Norte",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, com a torre art déco de 1947 no meio."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Platea Sur Herminio Masantonio",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Popular Local Ringo Bonavena",
+    "aneis": 1,
+    "altura_m": 22,
+    "profundidade_m": 40,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Cabeceira curva, cadeiras vermelhas (OSM #C9161F)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Popular Visitante Guillermo Stábile",
+    "aneis": 1,
+    "altura_m": 22,
+    "profundidade_m": 42,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Cabeceira curva."
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "concreto",
+   "cor": "#d9d8d4",
+   "sustentacao": "balanco",
+   "altura_m": 26,
+   "notas": "Marquise de concreto sobre a platea norte."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e8e5df",
+   "cor2": "#c8102e",
+   "descricao": "O \"palácio\": concreto branco art déco (1947) com faixas vermelhas e a torre com o balão do Huracán.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#d9d8d4",
+    "#c8102e"
+   ],
+   "padrao": "setores",
+   "texto": "Cinza-claro e o vermelho da popular local"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres",
+    "descricao": "A torre art déco de 1947 no meio da platea norte, com o balão",
+    "posicao": "principal"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Parque Patricios, junto da Av. Amancio Alcorta e de prédios de 11 andares (OSM).",
+   "marcos": [
+    "Av. Amancio Alcorta"
+   ]
+  },
+  "orientacao_graus": 60.6,
+  "foto_confere": true,
+  "notas": "Oval nos fundos (cabeceiras curvas, da antiga pista de motociclismo e ciclismo — Wikipédia). Os nomes das tribunas e as cores pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Tom%C3%A1s_Adolfo_Duc%C3%B3",
+   "http://www.wikidata.org/wiki/Q280141",
+   "https://www.openstreetmap.org/relation/17351933",
+   "https://www.openstreetmap.org/way/122969191",
+   "foto do TM (ar-huracan.jpg)"
+  ],
+  "confianca": "media"
+ }
+]

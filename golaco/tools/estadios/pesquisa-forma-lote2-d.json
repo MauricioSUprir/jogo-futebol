@@ -1,0 +1,2012 @@
+[
+ {
+  "chave": "allianz riviera",
+  "nome_oficial": "Allianz Riviera",
+  "capacidade": 36178,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Ouest",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Est",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Nord",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Sud",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "misto",
+   "cor": "#e8ecee",
+   "sustentacao": "trelica",
+   "altura_m": 38,
+   "notas": "Teto contínuo de ETFE translúcido e painéis solares sobre a treliça de madeira e aço."
+  },
+  "fachada": {
+   "estilo": "trelica",
+   "cor": "#b9a27f",
+   "cor2": "#e9ecee",
+   "descricao": "A malha diagonal de madeira e aço que envolve o estádio, coberta de ETFE (Wilmotte).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e preto do Nice"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Na planície do Var, entre a autoestrada e o rio Var, com os morros dos Alpes-Marítimos atrás.",
+   "marcos": [
+    "rio Var",
+    "autoestrada A8"
+   ]
+  },
+  "orientacao_graus": 170.0,
+  "foto_confere": true,
+  "notas": "Cantos cheios (OSM: diagonais de 49–50 m). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Allianz_Riviera",
+   "http://www.wikidata.org/wiki/Q127372",
+   "https://www.openstreetmap.org/way/202892016",
+   "https://www.openstreetmap.org/way/202892015",
+   "foto do TM (fr-nice.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "parc des princes",
+  "nome_oficial": "Parc des Princes",
+  "capacidade": 47929,
+  "tipo": "tigela",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8.5,
+   "fundo": 10
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Présidentielle",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Paris",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Virage Auteuil",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Curva atrás do gol."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Virage Boulogne",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Curva atrás do gol."
+   }
+  ],
+  "cobertura": {
+   "tipo": "anel",
+   "material": "concreto",
+   "cor": "#cfcfcb",
+   "sustentacao": "balanco",
+   "altura_m": 40,
+   "notas": "O anel de cobertura em balanço sustentado pelos 50 pórticos de concreto (Roger Taillibert, 1972)."
+  },
+  "fachada": {
+   "estilo": "aberto",
+   "cor": "#cfccc4",
+   "cor2": "#1f3557",
+   "descricao": "As 50 costelas de concreto protendido inclinadas que sobem por fora e seguram o teto.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f3557",
+    "#c8102e"
+   ],
+   "padrao": "setores",
+   "texto": "Azul-marinho e vermelho do PSG"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "colunas",
+    "descricao": "As 50 costelas de concreto em volta da tigela, 50 colunas",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Paris 16e, com o Boulevard Périphérique passando por baixo de uma das curvas e o Stade Jean-Bouin ao lado.",
+   "marcos": [
+    "Boulevard Périphérique",
+    "Stade Jean-Bouin",
+    "Roland-Garros"
+   ]
+  },
+  "orientacao_graus": 35.3,
+  "foto_confere": true,
+  "notas": "As costelas de concreto são a marca do estádio. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Parc_des_Princes",
+   "http://www.wikidata.org/wiki/Q193431",
+   "https://www.openstreetmap.org/way/53559935",
+   "https://www.openstreetmap.org/way/88005247",
+   "foto do TM (fr-paris-saint-germain.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stade bollaert delelis",
+  "nome_oficial": "Stade Bollaert-Delelis",
+  "capacidade": 38223,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Delacourt",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Lepagnot",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Marek",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Trannin",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#ececea",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Tetos brancos de treliça, reformados para a Euro 2016 (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e6e7e8",
+   "cor2": "#c8102e",
+   "descricao": "Painéis brancos com o vermelho e amarelo do Lens.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#fde100"
+   ],
+   "padrao": "faixas",
+   "texto": "Vermelho e amarelo (\"sang et or\")"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Lens, bacia mineira, com os montes de rejeito (terrils) de Loos-en-Gohelle ao fundo.",
+   "marcos": [
+    "terrils de Loos-en-Gohelle"
+   ]
+  },
+  "orientacao_graus": 81.3,
+  "foto_confere": true,
+  "notas": "4 arquibancadas separadas, cantos abertos (OSM: diagonais 17–32 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Bollaert-Delelis",
+   "http://www.wikidata.org/wiki/Q854122",
+   "https://www.openstreetmap.org/way/268785933",
+   "https://www.openstreetmap.org/way/268785940",
+   "foto do TM (fr-lens.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stade de la beaujoire",
+  "nome_oficial": "Stade de la Beaujoire – Louis Fonteneau",
+  "capacidade": 35322,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 11,
+   "fundo": 15
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Présidentielle",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Sob o teto ondulado."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Océane",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Loire",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Curva baixa e descoberta."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Erdre",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 34,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e7e9ea",
+   "sustentacao": "balanco",
+   "altura_m": 30,
+   "notas": "O teto ondulado só sobre os lados compridos (foto do TM); as curvas descobertas."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d7d5cf",
+   "cor2": "#fde100",
+   "descricao": "Concreto claro em forma de tigela (Berdje Agopyan, 1984).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1f7a3a"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e verde do Nantes"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "No parque de exposições da Beaujoire, perto do rio Erdre.",
+   "marcos": [
+    "rio Erdre",
+    "Parc de la Beaujoire"
+   ]
+  },
+  "orientacao_graus": 5.6,
+  "foto_confere": true,
+  "notas": "Oval (OSM: o contorno ocupa 77% da caixa). Os tetos só nos lados pela foto do TM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_de_la_Beaujoire",
+   "http://www.wikidata.org/wiki/Q1053455",
+   "https://www.openstreetmap.org/way/27581749",
+   "https://www.openstreetmap.org/way/1556623891",
+   "foto do TM (fr2-nantes.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade de la mosson",
+  "nome_oficial": "Stade de la Mosson",
+  "capacidade": 33556,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Jean Bène",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A grande, de dois anéis (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Étienne Sansonnetti",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Michel Mézy",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Corbières",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Um teto por arquibancada."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#cfccc6",
+   "cor2": "#ef7d1a",
+   "descricao": "Concreto com o laranja e azul do Montpellier.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#ef7d1a",
+    "#1d4f91"
+   ],
+   "padrao": "setores",
+   "texto": "Laranja e azul"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "La Paillade, com as torres do bairro ao lado (foto do TM) e o rio Mosson.",
+   "marcos": [
+    "rio Mosson",
+    "torres de La Paillade"
+   ]
+  },
+  "orientacao_graus": 68.0,
+  "foto_confere": true,
+  "notas": "Cantos parcialmente abertos (OSM). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_de_la_Mosson",
+   "http://www.wikidata.org/wiki/Q815833",
+   "https://www.openstreetmap.org/way/265589684",
+   "https://www.openstreetmap.org/way/74120733",
+   "foto do TM (fr2-montpellier.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade geoffroy guichard",
+  "nome_oficial": "Stade Geoffroy-Guichard (Le Chaudron)",
+  "capacidade": 41965,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Charles Paret",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Jean Snella",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kop Nord",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Kop Sud",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e2e4e5",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Os cantos fechados em 2016 (Euro 2016): o teto contínuo."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#1f7a3a",
+   "cor2": "#c9cdd0",
+   "descricao": "Painéis verdes e cinza.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Verde do Saint-Étienne com letras brancas"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Saint-Étienne, entre colinas e prédios industriais.",
+   "marcos": []
+  },
+  "orientacao_graus": 13.3,
+  "foto_confere": true,
+  "notas": "Retangular de cantos cheios (OSM: 92% da caixa). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Geoffroy-Guichard",
+   "http://www.wikidata.org/wiki/Q861000",
+   "https://www.openstreetmap.org/way/499335246",
+   "https://www.openstreetmap.org/way/147027148",
+   "foto do TM (fr2-saint-etienne.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stadium de toulouse",
+  "nome_oficial": "Stadium de Toulouse",
+  "capacidade": 33150,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 14
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Brunet",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Garonne",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Est",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Ouest",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "anel",
+   "material": "metal",
+   "cor": "#e6e7e8",
+   "sustentacao": "trelica",
+   "altura_m": 30,
+   "notas": "Anel de teto com a treliça à mostra (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d6d0",
+   "cor2": "#5b2a86",
+   "descricao": "Concreto claro com o violeta do Toulouse FC.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#5b2a86",
+    "#8c9096"
+   ],
+   "padrao": "mosaico",
+   "texto": "Violeta com TFC (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Na Île du Ramier, uma ilha no rio Garonne.",
+   "marcos": [
+    "rio Garonne",
+    "Île du Ramier"
+   ]
+  },
+  "orientacao_graus": 112.1,
+  "foto_confere": true,
+  "notas": "Oval numa ilha (OSM). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadium_de_Toulouse",
+   "http://www.wikidata.org/wiki/Q738044",
+   "https://www.openstreetmap.org/way/534217397",
+   "https://www.openstreetmap.org/way/127530698",
+   "foto do TM (fr-toulouse.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "avnet arena",
+  "nome_oficial": "Avnet Arena (MDCC-Arena)",
+  "capacidade": 30098,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegentribüne",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordkurve",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südtribüne",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "Teto contínuo; cantos fechados."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c3c9ce",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis cinza e azul.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Magdeburg"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Na margem do Elba, entre parques de Magdeburg.",
+   "marcos": [
+    "rio Elba"
+   ]
+  },
+  "orientacao_graus": 16.3,
+  "foto_confere": true,
+  "notas": "Cantos cheios (OSM: 94% da caixa).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Avnet_Arena",
+   "http://www.wikidata.org/wiki/Q473032",
+   "https://www.openstreetmap.org/way/28489919",
+   "https://www.openstreetmap.org/way/126293742",
+   "foto do TM (de2-1-fc-magdeburg.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "bayarena",
+  "nome_oficial": "BayArena",
+  "capacidade": 30210,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Westtribüne",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com o hotel atrás."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Osttribüne",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordkurve",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südtribüne",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "policarbonato",
+   "cor": "#f2f2f0",
+   "sustentacao": "trelica",
+   "altura_m": 34,
+   "notas": "O anel branco de 2009 que flutua sobre o estádio (foto do TM), translúcido."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#f2f2f0",
+   "cor2": "#c8102e",
+   "descricao": "Branco com as faixas vermelhas e pretas e o letreiro BayArena.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e preto do Leverkusen"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Leverkusen, entre a rodovia A1 e o parque.",
+   "marcos": [
+    "rodovia A1"
+   ]
+  },
+  "orientacao_graus": 166.8,
+  "foto_confere": true,
+  "notas": "O teto branco em anel é a marca do estádio (foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/BayArena",
+   "http://www.wikidata.org/wiki/Q156630",
+   "https://www.openstreetmap.org/relation/5403784",
+   "https://www.openstreetmap.org/way/363276488",
+   "foto do TM (de-bayer-leverkusen.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "bbbank wildpark",
+  "nome_oficial": "BBBank Wildpark",
+  "capacidade": 33180,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegengerade",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Westtribüne",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Osttribüne",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e0e2e3",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Reconstruído de 2018 a 2023; teto contínuo."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9ced2",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis claros e azuis.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul com letras brancas (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Hardtwald, a floresta ao norte do palácio de Karlsruhe.",
+   "marcos": [
+    "Hardtwald"
+   ]
+  },
+  "orientacao_graus": 138.9,
+  "foto_confere": true,
+  "notas": "Cantos cheios (OSM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Wildparkstadion",
+   "http://www.wikidata.org/wiki/Q590268",
+   "https://www.openstreetmap.org/way/1450885233",
+   "https://www.openstreetmap.org/way/156354082",
+   "foto do TM (de2-karlsruher-sc.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "europa park stadion",
+  "nome_oficial": "Europa-Park Stadion",
+  "capacidade": 34700,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegentribüne",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordtribüne",
+    "aneis": 1,
+    "altura_m": 22,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südtribüne",
+    "aneis": 1,
+    "altura_m": 22,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "trelica",
+   "altura_m": 30,
+   "notas": "Teto contínuo de 2021."
+  },
+  "fachada": {
+   "estilo": "aberto",
+   "cor": "#f2f2f0",
+   "cor2": "#3a3d40",
+   "descricao": "A fachada de pilares brancos inclinados em V, com o letreiro em cima (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e preto do Freiburg"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "colunas",
+    "descricao": "Os pilares brancos inclinados em volta, 120 colunas",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Ao lado do aeroporto de Freiburg, com a Floresta Negra no horizonte.",
+   "marcos": [
+    "aeródromo de Freiburg",
+    "Floresta Negra"
+   ]
+  },
+  "orientacao_graus": 160.2,
+  "foto_confere": true,
+  "notas": "Inaugurado em 2021. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Europa-Park_Stadion",
+   "http://www.wikidata.org/wiki/Q64586775",
+   "https://www.openstreetmap.org/way/908440531",
+   "https://www.openstreetmap.org/way/1177370956",
+   "foto do TM (de-freiburg.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "fritz walter stadion",
+  "nome_oficial": "Fritz-Walter-Stadion",
+  "capacidade": 49327,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Westtribüne",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Osttribüne",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordtribüne",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 52,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Westkurve",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 52,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "trelica",
+   "altura_m": 36,
+   "notas": "Um teto por arquibancada."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#d0d4d7",
+   "cor2": "#c8102e",
+   "descricao": "Painéis cinza e vermelho, no alto do Betzenberg.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "liso",
+   "texto": "Vermelho do Kaiserslautern"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No alto do Betzenberg, sobre a cidade de Kaiserslautern.",
+   "marcos": [
+    "Betzenberg"
+   ]
+  },
+  "orientacao_graus": 65.4,
+  "foto_confere": true,
+  "notas": "Dois cantos fechados e dois abertos (OSM: diagonais 24 e 64 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Fritz-Walter-Stadion",
+   "http://www.wikidata.org/wiki/Q154298",
+   "https://www.openstreetmap.org/way/27880400",
+   "https://www.openstreetmap.org/way/30676034",
+   "foto do TM (de2-1-fc-kaiserslautern.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "heinz von heiden arena",
+  "nome_oficial": "Heinz von Heiden Arena (Niedersachsenstadion)",
+  "capacidade": 49000,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 14
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegentribüne",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordkurve",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südkurve",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "anel",
+   "material": "membrana",
+   "cor": "#ececea",
+   "sustentacao": "anel_compressao",
+   "altura_m": 40,
+   "notas": "Anel de membrana de 2005 (a pista saiu)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#cfcfcb",
+   "cor2": "#5b6266",
+   "descricao": "A tigela de concreto antiga com a fachada nova; por dentro a treliça de aço radial do teto (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f3557",
+    "#c8102e"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul-marinho com o letreiro e setores vermelhos (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "lago",
+   "descricao": "Ao lado do lago Maschsee e do parque de Hanôver.",
+   "marcos": [
+    "Maschsee"
+   ]
+  },
+  "orientacao_graus": 7.7,
+  "foto_confere": true,
+  "notas": "A tigela de 1954 reconstruída sem a pista (2005). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Niedersachsenstadion",
+   "http://www.wikidata.org/wiki/Q152633",
+   "https://www.openstreetmap.org/way/9923195",
+   "https://www.openstreetmap.org/way/27416158",
+   "foto do TM (de2-hannover-96.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "mewa arena",
+  "nome_oficial": "Mewa Arena",
+  "capacidade": 33305,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegengerade",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordtribüne",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südtribüne",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Teto contínuo."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e6e7e8",
+   "cor2": "#c8102e",
+   "descricao": "Painéis brancos e vermelhos.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "liso",
+   "texto": "Vermelho do Mainz"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na borda de Mainz, entre campos e a rodovia.",
+   "marcos": []
+  },
+  "orientacao_graus": 63.7,
+  "foto_confere": true,
+  "notas": "Cantos cheios (OSM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Mewa_Arena",
+   "http://www.wikidata.org/wiki/Q392494",
+   "https://www.openstreetmap.org/way/91231800",
+   "https://www.openstreetmap.org/way/91231799",
+   "foto do TM (de-mainz-05.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "prezero arena",
+  "nome_oficial": "PreZero Arena",
+  "capacidade": 30150,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegengerade",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordtribüne",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südtribüne",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Teto contínuo."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9ced2",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis claros e azuis.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "liso",
+   "texto": "Azul do Hoffenheim"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Sinsheim, ao lado da autoestrada A6 e de campos.",
+   "marcos": [
+    "autoestrada A6"
+   ]
+  },
+  "orientacao_graus": 30.2,
+  "foto_confere": true,
+  "notas": "Cantos cheios (OSM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Rhein-Neckar-Arena",
+   "http://www.wikidata.org/wiki/Q129870",
+   "https://www.openstreetmap.org/way/29987143",
+   "https://www.openstreetmap.org/way/845769738",
+   "foto do TM (de-hoffenheim.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "red bull arena",
+  "nome_oficial": "Red Bull Arena (Leipzig)",
+  "capacidade": 47069,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegentribüne",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 38,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordkurve",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südkurve",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "trelica",
+   "altura_m": 36,
+   "notas": "Teto contínuo dentro da tigela antiga."
+  },
+  "fachada": {
+   "estilo": "talude",
+   "cor": "#5f8a3e",
+   "cor2": "#c8102e",
+   "descricao": "O estádio novo (2004) dentro do aterro gramado do Zentralstadion de 1956, com as pontes que atravessam o talude.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2f2f0",
+    "#c8102e"
+   ],
+   "padrao": "misto",
+   "texto": "Branco e vermelho"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "No Sportforum de Leipzig, entre o parque e o rio Elster.",
+   "marcos": [
+    "rio Weiße Elster",
+    "Sportforum"
+   ]
+  },
+  "orientacao_graus": 161.0,
+  "foto_confere": true,
+  "notas": "O talude gramado da tigela antiga é a marca do estádio. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Red_Bull_Arena_(Leipzig)",
+   "http://www.wikidata.org/wiki/Q210466",
+   "https://www.openstreetmap.org/way/8015060",
+   "https://www.openstreetmap.org/way/107701742",
+   "foto do TM (de-rb-leipzig.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "rudolf harbig stadion",
+  "nome_oficial": "Rudolf-Harbig-Stadion",
+  "capacidade": 32085,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegengerade",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "K-Block",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Gästeblock",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Teto contínuo."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9ced2",
+   "cor2": "#fde100",
+   "descricao": "Painéis claros com o amarelo e preto do Dynamo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e preto"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Ao lado do Großer Garten de Dresden.",
+   "marcos": [
+    "Großer Garten"
+   ]
+  },
+  "orientacao_graus": 32.6,
+  "foto_confere": true,
+  "notas": "Cantos cheios (OSM: 94% da caixa).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Rudolf-Harbig-Stadion",
+   "http://www.wikidata.org/wiki/Q170154",
+   "https://www.openstreetmap.org/way/101383573",
+   "https://www.openstreetmap.org/way/156918894",
+   "foto do TM (de2-dynamo-dresden.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "volkswagen arena",
+  "nome_oficial": "Volkswagen Arena",
+  "capacidade": 30000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegentribüne",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordkurve",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südkurve",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Teto contínuo."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#c3cdd3",
+   "cor2": "#1f7a3a",
+   "descricao": "Vidro e painéis com o verde do Wolfsburg.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e branco"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "canal",
+   "descricao": "Ao lado do canal Mittelland e da fábrica da Volkswagen.",
+   "marcos": [
+    "Mittellandkanal",
+    "fábrica da Volkswagen"
+   ]
+  },
+  "orientacao_graus": 3.2,
+  "foto_confere": true,
+  "notas": "Cantos cheios (OSM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Volkswagen_Arena",
+   "http://www.wikidata.org/wiki/Q155603",
+   "https://www.openstreetmap.org/way/24950693",
+   "https://www.openstreetmap.org/way/27128693",
+   "foto do TM (de2-vfl-wolfsburg.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "weserstadion",
+  "nome_oficial": "Weserstadion",
+  "capacidade": 42100,
+  "tipo": "tigela",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8.5,
+   "fundo": 9.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Westkurve e Haupttribüne",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegengerade",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Ostkurve",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Westkurve",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "anel",
+   "material": "metal",
+   "cor": "#e6e7e8",
+   "sustentacao": "trelica",
+   "altura_m": 36,
+   "notas": "Anel de teto; a fachada e o teto com painéis solares."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#cfd3d6",
+   "cor2": "#1f7a3a",
+   "descricao": "Painéis solares na fachada e o verde do Werder.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Verde e branco"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As 4 torres de refletor nos cantos, as marcas do estádio, 4 torres",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Na margem do rio Weser, em Bremen.",
+   "marcos": [
+    "rio Weser"
+   ]
+  },
+  "orientacao_graus": 107.0,
+  "foto_confere": true,
+  "notas": "As 4 torres de refletor são a marca do estádio. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Weserstadion",
+   "http://www.wikidata.org/wiki/Q154475",
+   "https://www.openstreetmap.org/way/4290397",
+   "https://www.openstreetmap.org/way/56014971",
+   "foto do TM (de-werder-bremen.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "wwk arena",
+  "nome_oficial": "WWK Arena",
+  "capacidade": 30660,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegentribüne",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordtribüne",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südtribüne",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Teto contínuo."
+  },
+  "fachada": {
+   "estilo": "membrana",
+   "cor": "#e8e8e6",
+   "cor2": "#c8102e",
+   "descricao": "A pele de plástico que acende à noite em vermelho e verde.",
+   "led": "#c8102e"
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho, verde e branco do Augsburg"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "pele_led",
+    "descricao": "A pele da fachada acende em vermelho e verde à noite",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No sul de Augsburg, entre campos e a rodovia B17.",
+   "marcos": [
+    "rodovia B17"
+   ]
+  },
+  "orientacao_graus": 177.9,
+  "foto_confere": true,
+  "notas": "Cantos cheios (OSM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Augsburg_Arena",
+   "http://www.wikidata.org/wiki/Q167418",
+   "https://www.openstreetmap.org/way/38532924",
+   "https://www.openstreetmap.org/way/181899832",
+   "foto do TM (de-augsburg.jpg)"
+  ],
+  "confianca": "alta"
+ }
+]

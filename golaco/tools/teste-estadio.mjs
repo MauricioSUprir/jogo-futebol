@@ -66,7 +66,12 @@
 // do gol (tools/teste-comemoracao-tela.mjs) segurariam a simulação ~10 s e ~7,5 s depois do gol, e os itens 4 e 10 andam
 // o relógio atravessando a saída — o que eles medem é a câmera do gol do jogo (com a comemoração ligada ela é o plano da
 // rede, os primeiros 1,2 s da cena).
-//   node tools/teste-estadio.mjs [--raiz <pasta do jogo>] [--so-sombra] [--so-fotografos]
+//  18) o FORRO da cobertura das plantas genéricas (revisão do lote 2 do item 55: "o forro do teto visto de dentro sai
+//      verde-escuro em todo estádio"; render/estadio-generico.js comForroNeutro): no plano 'dentro' do pré-jogo da Amex (pro, de
+//      dia, 844×390 Média), no MESMO quadro com o forro neutro (1) e como antes (0): o forro (os pixels que mudam) ≥ 2% da tela,
+//      o excesso de verde dele (G − (R + B)/2) ≥ 6 antes e ≤ 2 com ele, o brilho igual (0,9–1,1), o resto da tela igual, as
+//      mesmas chamadas de desenho e nenhum erro no console. `--so-forro` roda só o item 18.
+//   node tools/teste-estadio.mjs [--raiz <pasta do jogo>] [--so-sombra] [--so-fotografos] [--so-forro]
 import fs from 'node:fs';
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
@@ -108,10 +113,11 @@ async function diferenca(contexto, a, b, reg) {
 
 const srv = await servidor(0, raiz);
 const SO_SOMBRA = args.includes('--so-sombra');
+const SO_FORRO = args.includes('--so-forro');
 // `--so-gol` roda só o item 8 (o "GOL!" no celular; item 71 da FILA)
 const SO_GOL = args.includes('--so-gol');
 const SO_FOT = args.includes('--so-fotografos');
-if (!SO_SOMBRA && !SO_FOT) {
+if (!SO_SOMBRA && !SO_FOT && !SO_FORRO) {
 if (!SO_GOL) {
 const { navegador, contexto, pagina: pg, erros } = await abrir({ largura: 1280, altura: 720 });
 // contagem de AudioContext criados e de sons baixados (nada antes do gesto; nada com o som desligado)
@@ -1360,7 +1366,7 @@ try {
 
 // ------------------------------------------------------------------------------------------------------------------
 // 16) a SOMBRA DO ESTÁDIO (item 46): ver o cabeçalho
-if (!SO_GOL && !SO_FOT) {
+if (!SO_GOL && !SO_FOT && !SO_FORRO) {
   const ESTADIOS = JSON.parse(fs.readFileSync(path.join(raiz, 'assets/tm/estadios.json'), 'utf8'));
   const { PED_A } = await import(new URL('./lib/pedidos-tm.mjs', import.meta.url).href);
   const lum = c => (c ? 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] : NaN);
@@ -1545,7 +1551,7 @@ void main() { vec4 e = texelFetch(uEntrada, ivec2(int(gl_FragCoord.x), 0), 0); c
 }
 // ------------------------------------------------------------------------------------------------------------------
 // 17) os FOTÓGRAFOS atrás do gol (item 48): ver o cabeçalho
-if (!SO_GOL && !SO_SOMBRA) {
+if (!SO_GOL && !SO_SOMBRA && !SO_FORRO) {
   // abre o celular Média (dia ou noite), parado, com os módulos sob demanda; extra: parâmetros a mais
   async function paginaFot(hora, extra = '') {
     const ab = await abrir({ largura: 844, altura: 390, dpr: 2, toque: true });
@@ -1699,6 +1705,56 @@ if (!SO_GOL && !SO_SOMBRA) {
     } finally { await C.navegador.close(); }
   } catch (e) {
     meta('17 Execução (fotógrafos)', e.message, 'sem exceção', false);
+  }
+}
+// ------------------------------------------------------------------------------------------------------------------
+// 18) o FORRO da cobertura das plantas genéricas: ver o cabeçalho
+if (!SO_GOL && !SO_SOMBRA && !SO_FOT) {
+  try {
+    const { PED_A } = await import(new URL('./lib/pedidos-tm.mjs', import.meta.url).href);
+    const ab = await abrir({ largura: 844, altura: 390, dpr: 1, toque: true });
+    try {
+      await ab.contexto.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch (_) { /* nada */ } }, ['tm3d:pedido:forro', JSON.stringify({ ...PED_A, id: 'forro', edicao: 'pro', home: { ...PED_A.home, stadium: 'Amex Stadium' } })]);
+      await ab.pagina.goto(`${srv.url}?tm=forro&prejogo=1&semente=7&q=media&hora=dia&toque=1&replay=0&comemoracao=0`, { waitUntil: 'load' });
+      await ab.pagina.waitForFunction(() => window.__golaco && window.__golaco.pronto && (window.__golaco.sobDemanda?.ja() ?? true), null, { timeout: 180000 });
+      const r = await ab.pagina.evaluate(async () => {
+        const g = window.__golaco, id = g.identidade;
+        g.relogio.usarManual(true); g.relogio.avancar(16); g.relogio.avancar(16);
+        if (!g.prejogo) return { erro: 'sem pré-jogo' };
+        g.prejogo.comecar(); g.relogio.avancar(16);
+        const pl = g.prejogo.planos.find(p => p.id === 'dentro');
+        if (!pl) return { erro: 'sem o plano dentro' };
+        g.prejogo.irPara(pl.t0 + (pl.t1 - pl.t0) * 0.6); g.relogio.avancar(16); g.relogio.avancar(16);
+        let M;
+        try { M = await import('./js/render/estadio-generico.js'); } catch (_) { M = null; }
+        if (!M || !M.FORRO) return { erro: 'render/estadio-generico.js sem o FORRO', forma: id?.forma3d?.planta?.familia ?? null };
+        const cv = document.querySelector('canvas'), gl = cv.getContext('webgl2');
+        const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
+        const ler = v => { M.FORRO.uNeutro.value = v; g.desenhar(); const b = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, b); return { b, cham: g.estado().desenhoChamadas }; };
+        const com = ler(1), sem = ler(0), com2 = ler(1);
+        M.FORRO.uNeutro.value = 1;
+        let n = 0, igual12 = true, eCom = 0, eSem = 0, lCom = 0, lSem = 0;
+        const lum = (b, i) => 0.2126 * b[i] + 0.7152 * b[i + 1] + 0.0722 * b[i + 2];
+        const exc = (b, i) => b[i + 1] - (b[i] + b[i + 2]) / 2;
+        for (let i = 0; i < com.b.length; i += 4) {
+          if (com.b[i] !== com2.b[i] || com.b[i + 1] !== com2.b[i + 1] || com.b[i + 2] !== com2.b[i + 2]) igual12 = false;
+          const d = Math.abs(com.b[i] - sem.b[i]) + Math.abs(com.b[i + 1] - sem.b[i + 1]) + Math.abs(com.b[i + 2] - sem.b[i + 2]);
+          if (d < 4) continue;
+          n++; eCom += exc(com.b, i); eSem += exc(sem.b, i); lCom += lum(com.b, i); lSem += lum(sem.b, i);
+        }
+        return { forma: id?.forma3d?.planta?.familia ?? null, frac: n / (W * H), eCom: eCom / Math.max(1, n), eSem: eSem / Math.max(1, n), rLum: lCom / Math.max(1, lSem), igual12, cham: [com.cham, sem.cham] };
+      });
+      if (r.erro) {
+        meta('18 O forro da cobertura (render/estadio-generico.js FORRO)', r.erro, 'existe', false);
+      } else {
+        meta('18a Amex (planta genérica), plano de dentro: o forro (os pixels que mudam) e o verde dele antes → com o forro neutro', `forma ${r.forma}; ${(100 * r.frac).toFixed(1)}% da tela; excesso de verde ${r.eSem.toFixed(1)} → ${r.eCom.toFixed(1)}`, '≥ 2%; ≥ 6 → ≤ 2', r.forma && r.frac >= 0.02 && r.eSem >= 6 && r.eCom <= 2);
+        meta('18b O brilho do forro igual (a luz de baixo vira cinza com a mesma luminância); o mesmo quadro desenhado 2× igual', `brilho com ÷ sem ${r.rLum.toFixed(3)}; repetido ${r.igual12 ? 'igual' : 'diferente'}`, '0,9–1,1; igual', r.rLum >= 0.9 && r.rLum <= 1.1 && r.igual12);
+        meta('18c As mesmas chamadas de desenho com e sem', `${r.cham[0]} e ${r.cham[1]}`, 'iguais', r.cham[0] === r.cham[1]);
+      }
+      meta('18 Sem erro no console (o forro)', ab.erros.length ? ab.erros.slice(0, 3).join(' | ') : '0', '0', ab.erros.length === 0);
+    } finally { await ab.navegador.close(); }
+  } catch (e) {
+    meta('18 Execução (o forro)', e.message, 'sem exceção', false);
   }
 }
 await srv.fechar();

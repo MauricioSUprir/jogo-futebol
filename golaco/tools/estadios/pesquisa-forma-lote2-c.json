@@ -1,0 +1,1637 @@
+[
+ {
+  "chave": "amex stadium",
+  "nome_oficial": "American Express Stadium (Falmer)",
+  "capacidade": 31800,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 3,
+    "altura_m": 34,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A maior, com os camarotes, sob a treliça curva em arco."
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Anel de cima ampliado em 2013, também sob o arco."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Stand",
+    "aneis": 1,
+    "altura_m": 15,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A dos visitantes."
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e9ebec",
+   "sustentacao": "arco",
+   "altura_m": 40,
+   "notas": "As duas treliças tubulares brancas em arco sobre os lados compridos (a marca do estádio) e o teto baixo nos fundos."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#c9d3d8",
+   "cor2": "#1d5fa8",
+   "descricao": "Vidro e painéis claros, iluminados de azul à noite (foto do TM).",
+   "led": "#2a7de1"
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d5fa8",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Azul com faixas brancas"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "arco",
+    "descricao": "Os arcos brancos das treliças da cobertura sobre a West e a East, 2 arcos",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "campus",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Falmer, entre o campus da University of Sussex e as colinas dos South Downs.",
+   "marcos": [
+    "University of Sussex",
+    "South Downs",
+    "ferrovia Brighton–Lewes"
+   ]
+  },
+  "orientacao_graus": 120.3,
+  "foto_confere": true,
+  "notas": "Bacia de cantos cheios (OSM); a cobertura sobe nos lados pelos arcos. Medidas pelo OSM (51–61 m nos lados).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Falmer_Stadium",
+   "http://www.wikidata.org/wiki/Q619409",
+   "https://www.openstreetmap.org/way/28537290",
+   "https://www.openstreetmap.org/way/150198701",
+   "foto do TM (en-brighton.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "bet365 stadium",
+  "nome_oficial": "bet365 Stadium",
+  "capacidade": 30089,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Boothen End e West Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal com os camarotes."
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Boothen End",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Fundo da torcida da casa."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Stand",
+    "aneis": 1,
+    "altura_m": 15,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "O canto sudeste fechado em 2017."
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e1e4e6",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "Teto contínuo de chapa clara sobre os 4 lados e os cantos."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#9aa1a6",
+   "cor2": "#c8102e",
+   "descricao": "Painéis cinza com faixas vermelhas; num morro ao lado da A50.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Vermelho e branco do Stoke"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "estatua",
+    "descricao": "Estátua de Stanley Matthews na praça",
+    "posicao": "principal"
+   }
+  ],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No alto de Trentham Lakes, entre galpões e a rodovia A50 (foto do TM).",
+   "marcos": [
+    "rodovia A50"
+   ]
+  },
+  "orientacao_graus": 151.4,
+  "foto_confere": true,
+  "notas": "Bacia de um anel de cantos cheios (OSM, foto do TM). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Bet365_Stadium",
+   "http://www.wikidata.org/wiki/Q500922",
+   "https://www.openstreetmap.org/way/124603901",
+   "https://www.openstreetmap.org/way/124603905",
+   "foto do TM (en2-stoke-city.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "bramall lane",
+  "nome_oficial": "Bramall Lane",
+  "capacidade": 32050,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tony Currie Stand",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Dois anéis com camarotes."
+   },
+   {
+    "lado": "oposta",
+    "nome": "South Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kop",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "John Street Stand",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#dadde0",
+   "sustentacao": "pilares",
+   "altura_m": 26,
+   "notas": "Um teto por arquibancada; os cantos fechados com prédios."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#8b3a2e",
+   "cor2": "#c8102e",
+   "descricao": "Tijolo e painéis vermelhos; os cantos com escritórios (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho com SUFC em branco"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No centro de Sheffield, entre ruas de casas geminadas de tijolo.",
+   "marcos": []
+  },
+  "orientacao_graus": 78.5,
+  "foto_confere": true,
+  "notas": "O estádio de futebol mais antigo do mundo em uso (1855). Cantos fechados (OSM: diagonais 34–40 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Bramall_Lane",
+   "http://www.wikidata.org/wiki/Q897533",
+   "https://www.openstreetmap.org/way/731980938",
+   "https://www.openstreetmap.org/way/137553004",
+   "foto do TM (en2-sheffield-united.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "cardiff city stadium",
+  "nome_oficial": "Cardiff City Stadium",
+  "capacidade": 33316,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Grandstand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Ninian Stand",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Anel de cima de 2014."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Canton Stand",
+    "aneis": 1,
+    "altura_m": 15,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Grange End",
+    "aneis": 1,
+    "altura_m": 15,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Teto contínuo sobre os 4 lados e os cantos cheios."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#aeb6bc",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis cinza-claros com faixa azul.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#6cace4"
+   ],
+   "padrao": "misto",
+   "texto": "Azul do Cardiff (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Leckwith, entre centros comerciais e o rio Ely.",
+   "marcos": [
+    "rio Ely",
+    "Leckwith Stadium (atletismo) ao lado"
+   ]
+  },
+  "orientacao_graus": 148.9,
+  "foto_confere": true,
+  "notas": "Cantos cheios (OSM: diagonais de 43 m). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Cardiff_City_Stadium",
+   "http://www.wikidata.org/wiki/Q867902",
+   "https://www.openstreetmap.org/way/68424396",
+   "https://www.openstreetmap.org/way/191648566",
+   "foto do TM (en2-cardiff-city.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "city ground",
+  "nome_oficial": "The City Ground",
+  "capacidade": 30404,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Peter Taylor Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, com os camarotes (está sendo ampliada)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Brian Clough Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Trent End",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Do lado do rio Trent."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Bridgford Stand",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Teto mais baixo de um lado (a regra do bairro, pela luz das casas)."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e4e6e7",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "Um teto por arquibancada, os cantos abertos."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#d8dadc",
+   "cor2": "#c8102e",
+   "descricao": "Painéis brancos e o vermelho do Forest.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho com letras brancas"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Na margem do rio Trent, em frente ao Meadow Lane (Notts County) e perto do Trent Bridge (críquete).",
+   "marcos": [
+    "rio Trent",
+    "Trent Bridge",
+    "Meadow Lane"
+   ]
+  },
+  "orientacao_graus": 113.4,
+  "foto_confere": true,
+  "notas": "4 arquibancadas separadas (foto do TM e OSM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/City_Ground",
+   "http://www.wikidata.org/wiki/Q593446",
+   "https://www.openstreetmap.org/way/24724754",
+   "https://www.openstreetmap.org/way/16901197",
+   "foto do TM (en-nottingham-forest.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "coventry building society arena",
+  "nome_oficial": "Coventry Building Society Arena",
+  "capacidade": 32609,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com os camarotes; atrás, o salão de exposições e o hotel."
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Stand",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Stand",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#ececea",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Teto contínuo com a treliça branca."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c3c9ce",
+   "cor2": "#6cace4",
+   "descricao": "Painéis cinza e azul-celeste; o estádio fica em cima do salão de exposições.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#6cace4",
+    "#1d4f91"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul-celeste com CCFC em azul (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Foleshill, entre centros comerciais e estacionamentos, ao lado da M6.",
+   "marcos": [
+    "rodovia M6"
+   ]
+  },
+  "orientacao_graus": 26.0,
+  "foto_confere": true,
+  "notas": "Bacia de um anel com cantos fechados (OSM). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Coventry_Building_Society_Arena",
+   "http://www.wikidata.org/wiki/Q842077",
+   "https://www.openstreetmap.org/way/619257076",
+   "https://www.openstreetmap.org/way/31991381",
+   "foto do TM (en-coventry-city.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "elland road",
+  "nome_oficial": "Elland Road",
+  "capacidade": 37645,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "John Charles (West) Stand",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A mais antiga, com o teto de pilares."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Jack Charlton (East) Stand",
+    "aneis": 2,
+    "altura_m": 34,
+    "profundidade_m": 52,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A maior: 17 mil lugares em dois anéis com 25 camarotes (1993, Wikipédia)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Don Revie (North) Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "O Kop."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Norman Hunter (South) Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#2f3337",
+   "sustentacao": "balanco",
+   "altura_m": 38,
+   "notas": "Um teto por arquibancada; os cantos fechados."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#a7aeb3",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis e tijolo com o azul e amarelo do Leeds.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2f2f0",
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "setores",
+   "texto": "Branco, amarelo e azul"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "estatua",
+    "descricao": "Estátua de Billy Bremner",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Beeston, sul de Leeds, entre a M621 e galpões.",
+   "marcos": [
+    "rodovia M621"
+   ]
+  },
+  "orientacao_graus": 151.1,
+  "foto_confere": true,
+  "notas": "As 4 arquibancadas e os cantos da Wikipédia; o lado leste é o mais fundo. Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Elland_Road",
+   "http://www.wikidata.org/wiki/Q619505",
+   "https://www.openstreetmap.org/way/41438140",
+   "https://www.openstreetmap.org/way/78502311",
+   "foto do TM (en-leeds-united.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "ewood park",
+  "nome_oficial": "Ewood Park",
+  "capacidade": 31367,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Jack Walker Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Riverside Stand",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Do lado do rio Darwen, a mais baixa."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Blackburn End",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Darwen End",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e4e6e7",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Tetos de treliça branca; a Riverside com o teto baixo."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#d8dadc",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis claros com o azul e branco do Blackburn.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul com letras brancas"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "estatua",
+    "descricao": "Estátua de Jack Walker",
+    "posicao": "principal"
+   }
+  ],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Ao lado do rio Darwen, com as colinas de Lancashire em volta.",
+   "marcos": [
+    "rio Darwen"
+   ]
+  },
+  "orientacao_graus": 159.4,
+  "foto_confere": true,
+  "notas": "Cantos parcialmente abertos (OSM: diagonais 13–31 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Ewood_Park",
+   "http://www.wikidata.org/wiki/Q245085",
+   "https://www.openstreetmap.org/way/4597739",
+   "https://www.openstreetmap.org/way/55814762",
+   "foto do TM (en2-blackburn-rovers.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "molineux stadium",
+  "nome_oficial": "Molineux Stadium",
+  "capacidade": 31750,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Steve Bull Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Billy Wright Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Stan Cullis Stand",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 42,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A nova (2012) de dois anéis."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Sir Jack Hayward Stand (South Bank)",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#3a3a3a",
+   "sustentacao": "trelica",
+   "altura_m": 30,
+   "notas": "Tetos com treliça amarela à mostra (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#2b2b2b",
+   "cor2": "#e8a317",
+   "descricao": "Painéis pretos e dourados.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#e8a317",
+    "#1c1c1c"
+   ],
+   "padrao": "mosaico",
+   "texto": "Dourado e preto com o lobo e WOLVES nas cadeiras"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No centro de Wolverhampton, ao lado da universidade e do West Park.",
+   "marcos": [
+    "University of Wolverhampton",
+    "West Park"
+   ]
+  },
+  "orientacao_graus": 169.3,
+  "foto_confere": true,
+  "notas": "Dois cantos fechados e dois abertos (OSM). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Molineux_Stadium",
+   "http://www.wikidata.org/wiki/Q380823",
+   "https://www.openstreetmap.org/way/124646599",
+   "https://www.openstreetmap.org/way/124646598",
+   "foto do TM (en2-wolverhampton-wanderers.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "portman road",
+  "nome_oficial": "Portman Road",
+  "capacidade": 30311,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Cobbold Stand",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Paredão preto com o nome COBBOLD STAND (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Sir Bobby Robson Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Sir Alf Ramsey Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "North Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#3a3d40",
+   "sustentacao": "pilares",
+   "altura_m": 24,
+   "notas": "Um teto por arquibancada."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#7a3b30",
+   "cor2": "#1c1c1c",
+   "descricao": "Tijolo e a fachada preta da Cobbold.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul com letras brancas"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "4 torres de refletor de treliça nos cantos",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "No centro de Ipswich, perto da estação e do rio Orwell.",
+   "marcos": [
+    "estação de Ipswich"
+   ]
+  },
+  "orientacao_graus": 171.7,
+  "foto_confere": true,
+  "notas": "As 4 torres de refletor de treliça nos cantos (foto do TM). Cantos abertos (OSM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Portman_Road",
+   "http://www.wikidata.org/wiki/Q619558",
+   "https://www.openstreetmap.org/way/117953386",
+   "https://www.openstreetmap.org/way/27771023",
+   "foto do TM (en-ipswich-town.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "pride park stadium",
+  "nome_oficial": "Pride Park Stadium",
+  "capacidade": 33597,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, com dois anéis."
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e9ebec",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Teto contínuo branco com as treliças à mostra (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e4e6e7",
+   "cor2": "#1c1c1c",
+   "descricao": "Painéis brancos e faixa preta.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Preto com letras brancas"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "estatua",
+    "descricao": "Estátua de Clough e Taylor",
+    "posicao": "principal"
+   }
+  ],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Parque empresarial de Pride Park, perto do rio Derwent.",
+   "marcos": [
+    "rio Derwent"
+   ]
+  },
+  "orientacao_graus": 147.3,
+  "foto_confere": true,
+  "notas": "Bacia de cantos cheios (foto do TM). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Pride_Park_Stadium",
+   "http://www.wikidata.org/wiki/Q201612",
+   "https://www.openstreetmap.org/way/149497085",
+   "https://www.openstreetmap.org/way/58124726",
+   "foto do TM (en2-derby-county.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "riverside stadium",
+  "nome_oficial": "Riverside Stadium",
+  "capacidade": 33746,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#ececea",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Teto contínuo branco com as treliças à mostra."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e6e7e8",
+   "cor2": "#c8102e",
+   "descricao": "Painéis brancos com faixa vermelha.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "liso",
+   "texto": "Vermelho"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Nas docas de Middlesbrough, na margem do rio Tees, com a ponte transportadora ao fundo (foto do TM).",
+   "marcos": [
+    "rio Tees",
+    "Tees Transporter Bridge",
+    "Middlesbrough Dock"
+   ]
+  },
+  "orientacao_graus": 161.4,
+  "foto_confere": true,
+  "notas": "Bacia de cantos cheios (foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Riverside_Stadium",
+   "http://www.wikidata.org/wiki/Q822886",
+   "https://www.openstreetmap.org/way/554223290",
+   "https://www.openstreetmap.org/way/554223289",
+   "foto do TM (en2-middlesbrough.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "st mary s stadium",
+  "nome_oficial": "St Mary's Stadium",
+  "capacidade": 32384,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Itchen Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Kingsland Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Northam Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Chapel Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#ececea",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "Teto contínuo branco com as treliças (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e6e7e8",
+   "cor2": "#c8102e",
+   "descricao": "Painéis brancos e a base vermelha.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho com SFC em branco (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Northam, perto do rio Itchen.",
+   "marcos": [
+    "rio Itchen"
+   ]
+  },
+  "orientacao_graus": 4.9,
+  "foto_confere": true,
+  "notas": "Bacia de um anel de cantos cheios.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/St_Mary%27s_Stadium",
+   "http://www.wikidata.org/wiki/Q567339",
+   "https://www.openstreetmap.org/relation/976258",
+   "https://www.openstreetmap.org/way/497396512",
+   "foto do TM (en2-southampton.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stadium of light",
+  "nome_oficial": "Stadium of Light",
+  "capacidade": 49000,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 46,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Stand",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 44,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Anel de cima de 2000."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Stand",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e4e6e7",
+   "sustentacao": "trelica",
+   "altura_m": 36,
+   "notas": "Teto contínuo; mais alto onde há o 2º anel."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#b9bfc3",
+   "cor2": "#c8102e",
+   "descricao": "Painéis cinza e vidro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Vermelho e branco do Sunderland"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "estatua",
+    "descricao": "O monumento da lâmpada de mineiro (Davy lamp) na entrada",
+    "posicao": "principal"
+   }
+  ],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Na antiga mina de Monkwearmouth, na margem do rio Wear.",
+   "marcos": [
+    "rio Wear"
+   ]
+  },
+  "orientacao_graus": 151.7,
+  "foto_confere": true,
+  "notas": "A foto do TM era a do Estádio da Luz de Lisboa (Benfica); trocada neste lote pela do Commons (aérea de 2023, Arne Müseler, CC BY-SA 2.0). Medidas pelo OSM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadium_of_Light_Metro_station",
+   "http://www.wikidata.org/wiki/Q7596509",
+   "https://www.openstreetmap.org/way/33003560",
+   "https://www.openstreetmap.org/way/34334251",
+   "foto do TM (en-sunderland.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stamford bridge",
+  "nome_oficial": "Stamford Bridge",
+  "capacidade": 40343,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "East Stand",
+    "aneis": 3,
+    "altura_m": 30,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "West Stand",
+    "aneis": 3,
+    "altura_m": 30,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Matthew Harding Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Shed End",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Um teto por arquibancada; os cantos fechados pelo hotel e os prédios do Chelsea Village."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#d6d9dc",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis claros e azul; prédios encostados nos cantos (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul com CHELSEA em branco"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Fulham, Londres, entre a ferrovia (a West London Line) e a Fulham Road.",
+   "marcos": [
+    "West London Line",
+    "Brompton Cemetery"
+   ]
+  },
+  "orientacao_graus": 144.0,
+  "foto_confere": true,
+  "notas": "Retangular apertada, cantos com prédios (OSM e foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stamford_Bridge_(stadium)",
+   "http://www.wikidata.org/wiki/Q171458",
+   "https://www.openstreetmap.org/way/5986169",
+   "https://www.openstreetmap.org/way/306370311",
+   "foto do TM (en-chelsea.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "villa park",
+  "nome_oficial": "Villa Park",
+  "capacidade": 42657,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Trinity Road Stand",
+    "aneis": 3,
+    "altura_m": 30,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Três níveis com a fachada de tijolo."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Doug Ellis Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Holte End",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 48,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "O grande fundo da torcida, com a fachada de tijolo."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "North Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#dfe2e4",
+   "sustentacao": "pilares",
+   "altura_m": 32,
+   "notas": "Um teto por arquibancada."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#8b3a2e",
+   "cor2": "#7b1f2a",
+   "descricao": "Tijolo vermelho com os frontões da Holte End e da Trinity Road.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#7b1f2a",
+    "#6cace4"
+   ],
+   "padrao": "mosaico",
+   "texto": "Grená e azul-celeste com AVFC"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Aston, Birmingham, ao lado do Aston Park e do Aston Hall.",
+   "marcos": [
+    "Aston Hall",
+    "Aston Park"
+   ]
+  },
+  "orientacao_graus": 144.7,
+  "foto_confere": true,
+  "notas": "Cantos parcialmente abertos (OSM: diagonais 30–35 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Villa_Park",
+   "http://www.wikidata.org/wiki/Q175339",
+   "https://www.openstreetmap.org/way/23136743",
+   "https://www.openstreetmap.org/way/124420181",
+   "foto do TM (en-aston-villa.jpg)"
+  ],
+  "confianca": "alta"
+ }
+]

@@ -4,7 +4,8 @@
 // em tools/saida/estadios/<chave>.png (5 quadros com o nome) e uma folha geral com o aéreo de todos (aereos.png).
 // --json <arquivo>: estádios a mais (ou no lugar) da base, {chave: {nome, forma, ...}} — a base servida ganha eles (as
 // formas novas antes de irem para assets/tm/estadios.json). Confere erros no console e que a forma carregou.
-//   node tools/prints-estadios.mjs [--chaves a,b,c] [--json extra.json] [--planos aereo,fachada,dentro,geral,jogo] [--q media]
+// --retomar: pula o estádio que já tem a folha na saída (a máquina carregada derruba a rodada no meio; lote 2 do item 55).
+//   node tools/prints-estadios.mjs [--chaves a,b,c] [--json extra.json] [--planos aereo,fachada,dentro,geral,jogo] [--q media] [--retomar] [--dpr 1|2]
 import fs from 'node:fs';
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
@@ -20,9 +21,12 @@ Object.assign(base.estadios, extra);
 const chaves = arg('--chaves', null) ? arg('--chaves').split(',') : Object.keys(extra).length ? Object.keys(extra) : Object.keys(base.estadios).filter(k => base.estadios[k].forma);
 const PLANOS = arg('--planos', 'aereo,fachada,dentro,geral,jogo').split(',');
 const Q = arg('--q', 'media');
+const RETOMAR = args.includes('--retomar');
 
 const srv = await servidor(0);
-const { navegador, contexto, pagina: pg, erros } = await abrir({ largura: 844, altura: 390, dpr: 2, toque: true });
+const { navegador, contexto, pagina: pg, erros } = await abrir({ largura: 844, altura: 390, dpr: Number(arg('--dpr', 2)), toque: true });
+// o print do WebGL por software passa dos 30 s padrão com a máquina dividida entre várias frentes
+pg.setDefaultTimeout(240000);
 await contexto.route(/assets\/tm\/estadios\.json/, rota => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(base) }));
 const ids = chaves.map((_, i) => `est-${i}`);
 await contexto.addInitScript(lista => { for (const [k, v] of lista) try { localStorage.setItem(k, v); } catch (_) { /* nada */ } },
@@ -54,6 +58,7 @@ async function folha(arquivos, destino, col = 5) {
 const aereos = [], problemas = [];
 try {
   for (const [i, chave] of chaves.entries()) {
+    if (RETOMAR && fs.existsSync(path.join(SAIDA, `${chave}.png`))) { const a = path.join(SAIDA, `${chave}-aereo.png`); if (fs.existsSync(a)) aereos.push({ nome: chave, arq: a }); continue; }
     const nErros = erros.length;
     await pg.goto(`${srv.url}?tm=${ids[i]}&prejogo=1&semente=7&q=${Q}&hora=dia&toque=1&replay=0&comemoracao=0`, { waitUntil: 'load' });
     await pg.waitForFunction(() => window.__golaco && window.__golaco.pronto && (window.__golaco.sobDemanda?.ja() ?? true), null, { timeout: 180000 });

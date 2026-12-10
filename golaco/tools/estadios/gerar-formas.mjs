@@ -72,7 +72,9 @@ function marcaDoJogo(m, e) {
   if (lado) out.lado = lado;
   const c = corDoTexto(m.descricao);
   if (c) out.cor = c;
-  const n = d.match(/(\d+)\s*(torres|pilones|mastros|telões|teloes|arcos)/);
+  // (o número também das colunas, das treliças e das costelas da fachada: o lote 2 do item 55 — as 50 costelas do Parc des Princes,
+  // as 32 treliças de Samara; antes ficava o padrão de 60 do desenho)
+  const n = d.match(/(\d+)\s*(torres|pilones|mastros|telões|teloes|arcos|colunas|treliças|trelicas|costelas)/);
   if (n) out.n = Number(n[1]);
   const alto = d.match(/(\d{2,3})\s*m\b/);
   if (alto && (tipo === 'arco' || tipo === 'mastros' || tipo === 'torres' || tipo === 'rampas_espiral')) out.alto = Number(alto[1]);
@@ -130,6 +132,8 @@ export function formaDaPesquisa(e) {
     letreiro: e.nome_oficial,
   };
   if (pistaCor) forma.pistaCor = pistaCor;
+  // a cor da pista também pelas notas (o lote 2 do item 55: "pista de atletismo azul" ficava no tartan vermelho padrão)
+  else if (forma.pista) { const c = corDoTexto(`${e.notas ?? ''}`.toLowerCase().match(/pista[^.;|]*/)?.[0]); if (c) forma.pistaCor = c; }
   // o piso em volta do gramado sem pista de atletismo (a antiga pista pintada do Morumbi, o tartan, o concreto colorido)
   const pisoTxt = pistaTxt.match(/(faixa|piso|antiga pista|pista)[^.;|]*(em volta|ao redor|entre o campo)[^.;|]*/)?.[0] ?? null;
   if (!forma.pista && pisoTxt) { const c = corDoTexto(pisoTxt); if (c) forma.piso = c; }

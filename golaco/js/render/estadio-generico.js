@@ -27,6 +27,42 @@ import { aneisEscada, sLiso, vLiso, pintorAnel } from './cadeiras-dados.js';
 import { trocarLod } from './campo.js';
 import { comSombraEstadio } from './sombra-estadio-gpu.js';
 
+// O FORRO da cobertura (revisão do lote 2 do item 55: "o forro do teto visto de dentro sai verde-escuro em todo estádio"): a
+// face virada para baixo só recebe a luz do hemisfério de BAIXO, que é a cor da grama (cena.js hemiChao: #55703c de dia) — o
+// forro branco da Amex saía #516256. Debaixo de um teto de verdade a luz que chega vem da arquibancada, do céu pela borda e só
+// em parte da grama: a cor de baixo vira cinza com o MESMO brilho (a luminância) nas faces viradas para baixo (a normal do
+// mundo com y < −0,25; por inteiro abaixo de −0,7). A face de cima, os degraus e as cadeiras (normal para cima ou de lado)
+// ficam como estavam. uNeutro 0 = como antes (o teste-estadio item 17 compara as duas no mesmo quadro).
+const FORRO_TRECHO = 'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );';
+const FORRO_GLSL = `{
+			vec3 nForro = inverseTransformDirection( geometryNormal, viewMatrix );
+			HemisphereLight hForro = hemisphereLights[ i ];
+			hForro.groundColor = mix( hForro.groundColor, vec3( dot( hForro.groundColor, vec3( 0.2126, 0.7152, 0.0722 ) ) ), uForroNeutro * smoothstep( 0.25, 0.7, - nForro.y ) );
+			irradiance += getHemisphereLightIrradiance( hForro, geometryNormal );
+		}`;
+export const FORRO = Object.freeze({ uNeutro: { value: 1 }, trecho: FORRO_TRECHO, glsl: FORRO_GLSL });
+/** Liga o forro neutro no material (Lambert; encadeia o onBeforeCompile dele — a luz falsa, a sombra do estádio — e acrescenta
+ * à chave do cache). A troca que não acha o trecho avisa no console (e o material sai como antes). */
+export function comForroNeutro(mat) {
+  if (mat.userData.forroNeutro) return mat;
+  mat.userData.forroNeutro = true;
+  const antes = Object.prototype.hasOwnProperty.call(mat, 'onBeforeCompile') ? mat.onBeforeCompile : null;
+  const chaveAntes = Object.prototype.hasOwnProperty.call(mat, 'customProgramCacheKey') ? mat.customProgramCacheKey : null;
+  mat.onBeforeCompile = (sh, r) => {
+    if (antes) antes.call(mat, sh, r);
+    let f = sh.fragmentShader;
+    // (a sombra do estádio já troca o include pelo texto do chunk; sem ela, o chunk entra aqui)
+    if (f.includes('#include <lights_fragment_begin>')) f = f.replace('#include <lights_fragment_begin>', () => THREE.ShaderChunk.lights_fragment_begin);
+    if (!f.includes(FORRO_TRECHO)) { console.error(`forro da cobertura (${mat.name || mat.type}): o lights_fragment_begin não tem "${FORRO_TRECHO}" — o forro sai com a cor da grama`); return; }
+    sh.uniforms.uForroNeutro = FORRO.uNeutro;
+    sh.fragmentShader = f.replace('#include <common>', '#include <common>\nuniform float uForroNeutro;').replace(FORRO_TRECHO, () => FORRO_GLSL);
+  };
+  const base = chaveAntes ? () => chaveAntes.call(mat) : antes ? () => antes.toString() : () => '';
+  mat.customProgramCacheKey = () => base() + '|forro-neutro-v1';
+  mat.needsUpdate = true;
+  return mat;
+}
+
 const RAD = Math.PI / 180;
 const clampN = (v, a, b) => (v < a ? a : v > b ? b : v);
 const cor = h => new THREE.Color(h);
@@ -180,6 +216,8 @@ export function criarTigela(P, opc = {}) {
   // a sombra do estádio (item 46) no PISO que mora nesta malha (a pista, o piso em volta, a faixa azul: abaixo de 0,25 m); as
   // arquibancadas já têm a da cobertura na cor do vértice (luzDoSol)
   comSombraEstadio(mat, { soChao: true });
+  // (a cobertura do lado de cá mora nesta malha: o forro dela também)
+  comForroNeutro(mat);
   const fa = F.fachada;
   const concreto = cor(0xb9b7b0), concretoEsc = cor(0x8f8d88), mureta = cor(0x9d9c97);
   const vidro = cor(0x52677a), piso = cor(0x9f9d97);
@@ -349,7 +387,9 @@ export function criarTigela(P, opc = {}) {
   // a chapa da cobertura: um pouco de brilho próprio (por baixo a luz que chega é a do chão, verde: sem ele o forro
   // ficava verde-escuro)
   const matCob = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, side: THREE.DoubleSide, emissive: 0x3a3c3e });
+  comForroNeutro(matCob);
   const matEst = new THREE.MeshLambertMaterial({ map: texE, emissiveMap: texEm, emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true, side: THREE.DoubleSide });
+  comForroNeutro(matEst);
   {
     const Lc = malha(), Le = malha();
     cobertura(Lc, Le, k => k !== 3);

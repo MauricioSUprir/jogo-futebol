@@ -5448,7 +5448,7 @@ Fotos de jogadores e estádios obtidas do **Wikimedia Commons**, sob licenças l
 - `en-hull-city.jpg` (, en/Hull City) — Paul — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:KC_South_Stand.JPG — identidade: https://www.wikidata.org/wiki/Q630160
 - `en-bournemouth.jpg` (, en/Bournemouth) — Matthew Jackson — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Deancourt_14092013_vblackpool.jpg — identidade: https://www.wikidata.org/wiki/Q619094
 - `en-leeds-united.jpg` (, en/Leeds United) — Lufc83 — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Elland_Road_Stadium_panoramic_view_from_its_southeastearn_corner.jpg — identidade: https://www.wikidata.org/wiki/Q619505
-- `en-sunderland.jpg` (, en/Sunderland) — Massimo Catarinella — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:LuzLissabon.jpg — identidade: https://www.wikidata.org/wiki/Q7875112
+- `en-sunderland.jpg` (, en/Sunderland) — Arne Müseler from Salzburg, AT — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:2023_08_01_arne_mueseler_00104-Verbessert-RR_(53106635545).jpg — identidade: https://www.wikidata.org/wiki/Q7596509
 - `es-real-madrid.jpg` (Santiago Bernabéu, es/Real Madrid) — Zoser — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Estadio_Santiago_Bernab%C3%A9u_Madrid.jpg — identidade: https://www.wikidata.org/wiki/Q164027
 - `es-barcelona.jpg` (, es/Barcelona) — Oh-Barcelona.com from Barcelona, Spain — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Camp_Nou_aerial_(cropped).jpg — identidade: https://www.wikidata.org/wiki/Q159848
 - `es-real-betis.jpg` (, es/Real Betis) — Gregory Zeier — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Stade_Manuel_Ruiz_de_Lopera_S%C3%A9ville.JPG — identidade: https://www.wikidata.org/wiki/Q126844
@@ -5608,7 +5608,7 @@ Fotos de jogadores e estádios obtidas do **Wikimedia Commons**, sob licenças l
 - `mx-pumas-unam.jpg` (, mx/Pumas UNAM) — ProtoplasmaKid — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Estadio_Ol%C3%ADmpico_Universitario_-_2026_-_04.jpg — identidade: https://www.wikidata.org/wiki/Q767558
 - `mx-toluca.jpg` (, mx/Toluca) — AlejandroLinaresGarcia — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:B4GameTolChivas.JPG — identidade: https://www.wikidata.org/wiki/Q604859
 - `mx-leon.jpg` (, mx/León) — Upgradewik — CC0 — https://commons.wikimedia.org/wiki/File:EstadioLeon.jpg — identidade: https://www.wikidata.org/wiki/Q1369510
-- `mx-santos-laguna.jpg` (, mx/Santos Laguna) — ing jorge from México — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Estadio_corona.jpg — identidade: https://www.wikidata.org/wiki/Q1369155
+- `mx-santos-laguna.jpg` (, mx/Santos Laguna) — Asturkian — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Estadio_Corona_at_Torre%C3%B3n.jpg — identidade: https://www.wikidata.org/wiki/Q2004426
 - `mx-pachuca.jpg` (, mx/Pachuca) — Alejan98 — CC0 — https://commons.wikimedia.org/wiki/File:Estadio_Hidalgo_22-05-2022.jpg — identidade: https://www.wikidata.org/wiki/Q1369255
 - `mx-atlas.jpg` (, mx/Atlas) — Alejan98 — CC0 — https://commons.wikimedia.org/wiki/File:Estadio_Jalisco_06022022.jpg — identidade: https://www.wikidata.org/wiki/Q1346716
 - `mx-tijuana.jpg` (, mx/Tijuana) — Angel Mendez — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:CalienteStadium.JPG — identidade: https://www.wikidata.org/wiki/Q2706196
@@ -5718,7 +5718,7 @@ derivative work: Edwod2001 (talk) — CC BY-SA 2.0 — https://commons.wikimedia
 - `jp-kashima-antlers.jpg` (, jp/Kashima Antlers) — TAKA@P.P.R.S — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:Kashima_Soccer_Stadium_1.jpg — identidade: https://www.wikidata.org/wiki/Q494769
 - `jp-urawa-red-diamonds.jpg` (, jp/Urawa Red Diamonds) — Ocdp — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Saitama_stadium2002-1.jpg — identidade: https://www.wikidata.org/wiki/Q482446
 - `jp-fc-tokyo.jpg` (, jp/FC Tokyo) — vil — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Ajinomoto_Stadium_(Tokyo,_JAP)_2012.JPG — identidade: https://www.wikidata.org/wiki/Q412824
-- `jp-nagoya-grampus.jpg` (, jp/Nagoya Grampus) — Flavius Constantine — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Toyota_Stadium.jpeg — identidade: https://www.wikidata.org/wiki/Q1140457
+- `jp-nagoya-grampus.jpg` (, jp/Nagoya Grampus) — Umako — CC0 — https://commons.wikimedia.org/wiki/File:Nagoya_Grampus_game_in_Toyota_Stadium_100814.JPG — identidade: https://www.wikidata.org/wiki/Q613227
 - `jp-tokyo-verdy.jpg` (, jp/Tokyo Verdy) — vil — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Ajinomoto_Stadium_(Tokyo,_JAP)_2012.JPG — identidade: https://www.wikidata.org/wiki/Q412824
 - `jp-avispa-fukuoka.jpg` (, jp/Avispa Fukuoka) — Waka77 — Public domain — https://commons.wikimedia.org/wiki/File:Level5_Stadium_02.JPG — identidade: https://www.wikidata.org/wiki/Q1366106
 - `jp-shimizu-s-pulse.jpg` (, jp/Shimizu S-Pulse) — Waka77 — Public domain — https://commons.wikimedia.org/wiki/File:Nihondaira_stadium20090412.jpg — identidade: https://www.wikidata.org/wiki/Q1320974
@@ -5783,8 +5783,8 @@ derivative work: Edwod2001 (talk) — CC BY-SA 2.0 — https://commons.wikimedia
 - `ru-bukovyna-chernivtsi.jpg` (, ru/Bukovyna Chernivtsi) — GAndy — CC0 — https://commons.wikimedia.org/wiki/File:Bukovyna_Stadium_4.JPG — identidade: https://www.wikidata.org/wiki/Q4987032
 - `ru-polissya.jpg` (, ru/Polissya) — vovik1zt — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Zhytomyr_Central_Stadium_1.jpg — identidade: https://www.wikidata.org/wiki/Q9341111
 - `rus-zenit.jpg` (, rus/Zenit) — Vyacheslav Bukharov — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Petrovsky_Stadium_in_Saint_Petersburg_(2026-05-18)_-_0.jpg — identidade: https://www.wikidata.org/wiki/Q27622
-- `rus-krasnodar.jpg` (, rus/Krasnodar) — JukoFF — Public domain — https://commons.wikimedia.org/wiki/File:Kuban_Stadium_FC_Kuban_Krasnodar_vs_FC_Rostov,_Russian_Premier_League,_Krasnodar,_Russian_2005_Federation.jpg — identidade: https://www.wikidata.org/wiki/Q1558939
-- `rus-baltika.jpg` (, rus/Baltika) — Kakaru — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Stadium_Baltika_(Kaliningrad)_field.jpg — identidade: https://www.wikidata.org/wiki/Q805726
+- `rus-krasnodar.jpg` (, rus/Krasnodar) — Andrey Butko — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:2022._%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D0%B4%D0%B0%D1%80_DSC_9460.jpg — identidade: https://www.wikidata.org/wiki/Q3080082
+- `rus-baltika.jpg` (, rus/Baltika) — Dmitry Rozhkov — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Kaliningrad_stadium_-_2018-04-07.jpg — identidade: https://www.wikidata.org/wiki/Q4439098
 - `rus-fakel.jpg` (, rus/Fakel) — Timur Mamedrzaev — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Central_Stadium_Voronezh.JPG — identidade: https://www.wikidata.org/wiki/Q190799
 - `ma-fus-rabat.jpg` (, ma/FUS Rabat) — RACHID BAYA — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Moulay_El_Hassan_stadium.jpg — identidade: https://www.wikidata.org/wiki/Q56311087
 - `ma-difaa-el-jadida.jpg` (, ma/Difaâ El Jadida) — Senuoyph — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Stade-El-Abdi-El-Jadida.png — identidade: https://www.wikidata.org/wiki/Q3495540
