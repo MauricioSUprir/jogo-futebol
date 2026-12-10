@@ -80,14 +80,14 @@
 
 ---
 
-## ⚖️ E. Equilíbrio — ~18 h a fazer ⚙️ *(escolhida em 01/12)*
+## ⚖️ E. Equilíbrio — ✅ FEITA (02/12) ⚙️
 
 | nº | o que é | horas |
 |---|---|---|
 | 26 | ✅ Mais chutes e menos precisos: 8,6 → 12,2 chutes por partida e 55% → 41–44% no alvo (o real é 33%). A IA não solta o passe que bateria no adversário perto da área, arranca com espaço, sai jogando mais direto e o chute de jogo erra como o de verdade (#673) | 16 |
 | 27 | ✅ Gols por partida: 1,70 → 2,05 com o goleiro nas faixas; os 2,3 só chegam com o goleiro defendendo menos (a escolha é sua) (#673) | 4 |
-| 28 | Faltas que ainda não existem (duelo pelo alto, segurar no escanteio) | 6 |
-| 75 | 🔎 A IA também dar carrinho (2–5,5 por time por partida, como no real) | 12 |
+| 28 | ✅ Faltas que ainda não existiam: o empurrão e o salto nas costas no duelo pelo alto e o empurrar e o segurar no escanteio, só com os corpos se tocando na tela e na taxa do real (falta em ~2,5–2,8% dos duelos pelo alto; faltas por minuto de bola rolando 0,27–0,31 → 0,34–0,36, o real ~0,40) (#___) | 6 |
+| 75 | ✅ A IA também dá carrinho: o último homem ao lado do atacante que escapa para o gol, a bola dividida entre dois e o chute de perto para bloquear, pelo mesmo carrinho que você dá; 3,3–4,3 por time na fração do jogo (o real 2–5,5), falta em 18–23% (o real ~16%); os seus companheiros não deslizam (#___) | 12 |
 
 ---
 
@@ -366,6 +366,7 @@
 
 ## ✅ Entregue nesta rodada
 
+- ⚖️ A IA dá carrinho e as faltas novas: o defensor da IA desliza quando não chega de pé — o último homem ao lado do atacante que escapa para o gol, a bola dividida entre dois, o chute de perto para bloquear —, pelo mesmo carrinho que você dá (a perna, a falta e o cartão pela regra); os seus companheiros não deslizam (o carrinho do seu time é o seu botão). E as faltas que o jogo não tinha: o empurrão e o salto nas costas no duelo pelo alto e o empurrar e o segurar no escanteio, só com os corpos se tocando na tela e na taxa do futebol de verdade. Faltas por minuto de bola rolando 0,27–0,31 → 0,34–0,36 (o real ~0,40), os gols iguais; a categoria E inteira entregue (itens 75 e 28, #___).
 - ⚽ Mais chutes e mais gols: a IA não solta mais o passe perto da área que bateria no adversário, arranca quando tem espaço e sai jogando mais direto; o chute de jogo erra como no jogo de verdade (com marcação, de corpo de lado e em disparada); o goleiro não empurra mais a bola solta para o próprio gol. Chutes 8,6 → 12,2 por partida, no alvo 55% → 41–44%, gols 1,70 → 2,05 (itens 26 e 27, #673).
 - ⚽ O mata-mata decide no 3D: o empate vai à prorrogação (dois tempos de 15 minutos de jogo) e aos pênaltis no mesmo jogo, com quem estava em campo; nas Competições, na carreira, no Ultimate, na Copa e no Online de salas o Total Match usa o resultado do 3D (antes simulava a prorrogação e os pênaltis no 2D); na Partida rápida o empate abre os Pênaltis 3D (itens 36 e 37, #672).
 - 🔁 Mais partidas em 3D: no Rumo ao Estrelato, quando você começa no banco, você vê o jogo do banco (ou avança) e entra no minuto que o técnico escolheu; o Palpite da Arena agora é em 3D, só para assistir; o Online de salas e o Duelo do Ultimate são jogados em 3D, cada um no seu celular (sem ligação, a partida é simulada como antes); e uma checagem nova reprova qualquer partida sua sem 3D (faltam só a prorrogação e os pênaltis) (itens 38–41, #671).

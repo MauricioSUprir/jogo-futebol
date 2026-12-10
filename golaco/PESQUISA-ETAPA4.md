@@ -1356,7 +1356,7 @@ fica até mais limpa: 0,59 < 0,78 < 0,94 < 1,38). A IA × IA muda mais porque o 
 
 ## 21. As faltas que o jogo ainda não tinha e o carrinho da IA (itens 28 e 75, categoria E; 02/12)
 
-**O que estava** (a E1, `local/r-e-volume`, painéis de 144, sementes 1001–1144 e 3001–3144): 2,4 e 2,1 faltas por partida,
+**O que estava** (a E1, a main do #673, painéis de 144, sementes 1001–1144 e 3001–3144): 2,4 e 2,1 faltas por partida,
 0,308 e 0,273 por minuto de bola rolando (a meta da FILA, 0,30–0,40: no piso e abaixo dele), amarelos em 28,2% e 29,5% das
 faltas (a faixa é 10–30%: no teto); as faltas só pelo bote da IA (1,03 e 1,10), a carga por trás (0,69 e 0,49), o segurar (0,51
 e 0,40) e a falta tática (0,17 e 0,15). A partida tem ~7,8 min de bola rolando. Nenhuma no duelo pelo alto (o `faltaNaCarga`
@@ -1419,9 +1419,13 @@ jogo ~0,03), a maioria do carrinho na área (4 dos 6 da sonda; o bloqueio do chu
 carrinho daqui vai à bola, o bloqueio de verdade vai à LINHA do chute). Daí `naArea` 0,25 → 0,1 no carrinho, o mesmo cuidado do
 alto.
 
-**Antes → depois** (a versão final; os painéis de 144 da E1 × este PR nas mesmas sementes; `tools/painel-equilibrio.mjs --base`):
+**Antes → depois** (a versão final; os painéis de 144 da main do #673 × este PR nas mesmas sementes; `tools/painel-equilibrio.mjs
+--base`). Medido de novo sobre a main nova (9dff2513): a partida IA × IA dela é a mesma da E1 com que a calibração foi feita (o
+`hash-partida --base` da main contra aquela cópia: 588 hashes iguais, a demo e o humano, 3 sementes × 4 min por tempo) e as partidas
+do PR refeitas sobre ela saem iguais byte a byte às de antes (as 110 refeitas antes de o container reiniciar, 55 de cada leva,
+pelo `--cache` do painel); os números abaixo valem para a main:
 
-| medida | meta | 1001–1144: E1 → PR | 3001–3144: E1 → PR |
+| medida | meta | 1001–1144: main → PR | 3001–3144: main → PR |
 |---|---|---|---|
 | carrinhos da IA por time em 57 min de bola rolando (por partida) | 2–5,5 | 0 → 3,25 (0,44) | 0 → 4,28 (0,59) |
 | falta nos carrinhos da IA · ganhou a bola | 10–25% (Wyscout 15,8%) · Wyscout 26,7% | — → 22,7% · 53,9% | — → 17,8% · 53,8% |
@@ -1438,8 +1442,9 @@ alto.
 | impedimentos por partida | ≥ 1 | 1,07 → 1,03 | 1,27 → 0,97 |
 | roubadas pelo bote da IA por partida | — | 4,38 → 4,01 | 4,41 → 4,16 |
 
-Juntando as duas levas (288 partidas): as faltas 655 → 794 (+21%), os amarelos 189 → 206 (+9%), os vermelhos 16 → 24 (0,056 →
-0,083 por partida; z +1,3), os pênaltis 17 → 25 (z +1,2); os gols de fora 72 → 60 (12,2% → 10,3%; z −1,0, parte é a diluição
+Juntando as duas levas (288 partidas): os gols 590 → 583 (2,05 → 2,02 por partida; z −0,2) e os chutes 12,1 → 11,8 (z −1,0: a
+falta e o carrinho tiram um pouco de ataque, sem tirar gol); as faltas 655 → 794 (+21%), os amarelos 189 → 206 (+9%), os
+vermelhos 16 → 24 (0,056 → 0,083 por partida; z +1,3), os pênaltis 17 → 25 (z +1,2); os gols de fora 72 → 60 (12,2% → 10,3%; z −1,0, parte é a diluição
 pelos pênaltis a mais); os impedimentos 337 → 288 (1,17 → 1,00 por partida; z −2,0: a falta a mais fecha o ataque antes do
 passe nas costas — na densidade do real, ~4 por jogo em 57 min, a fração do jogo teria ~0,55); o goleiro de 6 a 16,5 m 59,6% →
 61,6% (z +0,9). O goleiro total, que estava fora da meta na 1001, entrou nela (65,6 → 67,5%).
@@ -1456,3 +1461,15 @@ passe nas costas — na densidade do real, ~4 por jogo em 57 min, a fração do 
   [1,03–1,34]; nas 1–32 o PR dá 0,95 [0,85–1,07]. Juntas, as duas versões ficam em ~1,06: o ponto 1,15 (medido 1,18–1,21 antes
   da categoria D e da E1) não vale mais na E1 — é da dificuldade, não do carrinho (com o carrinho da IA desligado pelo `--set`, o
   PR dá 0,98 e 1,01 nas sementes do CI).
+  Sobre a main do #673 o resultado é o mesmo (o teste e a partida não mudaram): o D5 reprova no CI deste PR (0,94 [0,79–1,12]); a
+  meta é decisão do dono ("Depende do dono" 44 T4 e 48 k).
+- O `teste-replay-paradas` (P3, o ar em replay ≤ 16% do tempo de jogo com 3,5 gols por partida; a decisão do dono de 28/10: os
+  replays nas paradas pela FIDELIDADE À TV, SoccerNet-v2 por situação): com as faltas a mais a TV repetiria mais bolas mortas (a
+  soma das taxas da TV nelas, sementes 1–48: 219,5 → 254,3, +16%) e o jogo repete mais (127 → 143 replays de parada) com a
+  fidelidade igual (57,9 → 56,2%: as bolas mortas a mais são repetidas MENOS que as de antes); o ar bruto no teto vai de 16,29% (z
+  0,87) a 16,80% (z 2,79). O teto passa a descontar a FOLGA DA TV: os replays que a versão publicada (FID_MAIN 61,53%) faria nas
+  bolas mortas que a TV repetiria a mais que nela por minuto de jogo (TV_MAIN), cada um com a duração média dos replays de parada
+  daqui: a TV repetiria 0,611 bolas mortas por minuto contra 0,528 na main (TV_MAIN: 219,48 em 415,74 min), × 61,53% × 6,3 s =
+  0,54 ponto; o teto fica em 16,26% (z 0,91) e passa. O que a folga não cobre continua reprovando: o replay do gol e o do
+  impedimento mais longos, mais replays por bola morta que a publicada (a fidelidade sobe e a folga não) e bolas mortas que a TV
+  não repetiria. A fidelidade (56,2%, z −1,41 contra os 61,53%) passa como antes.
