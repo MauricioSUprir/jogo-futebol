@@ -23,16 +23,21 @@
 //   tarja: dados = {cor: 'amarelo' | 'vermelho', segundo, sigla, nomeTime, cor1 (a cor do time), cor2 (o texto por cima
 //          dela), escudo (o href do <symbol> do escudo, ex. '#escudo-golaco'), num, nome, curto}
 //   placar: dados = {times: [{sigla, nome, escudo, cor1, cor2}, …], gols: [a, b], autores: {0: [{nome, gols: [{minuto,
-//          penalti, contra}]}], 1: […]} | null, online (no centro, junto da faixa)}
+//          acrescimo?, penalti, contra}]}], 1: […]} | null, online (no centro, junto da faixa)}
 //   estatisticas: dados = {titulo ('1º tempo' | 'Partida'), times: [{sigla, escudo, cor1, cor2}, …], itens (CENA_FIM.
 //          estatisticas.itens), valores (sumula.js estatisticas: posse [%, %], chutes, noAlvo, escanteios, faltas,
 //          amarelos, vermelhos)}
 
+import { textoMinuto } from './relogio-placar.js';
+
 const NS = 'http://www.w3.org/2000/svg';
 
-/** O texto de um autor na tarja do placar: "Nome 12', 38' (p)" (o gol contra "(c)", o pênalti "(p)"). Puro. */
+/**
+ * O texto de um autor na tarja do placar: "Nome 12', 38' (p)" (o gol contra "(c)", o pênalti "(p)"); o gol nos acréscimos
+ * com o `acrescimo` da súmula, "45+2'" (item 82; relogio-placar.js textoMinuto). Puro.
+ */
 export function textoAutor(a) {
-  const mins = (a.gols ?? []).map(g => `${g.minuto}'${g.contra ? ' (c)' : g.penalti ? ' (p)' : ''}`);
+  const mins = (a.gols ?? []).map(g => `${textoMinuto(g.minuto, g.acrescimo)}${g.contra ? ' (c)' : g.penalti ? ' (p)' : ''}`);
   return `${a.nome ?? ''} ${mins.join(', ')}`.trim();
 }
 /** A nota da tarja do melhor em campo: uma casa, com vírgula ("8,4"). Puro. */

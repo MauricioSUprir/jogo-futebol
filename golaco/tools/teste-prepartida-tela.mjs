@@ -6,6 +6,8 @@
 //   E2* a simulação parada: 10 s de relógio com a tela (partida com e sem o pré-jogo, Livre, Pênaltis — na base os Pênaltis andam):
 //       tick 0, 0 passos, o hash = o do Node (criarPartida/criarLivre/criarDisputa); depois do Jogar, 600 passos = Node
 //   E3  sem rolar e E4 nada encosta: 4 telas do celular (com o entalhe) e 6 do PC × a escalação, o adversário e as duas vistas
+//       (item 103: os NOMES dos discos da Visão tática à vista no PC e nos celulares de ≥ 370 px — ≥ 9 de 11 —, sem encostar em disco,
+//       nome, canto nem na borda do campinho, letra ≥ 11/12; no 640×360 e no 568×320, nenhum; na base, 0 nomes: reprova)
 //       (as fichas, os discos, a barra, a competição, o ≡, a info, os cantos, as abas; dentro da tela e da área segura); também
 //       com as fontes BLOQUEADAS (a letra do sistema); E4b os Pênaltis e o TM pro com o clássico e o estádio longos no celular (a
 //       info nunca cortada pelo CSS: revisão A3; as abas sem "…" e com o ícone igual na barra: A4/V3/V15) e o Rumo ao Estrelato, também
@@ -48,7 +50,8 @@
 //   E18 em pé: o #girar cobre, o fundo para; deitado de novo, o mesmo foco
 //   E19 voltas: "Jogar de novo" mostra a tela; "Reiniciar partida" no meio não; a troca de modo mostra a do modo novo; E19b o
 //       "Pré-jogo da partida" mudado pelo ≡ vale no Jogar (desligado = o apito; curto = o curto; com o webdriver de um usuário)
-//   E20 as proporções do FC 24 no PC 16:9 (±1,5 ponto)
+//   E20 as proporções do FC 24 no PC 16:9 (±1,5 ponto); E20b (item 104) o selo da competição de 5% a 11% da altura no PC e o nome ≥ 2,6%
+//       da altura (na base, o ícone de 3,2% e o nome a 2%: reprova)
 //   E21 a reserva: com o módulo bloqueado, a abertura de texto de hoje (e o jogo começa como hoje)
 //   E22 (item 31) a FOTO da edição pro nas fichas (o PED_A pro com as fotos pela rota /__fotos/ — JPGs de verdade do TM —, um titular
 //       de cada lado SEM foto): E22a em 844×390 com toque e 1280×720, em ≤ 3 s depois do pronto, 10/11 fichas do time mostrado com a
@@ -208,6 +211,29 @@ const MEDIR = () => {
     const a = discos[i], b = discos[j];
     if (Math.hypot((a.x + a.r) / 2 - (b.x + b.r) / 2, (a.y + a.b) / 2 - (b.y + b.b) / 2) < (a.w + b.w) / 2 + 1 - 0.01) prob.push(`disco ${a.v}×${b.v}`);
   }
+  // (item 103) os nomes à vista embaixo (ou em cima, ou ao lado) dos discos da Visão tática: nenhum sobre outro disco, outro nome, o
+  // campinho de fora (o polígono do gramado) ou os cantos; a letra; "…" contado à parte (a conta corta de propósito); o disco com o
+  // foco (o nome inteiro, por cima) fica de fora
+  const etqs = [...raiz.querySelectorAll('.pp-disco:not(.com-nome) .pp-etq.fixo')].filter(e => e.getClientRects().length).map(e => ({ v: e.parentElement.dataset.vaga, ...R(e), letra: parseFloat(getComputedStyle(e).fontSize), cortado: e.scrollWidth > e.clientWidth + 0.5 }));
+  const nomesDiscos = { n: etqs.length, letra: etqs.length ? Math.min(...etqs.map(e => e.letra)) : null, cortados: etqs.filter(e => e.cortado).length };
+  for (const e of etqs) {
+    for (const d of discos) if (d.v !== e.v && sob(e, d, 0, 0)) prob.push(`nome do disco ${e.v} × disco ${d.v}`);
+    for (const o of etqs) if (o.v > e.v && sob(e, o, 0, 0)) prob.push(`nome do disco ${e.v} × nome ${o.v}`);
+  }
+  {
+    const gr = raiz.querySelector('.pp-gramado');
+    if (gr && etqs.length) {
+      const P = gr.getAttribute('points').trim().split(/\s+/).map(q => q.split(',').map(Number));
+      const ys = P.map(p => p[1]), top = Math.min(...ys), bot = Math.max(...ys);
+      const borda = (a, b, y) => a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]);
+      // (as coordenadas do SVG = as da tela dentro do campo: o SVG do campinho ocupa a raiz sem escala)
+      const sv = gr.ownerSVGElement.getBoundingClientRect();
+      for (const e of etqs) {
+        const y0 = e.y - sv.top, y1 = e.b - sv.top, x0 = e.x - sv.left, x1 = e.r - sv.left;
+        if (y0 < top - 1 || y1 > bot + 1 || x0 < borda(P[0], P[1], y0) - 1 || x1 > borda(P[3], P[2], y0) + 1) prob.push(`nome do disco ${e.v} fora do campinho`);
+      }
+    }
+  }
   const q = sel => { const e = raiz.querySelector(sel); return e && e.getClientRects().length ? R(e) : null; };
   const pecas = { barra: q('.pp-barra'), comp: q('.pp-comp'), menu: q('[data-pp="menu"]'), canto: q('[data-pp="canto"]'), info: q('#pp-info'), campo: q('.pp-gramado'), abas: q('.pp-abas'), esq: q('.pp-canto-esq'), dir: q('.pp-canto-dir'), cmd: q('.pp-cmd') };
   // a competição: o texto (não a caixa inteira) — a caixa vai até a borda no PC
@@ -223,6 +249,7 @@ const MEDIR = () => {
   for (const [a, b] of pares) if (pecas[a] && pecas[b] && sob(pecas[a], pecas[b], 1, 1)) prob.push(`${a}×${b}`);
   const cantosTxt = [...raiz.querySelectorAll('.pp-canto-esq > *, .pp-canto-dir > *')].map(R).filter(r => r.w > 0);
   for (const k of cantosTxt) for (const f of fichas) if (sob(k, f, 3, 1)) prob.push(`canto×${f.v}`);
+  for (const k of cantosTxt) for (const e of etqs) if (sob(k, e, 1, 1)) prob.push(`canto × o nome do disco ${e.v}`);
   // o texto dos cantos dentro do campinho: a borda inclinada do trapézio (o polígono do SVG) não atravessa as letras (revisão V4)
   const gram = raiz.querySelector('.pp-gramado');
   if (gram) {
@@ -259,7 +286,7 @@ const MEDIR = () => {
   const times = [...raiz.querySelectorAll('.pp-time')].map(R);
   return {
     W, H, sa, rolagem, prob, nFichas: fichas.length, nDiscos: discos.length, cortados: fichas.filter(f => f.cortado).map(f => f.nome),
-    letras: { nome: menorNome, info: menorInfo, aba: menorAba, resto: menorResto, disco: discos.length ? Math.min(...discos.map(d => d.letra)) : null },
+    letras: { nome: menorNome, info: menorInfo, aba: menorAba, resto: menorResto, disco: discos.length ? Math.min(...discos.map(d => d.letra)) : null }, nomesDiscos,
     alvos: { aba: abas.length ? { w: Math.min(...abas.map(a => a.w)), h: Math.min(...abas.map(a => a.h)) } : null, menu: pecas.menu ? { w: pecas.menu.w, h: pecas.menu.h } : null, time: times.length ? { w: Math.min(...times.map(a => a.w)), h: Math.min(...times.map(a => a.h)) } : null },
     pecas,
   };
@@ -333,6 +360,16 @@ if (faz('pc')) {
       const perto = (v, a) => Math.abs(v - a) <= 1.5;
       const okProp = perto(prop.barra[0], 15.5) && perto(prop.barra[1], 22) && perto(prop.info[0], 24.6) && perto(prop.campo[0], 32) && perto(prop.campo[1], 78) && perto(prop.abas[0], 83.5) && perto(prop.abas[1], 90.8) && perto(prop.abasX[0], 5) && perto(prop.abasX[1], 95) && Math.abs(prop.cmd[0] - 95.4) <= 2.5;
       meta('E20 as proporções do FC 24 no PC 16:9 (% da altura; abas de 5% a 95%)', Object.entries(prop).map(([k, v]) => `${k} ${v.map(x => x.toFixed(1)).join('–')}`).join(' · '), 'barra 15,5–22, info 24,6, campinho 32–78, abas 83,5–90,8 e 5–95, comandos 95,4', okProp);
+      // (item 104) o SELO da competição grande no alto (o FC 24: a logo da competição a 5–11% da altura): o escudo desenhado com ≥ 5% da
+      // altura, entre 4% e 12%, o nome ≥ 2,6% da altura (antes um ícone de 3,2% e o nome a 2%), sem encostar no ≡ nem na barra (o E4)
+      const sl = await pg.evaluate(() => {
+        const c = document.querySelector('#prepartida .pp-comp'), sv = c?.querySelector('svg'), t = c?.querySelector('.pp-comp-txt');
+        if (!c || !sv || !t) return null;
+        const r = sv.getBoundingClientRect();
+        return { y0: r.top / innerHeight * 100, y1: r.bottom / innerHeight * 100, h: r.height / innerHeight * 100, letra: parseFloat(getComputedStyle(t).fontSize) / innerHeight * 100, selo: c.classList.contains('selo') };
+      });
+      meta('E20b (item 104) o selo da competição no alto do PC 16:9: o escudo desenhado de 5% a 11% da altura e o nome grande', sl ? `${sl.selo ? 'selo' : 'ícone'} ${sl.y0.toFixed(1)}–${sl.y1.toFixed(1)}% (${sl.h.toFixed(1)}%), o nome ${sl.letra.toFixed(1)}%` : 'sem a competição',
+        'o escudo ≥ 5% entre 4% e 12%; o nome ≥ 2,6%', !!sl && sl.selo && sl.h >= 5 && sl.y0 >= 4 && sl.y1 <= 12 && sl.letra >= 2.6);
       // E13 Personalizar: o editor no modo antes do jogo e o PRONTO de volta à tela
       await pg.evaluate(() => window.__golaco.sobDemanda.ja());
       await pg.waitForFunction(() => window.__golaco.sobDemanda.estado.editor, null, { timeout: 60000 });
@@ -506,7 +543,7 @@ if (faz('telas')) {
       if (!(await temTela(pg))) { meta(`E3/E4 ${modo}`, 'sem tela', 'a tela', false); continue; }
       await pg.evaluate(() => window.__golaco.relogio.usarManual(true));
       if (fontes) await pg.evaluate(() => document.fonts.ready);
-      const falhas = [], letras = [], alvos = [];
+      const falhas = [], letras = [], alvos = [], nomesD = [];
       let casos = 0, rolagem = 0, cortes = new Set();
       for (const [w, h] of cel ? CEL : PCS) {
         // (o entalhe simulado só no 844×390, o iPhone; as outras telas sem ele)
@@ -526,11 +563,18 @@ if (faz('telas')) {
             alvos.push({ tela: `${w}×${h}`, ...m.alvos, sa: m.sa });
           }
           if (vista !== 'escalacao' && m.letras.disco != null && m.letras.disco < 10) falhas.push(`${w}×${h} ${vista}: número ${m.letras.disco} px`);
+          // (item 103) os nomes dos discos: à vista no PC e nos celulares de ≥ 370 px de altura (≥ 9 de 11), a letra ≥ 11/12; abaixo, nenhum
+          if (vista !== 'escalacao' && m.nomesDiscos) {
+            const alto = !cel || h >= 370;
+            nomesD.push(`${w}×${h} ${vista} ${m.nomesDiscos.n}${m.nomesDiscos.cortados ? ` (${m.nomesDiscos.cortados} "…")` : ''}`);
+            if (alto ? m.nomesDiscos.n < 9 : m.nomesDiscos.n > 0) falhas.push(`${w}×${h} ${vista}: ${m.nomesDiscos.n} nomes nos discos`);
+            if (m.nomesDiscos.n && m.nomesDiscos.letra < (cel ? 11 : 12) - 0.01) falhas.push(`${w}×${h} ${vista}: o nome do disco a ${m.nomesDiscos.letra} px`);
+          }
         }
         await pg.evaluate(() => { const P = window.__golaco.prepartida; P.adversario(0); let n = 0; while (P.estado.visao !== 'escalacao' && n++ < 4) P.vista(); });
       }
       meta(`E3 sem rolar (${modo}: ${(cel ? CEL : PCS).length} telas × meu time/o outro × escalação/sem/com)`, `rolagem máx ${rolagem} px em ${casos} casos`, '0', rolagem <= 0);
-      meta(`E4 nada encosta (${modo})`, falhas.length ? `${falhas.length}: ${falhas.slice(0, 4).join(' · ')}` : `0 em ${casos} casos; nomes com "…": ${[...cortes].join(', ') || 'nenhum'}`, '0', falhas.length === 0 && (fontes ? cortes.size === 0 : true));
+      meta(`E4 nada encosta (${modo})`, falhas.length ? `${falhas.length}: ${falhas.slice(0, 4).join(' · ')}` : `0 em ${casos} casos; nomes com "…": ${[...cortes].join(', ') || 'nenhum'}; os nomes nos discos da Visão tática (item 103): ${nomesD.join(', ')}`, '0', falhas.length === 0 && (fontes ? cortes.size === 0 : true));
       if (fontes) {
         const ruins = letras.filter(l => {
           const pc = !cel, minNome = pc ? (l.tela.endsWith('720') || +l.tela.split('×')[1] >= 720 ? 13 : 11) : l.tela === '568×320' ? 10 : 11;

@@ -18,7 +18,7 @@
 import * as THREE from 'three';
 import {
   mola, PERFIS_CAMERA as PERFIS, ASPECTO_TV, perfilCamera, fovPara as fovParaTV, alvoLegado, molaLegada,
-  criarEnquadramento, focoTV, geometriaTV, larguraVista, poseTV, perfilAjustado,
+  criarEnquadramento, focoTV, geometriaTV, larguraVista, poseTV, perfilAjustado, CAMERA_GOL, poseCameraGol,
 } from './enquadramento.js';
 // câmera da bola parada (plano: render/bola-parada.js): entra em `entra` s (no corte, direto) e volta em `sai` s — menos
 // quando ela olha para o lado OPOSTO ao da TV (o escanteio do lado de lá, de trás do cobrador para o lado de cá; item 66):
@@ -47,21 +47,9 @@ export const EFEITO_GOL = { duracao: 2.4, zoom: 0.09, zoomEntra: 0.35, zoomSai: 
 
 // Câmera do GOL da partida (contraprova I2 e I3): na câmera de TV a rede balançando mexia só 2,5% dos pixels do
 // gol e, no celular, a torcida ficava fora do quadro quase metade do tempo. No gol a transmissão CORTA (como o
-// diretor de TV faz; corte não enjoa, travelling rápido sim) para um plano fechado na boca do gol: do mesmo lado
-// da câmera de TV (z+, sem inverter esquerda/direita), baixo e bem fora do eixo (~60°) — a rede de fundo
-// estufando de perfil, a bola no bojo e a arquibancada atrás do gol (a torcida explodindo) enchendo o fundo do
-// quadro. Fica até a saída de bola (main.js encerra no 'saida'/'recomeco'; o corte de volta é o da saída);
-// aproxima devagar (o fov fecha 7% em 2,5 s) e dá um tranco curtíssimo na batida. "Reduzir movimento": sem
-// aproximar nem tremer. fov vertical fixo em telas 16:9 ou mais largas (o celular deitado vê mais dos lados);
-// mais estreitas abrem para caber a mesma largura.
-export const CAMERA_GOL = {
-  recuo: 6.5, lateral: 13, altura: 2.6,      // m: antes da linha do gol, para o lado da TV e de altura (~60° do eixo)
-  olharAlem: 1.0, olharY: 1.55, olharBola: 0.2, // olha 1 m além da linha, a 1,55 m de altura, um pouco para o lado da bola
-  fov: 27, aproxima: 0.07, aproximaT: 2.5,
-  celularDesvio: 1.1,                         // m — no celular o olhar vai para a direita (o gol fica longe dos botões)
-  tremor: 0.035, tremorTau: 0.22,
-  maxDuracao: 4,                              // s — sem saída de bola (treino), volta sozinha
-};
+// diretor de TV faz; corte não enjoa, travelling rápido sim) para um plano fechado na boca do gol (as medidas e a pose,
+// puras, em render/enquadramento.js CAMERA_GOL e poseCameraGol: o teste-fotografos confere o cone dela pela boca do gol).
+export { CAMERA_GOL };
 // Câmera de CINEMA da comemoração do gol (js/comemoracao.js planoCamera: steadicam no autor, contraplano com a torcida,
 // reação de quem sofreu): CORTE seco quando o plano muda (o nome) — travelling rápido enjoa, corte não (Eiserloh, GDC
 // 2016). Dentro do plano a câmera segue o plano como ele vem: a suavidade já está nele (a média do autor em 0,3 s, sem
@@ -130,21 +118,15 @@ export function criarCamera(aspecto) {
     }
   }
   /** Câmera do gol (plano fechado na boca do gol). */
+  const _pg = {};
   function posicionarGol() {
-    const g = est.gol, C = CAMERA_GOL, t = g.t, s = g.x >= 0 ? 1 : -1;
-    const mx = Math.abs(g.x);
+    const g = est.gol, C = CAMERA_GOL, t = g.t;
     ajustarFov(fovFixo(C.fov) * (g.reduz ? 1 : 1 - C.aproxima * suave(t / C.aproximaT)));
     const a = g.reduz ? 0 : C.tremor * Math.exp(-t / C.tremorTau);
     const tx = a * Math.sin(t * 2 * Math.PI * 6.1), ty = a * Math.sin(t * 2 * Math.PI * 7.3 + 0.7);
-    const px = s * (mx - C.recuo), pz = C.lateral;
-    let lx = s * (mx + C.olharAlem), lz = clamp(g.z, -3.66, 3.66) * C.olharBola;
-    if (est.pequena) {
-      // celular: o arco de botões fica à direita — o olhar vai um pouco para a direita e o gol para a esquerda
-      const dx = lx - px, dz = lz - pz, l = Math.hypot(dx, dz) || 1;
-      lx += (-dz / l) * C.celularDesvio; lz += (dx / l) * C.celularDesvio;
-    }
-    camera.position.set(px + tx, C.altura + ty, pz);
-    camera.lookAt(lx, C.olharY, lz);
+    const pg = poseCameraGol(g.x, g.z, est.pequena, _pg);
+    camera.position.set(pg.px + tx, pg.py + ty, pg.pz);
+    camera.lookAt(pg.lx, pg.ly, pg.lz);
   }
   /** Câmera de cinema (comemoração): corte quando o plano muda; dentro dele, o plano como vem (já suave). */
   function posicionarCinema() {
@@ -274,7 +256,9 @@ export function criarCamera(aspecto) {
       if (est.corte) { corte = true; est.corte = false; }
       est.corteBP = false;
       atualizarBP(dt, corte, p);
-      const novo = est.mistura === 0 && p.retrato === 0 && !(g.ativo && !g.fechado) && !alvo.legado;
+      // (item 85: também na aproximada, no retrato e na transição entre elas — a geometria é a do perfil de agora; o foco de
+      // antes fica no efeito do gol do treino e com alvo.legado)
+      const novo = !(g.ativo && !g.fechado) && !alvo.legado;
       if (novo) {
         // a TV nova (item 66): a bola teletransportada também corta (E.cortou). No Livre, a geometria com a Altura e a
         // Distância dele (a pose que a câmera dele desenha: render/camera-livre.js poseLateral; revisão R3)
