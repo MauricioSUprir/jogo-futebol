@@ -1414,7 +1414,7 @@ IA × IA e o 25 (a corrida dos lances rápidos) com o dono ("Depende do dono" 9a
     - **T2, o download com `?tm`** (o E16b, item 136): sem `?tm` 3,85 MB, pública 4,14, pro 4,96.
       - Recomendado: o logo do TM mais leve (114 KB) e a meta da pública ≤ 4,0 MB; a pro (a versão de teste) informativa.
       - Alternativa: a meta única de 3,85 MB (tirar ~300 KB da pública e ~1,1 MB da pro).
-    - **T4, o ponto do D5 do `teste-dificuldade`** (as chances da IA no Lenda ≥ 1,15 × as do Normal). A razão medida é 1,18–1,21
+    - **T4, o ponto do D5 do `teste-dificuldade`** — **DECIDIDO pelo dono (10/12, no PR da E2/E3): o Lenda reprova só quando a amostra PROVA que ele cria MENOS chances que o Normal (o p95 da razão < 1,0); os 1,15 ficam no `--completo`**. O que estava em aberto (as chances da IA no Lenda ≥ 1,15 × as do Normal): A razão medida é 1,18–1,21
       (256 partidas por nível, main e #670 empatam), então o ponto fica ~3% abaixo da verdade e toda mudança que troca a partida
       pode reprovar por amostra (~3%): o #670 caiu nisso com 8 sementes (0,77 [0,65–0,93]; nas sementes 9–72, 1,20 [1,08–1,32]).
       - Feito agora: o D5 com 16 sementes no Normal e no Lenda (a meta e o ponto iguais).
@@ -1518,7 +1518,7 @@ IA × IA e o 25 (a corrida dos lances rápidos) com o dono ("Depende do dono" 9a
       impedimento mais longo, mais replays por bola morta que a publicada, bolas mortas que a TV não repetiria). Alternativas: o teto
       do ar só informativo (a fidelidade sozinha); ou os 16% brutos (este PR reprova: seria encurtar os replays das paradas — o jogo
       dá 8 s, a TV ~9,5 — ou o do gol).
-    - **(k) O D5 do `teste-dificuldade`** (o Lenda ≥ 1,15 × as chances do Normal; a decisão é a do 44 T4, a meta não mudou): nas 16 sementes do CI o PR dá 0,94 [0,79–1,12] e REPROVA (o p95 1,12 < 1,15; a main dá 1,19 [0,98–1,45]). Não é o carrinho: com ele desligado pelo `--set` o PR dá 0,98 e 1,01, e nas sementes 101–132 a main dá 1,01 [0,90–1,15] (reprova) e o PR 1,17 [1,03–1,34] — juntas, ~1,06: o ponto 1,15 (medido 1,18–1,21 antes da categoria D e da E1) ficou acima da razão de hoje. Recomendada (a do 44 T4): reprovar só quando provar o Lenda ABAIXO do Normal (p95 < 1,0) — o PR passa (p95 1,12). Alternativa: manter o 1,15 (o CI deste PR reprova o D5).
+    - **(k) O D5 do `teste-dificuldade`** — **DECIDIDO pelo dono (10/12): a recomendada (o 44 T4); o PR passa** (o p95 1,12 ≥ 1,0). O que estava em aberto (o Lenda ≥ 1,15 × as chances do Normal): nas 16 sementes do CI o PR dá 0,94 [0,79–1,12] e REPROVA (o p95 1,12 < 1,15; a main dá 1,19 [0,98–1,45]). Não é o carrinho: com ele desligado pelo `--set` o PR dá 0,98 e 1,01, e nas sementes 101–132 a main dá 1,01 [0,90–1,15] (reprova) e o PR 1,17 [1,03–1,34] — juntas, ~1,06: o ponto 1,15 (medido 1,18–1,21 antes da categoria D e da E1) ficou acima da razão de hoje. Recomendada (a do 44 T4): reprovar só quando provar o Lenda ABAIXO do Normal (p95 < 1,0) — o PR passa (p95 1,12). Alternativa: manter o 1,15 (o CI deste PR reprova o D5).
     - **(l) A meta 3 do `teste-nao-passa`** ("passou da bola e o adversário ficou com ela", era 0): nas 42 partidas a main dá 0 e o PR
       1 (o condutor da pessoa roteirizada com o toque de freio de condução); com 4× a amostra (168) a main dá 2 e o PR 4 (p 0,34: não
       prova), e o carrinho e as faltas novas não mexem na condução nem na pessoa. Recomendada (aplicada, a regra do repositório para

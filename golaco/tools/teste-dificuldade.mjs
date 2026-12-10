@@ -79,8 +79,11 @@ const BOOT = 2000;
 const CADA = 300;
 const ORDEM = ['facil', 'normal', 'dificil', 'lenda'];
 // D5: o xG da IA por partida, razão ao Normal (calibrado na revisão do item 33; PESQUISA-DIFICULDADE.md §11)
-const PONTO_XG = { facil: { max: 0.85 }, dificil: { min: 1.05 }, lenda: { min: 1.15 } };
-const TXT_XG = 'Fácil ≤ 0,85 · Difícil ≥ 1,05 · Lenda ≥ 1,15';
+// (dono, 10/12, "Depende do dono" 44 T4: o Lenda reprova só quando a amostra PROVA que ele cria MENOS chances que o Normal — o
+// p95 da razão abaixo de 1 —; os 1,15 de antes ficam no --completo, a medida do dono. Com a IA dando carrinho e as faltas novas
+// a razão medida foi 0,94 [0,79–1,12] e a da main 1,19 [0,98–1,45], 1,01 em outras sementes: a amostra do CI não separa 1,15)
+const PONTO_XG = { facil: { max: 0.85 }, dificil: { min: 1.05 }, lenda: { min: process.argv.includes('--completo') ? 1.15 : 1.0 } };
+const TXT_XG = `Fácil ≤ 0,85 · Difícil ≥ 1,05 · Lenda ≥ ${process.argv.includes('--completo') ? '1,15' : '1,0 (o Lenda nunca abaixo do Normal; 1,15 no --completo)'}`;
 const NOME = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil', lenda: 'Lenda' };
 
 /** Aplica os --set no config.js (antes de importar o resto da lógica: os módulos juntam as tabelas na carga). */
