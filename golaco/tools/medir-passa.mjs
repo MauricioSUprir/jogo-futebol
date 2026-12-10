@@ -201,8 +201,11 @@ export function rodarPartida(Pm, sem, cena, min, opc = {}) {
             const aX = j.imag > 0 ? Math.abs(Math.atan2(w.hx * j.iz - w.hz * j.ix, w.hx * j.ix + w.hz * j.iz)) : null;
             // (02/12) a bola que bateu no corpo de OUTRO jogador depois do último toque dele (até 0,5 s antes do lance) voltou
             // por conta da batida: a posse continua com ele, mas não foi o corpo que passou (lado 2237 t 10853 #109, na partida
-            // dos itens 26 e 27: o marcador #10 no caminho da bola, ela volta a 2,3 m/s e o condutor, que freava, fica de costas)
-            const desviada = desvio.id !== j.id && desvio.tick >= w.t0 - 30 && desvio.tick > (ultToque.get(j.id) ?? -1e9);
+            // dos itens 26 e 27: o marcador #10 no caminho da bola, ela volta a 2,3 m/s e o condutor, que freava, fica de costas).
+            // Também a batida no MESMO passo do toque dele: no sim.js o toque é do passo 3 (ações) e a batida do 5 (a bola), então
+            // ela vem sempre depois (02/12, itens 28 e 75: frente 6120 t 340 #9 — o toque de condução a 5,1 m/s bate no corpo do
+            // #108 parado na frente e volta a 0,4 m/s; na main e no PR)
+            const desviada = desvio.id !== j.id && desvio.tick >= w.t0 - 30 && desvio.tick >= (ultToque.get(j.id) ?? -1e9);
             const fora = w.fora ?? ((empurrado.get(j.id) ?? -1e9) >= w.t0 ? 'empurrado' : traveTick >= w.t0 - 30 ? 'trave' : desviada ? 'desvio' : null);
             const c = { sem, tick: m.tick, t0: w.t0, id: j.id, time: j.time, hum: j.id === m.controlado[0], sit: w.sit, s: w.s, vb: w.vb, tocou: w.desdeToque, posse: m.posse === j.id, volta: null, perdeu: false, tipoUlt: w.tipoUlt, salto: w.salto, aIn: w.aIn, fora, inv: w.inv,
               aX, inversao: aX != null && aX > INV_ANG, atras: -fr, prot: w.prot, mod: w.mod, freada: w.freada };
