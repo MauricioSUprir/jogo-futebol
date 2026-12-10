@@ -7,7 +7,7 @@
 //   P3 fora dos sólidos do estádio do jogo e do pré-jogo (estadio-forma.js solidoEm, sem o chão: arquibancadas, paredes, túnel,
 //      bancos, gols, refletores; o lado de fora do pré-jogo);
 //   P4 fora da área técnica (IFAB Regra 1; estadio-forma.js dentroAreaTecnica) e a ≥ 3 m dos bancos;
-//   P5 nas plantas (o Maracanã e as 104 genéricas da base): os lugares fora dos sólidos de cada uma, ≥ 75% da Média colocados em
+//   P5 nas plantas (o Maracanã, as 104 genéricas da base e o Estádio Total Match): os lugares fora dos sólidos de cada uma, ≥ 75% da Média colocados em
 //      cada planta (a arquibancada encostada nas placas tira quem não cabe), nada na frente das placas;
 //   C1 o cone da CÂMERA DO GOL (render/enquadramento.js poseCameraGol: o corte depois do gol) pela boca do gol vazio: nenhum raio
 //      da lente pela boca (grade de 0,15 × 0,3 m), até o chão, cruza um fotógrafo (nas miras extremas) — no Golaço e nas
@@ -126,6 +126,8 @@ if (D) {
         plantas.push([k, e.forma.entorno === 'maracana' ? P.criarPlanta(P.validarForma(e.forma)) : G.criarPlantaGenerica(e.forma)]);
       } catch (err) { plantas.push([k, null, err.message]); }
     }
+    // o Estádio Total Match (02/12; estadio-tm.js): a arena genérica com os telões de canto e o totem
+    try { const TMm = await imp('estadio-tm.js'); plantas.push(['estádio tm', TMm.criarPlantaTM()]); } catch (_) { /* a base, sem ele */ }
   }
   const listasPlanta = new Map();
   if (quer('P')) {

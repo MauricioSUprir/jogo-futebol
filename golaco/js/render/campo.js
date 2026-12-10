@@ -1047,7 +1047,7 @@ export function criarCampo(opc) {
       if (torcidaCad) cad3d.ligarTorcida(torcidaCad);
     },
     /** A torcida do estádio (render/torcida.js) ficou pronta: o torcedor 3D de perto senta nas cadeiras 3D (item 69, PR 2). */
-    ligarTorcida(t) { torcidaCad = t; cad3d?.ligarTorcida(t); },
+    ligarTorcida(t) { torcidaCad = t; cad3d?.ligarTorcida(t); arq.userData.ligarTorcida?.(t); },
     /**
      * De onde vem o total do último desenho (() → {frame, triangles}: o renderer.info.render): o ORÇAMENTO de triângulos por
      * quadro do 3D de perto (render/cadeiras3d.js; sem ele, só os tetos da qualidade).

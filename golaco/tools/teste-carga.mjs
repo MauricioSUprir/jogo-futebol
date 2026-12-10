@@ -66,7 +66,9 @@ const SOB_DEMANDA_DEPOIS = ['assets/torcedor/torcedor.bin'];
 const SO_TM_PRO_ARQ = ['js/estadio-planta.js', 'js/render/estadio-real.js', 'js/render/fachada-estilos.js'];
 // só do TM (item 31: as fotos dos jogadores da edição pro, main.js agendarFotosTM por import() depois do pronto): nunca no download
 // inicial e sem pré-carga (a página sem ?tm não o pede nunca)
-const SO_TM_ARQ = ['js/tm-fotos.js'];
+// (02/12) o Estádio Total Match (render/identidade-pagina.js por import(), só com ?tm e o estádio do TM): a planta genérica e o
+// desenho dela, a forma e o desenho do TM e a marca grande
+const SO_TM_ARQ = ['js/tm-fotos.js', 'js/estadio-tm.js', 'js/render/estadio-tm.js', 'js/estadio-generico.js', 'js/render/estadio-generico.js', 'assets/tm/logo.png'];
 // a bola parada no estilo FIFA (render/bola-parada.js e o plano da câmera, render/plano-bola-parada.js do item 66): chega na
 // 1ª bola parada da partida (main.js carregarBP), sem pré-carga — nunca no download inicial
 const SO_BOLA_PARADA_ARQ = ['js/render/bola-parada.js', 'js/render/plano-bola-parada.js'];

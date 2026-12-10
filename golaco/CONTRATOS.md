@@ -8070,3 +8070,59 @@ mudam. Pesquisa: `PESQUISA-ETAPA5.md` "O físico de cada jogador".
 - **O orçamento do HUD do celular (item 83).** O `teste-hud-minimo` H1g (`--so-grade`) mede a régua do H1 em 19 telas deitadas de
   aparelho, com e sem entalhe, em 4 letras (DejaVu, Roboto, a Inter TM no lugar da SF Pro e a cara do TM). Peça nova no topo ou na
   faixa de baixo do celular passa nele e no H1. O `navegador.mjs` serve o CSS do Google Fonts como `text/css`.
+
+## Estádio Total Match (02/12; a "Arena icônica TM"; complementa "Estádio de cada clube no pré-jogo" e "Estádios de forma genérica")
+Pedido do dono (02/12): "o estádio do total match podia ser bem mais legal né" → a "Arena icônica TM" (forma própria: arena
+fechada de 2 anéis com camarotes, fachada preta com faixas de LED verde que acendem à noite e pulsam no gol, o anel do teto com a
+marca TM, 4 telões nos cantos e a praça da entrada com a marca, vista no pré-jogo). Pesquisa: `PESQUISA-ESTADIO.md` §22. Só
+DESENHO: placas, gols, túnel e bancos são os de `config.js`; `fecho-hash --diff` 0; `hash-igual` e `hash-partida` IGUAIS.
+- **Onde vale**: com `?tm` e o Estádio Total Match de hoje (`identidade.js`: a edição pública, o jogo neutro, a base que não veio e
+  o estádio fora dela — `ident.estadio.real` false). `render/identidade-pagina.js` baixa, só aí e por `import()`, `estadio-tm.js`,
+  `render/estadio-tm.js` (com `render/estadio-generico.js` e `estadio-generico.js`, os da forma genérica) e `assets/tm/logo.png`
+  (`ident.estadio.logoImg`; o símbolo já vinha: `simboloImg`) e liga a planta (`ident.forma3d = {planta, real}`,
+  `ident.estadio.tm = true`). `?estadioTM=0` volta ao Estádio Golaço com o nome do TM. **Sem `?tm` nada muda** (o download do
+  `teste-carga`: nenhum arquivo novo; `render/identidade-pagina.js` +0,9 KB e `render/campo.js` +32 B, a cola). Alternativa (o
+  "Depende do dono" 57): o mesmo estádio também sem `?tm`.
+- **`js/estadio-tm.js`** (puro): `FORMA_TM` = uma forma GENÉRICA da família `arena` (cantos fechados, `retangular_cantos_curvos`;
+  os 4 lados com 2 anéis e camarotes — lá e cá 38 m/29 m, fundos 32 m/25 m —, a cobertura `anel` escura sobre o anel de
+  compressão, a fachada `paineis` preta com o LED #22c55e, as cadeiras `faixas` verde #1e8048 embaixo e grafite #2a312d em cima,
+  o telão `{tipo: 'telao', lado: 'cantos'}`, o entorno `urbano_denso` com morros; 52 mil lugares, ~23 mil torcedores).
+  `criarPlantaTM(opc)` = `criarPlantaGenerica(FORMA_TM, opc)` (a MESMA interface: lugares, sólidos, trilhos, festa, sombra,
+  fotógrafos) + `P.tm = {forma, faixa: {s0, s1} (a face dos camarotes no perfil), teto: [as marcas no teto], praca: {x, z, raio},
+  totem: {x, z, larg, prof, alto, rumo}, teloes, noTotem}` e `P.estadioTM`; o `P.solido` ganha o TOTEM (só com `fora`: o pré-jogo;
+  a faixa do anel mora no sólido da cobertura, os telões são os da planta genérica); o `P.pecasRua` tira as bancas e os mastros de
+  perto do totem. `PECAS_TM` (as medidas), `CORES_TM`, `colunasDaVolta(P, q)` (as colunas da arena genérica: NCOL 96/128/176),
+  `pecasTM(P, q)` → os arrays da malha das peças ({pos, uv, cr, tm, idx}; `aTm` = (tipo, 0 | 1 lado de cá | 2 praça); os tipos 0 a
+  faixa dos camarotes, 1 a faixa do anel e as marcas do teto, 2 as telas, 3 a praça e o totem, −1 a estrutura sem luz),
+  `ATLAS`/`uvDe`/`UV_BR`/`UV_VD` (o atlas 1024 × 512).
+- **O LED**: `ledBrilho(x, z, tipo, U)` (JS) = `ledGLSL(vagas)` (GLSL; GPU = JS no `teste-estadio-tm-tela` E2). `LED_TM`: o brilho
+  de dia e de noite por tipo (de dia a fachada 0,04, as telas 0,55–0,92; de noite 0,85–1), a CHASE da fachada à noite (3 faixas
+  dando a volta, 0,9 rad/s, +0,32), o PULSO do lance (a amplitude = max(suave(0,3; 0,95; excitação), 0,4 · suave(0,5; 1; tensão));
+  a onda do lance mais novo — `uOndaO[0]`, a de `render/emocao.js uniformsOnda` — andando a 80 m/s da origem, piscando a 2,2 Hz,
+  apagando em τ 2,4 s, × 1,35). Os uniforms `uTempo`, `uExcita`, `uTensao`, `uOndaO` são os MESMOS objetos da torcida
+  (`render/torcida.js uniforms`): no jogo por `render/campo.js ligarTorcida → arq.userData.ligarTorcida`, no pré-jogo pelo
+  `materialTorcida` que o `render/prejogo.js` passa ao lado de fora; o `uTempo` por um getter (a torcida troca o número). Nada por
+  quadro. Nunca `PointLight`.
+- **`render/estadio-tm.js`** (three, sob demanda): `ligarForma` = o da genérica; `criarTigela(P, opc)` = a da genérica com as peças
+  do TM DENTRO da malha 'cobertura-estrutura' (a geometria dela + a de `pecasTM`, o material Lambert com o atlas como mapa e
+  textura emissiva, `alphaTest` 0,5, DoubleSide; a estrutura e as lâmpadas de antes pelo `aTm.x` −1/−2: as lâmpadas acesas só à
+  noite, a cor de antes) — **nenhuma chamada de desenho a mais**; o `userData.definirHora` e o `userData.atualizarLod` de sempre
+  ganham a hora (`uLedNoite`) e o lado de cá (`uSemCa` = `cameraNoLadoDeCa`); `userData.ligarTorcida(t)`; `userData.tm = {malha,
+  material, uniforms, atlas, ligada}` (os testes). `criarForaForma(cena, opc, P, pecas)` = o da genérica com a fachada do TM (a MESMA
+  malha: a textura do TM e o LED, só nos texels em que o verde manda; as portas pela hora) e a praça ligada (`uFora` = 1 nos planos
+  de fora, 0 de dentro e no jogo; `fo.tm` para os testes). `desenharAtlas(ident)` (o canvas): a faixa dos camarotes (o símbolo e o
+  nome), a do anel (a marca e o nome), a tela do telão (a marca, os 2 escudos `ident.times[t].escudo.img` e as cores primárias, nada
+  de texto de lance), a marca (o teto, o piso da praça, a face do totem; alfa 0 em volta) e os blocos branco e verde.
+- **`estadio-generico.js`**: o `telao` aceita `lado: 'cantos'` (um em cada canto, na diagonal da 1ª fileira `thDivisa`, 16:9 de
+  8,4 m de altura, pendurado debaixo da borda de dentro da cobertura sobre a arquibancada do canto, `canto: true`); sem ele, os 105
+  estádios da base bit a bit iguais.
+- **Custo** (o celular 844 × 390, Média): o pior plano do pré-jogo 39 chamadas / 126,5 mil triângulos de dia e 39 / 125,9 mil de
+  noite (antes, o Estádio Golaço: 40 / 119,2 mil e 44 / 119,2 mil); a TV do jogo 28 chamadas = 28 (máx), 89,4 → 91,7 mil
+  triângulos; no PC Alta 28 → 29 chamadas (a torcida do alto do lado de cá da arena genérica). O atlas: 1024 × 512 (uma textura).
+- **Testes**: `teste-estadio-tm` (Node, padrão: T1 a forma, T2 os telões de canto fora da linha da bola alta, T3 os lugares, T4 a
+  câmera de TV, T5 os trilhos com o totem, T6 as faixas na face e na testeira, nenhuma cabeça perto e a praça só fora, T7 a sombra,
+  T8 os fotógrafos, T9 o LED e o GLSL com os uniforms da torcida, T10 o custo; reprova na base), `teste-estadio-tm-tela` (navegador,
+  CI: E1 carrega só com `?tm`, E2 GPU = JS, E3 o pulso no gol pelos pixels e pela torcida, E4 a TV sem chamada a mais e o lado de
+  cá, E5 a praça, E6 o pré-jogo ≤ 40 / 130 mil de dia e de noite, E7 sem erro), o Estádio TM no S1 do `teste-sombra-estadio` e no P5
+  do `teste-fotografos`; folhas: `tools/prints-estadio-tm.mjs` (PC Alta e celular Média, dia e noite: os planos do pré-jogo, a TV e
+  o gol); a medida `tools/medir-prejogo-planos.mjs --publica`.

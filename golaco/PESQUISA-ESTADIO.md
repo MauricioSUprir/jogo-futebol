@@ -1891,3 +1891,42 @@ Celular 844×390, dpr 2, Média, a main `b22c69f9` × o item 48; os testes `test
 | a CPU por quadro em Node (a reação, os quadros e os vértices; o pior caso, os 20 de perto) | — | 0,19 ms (4 928 vértices); na TV, ~7 de longe |
 | a câmera sobe ao olho / desce | — | 0,30 s / 0,85 s; a mira segue a bola com 7–10 rad/s (erro ≤ 2° em 0,8 s) |
 | o flash (só de noite, na câmera no olho e no lance a menos de 15–24 m do gol) | — | de dia 0; de noite ≥ 2 por fotógrafo com flash em 3 s de lance quente, ≥ 0,33 s entre dois, 0,075 s cada |
+
+## 22. O Estádio Total Match — a "Arena icônica TM" (02/12; `js/estadio-tm.js`, `render/estadio-tm.js`, `estadio-generico.js` o telão de canto, `render/identidade-pagina.js`, `render/campo.js`)
+O pedido (dono, 02/12): "o estádio do total match podia ser bem mais legal né"; na pergunta, a "Arena icônica TM": forma própria,
+como o Maracanã — arena fechada de 2 anéis com camarotes, fachada preta com faixas de LED verde que acendem à noite e pulsam no
+gol, o anel do teto com a marca TM, 4 telões nos cantos e uma praça na entrada com a marca, vista no pré-jogo. Antes: o Estádio
+Golaço com o nome "Estádio Total Match" e o mosaico "TOTAL MATCH" — o estádio que mais gente vê (toda a edição pública, os jogos
+neutros e os clubes sem o estádio na base). A pesquisa foi pela FUNÇÃO de cada peça; o estádio é fictício e original (nada da pele
+de almofadas da Allianz Arena, do "halo board" do Mercedes-Benz ou do óculo do SoFi: a cara é a do TM, preto e verde e a marca).
+Firecrawl sem créditos: busca e páginas públicas.
+
+| Fonte | O que diz | O que aproveitamos |
+|---|---|---|
+| Daktronics, *Outdoor Ribbon Board Displays* e *Ribbon Displays* (daktronics.com); Sports Video Group: Kenan Stadium/UNC 2026, Toyota Arena 2023, Bank of America Stadium e Sporting Kansas City 2024 (sportsvideo.org) | As faixas de LED ("ribbon boards") correm na face entre os anéis (o "seating fascia"): 2,5 pés (0,76 m) no Memorial Stadium e na Toyota Arena, 3,5 pés (1,07 m) no S.B. Ballard e no Colorado, ~5 pés (1,5 m) nas faixas do anel de cima e dos camarotes do Bank of America Stadium | A faixa dos camarotes com 1,1 m, no ALTO da face entre os anéis (a testeira do anel de cima: acima das cabeças da última fileira do anel de baixo, os camarotes de vidro embaixo dela), por toda a volta; o conteúdo é a marca e o nome do TM, nada de texto de lance |
+| Stadia World, *Digital displays* (e-book; o Hallenstadion de Zurique) | A testeira de 2 m pendurada da cobertura, de construção leve; a linha de visada pede faixas rasas no anel de cima | A faixa do anel do teto com 1,98 m na frente da testeira da cobertura (a da arena genérica, 1,6 m, e a fileira de lâmpadas embaixo dela): fica dentro do sólido da cobertura, que já pendura 2,2 m debaixo da borda de dentro — a câmera e a sombra não mudam |
+| Sports Video Group: os 4 telões de canto do Bryant-Denny (Alabama, 2020: > 8 mil pés²), os do M&T Bank Stadium (2018, Prismview), o de canto espelhado do Snapdragon Stadium (SDSU, 2022: 26,5 × 50,5 pés = 8,1 × 15,4 m) | Os telões de canto mostram o que o principal não mostra (estatísticas, replays, patrocínio) e ficam nos 4 cantos, aos pares espelhados | 4 telões de canto de 8,4 × 14,9 m (16:9, o porte do Snapdragon), na diagonal da 1ª fileira, virados para o meio; a tela com a marca do TM, os escudos e as cores dos dois times (sem narração: nada de placar nem de texto de lance; o placar no telão é a alternativa no "Depende do dono") |
+| FIFA, *Football Stadiums Guidelines* (2022), "Roof" (publications.fifa.com) | O equipamento pendurado na cobertura (telões, alto-falantes) pode cortar a linha da bola alta; a sombra da cobertura atrapalha a transmissão | Os telões pendurados debaixo da cobertura SOBRE a arquibancada do canto, nunca sobre o campo (o teste T2 confere a caixa inteira atrás da 1ª fileira e ≥ 3,2 m acima do degrau); a sombra do estádio de dia (item 46) passa a contar os 4 |
+| ETC, *Minnesota United FC Stadium finds its lighting match* (blog.etcconnect.com, 2019); Signify, *Sports and unforgettable experiences*; AZoM (a fachada da Siemens na Copa) | No gol a fachada da Allianz Field muda para a cor do time com um efeito de fogo, e as "chases" da fachada e do campo disparam juntas; na fachada da Siemens, o gol acende os LEDs "em onda ou em fogos" | O PULSO do gol: nasce na BOLA e anda pelo estádio a 80 m/s (a mesma onda da torcida, item 47: a origem e a idade do lance), piscando a 2,2 Hz e apagando em τ 2,4 s; a amplitude pelo ânimo da torcida (o gol 1; a chance ~0,3–0,45 pela excitação e pela tensão); à noite, na fachada, a "chase" lenta de 3 faixas mais claras dando a volta |
+| Manchester City (o escudo no piso da entrada do Etihad; alamy.com); Populous, o plano do Estádio da Luz (Benfica, 2025: a praça de 100 × 40 m na fachada principal, a estátua do Eusébio na entrada) e o Hill Dickinson Stadium (Everton, 2025: a praça de 30 mil m² por onde todos passam) | A marca no piso e o monumento na entrada da praça são o ponto de encontro e de foto de quem chega | A praça da entrada (o lado de cá): o círculo de granito com a marca do TM no piso (26 m, o anel de LED em volta) e o TOTEM preto de 15 m com a marca acesa (no lugar da estátua de um ídolo: o estádio é da marca), fora da lente do plano da fachada e das bancas da praça |
+| O próprio jogo | A planta genérica (estadio-generico.js, 105 estádios conferidos: os lugares, os sólidos, os trilhos, a festa, a sombra, os fotógrafos); a luz falsa por uniform (nunca `PointLight`: a chave de programa de todos os materiais do three r170); o gêmeo JS = GLSL (rede-onda.js, onda-reacao.js); a mesma malha com mais peças (o orçamento do pré-jogo do celular no limite) | A forma é uma forma GENÉRICA da família arena com as peças do TM por cima (nada de planta nova: o que já foi conferido nos 105 vale aqui); o LED no vertex shader (a variação é de dezenas de metros: por vértice basta) pelos uniforms da torcida (os MESMOS objetos: nada por quadro); as peças do TM entram na malha 'cobertura-estrutura' da arena (a mesma chamada de desenho) |
+
+**O desenho.**
+- **A fachada**: o pano preto (#0b0f0d) com as juntas finas, a base de granito com as portas de vidro, as faixas de LED da base, dos
+  dois anéis e da cornija e as LÂMINAS DIAGONAIS — duas a cada 12 m, contínuas de um ladrilho para o outro, na inclinação das letras
+  da marca (o "TM" inclinado, ~62°): a assinatura do estádio. De dia o LED apagado (o vidro verde-escuro; o brilho 0,04); à noite
+  aceso (0,85) com a chase. A mesma malha e o mesmo programa da fachada genérica (a textura e o LED por `onBeforeCompile`; só os
+  texels em que o verde manda são LED: as portas seguem a hora).
+- **Dentro**: a faixa dos camarotes e a do anel seguem as MESMAS colunas da arena genérica (a face e a testeira são cordas: nos
+  cantos a corda passa até 0,7 m para dentro da curva — a faixa pela curva ficava atrás da face); as duas marcas grandes no teto dos
+  lados compridos (o aéreo); a tela dos 4 telões. A face de trás das peças de LED fica escura (o texto não aparece espelhado do
+  aéreo). As peças do lado de cá somem com a câmera dentro dele (como a arquibancada de cá: `uSemCa`); a praça e o totem só nos
+  planos de fora (`uFora`).
+- **As cores**: as cadeiras do anel de baixo verdes (#1e8048) e as de cima grafite (#2a312d; o padrão 'faixas'), a cobertura escura
+  (#1d2521) sobre o anel de compressão, o mosaico "TOTAL MATCH" da torcida no lado de lá (como antes).
+
+**Medido** (antes → depois; o celular 844 × 390, Média):
+- o pior plano do pré-jogo de dia 40 chamadas / 119,2 mil triângulos → 39 / 126,5 mil; de noite 44 / 119,2 mil → 39 / 125,9 mil;
+- a TV do jogo no celular: 28 chamadas (máx) = 28; 89,4 → 91,7 mil triângulos; no PC Alta 28 → 29 chamadas (a torcida de cima do
+  lado de cá da arena genérica), 187,4 → 188,7 mil triângulos;
+- o LED na GPU = o do JS até 2,8 × 10⁻⁴ (65 mil pontos); no gol, 5 577 pixels acendem no plano geral de noite (o ruído 41).
