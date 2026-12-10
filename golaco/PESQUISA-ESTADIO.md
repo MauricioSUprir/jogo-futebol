@@ -1353,7 +1353,8 @@ em 26–48 m de largura no foco (p10–p90, mediana ~35 m), o piso é o jogador 
 | StatsBomb Open Data 360 (66.524 quadros de TV de 22 jogos da Copa 2022 e da Euro 2024; `tools/pesquisa/sb_quadro.py`) | As réguas: no meio-campo a bola fica um pouco atrás do centro (u mediano 0,37; 74% com mais quadro à frente), no último terço centrada (0,50), quase nunca nos 10% das bordas (2,2%); a TV mostra ~93% da área com a bola a < 16 m da linha mas a área INTEIRA só em 33–42% — o dono pede mais que a TV (decisão D4) |
 
 De Kato et al. (ITE 1995; SMPTE 1997) NÃO entrou a frenagem do pan ~60% mais longa que a arrancada: a mola é crítica e
-simétrica, e só a chegada à borda do campo freia mais devagar (√(2·A·d)). Lidas, com pouco ou nada aproveitado: os guias Dexerto,
+simétrica, e só a chegada à borda do campo freia mais devagar (√(2·A·d); desde 02/12 pela posição do fim do quadro, com o eixo
+que freia na frente do outro no teto: o contrato "Câmera de TV (item 66)"). Lidas, com pouco ou nada aproveitado: os guias Dexerto,
 Realsport101, Mein-MMO e 90min (o Tele Broadcast com zoom 0 quase unânime entre os competitivos) — reforçam o "afastar" (D1);
 os de eFootball (pesmodding; FIFPlay, PES 2020: a "Dynamic Wide" anda de lado atrás da bola) e Shapiro (Game Developer, 2012)
 — o padrão da câmera lateral que persegue a bola, sem número; "The World Cup Camera Angles Edition" (Why Is This Interesting,

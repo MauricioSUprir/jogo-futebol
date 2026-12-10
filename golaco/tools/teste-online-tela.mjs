@@ -32,7 +32,9 @@
 //      P8f o menu de A aberto na cena dele (aos ≥ 0,6 s): a cena segue andando (o menu não a congela no online) e nem um botão
 //          do jogo (J = PASSE, segurado) nem o H a pulam — o H abre a Ajuda; Esc fecha a Ajuda e o menu, a cena continua;
 //      P8g B em pé (320×568) por 6 s logo depois do fim da cena de A (o pulo), com a de B andando: a de B congela e A, esperando,
-//          NÃO lê "Lado 1 ainda está vendo a cena" (B não a está vendo; a marca sai com o celular em pé);
+//          NÃO lê "Lado 1 ainda está vendo a cena" (B não a está vendo; a marca sai com o celular em pé). A conta do 1º quadro de
+//          B em pé (+ 0,8 s), nunca antes de 1,5 s do giro: o redimensionamento do Chromium sem GPU segura B por segundos e, até
+//          o 1º pacote dele em pé, A só tem o de antes do giro (no CI do #674, com a marca);
 //      P8h o fim da espera de A pela cena de B sem piscar: do último quadro da cena de B até o aviso de A sumir, nenhum
 //          "ainda não voltou ao jogo" (a marca vai até o 1º passo de B depois da cena; com a entrada de B chegada o aviso sai
 //          no mesmo quadro); e o aviso some;
@@ -67,7 +69,8 @@
 //      toque, entalhe; a rede de mentira do BroadcastChannel: __golaco.online.redeTeste, só nos testes):
 //      P12a lugar e forma em 844×390, 568×320 e 1280×720: dentro do #hud, 3 barras em SVG, 0 caracteres, role img com o nome,
 //           na altura do ícone do ≡ (± 1 px), a 4–8 px dele, dentro da área segura, sem pegar toque;
-//      P12b a leitura segue a rede: A atrasa tudo o que sai 700 ms — a mediana do RTT de B sobe ≥ 500 ms e as duas mostram 1 barra
+//      P12b a leitura segue a rede: A atrasa tudo o que sai 700 ms — a mediana do RTT de B sobe ≥ 500 ms (sobre a base estável: 8
+//           leituras depois dos redimensionamentos do P12a e duas seguidas a ≤ 60 ms) e as duas mostram 1 barra
 //           (sem piscar: 'ok'); sem o atraso, a mediana volta;
 //      P12c sem pacote: A corta os pacotes do jogo — B mostra 'instavel' (a 1ª barra piscando: a animação) em ≤ 2,5 s (o
 //           'instavel' do online.js com 0,75 s + a leitura a cada 0,5 s + o quadro lento) e sai dele quando A volta;
@@ -377,6 +380,11 @@ async function roteiroP8(pA, pB) {
     const G = R.retrato = { cenaIni: await cenaB(), t00: Date.now() };
     await pB.setViewportSize({ width: 320, height: 568 });
     G.t0 = Date.now();
+    // (o 1º quadro de B em pé: é nele que o pacote de B sai sem a marca da cena. No Chromium sem GPU o redimensionamento segura
+    // os quadros de B por segundos — no CI do #674, mais que a folga fixa de 1,5 s, e A ainda lia a marca do último pacote de
+    // antes do giro. Os 6 s em pé contam daí)
+    await pB.waitForFunction(t0 => window.__vigia.log.some(l => l[0] >= t0 && l[10] === 1), G.t0, { timeout: 30000, polling: 100 }).catch(() => {});
+    G.tPe = await pB.evaluate(t0 => { const l = window.__vigia.log.find(x => x[0] >= t0 && x[10] === 1); return l ? l[0] : null; }, G.t0);
     await esperar(6000);
     G.cenaFim = await cenaB();
     G.t1 = Date.now();
@@ -472,14 +480,17 @@ async function secaoP8() {
       const G = R?.retrato;
       let txt = `sem o roteiro${R?.erro ? ` (${R.erro})` : ''}`, ok = false;
       if (G && G.t0 != null && G.t1 != null) {
-        const janB = LB.filter(l => l[0] >= G.t0 + 1000 && l[0] <= G.t1);
+        const janB = LB.filter(l => l[0] >= Math.max(G.t0 + 1000, G.tPe ?? 0) && l[0] <= G.t1);
         const tB = janB.filter(l => l[3]).map(l => l[4]);
-        const janA = LA.filter(l => l[0] >= G.t0 + 1500 && l[0] <= G.t1);
+        // (A conta do 1º quadro de B em pé + 0,8 s — o pacote sem a marca e um quadro de A —, nunca antes dos 1,5 s de sempre: o que
+        // B mandou antes de girar é o último pacote que A tem enquanto o redimensionamento segura B)
+        const iniA = Math.max(G.t0 + 1500, (G.tPe ?? Infinity) + 800);
+        const janA = LA.filter(l => l[0] >= iniA && l[0] <= G.t1);
         const avisos = [...new Set(janA.map(l => l[7]).filter(Boolean))];
         const vendo = janA.filter(l => /vendo a cena/.test(l[7])).length;
         const congelou = tB.length >= 2 && Math.max(...tB) - Math.min(...tB) <= 0.05;
-        ok = G.cenaIni === true && G.cenaFim === true && janB.length >= 2 && janB.every(l => l[10] === 1 && l[3] === 1) && congelou && janA.length >= 3 && vendo === 0;
-        txt = `B em pé ${f1((G.t1 - G.t0) / 1000)} s com a cena ${G.cenaIni && G.cenaFim ? 'ativa' : 'NÃO ativa'} (${janB.filter(l => l[10] === 1).length}/${janB.length} quadros em pé; tempo da cena ${tB.length ? `${f2(Math.min(...tB))}–${f2(Math.max(...tB))} s` : '—'}); A em ${janA.length} quadros: avisos ${avisos.map(t => `"${t}"`).join(' · ') || 'nenhum'} ("vendo a cena" em ${vendo})`;
+        ok = G.tPe != null && G.cenaIni === true && G.cenaFim === true && janB.length >= 2 && janB.every(l => l[10] === 1 && l[3] === 1) && congelou && janA.length >= 3 && vendo === 0;
+        txt = `B em pé ${f1((G.t1 - G.t0) / 1000)} s (o 1º quadro em pé ${G.tPe != null ? `${f1((G.tPe - G.t0) / 1000)} s depois do giro` : 'NÃO veio'}) com a cena ${G.cenaIni && G.cenaFim ? 'ativa' : 'NÃO ativa'} (${janB.filter(l => l[10] === 1).length}/${janB.length} quadros em pé; tempo da cena ${tB.length ? `${f2(Math.min(...tB))}–${f2(Math.max(...tB))} s` : '—'}); A em ${janA.length} quadros: avisos ${avisos.map(t => `"${t}"`).join(' · ') || 'nenhum'} ("vendo a cena" em ${vendo})`;
       }
       meta('P8g B em pé na cena dele: a cena de B congela e A, esperando, não lê "Lado 1 ainda está vendo a cena"', txt, ok);
     }
@@ -930,8 +941,23 @@ async function secaoP12() {
       new MutationObserver(l => { window.__p12.escritas++; if (l.some(r => r.oldValue === e.getAttribute(r.attributeName))) window.__p12.iguais++; })
         .observe(e, { attributes: true, attributeOldValue: true, attributeFilter: ['data-barras', 'data-estado'] });
     });
-    const c0 = await sinal(B), t0d = Date.now();
-    // P12b: a mediana antes e com o atraso de 700 ms no que A manda
+    // P12b: a mediana antes e com o atraso de 700 ms no que A manda. (A base é a mediana de B parada, medida: logo depois dos 3
+    // redimensionamentos do P12a — o Chromium sem GPU segura os quadros de B — a janela de 3 s ainda tem os RTT da espera; no CI do
+    // #674 a base veio 403 ms e o atraso de 700 ms "subiu" só a 732. Ela vale depois de 8 leituras novas (4 s: a janela toda
+    // renovada) e de duas leituras seguidas a ≤ 60 ms uma da outra; a meta continua a SUBIDA de ≥ 500 ms sobre ela)
+    const baseEstavel = async () => {
+      const l0 = (await sinal(B)).leituras ?? 0;
+      await B.waitForFunction(k => (window.__golaco.online.sinal.leituras ?? 0) >= k, l0 + 8, { timeout: 60000, polling: 200 }).catch(() => {});
+      let ant = await sinal(B);
+      for (let k = 0; k < 20; k++) {
+        await B.waitForFunction(k => (window.__golaco.online.sinal.leituras ?? 0) >= k, (ant.leituras ?? 0) + 2, { timeout: 30000, polling: 200 }).catch(() => {});
+        const x = await sinal(B);
+        if (x.mediana != null && ant.mediana != null && Math.abs(x.mediana - ant.mediana) <= 60) return x;
+        ant = x;
+      }
+      return ant;
+    };
+    const c0 = await baseEstavel(), t0d = Date.now();
     const base = c0.mediana;
     await A.evaluate(() => window.__golaco.online.redeTeste({ atraso: 700 }));
     const subiu = await B.waitForFunction(m => { const x = window.__golaco.online.sinal; return x.mediana != null && x.mediana >= (m ?? 0) + 500; }, base, { timeout: 60000, polling: 200 }).then(() => true, () => false);

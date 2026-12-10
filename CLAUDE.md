@@ -1169,7 +1169,12 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   página. Lições: teto de câmera em m/s² vira °/s² com a lente perto (a aproximada ia a 480°/s²); uma restrição que não cabe se troca
   ou se tira, nunca se tira a média; malha transparente dos dois lados = 2 chamadas, menos no ShaderMaterial; com 1 px de contorno no
   dpr 1 o contraste não chega a 3:1 (2 pixels do aparelho); marca no gramado com teste de profundidade leva os vértices pelo raio até
-  a câmera; o `hash-igual` sem `--ref` usa a base 980b0b0.
+  a câmera; o `hash-igual` sem `--ref` usa a base 980b0b0. Depois do #673 (02/12): a freada antes da caixa do campo usa a posição
+  do FIM do quadro (v ≤ −A·dt/2 + √((A·dt/2)² + 2·A·(d₀ − v₀·dt/2))) e o eixo que freia vem antes do outro no teto — pela posição
+  da mola e com os dois eixos somando, o foco da aproximada que corria para a linha de fundo atrás de um lançamento desviado de volta
+  batia na guarda (431°/s², P2 M11; agora ≤ 190); o L2 conta a bola alta até a altura que cabe na pose (acima dela, informativo, como
+  o M2). Lição: um limite de velocidade aplicado depois do teto de aceleração fura o teto; o eixo que freia pede prioridade, e a curva
+  usa a posição que a integração vai dar.
 - **As telas da categoria F** (itens 82, 83, 94, 96, 97, 103, 104, 105 e 110; PR #674; contrato "As telas da categoria F"; "Depende
   do dono" 51): a Ajuda virou um submenu da pausa (abas por meio, só a lista rola); com a pausa, a Ajuda ou o editor abertos o 3D só
   redesenha no `main.js redesenharPausa()` — peça nova da pausa que muda o que se vê atrás dela chama ele; o capitão é o `capitao.js

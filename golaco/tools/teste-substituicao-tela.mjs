@@ -20,8 +20,11 @@
 //   T9 celular 844×390 Média: p95 da CPU do quadro na cena ≤ p95 do jogo + 1 ms; chamadas de desenho ≤ jogo + 3 (sem
 //      contar a malha perto da torcida — a densidade real do item 69, PR 3: 1 chamada quando a câmera está perto da
 //      arquibancada, que o teste-estadio 14b/14d confere e o orçamento do 3D de perto paga; a main já ficava no teto, 29 ×
-//      26); os programas de shader não aumentam na cena (pré-carga; a base contada depois do impostor da torcida e com a contagem
-//      parada — item 45, C15); 0 geometria e 0 textura a mais depois de 10 trocas;
+//      26 — nem os fotógrafos atrás do gol, item 48: 1 chamada com algum no quadro, que a TV do meio-campo não vê e alguns
+//      planos da cena veem; o teste-estadio 17 confere o custo deles); os programas de shader não aumentam na cena (pré-carga;
+//      a base contada depois do impostor da torcida e com a contagem parada — item 45, C15; o traço das marcas do item 91,
+//      escondido até o 1º lateral, compilado depois do 1º quadro: main.js aquecerTracos); 0 geometria e 0 textura a mais
+//      depois de 10 trocas;
 //   T10 a placa com ≥ 40 px de largura no celular no plano ENTRA, com os números certos;
 //   T11 com 2, 3, 4 e 5 trocas na mesma parada, cada par na faixa ≥ 1,5 s (cena + jogo) e nenhuma página por < 0,5 s
 //       seguidos (contraprova de 14/10: com 4 e 5 um par NUNCA aparecia; no fim do ENTRA uma página piscava 0,1 s);
@@ -475,22 +478,27 @@ for (const L of roda('L') ? LAYOUTS.filter(L => !telas || telas.some(t => L.nome
             // a malha perto da torcida (a densidade real, item 69 PR 3: render/torcida.js definirPerto) é 1 chamada quando tem
             // gente (visible = k > 0, sem recorte): fora da conta da cena, que mede o lado de cá e a placa
             const perto = () => ((g.estadio?.impostor?.torcida?.perto ?? 0) > 0 ? 1 : 0);
-            let cham = 0, pertoJ = 0;
-            for (let i = 0; i < 300; i++) { g.relogio.avancar(1000 / 60, { desenhar: false }); if (i % 50 === 0) { g.relogio.avancar(1000 / 60, { desenhar: true }); const p = perto(); pertoJ = Math.max(pertoJ, p); cham = Math.max(cham, g.estado().desenhoChamadas - p); } }
+            // os fotógrafos atrás do gol (item 48): 1 chamada com algum no quadro e +1 do brilho do flash enquanto dispara — a
+            // TV do jogo medida (o meio-campo) não chega neles e a câmera da cena chega em alguns planos: fora das duas contas
+            // (o teste-estadio 17 confere o custo deles), senão a comparação deixa de ser igual com igual
+            const fot = () => { const f = g.estadio?.fotografos?.info; return f ? (f.perto + f.longe > 0 ? 1 : 0) + (f.brilhos > 0 ? 1 : 0) : 0; };
+            let cham = 0, pertoJ = 0, fotJ = 0;
+            for (let i = 0; i < 300; i++) { g.relogio.avancar(1000 / 60, { desenhar: false }); if (i % 50 === 0) { g.relogio.avancar(1000 / 60, { desenhar: true }); const p = perto(), f = fot(); pertoJ = Math.max(pertoJ, p); fotJ = Math.max(fotJ, f); cham = Math.max(cham, g.estado().desenhoChamadas - p - f); } }
             const jogo = g.medirQuadro({ zerar: true });
             g.substituicaoDeTeste({ parada: 'lateral' });
             let q = 0;
             while (!g.cenaSubst.ativo && q < 400) { g.relogio.avancar(1000 / 60, { desenhar: false }); q++; }
             g.medirQuadro({ zerar: true }); g.cenaSubst.zerarCusto();
-            let chamC = 0, n = 0, pertoC = 0;
-            while (g.cenaSubst.ativo && n < 500) { g.relogio.avancar(1000 / 60, { desenhar: false }); n++; if (n % 25 === 0) { g.relogio.avancar(1000 / 60, { desenhar: true }); const p = perto(); pertoC = Math.max(pertoC, p); chamC = Math.max(chamC, g.estado().desenhoChamadas - p); } }
-            return { jogo: jogo.cpu, cena: g.medirQuadro({ zerar: true }).cpu, custo: g.cenaSubst.custo, cham, chamC, n, pertoJ, pertoC };
+            let chamC = 0, n = 0, pertoC = 0, fotC = 0;
+            while (g.cenaSubst.ativo && n < 500) { g.relogio.avancar(1000 / 60, { desenhar: false }); n++; if (n % 25 === 0) { g.relogio.avancar(1000 / 60, { desenhar: true }); const p = perto(), f = fot(); pertoC = Math.max(pertoC, p); fotC = Math.max(fotC, f); chamC = Math.max(chamC, g.estado().desenhoChamadas - p - f); } }
+            return { jogo: jogo.cpu, cena: g.medirQuadro({ zerar: true }).cpu, custo: g.cenaSubst.custo, cham, chamC, n, pertoJ, pertoC, fotJ, fotC };
           });
           if (!melhor || r.cena.p95 - r.jogo.p95 < melhor.cena.p95 - melhor.jogo.p95) melhor = r;
           if (r.cena.p95 <= r.jogo.p95 + 1) break;
         }
         meta('T9 celular: p95 da CPU do quadro na cena ≤ p95 do jogo + 1 ms', `cena ${f2(melhor.cena.p95)} ms (média ${f2(melhor.cena.media)}; a cena ${f2(melhor.custo.msPorTick)} ms/tick) × jogo ${f2(melhor.jogo.p95)} ms`, '≤ jogo + 1', melhor.cena.p95 <= melhor.jogo.p95 + 1);
-        meta('T9 celular: chamadas de desenho na cena ≤ jogo + 3 (lado de cá + placa; sem a malha perto da torcida)', `cena ${melhor.chamC}${melhor.pertoC ? ' + 1 da malha perto' : ''} (a 1ª medida: ${chamCena}) × jogo ${melhor.cham}${melhor.pertoJ ? ' + 1 da malha perto' : ''}`, `≤ ${melhor.cham + 3}`, melhor.chamC <= melhor.cham + 3);
+        const extra = (p, f) => `${p ? ' + 1 da malha perto' : ''}${f ? ` + ${f} dos fotógrafos` : ''}`;
+        meta('T9 celular: chamadas de desenho na cena ≤ jogo + 3 (lado de cá + placa; sem a malha perto da torcida nem os fotógrafos)', `cena ${melhor.chamC}${extra(melhor.pertoC, melhor.fotC)} (a 1ª medida: ${chamCena}) × jogo ${melhor.cham}${extra(melhor.pertoJ, melhor.fotJ)}`, `≤ ${melhor.cham + 3}`, melhor.chamC <= melhor.cham + 3);
         // a mesma sequência duas vezes: "só a faixa" (o que o JOGO sobe para a GPU na 1ª vez que aparece — o anel do
         // "próximo da troca" na defesa — fica nesta) e depois com a cena (o que crescer aqui é da cena)
         const lotesMem = ligada => pg.evaluate(ligada => {
