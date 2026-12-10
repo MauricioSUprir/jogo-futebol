@@ -223,6 +223,9 @@ export function criarTigela(P, opc = {}) {
   atlas.wrapS = atlas.wrapT = THREE.ClampToEdgeWrapping;
   const mat = new THREE.MeshLambertMaterial({ map: atlas, emissiveMap: atlas, emissive: 0xffffff, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
   comLed(mat, L.U);
+  // o forro sem o verde da grama (o lote 2 dos estádios: render/estadio-generico.js comForroNeutro, que o material de antes da
+  // estrutura recebe; sem ele na genérica, nada)
+  G.comForroNeutro?.(mat);
   const est = g.getObjectByName('cobertura-estrutura');
   const d = pecasTM(P, q);
   if (est) {
