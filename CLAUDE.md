@@ -1154,12 +1154,10 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   - uma mudança só com o botão muda o caminho das partidas dos testes que apertam botões aleatórios (o D2 do `teste-dois-humanos`): medir
     base × PR com mais sementes antes de concluir — lá era a corrida do item 70 que muda de alvo (a meta passou a medir o COMEÇO da
     cobrança; o achado virou o item 143).
-- **O tiro de meta curto da IA pelo controlado e as fotos do TM sem crédito (itens 143 e 144, PR #681; "Depende do dono" 61):** quando a
-  cobrança é da IA pelo controlado (`iaCobra`: a demo, o bit IA do online, o Simular o resto), o que a montagem decide pela "pessoa" olha a
-  marca da IA na entrada (`m.iaNaEntrada`), não só o controlado — a corrida que "mudava de alvo" era o ponto de partida do longo da pessoa
-  usado pela IA na saída curta (o rastreio tick a tick mostrou o rumo fixo). No TM, foto com linha órfã (o jogador trocou de clube e o jpg
-  mudou de nome) se confere de novo — 2 de 28 eram de outras pessoas —, e o `legacy-total-match/ferramentas/testar-creditos.mjs` (no CI do
-  TM) cobra foto ↔ linha de crédito.
+- **As fotos do TM sem crédito (item 144, PR #681; "Depende do dono" 61):** foto com linha órfã (o jogador trocou de clube e o jpg mudou
+  de nome) se confere de novo — 2 de 28 eram de outras pessoas —, e o `legacy-total-match/ferramentas/testar-creditos.mjs` (no CI do TM)
+  cobra foto ↔ linha de crédito. (O item 143, o tiro de meta curto da IA pelo controlado, saiu deste PR: uma mudança que muda o caminho das
+  partidas IA × IA reprova testes de semente fixa; triagem base × PR em cada um antes do PR próprio.)
 - **Tempo de jogo e dificuldade (item 33)** (dono, 17/10: "editar o TEMPO de jogo e a DIFICULDADE"; contrato "Tempo de jogo e
   dificuldade", `PESQUISA-DIFICULDADE.md` §11, PR #618): 3, 4, 5, 6, 8 ou 10 min por tempo (padrão 4; `partida.js mudarDuracao`,
   puro, mantém o minuto e o segundo do relógio; recusa online, Livre, Pênaltis e fim) e Fácil/Normal/Difícil/Lenda SÓ contra a
