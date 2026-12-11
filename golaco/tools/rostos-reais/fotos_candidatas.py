@@ -108,6 +108,9 @@ def categoria(cat, prof, base, vistos, arquivos):
 def data_do_nome(t):
     m = re.search(r'(20[012]\d)[-_ .]?([01]\d)[-_ .]?([0-3]\d)', t)
     if m and 1 <= int(m.group(2)) <= 12 and 1 <= int(m.group(3)) <= 31: return (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    # (11/12) o dia, o mês e o ano ("Sander Berge 09052026", "13.11.2025"): sem isto a foto ia para o fim da fila, sem data
+    m = re.search(r'(?<!\d)([0-3]\d)[-_ .]?([01]\d)[-_ .]?(20[012]\d)(?!\d)', t)
+    if m and 1 <= int(m.group(2)) <= 12 and 1 <= int(m.group(1)) <= 31: return (int(m.group(3)), int(m.group(2)), int(m.group(1)))
     m = re.search(r'\b(20[012]\d)\b', t)
     return (int(m.group(1)), 0, 0) if m else None
 MESES = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
@@ -215,7 +218,7 @@ for arq in ALVOS:
     # a foto do TM (o arquivo do Commons que o TM mostra; o mesmo jogador por construção): BUSCA_TM, na frente da fila
     mt = re.search(r'https://commons\.wikimedia\.org/wiki/File(?::|%3A)(\S+)', l)
     tm_tit = ('File:' + urllib.parse.unquote(mt.group(1)).replace('_', ' ')) if mt else None
-    arquivos = {}
+    arquivos = {}; fichas = []
     if BUSCA_TM and tm_tit and IMG.search(tm_tit) and tm_tit not in EXCLUI and not DOC.search(tm_tit): arquivos[tm_tit] = 0
     if not SO_TM:
         if not q: ent['erro'] = 'sem wikidata'; ent['fim'] = True; RES[arq] = ent; continue
@@ -250,7 +253,13 @@ for arq in ALVOS:
     # filtros, para a licença, o autor e a data: as páginas do Commons dão 429 bem antes das miniaturas)
     for x in cands:
         if not x['data']: x['data'] = (0, 0, 0)
-    cands.sort(key=lambda x: (x['titulo'] == tm_tit and BUSCA_TM, tuple(x['data'])), reverse=True)
+    # (11/12) com a categoria (P373) lida de novo, a fila de um jogador famoso tem 150+ arquivos, quase todos fotos do jogo com
+    # vários jogadores e o rosto pequeno ou de lado ("Dan Burn and Sander Berge 07112026"); as BUSCA_N avaliadas iam nas mais
+    # novas delas e as fotos dele sozinho ficavam de fora (o Sander Berge perdeu as 3 de antes). Na frente, o título com o
+    # NOME dele e sem outra pessoa (sem "and", vírgula, "&", " e ", " y ", " und ", " et "); depois o nome; depois a data
+    nomeado = lambda t: bool(fichas) and any(f in sem_acento(t) for f in fichas)
+    sozinho = lambda t: nomeado(t) and not re.search(r'\b(and|e|y|und|et)\b|,|&', re.sub(r'\.[a-z]+$', '', t[5:].lower()))
+    cands.sort(key=lambda x: (x['titulo'] == tm_tit and BUSCA_TM, sozinho(x['titulo']), nomeado(x['titulo']), tuple(x['data'])), reverse=True)
     ent['candidatos'] = len(arquivos); ent['com_data'] = len(cands)
     os.makedirs(os.path.join(saida, arq[:-4]), exist_ok=True)
     for cnd in cands[:NCAND]:
