@@ -5001,8 +5001,8 @@ const chaveDaFoto = p => {
   const m = typeof p?.foto === 'string' ? /\/assets\/jogadores\/([a-z0-9-]+__[a-z0-9-]+)\.jpg(?:[?#]|$)/.exec(p.foto) : null;
   return m ? m[1] : null;
 };
-// as ligas que esta partida precisa (item 54, a partir da 3\u00aa liga \u2014 "Depende do dono" 56, L6): as das FOTOS dos jogadores de
-// cada time; o time sem foto nenhuma (o pedido sem as fotos, por falta de espa\u00e7o no localStorage do TM) pede todas, como antes
+// as ligas que esta partida precisa (item 54, a partir da 3ª liga — "Depende do dono" 56, L6): as das FOTOS dos jogadores de
+// cada time; o time sem foto nenhuma (o pedido sem as fotos, por falta de espaço no localStorage do TM) pede todas, como antes
 function ligasDoPedido() {
   const ls = new Set();
   for (const t of [PEDIDO_TM?.home, PEDIDO_TM?.away]) {
@@ -5016,7 +5016,7 @@ function ligarRostosReais() {
   const base = new URL('../assets/rostos-reais/', import.meta.url);
   // (o penteado e a cor do cabelo tirados da foto: <liga>-cabelo.json, por chave da foto do TM; render/cabelos-dados.js)
   const json = arq => fetch(new URL(arq, base)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
-  // (s\u00f3 os \u00edndices das ligas das fotos do pedido: com 8 ligas seriam ~200 KB com gzip em toda partida pro)
+  // (só os índices das ligas das fotos do pedido: com 8 ligas seriam ~200 KB com gzip em toda partida pro)
   const ligas = ligasDoPedido();
   if (!ligas.length) return;
   Promise.all(ligas.map(l => Promise.all([json(l + '.json'), json(l + '-cabelo.json')]).then(t => [l, ...t])))
