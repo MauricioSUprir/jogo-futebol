@@ -1,0 +1,1212 @@
+[
+ {
+  "chave": "alanya oba stadium",
+  "lote": 4,
+  "nome_oficial": "Alanya Oba Stadium",
+  "capacidade": 10000,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Ana Tribün",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Kapalı Tribün",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 11,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kuzey Tribünü",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Güney Tribünü",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#d9dcdf",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "O teto claro em volta (a foto aérea do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#a9472f",
+   "descricao": "Concreto claro com os pilares de tijolo na entrada (a foto aérea do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#ef7d1a",
+    "#1f7a3a"
+   ],
+   "padrao": "misto",
+   "texto": "Laranja e verde do Alanyaspor"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Oba, nos morros de pinheiros acima de Alanya (a foto aérea do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 66.1,
+  "foto_confere": true,
+  "notas": "Bacia fechada com o teto em volta (a foto aérea do TM; OSM: diagonais 32–34 m); 9.789 lugares (Wikipédia). Profundidades × 0,6 pela capacidade (a grade do jogo ficava em 1,61 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Alanya_Oba_Stadium",
+   "http://www.wikidata.org/wiki/Q12808383",
+   "https://www.openstreetmap.org/relation/6970589",
+   "https://www.openstreetmap.org/way/617590531",
+   "foto do TM (tr-alanyaspor.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "basaksehir fatih terim stadium",
+  "lote": 4,
+  "nome_oficial": "Başakşehir Fatih Terim Stadium",
+  "capacidade": 17000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Ana Tribün",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com os 30 camarotes (Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Kapalı Tribün",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kuzey Tribünü",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Güney Tribünü",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 24,
+   "notas": "Teto em volta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#ef7d1a",
+   "descricao": "Painéis claros com o laranja do Başakşehir.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#ef7d1a",
+    "#1f3557"
+   ],
+   "padrao": "misto",
+   "texto": "Laranja e azul-marinho do Başakşehir"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Başakşehir, entre os conjuntos de prédios da periferia de Istambul.",
+   "marcos": []
+  },
+  "orientacao_graus": 178.9,
+  "foto_confere": true,
+  "notas": "De 2014 (Arima Architects; Wikipédia: 17.156); bacia fechada.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Ba%C5%9Fak%C5%9Fehir_Fatih_Terim_Stadium",
+   "http://www.wikidata.org/wiki/Q17182993",
+   "https://www.openstreetmap.org/relation/11834405",
+   "https://www.openstreetmap.org/way/707893822",
+   "foto do TM (tr-basaksehir.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "caykur didi stadium",
+  "lote": 4,
+  "nome_oficial": "Çaykur Didi Stadium",
+  "capacidade": 15000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Ana Tribün",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com os 12 camarotes (Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Kapalı Tribün",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kuzey Tribünü",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Güney Tribünü",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 22,
+   "notas": "Teto em volta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto claro com o verde e azul do Rizespor.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#1d4f91"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e azul do Çaykur Rizespor"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "orla",
+   "relevo": "montanhas",
+   "agua": "mar",
+   "descricao": "No aterro da beira do mar Negro, em Rize, com as montanhas do Kaçkar atrás.",
+   "marcos": [
+    "mar Negro"
+   ]
+  },
+  "orientacao_graus": 157.5,
+  "foto_confere": false,
+  "notas": "De 2009, no aterro sobre o mar (Wikipédia: 14.879); bacia fechada (OSM: diagonais 22–24 m). Sem foto no TM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Rize_City_Stadium",
+   "http://www.wikidata.org/wiki/Q1420267",
+   "https://www.openstreetmap.org/relation/7098504",
+   "https://www.openstreetmap.org/way/482088676"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "corum city stadium",
+  "lote": 4,
+  "nome_oficial": "Çorum City Stadium",
+  "capacidade": 15000,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Ana Tribün",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Kapalı Tribün",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kuzey Tribünü",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Güney Tribünü",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 22,
+   "notas": "Teto em volta."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#c8102e",
+   "descricao": "Painéis claros com o vermelho do Çorum.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e preto do Çorum FK"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Na saída de Çorum, na Anatólia, entre campos e morros.",
+   "marcos": []
+  },
+  "orientacao_graus": 10.1,
+  "foto_confere": false,
+  "notas": "Um dos estádios novos de cidade (Bahadır Kul; Wikipédia: 13.119); cantos fechados (OSM: diagonais 34–48 m). Sem foto no TM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/%C3%87orum_City_Stadium",
+   "http://www.wikidata.org/wiki/Q109452443",
+   "https://www.openstreetmap.org/relation/12078203",
+   "https://www.openstreetmap.org/way/887612863"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "recep tayyip erdogan stadium",
+  "lote": 4,
+  "nome_oficial": "Recep Tayyip Erdoğan Stadium",
+  "capacidade": 14000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Ana Tribün",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Kapalı Tribün",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kuzey Tribünü",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Güney Tribünü",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "membrana",
+   "cor": "#eeeeea",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "Os tetos brancos de lona (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e6e8ea",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto branco com o azul-marinho do Kasımpaşa.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul-marinho e branco do Kasımpaşa"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "mar",
+   "descricao": "No vale de Kasımpaşa, entre as casas das encostas, com o Corno de Ouro e a cidade velha ao fundo (a foto do TM).",
+   "marcos": [
+    "Corno de Ouro"
+   ]
+  },
+  "orientacao_graus": 57.0,
+  "foto_confere": true,
+  "notas": "O estádio apertado no vale (OSM: 20–29 m além das laterais); também a casa do Eyüpspor.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Recep_Tayyip_Erdo%C4%9Fan_Stadium",
+   "http://www.wikidata.org/wiki/Q1770357",
+   "https://www.openstreetmap.org/way/35411079",
+   "https://www.openstreetmap.org/way/224685355",
+   "foto do TM (tr-eyupspor.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "avanhard stadium",
+  "lote": 4,
+  "nome_oficial": "Avanhard Stadium",
+  "capacidade": 12000,
+  "tipo": "pequeno",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 10
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zakhidna",
+    "aneis": 2,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": true,
+    "notas": "A principal refeita em 2022, descoberta, com as cadeiras vermelhas e pretas (a foto do Commons)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Skhidna",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Pivnichna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Pivdenna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "nenhuma",
+   "material": "nenhum",
+   "cor": null,
+   "sustentacao": "nenhuma",
+   "altura_m": null,
+   "notas": "Descoberto (a foto do Commons)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#c8102e",
+   "descricao": "Concreto com o vermelho e preto do Veres.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho e preto do Veres (a foto do Commons)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "Os postes de luz: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No centro de Rivne, ao lado das ruínas do palácio Lubomirski.",
+   "marcos": []
+  },
+  "orientacao_graus": 157.3,
+  "foto_confere": true,
+  "notas": "Reconstruído em 2021–22 (o 1º jogo da Premier-liha em 2022); 4.650 lugares no futebol (Wikipédia), a base dá 12.000. A foto do TM era o Avanhard de Uzhhorod: trocada pela de Rivne (Rivne Oblast State Administration, CC BY-SA 4.0).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Avanhard_Stadium_(Rivne)",
+   "http://www.wikidata.org/wiki/Q4055343",
+   "https://www.openstreetmap.org/relation/2684107",
+   "https://www.openstreetmap.org/way/260299479",
+   "foto do TM (ru-veres-rivne.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "bukovyna stadium",
+  "lote": 4,
+  "nome_oficial": "Bukovyna Stadium",
+  "capacidade": 12000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "abertos",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zakhidna",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": true,
+    "notas": "(OSM: 126 × 14 m, 2 andares.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Skhidna",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "BUKOVYNA CHERNIVTSI em letras nas cadeiras (a foto do TM; OSM: 128 × 13 m)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Pivnichna",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Pivdenna",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada."
+   }
+  ],
+  "cobertura": {
+   "tipo": "nenhuma",
+   "material": "nenhum",
+   "cor": null,
+   "sustentacao": "nenhuma",
+   "altura_m": null,
+   "notas": "Descoberto (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "aberto",
+   "cor": "#d6d2c8",
+   "cor2": "#1d4f91",
+   "descricao": "As arquibancadas abertas de concreto.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul com BUKOVYNA CHERNIVTSI em branco (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As torres de luz: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Chernivtsi, entre árvores e casas (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 154.5,
+  "foto_confere": true,
+  "notas": "Duas arquibancadas compridas ao longo da pista (OSM), as cabeceiras sem lugares. Profundidades × 1,55 pela capacidade (a grade do jogo ficava em 0,53 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Bukovyna_Stadium",
+   "http://www.wikidata.org/wiki/Q4987032",
+   "https://www.openstreetmap.org/way/435163857",
+   "https://www.openstreetmap.org/way/190018248",
+   "foto do TM (ru-bukovyna-chernivtsi.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "cherkasy arena",
+  "lote": 4,
+  "nome_oficial": "Cherkasy Arena",
+  "capacidade": 10321,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zakhidna",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 11,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com um teto curto no meio."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Skhidna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Pivnichna",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Pivdenna",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 16,
+   "notas": "Só o meio da principal coberto.",
+   "comprimento_m": 50
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "setores",
+   "texto": "Azul com setores vermelhos e brancos (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As torres de luz: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "No centro de Cherkasy, perto do Dnipro.",
+   "marcos": [
+    "rio Dnipro"
+   ]
+  },
+  "orientacao_graus": 178.7,
+  "foto_confere": true,
+  "notas": "O antigo estádio central com a pista vermelha, reformado em 2011 (Wikipédia; a foto do TM). Profundidades × 0,6 pela capacidade (a grade do jogo ficava em 1,53 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Cherkasy_Arena",
+   "http://www.wikidata.org/wiki/Q2507017",
+   "https://www.openstreetmap.org/way/104138813",
+   "https://www.openstreetmap.org/way/243584235",
+   "foto do TM (ru-lnz-cherkasy.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "lobanovskyi dynamo stadium",
+  "lote": 4,
+  "nome_oficial": "Valeriy Lobanovskyi Dynamo Stadium",
+  "capacidade": 16873,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zakhidna",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, com o prédio e um teto curto (as fotos do Commons)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Skhidna",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "1927 ДИНАМО em letras nas cadeiras (a foto aérea do Commons)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Pivnichna",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Pivdenna",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "Só o meio da principal coberto.",
+   "comprimento_m": 70
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e8e2d4",
+   "cor2": "#1d4f91",
+   "descricao": "O concreto claro de 1933 com a colunata da entrada e o azul do Dynamo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul com 1927 ДИНАМО em branco (a foto aérea do Commons)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As 4 torres de luz de treliça em pirâmide: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "No parque Mariinskyi, na encosta de Pechersk, acima do Dnipro (a foto aérea do Commons).",
+   "marcos": [
+    "rio Dnipro",
+    "Parque Mariinskyi"
+   ]
+  },
+  "orientacao_graus": 40.2,
+  "foto_confere": true,
+  "notas": "A bacia oval com a pista azul, no parque (a foto aérea do Commons). A foto do TM era o Estádio Olímpico (NSC Olimpiyskiy): trocada pela do Dynamo (KyivMax, CC BY-SA 4.0).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Valeriy_Lobanovskyi_Dynamo_Stadium",
+   "http://www.wikidata.org/wiki/Q669347",
+   "https://www.openstreetmap.org/way/171607583",
+   "foto do TM (ru-dynamo-kyiv.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "slavutych arena",
+  "lote": 4,
+  "nome_oficial": "Slavutych-Arena",
+  "capacidade": 12000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zakhidna",
+    "aneis": 2,
+    "altura_m": 13,
+    "profundidade_m": 17,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Skhidna",
+    "aneis": 2,
+    "altura_m": 11,
+    "profundidade_m": 15,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Pivnichna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Pivdenna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 24,
+   "notas": "As duas laterais com os tetos de treliça (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#e3b04b",
+   "descricao": "Concreto claro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#e3b04b",
+    "#8c9096"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo-ouro com cinza (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "No distrito Dniprovskyi de Zaporizhzhia, perto do Dnipro.",
+   "marcos": [
+    "rio Dnipro"
+   ]
+  },
+  "orientacao_graus": 177.6,
+  "foto_confere": true,
+  "notas": "De 2006; as laterais altas cobertas e as cabeceiras baixas (a foto do TM; OSM: diagonais 16–24 m). Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,35 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Slavutych-Arena",
+   "http://www.wikidata.org/wiki/Q1747436",
+   "https://www.openstreetmap.org/way/95359781",
+   "foto do TM (ru-zorya-luhansk.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "arena khimki",
+  "lote": 4,
+  "nome_oficial": "Arena Khimki",
+  "capacidade": 18636,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zapadnaya",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 141 × 47 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Vostochnaya",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 114 × 25 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Severnaya",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 80 × 20 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Yuzhnaya",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 80 × 20 m.)"
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 24,
+   "notas": "As quatro cobertas, as treliças à mostra (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis claros com o azul.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#6cace4",
+    "#1d4f91"
+   ],
+   "padrao": "misto",
+   "texto": "Azul-claro e azul (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Khimki, entre prédios de 9 andares e o ginásio de basquete (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 32.4,
+  "foto_confere": true,
+  "notas": "De 2008 (Maritimo Group); dois cantos fechados (OSM: diagonais 25–26 m e 6 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Arena_Khimki",
+   "http://www.wikidata.org/wiki/Q641333",
+   "https://www.openstreetmap.org/way/317135661",
+   "https://www.openstreetmap.org/way/48521440",
+   "foto do TM (rus-rodina-moscou.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "gazovik stadium",
+  "lote": 4,
+  "nome_oficial": "Gazovik Stadium",
+  "capacidade": 10046,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zapadnaya",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Vostochnaya",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "ОРЕНБУРГ em letras nas cadeiras (a foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Severnaya",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Yuzhnaya",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#5b7fb0",
+   "sustentacao": "balanco",
+   "altura_m": 14,
+   "notas": "Os tetos azuis (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis claros com o azul do Orenburg.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul com ОРЕНБУРГ em branco (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Orenburg, entre casas e prédios (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 1.6,
+  "foto_confere": true,
+  "notas": "Ampliado em 2016 e 2022 (Wikipédia); apertado (OSM: 16–18 m além das linhas).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Gazovik_Stadium_(Orenburg)",
+   "http://www.wikidata.org/wiki/Q4131718",
+   "https://www.openstreetmap.org/way/1227884631",
+   "https://www.openstreetmap.org/way/1227884630",
+   "foto do TM (rus-orenburg.jpg)"
+  ],
+  "confianca": "media"
+ }
+]

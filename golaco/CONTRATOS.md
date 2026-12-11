@@ -3735,10 +3735,15 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
   estr}, fach: {estilo, cor, cor2, led}, cad: [cores], padrao, marcas: [{tipo, lado?, n?, alto?, cor?}], entorno: {tipo,
   relevo, agua, lado?}, pistaCor?, piso?, orientacao?, capacidade, letreiro}`, gerado por `tools/estadios/gerar-formas.mjs` a
   partir da pesquisa (`tools/estadios/pesquisa-forma-*.json`: os agentes com a foto do TM e 2+ fontes por estádio) e dos
-  ajustes da revisão contra as fotos (`tools/estadios/ajustes-forma.json`, por cima).
+  ajustes da revisão contra as fotos (`tools/estadios/ajustes-forma.json`, por cima). Regras do gerador pelo `lote` da
+  entrada da pesquisa (as formas dos lotes já revistos ficam iguais byte a byte): a 2ª cor dos painéis neutra (`cor2Paineis`,
+  lote ≥ 3) e, com a cobertura parcial ou nenhuma e sem `torres_luz` na pesquisa, as 2 torres de luz do lado de lá (lote ≥ 4:
+  sem elas o desenho põe um poste a cada 7,5° no alto das arquibancadas descobertas — uma cerca no plano de dentro e no geral
+  do pré-jogo — e, na família `pequeno`, as 4 torres de canto, 2 delas do lado de cá).
 - **Campos da revisão** (21/10, os defeitos repetidos que a revisão contra as fotos achou): `cob.comp` (m coberto no meio de
   cada lado coberto: a marquise só no centro da principal; `cobEm` devolve null fora dele, a chapa, os sólidos e a sombra
-  seguem); `fach.estilo 'talude'` (o barranco de grama — ou de pedra, com a cor escura — do topo da arquibancada ao chão,
+  seguem; desde o lote 4 do item 55 o gerador lê da pesquisa, `cobertura.comprimento_m`, e sem ele a chave nem entra);
+  `fach.estilo 'talude'` (o barranco de grama — ou de pedra, com a cor escura — do topo da arquibancada ao chão,
   `dTal` = 0,95 × a altura, 5–20 m, com a escadaria; a fachada vira esse barranco, o `rFach` passa a ser a base dele e a
   entrada principal é o bloco `portal` com a placa no lado de cá); `fach.casca false` (a membrana sem a casca abaulada); o
   `concreto` é o MURO do estádio (pilares a cada 6 m, a fresta de ventilação no alto, uma seteira por pano: antes as
@@ -3754,7 +3759,7 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
   lugares no degrau e fora dos sólidos, G3 festa, G4 câmera de TV, G5 trilhos do pré-jogo, G6 clássico, G7 desempenho, G8 sem
   forma nada muda, G9 os homônimos: o da mesma cidade com a forma da principal e os do Brasil com forma válida — os de outra
   cidade com forma entram em G1–G7 como "<chave>|<cidade>"; G10 os lotes entregues do item 55, a lista FIXA de cada lote em
-  `tools/estadios/lotes.json`, e toda entrada acima do `piso` do menor lote entregue — 30 mil no lote 2, 20 mil no lote 3 — com
+  `tools/estadios/lotes.json`, e toda entrada acima do `piso` do menor lote entregue — 30 mil no lote 2, 20 mil no lote 3, 10 mil no lote 4 — com
   forma válida); `teste-prejogo` item 14 com os Aflitos;
   prints de conferência `tools/prints-estadios.mjs` (`--retomar`, `--dpr`).
 - **O forro da cobertura** (revisão do lote 2 do item 55): a face virada para baixo só recebe a luz do hemisfério de baixo, a
