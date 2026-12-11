@@ -1,0 +1,2120 @@
+[
+ {
+  "chave": "eintracht stadion",
+  "lote": 3,
+  "nome_oficial": "Eintracht-Stadion",
+  "capacidade": 23325,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A nova principal de 2008, com o prédio azul e amarelo atrás (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegengerade",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Südkurve",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A curva da torcida."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Nordkurve",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d4d7da",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Tetos sobre as retas e as curvas, os cantos baixos."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#2f6fb3",
+   "cor2": "#fde100",
+   "descricao": "O prédio da principal em vidro azul com o amarelo do Eintracht (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e azul do Eintracht"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na Hamburger Straße, no norte de Braunschweig, entre o parque e a cidade.",
+   "marcos": []
+  },
+  "orientacao_graus": 172.4,
+  "foto_confere": true,
+  "notas": "Estádio de atletismo (a pista de tartan vermelho no OSM) com as retas cobertas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Eintracht-Stadion",
+   "http://www.wikidata.org/wiki/Q662597",
+   "https://www.openstreetmap.org/way/110564704",
+   "https://www.openstreetmap.org/way/10801502",
+   "foto do TM (de2-eintracht-braunschweig.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "leag energie stadion",
+  "lote": 3,
+  "nome_oficial": "LEAG Energie Stadion",
+  "capacidade": 22528,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 23 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegengerade",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordwand",
+    "aneis": 1,
+    "altura_m": 11,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Arquibancada de pé."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südkurve",
+    "aneis": 1,
+    "altura_m": 11,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Teto na principal e na Gegengerade; os fundos de pé, abertos."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#c9c5bd",
+   "cor2": "#c8102e",
+   "descricao": "Concreto e o vermelho do Energie Cottbus.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do Energie (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "No Sportzentrum de Cottbus, entre árvores, perto do Spree.",
+   "marcos": [
+    "rio Spree"
+   ]
+  },
+  "orientacao_graus": 158.2,
+  "foto_confere": true,
+  "notas": "O antigo Stadion der Freundschaft (10.949 lugares sentados; o resto de pé). Profundidades × 1,1 pela capacidade (a grade do jogo ficava em 0,61 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadion_der_Freundschaft_(Cottbus)",
+   "http://www.wikidata.org/wiki/Q290234",
+   "https://www.openstreetmap.org/way/150076813",
+   "foto do TM (de2-energie-cottbus.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "millerntor stadion",
+  "lote": 3,
+  "nome_oficial": "Millerntor-Stadion",
+  "capacidade": 29546,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "39 camarotes."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegengerade",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A maior, grande parte de pé."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Südtribüne",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Nordtribüne",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#5a5f66",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "Tetos escuros sobre os 4 lados, os cantos fechados (a foto aérea do TM)."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#7a3b30",
+   "cor2": "#e9e7e2",
+   "descricao": "Tijolo vermelho-escuro e painéis brancos (a foto aérea do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#6b4a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Marrom e branco do St. Pauli"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres",
+    "descricao": "O bunker antiaéreo de Heiligengeistfeld ao lado, a torre de concreto",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Heiligengeistfeld, em St. Pauli, ao lado do bunker da Feldstraße e dos prédios do centro de Hamburgo.",
+   "marcos": [
+    "bunker da Feldstraße",
+    "Heiligengeistfeld"
+   ]
+  },
+  "orientacao_graus": 24.6,
+  "foto_confere": true,
+  "notas": "Reconstruído em fases (2006–2015) com os cantos fechados (a foto aérea do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Millerntor-Stadion",
+   "http://www.wikidata.org/wiki/Q339572",
+   "https://www.openstreetmap.org/way/381109520",
+   "https://www.openstreetmap.org/way/239069216",
+   "foto do TM (de2-fc-st-pauli.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "schucoarena",
+  "lote": 3,
+  "nome_oficial": "SchücoArena (Bielefelder Alm)",
+  "capacidade": 27332,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 30 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegengerade",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Südtribüne",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Ostwestfalentribüne",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Teto sobre os 4 lados (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#b9c1c7",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis cinza e azuis.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#1c1c1c",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul, preto e branco do Arminia (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No bairro de Bielefeld, ao pé da floresta de Teutoburgo.",
+   "marcos": [
+    "floresta de Teutoburgo"
+   ]
+  },
+  "orientacao_graus": 34.6,
+  "foto_confere": true,
+  "notas": "Reformada em 1996–2008 com os cantos fechados (OSM: diagonais 28–38 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Bielefelder_Alm",
+   "http://www.wikidata.org/wiki/Q706435",
+   "https://www.openstreetmap.org/way/19738505",
+   "https://www.openstreetmap.org/way/65184659",
+   "foto do TM (de2-arminia-bielefeld.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stadion an der alten forsterei",
+  "lote": 3,
+  "nome_oficial": "Stadion An der Alten Försterei",
+  "capacidade": 22012,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 6.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A nova principal de 2013."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegengerade",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "De pé."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Waldseite",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "De pé, do lado da floresta."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Wuhleseite",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "De pé."
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#ececea",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "O teto branco contínuo de 2009 sobre os 4 lados (a foto aérea do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d9d4c8",
+   "cor2": "#c8102e",
+   "descricao": "Concreto e o vermelho do Union.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do Union"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Na floresta da Wuhlheide, em Köpenick, perto do Spree (a foto aérea do TM).",
+   "marcos": [
+    "Wuhlheide",
+    "rio Spree"
+   ]
+  },
+  "orientacao_graus": 151.3,
+  "foto_confere": true,
+  "notas": "Quase todo de pé; os cantos fechados com o teto branco contínuo (a foto aérea do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadion_An_der_Alten_F%C3%B6rsterei",
+   "http://www.wikidata.org/wiki/Q749172",
+   "https://www.openstreetmap.org/way/43127006",
+   "https://www.openstreetmap.org/way/54268821",
+   "foto do TM (de-union-berlin.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "vonovia ruhrstadion",
+  "lote": 3,
+  "nome_oficial": "Vonovia Ruhrstadion",
+  "capacidade": 27599,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 6.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 23,
+    "profundidade_m": 25,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegengerade",
+    "aneis": 2,
+    "altura_m": 21,
+    "profundidade_m": 23,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Ostkurve",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 23,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Westkurve",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 21,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 24,
+   "notas": "Teto sobre os 4 lados e os cantos (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#cfcfcb",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto e o azul do Bochum.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "setores",
+   "texto": "Azul e branco do VfL Bochum (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na Castroper Straße, no centro de Bochum.",
+   "marcos": []
+  },
+  "orientacao_graus": 60.8,
+  "foto_confere": true,
+  "notas": "O caixote de 1979 com os cantos fechados (OSM: diagonais 25–34 m). Profundidades × 1,15 pela capacidade (a grade do jogo ficava em 0,65 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Ruhrstadion",
+   "http://www.wikidata.org/wiki/Q373769",
+   "https://www.openstreetmap.org/way/18690902",
+   "https://www.openstreetmap.org/way/181891214",
+   "foto do TM (de2-vfl-bochum.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "bluenergy stadium",
+  "lote": 3,
+  "nome_oficial": "Bluenergy Stadium (Stadio Friuli)",
+  "capacidade": 25144,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Centrale",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A de 1976, sob o arco de concreto."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Distinti",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Refeita em 2013–16, colada no campo."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e9ebec",
+   "sustentacao": "arco",
+   "altura_m": 34,
+   "notas": "O teto da principal pendurado no grande arco de concreto de 1976 e o teto novo de 2016 sobre o resto (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d6d0",
+   "cor2": "#1c1c1c",
+   "descricao": "Concreto claro com o arco e o preto do Udinese.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#9aa1a6",
+    "#1c1c1c",
+    "#fde100",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "As cadeiras em cinza, preto, branco e amarelo misturados (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "arco",
+    "descricao": "O arco de concreto sobre a tribuna principal, 1 arco branco",
+    "posicao": "principal"
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "No Rizzi, no norte de Údine, com os Alpes no horizonte.",
+   "marcos": [
+    "os Alpes"
+   ]
+  },
+  "orientacao_graus": 163.0,
+  "foto_confere": true,
+  "notas": "Refeito em 2013–16: as 3 arquibancadas novas coladas no campo e a principal sob o arco (Wikipédia, foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Friuli",
+   "http://www.wikidata.org/wiki/Q640031",
+   "https://www.openstreetmap.org/way/566753907",
+   "https://www.openstreetmap.org/way/124255724",
+   "foto do TM (it-udinese.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "gewiss stadium",
+  "lote": 3,
+  "nome_oficial": "New Balance Arena (Gewiss Stadium)",
+  "capacidade": 24950,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Ubi",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Rinascimento",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A curva da torcida, refeita em 2019."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "Teto sobre os 4 lados (a reconstrução de 2019–24)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#9aa0a6",
+   "cor2": "#1d4f91",
+   "descricao": "O caixote de lâminas verticais de metal cinza com o letreiro (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#1d4f91"
+   ],
+   "padrao": "faixas",
+   "texto": "Preto e azul da Atalanta"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No centro de Bérgamo, com a Città Alta no morro.",
+   "marcos": [
+    "Città Alta de Bérgamo"
+   ]
+  },
+  "orientacao_graus": 31.4,
+  "foto_confere": true,
+  "notas": "Reconstruído por partes (2019–24) com as arquibancadas coladas no campo (OSM: 27–43 m além do campo).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_di_Bergamo",
+   "http://www.wikidata.org/wiki/Q780526",
+   "https://www.openstreetmap.org/way/34835536",
+   "https://www.openstreetmap.org/way/43270093",
+   "foto do TM (it-atalanta.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "mapei stadium citta del tricolore",
+  "lote": 3,
+  "nome_oficial": "Mapei Stadium – Città del Tricolore",
+  "capacidade": 21584,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Sud",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Nord",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 16 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Est",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Ovest",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "arco",
+   "altura_m": 24,
+   "notas": "Teto contínuo pendurado em arcos brancos (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#d6d8d8",
+   "cor2": "#1f7a3a",
+   "descricao": "Painéis claros com o verde do Sassuolo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Preto, verde e branco (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na periferia de Reggio Emilia, entre campos e a autoestrada A1.",
+   "marcos": [
+    "autoestrada A1"
+   ]
+  },
+  "orientacao_graus": 166.7,
+  "foto_confere": true,
+  "notas": "O antigo Stadio Giglio (1995), de cantos fechados (OSM: diagonais 30–34 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Mapei_Stadium_%E2%80%93_Citt%C3%A0_del_Tricolore",
+   "http://www.wikidata.org/wiki/Q1887221",
+   "https://www.openstreetmap.org/way/67657560",
+   "https://www.openstreetmap.org/way/177767516",
+   "foto do TM (it-sassuolo.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "orogel stadium dino manuzzi",
+  "lote": 3,
+  "nome_oficial": "Orogel Stadium – Dino Manuzzi",
+  "capacidade": 20194,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 6.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Centrale",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Distinti",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Mare",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Ferrovia",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "trelica",
+   "altura_m": 20,
+   "notas": "Teto sobre os 4 lados (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d6d0",
+   "cor2": "#1c1c1c",
+   "descricao": "Concreto claro com o preto e branco do Cesena.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2f2f0",
+    "#1c1c1c"
+   ],
+   "padrao": "mosaico",
+   "texto": "Branco com CESENA FC em preto (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Cesena, entre o bairro e a ferrovia.",
+   "marcos": [
+    "ferrovia Bolonha–Ancona"
+   ]
+  },
+  "orientacao_graus": 173.9,
+  "foto_confere": true,
+  "notas": "Cantos fechados de dois anéis (1988; OSM: diagonais 20–35 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Dino_Manuzzi",
+   "http://www.wikidata.org/wiki/Q94625",
+   "https://www.openstreetmap.org/way/124108183",
+   "https://www.openstreetmap.org/way/124108191",
+   "foto do TM (it2-cesena.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stadio alberto braglia",
+  "lote": 3,
+  "nome_oficial": "Stadio Alberto Braglia",
+  "capacidade": 21092,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Distinti",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Montagna",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Ponzo",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Só a tribuna coberta (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d9c9a8",
+   "cor2": "#fde100",
+   "descricao": "Concreto bege com o amarelo do Modena.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e azul do Modena (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No centro de Módena, entre os prédios do bairro.",
+   "marcos": []
+  },
+  "orientacao_graus": 165.4,
+  "foto_confere": true,
+  "notas": "O estádio de 1936, de arquibancadas separadas (foto do TM). Profundidades × 1,1 pela capacidade (a grade do jogo ficava em 0,67 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Alberto_Braglia",
+   "http://www.wikidata.org/wiki/Q94646",
+   "https://www.openstreetmap.org/way/28681316",
+   "https://www.openstreetmap.org/way/384730865",
+   "foto do TM (it2-modena-2018.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stadio ennio tardini",
+  "lote": 3,
+  "nome_oficial": "Stadio Ennio Tardini",
+  "capacidade": 22885,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Est",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Ovest",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A curva da torcida."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "As duas laterais cobertas (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d6d0",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro com o amarelo e azul do Parma.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#fde100"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e amarelo do Parma (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Viale Partigiani d'Italia, no centro de Parma.",
+   "marcos": []
+  },
+  "orientacao_graus": 31.7,
+  "foto_confere": true,
+  "notas": "O estádio de 1923 ampliado nos anos 1990; os cantos abertos (OSM: diagonais 29–39 m). Profundidades × 1,1 pela capacidade (a grade do jogo ficava em 0,67 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Ennio_Tardini",
+   "http://www.wikidata.org/wiki/Q610546",
+   "https://www.openstreetmap.org/way/840960473",
+   "https://www.openstreetmap.org/way/124245411",
+   "foto do TM (it-parma.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stadio olimpico grande torino",
+  "lote": 3,
+  "nome_oficial": "Stadio Olimpico Grande Torino",
+  "capacidade": 27958,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 11,
+   "fundo": 15
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Centrale",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Distinti",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Maratona",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Ao pé da Torre Maratona."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Primavera",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "anel",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "O teto contínuo da reforma de 2006 sobre a bacia oval (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#ece8df",
+   "cor2": "#a9472f",
+   "descricao": "O granito branco e o embasamento de reboco vermelho de 1933 (Wikipédia).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#7b1f2a",
+    "#4a5056"
+   ],
+   "padrao": "misto",
+   "texto": "Grená do Torino"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres",
+    "descricao": "A Torre Maratona, a torre branca de 1933 atrás da curva",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No bairro de Santa Rita, em Turim, com o morro de Superga ao longe.",
+   "marcos": [
+    "Torre Maratona",
+    "Superga"
+   ]
+  },
+  "orientacao_graus": 178.6,
+  "foto_confere": true,
+  "notas": "O estádio de 1933 refeito para a Olimpíada de Inverno de 2006: a bacia oval sem a pista (Wikipédia, foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Olimpico_Grande_Torino",
+   "http://www.wikidata.org/wiki/Q214629",
+   "https://www.openstreetmap.org/way/652725229",
+   "https://www.openstreetmap.org/way/124253933",
+   "foto do TM (it-torino.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stadio partenio adriano lombardi",
+  "lote": 3,
+  "nome_oficial": "Stadio Partenio-Adriano Lombardi",
+  "capacidade": 26000,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 9,
+   "fundo": 13
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Terminio",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Distinti",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A curva da torcida."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Só a tribuna coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d6d0",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto claro com o verde do Avellino.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e branco do Avellino (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Em Avellino, aos pés dos Apeninos (o monte Partenio).",
+   "marcos": [
+    "monte Partenio"
+   ]
+  },
+  "orientacao_graus": 170.6,
+  "foto_confere": true,
+  "notas": "A bacia de 1973, de concreto, só com a tribuna coberta (foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Partenio-Adriano_Lombardi",
+   "http://www.wikidata.org/wiki/Q2298028",
+   "https://www.openstreetmap.org/way/185585254",
+   "https://www.openstreetmap.org/way/185585252",
+   "foto do TM (it2-u-s-avellino-1912.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "eryaman stadium",
+  "lote": 3,
+  "nome_oficial": "Eryaman Stadyumu",
+  "capacidade": 20000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Ana Tribün",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "51 camarotes."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Kapalı Tribün",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kuzey Kale Arkası",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Güney Kale Arkası",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "membrana",
+   "cor": "#ecedea",
+   "sustentacao": "trelica",
+   "altura_m": 24,
+   "notas": "Teto sobre os 4 lados."
+  },
+  "fachada": {
+   "estilo": "membrana",
+   "cor": "#ecedea",
+   "cor2": "#c8102e",
+   "descricao": "A pele de membrana branca abaulada que envolve o caixote (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e preto do Gençlerbirliği"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Eryaman, no oeste de Ancara, entre bairros novos e campos.",
+   "marcos": []
+  },
+  "orientacao_graus": 179.4,
+  "foto_confere": true,
+  "notas": "Inaugurado em 2019; o OSM só tem o campo, as medidas pela capacidade e pela foto do TM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Eryaman_Stadium",
+   "http://www.wikidata.org/wiki/Q28451127",
+   "https://www.openstreetmap.org/way/669944782",
+   "foto do TM (tr-genclerbirligi.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "gursel aksel stadium",
+  "lote": 3,
+  "nome_oficial": "Gürsel Aksel Stadyumu",
+  "capacidade": 20000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Ana Tribün",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Kapalı Tribün",
+    "aneis": 2,
+    "altura_m": 14,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kuzey",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Güney",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "trelica",
+   "altura_m": 22,
+   "notas": "Teto contínuo claro com a borda vermelha e a pista de caminhada de 650 m em cima (foto do TM; Wikipédia)."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#bfc8cd",
+   "cor2": "#c8102e",
+   "descricao": "Vidro claro com a faixa vermelha no alto (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#c8102e"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e vermelho do Göztepe"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "mar",
+   "descricao": "Em Göztepe, Izmir, a poucas quadras do golfo.",
+   "marcos": [
+    "golfo de Izmir"
+   ]
+  },
+  "orientacao_graus": 174.8,
+  "foto_confere": true,
+  "notas": "Reconstruído em 2020 (OSM: 13–59 m além do campo).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/G%C3%BCrsel_Aksel_Stadium",
+   "http://www.wikidata.org/wiki/Q5995439",
+   "https://www.openstreetmap.org/relation/12154263",
+   "https://www.openstreetmap.org/way/893621219",
+   "foto do TM (tr-goztepe.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "kazim karabekir stadium",
+  "lote": 3,
+  "nome_oficial": "Kâzım Karabekir Stadyumu",
+  "capacidade": 21000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Ana Tribün",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Kapalı Tribün",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Kuzey",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Güney",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "As duas laterais cobertas (a foto da Supercopa de 2012)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d6d0",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro com o azul do Erzurumspor.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Erzurumspor"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "No planalto de Erzurum, a 1.900 m, com as montanhas em volta.",
+   "marcos": [
+    "montes Palandöken"
+   ]
+  },
+  "orientacao_graus": 161.2,
+  "foto_confere": true,
+  "notas": "O OSM dá a bacia de cantos fechados (diagonais 29–32 m). A foto do TM era a do palco da inauguração no estádio Cemal Gürsel, a 4 km (trocada pela da Supercopa de 2012 no Kâzım Karabekir, do Commons).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Kaz%C4%B1m_Karabekir_Stadium",
+   "http://www.wikidata.org/wiki/Q6381835",
+   "https://www.openstreetmap.org/way/231049506",
+   "https://www.openstreetmap.org/way/621755714",
+   "foto do TM (tr-erzurumspor.jpg)"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "anzhi arena",
+  "lote": 3,
+  "nome_oficial": "Anzhi Arena",
+  "capacidade": 26400,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zapad",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com o prédio de vidro azul atrás (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Vostok",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Sever",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Yug",
+    "aneis": 1,
+    "altura_m": 15,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "trelica",
+   "altura_m": 22,
+   "notas": "As duas laterais cobertas (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#5e8fb5",
+   "cor2": "#d9dcde",
+   "descricao": "O prédio de vidro azul curvo da principal (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#fde100"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e amarelo"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "orla",
+   "relevo": "morros",
+   "agua": "mar",
+   "descricao": "Em Kaspiysk, perto do mar Cáspio.",
+   "marcos": [
+    "mar Cáspio"
+   ]
+  },
+  "orientacao_graus": 33.4,
+  "foto_confere": true,
+  "notas": "Reformada em 2011–13; cantos fechados (OSM: diagonais 26–33 m). Profundidades × 1,1 pela capacidade (a grade do jogo ficava em 0,66 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Anzhi_Arena",
+   "http://www.wikidata.org/wiki/Q3660718",
+   "https://www.openstreetmap.org/way/662355065",
+   "https://www.openstreetmap.org/way/86387596",
+   "foto do TM (rus-dinamo-makhachkala.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "rzd arena",
+  "lote": 3,
+  "nome_oficial": "RZD Arena",
+  "capacidade": 27320,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Zapadnaya",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Vostochnaya",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Severnaya",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Yuzhnaya",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "mastros",
+   "altura_m": 30,
+   "notas": "Teto contínuo pendurado em cabos de 4 mastros nos cantos (a foto aérea do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#c8102e",
+   "descricao": "Painéis claros com o vermelho e verde do Lokomotiv.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1f7a3a"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e verde do Lokomotiv (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "mastros",
+    "descricao": "Os 4 mastros brancos nos cantos que seguram o teto",
+    "posicao": "cantos"
+   }
+  ],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Cherkizovo, no leste de Moscou, ao lado do parque Sokolniki.",
+   "marcos": [
+    "parque Sokolniki"
+   ]
+  },
+  "orientacao_graus": 164.2,
+  "foto_confere": true,
+  "notas": "Caixote de 2002 de cantos fechados (OSM: diagonais 39–40 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Lokomotiv_Stadium_(Moscow)",
+   "http://www.wikidata.org/wiki/Q595937",
+   "https://www.openstreetmap.org/relation/357602",
+   "https://www.openstreetmap.org/way/56319997",
+   "foto do TM (rus-lokomotiv-moscou.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "vtb arena",
+  "lote": 3,
+  "nome_oficial": "VTB Arena (Estádio Dínamo Lev Yashin)",
+  "capacidade": 26319,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Zapadnaya",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Vostochnaya",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Severnaya",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Yuzhnaya",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9d3dc",
+   "sustentacao": "trelica",
+   "altura_m": 34,
+   "notas": "Teto sobre os 4 lados, dentro do grande complexo."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#3f7cc4",
+   "cor2": "#e9eef3",
+   "descricao": "A pele de losangos azuis e brancos do complexo, com o letreiro VTB ARENA (foto do TM).",
+   "led": "#2a7de1"
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Dínamo"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na Avenida Leningradsky, ao lado do parque Petrovsky.",
+   "marcos": [
+    "parque Petrovsky",
+    "Avenida Leningradsky"
+   ]
+  },
+  "orientacao_graus": 46.5,
+  "foto_confere": true,
+  "notas": "O estádio de futebol dentro do complexo de 2019 (com a arena de hóquei); a fachada histórica de 1928 por dentro da pele nova.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/VTB_Arena",
+   "http://www.wikidata.org/wiki/Q1475155",
+   "https://www.openstreetmap.org/relation/15568679",
+   "https://www.openstreetmap.org/way/650217728",
+   "foto do TM (rus-dinamo-moscou.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "ukraina stadium",
+  "lote": 3,
+  "nome_oficial": "Ukraina Stadium",
+  "capacidade": 28051,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 14
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zakhid",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Skhid",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 24,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Pivnich",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Pivden",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "Só a tribuna principal coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d6d0",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto claro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#fde100"
+   ],
+   "padrao": "misto",
+   "texto": "Verde com amarelo (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No distrito de Halych, em Lviv, entre árvores.",
+   "marcos": []
+  },
+  "orientacao_graus": 0.5,
+  "foto_confere": true,
+  "notas": "A bacia oval de 1963, de um anel, quase toda descoberta (foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Ukraina_Stadium",
+   "http://www.wikidata.org/wiki/Q2296961",
+   "https://www.openstreetmap.org/way/1025576768",
+   "https://www.openstreetmap.org/way/42100207",
+   "foto do TM (ru-karpaty-lviv.jpg)"
+  ],
+  "confianca": "alta"
+ }
+]

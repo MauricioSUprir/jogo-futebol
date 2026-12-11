@@ -1,0 +1,2196 @@
+[
+ {
+  "chave": "america first field",
+  "lote": 3,
+  "nome_oficial": "America First Field",
+  "capacidade": 20213,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com os camarotes, sob a marquise branca curva."
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Sob a marquise branca curva."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North End",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South End",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Com o telão."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "membrana",
+   "cor": "#f2f2f0",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "As duas marquises brancas curvas sobre as laterais; os fundos abertos (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9c2b3",
+   "cor2": "#c8102e",
+   "descricao": "Painéis de concreto claro com o vermelho do Real Salt Lake.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1d4f91"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho com azul do Real Salt Lake (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Em Sandy, no vale de Salt Lake, com as montanhas Wasatch atrás.",
+   "marcos": [
+    "montanhas Wasatch"
+   ]
+  },
+  "orientacao_graus": 0.0,
+  "foto_confere": true,
+  "notas": "As laterais cobertas e os fundos baixos e abertos (foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/America_First_Field",
+   "http://www.wikidata.org/wiki/Q1514798",
+   "https://www.openstreetmap.org/way/109429239",
+   "https://www.openstreetmap.org/way/1505435030",
+   "foto do TM (us-real-salt-lake.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "bmo stadium",
+  "lote": 3,
+  "nome_oficial": "BMO Stadium",
+  "capacidade": 22000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 6.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "35 camarotes."
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North End",
+    "aneis": 1,
+    "altura_m": 22,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "O fundo íngreme da torcida (3252)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South End",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "membrana",
+   "cor": "#e8eef2",
+   "sustentacao": "balanco",
+   "altura_m": 30,
+   "notas": "A marquise de ETFE translúcido em volta (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#3c4248",
+   "cor2": "#c39e5c",
+   "descricao": "Metal escuro e vidro com o dourado do LAFC.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#c39e5c"
+   ],
+   "padrao": "misto",
+   "texto": "Preto com dourado do LAFC (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Exposition Park, ao lado do Memorial Coliseum, no centro-sul de Los Angeles.",
+   "marcos": [
+    "Los Angeles Memorial Coliseum",
+    "Exposition Park"
+   ]
+  },
+  "orientacao_graus": 179.7,
+  "foto_confere": true,
+  "notas": "Arquibancadas íngremes coladas no campo (2018); o OSM não fecha o contorno.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/BMO_Stadium",
+   "http://www.wikidata.org/wiki/Q22096111",
+   "https://www.openstreetmap.org/way/548123524",
+   "https://www.openstreetmap.org/way/623565761",
+   "foto do TM (us-lafc.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "chase stadium",
+  "lote": 3,
+  "nome_oficial": "Chase Stadium",
+  "capacidade": 21550,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 21,
+    "profundidade_m": 23,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 21,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North End",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South End",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#3c4248",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "Só a principal com a marquise escura (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#2b2f33",
+   "cor2": "#4a3f44",
+   "descricao": "Painéis pretos e grafite com um toque do rosa do Inter Miami e o letreiro (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#f7b5cd"
+   ],
+   "padrao": "misto",
+   "texto": "Preto e rosa do Inter Miami"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No antigo Lockhart Stadium, em Fort Lauderdale, entre palmeiras e o aeroporto executivo.",
+   "marcos": [
+    "aeroporto de Fort Lauderdale Executive"
+   ]
+  },
+  "orientacao_graus": 178.6,
+  "foto_confere": true,
+  "notas": "Estádio provisório modular (2020) de arquibancadas separadas. Profundidades × 1,3 pela capacidade (a grade do jogo ficava em 0,54 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Inter_Miami_CF_Stadium",
+   "http://www.wikidata.org/wiki/Q65240568",
+   "https://www.openstreetmap.org/way/860629662",
+   "https://www.openstreetmap.org/way/860629660",
+   "foto do TM (us-inter-miami.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "dignity health sports park",
+  "lote": 3,
+  "nome_oficial": "Dignity Health Sports Park",
+  "capacidade": 27000,
+  "tipo": "tigela",
+  "planta": "ferradura",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 10
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 31,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 31,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North End",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South End",
+    "aneis": 0,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "O fundo aberto, com o gramado e o telão."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 30,
+   "notas": "As marquises sobre as laterais (foto do TM, à noite)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8cfb9",
+   "cor2": "#1f3557",
+   "descricao": "Concreto areia e o azul-marinho do Galaxy.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f3557",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul-marinho e branco"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campus",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No campus da Cal State Dominguez Hills, em Carson.",
+   "marcos": [
+    "Cal State Dominguez Hills"
+   ]
+  },
+  "orientacao_graus": 179.9,
+  "foto_confere": true,
+  "notas": "A ferradura aberta ao sul (Wikipédia, OSM). Profundidades × 1,1 pela capacidade (a grade do jogo ficava em 0,68 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Dignity_Health_Sports_Park",
+   "http://www.wikidata.org/wiki/Q200684",
+   "https://www.openstreetmap.org/way/24370850",
+   "https://www.openstreetmap.org/way/315707096",
+   "foto do TM (us-la-galaxy.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "energizer park",
+  "lote": 3,
+  "nome_oficial": "Energizer Park",
+  "capacidade": 22500,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 6.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 18 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North End",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A torcida de pé."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South End",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "policarbonato",
+   "cor": "#e6eaed",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "A marquise translúcida em volta (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#3c4248",
+   "cor2": "#c8102e",
+   "descricao": "Metal escuro com o vermelho do City SC.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho com detalhes pretos e brancos (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Downtown West de St. Louis, ao lado da Union Station.",
+   "marcos": [
+    "Union Station"
+   ]
+  },
+  "orientacao_graus": 14.9,
+  "foto_confere": true,
+  "notas": "Inaugurado em 2023, colado no campo, os cantos fechados (OSM: diagonais 50–54 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Energizer_Park",
+   "http://www.wikidata.org/wiki/Q30591730",
+   "https://www.openstreetmap.org/way/1268400174",
+   "https://www.openstreetmap.org/way/1268400177",
+   "foto do TM (us-st-louis-city.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "inter co stadium",
+  "lote": 3,
+  "nome_oficial": "Inter&Co Stadium",
+  "capacidade": 25500,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "The Wall",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "O fundo de pé, íngreme."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South End",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 26,
+   "notas": "Marquises sobre as arquibancadas (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#9aa1a6",
+   "cor2": "#5b2a86",
+   "descricao": "Painéis cinza e o roxo do Orlando City.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#5b2a86",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Roxo do Orlando City (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na West Church Street, no centro de Orlando.",
+   "marcos": []
+  },
+  "orientacao_graus": 179.2,
+  "foto_confere": true,
+  "notas": "Inaugurado em 2017; cantos fechados (OSM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Inter.co_Stadium",
+   "http://www.wikidata.org/wiki/Q16846942",
+   "https://www.openstreetmap.org/relation/9219427",
+   "https://www.openstreetmap.org/way/660247839",
+   "foto do TM (us-orlando-city.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "lower com field",
+  "lote": 3,
+  "nome_oficial": "ScottsMiracle-Gro Field (Lower.com Field)",
+  "capacidade": 20371,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "30 camarotes."
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordecke",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "O canto norte da torcida."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South End",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#3c4248",
+   "sustentacao": "balanco",
+   "altura_m": 26,
+   "notas": "O teto escuro em balanço sobre todos os lados (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#4a5056",
+   "cor2": "#fde100",
+   "descricao": "Metal escuro e vidro com o amarelo do Crew (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e preto do Columbus Crew"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Arena District, no centro de Columbus.",
+   "marcos": []
+  },
+  "orientacao_graus": 171.8,
+  "foto_confere": true,
+  "notas": "Inaugurado em 2021; cantos fechados (OSM: diagonais 61–83 m com a praça).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/ScottsMiracle-Gro_Field",
+   "http://www.wikidata.org/wiki/Q65045869",
+   "https://www.openstreetmap.org/way/836864820",
+   "https://www.openstreetmap.org/way/836864821",
+   "foto do TM (us-columbus-crew.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "providence park",
+  "lote": 3,
+  "nome_oficial": "Providence Park",
+  "capacidade": 25218,
+  "tipo": "tigela",
+  "planta": "ferradura",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A antiga principal (1926)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 3,
+    "altura_m": 31,
+    "profundidade_m": 29,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A nova de 2019, três anéis."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North End",
+    "aneis": 1,
+    "altura_m": 11,
+    "profundidade_m": 15,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A Timbers Army."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South End",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A curva da ferradura."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "balanco",
+   "altura_m": 32,
+   "notas": "Tetos sobre as laterais; os fundos abertos (a foto aérea do TM)."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#8b3a2e",
+   "cor2": "#1f7a3a",
+   "descricao": "Os arcos de tijolo da fachada de 1926 e o verde do Timbers.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Verde do Timbers"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No bairro de Goose Hollow, em Portland, entre prédios do centro (a foto aérea do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 21.0,
+  "foto_confere": true,
+  "notas": "A ferradura antiga com a East Stand nova de 2019 (a foto aérea do TM). Profundidades × 1,1 pela capacidade (a grade do jogo ficava em 0,67 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Providence_Park",
+   "http://www.wikidata.org/wiki/Q262291",
+   "https://www.openstreetmap.org/way/99615044",
+   "https://www.openstreetmap.org/way/99615149",
+   "foto do TM (us-portland-timbers.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "q2 stadium",
+  "lote": 3,
+  "nome_oficial": "Q2 Stadium",
+  "capacidade": 20738,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 30 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "South End",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A torcida de pé."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "North End",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "O teto em volta com a treliça à mostra (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#9aa1a6",
+   "cor2": "#1f7a3a",
+   "descricao": "Metal e madeira com o verde do Austin FC.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e preto do Austin FC (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em McKalla Place, no norte de Austin, entre escritórios e a ferrovia.",
+   "marcos": []
+  },
+  "orientacao_graus": 159.3,
+  "foto_confere": true,
+  "notas": "Inaugurado em 2021; o OSM só tem o campo.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Q2_Stadium",
+   "http://www.wikidata.org/wiki/Q56278477",
+   "https://www.openstreetmap.org/way/953824941",
+   "foto do TM (us-austin-fc.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "shell energy stadium",
+  "lote": 3,
+  "nome_oficial": "Shell Energy Stadium",
+  "capacidade": 22039,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North End",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South End",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Marquises sobre as arquibancadas."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#ef7d1a",
+   "cor2": "#3c4248",
+   "descricao": "A pele de malha laranja em triângulos (a entrada geométrica; foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#ef7d1a",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Laranja do Dynamo"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No East Downtown de Houston, com os prédios do centro atrás.",
+   "marcos": [
+    "os prédios do centro de Houston"
+   ]
+  },
+  "orientacao_graus": 34.8,
+  "foto_confere": true,
+  "notas": "Inaugurado em 2012; cantos fechados (OSM: diagonais 41–42 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Shell_Energy_Stadium",
+   "http://www.wikidata.org/wiki/Q176460",
+   "https://www.openstreetmap.org/way/261098257",
+   "https://www.openstreetmap.org/way/629536287",
+   "foto do TM (us-houston-dynamo.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "tql stadium",
+  "lote": 3,
+  "nome_oficial": "TQL Stadium",
+  "capacidade": 26000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "53 camarotes."
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "The Bailey",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "O fundo norte de pé."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South End",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e3e5e7",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "O teto em volta (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#e3e5e7",
+   "cor2": "#ef7d1a",
+   "descricao": "As lâminas verticais prateadas da fachada.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f3557",
+    "#ef7d1a"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul-marinho com FCC em laranja (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No West End de Cincinnati, ao lado do Central Parkway.",
+   "marcos": []
+  },
+  "orientacao_graus": 169.1,
+  "foto_confere": true,
+  "notas": "Inaugurado em 2021; cantos fechados (OSM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/TQL_Stadium",
+   "http://www.wikidata.org/wiki/Q54465634",
+   "https://www.openstreetmap.org/way/1445692208",
+   "https://www.openstreetmap.org/way/782006754",
+   "foto do TM (us-fc-cincinnati.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "yankee stadium",
+  "lote": 3,
+  "nome_oficial": "Yankee Stadium",
+  "capacidade": 28743,
+  "tipo": "tigela",
+  "planta": "ferradura",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 9,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Grandstand (3ª base)",
+    "aneis": 3,
+    "altura_m": 38,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A arquibancada de 3 anéis do beisebol."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Bleachers",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "As arquibancadas do fundo do beisebol."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Grandstand (1ª base)",
+    "aneis": 3,
+    "altura_m": 38,
+    "profundidade_m": 40,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Outfield",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 42,
+   "notas": "A marquise com o friso branco no alto das arquibancadas de 3 anéis."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8cfb9",
+   "cor2": "#1f3557",
+   "descricao": "A fachada de calcário com os arcos e o letreiro YANKEE STADIUM em dourado.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f3557",
+    "#1c1c1c"
+   ],
+   "padrao": "liso",
+   "texto": "Azul-marinho dos Yankees (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "No Bronx, ao lado do metrô elevado e do rio Harlem.",
+   "marcos": [
+    "metrô elevado da linha 4",
+    "rio Harlem"
+   ]
+  },
+  "orientacao_graus": 24.1,
+  "foto_confere": true,
+  "notas": "Estádio de beisebol: o campo de futebol vai do diamante ao fundo; a ferradura das arquibancadas de 3 anéis em volta (foto do TM). Medidas aproximadas.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Yankee_Stadium",
+   "http://www.wikidata.org/wiki/Q753529",
+   "https://www.openstreetmap.org/way/24801630",
+   "foto do TM (us-new-york-city-fc.jpg)"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio alfonso lastras",
+  "lote": 3,
+  "nome_oficial": "Estadio Alfonso Lastras",
+  "capacidade": 25000,
+  "tipo": "tigela",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 10
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Poniente",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oriente",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Com as 4 torres de refletores em cima (foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera Norte",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera Sur",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Só a principal coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d9b48a",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto areia.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#fde100",
+    "#c8102e"
+   ],
+   "padrao": "setores",
+   "texto": "Azul, amarelo e vermelho em setores (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As 4 torres de refletores em cima da oriente (as da poniente, do lado de cá, ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Em San Luis Potosí, com a serra no horizonte.",
+   "marcos": []
+  },
+  "orientacao_graus": 15.1,
+  "foto_confere": true,
+  "notas": "A bacia de 1999 de concreto, quase toda descoberta (foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Libertad_Financiera",
+   "http://www.wikidata.org/wiki/Q925728",
+   "https://www.openstreetmap.org/way/51187067",
+   "https://www.openstreetmap.org/way/744743676",
+   "foto do TM (mx-atletico-san-luis.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio caliente",
+  "lote": 3,
+  "nome_oficial": "Estadio Caliente",
+  "capacidade": 27333,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Principal",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oriente",
+    "aneis": 1,
+    "altura_m": 15,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera Norte",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 31,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A cabeceira da torcida (La Masakr3)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera Sur",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 11,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Só a principal coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro e o vermelho dos Xolos.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e preto dos Xolos (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No Hipódromo de Agua Caliente, em Tijuana, com os morros em volta.",
+   "marcos": [
+    "Hipódromo de Agua Caliente"
+   ]
+  },
+  "orientacao_graus": 0.1,
+  "foto_confere": true,
+  "notas": "Grama artificial; arquibancadas de alturas diferentes (OSM: 18–60 m além do campo). Profundidades × 1,1 pela capacidade (a grade do jogo ficava em 0,68 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Caliente",
+   "http://www.wikidata.org/wiki/Q2706196",
+   "https://www.openstreetmap.org/way/415386530",
+   "https://www.openstreetmap.org/way/224519515",
+   "foto do TM (mx-tijuana.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio victoria",
+  "lote": 3,
+  "nome_oficial": "Estadio Victoria",
+  "capacidade": 25000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Poniente",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oriente",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera Norte",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera Sur",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Só a principal coberta, com a marquise branca (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro e o vermelho do Necaxa.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do Necaxa (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Aguascalientes, entre bairros.",
+   "marcos": []
+  },
+  "orientacao_graus": 33.5,
+  "foto_confere": true,
+  "notas": "Inaugurado em 2003 (OSM: diagonais 31–42 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Victoria",
+   "http://www.wikidata.org/wiki/Q1369661",
+   "https://www.openstreetmap.org/way/200705021",
+   "https://www.openstreetmap.org/way/1258013413",
+   "foto do TM (mx-necaxa.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "best denki stadium",
+  "lote": 3,
+  "nome_oficial": "Best Denki Stadium",
+  "capacidade": 21562,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com a marquise curva branca e o letreiro (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Goal",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Goal",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "Marquises sobre as laterais (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d9dcdf",
+   "cor2": "#1f3557",
+   "descricao": "Concreto claro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f3557",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul-marinho do Avispa"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No parque Higashi-hirao, em Fukuoka, entre morros arborizados (foto do TM).",
+   "marcos": [
+    "parque Higashi-hirao"
+   ]
+  },
+  "orientacao_graus": 62.6,
+  "foto_confere": true,
+  "notas": "Estádio de futebol de 1995 colado no campo (foto do TM); o OSM só tem o parque.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Best_Denki_Stadium",
+   "http://www.wikidata.org/wiki/Q1366106",
+   "https://www.openstreetmap.org/way/104292779",
+   "https://www.openstreetmap.org/way/657621180",
+   "foto do TM (jp-avispa-fukuoka.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "edion peace wing hiroshima",
+  "lote": 3,
+  "nome_oficial": "Edion Peace Wing Hiroshima",
+  "capacidade": 28520,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 22 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Goal",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Goal",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "membrana",
+   "cor": "#f2f2f0",
+   "sustentacao": "trelica",
+   "altura_m": 30,
+   "notas": "O teto branco em asa sobre os 4 lados (a foto do TM, da ponte)."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#d9dcdf",
+   "cor2": "#5b2a86",
+   "descricao": "Vidro e metal brancos.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#5b2a86",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Roxo do Sanfrecce"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "No centro de Hiroshima, na margem do rio Ota, perto do Parque da Paz (foto do TM).",
+   "marcos": [
+    "rio Ota",
+    "castelo de Hiroshima"
+   ]
+  },
+  "orientacao_graus": 18.2,
+  "foto_confere": true,
+  "notas": "Inaugurado em 2024 (OSM: 25–69 m além do campo com a praça).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Edion_Peace_Wing_Hiroshima",
+   "http://www.wikidata.org/wiki/Q119875243",
+   "https://www.openstreetmap.org/relation/16285712",
+   "https://www.openstreetmap.org/way/1205231974",
+   "foto do TM (jp-sanfrecce-hiroshima.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "iai stadium nihondaira",
+  "lote": 3,
+  "nome_oficial": "IAI Stadium Nihondaira",
+  "capacidade": 20299,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A de 1991, com a marquise."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Stand",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Goal",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Goal",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "trelica",
+   "altura_m": 24,
+   "notas": "Só a principal coberta (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d9dcdf",
+   "cor2": "#ef7d1a",
+   "descricao": "Concreto claro e o laranja do S-Pulse.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#ef7d1a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Laranja do S-Pulse (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "montanhas",
+   "agua": "mar",
+   "descricao": "No planalto de Nihondaira, em Shizuoka, com a baía de Suruga e o monte Fuji à vista.",
+   "marcos": [
+    "monte Fuji",
+    "baía de Suruga"
+   ]
+  },
+  "orientacao_graus": 83.7,
+  "foto_confere": true,
+  "notas": "Ampliado em 1994; os cantos baixos (OSM: diagonais 20–30 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/IAI_Stadium_Nihondaira",
+   "http://www.wikidata.org/wiki/Q1320974",
+   "https://www.openstreetmap.org/relation/2375780",
+   "foto do TM (jp-shimizu-s-pulse.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "peace stadium connected by softbank",
+  "lote": 3,
+  "nome_oficial": "Peace Stadium Connected by SoftBank",
+  "capacidade": 20027,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 5.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com o hotel atrás."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Goal",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Goal",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#2b2f33",
+   "sustentacao": "trelica",
+   "altura_m": 24,
+   "notas": "O teto escuro sobre os 4 lados (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#bcc4c9",
+   "cor2": "#1f3557",
+   "descricao": "Vidro e metal; o hotel e as lojas da Nagasaki Stadium City.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f3557",
+    "#ef7d1a"
+   ],
+   "padrao": "misto",
+   "texto": "Azul com laranja do V-Varen (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "mar",
+   "descricao": "Na Nagasaki Stadium City, perto do porto, com os morros de Nagasaki em volta.",
+   "marcos": [
+    "porto de Nagasaki"
+   ]
+  },
+  "orientacao_graus": 147.3,
+  "foto_confere": true,
+  "notas": "Inaugurado em 2024, as arquibancadas a 5 m do campo; o OSM só tem o campo.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Peace_Stadium_Connected_by_SoftBank",
+   "http://www.wikidata.org/wiki/Q126414402",
+   "https://www.openstreetmap.org/way/1205521634",
+   "foto do TM (jp-v-varen-nagasaki.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "sanga stadium by kyocera",
+  "lote": 3,
+  "nome_oficial": "Sanga Stadium by Kyocera",
+  "capacidade": 21600,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 22 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Stand",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Goal",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Goal",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#ececea",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "O teto branco sobre os 4 lados (a panorâmica do Commons)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#d9dcdf",
+   "cor2": "#5b2a86",
+   "descricao": "Metal claro com o roxo do Kyoto Sanga.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#5b2a86",
+    "#fde100"
+   ],
+   "padrao": "mosaico",
+   "texto": "Roxo com KYOTO em amarelo (a panorâmica do Commons)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "montanhas",
+   "agua": "rio",
+   "descricao": "Em Kameoka, ao lado da estação e do rio Hozu, com as montanhas de Kyoto em volta.",
+   "marcos": [
+    "rio Hozu",
+    "estação de Kameoka"
+   ]
+  },
+  "orientacao_graus": 176.2,
+  "foto_confere": true,
+  "notas": "Inaugurado em 2020; a foto do TM era a do estádio antigo de Nishikyogoku (trocada).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Sanga_Stadium_by_Kyocera",
+   "http://www.wikidata.org/wiki/Q11374806",
+   "https://www.openstreetmap.org/way/733921519",
+   "https://www.openstreetmap.org/way/733921520",
+   "foto do TM (jp-kyoto-sanga.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "todoroki athletics stadium",
+  "lote": 3,
+  "nome_oficial": "Uvance Todoroki Stadium by Fujitsu",
+  "capacidade": 26827,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Stand",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A nova de 2015, de dois anéis."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Curve",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Curve",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "balanco",
+   "altura_m": 26,
+   "notas": "As duas retas cobertas (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d9dcdf",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro e azul.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#6cace4"
+   ],
+   "padrao": "misto",
+   "texto": "Azul do Kawasaki Frontale (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No parque Todoroki Ryokuchi, em Kawasaki.",
+   "marcos": [
+    "parque Todoroki Ryokuchi"
+   ]
+  },
+  "orientacao_graus": 179.7,
+  "foto_confere": true,
+  "notas": "Estádio de atletismo com a pista de tartan vermelho (foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Uvance_Todoroki_Stadium_by_Fujitsu",
+   "http://www.wikidata.org/wiki/Q1190230",
+   "https://www.openstreetmap.org/way/87377060",
+   "foto do TM (jp-kawasaki-frontale.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "yodoko sakura stadium",
+  "lote": 3,
+  "nome_oficial": "Yanmar Hanasaka Stadium (Yodoko Sakura)",
+  "capacidade": 24481,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 19 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Stand",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Goal",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Goal",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "Teto sobre os 4 lados desde a reforma de 2021."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d9dcdf",
+   "cor2": "#e75480",
+   "descricao": "Concreto claro com o rosa do Cerezo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#e75480",
+    "#1f3557"
+   ],
+   "padrao": "misto",
+   "texto": "Rosa e azul-marinho do Cerezo"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No parque Nagai, em Osaka, ao lado do Yanmar Stadium Nagai.",
+   "marcos": [
+    "parque Nagai",
+    "Yanmar Stadium Nagai"
+   ]
+  },
+  "orientacao_graus": 27.0,
+  "foto_confere": true,
+  "notas": "O antigo Kincho Stadium refeito em 2021 como estádio de futebol (Wikipédia).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Yanmar_Hanasaka_Stadium",
+   "http://www.wikidata.org/wiki/Q3070472",
+   "https://www.openstreetmap.org/way/1071088067",
+   "https://www.openstreetmap.org/way/1271607699",
+   "foto do TM (jp-cerezo-osaka.jpg)"
+  ],
+  "confianca": "media"
+ }
+]

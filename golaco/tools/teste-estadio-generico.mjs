@@ -19,7 +19,8 @@
 //       do Brasil tem forma válida (o Centenário de Caxias do Sul); os de OUTRA cidade com forma entram nos casos G1–G7
 //       como "<chave>|<cidade>";
 //   G10) os lotes do item 55 da FILA (tools/estadios/lotes.json: a lista FIXA de cada lote; os entregues): cada estádio do
-//       lote com a forma válida (e, com ela, nos casos G1–G7) e toda entrada da base com 30 mil lugares ou mais com forma.
+//       lote com a forma válida (e, com ela, nos casos G1–G7) e toda entrada da base acima do PISO do menor lote entregue
+//       (o `piso` de cada lote: 30 mil no lote 2, 20 mil no lote 3) com forma.
 //   node tools/teste-estadio-generico.mjs [--js <pasta js>] [--so chave1,chave2] [--rapido (só os 5 de exemplo)] [--extra <json>]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -212,7 +213,8 @@ if (!G) {
     }
   }
   reg(`G9 homônimos (${nHom}): o da mesma cidade com a forma da principal; os do Brasil com forma válida`, lista(g9), 'todos', g9.length === 0);
-  // G10 os lotes entregues do item 55 (a lista fixa de cada um) e a faixa de cima da base inteira (≥ 30 mil: os lotes 1 e 2)
+  // G10 os lotes entregues do item 55 (a lista fixa de cada um) e a faixa de cima da base inteira (acima do piso do menor lote
+  // entregue: ≥ 30 mil com os lotes 1 e 2, ≥ 20 mil com o lote 3)
   const arqLotes = path.join(path.dirname(new URL(import.meta.url).pathname), 'estadios', 'lotes.json');
   const LT = fs.existsSync(arqLotes) ? JSON.parse(fs.readFileSync(arqLotes, 'utf8')) : null;
   const g10 = [];
@@ -227,9 +229,11 @@ if (!G) {
       else if (!valida(e)) g10.push(`lote ${id}: ${k} sem forma válida`);
     }
   }
-  const grandes = Object.entries(base.estadios).filter(([, e]) => (e.capacidade ?? 0) >= 30000);
-  for (const [k, e] of grandes) if (!valida(e)) g10.push(`≥ 30 mil: ${k} sem forma válida`);
-  reg(`G10 lotes entregues do item 55 (${(LT?.entregues ?? []).join(', ') || 'nenhum'}: ${nLote} estádios) e os ${grandes.length} da base com ≥ 30 mil lugares com forma válida`, lista(g10), 'todos', g10.length === 0);
+  const piso = Math.min(30000, ...(LT?.entregues ?? []).map(id => LT.lotes?.[id]?.piso ?? 30000));
+  const mil = `${Math.round(piso / 1000)} mil`;
+  const grandes = Object.entries(base.estadios).filter(([, e]) => (e.capacidade ?? 0) >= piso);
+  for (const [k, e] of grandes) if (!valida(e)) g10.push(`≥ ${mil}: ${k} sem forma válida`);
+  reg(`G10 lotes entregues do item 55 (${(LT?.entregues ?? []).join(', ') || 'nenhum'}: ${nLote} estádios) e os ${grandes.length} da base com ≥ ${mil} lugares com forma válida`, lista(g10), 'todos', g10.length === 0);
 }
 console.log(tabelaTexto(linhas));
 console.log(`\nteste-estadio-generico: ${falhas ? `REPROVOU (${falhas})` : 'PASSOU'}`);
