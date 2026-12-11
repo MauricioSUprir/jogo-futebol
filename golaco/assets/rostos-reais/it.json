@@ -1,0 +1,2282 @@
+{
+"it-atalanta__charles-de-ketelaere": {
+"nome": "Charles De Ketelaere",
+"pele": "#c89d7e",
+"foto": {
+"titulo": "File:Charles De Ketelaere USMNT v Belgium Mar 28 2026-76 (cropped).jpg",
+"data": [
+2026,
+3,
+28
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ACharles_De_Ketelaere_USMNT_v_Belgium_Mar_28_2026-76_%28cropped%29.jpg",
+"av": {
+"yaw": -9.1,
+"pitch": 3.8,
+"roll": -2.0,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.1,
+"piscada": 0.17,
+"io": 262.4
+},
+"id": 0.953,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 328.1,
+"io": 235.7
+}
+},
+"forma": {
+"res": 0.0035,
+"olhos": [
+1.021,
+1.011
+]
+}
+},
+"it-atalanta__franck-kessie": {
+"nome": "Franck Kessié",
+"pele": "#a4867b",
+"foto": {
+"titulo": "File:Franck Kessie Cote D'Ivoire v Ecuador 14 June 2026-15 (cropped).jpg",
+"data": [
+2026,
+6,
+14
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AFranck_Kessie_Cote_D%27Ivoire_v_Ecuador_14_June_2026-15_%28cropped%29.jpg",
+"av": {
+"yaw": 13.5,
+"pitch": 1.3,
+"roll": 7.3,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.03,
+"piscada": 0.04,
+"io": 330.7
+},
+"id": 0.877,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 653.8,
+"io": 260.8
+}
+},
+"forma": {
+"res": 0.0045,
+"olhos": [
+0.97,
+0.964
+]
+}
+},
+"it-atalanta__mario-pasalic": {
+"nome": "Mario Pašalić",
+"pele": "#cc9a87",
+"foto": {
+"titulo": "File:Mario Pašalić 2017.jpg",
+"data": [
+2017,
+9,
+12
+],
+"autor": "Дмитрий Голубович",
+"licenca": "CC BY-SA 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMario_Pa%C5%A1ali%C4%87_2017.jpg",
+"av": {
+"yaw": 2.0,
+"pitch": 10.2,
+"roll": 1.9,
+"sorriso": 0.2,
+"boca": 0.09,
+"bico": 0.0,
+"piscada": 0.34,
+"io": 142.2
+},
+"id": 0.79,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 254.0,
+"io": 142.1
+}
+},
+"forma": {
+"res": 0.0053,
+"olhos": [
+0.92,
+0.92
+]
+}
+},
+"it-atalanta__odilon-kossounou": {
+"nome": "Odilon Kossounou",
+"pele": "#6c5248",
+"foto": {
+"titulo": "File:Odilon Kossounou Cote D'Ivoire v Ecuador 14 June 2026-57.jpg",
+"data": [
+2026,
+6,
+14
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AOdilon_Kossounou_Cote_D%27Ivoire_v_Ecuador_14_June_2026-57.jpg",
+"av": {
+"yaw": -15.2,
+"pitch": -8.7,
+"roll": -1.3,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.25,
+"piscada": 0.02,
+"io": 50.8
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 270.8,
+"io": 50.8
+}
+},
+"forma": {
+"res": 0.0041,
+"olhos": [
+1.001,
+1.004
+]
+}
+},
+"it-atalanta__sead-kolasinac": {
+"nome": "Sead Kolašinac",
+"pele": "#c1967e",
+"foto": {
+"titulo": "File:1 Sead Kolašinac 2018 (cropped2).jpg",
+"data": [
+2018,
+7,
+28
+],
+"autor": "Chensiyuan",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3A1_Sead_Kola%C5%A1inac_2018_%28cropped2%29.jpg",
+"av": {
+"yaw": 0.1,
+"pitch": 10.8,
+"roll": -1.9,
+"sorriso": 0.0,
+"boca": 0.02,
+"bico": 0.1,
+"piscada": 0.09,
+"io": 180.1
+},
+"id": 0.967,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 290.7,
+"io": 183.2
+}
+},
+"forma": {
+"res": 0.0041,
+"olhos": [
+0.986,
+0.986
+]
+}
+},
+"it-bologna__arthur-theate": {
+"nome": "Arthur Theate",
+"pele": "#caab9b",
+"foto": {
+"titulo": "File:Arthur Theate USMNT v Belgium Mar 28 2026-22 (cropped).jpg",
+"data": [
+2026,
+3,
+28
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AArthur_Theate_USMNT_v_Belgium_Mar_28_2026-22_%28cropped%29.jpg",
+"av": {
+"yaw": -10.9,
+"pitch": -0.3,
+"roll": 0.5,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.0,
+"piscada": 0.1,
+"io": 279.2
+},
+"id": 0.963,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 395.2,
+"io": 226.9
+}
+},
+"forma": {
+"res": 0.0034,
+"olhos": [
+0.983,
+0.977
+]
+}
+},
+"it-bologna__nikola-moro": {
+"nome": "Nikola Moro",
+"pele": "#c7987f",
+"foto": {
+"titulo": "File:Nikola Moro Croatia v Portugal 2 July 2026-018.jpg",
+"data": [
+2026,
+7,
+2
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ANikola_Moro_Croatia_v_Portugal_2_July_2026-018.jpg",
+"av": {
+"yaw": -19.7,
+"pitch": 11.5,
+"roll": -6.3,
+"sorriso": 0.0,
+"boca": 0.08,
+"bico": 0.07,
+"piscada": 0.06,
+"io": 210.1
+},
+"id": 0.951,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 420.5,
+"io": 209.6
+}
+},
+"forma": {
+"res": 0.004,
+"olhos": [
+1.044,
+1.034
+]
+}
+},
+"it-como__marc-oliver-kempf": {
+"nome": "Marc-Oliver Kempf",
+"pele": "#ad8270",
+"foto": {
+"titulo": "File:Marc-Oliver Kempf.jpg",
+"data": [
+2018,
+7,
+7
+],
+"autor": "Jeollo von VfB-exklusiv.de",
+"licenca": "CC BY-SA 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMarc-Oliver_Kempf.jpg",
+"av": {
+"yaw": 16.3,
+"pitch": 4.3,
+"roll": -7.5,
+"sorriso": 0.0,
+"boca": 0.06,
+"bico": 0.01,
+"piscada": 0.07,
+"io": 244.8
+},
+"id": 0.919,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 214.0,
+"io": 215.9
+}
+},
+"forma": {
+"res": 0.0037,
+"olhos": [
+0.961,
+0.96
+]
+}
+},
+"it-como__martin-baturina": {
+"nome": "Martin Baturina",
+"pele": "#c59787",
+"foto": {
+"titulo": "File:Martin Baturina Croatia v Portugal 2 July 2026-148.jpg",
+"data": [
+2026,
+7,
+2
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMartin_Baturina_Croatia_v_Portugal_2_July_2026-148.jpg",
+"av": {
+"yaw": 13.8,
+"pitch": 8.8,
+"roll": 5.5,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.18,
+"piscada": 0.03,
+"io": 227.5
+},
+"id": 0.906,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 1053.2,
+"io": 226.1
+}
+},
+"forma": {
+"res": 0.0038,
+"olhos": [
+1.049,
+1.04
+]
+}
+},
+"it-como__mauro-vigorito": {
+"nome": "Mauro Vigorito",
+"pele": "#b38666",
+"foto": {
+"titulo": "File:Mauro Vigorito.jpg",
+"data": [
+2015,
+2,
+27
+],
+"autor": "Matteo Brama",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMauro_Vigorito.jpg",
+"av": {
+"yaw": -0.7,
+"pitch": 5.3,
+"roll": 5.1,
+"sorriso": 0.44,
+"boca": 0.03,
+"bico": 0.0,
+"piscada": 0.18,
+"io": 169.8
+},
+"id": 0.906,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 110.6,
+"io": 169.9
+}
+},
+"forma": {
+"res": 0.0046,
+"olhos": [
+0.949,
+0.949
+]
+}
+},
+"it-como__trevoh-chalobah": {
+"nome": "Trevoh Chalobah",
+"pele": "#775b50",
+"foto": {
+"titulo": "File:Trevoh Chalobah England v Panama 27 June 26-051.jpg",
+"data": [
+2026,
+6,
+27
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ATrevoh_Chalobah_England_v_Panama_27_June_26-051.jpg",
+"av": {
+"yaw": 21.0,
+"pitch": -4.4,
+"roll": -0.2,
+"sorriso": 0.28,
+"boca": 0.0,
+"bico": 0.0,
+"piscada": 0.11,
+"io": 278.7
+},
+"id": 0.914,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 279.9,
+"io": 210.5
+}
+},
+"forma": {
+"res": 0.0041,
+"olhos": [
+0.933,
+0.929
+]
+}
+},
+"it-fiorentina__marco-brescianini": {
+"nome": "Marco Brescianini",
+"pele": "#a97e69",
+"foto": {
+"titulo": "File:Marco Brescianini in Milanello 2020.jpg",
+"data": [
+2020,
+0,
+0
+],
+"autor": "Calciopedia",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMarco_Brescianini_in_Milanello_2020.jpg",
+"av": {
+"yaw": 1.4,
+"pitch": 5.0,
+"roll": -4.1,
+"sorriso": 0.01,
+"boca": 0.01,
+"bico": 0.0,
+"piscada": 0.27,
+"io": 132.0
+},
+"id": 0.555,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 130.5,
+"io": 134.0
+}
+},
+"forma": {
+"res": 0.0035,
+"olhos": [
+0.928,
+0.931
+]
+}
+},
+"it-fiorentina__marin-pongracic": {
+"nome": "Marin Pongračić",
+"pele": "#c9a185",
+"foto": {
+"titulo": "File:Marin Pongracic Croatia v Portugal 2 July 2026-122 (cropped).jpg",
+"data": [
+2026,
+7,
+2
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMarin_Pongracic_Croatia_v_Portugal_2_July_2026-122_%28cropped%29.jpg",
+"av": {
+"yaw": 2.6,
+"pitch": 3.5,
+"roll": 5.7,
+"sorriso": 0.0,
+"boca": 0.03,
+"bico": 0.25,
+"piscada": 0.11,
+"io": 243.9
+},
+"id": 0.936,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 559.7,
+"io": 229.8
+}
+},
+"forma": {
+"res": 0.004,
+"olhos": [
+1.002,
+1.003
+]
+}
+},
+"it-frosinone__aleksa-terzic": {
+"nome": "Aleksa Terzić",
+"pele": "#c9ae9d",
+"foto": {
+"titulo": "File:FC Salzburg gegen FC Porto (2025-09-25 UEFA Euro League ) 50.jpg",
+"data": [
+2025,
+9,
+25
+],
+"autor": "Werner100359",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AFC_Salzburg_gegen_FC_Porto_%282025-09-25_UEFA_Euro_League_%29_50.jpg",
+"av": {
+"yaw": 15.7,
+"pitch": 0.0,
+"roll": 2.6,
+"sorriso": 0.0,
+"boca": 0.03,
+"bico": 0.02,
+"piscada": 0.3,
+"io": 67.7
+},
+"id": 0.612,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 371.7,
+"io": 73.0
+}
+},
+"forma": {
+"res": 0.0033,
+"olhos": [
+0.959,
+0.958
+]
+}
+},
+"it-frosinone__enzo-tchato": {
+"nome": "Enzo Tchato",
+"pele": "#945d38",
+"foto": {
+"titulo": "File:Enzo Tchato December 2024.png",
+"data": [
+2024,
+12,
+13
+],
+"autor": "MHSC TV - Montpellier Hérault Sport Club",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AEnzo_Tchato_December_2024.png",
+"av": {
+"yaw": 3.1,
+"pitch": 1.9,
+"roll": 10.5,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.08,
+"piscada": 0.14,
+"io": 234.9
+},
+"id": 0.59,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 61.5,
+"io": 222.9
+}
+},
+"forma": {
+"res": 0.0035,
+"olhos": [
+0.979,
+0.987
+]
+}
+},
+"it-frosinone__florian-grillitsch": {
+"nome": "Florian Grillitsch",
+"pele": "#dbaa8b",
+"foto": {
+"titulo": "File:20180602 AUTGER 4687 (cropped) Florian Grillitsch.jpg",
+"data": [
+2018,
+6,
+2
+],
+"autor": "Ailura, Derivative work by Bayernfan2003",
+"licenca": "CC BY-SA 3.0 at",
+"pagina": "https://commons.wikimedia.org/wiki/File%3A20180602_AUTGER_4687_%28cropped%29_Florian_Grillitsch.jpg",
+"av": {
+"yaw": 7.5,
+"pitch": 2.1,
+"roll": 1.5,
+"sorriso": 0.0,
+"boca": 0.03,
+"bico": 0.01,
+"piscada": 0.07,
+"io": 226.0
+},
+"id": 0.967,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 223.6,
+"io": 221.2
+}
+},
+"forma": {
+"res": 0.004,
+"olhos": [
+1.038,
+1.03
+]
+}
+},
+"it-genoa__johan-vasquez": {
+"nome": "Johan Vásquez",
+"pele": "#c3927a",
+"foto": {
+"titulo": "File:Johan Vásquez.jpg",
+"data": [
+2022,
+1,
+1
+],
+"autor": "Selección Nacional de México",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AJohan_V%C3%A1squez.jpg",
+"av": {
+"yaw": 1.1,
+"pitch": -5.2,
+"roll": 2.7,
+"sorriso": 0.01,
+"boca": 0.01,
+"bico": 0.01,
+"piscada": 0.1,
+"io": 228.3
+},
+"id": 0.964,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 136.2,
+"io": 227.1
+}
+},
+"forma": {
+"res": 0.0043,
+"olhos": [
+0.962,
+0.962
+]
+}
+},
+"it-genoa__stephan-el-shaarawy": {
+"nome": "Stephan El Shaarawy",
+"pele": "#a37851",
+"foto": {
+"titulo": "File:20150616 - Portugal - Italie - Genève - Stephan El Shaarawy (cropped).jpg",
+"data": [
+2015,
+6,
+16
+],
+"autor": "Clément Bucco-Lechat",
+"licenca": "CC BY-SA 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3A20150616_-_Portugal_-_Italie_-_Gen%C3%A8ve_-_Stephan_El_Shaarawy_%28cropped%29.jpg",
+"av": {
+"yaw": -13.4,
+"pitch": 5.1,
+"roll": 2.6,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.14,
+"piscada": 0.06,
+"io": 376.9
+},
+"id": 0.957,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 247.7,
+"io": 222.3
+}
+},
+"forma": {
+"res": 0.0031,
+"olhos": [
+1.019,
+1.019
+]
+}
+},
+"it-inter-de-milao__andy-diouf": {
+"nome": "Andy Diouf",
+"pele": "#b18762",
+"foto": {
+"titulo": "File:Andy Diouf ASSE RCL 2425 (cropped).jpg",
+"data": [
+2024,
+10,
+19
+],
+"autor": "Paté kroute",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAndy_Diouf_ASSE_RCL_2425_%28cropped%29.jpg",
+"av": {
+"yaw": 14.3,
+"pitch": 8.4,
+"roll": -5.8,
+"sorriso": 0.01,
+"boca": 0.03,
+"bico": 0.05,
+"piscada": 0.03,
+"io": 208.0
+},
+"id": 0.929,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 97.0,
+"io": 208.4
+}
+},
+"forma": {
+"res": 0.005,
+"olhos": [
+1.02,
+1.014
+]
+}
+},
+"it-inter-de-milao__ange-yoan-bonny": {
+"nome": "Ange-Yoan Bonny",
+"pele": "#8b6d61",
+"foto": {
+"titulo": "File:Ange-Yoan Bonny Cote D'Ivoire v Ecuador 14 June 2026-54.jpg",
+"data": [
+2026,
+6,
+14
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAnge-Yoan_Bonny_Cote_D%27Ivoire_v_Ecuador_14_June_2026-54.jpg",
+"av": {
+"yaw": 7.4,
+"pitch": 1.4,
+"roll": 0.5,
+"sorriso": 0.01,
+"boca": 0.0,
+"bico": 0.02,
+"piscada": 0.07,
+"io": 235.2
+},
+"id": 0.904,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 618.5,
+"io": 230.0
+}
+},
+"forma": {
+"res": 0.005,
+"olhos": [
+0.931,
+0.93
+]
+}
+},
+"it-inter-de-milao__benjamin-pavard": {
+"nome": "Benjamin Pavard",
+"pele": "#a47d5d",
+"foto": {
+"titulo": "File:Benjamin Pavard 20180709.jpg",
+"data": [
+2018,
+7,
+9
+],
+"autor": "Кирилл Венедиктов",
+"licenca": "CC BY-SA 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ABenjamin_Pavard_20180709.jpg",
+"av": {
+"yaw": 16.9,
+"pitch": 0.3,
+"roll": 2.7,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.14,
+"piscada": 0.06,
+"io": 250.6
+},
+"id": 0.964,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 259.1,
+"io": 232.6
+}
+},
+"forma": {
+"res": 0.0037,
+"olhos": [
+1.007,
+1.005
+]
+}
+},
+"it-inter-de-milao__hakan-calhanoglu": {
+"nome": "Hakan Çalhanoğlu",
+"pele": "#d1b49e",
+"foto": {
+"titulo": "File:AUT vs. TUR 2016-03-29 (342).jpg",
+"data": [
+2016,
+4,
+10
+],
+"autor": "Steindy (talk) 10:15, 11 April 2016 (UTC)",
+"licenca": "CC BY-SA 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAUT_vs._TUR_2016-03-29_%28342%29.jpg",
+"av": {
+"yaw": -7.9,
+"pitch": -3.2,
+"roll": 1.7,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.07,
+"piscada": 0.11,
+"io": 346.0
+},
+"id": 0.926,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 572.2,
+"io": 246.9
+}
+},
+"forma": {
+"res": 0.0034,
+"olhos": [
+0.998,
+0.996
+]
+}
+},
+"it-inter-de-milao__henrikh-mkhitaryan": {
+"nome": "Henrikh Mkhitaryan",
+"pele": "#cda07c",
+"foto": {
+"titulo": "File:Henrikh Mkhitaryan 2017.jpg",
+"data": [
+2017,
+9,
+26
+],
+"autor": "Дмитрий Голубович",
+"licenca": "CC BY-SA 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AHenrikh_Mkhitaryan_2017.jpg",
+"av": {
+"yaw": 20.7,
+"pitch": 10.8,
+"roll": -2.2,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.02,
+"piscada": 0.09,
+"io": 55.5
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 220.1,
+"io": 55.5
+}
+},
+"forma": {
+"res": 0.004,
+"olhos": [
+1.01,
+1.003
+]
+}
+},
+"it-inter-de-milao__lautaro-martinez": {
+"nome": "Lautaro Martínez",
+"pele": "#d3a173",
+"foto": {
+"titulo": "File:Lautaro Martinez Argentina v Egypt 7 July 2026-040.jpg",
+"data": [
+2026,
+7,
+7
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ALautaro_Martinez_Argentina_v_Egypt_7_July_2026-040.jpg",
+"av": {
+"yaw": -4.7,
+"pitch": 12.7,
+"roll": -1.2,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.02,
+"piscada": 0.07,
+"io": 254.3
+},
+"id": 0.659,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 519.0,
+"io": 231.4
+}
+},
+"forma": {
+"res": 0.0034,
+"olhos": [
+1.041,
+1.044
+]
+}
+},
+"it-inter-de-milao__marcus-thuram": {
+"nome": "Marcus Thuram",
+"pele": "#806257",
+"foto": {
+"titulo": "File:Marcus Thuram France v Senegal 16 June 2026-261 (cropped).jpg",
+"data": [
+2026,
+6,
+16
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AMarcus_Thuram_France_v_Senegal_16_June_2026-261_%28cropped%29.jpg",
+"av": {
+"yaw": 17.2,
+"pitch": 5.3,
+"roll": 1.0,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.07,
+"piscada": 0.08,
+"io": 305.7
+},
+"id": 0.903,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 386.5,
+"io": 245.5
+}
+},
+"forma": {
+"res": 0.0038,
+"olhos": [
+1.022,
+1.016
+]
+}
+},
+"it-juventus__carlo-pinsoglio": {
+"nome": "Carlo Pinsoglio",
+"pele": "#b3897b",
+"foto": {
+"titulo": "File:1carlopinsoglio2015 (cropped).jpg",
+"data": [
+2015,
+5,
+16
+],
+"autor": "Matteo Brama",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3A1carlopinsoglio2015_%28cropped%29.jpg",
+"av": {
+"yaw": -8.7,
+"pitch": 0.7,
+"roll": -11.6,
+"sorriso": 0.02,
+"boca": 0.07,
+"bico": 0.0,
+"piscada": 0.06,
+"io": 34.0
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 160.9,
+"io": 34.0
+}
+},
+"forma": {
+"res": 0.0041,
+"olhos": [
+0.948,
+0.946
+]
+}
+},
+"it-juventus__douglas-luiz": {
+"nome": "Douglas Luiz",
+"pele": "#e0ac82",
+"foto": {
+"titulo": "File:Douglas Luiz April 2026 (cropped).jpg",
+"data": [
+2026,
+4,
+16
+],
+"autor": "MintyGel",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ADouglas_Luiz_April_2026_%28cropped%29.jpg",
+"av": {
+"yaw": -14.3,
+"pitch": 2.7,
+"roll": -1.3,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.0,
+"piscada": 0.16,
+"io": 186.5
+},
+"id": 0.97,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 253.6,
+"io": 188.3
+}
+},
+"forma": {
+"res": 0.0033,
+"olhos": [
+0.973,
+0.978
+]
+}
+},
+"it-juventus__federico-gatti": {
+"nome": "Federico Gatti",
+"pele": "#b58d7e",
+"foto": {
+"titulo": "File:Frosinone Calcio - Federico Gatti - MS 1 cut.jpg",
+"data": [
+2021,
+10,
+2
+],
+"autor": "Mario Salati",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AFrosinone_Calcio_-_Federico_Gatti_-_MS_1_cut.jpg",
+"av": {
+"yaw": 7.3,
+"pitch": 8.6,
+"roll": 1.8,
+"sorriso": 0.38,
+"boca": 0.02,
+"bico": 0.03,
+"piscada": 0.18,
+"io": 254.3
+},
+"id": 0.971,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 164.2,
+"io": 217.6
+}
+},
+"forma": {
+"res": 0.005,
+"olhos": [
+0.922,
+0.93
+]
+}
+},
+"it-juventus__jeremie-boga": {
+"nome": "Jérémie Boga",
+"pele": "#764734",
+"foto": {
+"titulo": "File:Entrainement SRFC Dinan 20150902 - Jérémie Boga (cropped).JPG",
+"data": [
+2015,
+9,
+2
+],
+"autor": "S. Plaine",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AEntrainement_SRFC_Dinan_20150902_-_J%C3%A9r%C3%A9mie_Boga_%28cropped%29.JPG",
+"av": {
+"yaw": -10.9,
+"pitch": 3.4,
+"roll": 1.0,
+"sorriso": 0.53,
+"boca": 0.0,
+"bico": 0.07,
+"piscada": 0.21,
+"io": 481.1
+},
+"id": 0.912,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 490.0,
+"io": 262.6
+}
+},
+"forma": {
+"res": 0.0051,
+"olhos": [
+0.936,
+0.934
+]
+}
+},
+"it-juventus__kerim-alajbegovic": {
+"nome": "Kerim Alajbegović",
+"pele": "#b7745e",
+"foto": {
+"titulo": "File:Jahresbeginnfeier FC RB Salzburg (2026-01-25 RB Arena) 10.jpg",
+"data": [
+2026,
+1,
+25
+],
+"autor": "Werner100359",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AJahresbeginnfeier_FC_RB_Salzburg_%282026-01-25_RB_Arena%29_10.jpg",
+"av": {
+"yaw": 0.1,
+"pitch": -2.9,
+"roll": -7.5,
+"sorriso": 0.05,
+"boca": 0.0,
+"bico": 0.01,
+"piscada": 0.07,
+"io": 413.6
+},
+"id": 0.936,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 284.4,
+"io": 287.6
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+1.024,
+1.02
+]
+}
+},
+"it-juventus__nick-woltemade": {
+"nome": "Nick Woltemade",
+"pele": "#d59d88",
+"foto": {
+"titulo": "File:Nick Woltemade Ecuador v Germany 25 June 2026-069.jpg",
+"data": [
+2026,
+6,
+25
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ANick_Woltemade_Ecuador_v_Germany_25_June_2026-069.jpg",
+"av": {
+"yaw": -1.6,
+"pitch": 14.9,
+"roll": -3.2,
+"sorriso": 0.09,
+"boca": 0.03,
+"bico": 0.0,
+"piscada": 0.13,
+"io": 257.4
+},
+"id": 0.927,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 454.5,
+"io": 232.1
+}
+},
+"forma": {
+"res": 0.0044,
+"olhos": [
+0.92,
+0.92
+]
+}
+},
+"it-juventus__weston-mckennie": {
+"nome": "Weston McKennie",
+"pele": "#d9ab8e",
+"foto": {
+"titulo": "File:Weston McKennie USMNT v Belgium Mar 28 2026-68 (cropped).jpg",
+"data": [
+2026,
+3,
+28
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AWeston_McKennie_USMNT_v_Belgium_Mar_28_2026-68_%28cropped%29.jpg",
+"av": {
+"yaw": -5.6,
+"pitch": -7.3,
+"roll": 3.5,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.12,
+"piscada": 0.11,
+"io": 268.2
+},
+"id": 0.963,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 591.4,
+"io": 227.4
+}
+},
+"forma": {
+"res": 0.0033,
+"olhos": [
+0.98,
+0.984
+]
+}
+},
+"it-lazio__nuno-tavares": {
+"nome": "Nuno Tavares",
+"pele": "#87695e",
+"foto": {
+"titulo": "File:Nuno Tavares 2019.png",
+"data": [
+2019,
+7,
+12
+],
+"autor": "Sport Lisboa e Benfica",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ANuno_Tavares_2019.png",
+"av": {
+"yaw": -2.9,
+"pitch": -4.4,
+"roll": -8.7,
+"sorriso": 0.01,
+"boca": 0.0,
+"bico": 0.35,
+"piscada": 0.15,
+"io": 319.3
+},
+"id": 0.938,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 275.6,
+"io": 245.8
+}
+},
+"forma": {
+"res": 0.0047,
+"olhos": [
+0.993,
+0.999
+]
+}
+},
+"it-lecce__amar-fatah": {
+"nome": "Amar Fatah",
+"pele": "#875a3b",
+"foto": {
+"titulo": "File:Amar Abdirahman Ahmed Fatah 2022.jpg",
+"data": [
+2022,
+9,
+8
+],
+"autor": "ESTAC Troyes",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAmar_Abdirahman_Ahmed_Fatah_2022.jpg",
+"av": {
+"yaw": -14.8,
+"pitch": 4.0,
+"roll": -7.2,
+"sorriso": 0.2,
+"boca": 0.03,
+"bico": 0.05,
+"piscada": 0.13,
+"io": 433.4
+},
+"id": 0.881,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 128.3,
+"io": 275.2
+}
+},
+"forma": {
+"res": 0.0055,
+"olhos": [
+0.963,
+0.955
+]
+}
+},
+"it-lecce__omri-gandelman": {
+"nome": "Omri Gandelman",
+"pele": "#915f4a",
+"foto": {
+"titulo": "File:Omri Gandelman 2018 (cropped).jpg",
+"data": [
+2018,
+0,
+0
+],
+"autor": "Shmuel Gandelman",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AOmri_Gandelman_2018_%28cropped%29.jpg",
+"av": {
+"yaw": 2.4,
+"pitch": -4.3,
+"roll": -2.2,
+"sorriso": 0.07,
+"boca": 0.0,
+"bico": 0.0,
+"piscada": 0.16,
+"io": 252.6
+},
+"id": 0.959,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 156.0,
+"io": 216.6
+}
+},
+"forma": {
+"res": 0.0042,
+"olhos": [
+0.957,
+0.949
+]
+}
+},
+"it-lecce__willem-geubbels": {
+"nome": "Willem Geubbels",
+"pele": "#885634",
+"foto": {
+"titulo": "File:Willem Geubbels (2017).jpg",
+"data": [
+2017,
+11,
+25
+],
+"autor": "Laura Jonin",
+"licenca": "CC BY 2.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AWillem_Geubbels_%282017%29.jpg",
+"av": {
+"yaw": -3.7,
+"pitch": -10.4,
+"roll": 0.2,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.43,
+"piscada": 0.05,
+"io": 37.2
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 67.1,
+"io": 37.2
+}
+},
+"forma": {
+"res": 0.0036,
+"olhos": [
+1.01,
+1.021
+]
+}
+},
+"it-milan__alexis-saelemaekers": {
+"nome": "Alexis Saelemaekers",
+"pele": "#cbac9d",
+"foto": {
+"titulo": "File:Alexis Saelemaekers USMNT v Belgium Mar 28 2026-13 (cropped).jpg",
+"data": [
+2026,
+3,
+28
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAlexis_Saelemaekers_USMNT_v_Belgium_Mar_28_2026-13_%28cropped%29.jpg",
+"av": {
+"yaw": 10.0,
+"pitch": -5.2,
+"roll": 3.5,
+"sorriso": 0.02,
+"boca": 0.01,
+"bico": 0.0,
+"piscada": 0.13,
+"io": 273.5
+},
+"id": 0.965,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 364.4,
+"io": 220.3
+}
+},
+"forma": {
+"res": 0.0035,
+"olhos": [
+0.98,
+0.976
+]
+}
+},
+"it-milan__christian-pulisic": {
+"nome": "Christian Pulisic",
+"pele": "#cc9e80",
+"foto": {
+"titulo": "File:Christian Pulisic USMNT v Belgium Mar 28 2026-73 (cropped).jpg",
+"data": [
+2026,
+3,
+28
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AChristian_Pulisic_USMNT_v_Belgium_Mar_28_2026-73_%28cropped%29.jpg",
+"av": {
+"yaw": -19.9,
+"pitch": 2.2,
+"roll": 1.5,
+"sorriso": 0.38,
+"boca": 0.0,
+"bico": 0.0,
+"piscada": 0.09,
+"io": 286.9
+},
+"id": 0.967,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 708.3,
+"io": 229.9
+}
+},
+"forma": {
+"res": 0.0041,
+"olhos": [
+0.992,
+0.981
+]
+}
+},
+"it-milan__goncalo-ramos": {
+"nome": "Gonçalo Ramos",
+"pele": "#d1af91",
+"foto": {
+"titulo": "File:Gonçalo Ramos USMNT v Portugal Mar 31 2026-32 (cropped).jpg",
+"data": [
+2026,
+3,
+31
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AGon%C3%A7alo_Ramos_USMNT_v_Portugal_Mar_31_2026-32_%28cropped%29.jpg",
+"av": {
+"yaw": -14.7,
+"pitch": 5.4,
+"roll": -1.6,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.15,
+"piscada": 0.07,
+"io": 294.7
+},
+"id": 0.946,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 591.6,
+"io": 230.8
+}
+},
+"forma": {
+"res": 0.0038,
+"olhos": [
+1.065,
+1.063
+]
+}
+},
+"it-milan__ruben-loftus-cheek": {
+"nome": "Ruben Loftus-Cheek",
+"pele": "#bd8d62",
+"foto": {
+"titulo": "File:Ruben Loftus-Cheek 2018 2.png",
+"data": [
+2018,
+5,
+25
+],
+"autor": "Gabby Grizzley",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ARuben_Loftus-Cheek_2018_2.png",
+"av": {
+"yaw": -13.3,
+"pitch": 11.4,
+"roll": 8.9,
+"sorriso": 0.19,
+"boca": 0.0,
+"bico": 0.16,
+"piscada": 0.09,
+"io": 125.6
+},
+"id": 0.699,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 70.6,
+"io": 125.5
+}
+},
+"forma": {
+"res": 0.0037,
+"olhos": [
+0.956,
+0.961
+]
+}
+},
+"it-monza__patrick-cutrone": {
+"nome": "Patrick Cutrone",
+"pele": "#a28368",
+"foto": {
+"titulo": "File:Patrick Cutrone 2021.png",
+"data": [
+2021,
+1,
+31
+],
+"autor": "Valencia CF",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3APatrick_Cutrone_2021.png",
+"av": {
+"yaw": -18.7,
+"pitch": -3.9,
+"roll": -1.1,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.0,
+"piscada": 0.07,
+"io": 236.0
+},
+"id": 0.936,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 67.8,
+"io": 215.5
+}
+},
+"forma": {
+"res": 0.0034,
+"olhos": [
+0.952,
+0.959
+]
+}
+},
+"it-napoli__david-neres": {
+"nome": "David Neres",
+"pele": "#8e6541",
+"foto": {
+"titulo": "File:David Neres 2017.jpg",
+"data": [
+2017,
+1,
+18
+],
+"autor": "Agencia de Noticias ANDES",
+"licenca": "CC BY-SA 2.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ADavid_Neres_2017.jpg",
+"av": {
+"yaw": 2.3,
+"pitch": -0.3,
+"roll": -0.5,
+"sorriso": 0.03,
+"boca": 0.0,
+"bico": 0.04,
+"piscada": 0.28,
+"io": 291.6
+},
+"id": 0.917,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 112.2,
+"io": 237.5
+}
+},
+"forma": {
+"res": 0.0038,
+"olhos": [
+0.932,
+0.924
+]
+}
+},
+"it-napoli__kevin-de-bruyne": {
+"nome": "Kevin De Bruyne",
+"pele": "#9c725f",
+"foto": {
+"titulo": "File:Kevin De Bruyne Belgium v USA 6 July 2026-034.jpg",
+"data": [
+2026,
+7,
+6
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AKevin_De_Bruyne_Belgium_v_USA_6_July_2026-034.jpg",
+"av": {
+"yaw": -2.9,
+"pitch": 14.7,
+"roll": -6.1,
+"sorriso": 0.0,
+"boca": 0.11,
+"bico": 0.17,
+"piscada": 0.18,
+"io": 92.5
+},
+"id": 0.717,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 955.2,
+"io": 92.2
+}
+},
+"forma": {
+"res": 0.004,
+"olhos": [
+0.925,
+0.92
+]
+}
+},
+"it-napoli__leonardo-spinazzola": {
+"nome": "Leonardo Spinazzola",
+"pele": "#ba8c5c",
+"foto": {
+"titulo": "File:Italy national football team - 2021 (51099525577) (cropped).jpg",
+"data": [
+2021,
+3,
+28
+],
+"autor": "Biser Todorov (User:Biso) from Sofia, Bulgaria",
+"licenca": "CC BY-SA 2.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AItaly_national_football_team_-_2021_%2851099525577%29_%28cropped%29.jpg",
+"av": {
+"yaw": 9.4,
+"pitch": 6.9,
+"roll": 5.4,
+"sorriso": 0.09,
+"boca": 0.05,
+"bico": 0.0,
+"piscada": 0.09,
+"io": 240.3
+},
+"id": 0.615,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 76.4,
+"io": 198.7
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.92,
+0.92
+]
+}
+},
+"it-napoli__lorenzo-lucca": {
+"nome": "Lorenzo Lucca",
+"pele": "#d2aa95",
+"foto": {
+"titulo": "File:Lorenzo Lucca high five (cropped, head shot).jpg",
+"data": [
+0,
+0,
+0
+],
+"autor": "Original: Giova36 / Derivative work: Danyele",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ALorenzo_Lucca_high_five_%28cropped%2C_head_shot%29.jpg",
+"av": {
+"yaw": 9.5,
+"pitch": 12.7,
+"roll": 9.5,
+"sorriso": 0.16,
+"boca": 0.07,
+"bico": 0.01,
+"piscada": 0.05,
+"io": 45.4
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 191.0,
+"io": 45.4
+}
+},
+"forma": {
+"res": 0.0044,
+"olhos": [
+0.98,
+0.979
+]
+}
+},
+"it-napoli__noa-lang": {
+"nome": "Noa Lang",
+"pele": "#c8987b",
+"foto": {
+"titulo": "File:Austria U-18 vs. Netherlands U-18 2017-03-23 (094).jpg",
+"data": [
+2017,
+3,
+23
+],
+"autor": "Steindy (talk) 23:03, 30 March 2017 (UTC)",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAustria_U-18_vs._Netherlands_U-18_2017-03-23_%28094%29.jpg",
+"av": {
+"yaw": -6.3,
+"pitch": 16.0,
+"roll": 0.5,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.23,
+"piscada": 0.22,
+"io": 366.8
+},
+"id": 0.947,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 372.6,
+"io": 259.3
+}
+},
+"forma": {
+"res": 0.004,
+"olhos": [
+0.961,
+0.951
+]
+}
+},
+"it-parma__benjamin-cremaschi": {
+"nome": "Benjamin Cremaschi",
+"pele": "#a87752",
+"foto": {
+"titulo": "File:Benjamin Cremaschi NE Revolution Inter Miami 7.9.25-014 (cropped).jpg",
+"data": [
+2025,
+7,
+9
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ABenjamin_Cremaschi_NE_Revolution_Inter_Miami_7.9.25-014_%28cropped%29.jpg",
+"av": {
+"yaw": 16.7,
+"pitch": 13.5,
+"roll": 4.4,
+"sorriso": 0.3,
+"boca": 0.0,
+"bico": 0.0,
+"piscada": 0.08,
+"io": 233.0
+},
+"id": 0.937,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 321.4,
+"io": 224.2
+}
+},
+"forma": {
+"res": 0.0043,
+"olhos": [
+0.995,
+0.991
+]
+}
+},
+"it-roma__devyne-rensch": {
+"nome": "Devyne Rensch",
+"pele": "#c4966c",
+"foto": {
+"titulo": "File:Qarabağ vs Ajax (24.10.2024) (4) (Devyne Rensch).jpg",
+"data": [
+2024,
+10,
+24
+],
+"autor": "Voice of America (Aziz Karimov)",
+"licenca": "Public domain",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AQaraba%C4%9F_vs_Ajax_%2824.10.2024%29_%284%29_%28Devyne_Rensch%29.jpg",
+"av": {
+"yaw": 5.8,
+"pitch": -2.9,
+"roll": 4.1,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.38,
+"piscada": 0.4,
+"io": 41.2
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 94.5,
+"io": 41.2
+}
+},
+"forma": {
+"res": 0.0037,
+"olhos": [
+0.936,
+0.929
+]
+}
+},
+"it-roma__manu-kone": {
+"nome": "Manu Koné",
+"pele": "#75594e",
+"foto": {
+"titulo": "File:Manu Kone France v Senegal 16 June 2026-406 (cropped).jpg",
+"data": [
+2026,
+6,
+16
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AManu_Kone_France_v_Senegal_16_June_2026-406_%28cropped%29.jpg",
+"av": {
+"yaw": -13.7,
+"pitch": -9.5,
+"roll": -1.4,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.0,
+"piscada": 0.15,
+"io": 308.7
+},
+"id": 0.843,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 1055.9,
+"io": 250.3
+}
+},
+"forma": {
+"res": 0.0043,
+"olhos": [
+0.98,
+0.992
+]
+}
+},
+"it-roma__nahuel-molina": {
+"nome": "Nahuel Molina",
+"pele": "#b0816b",
+"foto": {
+"titulo": "File:Nahuel Molina Argentina v Spain 19 July 2026-023.jpg",
+"data": [
+2026,
+7,
+19
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ANahuel_Molina_Argentina_v_Spain_19_July_2026-023.jpg",
+"av": {
+"yaw": 17.7,
+"pitch": 14.6,
+"roll": 3.8,
+"sorriso": 0.41,
+"boca": 0.1,
+"bico": 0.0,
+"piscada": 0.2,
+"io": 229.4
+},
+"id": 0.922,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 471.9,
+"io": 216.0
+}
+},
+"forma": {
+"res": 0.0049,
+"olhos": [
+0.92,
+0.92
+]
+}
+},
+"it-sassuolo__duje-caleta-car": {
+"nome": "Duje Ćaleta-Car",
+"pele": "#cb9a81",
+"foto": {
+"titulo": "File:Duje Caleta-Car Croatia v Portugal 2 July 2026-019.jpg",
+"data": [
+2026,
+7,
+2
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ADuje_Caleta-Car_Croatia_v_Portugal_2_July_2026-019.jpg",
+"av": {
+"yaw": 5.5,
+"pitch": 12.3,
+"roll": 3.0,
+"sorriso": 0.0,
+"boca": 0.03,
+"bico": 0.32,
+"piscada": 0.04,
+"io": 228.5
+},
+"id": 0.939,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 629.7,
+"io": 228.2
+}
+},
+"forma": {
+"res": 0.0033,
+"olhos": [
+1.043,
+1.036
+]
+}
+},
+"it-sassuolo__ismael-kone": {
+"nome": "Ismaël Koné",
+"pele": "#8c6d5e",
+"foto": {
+"titulo": "File:Ismaël Kone Canada v Qatar 18 June 2026-062 (cropped).jpg",
+"data": [
+2026,
+6,
+18
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AIsma%C3%ABl_Kone_Canada_v_Qatar_18_June_2026-062_%28cropped%29.jpg",
+"av": {
+"yaw": 16.8,
+"pitch": 2.6,
+"roll": 4.2,
+"sorriso": 0.06,
+"boca": 0.0,
+"bico": 0.02,
+"piscada": 0.07,
+"io": 304.4
+},
+"id": 0.959,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 429.2,
+"io": 249.6
+}
+},
+"forma": {
+"res": 0.0044,
+"olhos": [
+1.039,
+1.036
+]
+}
+},
+"it-sassuolo__jay-idzes": {
+"nome": "Jay Idzes",
+"pele": "#cdab8d",
+"foto": {
+"titulo": "File:Indonesia Training June 2024 - 021.png",
+"data": [
+2024,
+6,
+10
+],
+"autor": "Antara TV Indonesia",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AIndonesia_Training_June_2024_-_021.png",
+"av": {
+"yaw": 15.9,
+"pitch": 10.7,
+"roll": -6.1,
+"sorriso": 0.0,
+"boca": 0.02,
+"bico": 0.06,
+"piscada": 0.11,
+"io": 63.5
+},
+"id": 0.618,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 66.9,
+"io": 63.6
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.945,
+0.945
+]
+}
+},
+"it-torino__eray-comert": {
+"nome": "Eray Cömert",
+"pele": "#c2976f",
+"foto": {
+"titulo": "File:Eray Cömert 2019.jpg",
+"data": [
+2019,
+11,
+28
+],
+"autor": "Дмитрий Пукалик",
+"licenca": "CC BY-SA 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AEray_C%C3%B6mert_2019.jpg",
+"av": {
+"yaw": -7.9,
+"pitch": -2.7,
+"roll": -2.4,
+"sorriso": 0.01,
+"boca": 0.0,
+"bico": 0.0,
+"piscada": 0.14,
+"io": 234.5
+},
+"id": 0.914,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 82.1,
+"io": 218.3
+}
+},
+"forma": {
+"res": 0.0036,
+"olhos": [
+0.951,
+0.953
+]
+}
+},
+"it-udinese__jesper-karlstrom": {
+"nome": "Jesper Karlström",
+"pele": "#bb8c67",
+"foto": {
+"titulo": "File:Jesper Karlström (Djurgården, 2020, cropped).jpg",
+"data": [
+2020,
+10,
+24
+],
+"autor": "Jens Backeman",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AJesper_Karlstr%C3%B6m_%28Djurg%C3%A5rden%2C_2020%2C_cropped%29.jpg",
+"av": {
+"yaw": 0.7,
+"pitch": 9.7,
+"roll": -4.1,
+"sorriso": 0.0,
+"boca": 0.1,
+"bico": 0.2,
+"piscada": 0.15,
+"io": 41.0
+},
+"id": 1.0,
+"fonte": "tm",
+"qualidade": {
+"nitidez": 75.2,
+"io": 41.0
+}
+},
+"forma": {
+"res": 0.004,
+"olhos": [
+0.948,
+0.949
+]
+}
+},
+"it-udinese__oumar-solet": {
+"nome": "Oumar Solet",
+"pele": "#5d4536",
+"foto": {
+"titulo": "File:FC Red Bull Salzburg gegen LASK (2024-05-19)bb 92.jpg",
+"data": [
+2024,
+5,
+19
+],
+"autor": "Werner100359",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AFC_Red_Bull_Salzburg_gegen_LASK_%282024-05-19%29bb_92.jpg",
+"av": {
+"yaw": 10.7,
+"pitch": -2.0,
+"roll": 12.3,
+"sorriso": 0.01,
+"boca": 0.07,
+"bico": 0.02,
+"piscada": 0.02,
+"io": 48.1
+},
+"id": 0.567,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 138.3,
+"io": 47.5
+}
+},
+"forma": {
+"res": 0.005,
+"olhos": [
+1.001,
+1.001
+]
+}
+},
+"it-venezia__akor-adams": {
+"nome": "Akor Adams",
+"pele": "#947356",
+"foto": {
+"titulo": "File:Akor Adams December 2024.png",
+"data": [
+2024,
+12,
+19
+],
+"autor": "MHSC TV - Montpellier Hérault Sport Club",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAkor_Adams_December_2024.png",
+"av": {
+"yaw": 16.8,
+"pitch": 4.3,
+"roll": 5.2,
+"sorriso": 0.02,
+"boca": 0.0,
+"bico": 0.06,
+"piscada": 0.07,
+"io": 190.1
+},
+"id": 0.759,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 82.7,
+"io": 191.0
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.98,
+0.981
+]
+}
+},
+"it-venezia__alfred-duncan": {
+"nome": "Alfred Duncan",
+"pele": "#594132",
+"foto": {
+"titulo": "File:Alfred Duncan.jpg",
+"data": [
+2024,
+4,
+4
+],
+"autor": "Pitroipa10",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAlfred_Duncan.jpg",
+"av": {
+"yaw": -9.4,
+"pitch": 1.7,
+"roll": 13.4,
+"sorriso": 0.35,
+"boca": 0.0,
+"bico": 0.3,
+"piscada": 0.17,
+"io": 301.7
+},
+"id": 0.903,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 151.2,
+"io": 275.7
+}
+},
+"forma": {
+"res": 0.0051,
+"olhos": [
+1.021,
+1.03
+]
+}
+},
+"it-venezia__ridgeciano-haps": {
+"nome": "Ridgeciano Haps",
+"pele": "#836857",
+"foto": {
+"titulo": "File:Ridgeciano haps-1447005938.JPG",
+"data": [
+0,
+0,
+0
+],
+"autor": "Thijs Ruiter",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ARidgeciano_haps-1447005938.JPG",
+"av": {
+"yaw": -3.4,
+"pitch": 5.7,
+"roll": -1.6,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.22,
+"piscada": 0.13,
+"io": 422.9
+},
+"id": 0.938,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 414.1,
+"io": 267.1
+}
+},
+"forma": {
+"res": 0.0038,
+"olhos": [
+1.004,
+1.002
+]
+}
+},
+"it-venezia__toma-basic": {
+"nome": "Toma Bašić",
+"pele": "#c09473",
+"foto": {
+"titulo": "File:Toma Basic 2021.jpg",
+"data": [
+2021,
+11,
+25
+],
+"autor": "Антон Зайцев",
+"licenca": "CC BY-SA 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AToma_Basic_2021.jpg",
+"av": {
+"yaw": 9.7,
+"pitch": 7.4,
+"roll": 4.3,
+"sorriso": 0.16,
+"boca": 0.07,
+"bico": 0.0,
+"piscada": 0.09,
+"io": 252.0
+},
+"id": 0.962,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 82.9,
+"io": 212.3
+}
+},
+"forma": {
+"res": 0.0048,
+"olhos": [
+0.92,
+0.92
+]
+}
+}
+}

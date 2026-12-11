@@ -1668,10 +1668,11 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
       acha e o recorte vai ao MediaPipe (e a identidade sai desse recorte, não do maior rosto da foto).
     - **O 429 do Commons tem duas origens**: a geração de miniatura (a largura que não está pronta; alguns segundos depois ela
       está) e as páginas (esperar mais); a página do arquivo só da candidata que passa nos filtros.
-- **Os rostos reais das outras ligas** (item 54, PRs #676 e #680; contrato "Rostos reais — as outras ligas (item 54)", `tools/rostos-reais/README.md` 4e; as escolhas no "Depende do dono" 56 e 60): uma liga por PR.
+- **Os rostos reais das outras ligas** (item 54, PRs #676, #680 e #683; contrato "Rostos reais — as outras ligas (item 54)", `tools/rostos-reais/README.md` 4e; as escolhas no "Depende do dono" 56, 60 e 63): uma liga por PR.
   - **A Premier League (`en`):** 116 rostos. No render, SFace 0,076 → 0,448 e confusão 445 → 0. No jogo, 0,501; os de outra foto, 0,446.
   - **A La Liga (`es`):** 77 rostos. No render, SFace 0,072 → 0,430 e confusão 254 → 0. No jogo, 0,510; os de outra foto, 0,495. A en foi a
     127 (a L7 e a busca de novo com a categoria). 16 fotos do TM da es eram de outras pessoas e saíram (TM v399).
+  - **A Serie A (`it`):** 60 rostos. No render, SFace 0,074 → 0,423 e confusão 285 → 0. No jogo, 0,502; os de outra foto, 0,364 (confusão 2/60). 5 fotos do TM eram de outras pessoas e saíram (TM v402).
   - **Só as ligas do pedido** (desde a 3ª liga, a L6): `main.js ligasDoPedido` baixa os índices só das ligas das FOTOS do pedido. O time
     sem foto nenhuma pede todas.
   - Só desenho (fecho 0, hashes IGUAIS), só na pro.
@@ -1683,7 +1684,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     3. a escolha pela régua do rosto novo e a folha (`folha_escolhidas.py`);
     4. a busca inteira de quem ficou sem, com a categoria do Commons e a 2ª volta de 40;
     5. o cabelo com a curadoria;
-    6. `MIN_ROSTOS`.
+    6. depois da rodada, o `teste-rostos-reais` da liga (o F4) e o `MIN_ROSTOS`.
   - **Lições:**
     - **O caminho de um asset por liga se testa com duas ligas no mesmo jogo.** Com uma liga só, o `base: pastas.br` passava em tudo, e a en daria 404 em `br/en-…webp`.
     - **A referência de identidade também precisa ser conferida.** A foto do TM é a régua de todo o processo, então a foto de outra pessoa passa em todos os filtros. A foto principal do item do Wikidata (P18) vai contra a do TM antes de a liga entrar. Na en eram 4 erradas: o nome invertido, o recorte do vizinho, o homônimo.
@@ -1703,6 +1704,10 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
       em 02/12 voltaram à folha; na da es, 3 da 1ª passada voltaram pela de 220².
     - **O manifesto guarda caminhos absolutos.** Com a worktree apagada, o `processar_liga.py` pulou calado 17 rostos da en: conferir o
       "fim: N rostos" contra o manifesto.
+    - **Homônimo da mesma profissão: a idade não ajuda.** O item do Wikidata é o certo e a foto não é (o pai Luis Milla, o Rodrigo Mora do Peñarol, o João Mário do Benfica). Só a página do arquivo (a descrição, a categoria e a data) separa. Na it, 4 das 6 fotos sem P18 eram de outra pessoa.
+    - **O original de um recorte é a mesma foto.** A recusada "X (cropped).jpg" voltava na busca como "X.jpg"; o `BUSCA_EXCLUI` passou a valer sem o "(cropped…)".
+    - **A escolha não confere a forma.** O F4 (um triângulo da pele esticado além de 2,5×) reprovou o Bisseck só depois da rodada da liga: rodar o `teste-rostos-reais` da liga antes da medida no jogo.
+    - **O tom lavado só aparece olhando.** O rosto bem mais claro que a foto, na pele média ou escura (Curtis Jones, Kalulu, Djibril Sow), passa na régua: o C35 compara o rosto com o corpo, os dois tirados da textura. O close no jogo pegou o que a folha deixou passar.
 - **O mocap da locomoção** (Etapa 5.3, fase 3a: itens 50 e 51, PR #662; dono, 29/11: "aumente em 100% a taxa de realismo dos
   jogadores ... de uma forma equilibrada e realista"; contrato "Mocap — Etapa 5.3", `PESQUISA-ETAPA5.md` "Etapa 5.3a/5.3b — o mocap
   da locomoção"; as escolhas no "Depende do dono" 38): só desenho (fecho 0, hashes IGUAIS, nada no `config.js`, no `anim.js` nem na
