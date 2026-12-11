@@ -5676,7 +5676,8 @@ por PR (a 1ª: o Brasileirão, `br`).
   - `<liga>/<chave>.forma.bin` e `forma-molde.json`: a forma da cabeça (contrato "A forma da cabeça de cada jogador").
   - `CREDITOS-<liga>.md`: autor, licença e página de cada foto. A textura é obra derivada, na licença da foto.
 - **`main.js ligarRostosReais()`** (só com o TM, `corpo=humano` e a edição pro):
-  - baixa os índices de `LIGAS_ROSTOS`;
+  - baixa os índices das ligas de `LIGAS_ROSTOS` que as fotos do pedido têm (`ligasDoPedido`; o time sem foto, todas: "as outras
+    ligas", item 54);
   - monta o perfil de cada jogador do pedido (`TM.mapa[id]` → o jogador do pedido → a chave
     `<liga>-${slug(clube)}__${slug(nomeCompleto || name)}`; desde o item 54, antes a chave da foto do pedido, `p.foto`);
   - entrega tudo em `jog3d.definirPerfis(perfil, {indice, base, ligaDe, pastaDe})` (a pasta da liga de cada chave: "as outras
@@ -8042,9 +8043,14 @@ mudam. Pesquisa: `PESQUISA-ETAPA5.md` "O físico de cada jogador".
 Uma liga por PR, na ordem en, es, it, de, fr, pt, ar, nl (a 1ª: a Premier League, `en`). SÓ DESENHO (`fecho-hash --diff` 0,
 `hash-igual` e `hash-partida` IGUAIS) e só na edição pro com o corpo humano.
 
-- **A lista**: `main.js LIGAS_ROSTOS` (hoje `['br', 'en']`) é a única fonte. O jogo baixa o `<liga>.json` e o `<liga>-cabelo.json` de
-  cada uma; o `teste-rostos-reais` (R1–R9 e F2–F7 por liga; o F1, o molde, uma vez), o `teste-cabelos` A5 e o `teste-corpo-tela`
-  C20/C34/C35 leem a lista de lá. Liga nova = a entrada na lista + os assets + a cobertura mínima dela no F7 (`MIN_ROSTOS`).
+- **A lista**: `main.js LIGAS_ROSTOS` (hoje `['br', 'en', 'es']`) é a única fonte. O `teste-rostos-reais` (R1–R9 e F2–F7 por liga;
+  o F1, o molde, uma vez), o `teste-cabelos` A5 e o `teste-corpo-tela` C20/C34/C35 leem a lista de lá. Liga nova = a entrada na
+  lista + os assets + a cobertura mínima dela no F7 (`MIN_ROSTOS`) e no A5 (`MIN_FOTOS`).
+- **Só as ligas do pedido** (desde a 3ª liga, a La Liga; "Depende do dono" 56, L6): o jogo baixa o `<liga>.json` e o
+  `<liga>-cabelo.json` só das ligas das FOTOS do pedido (`main.js ligasDoPedido`: a liga de cada `p.foto` com
+  `/assets/jogadores/<liga>-…jpg` que está na lista). O time SEM foto nenhuma no pedido (o TM tira as fotos quando falta espaço no
+  localStorage; os pedidos de teste) pede todas, como antes; com fotos só de ligas fora da lista, nenhuma (nada é baixado). A chave
+  pelo clube e pelo nome só é tentada nas ligas baixadas.
 - **A pasta de cada liga**: a textura, o retângulo do rosto e a forma de uma chave moram em `assets/rostos-reais/<liga>/`, a liga
   da chave (`ligaDe`). `jog3d.definirPerfis(perfil, {indice, base, ligaDe, pastaDe})` e `humano3d.definirRostos(indice, base,
   pastaDe)`: `pastaDe(chave)` → a URL da pasta da liga (sem ela, todas em `base`). Antes TODA chave era pedida na pasta do br. O
@@ -8062,9 +8068,10 @@ Uma liga por PR, na ordem en, es, it, de, fr, pt, ar, nl (a 1ª: a Premier Leagu
   (o arquivo, a linha do `CREDITOS-imagens.md`, a entrada do `photo-index.js` e a cor do `cores-jogadores.json`; a altura do
   `fisico.js` fica: vem do item do Wikidata do jogador).
 - **Testes**: `teste-rostos-reais` (as ligas da lista; a que falta reprova no R1), `teste-cabelos` A5 (cada liga), `teste-corpo-tela`
-  C4b (`--so-ligas`: um clube da en em casa e um do br fora, edição pro — todos os rostos carregam com a forma, cada um da pasta da
-  liga dele, nenhum pedido com erro, e o jogador com o nome trocado e a foto do TM no `foto` tem o rosto dele; com a pasta do br de
-  antes, 11/19 e 24 pedidos 404) e C20/C34/C35 (os rostos de todas as ligas).
+  C4b (`--so-ligas`: um clube da en em casa e um do br fora, edição pro, todos com a foto no pedido — todos os rostos carregam com a
+  forma, cada um da pasta da liga dele, nenhum pedido com erro, o jogador com o nome trocado e a foto do TM no `foto` tem o rosto
+  dele, e nenhum índice das outras ligas da lista é pedido; com a pasta do br de antes, 11/19 e 24 pedidos 404) e C20/C34/C35 (os
+  rostos de todas as ligas).
 
 ## As telas da categoria F (02/12; itens 82, 83, 94, 96, 97, 103, 104, 105 e 110; complementa "Pausa (item 58)", "Tela antes do jogo (item 64)", "Pré-jogo", "Cenas das paradas" e "Placar (17/10)")
 
