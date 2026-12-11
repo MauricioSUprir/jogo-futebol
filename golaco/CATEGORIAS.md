@@ -16,7 +16,7 @@
 
 ---
 
-## 🛠️ B. Correções e regras — ~4 h a fazer (o item 136 espera o seu aval) ⚙️ *(escolhida em 01/12)*
+## 🛠️ B. Correções e regras — ~3 h a fazer (o item 136 espera o seu aval) ⚙️ *(escolhida em 01/12)*
 
 | nº | o que é | horas |
 |---|---|---|
@@ -46,8 +46,10 @@
 | 128 | ✅ O vazamento do teste do celular já estava resolvido; a CPU da comemoração medida por fase (a meta vai a você) (#670) | 2 |
 | 136 | 🔎 O download com o TM até o 3D pronto: 4,14 MB na pública e 4,96 na pro (a meta da tela antes do jogo era 3,85); o logo do TM sozinho tem 114 KB | 1 |
 | 137 | ✅ O teste do estádio espera a torcida carregar antes de medir a troca de qualidade (#674) | 1 |
-| 143 | 🔎 Tiro de meta curto da IA: a corrida do goleiro que muda de alvo no meio leva ~1,9 s (achado no #678) | 1 |
-| 144 | 🔎 28 fotos de jogadores do TM sem o crédito (autor e licença) registrado: escrever o crédito de cada uma ou tirar a foto (achado no #680) | 2 |
+| 143 | ✅ O tiro de meta curto da IA jogando por você sai de perto da bola: a corrida do goleiro caiu de 1,7 para 1,2 s (#681) | 1 |
+| 144 | ✅ As 28 fotos do TM sem crédito: 26 ganharam o crédito certo e 2, que eram de outras pessoas, saíram (#681) | 2 |
+| 145 | 🔎 A IA jogando por você demora até ~1 s a mais para cobrar a bola parada depois que já pode (achado no #681) | 1 |
+| 146 | 🔎 As 10 fotos de fundo do menu do TM sem crédito: achar a fonte e a licença ou trocar as fotos (achado no #681) | 1 |
 
 ---
 
@@ -477,10 +479,17 @@
     - a busca da Premier League refeita deu mais 8 rostos; o Van Dijk ficou no limite (3º no jogo nesta rodada) e fica (dá para tirar);
     - 28 fotos do TM estão sem o crédito registrado: um PR próprio confere e escreve o crédito ou tira a foto (item 144; dá para tirar já).
 
+59. 🧤 O tiro de meta curto e as fotos sem crédito (#681): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - o André Luis (Mirassol) e o Mauro Méndez (Tigre) ficam com a silhueta (dá para pôr a foto certa de cada um, do Wikidata);
+    - o Echeverri fica com a foto dele aos 11 anos, que é a do Wikidata (dá para tirar ou buscar uma foto adulta);
+    - o Ben Davies do Tottenham no TM tem os dados e a foto de outro Ben Davies, de 1995 (dá para corrigir o elenco para o galês de 1993);
+    - as 10 fotos de fundo do menu sem crédito viram o item 146 (dá para tirá-las já).
+
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🧤 O goleiro não corre mais à toa no tiro de meta curto: quando a IA bate por você (na demonstração, no Simular o resto ou no online), ele sai de perto da bola e toca curto em pouco mais de 1 segundo, como o goleiro da IA. E as 28 fotos do Total Match que estavam sem crédito foram conferidas uma a uma: 26 ganharam o crédito certo (autor e licença) e 2, que eram de outras pessoas (um diplomata antigo e um homônimo que joga na China), saíram; agora um teste não deixa entrar foto sem crédito (itens 143 e 144, #681).
 - 🙂 Os rostos reais da La Liga (a versão de teste): 77 jogadores dos 20 clubes ganharam o rosto e o formato da cabeça tirados de fotos livres, entre eles Lamine Yamal, Pedri, Mbappé, Bellingham, Vinícius Júnior, Rodrygo, Julián Álvarez, Koke e Iñaki Williams. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, e o cabelo dos 255 jogadores foi conferido olhando a foto de cada um. A Premier League ganhou mais 11 rostos (Van Dijk, Havertz, Rúben Dias, Pedro Porro e outros), porque a busca voltou a olhar a pasta de fotos de cada jogador no Commons. Também saíram do Total Match 16 fotos da La Liga que eram de outras pessoas: um fuzileiro naval, um político, um ciclista, jogadores de handebol, de basquete e de beisebol, um técnico, fotos antigas de homônimos e a foto de um jogador no lugar da de outro; esses jogadores mostram a silhueta até ganharem a foto certa (item 54, #680).
 - 🏟️ Mais 112 estádios de verdade no jogo: todos os que têm de 20 a 30 mil lugares — Craven Cottage, Ashton Gate, El Sadar, Balaídos, Roazhon Park, o Jean-Bouin com a casca rendada, o Océane azul, o Millerntor, o Olímpico de Turim, a VTB Arena, o Yankee Stadium e outros —, cada um com o teto, os anéis, as cores das cadeiras, a fachada e o bairro em volta; já são 345 estádios com forma própria. Nos cantos meio abertos nenhuma cadeira fica mais em cima de outra, e o Pedro Bidegain (San Lorenzo) e o Fritz-Walter (Kaiserslautern) voltaram a ter os cantos de verdade. E 4 clubes do Total Match que mostravam a foto de outro lugar (Argentinos Juniors, Al-Hilal, Kyoto Sanga e Erzurumspor) agora mostram o estádio certo (itens 55 e 142, #679).
 - 🦵 O carrinho derruba: quando o seu carrinho pega o adversário (com falta ou com força), ele tropeça, cai de bruços (ou sentado, se você o derrubou por trás quase parado), apoia nos antebraços, fica um instante no chão e levanta em uns 2,5 segundos; a bola que estava com ele fica solta. E depois do apito a bola não atravessa mais quem está deitado: bate na perna e sai. Por enquanto só o seu carrinho derruba; o da IA e o bote continuam como antes (itens 76 e 79, #678).
