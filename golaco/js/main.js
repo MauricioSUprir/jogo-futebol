@@ -4993,14 +4993,33 @@ function comando(c, v, opc) {
 
 // ------------------------------------------------------------------ início
 // ---- rostos reais (edição pro do TM): o perfil de cada jogador do pedido e o índice das texturas
-// (item 54: uma liga por PR — o br, a Premier League; cada uma na sua pasta, assets/rostos-reais/<liga>/)
-const LIGAS_ROSTOS = ['br', 'en'];
+// (item 54: uma liga por PR — o br, a Premier League, a La Liga; cada uma na sua pasta, assets/rostos-reais/<liga>/)
+const LIGAS_ROSTOS = ['br', 'en', 'es'];
 const slugTM = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// a chave da FOTO que o TM mandou ("<liga>-<clube>__<jogador>", de assets/jogadores/<chave>.jpg) ou null
+const chaveDaFoto = p => {
+  const m = typeof p?.foto === 'string' ? /\/assets\/jogadores\/([a-z0-9-]+__[a-z0-9-]+)\.jpg(?:[?#]|$)/.exec(p.foto) : null;
+  return m ? m[1] : null;
+};
+// as ligas que esta partida precisa (item 54, a partir da 3ª liga — "Depende do dono" 56, L6): as das FOTOS dos jogadores de
+// cada time; o time sem foto nenhuma (o pedido sem as fotos, por falta de espaço no localStorage do TM) pede todas, como antes
+function ligasDoPedido() {
+  const ls = new Set();
+  for (const t of [PEDIDO_TM?.home, PEDIDO_TM?.away]) {
+    const ks = (t?.players ?? []).map(chaveDaFoto).filter(Boolean);
+    if (!ks.length) return LIGAS_ROSTOS.slice();
+    for (const k of ks) { const l = k.slice(0, k.indexOf('-')); if (LIGAS_ROSTOS.includes(l)) ls.add(l); }
+  }
+  return LIGAS_ROSTOS.filter(l => ls.has(l));
+}
 function ligarRostosReais() {
   const base = new URL('../assets/rostos-reais/', import.meta.url);
   // (o penteado e a cor do cabelo tirados da foto: <liga>-cabelo.json, por chave da foto do TM; render/cabelos-dados.js)
   const json = arq => fetch(new URL(arq, base)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
-  Promise.all(LIGAS_ROSTOS.map(l => Promise.all([json(l + '.json'), json(l + '-cabelo.json')]).then(t => [l, ...t])))
+  // (só os índices das ligas das fotos do pedido: com 8 ligas seriam ~200 KB com gzip em toda partida pro)
+  const ligas = ligasDoPedido();
+  if (!ligas.length) return;
+  Promise.all(ligas.map(l => Promise.all([json(l + '.json'), json(l + '-cabelo.json')]).then(t => [l, ...t])))
     .then(listas => {
       const indice = {}, ligaDe = {}, cabelos = {};
       for (const [l, t, c] of listas) { for (const [k, v] of Object.entries(t)) { indice[k] = v; ligaDe[k] = l; } Object.assign(cabelos, c.jogadores ?? {}); }
@@ -5017,8 +5036,8 @@ function ligarRostosReais() {
             const fim = `${slugTM(t.name)}__${slugTM(p.nomeCompleto || p.name)}`;
             // a chave da FOTO que o TM mandou (assets/jogadores/<chave>.jpg) vem antes: é ela que acha o jogador transferido
             // (a foto do clube de origem) e o da liga de outro nome; senão o clube e o nome, em cada liga da lista
-            const mf = typeof p.foto === 'string' ? /\/assets\/jogadores\/([a-z0-9-]+__[a-z0-9-]+)\.jpg(?:[?#]|$)/.exec(p.foto) : null;
-            const cands = [...(mf ? [mf[1]] : []), ...LIGAS_ROSTOS.map(l => `${l}-${fim}`)];
+            const mf = chaveDaFoto(p);
+            const cands = [...(mf ? [mf] : []), ...ligas.map(l => `${l}-${fim}`)];
             const chave = cands.find(k => indice[k]) ?? null;
             const chaveFoto = cands.find(k => cabelos[k]) ?? null;
             r = { chave, num: p.num ?? null, chaveFoto, cabelo: chaveFoto ? cabelos[chaveFoto] : null, look: p.look ?? null, tmId: p.tmId ?? null };
@@ -5029,8 +5048,8 @@ function ligarRostosReais() {
       };
       // a textura de cada um mora na pasta da liga dele: o índice leva a chave já com a liga ("br-...")
       const pastas = {};
-      for (const l of LIGAS_ROSTOS) pastas[l] = new URL(l + '/', base);
-      jog3d.definirPerfis(perfil, { indice, base: pastas[LIGAS_ROSTOS[0]], ligaDe, pastaDe: k => pastas[ligaDe[k]] ?? null });
+      for (const l of ligas) pastas[l] = new URL(l + '/', base);
+      jog3d.definirPerfis(perfil, { indice, base: pastas[ligas[0]], ligaDe, pastaDe: k => pastas[ligaDe[k]] ?? null });
     });
 }
 

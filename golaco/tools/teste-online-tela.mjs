@@ -761,7 +761,9 @@ async function secaoP11() {
     }
     await Promise.all([pA.goto(url(0), { waitUntil: 'load' }), pB.goto(url(1), { waitUntil: 'load' })]);
     await Promise.all([pA, pB].map(p => p.waitForFunction(() => window.__golaco && window.__golaco.pronto && window.__golaco.online, null, { timeout: 300000 })));
-    const fimD = p => p.waitForFunction(() => window.__golaco.disputa?.estado === 'fim' && !!window.__p11.faixa, null, { timeout: 600000, polling: 250 }).then(() => true, () => false);
+    // (até 900 s: o jogo inteiro e a disputa em tempo real nas duas abas — ~410 s no CI do #679; no do #680, com o runner ~30% mais
+    // lento, as duas estavam no passo 7140, a poucos passos do "Fim" (7320 no #679), quando os 600 s de antes acabaram)
+    const fimD = p => p.waitForFunction(() => window.__golaco.disputa?.estado === 'fim' && !!window.__p11.faixa, null, { timeout: 900000, polling: 250 }).then(() => true, () => false);
     const ok = await Promise.all([fimD(pA), fimD(pB)]);
     const ler = p => p.evaluate(() => {
       const g = window.__golaco, o = g.online, d = g.disputa;

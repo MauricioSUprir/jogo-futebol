@@ -10,6 +10,8 @@
 //      um clube da Premier League em casa e um do Brasileirão fora — todos os rostos pedidos carregam (cada um com a forma),
 //      cada um da pasta da liga dele (nenhum pedido a assets/rostos-reais respondido com erro) e um jogador achado só pela FOTO
 //      do pedido (o nome trocado, a foto do TM no `foto`: o transferido que leva a foto do clube de origem) tem o rosto dele;
+//      todos com a foto no pedido (como o TM pro manda) e, das outras ligas de LIGAS_ROSTOS, nenhum índice pedido (a L6 do
+//      "Depende do dono" 56, desde a 3ª liga: só os índices das ligas das fotos do pedido);
 //   C5 na edição PÚBLICA (o mesmo pedido) e sem o TM nada de rosto real é pedido (nenhum pedido a assets/rostos-reais);
 //   C6 patrocínios (só a versão de teste da pro): no mesmo pedido pro, as máscaras dos logos das camisas reais são
 //      pedidas e todas carregam (carregados = pedidos ≥ 3); C7 na pública nada de patrocínio é pedido;
@@ -103,7 +105,8 @@
 // base do cabelo 3D e da forma (71c3035c) reprovam o C4 (sem formas), o C12a–C14, o C16 e o C17; na do v3 (73c85c01), o C20
 // (9 rostos com mancha), o C21 e o C22; na do rosto vivo (3c230e3e), o C23–C27 (não há estadio.vivo); na da pele dos closes
 // (9bc23b0e), o C28–C33 (não há a pele no material) — o C30 com o pescoço ~38 L* abaixo do rosto pela luz.
-// O C4b (item 54) reprova na base: lá não há o índice da Premier League (e, com ele, a textura da en era pedida na pasta do br).
+// O C4b (item 54) reprova na base: lá não há o índice da Premier League (e, com ele, a textura da en era pedida na pasta do br);
+// com a 3ª liga (a La Liga), na base os índices de todas as ligas são pedidos em toda partida pro (o índice de fora reprova).
 // O C20, o C34 e o C35 medem os rostos de TODAS as ligas de main.js LIGAS_ROSTOS.
 //   node tools/teste-corpo-tela.mjs [--so-pro] [--so-cabelo] [--so-vivo] [--so-pele] [--so-manchas] [--so-ligas] [--prints <pasta>]   (--so-ligas: só o C4b e o C8; --so-pro: só o pedido pro — C4, C4b,
 //   C6, C8–C14, C17–C27; --so-cabelo: só o cabelo — C1, C3, C8, C12–C16; --so-vivo: só o rosto vivo — C4, C8, C23–C27;
@@ -777,13 +780,15 @@ async function rostosDuasLigas() {
   const i1 = lerInd('br'), i2 = lerInd(l2), c1 = maior(i1, 'br'), c2 = maior(i2, l2);
   if (!c1 || !c2) return { erro: `sem o índice ${!c2 ? 'da ' + l2 : 'do br'} (assets/rostos-reais/${!c2 ? l2 : 'br'}.json)` };
   const casa = timeTM(c2[0].replace(/-/g, ' '), 'CAS', '4-3-3', 80, 11), fora = timeTM(c1[0].replace(/-/g, ' '), 'VIS', '4-2-3-1', 80, 23);
-  casa.players.forEach((p, i) => { if (c2[1][i]) p.nomeCompleto = i2[c2[1][i]].nome; });
-  fora.players.forEach((p, i) => { if (c1[1][i]) p.nomeCompleto = i1[c1[1][i]].nome; });
+  // (a foto de cada um, como o TM pro manda — de OUTRA origem: o tm-fotos.js não a pede, o servidor do teste não serve o TM)
+  const fotoDe = k => `http://outra-origem.invalid/legacy-total-match/assets/jogadores/${k}.jpg`;
+  casa.players.forEach((p, i) => { if (c2[1][i]) { p.nomeCompleto = i2[c2[1][i]].nome; p.foto = fotoDe(c2[1][i]); } });
+  fora.players.forEach((p, i) => { if (c1[1][i]) { p.nomeCompleto = i1[c1[1][i]].nome; p.foto = fotoDe(c1[1][i]); } });
   // o transferido: o nome trocado, a foto do TM no pedido (a chave só pela foto)
   const kFoto = c2[1][Math.min(2, c2[1].length - 1)], iFoto = Math.min(2, c2[1].length - 1);
   casa.players[iFoto].nomeCompleto = 'Nome Trocado Teste';
-  // (de OUTRA origem: o tm-fotos.js não a pede — o servidor do teste não serve o TM —, e o main.js só lê a chave do endereço)
-  casa.players[iFoto].foto = `http://outra-origem.invalid/legacy-total-match/assets/jogadores/${kFoto}.jpg`;
+  // (o main.js só lê a chave do endereço)
+  casa.players[iFoto].foto = fotoDe(kFoto);
   const ped = { v: 2, id: 'rr2l', titulo: 'R', origem: 'teste', userSide: 'home', controle: null, edicao: 'pro',
     partida: { neutro: true, publico: 0.8, classico: false, nomeClassico: null, competicao: 'Teste' }, home: casa, away: fora };
   const nav = await abrir({ largura: 1280, altura: 720 });
@@ -809,8 +814,11 @@ async function rostosDuasLigas() {
   await nav.navegador.close();
   const rr = pedidos.filter(u => /assets\/rostos-reais\/[a-z0-9]+\/[^/]+\.webp$/.test(u) && !/\.rosto\.webp$/.test(u)).map(u => u.replace(/^.*rostos-reais\//, ''));
   const foraDaPasta = rr.filter(u => { const [pasta, arq] = u.split('/'); return !arq.startsWith(pasta + '-'); });
+  // os índices das ligas que o pedido não tem (L6): nenhum pedido
+  const outras = LIGAS_ROSTOS.filter(l => l !== 'br' && l !== l2);
+  const indicesFora = pedidos.filter(u => outras.some(l => new RegExp(`assets/rostos-reais/${l}(-cabelo)?\\.json$`).test(u))).map(u => u.replace(/^.*rostos-reais\//, ''));
   return { r, l2, c1: c1[0], c2: c2[0], kFoto, chaveFoto: lista.find(x => x.chave === kFoto)?.chave ?? null, ruins, err, foraDaPasta,
-    porLiga: Object.fromEntries(['br', l2].map(l => [l, rr.filter(u => u.startsWith(l + '/')).length])) };
+    porLiga: Object.fromEntries(['br', l2].map(l => [l, rr.filter(u => u.startsWith(l + '/')).length])), outras, indicesFora };
 }
 /**
  * C21 e C22: o close de FRENTE (a 1,1 m e 15°) com o shader de sempre e com as variantes sem o retângulo do rosto (C21) e sem o
@@ -1731,10 +1739,10 @@ if (!SO_PRO && !SO_CABELO) try { rPub = await rostosNoPedido('publica'); erros.p
 if (!SO_MANCHAS && !SO_VIVO && !SO_PELE && !SO_CABELO) {
   try { r2l = await rostosDuasLigas(); erros.push(...(r2l.err ?? []).map(e => 'rostos de duas ligas: ' + e)); } catch (e) { r2l = { erro: e.message }; }
   const r = r2l?.r;
-  meta('C4b os rostos de duas ligas no mesmo jogo: todos carregam com a forma, cada um da pasta da liga dele, nenhum pedido com erro; o jogador achado pela foto do pedido tem o rosto',
-    r ? `${r2l.c2} (${r2l.l2}) × ${r2l.c1} (br): ${r.carregados}/${r.pedidos} carregados, ${r.formas} formas; texturas por liga ${Object.entries(r2l.porLiga).map(([l, n]) => l + ' ' + n).join(', ')}; fora da pasta ${r2l.foraDaPasta.length}; com erro ${r2l.ruins.length}${r2l.ruins.length ? ' (' + r2l.ruins.slice(0, 2).join(', ') + ')' : ''}; pela foto ${r2l.chaveFoto ? 'sim' : 'não'} (${r2l.kFoto})` : (r2l?.erro ?? 'não abriu'),
-    'carregados = pedidos = formas; ≥ 3 de cada liga; 0; 0; sim',
-    r && r.pedidos >= 6 && r.carregados === r.pedidos && r.formas === r.carregados && Object.values(r2l.porLiga).every(n => n >= 3) && !r2l.foraDaPasta.length && !r2l.ruins.length && r2l.chaveFoto === r2l.kFoto);
+  meta('C4b os rostos de duas ligas no mesmo jogo: todos carregam com a forma, cada um da pasta da liga dele, nenhum pedido com erro; o jogador achado pela foto do pedido tem o rosto; nenhum índice das outras ligas (L6)',
+    r ? `${r2l.c2} (${r2l.l2}) × ${r2l.c1} (br): ${r.carregados}/${r.pedidos} carregados, ${r.formas} formas; texturas por liga ${Object.entries(r2l.porLiga).map(([l, n]) => l + ' ' + n).join(', ')}; fora da pasta ${r2l.foraDaPasta.length}; com erro ${r2l.ruins.length}${r2l.ruins.length ? ' (' + r2l.ruins.slice(0, 2).join(', ') + ')' : ''}; pela foto ${r2l.chaveFoto ? 'sim' : 'não'} (${r2l.kFoto}); índices de fora (${r2l.outras.join(', ') || '-'}) ${r2l.indicesFora.length}${r2l.indicesFora.length ? ' (' + r2l.indicesFora.join(', ') + ')' : ''}` : (r2l?.erro ?? 'não abriu'),
+    'carregados = pedidos = formas; ≥ 3 de cada liga; 0; 0; sim; 0',
+    r && r.pedidos >= 6 && r.carregados === r.pedidos && r.formas === r.carregados && Object.values(r2l.porLiga).every(n => n >= 3) && !r2l.foraDaPasta.length && !r2l.ruins.length && r2l.chaveFoto === r2l.kFoto && !r2l.indicesFora.length);
 }
 if (!SO_LIGAS) meta('C4 rostos reais na edição pro: cada jogador com rosto pede a textura e todas carregam, cada uma com a sua forma',
   rPro?.r ? `${clube}: índice ${rPro.r.indice ? 'sim' : 'não'}; ${rPro.r.carregados}/${rPro.r.pedidos} carregados (${nomes.length} no índice); ${rPro.r.formas ?? 0} formas, ${rPro.r.vertices ?? 0} vértices no molde` : 'sem índice ou não abriu',

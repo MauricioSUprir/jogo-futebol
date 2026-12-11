@@ -1,0 +1,84 @@
+# Rostos reais — es (versão de teste: edição pro do Total Match)
+
+Cada textura em `es/` (e a forma da cabeça, `.forma.bin`) é obra DERIVADA da foto abaixo (o rosto levado à
+pele e à forma da cabeça 3D por `golaco/tools/rostos-reais/`, processo v3); vale a licença da foto (CC BY-SA: a
+derivada sai na mesma licença). "Foto do TM" = a mesma foto que o Total Match mostra (legacy-total-match/assets/
+CREDITOS-imagens.md).
+
+- `es-alaves__toni-martinez` (Toni Martínez) — Tam Tam from Shizuoka, JAPAN — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File%3AToni_Martinez_2015_SBS_Cup_%28cropped%29.jpg — 2015
+- `es-athletic-bilbao__aymeric-laporte` (Aymeric Laporte) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AAymeric_Laporte_France_v_Spain_7.24.26-033_%28cropped%29.jpg — 2026
+- `es-athletic-bilbao__inaki-williams` (Iñaki Williams) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AInaki_Williams_England_v_Ghana_23_June_2026-154.jpg — 2026
+- `es-athletic-bilbao__inigo-ruiz-de-galarreta` (Iñigo Ruiz de Galarreta) — Cristina Cifuentes — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3AI%C3%B1igo_Ruiz_de_Galarreta_%28cropped%29.jpg — 2016
+- `es-athletic-bilbao__nico-serrano` (Nico Serrano) — Pedro Semitiel from Cehegín, España — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3AEsapana-inglaterra-22_%2848899953721%29.jpg — 2019
+- `es-atletico-de-madrid__alejandro-grimaldo` (Alejandro Grimaldo) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AAlex_Grimaldo_France_v_Spain_7.24.26-005.jpg — 2026
+- `es-atletico-de-madrid__cristian-romero` (Cristian Romero) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ACristian_Romero_Argentina_v_Egypt_7_July_2026-107.jpg — 2026
+- `es-atletico-de-madrid__julian-alvarez` (Julián Alvarez) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AJulian_Alvarez_Argentina_v_Spain_19_July_2026-052_%28cropped%29.jpg — 2026
+- `es-atletico-de-madrid__koke` (Koke) — Анна Нэсси — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AKoke_2019_%28cropped%29.jpg — 2019 — foto do TM
+- `es-atletico-de-madrid__lee-kang-in` (Lee Kang-in) — Republic of Korea from Seoul, Republic of Korea — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File%3ALee_Kang-in_-_2022_%2852551771501%29_%28cropped%29.jpg — 2022
+- `es-barcelona__andreas-christensen` (Andreas Christensen) — Антон Зайцев — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AAndreas_Christensen_2019.jpg — 2019
+- `es-barcelona__dominik-livakovic` (Dominik Livaković) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ADominik_Livakovic_Croatia_v_Portugal_2_July_2026-063.jpg — 2026
+- `es-barcelona__frenkie-de-jong` (Frenkie de Jong) — Unknown authorUnknown author — CC BY 4.0 — https://commons.wikimedia.org/wiki/File%3AFrenkie_De_Jong_%282025%29_%28cropped%29.png — 2025
+- `es-barcelona__gabriel-jesus` (Gabriel Jesus) — Granada — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AGabriel_Jesus_Brazil_Austria_June_2018.jpg — 2018
+- `es-barcelona__joan-garcia` (Joan Garcia) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AJoan_Garcia_France_v_Spain_7.24.26-031.jpg — 2026
+- `es-barcelona__lamine-yamal` (Lamine Yamal) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ALamine_Yamal_Argentina_v_Spain_19_July_2026-214_%28cropped%29.jpg — 2026
+- `es-barcelona__pau-cubarsi` (Pau Cubarsí) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3APau_Cubarsi_Argentina_v_Spain_19_July_2026-181_%28cropped%29.jpg — 2026
+- `es-barcelona__pedri` (Pedri) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3APedri_France_v_Spain_7.24.26-244.jpg — 2026
+- `es-barcelona__wojciech-szczesny` (Wojciech Szczęsny) — La Gazzetta dello Sport — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AWojciech_Szcz%C4%99sny.png — 2025
+- `es-celta-de-vigo__borja-iglesias` (Borja Iglesias) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ABorja_Iglesias_Argentina_v_Spain_19_July_2026-253_%28cropped%29.jpg — 2026 — foto do TM
+- `es-deportivo-la-coruna__giacomo-quagliata` (Giacomo Quagliata) — Frank Oortwijn — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AGiacomo_quagliata-1648882110.jpg — 2020
+- `es-deportivo-la-coruna__jose-maria-gimenez` (José María Giménez) — Анна Нэсси — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AJos%C3%A9_Mar%C3%ADa_Gim%C3%A9nez_%28cropped%29.jpg — 2018
+- `es-deportivo-la-coruna__marc-casado` (Marc Casadó) — Pedro Semitiel from Cehegín, España — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3AEsapana-inglaterra-73_%2848899886906%29.jpg — 2019
+- `es-deportivo-la-coruna__miguel-loureiro` (Miguel Loureiro) — Estevoaei — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3APartido_Galicia_-_Panam%C3%A1_en_Bala%C3%ADdos_10_%28cropped%29.jpg — 2024
+- `es-deportivo-la-coruna__pierre-emerick-aubameyang` (Pierre-Emerick Aubameyang) — Chensiyuan — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3A1_Pierre-Emerick_Aubameyang_%28cropped%29.jpg — 2018
+- `es-deportivo-la-coruna__zakaria-eddahchouri` (Zakaria Eddahchouri) — Michael Tjon En Fa — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AZakaria_eddahchouri_met_trofee.jpg — sem data
+- `es-elche__ali-houary` (Ali Houary) — Gobierno de Castilla-La Mancha — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3A2025-12-03_-_Copa_del_Rey_de_f%C3%BAtbol%2C_C.D._Quintanar_del_Rey_contra_el_Elche_C.F_-_54962303553_%28cropped%29_Ali_Houary.jpg — 2025
+- `es-elche__ezequiel-ponce` (Ezequiel Ponce) — Анна Нэсси — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AEzequiel_Ponce_%28SPA-KHI21%29.jpg — 2021
+- `es-elche__federico-redondo` (Federico Redondo) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AFederico_Redondo_NE_Revolution_Inter_Miami_7.9.25-049_%28cropped%29.jpg — 2025
+- `es-elche__john-chetauya` (John Chetauya) — Gobierno de Castilla-La Mancha — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3A2025-12-03_-_Copa_del_Rey_de_f%C3%BAtbol%2C_C.D._Quintanar_del_Rey_contra_el_Elche_C.F_-_54962303553_%28cropped%29_John_Chetauya_Donald.jpg — 2025
+- `es-elche__josan` (Josan) — Gobierno de Castilla-La Mancha — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3A2025-12-03_-_Copa_del_Rey_de_f%C3%BAtbol%2C_C.D._Quintanar_del_Rey_contra_el_Elche_C.F_-_54962303553_%28cropped%29_Josan_Ferr%C3%A1ndez.jpg — 2025 — foto do TM
+- `es-elche__lucas-cepeda` (Lucas Cepeda) — Carlos Figueroa Rojas — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ALucas_Cepeda_Copiap%C3%B3_v_Colo-Colo_20241110_11.jpg — 2024
+- `es-espanyol__gabriel-moscardo` (Gabriel Moscardo) — SOCCER DIGITAL — PDM-owner — https://commons.wikimedia.org/wiki/File%3AGabriel_Moscardo_-_Sulamericana_CUP_2023_Semifinal_-_Corinthians_x_Fortaleza-CE_%2853554974254%29_%28cropped%29.jpg — 2023
+- `es-espanyol__vanja-drkusic` (Vanja Drkušić) — Vanja Drkušić — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AVanja_Drku%C5%A1i%C4%87_in_2025.jpg — 2025
+- `es-getafe__enes-unal` (Enes Ünal) — AFC Bournemouth — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AEnes_%C3%9Cnal_2024.png — 2024
+- `es-getafe__orel-mangala` (Orel Mangala) — Jeollo von http://www.vfb-exklusiv.de — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AOrel_mangala.jpg — 2017
+- `es-levante__aissa-mandi` (Aïssa Mandi) — Paté kroute — CC0 — https://commons.wikimedia.org/wiki/File%3AMandi_asselosc_2425_%28cropped%29.jpg — 2024
+- `es-levante__jeremy-toljan` (Jeremy Toljan) — Fernando Frazão/Agência Brasil — CC BY 3.0 br — https://commons.wikimedia.org/wiki/File%3AJeremy_Toljan_Rio2016_Penalty_Final.jpg — 2016
+- `es-osasuna__ante-budimir` (Ante Budimir) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AAnte_Budimir_Croatia_v_Portugal_2_July_2026-034.jpg — 2026
+- `es-osasuna__raul-moro` (Raúl Moro) — -jem- — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ARa%C3%BAl_Moro_en_la_tienda_Movistar.jpg — 2023
+- `es-osasuna__valentin-rosier` (Valentin Rosier) — Beşiktaş JK — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3AValentin_Rosier_in_2023.jpg — 2023
+- `es-rayo-vallecano__giorgi-tsitaishvili` (Giorgi Tsitaishvili) — Olga Shcherbytska — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3A%D0%9C%D0%B0%D1%82%D1%87_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_-_%C2%AB%D0%97%D0%B0%D1%80%D1%8F%C2%BB_3-1._16_%D0%B8%D1%8E%D0%BB%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_1112833.jpg — 2020
+- `es-rayo-vallecano__jozhua-vertrouwd` (Jozhua Vertrouwd) — Estevoaei — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ADeportivo_da_Coru%C3%B1a_-_CD_Castell%C3%B3n%2C_ida_da_final_da_Primeira_RFEF_2023-24_-_49.jpg — 2024
+- `es-real-betis__alvaro-fidalgo` (Álvaro Fidalgo) — Real Madrid C.F — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AAlvaro_Fidalgo.png — 2018
+- `es-real-betis__cucho-hernandez` (Cucho Hernández) — Hayden Schiff — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3ACucho_Hernandez_%28cropped%29.jpg — 2023
+- `es-real-betis__giovanni-lo-celso` (Giovanni Lo Celso) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AGiovani_Lo_Celso_Argentina_v_Egypt_7_July_2026-038.jpg — 2026
+- `es-real-betis__pablo-fornals` (Pablo Fornals) — --Steindy (talk) 16:08, 29 August 2019 (UTC) — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AHertha_BSC_vs._West_Ham_United_20190731_%28163%29.jpg — 2019
+- `es-real-betis__rodrigo-riquelme` (Rodrigo Riquelme) — AFC Bournemouth — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3ARodrigo_Riquelme_2020.png — 2020
+- `es-real-madrid__alvaro-carreras` (Álvaro Carreras) — Sport Lisboa e Benfica — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3A%C3%81lvaroCarreras.jpg — 2024
+- `es-real-madrid__antonio-rudiger` (Antonio Rüdiger) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AAntonio_Rudiger_Ecuador_v_Germany_25_June_2026-055_%28cropped%29.jpg — 2026
+- `es-real-madrid__aurelien-tchouameni` (Aurélien Tchouaméni) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AAurelien_Tchouameni_France_v_Senegal_16_June_2026-447_%28cropped%29.jpg — 2026 — foto do TM
+- `es-real-madrid__eder-militao` (Éder Militão) — Real Madrid — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AEder_Militao_2021.jpg — 2022
+- `es-real-madrid__endrick` (Endrick) — YantsImages — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ATeam_Brazil_at_2026_FIFA_World_Cup_by_YantsImages_%28Endrick%29.jpg — 2026 — foto do TM
+- `es-real-madrid__federico-valverde` (Federico Valverde) — Ailura — CC BY-SA 3.0 at — https://commons.wikimedia.org/wiki/File%3A20171114_AUT_URU_7801_%28cropped%29.jpg — 2017
+- `es-real-madrid__ferland-mendy` (Ferland Mendy) — Real Madrid — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AFerland_Mendy%2C_June_2019.jpg — 2019
+- `es-real-madrid__ibrahima-konate` (Ibrahima Konaté) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AIbrahima_Konate_France_v_Senegal_16_June_2026-516_%28cropped%29.jpg — 2026
+- `es-real-madrid__jude-bellingham` (Jude Bellingham) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AJude_Bellingham_England_v_Ghana_23_June_2026-061_%28cropped%29.jpg — 2026
+- `es-real-madrid__kylian-mbappe` (Kylian Mbappé) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AKylian_Mbappe_Desire_Doue_France_v_Morocco_9_July_2026-178.jpg — 2026
+- `es-real-madrid__marc-cucurella` (Marc Cucurella) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AMarc_Cucurella_Argentina_v_Spain_19_July_2026-064_%28cropped%29.jpg — 2026
+- `es-real-madrid__rodrygo` (Rodrygo) — Junta de Andalucía — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File%3ARodrygo_2023_%28cropped%29.jpg — 2023
+- `es-real-madrid__trent-alexander-arnold` (Trent Alexander-Arnold) — Антон Зайцев — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3ATrent_Alexander-Arnold_2018_%28cropped%29.jpg — 2018
+- `es-real-madrid__vinicius-junior` (Vinícius Júnior) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AVin%C3%ADcius_J%C3%BAnior_Brazil_V_Morocco_13_June_2026-207_%28cropped%29.jpg — 2026
+- `es-real-madrid__yan-diomande` (Yan Diomande) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AYan_Diomande_Cote_D%27Ivoire_v_Ecuador_14_June_2026-17_%28cropped%29.jpg — 2026
+- `es-real-sociedad__goncalo-guedes` (Gonçalo Guedes) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AGon%C3%A7alo_Guedes_USMNT_v_Portugal_Mar_31_2026-64_%28cropped%29.jpg — 2026
+- `es-real-sociedad__luka-sucic` (Luka Sučić) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ALuka_Sucic_Croatia_v_Portugal_2_July_2026-167.jpg — 2026
+- `es-real-sociedad__mamadou-sarr` (Mamadou Sarr) — Paté kroute — CC0 — https://commons.wikimedia.org/wiki/File%3ASarr_asse_rcsa_2425.jpg — 2024 — foto do TM
+- `es-real-sociedad__yangel-herrera` (Yangel Herrera) — Agencia de Noticias ANDES — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File%3AYangel_Clemente_Herrera_Ravelo.jpg — 2017
+- `es-sevilla__lucien-agoume` (Lucien Agoumé) — Lorenzo De Leonardis2 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ALucien_Agoum%C3%A9.jpg — 2019
+- `es-sevilla__marcao` (Marcão) — beIN SPORTS Türkiye — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AMarc%C3%A3o_15_November_2021.png — 2021
+- `es-valencia__guido-rodriguez` (Guido Rodríguez) — Argentina.gob.ar — CC BY 4.0 — https://commons.wikimedia.org/wiki/File%3AArgentina_national_football_team_-_2_-_2022_%28Guido_Rodr%C3%ADguez%29_%28cropped%29.jpg — 2022
+- `es-valencia__jesus-vazquez` (Jesús Vázquez) — Valencia CF — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AJES%C3%9AS_V%C3%81ZQUEZ_2021.jpg — 2021
+- `es-villarreal__alex-freeman` (Alex Freeman) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AAlex_Freeman_USMNT_v_Belgium_Mar_28_2026-59_%28cropped%29.jpg — 2026
+- `es-villarreal__georges-mikautadze` (Georges Mikautadze) — Paté kroute — CC0 — https://commons.wikimedia.org/wiki/File%3AMikautadze_asse_ol_2425.png — 2025
+- `es-villarreal__nicolas-pepe` (Nicolas Pépé) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ANicolas_Pepe_Cote_D%27Ivoire_v_Ecuador_14_June_2026-30.jpg — 2026
+- `es-villarreal__renato-veiga` (Renato Veiga) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ARenato_Veiga_USMNT_v_Portugal_Mar_31_2026-225.jpg — 2026
+- `es-villarreal__tajon-buchanan` (Tajon Buchanan) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ATajon_Buchanan_Canada_v_Qatar_18_June_2026-094.jpg — 2026
+- `es-villarreal__tani-oluwaseyi` (Tani Oluwaseyi) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ATani_Oluwaseyi_Canada_v_Qatar_18_June_2026-024.jpg — 2026

@@ -10,7 +10,7 @@
 //   A4 a escolha determinística: o mesmo jogador dá o mesmo penteado e a mesma cor (foto, look do TM, sorteio do id) em duas
 //      chamadas; o `look.hair` do TM cobre os 7 valores; os fictícios cobrem ≥ 10 penteados em 2000 ids e a mistura pelo tom
 //      de pele (o black power e os dreads só nos escuros); o 'nenhum' dos testes dá null;
-//   A5 a cobertura: em CADA liga dos rostos reais (main.js LIGAS_ROSTOS; item 54: o br e a Premier League) TODA foto da liga
+//   A5 a cobertura: em CADA liga dos rostos reais (main.js LIGAS_ROSTOS; item 54: o br, a Premier League e a La Liga) TODA foto da liga
 //      no TM (legacy-total-match/assets/jogadores/<liga>-*.jpg) tem penteado e cor no <liga>-cabelo.json (penteado da lista,
 //      cor '#rrggbb', a origem; conferido nas folhas de contato), toda chave dos rostos reais (<liga>.json) também, e nenhuma
 //      chave sobrando sem foto;
@@ -238,7 +238,7 @@ const CURTOS = ['degrade', 'moicano', 'curto_liso', 'curto_espetado', 'topete'];
   // as ligas dos rostos reais: a MESMA lista que o jogo carrega (main.js LIGAS_ROSTOS); o mínimo de fotos de cada uma no TM
   const ml = /const LIGAS_ROSTOS = \[([^\]]*)\]/.exec(fs.readFileSync(path.join(RAIZ, 'js/main.js'), 'utf8'));
   const LIGAS = ml ? [...ml[1].matchAll(/'([a-z0-9]+)'/g)].map(x => x[1]) : [];
-  const MIN_FOTOS = { br: 273, en: 440 };
+  const MIN_FOTOS = { br: 273, en: 440, es: 250 };
   for (const lg of LIGAS) {
     const arqC = path.join(RAIZ, `assets/rostos-reais/${lg}-cabelo.json`), arqR = path.join(RAIZ, `assets/rostos-reais/${lg}.json`);
     const ok = fs.existsSync(arqC) && fs.existsSync(FOTOS);

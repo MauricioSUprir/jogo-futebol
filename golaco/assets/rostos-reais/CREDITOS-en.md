@@ -11,6 +11,7 @@ CREDITOS-imagens.md).
 - `en-arsenal__eberechi-eze` (Eberechi Eze) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AEberechi_Eze_England_v_Ghana_23_June_2026-039.jpg — 2026
 - `en-arsenal__ezri-konsa` (Ezri Konsa) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AEzri_Konsa_England_v_Panama_27_June_26-259_%28cropped%29.jpg — 2026
 - `en-arsenal__gabriel-magalhaes` (Gabriel Magalhães) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AGabriel_Magalhaes_Brazil_V_Morocco_13_June_2026-132_%28cropped%29.jpg — 2026 — foto do TM
+- `en-arsenal__kai-havertz` (Kai Havertz) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AKai_Havertz_Ecuador_v_Germany_25_June_2026-054.jpg — 2026
 - `en-arsenal__kepa-arrizabalaga` (Kepa Arrizabalaga) — محمد امین انصاری — CC BY 4.0 — https://commons.wikimedia.org/wiki/File%3AGroup_photographs_of_Chelsea%2C_Al_Hilal_SFC_vs_Chelsea_F.C.%2C_9_February_2022_%28Kepa_Arrizabalaga%29.jpg — 2022
 - `en-arsenal__martin-zubimendi` (Martín Zubimendi) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AMartin_Zubimendi_Argentina_v_Spain_19_July_2026-231_%28cropped%29.jpg — 2026
 - `en-arsenal__myles-lewis-skelly` (Myles Lewis-Skelly) — Chensiyuan — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AMyles_Lewis-Skelly_2026_%28cropped%29.jpg — 2026 — foto do TM
@@ -22,6 +23,7 @@ CREDITOS-imagens.md).
 - `en-aston-villa__marco-bizot` (Marco Bizot) — Sam Sitepu — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AMarco-bizot-1379534362.jpg — 2012
 - `en-aston-villa__victor-lindelof` (Victor Lindelöf) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AVictor_Lindelof_France_v_Sweden_6.30.26-236.jpg — 2026
 - `en-bournemouth__adrien-truffert` (Adrien Truffert) — Timmy96 — CC0 — https://commons.wikimedia.org/wiki/File%3AAdrien_Truffert_09052026_%281%29.jpg — 2026
+- `en-bournemouth__antonio-silva` (António Silva) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AAnt%C3%B3nio_Silva_USMNT_v_Portugal_Mar_31_2026-19.jpg — 2026
 - `en-bournemouth__eli-junior-kroupi` (Eli Junior Kroupi) — AFC Bournemouth — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AEli_Kroupi_Jr.png — 2025
 - `en-bournemouth__fraser-forster` (Fraser Forster) — Timmy96 — CC0 — https://commons.wikimedia.org/wiki/File%3AFraser_Forster_09052026_%281%29.jpg — 2026
 - `en-bournemouth__julian-araujo` (Julián Araujo) — Jamie Smed — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3AJulian_Araujo.jpg — 2019
@@ -70,6 +72,7 @@ CREDITOS-imagens.md).
 - `en-ipswich-town__issa-diop` (Issa Diop) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AIssa_Diop_Brazil_V_Morocco_13_June_2026-172.jpg — 2026
 - `en-ipswich-town__leif-davis` (Leif Davis) — AFC Bournemouth — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3ALeif_Davis_2021.jpg — 2021
 - `en-ipswich-town__marcelino-nunez` (Marcelino Núñez) — MilesaMFC — CC0 — https://commons.wikimedia.org/wiki/File%3AMarcelino_Nunez.png — 2025
+- `en-ipswich-town__sindre-walle-egeli` (Sindre Walle Egeli) — MilesaMFC — CC0 — https://commons.wikimedia.org/wiki/File%3ASindre_Walle_Eghli.png — 2025
 - `en-ipswich-town__zian-flemming` (Zian Flemming) — Timmy96 — CC0 — https://commons.wikimedia.org/wiki/File%3AZian_Flemming_with_a_fan.jpg — 2024
 - `en-leeds-united__alex-cairns` (Alex Cairns) — Timmy96 — CC0 — https://commons.wikimedia.org/wiki/File%3AAlex_Cairns_13092025_%286%29.jpg — 2025
 - `en-leeds-united__harry-wilson` (Harry Wilson) — AFC Bournemouth — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AHarry_Wilson_2020.jpg — 2020
@@ -83,6 +86,7 @@ CREDITOS-imagens.md).
 - `en-liverpool__milos-kerkez` (Milos Kerkez) — AFC Bournemouth — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AMilot_Kerkez_%28cropped%29.png — 2023 — foto do TM
 - `en-liverpool__rio-ngumoha` (Rio Ngumoha) — Timmy96 — CC0 — https://commons.wikimedia.org/wiki/File%3ARio_Ngumoha_04012026_%286%29.jpg — 2026
 - `en-liverpool__ryan-gravenberch` (Ryan Gravenberch) — crop by Sepguilherme — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3A2022-07-30_Fu%C3%9Fball%2C_M%C3%A4nner%2C_DFL-Supercup%2C_RB_Leipzig_-_FC_Bayern_M%C3%BCnchen_1DX_3342_by_Stepro_%28cropped%29.jpg — 2022
+- `en-liverpool__virgil-van-dijk` (Virgil van Dijk) — Mehdi Bolourian — CC BY 4.0 — https://commons.wikimedia.org/wiki/File%3ALiverpool_vs._Chelsea%2C_UEFA_Super_Cup_2019-08-14_05_%28Virgil_Van_Dijk%29.jpg — 2019
 - `en-manchester-city__abdukodir-khusanov` (Abdukodir Khusanov) — olympic.uz — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AAbdukodir_Khusanov_%28cropped%29.jpg — 2025
 - `en-manchester-city__ayyoub-bouaddi` (Ayyoub Bouaddi) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AAyyoub_Bouaddi_France_v_Morocco_9_July_2026-034.jpg — 2026
 - `en-manchester-city__elliot-anderson` (Elliot Anderson) — YantsImages — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AElliot_Anderson_8_England_v_Ghana_at_2026_Fifa_World_Cup_by_YantsImages_01.jpg — 2026
@@ -96,7 +100,9 @@ CREDITOS-imagens.md).
 - `en-manchester-city__nico-o-reilly` (Nico O'Reilly) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ANico_O%27Reilly_England_v_Ghana_23_June_2026-043_%28cropped%29.jpg — 2026
 - `en-manchester-city__omar-marmoush` (Omar Marmoush) — Equipos de fútbol — CC BY 4.0 — https://commons.wikimedia.org/wiki/File%3AManchester_City_2025_06_26_Juventus_%28Omar_Marmoush%29.jpg — 2025
 - `en-manchester-city__rayan-cherki` (Rayan Cherki) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ARayan_Cherki_France_v_Norway_26_June_26-114.jpg — 2026
+- `en-manchester-city__ruben-dias` (Rúben Dias) — YantsImages — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3APortugal_national_football_team_0866_%28R%C3%BAben_Dias%29.jpg — 2025
 - `en-manchester-city__vitor-reis` (Vitor Reis) — NullReason — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AVitor-Reis-Palmeiras-Sao-Paulo-ago24.jpg — 2024
+- `en-manchester-united__benjamin-sesko` (Benjamin Šeško) — Werner100359 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AFC_RB_Salzburg_gegen_SK_Austria_Klagenfurt_%282023-05-28%29_24.jpg — 2023
 - `en-manchester-united__diogo-dalot` (Diogo Dalot) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ADiogo_Dalot_USMNT_v_Portugal_Mar_31_2026-169.jpg — 2026
 - `en-manchester-united__harry-maguire` (Harry Maguire) — Ardfern — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AHarry_Maguire_Manchester_United_16_April_2022.jpg — 2022
 - `en-manchester-united__karl-darlow` (Karl Darlow) — james cumberpatch — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File%3AKarl_Darlow_2014.jpg — 2014
@@ -108,6 +114,7 @@ CREDITOS-imagens.md).
 - `en-newcastle__dan-burn` (Dan Burn) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ADan_Burn_England_v_Ghana_23_June_2026-055.jpg — 2026
 - `en-newcastle__joelinton` (Joelinton) — Silesia711 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AJoelinton_%28cropped%29.jpg — 2019
 - `en-newcastle__malick-thiaw` (Malick Thiaw) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AMalick_Thiaw_Ecuador_v_Germany_25_June_2026-153.jpg — 2026
+- `en-nottingham-forest__liam-delap` (Liam Delap) — James Cracknell — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AWolves_v_Town%2C_Dec_2024_%2818%29_%28cropped%29.jpg — 2024
 - `en-nottingham-forest__neco-williams` (Neco Williams) — Timmy96 — CC0 — https://commons.wikimedia.org/wiki/File%3ANeco_Williams_22122025_%282%29.jpg — 2025
 - `en-nottingham-forest__nikola-milenkovic` (Nikola Milenković) — Екатерина Лаут — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3ANikola_Milenkovi%C4%87_2018_%28cropped%29.jpg — 2018
 - `en-nottingham-forest__ola-aina` (Ola Aina) — Дмитрий Пукалик — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AOla_Aina-Nigeria.jpg — 2017 — foto do TM
@@ -117,7 +124,11 @@ CREDITOS-imagens.md).
 - `en-sunderland__jules-ahoka` (Jules Ahoka) — Timmy96 — CC0 — https://commons.wikimedia.org/wiki/File%3AJules_Ahoka_01082026_%285%29.jpg — 2026
 - `en-sunderland__nilson-angulo` (Nilson Angulo) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ANilson_Angulo_Cote_D%27Ivoire_v_Ecuador_14_June_2026-32.jpg — 2026 — foto do TM
 - `en-sunderland__noah-sadiki` (Noah Sadiki) — 13tez — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ANoah_Sadiki_versus_Real_Betis_2nd_August_2025.jpg — 2025
+- `en-sunderland__thomas-meunier` (Thomas Meunier) — Кирилл Венедиктов — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AThomas_Meunier.jpg — 2018
 - `en-tottenham__andy-robertson` (Andy Robertson) — Анна Джалалян — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AAndrew_Robertson_v_Russia_2019.jpg — 2019
+- `en-tottenham__dominic-solanke` (Dominic Solanke) — AFC Bournemouth — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3ADominic_Solanke_YouTube_2024.png — 2024
 - `en-tottenham__lucas-bergvall` (Lucas Bergvall) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ALucas_Bergvall_France_v_Sweden_6.30.26-050.jpg — 2026
 - `en-tottenham__marcos-senesi` (Marcos Senesi) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AMarcos_Senesi_Argentina_v_Egypt_7_July_2026-024.jpg — 2026
+- `en-tottenham__pedro-porro` (Pedro Porro) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3APedro_Porro_France_v_Spain_7.24.26-022.jpg — 2026
 - `en-tottenham__richarlison` (Richarlison) — Assembleia Legislativa do Espírito Santo — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3ARicharlison_%C3%A9_homenageado_na_ALES_%2810.July.2019%29_08_%28cropped%29.jpg — 2019
+- `en-tottenham__rodrigo-bentancur` (Rodrigo Bentancur) — Original: Ailura / Derivative work: Danyele — CC BY-SA 3.0 at — https://commons.wikimedia.org/wiki/File%3A20171114_AUT_URU_4518_-_Rodrigo_Bentancur_%28cropped%29.jpg — 2017

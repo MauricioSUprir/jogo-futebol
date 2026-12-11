@@ -200,6 +200,40 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
    - **O cabelo da liga** (`tools/humano/cabelos_fotos.py` com as folhas de contato e a curadoria
      `tools/humano/cabelos-curadoria-<liga>.json`, todas as fotos da liga olhadas): `assets/rostos-reais/<liga>-cabelo.json`.
    - **O ambiente de 10/12**: mediapipe 1.2.3 e opencv 5.1 (o molde refeito saiu IGUAL ao publicado, byte a byte no json).
+   - **A La Liga (`es`, 11/12; a 2ª liga).** 77 rostos de 255 fotos do TM (as 271 menos as 16 de outras pessoas, tiradas do
+     TM): 62 da 1ª passada e 15 da busca inteira (com a categoria) e da 2ª volta de 40 candidatas. A folha recusou 19 que passavam
+     na régua (9 da 1ª passada e 10 da busca: o sorriso com os dentes, as órbitas pretas, as faixas escuras nos olhos, a sombra da
+     rede no rosto, a sombra dura ao lado do nariz, a foto escura, a foto em preto e branco, o nariz machucado). No render, SFace
+     0,072 (a cabeça genérica) → 0,430, ≥ 0,40 0% → 73%, confusão 254/255 → 0/77; no jogo, 0,510 (os 15 de outra foto: 0,495),
+     confusão 0. Manchas v2 mediana 2,04% e p90 4,74%; C35 mediana 0,55. O cabelo das 255 fotos olhado (159 mudados).
+   - **A L7 da en** (os 24 que a busca de 02/12 não viu, 11/12): 3 rostos novos (o Pedro Porro, o Virgil van Dijk e o Thomas
+     Meunier; a folha recusou o Reinildo, borrado, e o Tom Heaton, as órbitas pretas). A en com 119; os 116 de antes saíram com os
+     mesmos bytes.
+   - **A busca inteira da en de novo, com a categoria** (11/12; os 301 sem rosto e com crédito): 108 com candidata (a de 02/12,
+     sem a categoria: 82 de 291), 24 passaram na régua (1 na 2ª volta de 40) e a folha aceitou 8 (o Kai Havertz, o António
+     Silva, o Sindre Walle Egeli, o Rúben Dias, o Benjamin Šeško, o Liam Delap, o Dominic Solanke e o Rodrigo Bentancur). Das 16
+     recusadas, 6 eram as MESMAS fotos recusadas em 02/12 (o Altay Bayındır, o Daniel James, o Matt Targett, o Mohamed-Ali Cho, o David Brooks, o Omar
+     Marmoush do Tottenham): a busca seguinte de uma liga passa as recusadas no `BUSCA_EXCLUI`. A en com 127.
+   - **A foto do TM SEM a P18 é a mais perigosa.** Na es, 16 das 271 fotos do TM eram de outras pessoas, e 11 delas eram de
+     jogadores sem a P18 no Wikidata (13 sem P18 no total): a conferência da P18 não diz nada nesses casos. A foto sem P18 se
+     confere pela PÁGINA do arquivo (a descrição, as categorias e o item do Wikidata da categoria: o Oriol Rey era o jogador de
+     handebol, o Javi Hernández o do Cracovia de 2018, o Joaquín Muñoz o chileno do Audax Italiano, o Alfonso Herrero o Míchel do
+     Guangzhou R&F) e pela idade (a do `data.js` do TM × a data de nascimento do item do Wikidata dos créditos; o Nacho Pérez tem
+     18 anos e a foto era de 2011). As fotos com o rosto parecido demais entre dois jogadores (`identidade_tm.py --pares`) pegaram
+     a do Miguel Rodríguez no lugar da do Iván Villar. Olhar as folhas do cabelo (todas as fotos da liga) também pega o óbvio: o
+     fuzileiro naval, o ciclista, a foto de 1947, o jogador de beisebol de 1955.
+   - **A busca inteira lê a categoria de novo** (11/12): a página do Wikidata passou a mostrar a categoria do Commons (P373) como
+     texto, sem o link que o `commons_paginas.py` procurava, e a busca inteira de 02/12 não leu a categoria de NINGUÉM (0 de 315 na
+     en: só a P18 e a busca de imagens). Com a categoria, a fila de um jogador famoso tem 150+ arquivos, quase todos fotos do jogo
+     com vários jogadores; por isso a fila põe na frente o título com o nome dele e sem outra pessoa ("Sander Berge 09052026", não
+     "Dan Burn and Sander Berge 07112026"), e a data dd-mm-aaaa do nome entra (ia para o fim, sem data). E uma 2ª volta com
+     `BUSCA_N=40` para quem ficou sem candidata nas 20 primeiras (o cache da 1ª: só as novas são pedidas).
+   - **A foto do TM de 220² respeita o `BUSCA_EXCLUI`** (11/12): a foto do TM recusada na folha voltava pela de 220² na busca
+     seguinte (o Rodrigo Mendoza, o Matías Dituro e o Abde Ezzalzouli).
+   - **O manifesto guarda caminhos absolutos**: a foto do TM de 220² aponta para a worktree em que a liga foi feita. Com a worktree
+     apagada, o `processar_liga.py` pula calado quem não acha o arquivo (17 da en na 1ª rodada de 11/12): conferir o "fim: N
+     rostos" contra o manifesto, e trocar o caminho antes de refazer.
+   - **A licença dupla**: o GFDL com o CC BY-SA na mesma página (o Raúl Moro, o Orel Mangala) vai aos créditos como o CC BY-SA.
 5. **`avaliar_sface.py`: a medida.** O SFace entre o render de frente da cabeça com o rosto (e a forma) e a foto do TM; a
    confusão contra a galeria de todas as fotos do TM da liga. `--sem-forma` mede a cabeça única.
 
