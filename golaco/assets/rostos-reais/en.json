@@ -227,6 +227,44 @@
 ]
 }
 },
+"en-arsenal__kai-havertz": {
+"nome": "Kai Havertz",
+"pele": "#ddaa91",
+"foto": {
+"titulo": "File:Kai Havertz Ecuador v Germany 25 June 2026-054.jpg",
+"data": [
+2026,
+6,
+25
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AKai_Havertz_Ecuador_v_Germany_25_June_2026-054.jpg",
+"av": {
+"yaw": 17.2,
+"pitch": 14.3,
+"roll": 4.0,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.03,
+"piscada": 0.13,
+"io": 198.0
+},
+"id": 0.789,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 486.4,
+"io": 197.2
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.968,
+0.962
+]
+}
+},
 "en-arsenal__kepa-arrizabalaga": {
 "nome": "Kepa Arrizabalaga",
 "pele": "#bc9a8e",
@@ -642,6 +680,44 @@
 "olhos": [
 0.988,
 0.99
+]
+}
+},
+"en-bournemouth__antonio-silva": {
+"nome": "António Silva",
+"pele": "#ae8e71",
+"foto": {
+"titulo": "File:António Silva USMNT v Portugal Mar 31 2026-19.jpg",
+"data": [
+2026,
+3,
+31
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AAnt%C3%B3nio_Silva_USMNT_v_Portugal_Mar_31_2026-19.jpg",
+"av": {
+"yaw": 12.2,
+"pitch": 1.0,
+"roll": 3.7,
+"sorriso": 0.03,
+"boca": 0.0,
+"bico": 0.0,
+"piscada": 0.05,
+"io": 221.7
+},
+"id": 0.909,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 437.6,
+"io": 223.4
+}
+},
+"forma": {
+"res": 0.0033,
+"olhos": [
+1.067,
+1.062
 ]
 }
 },
@@ -2469,6 +2545,44 @@
 ]
 }
 },
+"en-ipswich-town__sindre-walle-egeli": {
+"nome": "Sindre Walle Egeli",
+"pele": "#b48a6c",
+"foto": {
+"titulo": "File:Sindre Walle Eghli.png",
+"data": [
+2025,
+11,
+17
+],
+"autor": "MilesaMFC",
+"licenca": "CC0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ASindre_Walle_Eghli.png",
+"av": {
+"yaw": -6.8,
+"pitch": 11.6,
+"roll": 14.1,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.01,
+"piscada": 0.06,
+"io": 350.8
+},
+"id": 0.951,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 112.4,
+"io": 235.4
+}
+},
+"forma": {
+"res": 0.0039,
+"olhos": [
+0.971,
+0.981
+]
+}
+},
 "en-ipswich-town__zian-flemming": {
 "nome": "Zian Flemming",
 "pele": "#af7a63",
@@ -3495,6 +3609,44 @@
 ]
 }
 },
+"en-manchester-city__ruben-dias": {
+"nome": "Rúben Dias",
+"pele": "#e2a981",
+"foto": {
+"titulo": "File:Portugal national football team 0866 (Rúben Dias).jpg",
+"data": [
+2025,
+9,
+6
+],
+"autor": "YantsImages",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3APortugal_national_football_team_0866_%28R%C3%BAben_Dias%29.jpg",
+"av": {
+"yaw": -7.3,
+"pitch": 3.8,
+"roll": -2.3,
+"sorriso": 0.0,
+"boca": 0.03,
+"bico": 0.4,
+"piscada": 0.1,
+"io": 253.3
+},
+"id": 0.642,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 644.4,
+"io": 220.1
+}
+},
+"forma": {
+"res": 0.0034,
+"olhos": [
+0.992,
+0.993
+]
+}
+},
 "en-manchester-city__vitor-reis": {
 "nome": "Vitor Reis",
 "pele": "#855442",
@@ -3530,6 +3682,44 @@
 "olhos": [
 0.94,
 0.933
+]
+}
+},
+"en-manchester-united__benjamin-sesko": {
+"nome": "Benjamin Šeško",
+"pele": "#ac8062",
+"foto": {
+"titulo": "File:FC RB Salzburg gegen SK Austria Klagenfurt (2023-05-28) 24.jpg",
+"data": [
+2023,
+5,
+28
+],
+"autor": "Werner100359",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AFC_RB_Salzburg_gegen_SK_Austria_Klagenfurt_%282023-05-28%29_24.jpg",
+"av": {
+"yaw": 1.2,
+"pitch": 13.9,
+"roll": 5.9,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.01,
+"piscada": 0.16,
+"io": 116.6
+},
+"id": 0.761,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 146.5,
+"io": 114.3
+}
+},
+"forma": {
+"res": 0.0034,
+"olhos": [
+0.935,
+0.925
 ]
 }
 },
@@ -3951,6 +4141,44 @@
 ]
 }
 },
+"en-nottingham-forest__liam-delap": {
+"nome": "Liam Delap",
+"pele": "#cdafa0",
+"foto": {
+"titulo": "File:Wolves v Town, Dec 2024 (18) (cropped).jpg",
+"data": [
+2024,
+12,
+14
+],
+"autor": "James Cracknell",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AWolves_v_Town%2C_Dec_2024_%2818%29_%28cropped%29.jpg",
+"av": {
+"yaw": -4.9,
+"pitch": 12.6,
+"roll": -2.5,
+"sorriso": 0.0,
+"boca": 0.01,
+"bico": 0.03,
+"piscada": 0.11,
+"io": 363.1
+},
+"id": 0.542,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 109.8,
+"io": 237.6
+}
+},
+"forma": {
+"res": 0.0035,
+"olhos": [
+0.995,
+0.992
+]
+}
+},
 "en-nottingham-forest__neco-williams": {
 "nome": "Neco Williams",
 "pele": "#cdae99",
@@ -4369,6 +4597,44 @@
 ]
 }
 },
+"en-tottenham__dominic-solanke": {
+"nome": "Dominic Solanke",
+"pele": "#d09571",
+"foto": {
+"titulo": "File:Dominic Solanke YouTube 2024.png",
+"data": [
+2024,
+2,
+29
+],
+"autor": "AFC Bournemouth",
+"licenca": "CC BY 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ADominic_Solanke_YouTube_2024.png",
+"av": {
+"yaw": -17.5,
+"pitch": 14.8,
+"roll": -4.2,
+"sorriso": 0.11,
+"boca": 0.0,
+"bico": 0.01,
+"piscada": 0.16,
+"io": 389.9
+},
+"id": 0.733,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 350.2,
+"io": 227.8
+}
+},
+"forma": {
+"res": 0.0046,
+"olhos": [
+0.935,
+0.936
+]
+}
+},
 "en-tottenham__lucas-bergvall": {
 "nome": "Lucas Bergvall",
 "pele": "#cf9f8c",
@@ -4518,6 +4784,44 @@
 "olhos": [
 0.956,
 0.958
+]
+}
+},
+"en-tottenham__rodrigo-bentancur": {
+"nome": "Rodrigo Bentancur",
+"pele": "#d9ab87",
+"foto": {
+"titulo": "File:20171114 AUT URU 4518 - Rodrigo Bentancur (cropped).jpg",
+"data": [
+2017,
+11,
+14
+],
+"autor": "Original: Ailura / Derivative work: Danyele",
+"licenca": "CC BY-SA 3.0 at",
+"pagina": "https://commons.wikimedia.org/wiki/File%3A20171114_AUT_URU_4518_-_Rodrigo_Bentancur_%28cropped%29.jpg",
+"av": {
+"yaw": -9.8,
+"pitch": 3.5,
+"roll": -1.5,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.1,
+"piscada": 0.12,
+"io": 247.9
+},
+"id": 0.974,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 329.5,
+"io": 223.0
+}
+},
+"forma": {
+"res": 0.0031,
+"olhos": [
+0.98,
+0.97
 ]
 }
 }

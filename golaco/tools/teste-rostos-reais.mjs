@@ -53,7 +53,7 @@ const args = process.argv.slice(2);
 const ML = /const LIGAS_ROSTOS = \[([^\]]*)\]/.exec(fs.readFileSync(path.join(RAIZ, 'js/main.js'), 'utf8'));
 const LIGAS_JOGO = ML ? [...ML[1].matchAll(/'([a-z0-9]+)'/g)].map(x => x[1]) : [];
 const LIGAS = args.includes('--liga') ? [args[args.indexOf('--liga') + 1]] : LIGAS_JOGO;
-const MIN_ROSTOS = { br: 120, en: 110, es: 70 };
+const MIN_ROSTOS = { br: 120, en: 120, es: 70 };
 const PASTA = path.join(RAIZ, 'assets/rostos-reais');
 const FOTOS_TM = path.join(RAIZ, '../legacy-total-match/assets/jogadores');
 const linhas = [['teste', 'medido', 'meta', 'resultado']];
