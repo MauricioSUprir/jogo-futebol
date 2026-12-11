@@ -276,7 +276,7 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
      e a página do arquivo (a descrição e a categoria) confirmou cada uma. O título que cita dois jogadores ("Hamad Al Qallaf,
      Vladimír Coufal …(cropped)") é o sinal: o recorte pode ser do outro.
    - **O olhar de lado** (a íris longe do meio do olho na foto) fica gravado na pele e passa na régua: no jogo o olho parece torto. A
-     folha da de recusou 10 por isso (o Stanišić, o Alexander Meyer, o Ryerson, o Matanović, o Ginter, o Stöger, o Undav, o Scally, o
+     folha da de recusou 10 por isso (o Stanišić, o Alexander Meyer, o Ryerson, o Stöger, o Matanović, o Ginter, o Undav, o Scally, o
      Olise e o Harry Kane; os quatro primeiros entraram com outra foto da busca); o leve (o Aouchiche, o Götze) ficou.
    - **O cabelo também se confere no jogo.** Os dreads da biblioteca são longos: as tranças nagô rentes (o Tillman, o Agyekum) ficam
      no degradê e os twists curtos (o Tapsoba, o Danny da Costa, o Nkunku, o Junior Adamu) no curto cacheado. A cor do cabelo rente
