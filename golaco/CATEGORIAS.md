@@ -46,8 +46,10 @@
 | 128 | ✅ O vazamento do teste do celular já estava resolvido; a CPU da comemoração medida por fase (a meta vai a você) (#670) | 2 |
 | 136 | 🔎 O download com o TM até o 3D pronto: 4,14 MB na pública e 4,96 na pro (a meta da tela antes do jogo era 3,85); o logo do TM sozinho tem 114 KB | 1 |
 | 137 | ✅ O teste do estádio espera a torcida carregar antes de medir a troca de qualidade (#674) | 1 |
-| 143 | 🔎 Tiro de meta curto da IA: a corrida do goleiro que muda de alvo no meio leva ~1,9 s (achado no #678) | 1 |
-| 144 | 🔎 28 fotos de jogadores do TM sem o crédito (autor e licença) registrado: escrever o crédito de cada uma ou tirar a foto (achado no #680) | 2 |
+| 143 | 🔎 Tiro de meta curto da IA jogando por você: a corrida do goleiro sai do ponto do chute longo (1,7 s em vez de 1,2) — feito, em triagem de testes antes do PR | 1 |
+| 144 | ✅ As 28 fotos do TM sem crédito: 26 ganharam o crédito certo e 2, que eram de outras pessoas, saíram (#681) | 2 |
+| 145 | 🔎 A IA jogando por você demora até ~1 s a mais para cobrar a bola parada depois que já pode (achado no #681) | 1 |
+| 146 | 🔎 As 10 fotos de fundo do menu do TM sem crédito: achar a fonte e a licença ou trocar as fotos (achado no #681) | 1 |
 
 ---
 
@@ -178,7 +180,7 @@
 
 ---
 
-## 🎨 I. Visual, corpo e estádios — as ligas dos rostos e os lotes 4 e 5 dos estádios
+## 🎨 I. Visual, corpo e estádios — as ligas dos rostos e o lote 5 dos estádios
 
 | nº | o que é | horas |
 |---|---|---|
@@ -204,7 +206,7 @@
 | 135 | ✅ **Fotos melhores para os rostos reais**: cinco jogadores ganharam uma foto melhor, escolhida pela medida das manchas e da semelhança (o Anthony Valencia e o Weverton com fotos de 2026; o Jhon Arias, o Luiz Gustavo e o Adson com a mesma foto em resolução maior); nenhum rosto novo passou na régua. Para o Pablo Maia, o Felipe Jonatan, o Braithwaite, o Lucas Ramon e o Neto Moura não há foto livre melhor: ficaram, e a troca pela cabeça genérica espera a sua escolha (#669) | ~6 |
 | 141 | ✅ **O Estádio Total Match com a cara do TM** (a Arena icônica TM): dois anéis com os camarotes no meio, a cobertura escura em volta, a faixa de LED verde com a marca dando a volta no estádio, a marca no teto, 4 telões nos cantos com a marca e os escudos, a fachada preta com lâminas de LED inclinadas como as letras do TM, a praça com a marca no chão e o totem; no gol as luzes piscam começando perto da bola (#676) | 18 |
 | 54 | 🟡 **Rostos reais das outras ligas** (uma por PR): a Premier League e a La Liga prontas, com 127 e 77 jogadores com o rosto deles e o formato da cabeça; faltam it, de, fr, pt, ar e nl (#676, #680) | ~4 por liga |
-| 55 | 🟡 **Os estádios sem forma própria, em lotes**: os lotes 2 e 3 prontos (os 128 de 30 a 50 mil e os 112 de 20 a 30 mil lugares; 345 estádios com forma própria), o teto visto de dentro sem o verde e 9 fotos de estádio do TM corrigidas (#676, #679); faltam os lotes 4 e 5 (178 estádios) | ~10 por lote |
+| 55 | 🟡 **Os estádios sem forma própria, em lotes**: os lotes 2, 3 e 4 prontos (os 128 de 30 a 50 mil, os 112 de 20 a 30 mil e os 116 de 10 a 20 mil lugares; 461 estádios com forma própria), o teto visto de dentro sem o verde e 14 fotos de estádio do TM corrigidas (#676, #679, #682); falta o lote 5 (os 62 abaixo de 10 mil lugares) | ~10 |
 | 142 | ✅ Os cantos "meio abertos" da planta dos estádios sem cadeira em cima de outra; o Pedro Bidegain e o Fritz-Walter com os cantos de verdade (#679) | 3 |
 
 ---
@@ -477,10 +479,25 @@
     - a busca da Premier League refeita deu mais 8 rostos; o Van Dijk ficou no limite (3º no jogo nesta rodada) e fica (dá para tirar);
     - 28 fotos do TM estão sem o crédito registrado: um PR próprio confere e escreve o crédito ou tira a foto (item 144; dá para tirar já).
 
+59. 🖼️ As fotos do TM sem crédito (#681): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - o André Luis (Mirassol) e o Mauro Méndez (Tigre) ficam com a silhueta (dá para pôr a foto certa de cada um, do Wikidata);
+    - o Echeverri fica com a foto dele aos 11 anos, que é a do Wikidata (dá para tirar ou buscar uma foto adulta);
+    - o Ben Davies do Tottenham no TM tem os dados e a foto de outro Ben Davies, de 1995 (dá para corrigir o elenco para o galês de 1993);
+    - as 10 fotos de fundo do menu sem crédito viram o item 146 (dá para tirá-las já).
+60. 🏟️ O lote 4 dos estádios (#682): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - os estádios pequenos sem cobertura ganham 2 torres de luz atrás, do lado de lá (dá para voltar aos postes no alto das arquibancadas ou às 4 torres de canto);
+    - o tamanho das arquibancadas acompanha a capacidade nos dois sentidos: 28 encolheram e 5 cresceram (dá para só crescer, como no lote 3);
+    - o Bosuilstadion com a arquibancada leste nova, em obra desde 2025 (dá para deixar o lado de lá vazio);
+    - o Belvedere de 1909, o da foto do TM (dá para pôr o novo, coberto, de 20 mil);
+    - 3 fotos de estádio do TM trocadas pela certa e 2 tiradas, a do Al-Shabab e a do FUS Rabat (dá para deixar as 2 erradas);
+    - 9 clubes do lote seguem sem foto do estádio no TM (dá para procurar fotos livres, ~1–2 h).
+
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🏟️ Mais 116 estádios de verdade no jogo: todos os que têm de 10 a 20 mil lugares — o Bosuil, o Stayen, o Montilivi, o Butarque, o Holstein-Stadion, o Bremer Brücke, o Penzo de Veneza, o Allianz Field, o Children's Mercy Park, o Lobanovskyi de Kyiv e outros —, cada um com o teto, as arquibancadas, as cores das cadeiras, a fachada, as torres de luz e o bairro em volta; já são 461 estádios com forma própria (faltam só os menores, abaixo de 10 mil). E 5 clubes do Total Match mostravam a foto de outro estádio: 3 agora mostram o certo (Dynamo Kyiv, Veres Rivne e Lausanne-Sport) e 2 ficam sem foto até aparecer uma livre (Al-Shabab e FUS Rabat) (item 55, lote 4, #682).
+- 🖼️ As 28 fotos do Total Match que estavam sem crédito foram conferidas uma a uma: 26 ganharam o crédito certo (autor e licença) e 2, que eram de outras pessoas (um diplomata antigo e um homônimo que joga na China), saíram; agora um teste não deixa entrar foto sem crédito (item 144, #681).
 - 🙂 Os rostos reais da La Liga (a versão de teste): 77 jogadores dos 20 clubes ganharam o rosto e o formato da cabeça tirados de fotos livres, entre eles Lamine Yamal, Pedri, Mbappé, Bellingham, Vinícius Júnior, Rodrygo, Julián Álvarez, Koke e Iñaki Williams. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, e o cabelo dos 255 jogadores foi conferido olhando a foto de cada um. A Premier League ganhou mais 11 rostos (Van Dijk, Havertz, Rúben Dias, Pedro Porro e outros), porque a busca voltou a olhar a pasta de fotos de cada jogador no Commons. Também saíram do Total Match 16 fotos da La Liga que eram de outras pessoas: um fuzileiro naval, um político, um ciclista, jogadores de handebol, de basquete e de beisebol, um técnico, fotos antigas de homônimos e a foto de um jogador no lugar da de outro; esses jogadores mostram a silhueta até ganharem a foto certa (item 54, #680).
 - 🏟️ Mais 112 estádios de verdade no jogo: todos os que têm de 20 a 30 mil lugares — Craven Cottage, Ashton Gate, El Sadar, Balaídos, Roazhon Park, o Jean-Bouin com a casca rendada, o Océane azul, o Millerntor, o Olímpico de Turim, a VTB Arena, o Yankee Stadium e outros —, cada um com o teto, os anéis, as cores das cadeiras, a fachada e o bairro em volta; já são 345 estádios com forma própria. Nos cantos meio abertos nenhuma cadeira fica mais em cima de outra, e o Pedro Bidegain (San Lorenzo) e o Fritz-Walter (Kaiserslautern) voltaram a ter os cantos de verdade. E 4 clubes do Total Match que mostravam a foto de outro lugar (Argentinos Juniors, Al-Hilal, Kyoto Sanga e Erzurumspor) agora mostram o estádio certo (itens 55 e 142, #679).
 - 🦵 O carrinho derruba: quando o seu carrinho pega o adversário (com falta ou com força), ele tropeça, cai de bruços (ou sentado, se você o derrubou por trás quase parado), apoia nos antebraços, fica um instante no chão e levanta em uns 2,5 segundos; a bola que estava com ele fica solta. E depois do apito a bola não atravessa mais quem está deitado: bate na perna e sai. Por enquanto só o seu carrinho derruba; o da IA e o bote continuam como antes (itens 76 e 79, #678).

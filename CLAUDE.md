@@ -1019,6 +1019,21 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     dizer nas notas); fotos do TM de outro lugar (4 no lote 3, uma era um palco a 4 km do estádio): olhar todas na folha de contato
     e conferir a coordenada da foto no Commons; a tarefa em 2º plano do Bash morre aos 30 min sem `timeout` maior (os prints dos
     112 levam ~45 min: `--retomar`); o testar-3d item 106 reprova com carga ~12 também na main.
+  **Lote 4** (PR #682, 11/12; os 116 de 10 a 20 mil lugares; 461 com forma; as escolhas no "Depende do dono" 62):
+  - A mesma pesquisa por script (`tools/estadios/pesquisa-forma-lote4-a…g.json`, `lote: 4`); o G10 cobra toda a base com ≥ 10 mil.
+  - Regras novas do gerador pelo `lote` (os lotes 1 a 3 iguais byte a byte): com a cobertura parcial ou nenhuma e sem `torres_luz`
+    na pesquisa, as 2 torres de luz do lado de lá (lote ≥ 4; sem elas o desenho punha um poste a cada 7,5° no alto das arquibancadas
+    descobertas — a régua dos grandes — e, no `pequeno`, 2 das 4 torres de canto do lado de cá); o `cob.comp` lido da pesquisa
+    (`cobertura.comprimento_m`; sem ele a chave não entra). Homônimo de outra cidade: `pesquisa-forma-homonimos.json` com a
+    `cidade` e o clube (o Romeo Menti de Castellammare di Stabia).
+  - Lições: nos de 10 a 20 mil a grade pelas profundidades do OSM PASSA da capacidade (os corredores e as escadas dentro do
+    contorno: 1,25–1,8 em 28 de 116) — a escala pela capacidade vale nos dois sentidos; o Wikidata erra também pela CIDADE (o
+    Avanhard de Luhansk no lugar do de Rivne, o São Miguel de Gondomar no de Ponta Delgada): conferir a coordenada contra a cidade
+    do clube; o slug do clube se repete entre ligas (o Libertad do Equador pegava a foto do do Paraguai): a foto pelo prefixo da
+    liga; o lado sem arquibancada é risco para o G5 do teste-camera (a fumaça dos sinalizadores daquele fundo entra no escanteio do
+    lado de lá) e os fundos de profundidade 0 com recuo pequeno entortam as fileiras de trás das laterais (o E4 do
+    teste-cadeiras-estadios: subir o recuo do fundo); o `--retomar` do prints-estadios pula o estádio que tem a folha
+    `<chave>.png`: para refazer, apagar ela também.
 - **Estádio Total Match** (dono, 02/12: "o estádio do total match podia ser bem mais legal né" → a "Arena icônica TM"; contrato
   "Estádio Total Match", `PESQUISA-ESTADIO.md` §22; item 141 da FILA, PR #676; as escolhas no "Depende do dono" 57): só desenho (fecho 0,
   hashes IGUAIS), só com `?tm` e o Estádio Total Match (a edição pública, o jogo neutro, o estádio fora da base); `?estadioTM=0`
@@ -1154,6 +1169,10 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   - uma mudança só com o botão muda o caminho das partidas dos testes que apertam botões aleatórios (o D2 do `teste-dois-humanos`): medir
     base × PR com mais sementes antes de concluir — lá era a corrida do item 70 que muda de alvo (a meta passou a medir o COMEÇO da
     cobrança; o achado virou o item 143).
+- **As fotos do TM sem crédito (item 144, PR #681; "Depende do dono" 61):** foto com linha órfã (o jogador trocou de clube e o jpg mudou
+  de nome) se confere de novo — 2 de 28 eram de outras pessoas —, e o `legacy-total-match/ferramentas/testar-creditos.mjs` (no CI do TM)
+  cobra foto ↔ linha de crédito. (O item 143, o tiro de meta curto da IA pelo controlado, saiu deste PR: uma mudança que muda o caminho das
+  partidas IA × IA reprova testes de semente fixa; triagem base × PR em cada um antes do PR próprio.)
 - **Tempo de jogo e dificuldade (item 33)** (dono, 17/10: "editar o TEMPO de jogo e a DIFICULDADE"; contrato "Tempo de jogo e
   dificuldade", `PESQUISA-DIFICULDADE.md` §11, PR #618): 3, 4, 5, 6, 8 ou 10 min por tempo (padrão 4; `partida.js mudarDuracao`,
   puro, mantém o minuto e o segundo do relógio; recusa online, Livre, Pênaltis e fim) e Fácil/Normal/Difícil/Lenda SÓ contra a

@@ -1,0 +1,1517 @@
+[
+ {
+  "chave": "gtech community stadium",
+  "lote": 4,
+  "nome_oficial": "Gtech Community Stadium",
+  "capacidade": 17250,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bees United Stand",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal (OSM: 114 × 32 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Bill Axbey Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Ealing Road Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Hollies Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 24,
+   "notas": "Teto em volta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#8c9096",
+   "cor2": "#c8102e",
+   "descricao": "Painéis cinza e vidro com o escudo vermelho do Brentford (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do Brentford"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Em Brentford, no triângulo entre três linhas de trem, perto do Tâmisa (a foto do TM: os trilhos ao lado).",
+   "marcos": [
+    "rio Tâmisa",
+    "Kew Bridge"
+   ]
+  },
+  "orientacao_graus": 58.6,
+  "foto_confere": true,
+  "notas": "De 2020 (AFL Architects), cercado pelas linhas de trem; dois cantos fechados (OSM: diagonais 32–33 m e 10–16 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Brentford_Community_Stadium",
+   "http://www.wikidata.org/wiki/Q4961609",
+   "https://www.openstreetmap.org/way/703196592",
+   "https://www.openstreetmap.org/way/703148307",
+   "foto do TM (en-brentford.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "loftus road stadium",
+  "lote": 4,
+  "nome_oficial": "Loftus Road Stadium",
+  "capacidade": 18439,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 4.5,
+   "fundo": 5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "South Africa Road Stand",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, com o prédio de escritórios por fora (a foto do TM; OSM: 111 × 33 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Stanley Bowles Stand",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A Ellerslie Road, baixa e estreita (OSM: 140 × 17 m)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Loftus Road Stand",
+    "aneis": 2,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 94 × 22 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "School End",
+    "aneis": 2,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 90 × 19 m.)"
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 20,
+   "notas": "O estádio fechado de quatro lados cobertos."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#bfc2c0",
+   "cor2": "#1d4f91",
+   "descricao": "O prédio de concreto cinza com o azul do QPR (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do QPR"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Shepherd's Bush, encaixado entre as casas e prédios da South Africa Road.",
+   "marcos": [
+    "White City"
+   ]
+  },
+  "orientacao_graus": 93.3,
+  "foto_confere": true,
+  "notas": "Estádio apertado e fechado, de dois anéis em três lados (OSM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Loftus_Road",
+   "http://www.wikidata.org/wiki/Q31670",
+   "https://www.openstreetmap.org/way/17940814",
+   "https://www.openstreetmap.org/way/17940839",
+   "foto do TM (en2-queens-park-rangers.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "racecourse ground",
+  "lote": 4,
+  "nome_oficial": "Racecourse Ground",
+  "capacidade": 10771,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Macron Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A antiga Mold Road Stand, a principal (OSM: 119 × 30 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Wrexham Lager Stand",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A Yale Stand (OSM: 111 × 20 m)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "STōK Cold Brew Coffee Stand",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 75 × 20 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Kop",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A Kop nova em obra (OSM: construction, 69 × 48 m)."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 20,
+   "notas": "Tetos por arquibancada; a treliça branca da Macron por cima (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e9e9e6",
+   "cor2": "#c8102e",
+   "descricao": "Painéis brancos, tijolo vermelho e o vermelho do Wrexham (a foto do TM: a Hays Travel Stand).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do Wrexham"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campus",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na Mold Road, em Wrexham, ao lado da universidade e da vila dos estudantes (OSM).",
+   "marcos": [
+    "Wrexham University"
+   ]
+  },
+  "orientacao_graus": 122.8,
+  "foto_confere": true,
+  "notas": "O estádio de futebol internacional mais antigo do mundo em uso; 4 arquibancadas separadas, a Kop refeita (OSM; Wikipédia).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Racecourse_Ground",
+   "http://www.wikidata.org/wiki/Q1202579",
+   "https://www.openstreetmap.org/way/152050533",
+   "https://www.openstreetmap.org/way/204159308",
+   "foto do TM (en2-wrexham.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "sincil bank",
+  "lote": 4,
+  "nome_oficial": "Sincil Bank",
+  "capacidade": 11400,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Lincolnshire Co-operative Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 100 × 23 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Selenity Stand",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Stacey West Stand",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 64 × 16 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Bridge McFarland Stand",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 16,
+   "notas": "As quatro cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#c8102e",
+   "descricao": "Painéis claros com o vermelho do Lincoln City.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do Lincoln City"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Em Lincoln, entre casas e o Sincil Dyke, com a catedral no alto do morro.",
+   "marcos": [
+    "Catedral de Lincoln",
+    "Sincil Dyke"
+   ]
+  },
+  "orientacao_graus": 13.0,
+  "foto_confere": true,
+  "notas": "4 arquibancadas separadas, cantos abertos (OSM: diagonais 25–30 m); hoje ProAmpac Stadium (Wikipédia).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Sincil_Bank",
+   "http://www.wikidata.org/wiki/Q619105",
+   "https://www.openstreetmap.org/way/23432862",
+   "https://www.openstreetmap.org/way/202195482",
+   "foto do TM (en2-lincoln-city.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "vitality stadium",
+  "lote": 4,
+  "nome_oficial": "Vitality Stadium",
+  "capacidade": 11307,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Stand",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Ted MacDougall Stand",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "trelica",
+   "altura_m": 16,
+   "notas": "Os quatro lados cobertos (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#c8102e",
+   "descricao": "Painéis claros com o vermelho do Bournemouth.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e preto do Bournemouth (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Kings Park, em Bournemouth.",
+   "marcos": [
+    "Kings Park"
+   ]
+  },
+  "orientacao_graus": 141.9,
+  "foto_confere": true,
+  "notas": "Dean Court refeito em 2001 (Wikipédia), compacto e fechado (OSM: diagonais 6–8 m); ampliação prevista para 2027.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Dean_Court",
+   "http://www.wikidata.org/wiki/Q619094",
+   "https://www.openstreetmap.org/way/612208694",
+   "https://www.openstreetmap.org/way/632607160",
+   "foto do TM (en-bournemouth.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "parc des sports annecy",
+  "lote": 4,
+  "nome_oficial": "Parc des Sports",
+  "capacidade": 15714,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune d’honneur",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Coberta pelo teto de concreto em ondas (a foto do TM; OSM: 98 × 37 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune est",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 107 × 34 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Virage nord",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Virage sud",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "concreto",
+   "cor": "#d8d2c6",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "As duas laterais cobertas; a principal com a casca de concreto em ondas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro com o vermelho do Annecy.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do Annecy"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As torres de treliça nos cantos: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "montanhas",
+   "agua": "lago",
+   "descricao": "Em Annecy, perto do lago, com os Alpes e o Semnoz atrás (a foto do TM).",
+   "marcos": [
+    "lago de Annecy",
+    "Alpes"
+   ]
+  },
+  "orientacao_graus": 162.6,
+  "foto_confere": true,
+  "notas": "Estádio de atletismo com a pista (OSM; Wikipédia), reformado em 2010.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Parc_des_Sports_(Annecy)",
+   "http://www.wikidata.org/wiki/Q428115",
+   "https://www.openstreetmap.org/way/269095203",
+   "https://www.openstreetmap.org/way/371899436",
+   "foto do TM (fr2-annecy.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade de l abbe deschamps",
+  "lote": 4,
+  "nome_oficial": "Stade de l'Abbé-Deschamps",
+  "capacidade": 18541,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Louault",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 115 × 41 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Guy Roux",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 115 × 22 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Leclerc",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 86 × 20 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Groupama",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 86 × 20 m.)"
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "As quatro cobertas."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#d9dcdf",
+   "cor2": "#1d4f91",
+   "descricao": "O metal ondulado branco com STADE ABBÉ DESCHAMPS em letras azuis (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Auxerre"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Na Route de Vaux, em Auxerre, na beira do rio Yonne.",
+   "marcos": [
+    "rio Yonne"
+   ]
+  },
+  "orientacao_graus": 48.1,
+  "foto_confere": true,
+  "notas": "4 arquibancadas separadas, cantos abertos (OSM: diagonais 8–13 m); 17.897 lugares na Wikipédia.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_de_l%27Abb%C3%A9-Deschamps",
+   "http://www.wikidata.org/wiki/Q1347183",
+   "https://www.openstreetmap.org/way/269095205",
+   "https://www.openstreetmap.org/way/56401744",
+   "foto do TM (fr-auxerre.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stade de roudourou",
+  "lote": 4,
+  "nome_oficial": "Stade de Roudourou",
+  "capacidade": 19033,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune France-Barnums",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 113 × 20 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Présidentielle",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Com o teto em dentes de serra (a foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Crédit Mutuel de Bretagne",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 81 × 19 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Cre'actuel",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 81 × 22 m.)"
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "As quatro cobertas (Wikipédia; a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#bfc2c0",
+   "cor2": "#c8102e",
+   "descricao": "Concreto com o vermelho do Guingamp.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e preto do Guingamp (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Guingamp, na Bretanha, entre casas e campos.",
+   "marcos": []
+  },
+  "orientacao_graus": 98.2,
+  "foto_confere": true,
+  "notas": "Reformado em 1997, 2007, 2014 e 2018 (Wikipédia); cantos parcialmente fechados (OSM: diagonais 10–25 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_de_Roudourou",
+   "http://www.wikidata.org/wiki/Q1817621",
+   "https://www.openstreetmap.org/way/269095206",
+   "https://www.openstreetmap.org/way/1536875288",
+   "foto do TM (fr2-guingamp.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade du moustoir",
+  "lote": 4,
+  "nome_oficial": "Stade du Moustoir – Yves Allainmat",
+  "capacidade": 18110,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Présidentielle",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 117 × 24 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune d'Honneur",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 84 × 18 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Sud",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A nova (OSM: 138 × 44 m, 12 m)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Nord",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 87 × 21 m.)"
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "As quatro cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#ef7d1a",
+   "descricao": "Painéis claros com o laranja do Lorient.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#ef7d1a",
+    "#1c1c1c"
+   ],
+   "padrao": "mosaico",
+   "texto": "Laranja com letras pretas (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As torres de luz nos cantos: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "No centro de Lorient, perto do porto.",
+   "marcos": [
+    "porto de Lorient"
+   ]
+  },
+  "orientacao_graus": 119.8,
+  "foto_confere": true,
+  "notas": "Reformado em 1998 e 2010, a Tribune Sud nova (Wikipédia); cantos parcialmente fechados (OSM: diagonais 27–55 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_du_Moustoir",
+   "http://www.wikidata.org/wiki/Q39189",
+   "https://www.openstreetmap.org/way/28305037",
+   "https://www.openstreetmap.org/way/173786165",
+   "foto do TM (fr-lorient.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade francis le basser",
+  "lote": 4,
+  "nome_oficial": "Stade Francis Le Basser",
+  "capacidade": 11107,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Crédit Mutuel",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com as cadeiras laranja (a foto aérea do TM; OSM: 82 × 32 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Actual",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Com o teto de lona branca em tenda (a foto aérea do TM; OSM: 72 × 28 m)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune A",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune D Visiteurs",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "As duas laterais cobertas (a foto aérea do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d2c6",
+   "cor2": "#ef7d1a",
+   "descricao": "Concreto claro com o laranja do Laval.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#ef7d1a",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Laranja e preto do Laval (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na saída de Laval, entre galpões e campos (a foto aérea do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 116.2,
+  "foto_confere": true,
+  "notas": "Com a pista vermelha em volta do campo (a foto aérea do TM); reformado várias vezes (Wikipédia). Profundidades × 0,65 pela capacidade (a grade do jogo ficava em 1,41 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Francis_Le_Basser",
+   "http://www.wikidata.org/wiki/Q1128228",
+   "https://www.openstreetmap.org/way/233387590",
+   "https://www.openstreetmap.org/way/233481330",
+   "foto do TM (fr2-laval.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade francis le ble",
+  "lote": 4,
+  "nome_oficial": "Stade Francis-Le Blé",
+  "capacidade": 15931,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Foucauld",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Ouest",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Route de Quimper",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 69 × 9 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Eurodif",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 72 × 20 m.)"
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "As quatro cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#bfc2c0",
+   "cor2": "#c8102e",
+   "descricao": "Concreto com o vermelho do Brest.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do Brest (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As torres de luz nos cantos: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No bairro do Petit Paris, em Brest, entre escolas e prédios (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 176.0,
+  "foto_confere": true,
+  "notas": "4 arquibancadas separadas, reformado em 2010 (Wikipédia); cantos abertos (OSM: diagonais 13–23 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Francis-Le_Bl%C3%A9",
+   "http://www.wikidata.org/wiki/Q1432517",
+   "https://www.openstreetmap.org/way/5184294",
+   "https://www.openstreetmap.org/way/60678495",
+   "foto do TM (fr-brest.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade gabriel montpied",
+  "lote": 4,
+  "nome_oficial": "Stade Gabriel-Montpied",
+  "capacidade": 11980,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Gergovie",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, sob o arco de treliça branca (a foto do TM; OSM: 143 × 40 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Limagne",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 102 × 11 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Volcan",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 40 × 19 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Livradois",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "arco",
+   "altura_m": 26,
+   "notas": "Só a principal coberta, presa ao arco de treliça branca (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d2c6",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro com o vermelho do Clermont.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1d4f91"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e azul do Clermont Foot"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "No norte de Clermont-Ferrand, com a Chaîne des Puys e o Puy de Dôme a oeste.",
+   "marcos": [
+    "Puy de Dôme"
+   ]
+  },
+  "orientacao_graus": 5.9,
+  "foto_confere": true,
+  "notas": "A principal de 1995 com o arco; em obra de ampliação para 17.230 desde 2023 (Wikipédia).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Gabriel-Montpied",
+   "http://www.wikidata.org/wiki/Q1128263",
+   "https://www.openstreetmap.org/way/302768725",
+   "https://www.openstreetmap.org/way/156843501",
+   "foto do TM (fr2-clermont-foot-63.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade gaston gerard",
+  "lote": 4,
+  "nome_oficial": "Stade Gaston Gérard",
+  "capacidade": 15459,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Caisse d'Epargne",
+    "aneis": 2,
+    "altura_m": 13,
+    "profundidade_m": 17,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 139 × 30 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Doras",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 118 × 22 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Nord",
+    "aneis": 2,
+    "altura_m": 13,
+    "profundidade_m": 17,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 95 × 34 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Delin",
+    "aneis": 2,
+    "altura_m": 13,
+    "profundidade_m": 17,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 96 × 34 m.)"
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "As quatro cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#c8102e",
+   "descricao": "Painéis claros com o vermelho do Dijon.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do Dijon (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Parc des Sports, no sul de Dijon.",
+   "marcos": []
+  },
+  "orientacao_graus": 178.9,
+  "foto_confere": true,
+  "notas": "Reformado em 2016–17 (Wikipédia), dois cantos fechados (OSM: os blocos de 33 × 32 m). Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,35 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Gaston_G%C3%A9rard",
+   "http://www.wikidata.org/wiki/Q1848312",
+   "https://www.openstreetmap.org/way/302687814",
+   "https://www.openstreetmap.org/way/115656491",
+   "foto do TM (fr2-dijon.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade louis ii",
+  "lote": 4,
+  "nome_oficial": "Stade Louis II",
+  "capacidade": 18523,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune d'honneur",
+    "aneis": 2,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Est",
+    "aneis": 2,
+    "altura_m": 13,
+    "profundidade_m": 17,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Virage Nord",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "As arcadas de concreto do fundo (a foto do TM)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Virage Sud",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "concreto",
+   "cor": "#b9a58a",
+   "sustentacao": "balanco",
+   "altura_m": 28,
+   "notas": "As laterais cobertas pelos tetos de concreto (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d9c7a8",
+   "cor2": "#c8102e",
+   "descricao": "O concreto de 1985 sobre o aterro do mar, com o vermelho do Monaco.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "setores",
+   "texto": "Amarelo, vermelho e branco (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "mar",
+   "descricao": "Em Fontvieille, no aterro sobre o mar, entre prédios e o Rochedo de Mônaco.",
+   "marcos": [
+    "Rochedo de Mônaco",
+    "porto de Fontvieille"
+   ]
+  },
+  "orientacao_graus": 45.0,
+  "foto_confere": true,
+  "notas": "Com a pista de atletismo (Wikipédia; OSM), sobre o terreno ganho ao mar; 16.360 lugares na Wikipédia. Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,35 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Louis_II",
+   "http://www.wikidata.org/wiki/Q318851",
+   "https://www.openstreetmap.org/way/49209155",
+   "https://www.openstreetmap.org/way/4224978",
+   "foto do TM (fr-monaco.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stade raymond kopa",
+  "lote": 4,
+  "nome_oficial": "Stade Raymond Kopa",
+  "capacidade": 18752,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Coubertin",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 83 × 35 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Saint-Léonard",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 126 × 49 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Colombier",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Jean-Bouin",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "As quatro cobertas desde a reforma de 2018–2023 (Wikipédia)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#1c1c1c",
+   "descricao": "Painéis claros com o preto do Angers.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Preto e branco do Angers"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "No Boulevard Pierre-de-Coubertin, em Angers, perto do rio Maine.",
+   "marcos": [
+    "rio Maine"
+   ]
+  },
+  "orientacao_graus": 112.4,
+  "foto_confere": true,
+  "notas": "O antigo Jean-Bouin de Angers, refeito de 2018 a 2023 (Wikipédia); dois cantos fechados (OSM: diagonais 55 m e 7–9 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Raymond_Kopa",
+   "http://www.wikidata.org/wiki/Q387213",
+   "https://www.openstreetmap.org/way/302691255",
+   "https://www.openstreetmap.org/way/31053176",
+   "foto do TM (fr-angers.jpg)"
+  ],
+  "confianca": "media"
+ }
+]

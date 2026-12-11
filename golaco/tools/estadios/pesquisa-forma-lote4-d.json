@@ -1,0 +1,2133 @@
+[
+ {
+  "chave": "holstein stadion",
+  "lote": 4,
+  "nome_oficial": "Holstein-Stadion",
+  "capacidade": 15034,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegengerade",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 117 × 17 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordkurve",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Uma das duas cobertas novas no lugar dos degraus de concreto (Wikipédia)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südtribüne",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "As quatro cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis claros com o azul do Holstein Kiel.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Holstein Kiel (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As torres de luz nos cantos: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Westring de Kiel, com o bosque do Projensdorfer Gehölz atrás (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 52.8,
+  "foto_confere": true,
+  "notas": "4 arquibancadas separadas, cantos abertos (OSM: diagonais 26–42 m); o estádio novo (22.087 lugares) em obra de 2026 a 2030 (Wikipédia).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Holstein-Stadion",
+   "http://www.wikidata.org/wiki/Q872915",
+   "https://www.openstreetmap.org/way/53639424",
+   "https://www.openstreetmap.org/way/41783155",
+   "foto do TM (de2-holstein-kiel.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "home deluxe arena",
+  "lote": 4,
+  "nome_oficial": "Home Deluxe Arena",
+  "capacidade": 15000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegengerade",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordtribüne",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südtribüne",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "trelica",
+   "altura_m": 22,
+   "notas": "Teto em volta (OSM: o prédio com 22,6 m; a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis claros com o azul do Paderborn.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e preto do Paderborn"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na zona industrial no sul de Paderborn.",
+   "marcos": []
+  },
+  "orientacao_graus": 178.5,
+  "foto_confere": true,
+  "notas": "De 2008; bacia fechada de um anel (OSM: diagonais 22 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Home_Deluxe_Arena",
+   "http://www.wikidata.org/wiki/Q567402",
+   "https://www.openstreetmap.org/way/175029195",
+   "https://www.openstreetmap.org/way/281509634",
+   "foto do TM (de-paderborn.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "merck stadion am bollenfalltor",
+  "lote": 4,
+  "nome_oficial": "Merck-Stadion am Böllenfalltor",
+  "capacidade": 17810,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Nova (2018–2023; OSM: 113 × 30 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegengerade",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "BÖLLENFALLTOR em letras nas cadeiras (a foto do TM; OSM: 113 × 32 m)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordtribüne",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 72 × 19 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südtribüne",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 73 × 17 m.)"
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 24,
+   "notas": "As quatro cobertas desde a reforma."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis claros com o azul do Darmstadt.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul com BÖLLENFALLTOR em letras brancas (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campus",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Ao lado do campus Lichtwiese da TU Darmstadt e do bosque, com o Odenwald perto.",
+   "marcos": [
+    "TU Darmstadt"
+   ]
+  },
+  "orientacao_graus": 174.3,
+  "foto_confere": true,
+  "notas": "Refeito de 2018 a 2023 (Wikipédia: 17.810); 4 arquibancadas separadas (OSM: diagonais 3–11 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Merck-Stadion_am_B%C3%B6llenfalltor",
+   "http://www.wikidata.org/wiki/Q878622",
+   "https://www.openstreetmap.org/way/1176948852",
+   "https://www.openstreetmap.org/way/366600229",
+   "foto do TM (de2-darmstadt-98.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "sportpark ronhof thomas sommer",
+  "lote": 4,
+  "nome_oficial": "Sportpark Ronhof Thomas Sommer",
+  "capacidade": 16626,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A nova, com a fachada branca e as vigas inclinadas (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegengerade",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordtribüne",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südtribüne",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Com a dos visitantes (OSM)."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "As quatro cobertas."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e6e8ea",
+   "cor2": "#1f7a3a",
+   "descricao": "A fachada branca da principal com as vigas de aço inclinadas (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e branco do Greuther Fürth"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Laubenweg, em Fürth, entre casas e quadras.",
+   "marcos": []
+  },
+  "orientacao_graus": 154.5,
+  "foto_confere": true,
+  "notas": "Ampliado de 2012 a 2016 (Wikipédia); cantos parcialmente fechados (OSM: diagonais 25–68 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Sportpark_Ronhof_Thomas_Sommer",
+   "http://www.wikidata.org/wiki/Q684301",
+   "https://www.openstreetmap.org/way/106578003",
+   "https://www.openstreetmap.org/way/147032571",
+   "foto do TM (de2-greuther-furth.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stadion an der bremer brucke",
+  "lote": 4,
+  "nome_oficial": "Stadion an der Bremer Brücke",
+  "capacidade": 15741,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Südtribüne",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal (Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Nordtribüne",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Refeita em 2008, toda coberta (Wikipédia)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Osttribüne",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Westkurve",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "balanco",
+   "altura_m": 16,
+   "notas": "As quatro cobertas (Wikipédia; a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#bfc2c0",
+   "cor2": "#5b2a86",
+   "descricao": "Concreto com o lilás do VfL Osnabrück.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#5b2a86",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Lilás e branco do VfL Osnabrück"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Junto da ponte da linha de Bremen, entre casas e escritórios de Osnabrück.",
+   "marcos": []
+  },
+  "orientacao_graus": 115.4,
+  "foto_confere": true,
+  "notas": "Estádio de 1931 apertado entre as casas, cantos abertos (OSM: diagonais 17–22 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadion_an_der_Bremer_Br%C3%BCcke",
+   "http://www.wikidata.org/wiki/Q265199",
+   "https://www.openstreetmap.org/way/181867737",
+   "https://www.openstreetmap.org/way/35556536",
+   "foto do TM (de2-vfl-osnabruck.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "ursapharm arena an der kaiserlinde",
+  "lote": 4,
+  "nome_oficial": "Ursapharm-Arena an der Kaiserlinde",
+  "capacidade": 10000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 123 × 29 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegengerade",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Heimkurve",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A de pé da torcida, coberta em 2022 (Wikipédia)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Westtribüne",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Em obra desde 2024 (Wikipédia)."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 16,
+   "notas": "A principal e a da torcida cobertas (Wikipédia)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#1c1c1c",
+   "descricao": "Concreto claro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#c8102e"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e vermelho (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "O antigo Waldstadion, no meio do bosque de Spiesen-Elversberg (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 130.9,
+  "foto_confere": true,
+  "notas": "Estádio pequeno em obra de ampliação (Wikipédia: 14.221, a meta da Bundesliga 15.000); a base dá 10.000.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Waldstadion_an_der_Kaiserlinde",
+   "http://www.wikidata.org/wiki/Q474858",
+   "https://www.openstreetmap.org/way/1154632806",
+   "https://www.openstreetmap.org/way/31339206",
+   "foto do TM (de-elversberg.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "voith arena",
+  "lote": 4,
+  "nome_oficial": "Voith-Arena",
+  "capacidade": 15000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Nordtribüne",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, com os 37 camarotes (Wikipédia; OSM: 173 × 44 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Südtribüne",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 158 × 30 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Westtribüne",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Osttribüne",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "As quatro cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#c8102e",
+   "descricao": "Painéis claros com o vermelho do Heidenheim.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0",
+    "#1d4f91"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho com setores brancos e azuis (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No alto do Schlossberg de Heidenheim, entre o bosque e o castelo Hellenstein.",
+   "marcos": [
+    "castelo Hellenstein"
+   ]
+  },
+  "orientacao_graus": 90.9,
+  "foto_confere": true,
+  "notas": "Ampliado em 2013 (Wikipédia), cantos parcialmente fechados (OSM: diagonais 19–31 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Voith-Arena",
+   "http://www.wikidata.org/wiki/Q548138",
+   "https://www.openstreetmap.org/way/681162690",
+   "https://www.openstreetmap.org/way/33882045",
+   "foto do TM (de2-1-fc-heidenheim.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "cetilar arena",
+  "lote": 4,
+  "nome_oficial": "Arena Garibaldi – Stadio Romeo Anconetani",
+  "capacidade": 12508,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 9,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 15,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A única coberta (OSM: teto de 112 × 23 m, 21 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gradinata",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 21,
+   "notas": "Só a tribuna coberta (OSM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d2c6",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro com o azul do Pisa.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e preto do Pisa (a foto aérea do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Pisa, a 600 m da Piazza dei Miracoli, entre prédios (a foto aérea do TM: a Torre ao fundo).",
+   "marcos": [
+    "Torre de Pisa",
+    "Piazza dei Miracoli"
+   ]
+  },
+  "orientacao_graus": 2.7,
+  "foto_confere": true,
+  "notas": "A bacia oval da antiga pista com as curvas azuis (a foto aérea do TM); 12.508 aprovados (Wikipédia). Profundidades × 0,75 pela capacidade (a grade do jogo ficava em 1,32 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Arena_Garibaldi_%E2%80%93_Stadio_Romeo_Anconetani",
+   "http://www.wikidata.org/wiki/Q115970",
+   "https://www.openstreetmap.org/way/23585790",
+   "https://www.openstreetmap.org/way/225094278",
+   "foto do TM (it2-pisa-s-c.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stadio benito stirpe",
+  "lote": 4,
+  "nome_oficial": "Stadio Benito Stirpe",
+  "capacidade": 16227,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Centrale",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 77 × 44 m, 21 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Est",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Com o setor dos visitantes no canto sudoeste (Wikipédia)."
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 20,
+   "notas": "Teto em volta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis claros com o azul do Frosinone.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e azul do Frosinone"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No Viale Olimpia, em Frosinone, entre os morros da Ciociaria.",
+   "marcos": []
+  },
+  "orientacao_graus": 37.9,
+  "foto_confere": true,
+  "notas": "Terminado em 2017 (começado em 1974); cinco setores, cantos fechados (Wikipédia; OSM: diagonais 20–22 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Benito_Stirpe",
+   "http://www.wikidata.org/wiki/Q29655396",
+   "https://www.openstreetmap.org/way/41813956",
+   "https://www.openstreetmap.org/way/827871589",
+   "foto do TM (it-frosinone.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stadio carlo castellani computer gross arena",
+  "lote": 4,
+  "nome_oficial": "Stadio Carlo Castellani – Computer Gross Arena",
+  "capacidade": 16800,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Coberta pelo teto novo (a foto do TM; OSM: 108 × 24 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Maratona",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "Só a tribuna coberta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d2c6",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro com o azul do Empoli.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Empoli"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As torres de luz: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Na Via della Maratona, em Empoli, perto do rio Arno.",
+   "marcos": [
+    "rio Arno"
+   ]
+  },
+  "orientacao_graus": 163.1,
+  "foto_confere": true,
+  "notas": "Com a pista de atletismo (Wikipédia; OSM); 16.284 lugares na Wikipédia.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Carlo_Castellani",
+   "http://www.wikidata.org/wiki/Q94633",
+   "https://www.openstreetmap.org/way/612247309",
+   "https://www.openstreetmap.org/way/610415874",
+   "foto do TM (it2-empoli.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stadio cino e lillo del duca",
+  "lote": 4,
+  "nome_oficial": "Stadio Cino e Lillo Del Duca",
+  "capacidade": 12461,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 9,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Est Carlo Mazzone",
+    "aneis": 2,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 77 × 30 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Ovest",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 13,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 93 × 21 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 87 × 27 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "As duas tribunas cobertas (a foto aérea do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#1c1c1c",
+   "descricao": "Concreto branco.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Preto e branco do Ascoli"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Na saída de Ascoli Piceno, entre bosques e morros, perto do rio Tronto (a foto aérea do TM).",
+   "marcos": [
+    "rio Tronto"
+   ]
+  },
+  "orientacao_graus": 6.1,
+  "foto_confere": true,
+  "notas": "A bacia oval com os distintos nos 4 cantos (OSM), reformada de 2015 a 2017 (Wikipédia). Profundidades × 0,65 pela capacidade (a grade do jogo ficava em 1,48 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Cino_e_Lillo_Del_Duca",
+   "http://www.wikidata.org/wiki/Q94591",
+   "https://www.openstreetmap.org/relation/9466996",
+   "https://www.openstreetmap.org/way/442407170",
+   "foto do TM (it2-ascoli.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stadio ciro vigorito",
+  "lote": 4,
+  "nome_oficial": "Stadio Ciro Vigorito",
+  "capacidade": 16867,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 14
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Centrale",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Coberta, com as cadeiras vermelhas e amarelas (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Distinti",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Só a tribuna coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#bfc2c0",
+   "cor2": "#c8102e",
+   "descricao": "Concreto cinza.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#fde100"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho e amarelo do Benevento (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Santa Colomba, em Benevento, com os morros do Sannio em volta.",
+   "marcos": []
+  },
+  "orientacao_graus": 2.7,
+  "foto_confere": true,
+  "notas": "A bacia de 1979 para 25.000, limitada a 16.867 (Wikipédia); cantos fechados (OSM: diagonais 51 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Ciro_Vigorito",
+   "http://www.wikidata.org/wiki/Q1671970",
+   "https://www.openstreetmap.org/way/180665346",
+   "https://www.openstreetmap.org/way/180665345",
+   "foto do TM (it2-benevento.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stadio citta di arezzo",
+  "lote": 4,
+  "nome_oficial": "Stadio Città di Arezzo",
+  "capacidade": 13128,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 14
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gradinata",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "Só a tribuna coberta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d2c6",
+   "cor2": "#7b1f2a",
+   "descricao": "Concreto claro com o amaranto do Arezzo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#7b1f2a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Amaranto e branco do Arezzo"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Arezzo, entre prédios e os morros da Toscana.",
+   "marcos": []
+  },
+  "orientacao_graus": 162.3,
+  "foto_confere": true,
+  "notas": "A bacia de 1961 com as curvas (a foto do TM; OSM: diagonais 26–35 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Citt%C3%A0_di_Arezzo",
+   "http://www.wikidata.org/wiki/Q1569166",
+   "https://www.openstreetmap.org/way/176594073",
+   "https://www.openstreetmap.org/way/176586205",
+   "foto do TM (it2-s-s-arezzo.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stadio danilo martelli pata stadium",
+  "lote": 4,
+  "nome_oficial": "Stadio Danilo Martelli",
+  "capacidade": 14884,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: teto de 143 × 23 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Distinti",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Te",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Cisa",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "Só a tribuna coberta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d2c6",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro com o vermelho do Mantova.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho e branco do Mantova (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As torres de luz nos cantos: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "lago",
+   "descricao": "Em Mântua, perto dos lagos do Mincio.",
+   "marcos": [
+    "lagos de Mântua"
+   ]
+  },
+  "orientacao_graus": 110.4,
+  "foto_confere": true,
+  "notas": "Reformado em 2005 (Wikipédia), cantos parcialmente fechados (OSM: diagonais 35–41 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Danilo_Martelli",
+   "http://www.wikidata.org/wiki/Q245720",
+   "https://www.openstreetmap.org/way/58923307",
+   "https://www.openstreetmap.org/way/77462301",
+   "foto do TM (it2-mantova.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stadio giovanni zini",
+  "lote": 4,
+  "nome_oficial": "Stadio Giovanni Zini",
+  "capacidade": 15191,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Centrale Domenico Luzzara",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: teto de 58 × 15 m e as laterais.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Distinti Gianluca Vialli",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: teto de 128 × 27 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Sud Erminio Favalli",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: teto de 113 × 30 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 97 × 19 m.)"
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "Três cobertas desde a reforma de 2017–19 (OSM; a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#bfc2c0",
+   "cor2": "#c8102e",
+   "descricao": "Concreto com o vermelho e cinza da Cremonese.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#8c9096"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e cinza da Cremonese (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As torres de luz nos cantos: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Em Cremona, entre a cidade velha e o rio Pó.",
+   "marcos": [
+    "rio Pó"
+   ]
+  },
+  "orientacao_graus": 161.4,
+  "foto_confere": true,
+  "notas": "Todo de cadeiras desde 2019 (Wikipédia); cantos parcialmente fechados (OSM: diagonais 18–27 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Giovanni_Zini",
+   "http://www.wikidata.org/wiki/Q245799",
+   "https://www.openstreetmap.org/way/27634596",
+   "https://www.openstreetmap.org/way/254037516",
+   "foto do TM (it2-u-s-cremonese.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stadio giuseppe sinigaglia",
+  "lote": 4,
+  "nome_oficial": "Stadio Giuseppe Sinigaglia",
+  "capacidade": 13602,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Refeita em 1990 (Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Distinti",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "Só a tribuna coberta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e8e2d4",
+   "cor2": "#1d4f91",
+   "descricao": "O concreto claro do racionalismo de 1927 (Giovanni Greppi).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Como"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As torres de luz nos cantos: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "orla",
+   "relevo": "montanhas",
+   "agua": "lago",
+   "descricao": "Na beira do lago de Como, ao lado do Novocomum e do Monumento ai Caduti, com as montanhas em volta.",
+   "marcos": [
+    "lago de Como",
+    "Monumento ai Caduti",
+    "Novocomum"
+   ]
+  },
+  "orientacao_graus": 80.0,
+  "foto_confere": true,
+  "notas": "Estádio de 1927 na beira do lago, em obra desde 2026 (Wikipédia); a foto do TM com o lago e os morros.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Giuseppe_Sinigaglia",
+   "http://www.wikidata.org/wiki/Q115372",
+   "https://www.openstreetmap.org/way/288519795",
+   "https://www.openstreetmap.org/way/110018188",
+   "foto do TM (it-como.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stadio nicola ceravolo",
+  "lote": 4,
+  "nome_oficial": "Stadio Nicola Ceravolo",
+  "capacidade": 14650,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 9,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Est",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Coberta (OSM: teto de 135 × 22 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Ovest",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "Só a tribuna leste coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d2c6",
+   "cor2": "#fde100",
+   "descricao": "Concreto claro com o amarelo e vermelho do Catanzaro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#c8102e"
+   ],
+   "padrao": "setores",
+   "texto": "Amarelo e vermelho do Catanzaro (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As torres de luz: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Catanzaro, no alto dos morros da Calábria.",
+   "marcos": []
+  },
+  "orientacao_graus": 87.8,
+  "foto_confere": true,
+  "notas": "A bacia de concreto com as curvas amarelas e vermelhas (a foto do TM), reformada várias vezes (Wikipédia).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Nicola_Ceravolo",
+   "http://www.wikidata.org/wiki/Q1059142",
+   "https://www.openstreetmap.org/relation/17339237",
+   "https://www.openstreetmap.org/way/167362756",
+   "foto do TM (it2-catanzaro.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stadio pier luigi penzo",
+  "lote": 4,
+  "nome_oficial": "Stadio Pier Luigi Penzo",
+  "capacidade": 11150,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 4.5,
+   "fundo": 5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Distinti",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 114 × 12 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 66 × 11 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 14,
+   "notas": "Só a tribuna coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#ef7d1a",
+   "descricao": "Concreto claro com o laranja, verde e preto do Venezia.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#ef7d1a",
+    "#1f7a3a"
+   ],
+   "padrao": "setores",
+   "texto": "Preto, laranja e verde do Venezia"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "orla",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "Na ilha de Sant’Elena, em Veneza, de frente para a laguna, com o campanário de tijolo atrás (a foto do TM).",
+   "marcos": [
+    "laguna de Veneza"
+   ]
+  },
+  "orientacao_graus": 171.8,
+  "foto_confere": true,
+  "notas": "O estádio apertado na ilha: as laterais estreitas (OSM: 14–16 m além das linhas), reformado em 2021 com estruturas tubulares.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Pier_Luigi_Penzo",
+   "http://www.wikidata.org/wiki/Q588926",
+   "https://www.openstreetmap.org/way/286784079",
+   "https://www.openstreetmap.org/way/138997432",
+   "foto do TM (it-venezia.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stadio romeo menti",
+  "lote": 4,
+  "nome_oficial": "Stadio Romeo Menti",
+  "capacidade": 12000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Centrale",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 13,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Sem os pilares antigos (Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Distinti",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 13,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 11,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 11,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "Três cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d2c6",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro com o vermelho do Vicenza.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do Vicenza (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Em Vicenza, entre prédios, perto do rio Bacchiglione.",
+   "marcos": [
+    "rio Bacchiglione"
+   ]
+  },
+  "orientacao_graus": 168.9,
+  "foto_confere": true,
+  "notas": "O de Vicenza; a base põe aqui também o Juve Stabia, que joga no Romeo Menti de Castellammare di Stabia (outro estádio de mesmo nome). Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,29 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Romeo_Menti",
+   "http://www.wikidata.org/wiki/Q94612",
+   "https://www.openstreetmap.org/way/138905035",
+   "https://www.openstreetmap.org/way/286786965",
+   "foto do TM (it2-l-r-vicenza.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "u power stadium",
+  "lote": 4,
+  "nome_oficial": "Stadio Brianteo",
+  "capacidade": 16917,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Ovest",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Sob o pórtico branco com os cabos (a foto do TM; OSM: 114 × 38 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Est",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 112 × 24 m, 2 andares.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 130 × 30 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 123 × 25 m.)"
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "cabos",
+   "altura_m": 22,
+   "notas": "As duas tribunas cobertas; a oeste pendurada no pórtico branco (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro com o vermelho do Monza.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho com AC MONZA em letras brancas (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As torres de luz nos cantos: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na saída de Monza, entre campos e estacionamentos.",
+   "marcos": []
+  },
+  "orientacao_graus": 7.0,
+  "foto_confere": true,
+  "notas": "De 1988, sem a pista prevista (Wikipédia); de novo Stadio Brianteo desde 2026.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Brianteo",
+   "http://www.wikidata.org/wiki/Q1851616",
+   "https://www.openstreetmap.org/way/24545210",
+   "https://www.openstreetmap.org/way/836766299",
+   "foto do TM (it-monza.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "unipol domus",
+  "lote": 4,
+  "nome_oficial": "Unipol Domus",
+  "capacidade": 16416,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Centrale",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 121 × 22 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Distinti",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 136 × 18 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 97 × 27 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 99 × 29 m.)"
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "Só a tribuna central coberta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "aberto",
+   "cor": "#8c9096",
+   "cor2": "#1d4f91",
+   "descricao": "A estrutura tubular de aço à mostra (o estádio provisório de 2017).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#c8102e"
+   ],
+   "padrao": "misto",
+   "texto": "Azul com o vermelho do Cagliari (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As torres de luz do velho Sant’Elia: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "Em Sant’Elia, ao lado do velho estádio, perto do mar de Cagliari.",
+   "marcos": []
+  },
+  "orientacao_graus": 172.9,
+  "foto_confere": true,
+  "notas": "O estádio provisório de estrutura tubular, de 2017 (Wikipédia), ao lado do velho Sant’Elia; cantos abertos (OSM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Unipol_Domus",
+   "http://www.wikidata.org/wiki/Q30880646",
+   "https://www.openstreetmap.org/way/522940390",
+   "https://www.openstreetmap.org/way/522940395",
+   "foto do TM (it-cagliari.jpg)"
+  ],
+  "confianca": "alta"
+ }
+]
