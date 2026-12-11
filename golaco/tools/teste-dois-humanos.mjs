@@ -14,7 +14,10 @@
 //     dele e só nele (o mesmo estado, o botão em um time e depois no outro);
 //  D) o bit IA (entradaDemoPartida(m, time): a IA joga pelo controlado daquele time) — D1 m.iaJoga de cada time segue a
 //     entrada DELE a cada passo; D2 IA × humano (um lado só com o bit IA, a partida inteira, e o espelho): acaba, o lado
-//     da IA cobra sem esperar o prazo do humano e joga (passes e chutes);
+//     da IA cobra sem esperar o prazo do humano e joga (passes e chutes) — a hora da cobrança é a em que ela COMEÇA (com a
+//     corrida do item 70, a corrida que sai da espera; sem ela, a bola que rola): a corrida do goleiro no tiro de meta curto
+//     que muda de alvo no meio leva até ~2 s e a bola rolava depois do prazo com a cobrança começada aos 4 s (11/12, achado
+//     com a queda do item 76, que mudou o caminho de uma partida);
 //  E) criarPartida: com humanos [0, 1] os dois controlados são os cobradores da saída, a trava não vale e m.timeHumano é o
 //     MEU lado; com humanos [h] (e o padrão) a mesma partida de 1 humano, bit a bit; entradaDemoPartida(m) = a do
 //     m.timeHumano.
@@ -326,12 +329,14 @@ const resD2 = [];
 for (let sem = 1; sem <= 2; sem++) for (const LIA of [0, 1]) {
   const m = P.criarPartida({ semente: 700 + sem * 2 + LIA, humanos: [0, 1], minutosPorTempo: MIN });
   const pessoa = criarPessoa(sem + 80, 1 - LIA, false);
-  let pr = null, atraso = 0, cobIA = 0, acoesIA = 0, andou = 0, ultimo = null;
+  let pr = null, atraso = 0, cobIA = 0, acoesIA = 0, andou = 0, ultimo = null, comecou = -1;
   for (let i = 0; m.partida.estado !== 'fim' && i < 2 * MIN * 3600 + 3000; i++) {
     const eIA = P.entradaDemoPartida(m, LIA);
     const eH = pessoa(m);
     const p = m.parada;
-    if (p && !p.rolou && p.cobrador != null && p !== pr) pr = p;
+    if (p && !p.rolou && p.cobrador != null && p !== pr) { pr = p; comecou = -1; }
+    // (item 70) a cobrança com corrida começa quando a corrida sai da espera
+    if (pr && comecou < 0 && pr.corrida && pr.corrida.estado !== 'espera') comecou = m.tick;
     const ctrl = S.jogadorPorId(m, m.controlado[LIA]);
     if (ctrl && ultimo && ultimo.id === ctrl.id) andou += Math.hypot(ctrl.x - ultimo.x, ctrl.z - ultimo.z);
     ultimo = ctrl ? { id: ctrl.id, x: ctrl.x, z: ctrl.z } : null;
@@ -340,7 +345,7 @@ for (let sem = 1; sem <= 2; sem++) for (const LIA of [0, 1]) {
     for (const e of ev) if ((e.tipo === 'passe' || e.tipo === 'chute') && S.jogadorPorId(m, e.id)?.time === LIA) acoesIA++;
     if (pr && (pr.rolou || pr.arremesso || m.parada !== pr)) {
       const c = S.jogadorPorId(m, pr.cobrador);
-      if (c && c.time === LIA) { cobIA++; if (tick >= pr.inicio + seg(PARTIDA.cobrancaHumanoMax)) atraso++; }
+      if (c && c.time === LIA) { cobIA++; if ((comecou >= 0 ? comecou : tick) >= pr.inicio + seg(PARTIDA.cobrancaHumanoMax)) atraso++; }
       pr = null;
     }
   }
