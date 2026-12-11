@@ -14,8 +14,9 @@
      K4 o índice de fotos (assets/photo-index.js, "jogadores") = os arquivos da pasta (o TM só pede foto que existe)
      K5 as cores tiradas das fotos (assets/cores-jogadores.json, o 3D da edição pro) só de quem tem a foto
      K6 técnicos (assets/treinadores) e avatares (assets/avatares): cada arquivo com a linha e cada linha com o arquivo
-     K7 os estádios dos clubes (assets/estadios/<liga>-<clube>.jpg): cada arquivo com a linha e cada linha com o arquivo; os
-        fundos do menu (st-<número>.jpg) sem linha ficam informativos (outro item da FILA)
+     K7 os estádios dos clubes (assets/estadios/<liga>-<clube>.jpg): cada arquivo com a linha e cada linha com o arquivo
+     K8 (item 146) os fundos do menu (st-<número>.jpg, fotos do Pexels): cada arquivo com a linha — o autor, a licença e a página
+        da foto no Pexels com o MESMO número do arquivo — e cada linha com o arquivo (antes: 10 de 10 sem linha)
    Uso: node ferramentas/testar-creditos.mjs [--raiz <pasta do TM>] [-v] */
 import fs from "node:fs";
 import path from "node:path";
@@ -105,8 +106,17 @@ for (const [nome, sp, p, pref] of [["técnicos", "Técnicos", "treinadores", ""]
   const sl = arqs.filter(f => !cl.has(f)), sa = L.filter(x => !ca.has(x.arq)).map(x => x.arq);
   const fundosSem = fundos.filter(f => !cl.has(f));
   reg("K7 os estádios dos clubes (assets/estadios/<liga>-<clube>.jpg): cada arquivo com a linha e cada linha com o arquivo",
-    `${arqs.length} arquivos; sem linha ${sl.length}${ex(sl)} · linha sem arquivo ${sa.length}${ex(sa)} (informativo: fundos do menu st-<número> sem linha ${fundosSem.length} de ${fundos.length})`,
+    `${arqs.length} arquivos; sem linha ${sl.length}${ex(sl)} · linha sem arquivo ${sa.length}${ex(sa)}`,
     "0 · 0", arqs.length > 0 && sl.length === 0 && sa.length === 0);
+  // K8: a linha do fundo com o autor (o 2º campo), "Licença do Pexels" e a página da foto com o número do arquivo
+  const lf = new Map(L.filter(x => /^st-\d+\./.test(x.arq)).map(x => [x.arq, x.linha]));
+  const ruins = fundos.filter(f => lf.has(f)).filter(f => {
+    const num = f.match(/^st-(\d+)\./)[1], c = lf.get(f).split(" — ");
+    return !(c.length >= 4 && c[1].trim() && /Licença do Pexels/.test(c[2]) && new RegExp(`^https://www\\.pexels\\.com/photo/[^ ]*-${num}/$`).test(c[3].trim()));
+  });
+  reg("K8 os fundos do menu (assets/estadios/st-<número>.jpg, Pexels): cada arquivo com a linha completa (autor, licença, a página com o mesmo número)",
+    `${fundos.length} arquivos; sem linha ${fundosSem.length}${ex(fundosSem)} · linha incompleta ${ruins.length}${ex(ruins)}`,
+    "0 · 0", fundos.length > 0 && fundosSem.length === 0 && ruins.length === 0);
 }
 
 // ------------------------------------------------------------------------------ saída

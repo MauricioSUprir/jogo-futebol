@@ -57,7 +57,7 @@
 
   // fotos genéricas (assets/social) por tema — algumas postagens ganham imagem
   // SOMENTE fotos relacionadas a futebol (torcida, estádio, bola, jogo) — nada de retratos de pessoas.
-  var STAD = ["st-30651230.jpg", "st-1171084.jpg", "st-270085.jpg", "st-17071576.jpg", "st-399187.jpg", "st-6295431.jpg", "st-9735500.jpg", "st-10287243.jpg"].map(function (s) { return "assets/estadios/" + s; });
+  var STAD = ["st-30651230.jpg", "st-1171084.jpg", "st-270085.jpg", "st-17071576.jpg", "st-399187.jpg", "st-6295431.jpg", "st-34304582.jpg", "st-10287243.jpg"].map(function (s) { return "assets/estadios/" + s; });
   var PHOTOS = {
     torcida: ["assets/social/s-1884574.jpg"].concat(STAD),
     jogo: ["assets/social/s-274422.jpg", "assets/social/s-3148452.jpg", "assets/social/s-262524.jpg", "assets/social/s-685382.jpg"],

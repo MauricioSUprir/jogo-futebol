@@ -2114,7 +2114,8 @@ IGUAL); a partida IA × IA muda (`hash-partida` DIFERENTE).
   cada passo, e o goleiro, indo na bola solta (a espalmada que voltou da trave), a empurrava com o corpo para o próprio gol
   (`teste-goleiro-realista` B4). O treino não muda.
 - **Testes**: `teste-volume` (padrão, CI; 64 partidas IA × IA, sementes 5001–5064, pela conta do painel: V1 chutes ≥ 10,5 por
-  partida, V2 no alvo ≤ 45%, V3 gols ≥ 2,1 por partida, V4 goleiro 62–76%; cada meta reprova só quando a amostra prova, p < 5%);
+  partida, V2 no alvo ≤ 45%, V3 gols ≥ 2,0 por partida — era 2,1 até o item 143, acima do nível entregue —, V4 goleiro 62–76%;
+  cada meta reprova só quando a amostra prova, p < 5%);
   ferramentas `tools/volume-ataque.mjs` (o diagnóstico por faixa e por posse) e `tools/pesquisa/chutes_sb.py` (a mesma conta na
   StatsBomb).
 
@@ -4965,7 +4966,9 @@ matemática pelo MD, sem sorteio). A P2 (os estilos do pênalti, o goleiro na li
   SUA distância, ângulo e velocidade dentro da faixa, pelo id — `fracDoJogador`) e pelo pé que bate (`pePreferido`; o ponto
   fica do lado do pé de apoio): pênalti 4–5 m a 25–35°; tiro livre com chute a gol (direto, a ≤ 30 m, dentro da largura da
   área) como o pênalti; o de passe/lançamento 2,6–3,2 m a 20–30°; escanteio 2,5–4 m a 25–40°; tiro de meta longo 4–5,5 m a
-  30–40° e curto 2,5–3 m (o curto pela escolha da IA, `pr.curta`; a pessoa sempre o longo). O ponto nunca passa das placas
+  30–40° e curto 2,5–3 m (o curto pela escolha da IA, `pr.curta`; a pessoa sempre o longo; a IA pelo controlado — a demo, o
+  bit IA do online, o Simular o resto: a marca da IA na entrada do time, `m.iaNaEntrada` — pela escolha da IA desde o item
+  143, 11/12). O ponto nunca passa das placas
   (`borda`) nem fica dentro do gol (`linhaGol`): a distância encolhe na mesma reta (≥ 1,8 m). O pé de apoio tem o ponto dele:
   `apoio.lado` 0,3 m ao lado do centro da bola e `apoio.atras` 0,08 m atrás.
 - **Os estados** (`ESTADOS_CORRIDA`): `'espera'` — o cobrador ('parado', sem `j.guia`) no ponto de partida; a pessoa mira e
@@ -5071,6 +5074,23 @@ matemática pelo MD, sem sorteio). A P2 (os estilos do pênalti, o goleiro na li
   também) e sem as DUAS guardas do apoio e do voo (o `ritmoVoo` também com um pé no chão e `vooMin` 0: 0,141 m) reprovam; uma
   delas sozinha cobre a outra nestas cenas (só o apoio esticado: 0,100 m, porque com o voo ≥ 0,8 o apoio estica no máximo a
   0,93× o natural; só o voo sem piso: 0,110 m) — as duas ficam (o apoio natural é o mecanismo; o piso do voo evita o salto).
+  C12 (item 143, 11/12) o tiro de meta pelo alvo: num canhão de 2 × cenas tiros de meta na IA, na demo e no bit IA dos dois
+  humanos, o passe curto sai sempre da corrida curta (o perfil `tiroDeMetaCurto`) e chega à bola em ≤ 1,3 s do começo da
+  corrida; o longo em ≤ 1,8 s (o alvo que muda do começo ao contato fica informativo). Na main ae038099: 40 de 60 passes curtos
+  do ponto do longo (a demo e o online: 20 de 20 cada), 1,68 s; agora 0 de 60, 1,18 s.
+- **O tiro de meta da IA pelo controlado (item 143, 11/12).** A corrida do goleiro "que mudava de alvo" e levava ~1,9 s (o D2
+  do `teste-dois-humanos`: a bola rolava aos 6,07 s com a cobrança começada aos 4,1 s) não mudava de rumo: o `j.guia` vai no
+  eixo da cobrança do começo ao contato (o alvo, sim, é decidido de novo no contato — o zagueiro da saída curta que chegou —, e
+  isso não estica a corrida). O que a alongava era o PONTO DE PARTIDA: o `colocarNaCorrida` escolhia o perfil pelo controlado
+  do time humano (`pessoa`), sem olhar se quem cobra é a IA por ele (a demo, o bit IA do online, o Simular o resto: `iaCobra`
+  na entrada), e essa cobrança saía do ponto do longo da pessoa (4–5,5 m, 3,6–4,4 m/s: 4,8 m em 1,68 s) para bater a saída
+  curta que a IA sorteou na montagem. Agora, no tiro de meta, a marca da IA na entrada do time (`m.iaNaEntrada`, a do passo da
+  montagem) põe a cobrança na escolha da IA: o passe curto sai do curto (2,8 m em 1,18 s), como o da IA do time de fora. No
+  canhão (64 tiros de meta por caminho, sementes 3001+): a demo de 37 passes curtos do longo (1,68 s; a bola rolando na mediana
+  aos 4,47 s) a 0 (1,18 s; 4,20 s); a IA do time de fora igual. A pessoa (sem a marca) continua com o longo; o pênalti, o
+  escanteio e o tiro livre não mudam. Fica (outro item): a demo aperta o botão da cobrança num ciclo de 1 s contado da hora
+  prevista (`entradaCobranca`), então, depois da espera dos zagueiros, ela pode esperar até ~1 s mais o aperto — a IA do time de
+  fora decide no passo em que pode.
 
 ## Estilos de pênalti (item 70, P2; 01/11; contrato)
 

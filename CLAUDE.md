@@ -1171,8 +1171,24 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     cobrança; o achado virou o item 143).
 - **As fotos do TM sem crédito (item 144, PR #681; "Depende do dono" 61):** foto com linha órfã (o jogador trocou de clube e o jpg mudou
   de nome) se confere de novo — 2 de 28 eram de outras pessoas —, e o `legacy-total-match/ferramentas/testar-creditos.mjs` (no CI do TM)
-  cobra foto ↔ linha de crédito. (O item 143, o tiro de meta curto da IA pelo controlado, saiu deste PR: uma mudança que muda o caminho das
-  partidas IA × IA reprova testes de semente fixa; triagem base × PR em cada um antes do PR próprio.)
+  cobra foto ↔ linha de crédito. (O item 143, o tiro de meta curto da IA pelo controlado, saiu deste PR para a triagem dos testes de semente
+  fixa e entrou no #684, abaixo.)
+- **O tiro de meta curto da IA pelo controlado (item 143, PR #684; "Depende do dono" 64):** quando a cobrança é da IA pelo controlado
+  (`iaCobra`: a demo, o bit IA do online, o Simular o resto), a montagem do tiro de meta olha a marca da IA na entrada
+  (`m.iaNaEntrada`), não só o controlado — a corrida que "mudava de alvo" era o ponto de partida do longo da pessoa usado pela IA
+  na saída curta (o rastreio tick a tick mostrou o rumo fixo). A partida IA × IA mudou de caminho e 6 testes de semente fixa
+  reprovaram no CI; todos empataram com a main com 4× a amostra, e as réguas que dependiam do sorteio foram corrigidas: o V3 do
+  `teste-volume` no nível de gols entregue (≥ 2,0), o teto do ar do `teste-replay-paradas` com o erro da folga da TV e o da régua
+  da publicada, o C do `teste-livre` reprovando quando prova, o F5b do `teste-cenas-tela` pelo tronco da pose, o R2 do
+  `teste-online-tela` por um MutationObserver no aviso e o V7 do `teste-replay-paradas-tela` medido de novo uma vez.
+  - Lições: uma régua que DESCONTA uma estimativa da amostra (a folga) tem de levar o erro dela no z, e a régua da publicada nas
+    mesmas sementes é OUTRA amostra quando a partida diverge; a meta acima do nível entregue (o V3 em 2,1 com a main em 1,97)
+    reprova ~1 em 5 mudanças da IA × IA por sorteio; medida pela caixa da tela depende da pose (o par de costas): medir pelas
+    juntas da pose desenhada; texto que fica < 1 s na tela se vigia por MutationObserver, não por polling.
+- **As fotos de fundo do menu do TM (item 146, PR #685; "Depende do dono" 65):** os `legacy-total-match/assets/estadios/st-<número>.jpg`
+  vêm do Pexels (o número é o da foto lá; licença do Pexels: uso livre, sem atribuição obrigatória, NÃO é Creative Commons): a linha
+  de cada uma na seção "Estádios — fundos do menu" do `CREDITOS-imagens.md` com o autor e a página; o K8 do `testar-creditos.mjs`
+  cobra. Foto nova de fundo: preferir o Commons com licença CC; do Pexels, conferir a página (as fotos saem de lá: a 9735500 deu 404).
 - **Tempo de jogo e dificuldade (item 33)** (dono, 17/10: "editar o TEMPO de jogo e a DIFICULDADE"; contrato "Tempo de jogo e
   dificuldade", `PESQUISA-DIFICULDADE.md` §11, PR #618): 3, 4, 5, 6, 8 ou 10 min por tempo (padrão 4; `partida.js mudarDuracao`,
   puro, mantém o minuto e o segundo do relógio; recusa online, Livre, Pênaltis e fim) e Fácil/Normal/Difícil/Lenda SÓ contra a
