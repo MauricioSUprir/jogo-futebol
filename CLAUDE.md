@@ -115,8 +115,9 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   estendida) no PR #663 (30/11); a altura e o peso reais (item 132, no TM) no PR #665 (30/11); a altura e o físico de cada
   jogador no desenho (item 133) no PR #666 (30/11); as manchas e as cores dos rostos (item
   134) no PR #668 (30/11); as fotos melhores dos rostos (item 135) no PR #669 (01/12); o Estádio Total Match (item 141), o lote 2
-  dos estádios (item 55) e os rostos da Premier League (item 54) no PR #676 (10/12); as escolhas em `golaco/FILA.md` "Depende do
-  dono" 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 55, 56 e 57.
+  dos estádios (item 55) e os rostos da Premier League (item 54) no PR #676 (10/12); os cantos parciais (item 142) e o lote 3 dos
+  estádios no PR #679 (11/12); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
+  41, 42, 43, 55, 56, 57 e 59.
   **Dono, 01/12: "B e E, depois G, e o resto"** (o Amigo Oculto e o Hub da Família saíram: "não são usados", PRs #655 e #108
   fechados) — a ordem em vigor: as categorias B (correções e regras) e E (equilíbrio) em paralelo, depois a G (o 3D no lugar
   da simulação), depois A, F, H e I. Feito no PR #670 (01/12): as REGRAS da B (itens 57, 11, 74, 127, 73 e 78), as correções curtas e os testes da B
@@ -1002,6 +1003,22 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     Samsun): conferir o nome do contorno no OSM; fotos do TM podem ser de outro estádio (5 no lote 2): conferir cada uma na
     revisão; testes de navegador com tempo (`teste-tm-tela`, `testar-3d`, `teste-estadio` 16h, G7) reprovam com carga acima de
     ~12 numa máquina de 4 CPUs, na main também — decidir com carga baixa, um processo pesado por vez.
+  **Lote 3** (PR #679, 11/12; os 112 de 20 a 30 mil lugares; 345 com forma; as escolhas no "Depende do dono" 59) e o item 142:
+  - A mesma pesquisa por script do lote 2: o Wikidata (EntitySearch com nomes alternativos, conferido pelo país e pela coordenada),
+    o OSM, a Wikipédia e as fotos do TM achadas pelo clube na linha "(, liga/Clube)" do `CREDITOS-imagens.md`, em folhas de contato.
+  - A entrada da pesquisa leva `lote` e o `lotes.json` o `piso` de cada lote: o G10 cobra toda a base acima do piso do menor lote
+    entregue. Regra nova do gerador vale pelo `lote` da entrada (a 2ª cor neutra dos painéis, `cor2Paineis`, do lote 3 em diante):
+    as formas dos lotes já revistos ficam iguais byte a byte.
+  - Item 142: nos cantos parciais (mistura de ±9°) as fileiras por metro viram espirais e a ÚLTIMA fileira de cada θ (a que fica
+    com a sobra até o fim da faixa) caía ao lado da última de outro θ, na mesma altura; ali a cadeira dela só existe a ≥ 0,6 m da
+    fileira da frente (`estadio-generico.js`, só nos parciais: nos outros cantos tiraria 1–7 cadeiras de 65 estádios sem defeito).
+  - Lições: a busca do Wikidata erra com nome comum (6 de 112: o estádio antigo de mesmo nome, outro estádio, uma estação, um
+    consultório) — conferir o rótulo e o nome do contorno do OSM; a sustentação por pilares e as torres de luz do lado de cá põem
+    uma coluna no meio do plano geral do pré-jogo (os 26 com pilares dos lotes 1 e 2 têm o mesmo risco); arquibancadas inglesas de
+    cantos abertos e populares de pé medidos pelo OSM dão a grade em 0,4–0,7 da capacidade (subir a profundidade pela capacidade e
+    dizer nas notas); fotos do TM de outro lugar (4 no lote 3, uma era um palco a 4 km do estádio): olhar todas na folha de contato
+    e conferir a coordenada da foto no Commons; a tarefa em 2º plano do Bash morre aos 30 min sem `timeout` maior (os prints dos
+    112 levam ~45 min: `--retomar`); o testar-3d item 106 reprova com carga ~12 também na main.
 - **Estádio Total Match** (dono, 02/12: "o estádio do total match podia ser bem mais legal né" → a "Arena icônica TM"; contrato
   "Estádio Total Match", `PESQUISA-ESTADIO.md` §22; item 141 da FILA, PR #676; as escolhas no "Depende do dono" 57): só desenho (fecho 0,
   hashes IGUAIS), só com `?tm` e o Estádio Total Match (a edição pública, o jogo neutro, o estádio fora da base); `?estadioTM=0`

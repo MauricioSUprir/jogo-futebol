@@ -177,7 +177,7 @@
 
 ---
 
-## 🎨 I. Visual, corpo e estádios — ~3 h a fazer (item 142) + as ligas dos rostos e os lotes dos estádios
+## 🎨 I. Visual, corpo e estádios — as ligas dos rostos e os lotes 4 e 5 dos estádios
 
 | nº | o que é | horas |
 |---|---|---|
@@ -203,8 +203,8 @@
 | 135 | ✅ **Fotos melhores para os rostos reais**: cinco jogadores ganharam uma foto melhor, escolhida pela medida das manchas e da semelhança (o Anthony Valencia e o Weverton com fotos de 2026; o Jhon Arias, o Luiz Gustavo e o Adson com a mesma foto em resolução maior); nenhum rosto novo passou na régua. Para o Pablo Maia, o Felipe Jonatan, o Braithwaite, o Lucas Ramon e o Neto Moura não há foto livre melhor: ficaram, e a troca pela cabeça genérica espera a sua escolha (#669) | ~6 |
 | 141 | ✅ **O Estádio Total Match com a cara do TM** (a Arena icônica TM): dois anéis com os camarotes no meio, a cobertura escura em volta, a faixa de LED verde com a marca dando a volta no estádio, a marca no teto, 4 telões nos cantos com a marca e os escudos, a fachada preta com lâminas de LED inclinadas como as letras do TM, a praça com a marca no chão e o totem; no gol as luzes piscam começando perto da bola (#676) | 18 |
 | 54 | 🟡 **Rostos reais das outras ligas** (uma por PR): a Premier League pronta, com 116 jogadores com o rosto deles e o formato da cabeça (antes, nenhum); faltam es, it, de, fr, pt, ar e nl (#676) | ~5 por liga |
-| 55 | 🟡 **Os estádios sem forma própria, em lotes**: o lote 2 pronto (os 128 de 30 a 50 mil lugares; 233 estádios com forma própria), o teto visto de dentro sem o verde e 5 fotos de estádio do TM corrigidas (#676); faltam os lotes 3, 4 e 5 (290 estádios) | ~10 por lote |
-| 142 | Os cantos "parciais" da planta genérica (hoje os dois estádios que precisavam vão com os cantos fechados) | 3 |
+| 55 | 🟡 **Os estádios sem forma própria, em lotes**: os lotes 2 e 3 prontos (os 128 de 30 a 50 mil e os 112 de 20 a 30 mil lugares; 345 estádios com forma própria), o teto visto de dentro sem o verde e 9 fotos de estádio do TM corrigidas (#676, #679); faltam os lotes 4 e 5 (178 estádios) | ~10 por lote |
+| 142 | ✅ Os cantos "meio abertos" da planta dos estádios sem cadeira em cima de outra; o Pedro Bidegain e o Fritz-Walter com os cantos de verdade (#679) | 3 |
 
 ---
 
@@ -455,10 +455,22 @@
       com falta, ou um botão para levantar mais rápido); a bola dele fica solta (dá para ela seguir com ele uns passos);
     - depois do apito a bola bate em quem está deitado no seu carrinho ou caído por ele (dá para só cortar a câmera mais cedo).
 
+57. 🏟️ O lote 3 dos estádios e os cantos meio abertos (#679): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - a correção dos cantos vale só nos cantos meio abertos (dá para todos os cantos: mais 65 estádios perderiam 1 a 7 cadeiras, sem
+      nenhuma sobreposta hoje);
+    - as arquibancadas rasas medidas pelo mapa subiram pela capacidade em 23 estádios (dá para as medidas do mapa: os estádios parecem
+      menores);
+    - 14 estádios sem os pilares e as torres de luz do lado da câmera, que punham uma coluna no meio da cena antes do jogo (dá para os
+      pilares de verdade); conferir os 26 com pilares dos lotes 1 e 2 é uma proposta (~1–2 h);
+    - a 2ª cor das fachadas de painéis neutra (dá para a cor cheia do clube); o Yankee Stadium como uma ferradura comum (dá para uma
+      família "beisebol", ~3–4 h) e a Kingdom Arena com a cobertura total (dá para um "teto fechado", ~2 h);
+    - 4 fotos do TM de outro lugar trocadas pela certa; 8 estádios sem foto no TM continuam sem (dá para procurar foto livre, ~1–2 h).
+
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🏟️ Mais 112 estádios de verdade no jogo: todos os que têm de 20 a 30 mil lugares — Craven Cottage, Ashton Gate, El Sadar, Balaídos, Roazhon Park, o Jean-Bouin com a casca rendada, o Océane azul, o Millerntor, o Olímpico de Turim, a VTB Arena, o Yankee Stadium e outros —, cada um com o teto, os anéis, as cores das cadeiras, a fachada e o bairro em volta; já são 345 estádios com forma própria. Nos cantos meio abertos nenhuma cadeira fica mais em cima de outra, e o Pedro Bidegain (San Lorenzo) e o Fritz-Walter (Kaiserslautern) voltaram a ter os cantos de verdade. E 4 clubes do Total Match que mostravam a foto de outro lugar (Argentinos Juniors, Al-Hilal, Kyoto Sanga e Erzurumspor) agora mostram o estádio certo (itens 55 e 142, #679).
 - 🦵 O carrinho derruba: quando o seu carrinho pega o adversário (com falta ou com força), ele tropeça, cai de bruços (ou sentado, se você o derrubou por trás quase parado), apoia nos antebraços, fica um instante no chão e levanta em uns 2,5 segundos; a bola que estava com ele fica solta. E depois do apito a bola não atravessa mais quem está deitado: bate na perna e sai. Por enquanto só o seu carrinho derruba; o da IA e o bote continuam como antes (itens 76 e 79, #678).
 - 🏟️ O Estádio Total Match ficou com a cara do TM: era o Estádio Golaço com o nome trocado; agora é uma arena só dele — dois anéis de arquibancada com os camarotes no meio, a cobertura escura em volta, uma faixa de LED verde com a marca correndo o estádio inteiro entre os anéis, outra pendurada na borda do teto, a marca grande no teto (para quem vê de cima), 4 telões nos cantos com a marca e os escudos dos dois times, e por fora a fachada preta com lâminas de LED inclinadas como as letras do TM — apagadas de dia, acesas à noite. Na entrada, uma praça com a marca no chão e um totem preto com a marca acesa, nas cenas antes do jogo. No gol (e um pouco na chance) as luzes piscam, começando perto da bola e dando a volta no estádio. É o estádio de toda a edição pública, dos jogos neutros e dos clubes sem estádio próprio no jogo, e não pesa mais no celular (item 141, #676).
 - 🏟️ Mais 128 estádios de verdade no jogo: todos os que têm de 30 a 50 mil lugares, cada um com o teto, os anéis, as cores das cadeiras, a fachada e o bairro em volta; já são 233 estádios com forma própria. O teto visto de dentro não sai mais verde-escuro. E 5 clubes do Total Match que mostravam a foto de outro estádio (Sunderland, Nagoya Grampus, Santos Laguna, Krasnodar e Baltika) agora mostram o estádio certo (item 55, lote 2, #676).
