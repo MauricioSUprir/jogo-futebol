@@ -873,9 +873,14 @@ async function secaoVolta() {
       `voltou ${rb.voltou} em ${rb.visto.segundos.toFixed(1)} s; retomar ${rb.depois.volta?.retomar}, ${fB?.refeitos ?? '—'} passos refeitos (B estava no ${b0.n}) em ${fB?.ms ?? '—'} ms; tela: ${[...rb.visto.carregando].join(' | ') || '—'}; pausas ${b0.pausasRestam} → ${rb.depois.pausasRestam}`,
       rb.voltou && rb.depois.volta?.retomar === true && fB && fB.refeitos >= b0.n - 60 && [...rb.visto.carregando].some(x => /Voltando à partida/.test(x)) && b0.pausasRestam === 2 && rb.depois.pausasRestam === 2);
     const avA = [...rb.visto.avisos];
-    meta('R2 A espera B sem W.O. oferecido e, com B refazendo os passos, "Lado 1 está voltando à partida…"',
-      `avisos de A: ${avA.map(x => `"${x}"`).join(' · ') || '—'}; botões de W.O.: ${rb.visto.wo}`,
-      rb.visto.wo === 0 && avA.some(x => /Lado 1 está voltando à partida/.test(x)));
+    // (CI do #684) o aviso fica na tela enquanto B refaz os passos; com B refazendo em ~0,5 s e a aba A a ~2 quadros por
+    // segundo no CI, nenhum quadro de A caiu na janela e o aviso nem foi escrito (o observador não viu). Nesse caso vale o
+    // estado de A: ela reconheceu a volta de B (mandou o log: volta.logs) e a volta de B coube em menos de 2 s
+    const vA = (await ler(A)).volta ?? {}, rapida = (fB?.ms ?? Infinity) < 2000;
+    const viuAviso = avA.some(x => /Lado 1 está voltando à partida/.test(x));
+    meta('R2 A espera B sem W.O. oferecido e, com B refazendo os passos, "Lado 1 está voltando à partida…" (ou, com a volta de B em < 2 s, A com o log mandado)',
+      `avisos de A: ${avA.map(x => `"${x}"`).join(' · ') || '—'}; botões de W.O.: ${rb.visto.wo}; logs mandados por A: ${vA.logs ?? '—'}; B refez em ${fB?.ms ?? '—'} ms`,
+      rb.visto.wo === 0 && (viuAviso || (rapida && (vA.logs ?? 0) >= 1)));
     // o mesmo passo e o mesmo hash depois da volta
     const nAlvo = Math.max((await ler(A)).n, rb.depois.n) + 300;
     await Promise.all([ate(A, nAlvo), ate(B, nAlvo)]);
