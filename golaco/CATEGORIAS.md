@@ -180,7 +180,7 @@
 
 ---
 
-## 🎨 I. Visual, corpo e estádios — as ligas dos rostos e os lotes 4 e 5 dos estádios
+## 🎨 I. Visual, corpo e estádios — as ligas dos rostos e o lote 5 dos estádios
 
 | nº | o que é | horas |
 |---|---|---|
@@ -206,7 +206,7 @@
 | 135 | ✅ **Fotos melhores para os rostos reais**: cinco jogadores ganharam uma foto melhor, escolhida pela medida das manchas e da semelhança (o Anthony Valencia e o Weverton com fotos de 2026; o Jhon Arias, o Luiz Gustavo e o Adson com a mesma foto em resolução maior); nenhum rosto novo passou na régua. Para o Pablo Maia, o Felipe Jonatan, o Braithwaite, o Lucas Ramon e o Neto Moura não há foto livre melhor: ficaram, e a troca pela cabeça genérica espera a sua escolha (#669) | ~6 |
 | 141 | ✅ **O Estádio Total Match com a cara do TM** (a Arena icônica TM): dois anéis com os camarotes no meio, a cobertura escura em volta, a faixa de LED verde com a marca dando a volta no estádio, a marca no teto, 4 telões nos cantos com a marca e os escudos, a fachada preta com lâminas de LED inclinadas como as letras do TM, a praça com a marca no chão e o totem; no gol as luzes piscam começando perto da bola (#676) | 18 |
 | 54 | 🟡 **Rostos reais das outras ligas** (uma por PR): a Premier League e a La Liga prontas, com 127 e 77 jogadores com o rosto deles e o formato da cabeça; faltam it, de, fr, pt, ar e nl (#676, #680) | ~4 por liga |
-| 55 | 🟡 **Os estádios sem forma própria, em lotes**: os lotes 2 e 3 prontos (os 128 de 30 a 50 mil e os 112 de 20 a 30 mil lugares; 345 estádios com forma própria), o teto visto de dentro sem o verde e 9 fotos de estádio do TM corrigidas (#676, #679); faltam os lotes 4 e 5 (178 estádios) | ~10 por lote |
+| 55 | 🟡 **Os estádios sem forma própria, em lotes**: os lotes 2, 3 e 4 prontos (os 128 de 30 a 50 mil, os 112 de 20 a 30 mil e os 116 de 10 a 20 mil lugares; 461 estádios com forma própria), o teto visto de dentro sem o verde e 14 fotos de estádio do TM corrigidas (#676, #679, #682); falta o lote 5 (os 62 abaixo de 10 mil lugares) | ~10 |
 | 142 | ✅ Os cantos "meio abertos" da planta dos estádios sem cadeira em cima de outra; o Pedro Bidegain e o Fritz-Walter com os cantos de verdade (#679) | 3 |
 
 ---
@@ -484,11 +484,19 @@
     - o Echeverri fica com a foto dele aos 11 anos, que é a do Wikidata (dá para tirar ou buscar uma foto adulta);
     - o Ben Davies do Tottenham no TM tem os dados e a foto de outro Ben Davies, de 1995 (dá para corrigir o elenco para o galês de 1993);
     - as 10 fotos de fundo do menu sem crédito viram o item 146 (dá para tirá-las já).
+60. 🏟️ O lote 4 dos estádios (#682): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - os estádios pequenos sem cobertura ganham 2 torres de luz atrás, do lado de lá (dá para voltar aos postes no alto das arquibancadas ou às 4 torres de canto);
+    - o tamanho das arquibancadas acompanha a capacidade nos dois sentidos: 28 encolheram e 5 cresceram (dá para só crescer, como no lote 3);
+    - o Bosuilstadion com a arquibancada leste nova, em obra desde 2025 (dá para deixar o lado de lá vazio);
+    - o Belvedere de 1909, o da foto do TM (dá para pôr o novo, coberto, de 20 mil);
+    - 3 fotos de estádio do TM trocadas pela certa e 2 tiradas, a do Al-Shabab e a do FUS Rabat (dá para deixar as 2 erradas);
+    - 9 clubes do lote seguem sem foto do estádio no TM (dá para procurar fotos livres, ~1–2 h).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🏟️ Mais 116 estádios de verdade no jogo: todos os que têm de 10 a 20 mil lugares — o Bosuil, o Stayen, o Montilivi, o Butarque, o Holstein-Stadion, o Bremer Brücke, o Penzo de Veneza, o Allianz Field, o Children's Mercy Park, o Lobanovskyi de Kyiv e outros —, cada um com o teto, as arquibancadas, as cores das cadeiras, a fachada, as torres de luz e o bairro em volta; já são 461 estádios com forma própria (faltam só os menores, abaixo de 10 mil). E 5 clubes do Total Match mostravam a foto de outro estádio: 3 agora mostram o certo (Dynamo Kyiv, Veres Rivne e Lausanne-Sport) e 2 ficam sem foto até aparecer uma livre (Al-Shabab e FUS Rabat) (item 55, lote 4, #682).
 - 🖼️ As 28 fotos do Total Match que estavam sem crédito foram conferidas uma a uma: 26 ganharam o crédito certo (autor e licença) e 2, que eram de outras pessoas (um diplomata antigo e um homônimo que joga na China), saíram; agora um teste não deixa entrar foto sem crédito (item 144, #681).
 - 🙂 Os rostos reais da La Liga (a versão de teste): 77 jogadores dos 20 clubes ganharam o rosto e o formato da cabeça tirados de fotos livres, entre eles Lamine Yamal, Pedri, Mbappé, Bellingham, Vinícius Júnior, Rodrygo, Julián Álvarez, Koke e Iñaki Williams. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, e o cabelo dos 255 jogadores foi conferido olhando a foto de cada um. A Premier League ganhou mais 11 rostos (Van Dijk, Havertz, Rúben Dias, Pedro Porro e outros), porque a busca voltou a olhar a pasta de fotos de cada jogador no Commons. Também saíram do Total Match 16 fotos da La Liga que eram de outras pessoas: um fuzileiro naval, um político, um ciclista, jogadores de handebol, de basquete e de beisebol, um técnico, fotos antigas de homônimos e a foto de um jogador no lugar da de outro; esses jogadores mostram a silhueta até ganharem a foto certa (item 54, #680).
 - 🏟️ Mais 112 estádios de verdade no jogo: todos os que têm de 20 a 30 mil lugares — Craven Cottage, Ashton Gate, El Sadar, Balaídos, Roazhon Park, o Jean-Bouin com a casca rendada, o Océane azul, o Millerntor, o Olímpico de Turim, a VTB Arena, o Yankee Stadium e outros —, cada um com o teto, os anéis, as cores das cadeiras, a fachada e o bairro em volta; já são 345 estádios com forma própria. Nos cantos meio abertos nenhuma cadeira fica mais em cima de outra, e o Pedro Bidegain (San Lorenzo) e o Fritz-Walter (Kaiserslautern) voltaram a ter os cantos de verdade. E 4 clubes do Total Match que mostravam a foto de outro lugar (Argentinos Juniors, Al-Hilal, Kyoto Sanga e Erzurumspor) agora mostram o estádio certo (itens 55 e 142, #679).

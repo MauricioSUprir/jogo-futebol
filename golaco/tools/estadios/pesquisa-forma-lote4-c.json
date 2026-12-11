@@ -1,0 +1,1911 @@
+[
+ {
+  "chave": "afas stadion",
+  "lote": 4,
+  "nome_oficial": "AFAS Stadion",
+  "capacidade": 19478,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Victorie Tribune",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal (Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Molenaar Tribune",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Van der Ben Tribune",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A da torcida organizada (Ben-Side)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Alkmaarderhout Tribune",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#d9dcdf",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "O teto novo de 2020 em volta, com as treliças brancas por cima (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#d4121e",
+   "cor2": "#1e1e1e",
+   "descricao": "As faixas horizontais vermelhas e pretas em volta (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#d4121e",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho com letras brancas"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na saída de Alkmaar, entre estacionamentos e a rodovia.",
+   "marcos": []
+  },
+  "orientacao_graus": 134.4,
+  "foto_confere": true,
+  "notas": "O teto caiu em 2019 e foi refeito em 2020 (Wikipédia); bacia fechada de um anel (OSM: diagonais 41–43 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/AFAS_Stadion",
+   "http://www.wikidata.org/wiki/Q291590",
+   "https://www.openstreetmap.org/way/712632609",
+   "https://www.openstreetmap.org/way/185006151",
+   "foto do TM (nl-az-alkmaar.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "bingoal stadion",
+  "lote": 4,
+  "nome_oficial": "Bingoal Stadion",
+  "capacidade": 15000,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Overkant",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Noordtribune",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Zuidtribune",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 22,
+   "notas": "Teto em volta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#c9cdd0",
+   "cor2": "#1f7a3a",
+   "descricao": "A pele de metal prateado arredondada com as janelas (Zwarts & Jansma; a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#fde100"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e amarelo do ADO Den Haag"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "Os mastros de iluminação inclinados nos cantos: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Forepark, a zona de escritórios na beira da rodovia A12, em Haia.",
+   "marcos": []
+  },
+  "orientacao_graus": 175.7,
+  "foto_confere": true,
+  "notas": "De 2007, hoje WerkTalent Stadion no OSM; bacia fechada com os mastros de luz inclinados nos cantos (a foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/ADO_Den_Haag_Stadium",
+   "http://www.wikidata.org/wiki/Q720978",
+   "https://www.openstreetmap.org/way/962685696",
+   "https://www.openstreetmap.org/way/1492105883",
+   "foto do TM (nl-ado-den-haag.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "de adelaarshorst",
+  "lote": 4,
+  "nome_oficial": "De Adelaarshorst",
+  "capacidade": 10000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 4.5,
+   "fundo": 5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Langszijde",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Noordzijde",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Zuidzijde",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 16,
+   "notas": "As quatro cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#c8102e",
+   "descricao": "Painéis claros com o vermelho e amarelo do Go Ahead Eagles.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#fde100"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e amarelo do Go Ahead Eagles"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As torres de treliça nos cantos: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No bairro de Vetkamp, em Deventer, entre casas.",
+   "marcos": []
+  },
+  "orientacao_graus": 135.0,
+  "foto_confere": true,
+  "notas": "Estádio antigo apertado, 4 arquibancadas separadas e as torres de luz de treliça nos cantos (a foto do TM); 10.400 lugares (Wikipédia).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/De_Adelaarshorst",
+   "http://www.wikidata.org/wiki/Q777926",
+   "https://www.openstreetmap.org/way/1140359560",
+   "https://www.openstreetmap.org/way/262339400",
+   "foto do TM (nl-go-ahead-eagles.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "fortuna sittard stadion",
+  "lote": 4,
+  "nome_oficial": "Fortuna Sittard Stadion",
+  "capacidade": 12500,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 2,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 143 × 35 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Langszijde",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 144 × 18 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Noordtribune",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Zuidtribune",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#bfc2c0",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "As quatro cobertas."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#8c9096",
+   "cor2": "#fde100",
+   "descricao": "A caixa cinza de concreto e metal (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1f7a3a"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e verde do Fortuna"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "Os mastros de luz nos cantos: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na beira de Sittard, entre campos e a fronteira com a Alemanha.",
+   "marcos": []
+  },
+  "orientacao_graus": 131.2,
+  "foto_confere": true,
+  "notas": "De 1999; dois cantos fechados (OSM: diagonais 43–45 m e 2–4 m nos outros). Profundidades × 0,75 pela capacidade (a grade do jogo ficava em 1,29 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Fortuna_Sittard_Stadion",
+   "http://www.wikidata.org/wiki/Q1569222",
+   "https://www.openstreetmap.org/way/1052612648",
+   "https://www.openstreetmap.org/way/161757410",
+   "foto do TM (nl-fortuna-sittard.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "goffertstadion",
+  "lote": 4,
+  "nome_oficial": "Goffertstadion",
+  "capacidade": 12500,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 13,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Ron de Groot Tribune",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 13,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Goffert Tribune",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A arquibancada de pé da torcida (Wikipédia)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Zuidtribune",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "Todos os lugares cobertos desde 2000 (Wikipédia)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#bfc2c0",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro com o vermelho do NEC.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c",
+    "#1f7a3a"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho, preto e verde do NEC"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Goffertpark, o parque arborizado de Nijmegen (a foto do TM: as árvores atrás).",
+   "marcos": [
+    "Goffertpark"
+   ]
+  },
+  "orientacao_graus": 133.6,
+  "foto_confere": true,
+  "notas": "O estádio de 1939 refeito em 2000 (Wikipédia); cantos fechados (OSM: diagonais 41–44 m). Profundidades × 0,6 pela capacidade (a grade do jogo ficava em 1,58 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Goffertstadion",
+   "http://www.wikidata.org/wiki/Q720983",
+   "https://www.openstreetmap.org/way/663046810",
+   "https://www.openstreetmap.org/way/185050513",
+   "foto do TM (nl-nec-nijmegen.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "het kasteel",
+  "lote": 4,
+  "nome_oficial": "Sparta Stadion Het Kasteel",
+  "capacidade": 11026,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Kasteeltribune",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Com o castelo de duas torres atrás (Wikipédia)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tonny van Ede Tribune",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Spangen Tribune",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "Teto em volta desde 1999 (Zwarts & Jansma)."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#9c4a36",
+   "cor2": "#c8102e",
+   "descricao": "O tijolo do castelo de 1916 e o vermelho do Sparta (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Vermelho e branco do Sparta"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres",
+    "descricao": "O castelo de tijolo com as 2 torres atrás da Kasteeltribune (de 1916)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "canal",
+   "descricao": "No bairro de Spangen, em Roterdã, entre prédios de tijolo e o canal.",
+   "marcos": [
+    "Delfshavense Schie"
+   ]
+  },
+  "orientacao_graus": 60.5,
+  "foto_confere": true,
+  "notas": "Refeito em 1999; o nome vem do prédio de duas torres que parece um castelo (Wikipédia; a foto do TM). Profundidades × 0,6 pela capacidade (a grade do jogo ficava em 1,5 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Sparta_Stadion_Het_Kasteel",
+   "http://www.wikidata.org/wiki/Q668094",
+   "https://www.openstreetmap.org/way/275123728",
+   "https://www.openstreetmap.org/way/185053005",
+   "foto do TM (nl-sparta-rotterdam.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "koning willem ii stadion",
+  "lote": 4,
+  "nome_oficial": "Koning Willem II Stadion",
+  "capacidade": 14500,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Langszijde",
+    "aneis": 1,
+    "altura_m": 11,
+    "profundidade_m": 15,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "WILLEM II TILBURG nas cadeiras (a foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Noordtribune",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Zuidtribune",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "trelica",
+   "altura_m": 22,
+   "notas": "O teto em volta com as treliças brancas em onda por cima (OSM: teto de 167 × 128 m; a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis claros com o azul do Willem II.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul com WILLEM II TILBURG em branco e o vermelho (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na Goirleseweg, em Tilburg, entre bairros.",
+   "marcos": []
+  },
+  "orientacao_graus": 174.2,
+  "foto_confere": true,
+  "notas": "Bacia retangular fechada (OSM: diagonais 11–12 m do teto); 15.220 lugares na Wikipédia. Profundidades × 0,75 pela capacidade (a grade do jogo ficava em 1,25 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Koning_Willem_II_Stadion",
+   "http://www.wikidata.org/wiki/Q1408176",
+   "https://www.openstreetmap.org/way/568445979",
+   "https://www.openstreetmap.org/way/629536000",
+   "foto do TM (nl-willem-ii.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "mac3park stadion",
+  "lote": 4,
+  "nome_oficial": "MAC³PARK Stadion",
+  "capacidade": 12500,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 2,
+    "altura_m": 11,
+    "profundidade_m": 15,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Langszijde",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 13,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Noordtribune",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 11,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Zuidtribune",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 11,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 20,
+   "notas": "Teto em volta com a treliça por cima (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis claros com o azul do PEC Zwolle.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul e branco do PEC Zwolle (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na beira de Zwolle, ao lado de uma escola e da rodovia A28.",
+   "marcos": []
+  },
+  "orientacao_graus": 168.4,
+  "foto_confere": true,
+  "notas": "De 2009 (Widdershoven); 14.000 lugares na Wikipédia, a base dá 12.500. O OSM não tem o contorno, só o prédio (207 × 151 m, 15 m). Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,34 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/MAC3PARK_Stadion",
+   "http://www.wikidata.org/wiki/Q1141104",
+   "https://www.openstreetmap.org/way/284307215",
+   "foto do TM (nl-pec-zwolle.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "afas stadion achter de kazerne",
+  "lote": 4,
+  "nome_oficial": "AFAS Stadion Achter de Kazerne",
+  "capacidade": 16715,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Langszijde",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Noordtribune",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Zuidtribune",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "As quatro cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#c8102e",
+   "descricao": "Painéis claros com o vermelho e amarelo do Mechelen.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#fde100"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e amarelo do KV Mechelen"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Atrás do antigo quartel, entre casas de Mechelen.",
+   "marcos": []
+  },
+  "orientacao_graus": 74.0,
+  "foto_confere": true,
+  "notas": "Reformado de 2015 a 2020 (Wikipédia), três cantos fechados (OSM: diagonais 22–28 m e 4 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Achter_de_Kazerne",
+   "http://www.wikidata.org/wiki/Q649755",
+   "https://www.openstreetmap.org/way/1014038240",
+   "https://www.openstreetmap.org/way/448855840",
+   "foto do TM (be-mechelen.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "bosuilstadion",
+  "lote": 4,
+  "nome_oficial": "Bosuilstadion",
+  "capacidade": 16144,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune 1 (oeste)",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Refeita do zero, com os 800 lugares VIP (Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune 2 (leste)",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A velha demolida em maio de 2025; aqui a nova, em obra (Wikipédia)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune 3 (sul)",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Refeita do zero (Wikipédia)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune 4 (norte)",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "As quatro cobertas."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#c8102e",
+   "descricao": "Painéis claros com o vermelho do Antwerp.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do Antwerp"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Deurne, perto do Rivierenhof, entre árvores e casas.",
+   "marcos": []
+  },
+  "orientacao_graus": 144.5,
+  "foto_confere": false,
+  "notas": "Em obras: a oeste e a sul refeitas do zero (2017–2020) e a leste demolida em 2025 para a nova (Wikipédia), que já entra aqui como as outras (sem ela o lado de lá ficava vazio na câmera de TV, e a fumaça dos sinalizadores do fundo tapava 6,7% do quadro do escanteio do lado de lá: o G5 do teste-camera). Sem foto no TM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Bosuilstadion",
+   "http://www.wikidata.org/wiki/Q285074",
+   "https://www.openstreetmap.org/way/19881744",
+   "https://www.openstreetmap.org/way/166528192"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "den dreef",
+  "lote": 4,
+  "nome_oficial": "King Power at Den Dreef",
+  "capacidade": 10020,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 111 × 24 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Overkant",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Noordtribune",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "No lugar da curva da antiga pista (Wikipédia)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Zuidtribune",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "As quatro cobertas (Wikipédia; a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#c8102e",
+   "descricao": "Painéis claros com o vermelho do OH Leuven.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do OH Leuven"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Heverlee, ao lado de um prédio alto de apartamentos (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 137.8,
+  "foto_confere": true,
+  "notas": "Era um estádio de atletismo; as curvas viraram arquibancadas retas cobertas (Wikipédia).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Den_Dreef",
+   "http://www.wikidata.org/wiki/Q301760",
+   "https://www.openstreetmap.org/way/78626091",
+   "https://www.openstreetmap.org/way/842641505",
+   "foto do TM (be-oh-leuven.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "regenboogstadion",
+  "lote": 4,
+  "nome_oficial": "Elindus Arena",
+  "capacidade": 12250,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 11,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 95 × 19 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Familie-bezoekerstribune",
+    "aneis": 2,
+    "altura_m": 11,
+    "profundidade_m": 15,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 119 × 43 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Sfeertribune",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 68 × 30 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Vijvertribune",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 78 × 19 m.)"
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "As quatro cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#c8102e",
+   "descricao": "Painéis claros com o vermelho do Zulte Waregem.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1f7a3a"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e verde do Zulte Waregem"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "lago",
+   "descricao": "Em Waregem, ao lado da piscina De Treffer e do lago (a Vijvertribune).",
+   "marcos": []
+  },
+  "orientacao_graus": 158.0,
+  "foto_confere": true,
+  "notas": "O canto sul fechado com o bloco da Zuidercorner (OSM). Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,35 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Elindus_Arena",
+   "http://www.wikidata.org/wiki/Q1850335",
+   "https://www.openstreetmap.org/way/956537676",
+   "https://www.openstreetmap.org/way/585223612",
+   "foto do TM (be-zulte-waregem.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade du pays de charleroi",
+  "lote": 4,
+  "nome_oficial": "Stade du Pays de Charleroi",
+  "capacidade": 15000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune 1",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune 3",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "SCC em letras nas cadeiras (a foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune 2",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune 4",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "As T2, T3 e T4 cobertas pelo teto novo depois da redução (Wikipédia)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#bfc2c0",
+   "cor2": "#1c1c1c",
+   "descricao": "Concreto claro com o preto do Charleroi.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#f2f2f0",
+    "#1d4f91"
+   ],
+   "padrao": "mosaico",
+   "texto": "Preto e branco com SCC em letras e um setor azul (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "No Boulevard Zoé Drion, em Charleroi, entre casas, um hospital e o rio Sambre.",
+   "marcos": [
+    "rio Sambre"
+   ]
+  },
+  "orientacao_graus": 150.7,
+  "foto_confere": true,
+  "notas": "4 arquibancadas separadas, cantos abertos (OSM: diagonais 11–23 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_du_Pays_de_Charleroi",
+   "http://www.wikidata.org/wiki/Q1147565",
+   "https://www.openstreetmap.org/way/117571767",
+   "https://www.openstreetmap.org/way/117227792",
+   "foto do TM (be-charleroi.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stayen",
+  "lote": 4,
+  "nome_oficial": "Stayen",
+  "capacidade": 14600,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Langszijde",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Noordtribune",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Com o prédio de tijolo atrás (a foto do TM)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Zuidtribune",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "As quatro cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#9c4a36",
+   "cor2": "#fde100",
+   "descricao": "Tijolo vermelho e o amarelo do Sint-Truiden (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e azul do Sint-Truiden (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Sint-Truiden, entre casas e o café De Kanarie (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 168.7,
+  "foto_confere": true,
+  "notas": "Refeito em 2011 (Wikipédia: 11.756), cantos parcialmente fechados (OSM: diagonais 16–35 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stayen",
+   "http://www.wikidata.org/wiki/Q515782",
+   "https://www.openstreetmap.org/way/663152204",
+   "https://www.openstreetmap.org/way/120223710",
+   "foto do TM (be-sint-truiden.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "kybunpark",
+  "lote": 4,
+  "nome_oficial": "Kybunpark",
+  "capacidade": 19456,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegentribüne",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordkurve",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südkurve",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "Teto em volta com as placas solares (Wikipédia)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#5b6266",
+   "cor2": "#1f7a3a",
+   "descricao": "Painéis escuros com o verde do St. Gallen, sobre o shopping (OSM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e branco do St. Gallen"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Winkeln, ao lado da rodovia A1 e do Westcenter (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 67.5,
+  "foto_confere": true,
+  "notas": "De 2008, hoje Berit Sitterstadion (OSM); bacia fechada (OSM: diagonais 24–27 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Sitterstadion",
+   "http://www.wikidata.org/wiki/Q292010",
+   "https://www.openstreetmap.org/way/612667035",
+   "https://www.openstreetmap.org/way/584656308",
+   "foto do TM (ch-st-gallen.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade de la tuiliere",
+  "lote": 4,
+  "nome_oficial": "Stade de la Tuilière",
+  "capacidade": 12544,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune principale",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune est",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Virage nord",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Virage sud",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#d9dcdf",
+   "sustentacao": "trelica",
+   "altura_m": 24,
+   "notas": "Teto em volta (a foto do Commons)."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#7a9cc0",
+   "cor2": "#3a3f45",
+   "descricao": "A pele de vidro azulado com o LS e as quinas de concreto em triângulo (as fotos do Commons).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Lausanne-Sport"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Na Blécherette, no alto de Lausanne, ao lado do aeródromo.",
+   "marcos": []
+  },
+  "orientacao_graus": 152.3,
+  "foto_confere": true,
+  "notas": "De 2020 (Wikipédia; OSM: diagonais 38–50 m). A foto do TM era o Stade Olympique da Pontaise: trocada pela da Tuilière (Christophe95, CC BY-SA 4.0). Profundidades × 0,65 pela capacidade (a grade do jogo ficava em 1,45 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_de_la_Tuili%C3%A8re",
+   "http://www.wikidata.org/wiki/Q53843608",
+   "https://www.openstreetmap.org/way/887593654",
+   "https://www.openstreetmap.org/way/800007679",
+   "foto do TM (ch-lausanne-sport.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stade de tourbillon",
+  "lote": 4,
+  "nome_oficial": "Stade de Tourbillon",
+  "capacidade": 14283,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune principale",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune est",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "SION em letras nas cadeiras (a foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Virage nord",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Virage sud",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "As quatro cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro com o vermelho do Sion.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho com SION em letras brancas (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "rio",
+   "descricao": "Em Sion, ao pé das colinas de Valère e Tourbillon, com os Alpes em volta e o Ródano.",
+   "marcos": [
+    "colina de Tourbillon",
+    "Alpes",
+    "rio Ródano"
+   ]
+  },
+  "orientacao_graus": 123.0,
+  "foto_confere": true,
+  "notas": "Reformado em 1989 (Wikipédia), dois cantos fechados (OSM: diagonais 37–39 m e 22–25 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_de_Tourbillon",
+   "http://www.wikidata.org/wiki/Q669063",
+   "https://www.openstreetmap.org/way/690890522",
+   "https://www.openstreetmap.org/way/224458990",
+   "foto do TM (ch-sion.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stockhorn arena",
+  "lote": 4,
+  "nome_oficial": "Stockhorn Arena",
+  "capacidade": 10014,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegentribüne",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordtribüne",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 9,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A arquibancada de pé (2.000 lugares; Wikipédia)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südtribüne",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 9,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "trelica",
+   "altura_m": 18,
+   "notas": "Teto em volta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "trelica",
+   "cor": "#e6e8ea",
+   "cor2": "#5b6266",
+   "descricao": "A fachada branca com os pilares de aço em V por fora (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do Thun"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "Os mastros finos de luz sobre o teto: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Na zona industrial de Thun, com o Stockhorn e os Alpes atrás.",
+   "marcos": [
+    "Stockhorn"
+   ]
+  },
+  "orientacao_graus": 158.3,
+  "foto_confere": true,
+  "notas": "De 2011, hoje Visana Stadion (Wikipédia); bacia fechada (OSM: diagonais 29–35 m). Profundidades × 0,65 pela capacidade (a grade do jogo ficava em 1,47 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stockhorn_Arena",
+   "http://www.wikidata.org/wiki/Q241022",
+   "https://www.openstreetmap.org/way/211181859",
+   "https://www.openstreetmap.org/way/211181856",
+   "foto do TM (ch-thun.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "swissporarena",
+  "lote": 4,
+  "nome_oficial": "Swissporarena",
+  "capacidade": 16800,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegentribüne",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordtribüne",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südtribüne",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 24,
+   "notas": "Teto em volta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#b08d57",
+   "cor2": "#7d6a45",
+   "descricao": "A pele de metal cor de bronze (a foto aérea do TM), igual às duas torres residenciais ao lado.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Luzern"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "lago",
+   "descricao": "Na Allmend de Lucerna, ao lado das duas torres residenciais e da feira, com o lago e o Pilatus.",
+   "marcos": [
+    "lago de Lucerna",
+    "monte Pilatus",
+    "torres da Allmend"
+   ]
+  },
+  "orientacao_graus": 169.5,
+  "foto_confere": true,
+  "notas": "De 2011, hoje thermoplan arena (OSM); bacia fechada (OSM: diagonais 32–35 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Thermoplan_Arena",
+   "http://www.wikidata.org/wiki/Q692534",
+   "https://www.openstreetmap.org/way/41984192",
+   "https://www.openstreetmap.org/way/121852652",
+   "foto do TM (ch-luzern.jpg)"
+  ],
+  "confianca": "alta"
+ }
+]

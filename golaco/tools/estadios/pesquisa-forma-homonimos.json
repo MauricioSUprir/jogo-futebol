@@ -108,5 +108,107 @@
    "foto do TM (br3-caxias.jpg)"
   ],
   "confianca": "media"
+ },
+ {
+  "chave": "stadio romeo menti",
+  "cidade": "Castellammare di Stabia",
+  "lote": 4,
+  "nome_oficial": "Stadio Romeo Menti",
+  "capacidade": 13000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A única coberta (OSM: teto de 105 × 14 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Distinti",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva San Marco",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#7a7e83",
+   "sustentacao": "balanco",
+   "altura_m": 14,
+   "notas": "Só a tribuna coberta (OSM; a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d9d2c3",
+   "cor2": "#fde100",
+   "descricao": "Concreto claro com o amarelo da Juve Stabia.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e preto da Juve Stabia (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "mar",
+   "descricao": "Em Castellammare di Stabia, entre prédios, na beira do golfo de Nápoles e ao pé do Monte Faito.",
+   "marcos": [
+    "golfo de Nápoles",
+    "Monte Faito"
+   ]
+  },
+  "orientacao_graus": 162.1,
+  "foto_confere": true,
+  "notas": "O outro Romeo Menti (a base tinha a Juve Stabia na entrada do de Vicenza): o homônimo de outra cidade, achado pelo clube (identidade.js acharEstadio). Estádio apertado entre as casas, cantos abertos (OSM: 10–22 m além das linhas, diagonais 6–8 m); 13.000 lugares, 7.642 aprovados (Wikipédia).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Romeo_Menti_(Castellammare_di_Stabia)",
+   "http://www.wikidata.org/wiki/Q276784",
+   "https://www.openstreetmap.org/way/150199670",
+   "https://www.openstreetmap.org/way/405361018",
+   "foto do TM (it2-s-s-juve-stabia.jpg)"
+  ],
+  "confianca": "media"
  }
 ]

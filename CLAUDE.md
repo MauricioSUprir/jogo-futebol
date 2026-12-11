@@ -1019,6 +1019,21 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     dizer nas notas); fotos do TM de outro lugar (4 no lote 3, uma era um palco a 4 km do estádio): olhar todas na folha de contato
     e conferir a coordenada da foto no Commons; a tarefa em 2º plano do Bash morre aos 30 min sem `timeout` maior (os prints dos
     112 levam ~45 min: `--retomar`); o testar-3d item 106 reprova com carga ~12 também na main.
+  **Lote 4** (PR #682, 11/12; os 116 de 10 a 20 mil lugares; 461 com forma; as escolhas no "Depende do dono" 62):
+  - A mesma pesquisa por script (`tools/estadios/pesquisa-forma-lote4-a…g.json`, `lote: 4`); o G10 cobra toda a base com ≥ 10 mil.
+  - Regras novas do gerador pelo `lote` (os lotes 1 a 3 iguais byte a byte): com a cobertura parcial ou nenhuma e sem `torres_luz`
+    na pesquisa, as 2 torres de luz do lado de lá (lote ≥ 4; sem elas o desenho punha um poste a cada 7,5° no alto das arquibancadas
+    descobertas — a régua dos grandes — e, no `pequeno`, 2 das 4 torres de canto do lado de cá); o `cob.comp` lido da pesquisa
+    (`cobertura.comprimento_m`; sem ele a chave não entra). Homônimo de outra cidade: `pesquisa-forma-homonimos.json` com a
+    `cidade` e o clube (o Romeo Menti de Castellammare di Stabia).
+  - Lições: nos de 10 a 20 mil a grade pelas profundidades do OSM PASSA da capacidade (os corredores e as escadas dentro do
+    contorno: 1,25–1,8 em 28 de 116) — a escala pela capacidade vale nos dois sentidos; o Wikidata erra também pela CIDADE (o
+    Avanhard de Luhansk no lugar do de Rivne, o São Miguel de Gondomar no de Ponta Delgada): conferir a coordenada contra a cidade
+    do clube; o slug do clube se repete entre ligas (o Libertad do Equador pegava a foto do do Paraguai): a foto pelo prefixo da
+    liga; o lado sem arquibancada é risco para o G5 do teste-camera (a fumaça dos sinalizadores daquele fundo entra no escanteio do
+    lado de lá) e os fundos de profundidade 0 com recuo pequeno entortam as fileiras de trás das laterais (o E4 do
+    teste-cadeiras-estadios: subir o recuo do fundo); o `--retomar` do prints-estadios pula o estádio que tem a folha
+    `<chave>.png`: para refazer, apagar ela também.
 - **Estádio Total Match** (dono, 02/12: "o estádio do total match podia ser bem mais legal né" → a "Arena icônica TM"; contrato
   "Estádio Total Match", `PESQUISA-ESTADIO.md` §22; item 141 da FILA, PR #676; as escolhas no "Depende do dono" 57): só desenho (fecho 0,
   hashes IGUAIS), só com `?tm` e o Estádio Total Match (a edição pública, o jogo neutro, o estádio fora da base); `?estadioTM=0`
