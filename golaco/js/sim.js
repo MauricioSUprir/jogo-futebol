@@ -27,7 +27,7 @@ import { nivelContra, timeDaPessoa } from './tatica.js';
 // CONTER/DIVIDIDA/PRESSÃO apertados (nenhum roteiro do treino aperta).
 import { entradaIATatica, olhaBolaPartida, entradaGoleiroPe, cortandoPasse } from './ia-tatica.js';
 import { trocaAerea, alvoAereo, escolhaManual } from './troca.js';
-import { entradaConter, dividida, pedidoPressao, rumoConter, chanceDividida, pressaoPedida, semAtropelar, chamadoRecente, boteContidoDoChamado, encerrarPressao, entradaPressaoPropria, carrinho, contatosCarrinho, fimDoDeslize, contatosHomemCarrinho, carrinhoIA, iaDaCarrinho, pertoDoCarrinhoIA } from './defesa.js';
+import { entradaConter, dividida, pedidoPressao, rumoConter, chanceDividida, pressaoPedida, semAtropelar, chamadoRecente, boteContidoDoChamado, encerrarPressao, entradaPressaoPropria, carrinho, contatosCarrinho, fimDoDeslize, contatosHomemCarrinho, carrinhoIA, iaDaCarrinho, pertoDoCarrinhoIA, corpoNaBolaMorta } from './defesa.js';
 // o carrinho (item 34; carrinho.js): o corpo pelo quadro do plano, como o mergulho do goleiro
 import { passoCarrinho, fixarCarrinho, pesCarrinho, segSeg } from './carrinho.js';
 import { misturarTimes } from './escalacao.js';
@@ -825,6 +825,9 @@ export function passo(m, entradas) {
     // tocou, o bloqueio sorteado não roda neste passo (um contato só)
     if (m.partida && !contatosCarrinho(m, bx0, by0, bz0)) bloqueioPerna(m, bx0, bz0);
     colisaoBolaCorpo(m);
+    // a bola morta no corpo deitado do carrinho da pessoa e de quem ele derrubou (item 79; defesa.js corpoNaBolaMorta: sem efeito
+    // de jogo; sem parada aberta ou sem ninguém deitado nada roda)
+    if (m.partida) corpoNaBolaMorta(m, bx0, by0, bz0);
     if (m.partida) colisaoCorpoGoleiro(m, bx0, by0, bz0);
     if (m.partida && m.partida.barreira) colisaoBarreira(m); // tiro livre: a bola na barreira que pula (Etapa 4)
   }

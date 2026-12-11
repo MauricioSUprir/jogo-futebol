@@ -13,12 +13,12 @@ import { clamp, lerp } from './mat.js';
 import { uniforme } from './rng.js';
 import { chutarRasteiro, proxVelRolando, DT_BOLA } from './bola.js';
 import {
-  montarCarrinho, bolaAlta, vivaCarrinho, quadroCarrinho, novoQuadroCarrinho, tempoCarrinho, marcarAcerto, segSeg, distPontoSeg,
+  montarCarrinho, montarQueda, carrinhoAtivo, bolaAlta, vivaCarrinho, quadroCarrinho, novoQuadroCarrinho, tempoCarrinho, marcarAcerto, segSeg, distPontoSeg,
   juntaPerna, RAIOS_PERNA,
 } from './carrinho.js';
 // o contato do carrinho com o HOMEM: as pernas (e, deitado, o corpo inteiro) DESENHADAS do adversário (anim.js não importa
 // este módulo: sem ciclo)
-import { pose, NJ, J as JA, SEGMENTOS, RAIO_CABECA } from './anim.js';
+import { pose, poseCarrinho, NJ, J as JA, SEGMENTOS, RAIO_CABECA } from './anim.js';
 import { ataca } from './acoes.js';
 import { para } from './ia.js';
 import { estadoIA } from './ia-tatica.js';
@@ -374,7 +374,10 @@ export function carrinho(m, j) {
   // o plano (puro; a ajuda de mira pela bola prevista)
   montarPrevisao(m);
   _bolaAgora.x = m.bola.p.x; _bolaAgora.z = m.bola.p.z;
-  iniciarCarrinho(m, j, montarCarrinho(j, m.tick, { bola: _bolaAgora, prever: preverBolaCarrinho }));
+  const plano = montarCarrinho(j, m.tick, { bola: _bolaAgora, prever: preverBolaCarrinho });
+  // o carrinho da PESSOA: só ele derruba quem sofre o contato (item 76) e tem o corpo sólido para a bola morta (item 79)
+  plano.pessoa = true;
+  iniciarCarrinho(m, j, plano);
   m.eventos.push({ tipo: 'carrinho', id: j.id, fase: 'inicio' });
   return true;
 }
@@ -586,7 +589,7 @@ export function contatosCarrinho(m, bx0, by0, bz0) {
   _mel.j = null;
   for (const j of m.jogadores) {
     const c = j.carrinho;
-    if (!c || c.bola >= 0) continue;
+    if (!c || c.bola >= 0 || c.queda) continue; // (a queda de quem sofreu o carrinho, item 76: a perna dela não joga a bola)
     // a bola de um companheiro (no pé ou num voo do meu time): a perna passa por ela
     if ((d0 && d0.time === j.time) || (m.voo && m.voo.time === j.time)) continue;
     // parado: a perna não toca mais (só o disco do corpo). O trecho que contém a parada conta inteiro, com a perna dele
@@ -738,12 +741,127 @@ export function fimDoDeslize(m) {
   let viva = null;
   for (const j of m.jogadores) {
     const c = j.carrinho;
-    if (!c || c.bola >= 0 || (c.homem && c.homem.falta)) continue;
+    if (!c || c.queda || c.bola >= 0 || (c.homem && c.homem.falta)) continue;
     if (!(janelaHomem(c, tempoCarrinho(c, m.tick)) && !janelaHomem(c, tempoCarrinho(c, m.tick + 1)))) continue;
     if (viva === null) viva = vivaCarrinho(m);
     if (!viva) return;
     m.eventos.push({ tipo: 'dividida', id: j.id, ganhou: false, motivo: 'fora', carrinho: true });
   }
+}
+
+// ---------------------------------------------- A BOLA MORTA no corpo DEITADO (item 79; CONTRATOS.md "Carrinho", parte "A bola
+// morta"). Entre o apito e a montagem (a parada ainda sem cobrador) a bola rola, e o sim.js colisaoBolaCorpo não deixa ela bater
+// em ninguém (a bola parada não gera toque, desvio nem evento). Quem está no carrinho da pessoa (do aperto ao fim) ou DEITADO pela
+// queda que ele causou (item 76) é SÓLIDO para ela: o corpo DESENHADO no fim do passo (as cápsulas do SEGMENTOS com o maior raio de cada uma e a
+// esfera da cabeça; as pernas = as do quadro) contra o caminho da bola no passo; vale a entrada mais cedo, a bola volta pela
+// normal relativa ao corpo com a restituição da perna (eBola) e fica na superfície. SEM efeito de jogo: nenhum evento, toque,
+// posse, sorteio, tempo no chão ou marca no plano (a montagem põe a bola no ponto da parada). O corpo de pé continua sem bater
+// na bola parada, e o deitado do carrinho da IA também (a partida IA × IA não muda: fica para a parte que derruba pela IA).
+
+const _poseM = new Float32Array(NJ * 3), _mM = { tick: 0, bola: null };
+const _pA = { x: 0, y: 0, z: 0 }, _pB = { x: 0, y: 0, z: 0 }, _entM = { u: 0, prof: 0 };
+// os segmentos do corpo deitado [junta A, junta B, raio + o da bola] e a cabeça (A = B)
+const SOLIDO_DEITADO = SEGMENTOS.map(sg => [sg[0], sg[1], Math.max(sg[2], sg[3]) + BOLA.raio]).concat([[JA.cabeca, JA.cabeca, RAIO_CABECA + BOLA.raio]]);
+// as cápsulas dos deitados do passo (até 4 corpos): ax ay az bx by bz R vx vz
+const N_CAPS = SOLIDO_DEITADO.length, _caps = new Float64Array(4 * N_CAPS * 9);
+const SOLTA_MORTA = 4; // as voltas a mais para tirar a bola de dentro (a bola entre as duas coxas: cada empurrão a põe na outra)
+
+/** O corpo do plano c conta como sólido para a bola morta (o carrinho da pessoa ou a queda que ele causou)? */
+const solidoMorta = c => !!c && (c.pessoa === true || c.queda === true);
+
+/**
+ * A bola morta no corpo deitado neste passo (sim.js passo 5, depois do colisaoBolaCorpo: (bx0, by0, bz0) é a bola no começo do
+ * passo e m.bola no fim). Devolve true se a bola bateu (sem evento nenhum). Sem parada aberta ou sem ninguém deitado, nada roda.
+ */
+export function corpoNaBolaMorta(m, bx0, by0, bz0) {
+  const pr = m.parada;
+  if (!m.partida || !pr || pr.rolou || pr.cobrador != null || m.naMao != null || m.posse != null) return false;
+  let algum = false;
+  for (const j of m.jogadores) if (solidoMorta(j.carrinho)) { algum = true; break; }
+  if (!algum) return false;
+  const b = m.bola;
+  // as cápsulas de quem está deitado no fim do passo (a pose desenhada do quadro: as pernas = as do quadro)
+  let nc = 0;
+  _mM.tick = m.tick + 1; _mM.bola = b;
+  const meio = MD.hypot(b.p.x - bx0, b.p.z - bz0) / 2;
+  for (const j of m.jogadores) {
+    const c = j.carrinho;
+    if (nc >= _caps.length || !solidoMorta(c) || !carrinhoAtivo(j, m.tick + 1)) continue;
+    // (o corpo cabe num raio de ~2,2 m em volta do centro: a perna esticada, a cabeça deitada)
+    const mx = (bx0 + b.p.x) / 2 - j.x, mz = (bz0 + b.p.z) / 2 - j.z;
+    if (mx * mx + mz * mz > (2.2 + meio) * (2.2 + meio)) continue;
+    const P = poseCarrinho(j, _mM, _poseM);
+    // a queda só deitada (a pelve desenhada abaixo de pelveDeitado): o tropeço e o fim do levantar, de pé, não batem (como todo
+    // mundo); o deslize desde o aperto (a perna da bola já vai à frente e para baixo)
+    if (c.queda && P[JA.pelve * 3 + 1] >= KC.pelveDeitado) continue;
+    for (const sg of SOLIDO_DEITADO) {
+      const a3 = sg[0] * 3, b3 = sg[1] * 3, o = nc;
+      _caps[o] = P[a3]; _caps[o + 1] = P[a3 + 1]; _caps[o + 2] = P[a3 + 2];
+      _caps[o + 3] = P[b3]; _caps[o + 4] = P[b3 + 1]; _caps[o + 5] = P[b3 + 2];
+      _caps[o + 6] = sg[2]; _caps[o + 7] = j.vx; _caps[o + 8] = j.vz;
+      nc += 9;
+    }
+  }
+  if (!nc) return false;
+  // 1) a entrada mais cedo do caminho da bola no passo
+  let mel = -1, melU = Infinity, melP = 0;
+  for (let o = 0; o < nc; o += 9) {
+    _pA.x = _caps[o]; _pA.y = _caps[o + 1]; _pA.z = _caps[o + 2]; _pB.x = _caps[o + 3]; _pB.y = _caps[o + 4]; _pB.z = _caps[o + 5];
+    if (!entradaNaCapsula(bx0, by0, bz0, b.p.x, b.p.y, b.p.z, _pA, _pB, _caps[o + 6], _entM)) continue;
+    if (_entM.u < melU || (_entM.u === melU && _entM.prof > melP)) { mel = o; melU = _entM.u; melP = _entM.prof; }
+  }
+  if (mel < 0) return false;
+  b.p.x = bx0 + (b.p.x - bx0) * melU; b.p.y = by0 + (b.p.y - by0) * melU; b.p.z = bz0 + (b.p.z - bz0) * melU;
+  soltarDaCapsula(b, mel, bx0, bz0);
+  // 2) a bola que ficou dentro de outra cápsula (entre as duas coxas: o empurrão de uma a pôs na outra) sai da mais funda
+  for (let it = 0; it < SOLTA_MORTA; it++) {
+    let fundo = -1, pf = 1e-4;
+    for (let o = 0; o < nc; o += 9) {
+      const p = _caps[o + 6] - distPontoSeg(b.p.x, b.p.y, b.p.z, _caps[o], _caps[o + 1], _caps[o + 2], _caps[o + 3], _caps[o + 4], _caps[o + 5]);
+      if (p > pf) { pf = p; fundo = o; }
+    }
+    if (fundo < 0) break;
+    soltarDaCapsula(b, fundo, bx0, bz0);
+  }
+  return true;
+}
+
+/** A bola (já no ponto da entrada ou de dentro) sai da cápsula o de _caps pela normal (de lado se rola: fica no chão), com a
+ * reflexão pela normal relativa ao corpo e a restituição da perna (eBola). */
+function soltarDaCapsula(b, o, bx0, bz0) {
+  const ax = _caps[o], ay = _caps[o + 1], az = _caps[o + 2], bx = _caps[o + 3], by = _caps[o + 4], bz = _caps[o + 5], R = _caps[o + 6];
+  distPontoSeg(b.p.x, b.p.y, b.p.z, ax, ay, az, bx, by, bz, _pt);
+  const lx = ax + (bx - ax) * _pt.t, ly = ay + (by - ay) * _pt.t, lz = az + (bz - az) * _pt.t;
+  const rolando = b.rolando;
+  let nx = b.p.x - lx, ny = rolando ? 0 : b.p.y - ly, nz = b.p.z - lz, nl = Math.sqrt(nx * nx + ny * ny + nz * nz);
+  if (nl < 1e-9) { nx = bx0 - lx; ny = 0; nz = bz0 - lz; nl = Math.sqrt(nx * nx + nz * nz); }
+  if (nl < 1e-9) { nx = -b.v.x; ny = 0; nz = -b.v.z; nl = Math.sqrt(nx * nx + nz * nz); }
+  if (nl < 1e-9) { nx = 1; ny = 0; nz = 0; nl = 1; }
+  nx /= nl; ny /= nl; nz /= nl;
+  // a bola na superfície (a rolando fica no chão: empurrada de lado até sair da cápsula)
+  if (rolando) {
+    b.p.y = BOLA.raio;
+    for (let it = 0; it < 3; it++) {
+      const d = distPontoSeg(b.p.x, b.p.y, b.p.z, ax, ay, az, bx, by, bz, _pt);
+      if (d >= R) break;
+      const qx = ax + (bx - ax) * _pt.t, qz = az + (bz - az) * _pt.t;
+      let hx = b.p.x - qx, hz = b.p.z - qz;
+      const hl = Math.sqrt(hx * hx + hz * hz);
+      if (hl > 1e-9) { hx /= hl; hz /= hl; } else { hx = nx; hz = nz; }
+      b.p.x += hx * (R - d + 1e-4); b.p.z += hz * (R - d + 1e-4);
+    }
+  } else {
+    b.p.x = lx + nx * (R + 1e-4); b.p.y = ly + ny * (R + 1e-4); b.p.z = lz + nz * (R + 1e-4);
+    if (b.p.y < BOLA.raio) b.p.y = BOLA.raio;
+  }
+  // a velocidade: a reflexão pela normal relativa ao corpo (o do quadro), a restituição da perna
+  const vn = (b.v.x - _caps[o + 7]) * nx + b.v.y * ny + (b.v.z - _caps[o + 8]) * nz;
+  if (vn < 0) {
+    const e1 = 1 + KC.eBola;
+    b.v.x -= e1 * vn * nx; b.v.y -= e1 * vn * ny; b.v.z -= e1 * vn * nz;
+  }
+  if (rolando) { b.v.y = 0; b.w.x = b.v.z / BOLA.raio; b.w.y = 0; b.w.z = -b.v.x / BOLA.raio; }
+  else { b.w.x *= 0.3; b.w.y *= 0.3; b.w.z *= 0.3; }
 }
 
 // ---------------------------------------------- CARRINHO: o contato da perna DESENHADA com o HOMEM (CONTRATOS.md, B.3/C)
@@ -827,14 +945,14 @@ const janelaHomem = (c, t) => t > 0 && t <= c.tS + c.tChao - KC.levantar;
  */
 export function contatosHomemCarrinho(m) {
   let algum = false;
-  for (const j of m.jogadores) if (j.carrinho && !j.carrinho.homem) { algum = true; break; }
+  for (const j of m.jogadores) if (j.carrinho && !j.carrinho.homem && !j.carrinho.queda) { algum = true; break; }
   if (!algum || !vivaCarrinho(m)) return;
   const par = m.tick % 2;
   for (let volta = 0; volta < 2; volta++) {
     const time = volta === 0 ? par : 1 - par;
     for (const j of m.jogadores) {
       const c = j.carrinho;
-      if (!c || c.homem || j.time !== time) continue;
+      if (!c || c.homem || c.queda || j.time !== time) continue;
       const t = tempoCarrinho(c, m.tick);
       if (janelaHomem(c, t)) homemDoCarrinho(m, j, c, t);
     }
@@ -859,7 +977,7 @@ function homemDoCarrinho(m, j, c, t) {
     // leva vantagem)
     const oc = o.carrinho;
     let dois = false;
-    if (oc && !oc.homem) {
+    if (oc && !oc.homem && !oc.queda) {
       const to = tempoCarrinho(oc, m.tick);
       if (janelaHomem(oc, to)) {
         dois = true;
@@ -899,15 +1017,46 @@ function homemDoCarrinho(m, j, c, t) {
       registrarFalta(m, fal);
       h.falta = true;
     }
-    // ninguém cai nesta entrega: com falta, a velocidade cai à metade (como a DIVIDIDA) e, com a bola, sem domínio por
-    // FALTAS.queda s; sem falta (incidental ou sorteio limpo) × 0,7 e ele segue com a bola se ainda a tem
+    // o carrinho da PESSOA com força (ou com falta) DERRUBA (item 76: carrinho.js montarQueda — ele cai e levanta); o resto como
+    // antes (o da IA, item 75, e o contato fraco): com falta, a velocidade cai à metade (como a DIVIDIDA) e, com a bola, sem
+    // domínio por FALTAS.queda s; sem falta (incidental ou sorteio limpo) × 0,7 e ele segue com a bola se ainda a tem
     if (!o.carrinho) {
-      const k = fal ? 0.5 : 0.7;
-      o.vx *= k; o.vz *= k;
-      if (fal && m.posse === o.id && o.cond) o.cond.semDominioAte = m.tick + seg(FALTAS.queda);
+      if (c.pessoa && podeCair(m, o, f, fal)) derrubar(m, j, o, nx, nz, f);
+      else {
+        const k = fal ? 0.5 : 0.7;
+        o.vx *= k; o.vz *= k;
+        if (fal && m.posse === o.id && o.cond) o.cond.semDominioAte = m.tick + seg(FALTAS.queda);
+      }
     }
     return;
   }
+}
+
+// ---------------------------------------------- A QUEDA de quem sofre o carrinho da pessoa (item 76; CONTRATOS.md "Carrinho",
+// parte "A queda"; constantes em config.js DEFESA_HUMANO.carrinho.queda). Nesta 1ª parte só o carrinho da PESSOA derruba (o
+// botão: o plano com `pessoa`); o bote da IA, a DIVIDIDA e o carrinho da IA continuam com a velocidade reduzida, como antes —
+// derrubar também neles mudaria a partida IA × IA. Nada sorteia.
+const QD = KC.queda;
+
+/** O contato derruba o adversário o? Só jogador de linha de pé (fora do pulo do cabeceio e das cobranças), com falta ou com a
+ * força dos corpos ≥ fMin (abaixo é incidental: FALTAS.forca.min). */
+function podeCair(m, o, f, fal) {
+  if (o.posicao === 'GOL' || o.papel === 'parado' || o.papel === 'marcador') return false;
+  if (o.cab && o.cab.saiu && m.tick <= o.cab.tf) return false;
+  return !!fal || f >= QD.fMin;
+}
+
+/** Derruba o (o plano da queda no j.carrinho dele: carrinho.js montarQueda): uma ação de cada vez (as mesmas que o aperto do
+ * carrinho zera) e a bola no pé dele fica livre — no chão ele não domina (sim.js bolaLivre). Evento `queda {id, de}`. */
+const _poseQ0 = new Float32Array(NJ * 3);
+function derrubar(m, j, o, nx, nz, f) {
+  // (a pose normal do tick, a que o desenho mostra agora: o corpo de cima da queda sai dela — anim.js poseQueda)
+  iniciarCarrinho(m, o, montarQueda(o, m.tick, { nx, nz, f, de: j.id, pose0: pose(o, m, _poseQ0) }));
+  if (m.posse === o.id) {
+    if (o.cond) { o.cond.busca = false; o.cond.semDominioAte = m.tick + seg(FALTAS.queda); }
+    m.posse = null;
+  }
+  m.eventos.push({ tipo: 'queda', id: o.id, de: j.id });
 }
 
 /**
