@@ -3740,7 +3740,10 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
   entrada da pesquisa (as formas dos lotes já revistos ficam iguais byte a byte): a 2ª cor dos painéis neutra (`cor2Paineis`,
   lote ≥ 3) e, com a cobertura parcial ou nenhuma e sem `torres_luz` na pesquisa, as 2 torres de luz do lado de lá (lote ≥ 4:
   sem elas o desenho põe um poste a cada 7,5° no alto das arquibancadas descobertas — uma cerca no plano de dentro e no geral
-  do pré-jogo — e, na família `pequeno`, as 4 torres de canto, 2 delas do lado de cá).
+  do pré-jogo — e, na família `pequeno`, as 4 torres de canto, 2 delas do lado de cá); com a oposta vazia e a principal com
+  arquibancada (o estádio de uma arquibancada só), a principal vai para o lado de lá e o lado vazio fica no de cá, as marcas com
+  lado trocando junto menos as torres de luz (lote ≥ 5: com o lado de lá vazio a TV via o jogo contra um campo vazio e as quinas
+  dos sinalizadores caíam no fundo, junto do canto de lá — a fumaça a 6,5–6,7% do quadro do escanteio, o G5 do teste-camera).
 - **Campos da revisão** (21/10, os defeitos repetidos que a revisão contra as fotos achou): `cob.comp` (m coberto no meio de
   cada lado coberto: a marquise só no centro da principal; `cobEm` devolve null fora dele, a chapa, os sólidos e a sombra
   seguem; desde o lote 4 do item 55 o gerador lê da pesquisa, `cobertura.comprimento_m`, e sem ele a chave nem entra);
@@ -3757,11 +3760,13 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
   slot (0 lado de lá, 1 organizada; o que a forma não tem fica `vazio`, no subsolo — o shader da torcida e o das bandeiras
   leem 2: o Barradão, sem o lado de lá, quebrava a página).
 - **Testes**: `teste-estadio-generico` (Node, padrão; os 5 de exemplo + a base inteira: G1 forma válida/quina/túnel, G2
-  lugares no degrau e fora dos sólidos, G3 festa, G4 câmera de TV, G5 trilhos do pré-jogo, G6 clássico, G7 desempenho, G8 sem
+  lugares no degrau e fora dos sólidos — de 3 mil, ou metade da capacidade real nos menores (o lote 5), a 30 mil —, G3 festa, G4 câmera de TV, G5 trilhos do pré-jogo, G6 clássico, G7 desempenho, G8 sem
   forma nada muda, G9 os homônimos: o da mesma cidade com a forma da principal e os do Brasil com forma válida — os de outra
   cidade com forma entram em G1–G7 como "<chave>|<cidade>"; G10 os lotes entregues do item 55, a lista FIXA de cada lote em
-  `tools/estadios/lotes.json`, e toda entrada acima do `piso` do menor lote entregue — 30 mil no lote 2, 20 mil no lote 3, 10 mil no lote 4 — com
-  forma válida); `teste-prejogo` item 14 com os Aflitos;
+  `tools/estadios/lotes.json`, e toda entrada acima do `piso` do menor lote entregue — 30 mil no lote 2, 20 mil no lote 3, 10 mil no lote 4, 0 no
+  lote 5: desde ele, a base inteira — com forma válida); `teste-prejogo` item 14 com os Aflitos (e, desde o lote 5, o Suppici e
+  o BUKO pelo caminho da forma que não carrega: o `js/estadio-generico.js` servido com a planta nula, o Estádio Golaço nas cores
+  deles); `teste-cadeiras-estadios` E9 dos sem forma com as capacidades dos últimos (2.500 a 9.534) quando a base não tem mais nenhum;
   prints de conferência `tools/prints-estadios.mjs` (`--retomar`, `--dpr`).
 - **O forro da cobertura** (revisão do lote 2 do item 55): a face virada para baixo só recebe a luz do hemisfério de baixo, a
   cor da grama (`cena.js hemiChao`), e o forro saía verde-escuro. `render/estadio-generico.js comForroNeutro` (nos materiais

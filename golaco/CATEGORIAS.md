@@ -16,7 +16,7 @@
 
 ---
 
-## 🛠️ B. Correções e regras — ~3 h a fazer (o item 136 espera o seu aval) ⚙️ *(escolhida em 01/12)*
+## 🛠️ B. Correções e regras — ~2 h a fazer (o item 136 espera o seu aval) ⚙️ *(escolhida em 01/12)*
 
 | nº | o que é | horas |
 |---|---|---|
@@ -49,7 +49,7 @@
 | 143 | ✅ O tiro de meta curto da IA jogando por você sai de perto da bola: a corrida do goleiro caiu de 1,7 para 1,2 s; e seis réguas de teste que dependiam do sorteio das sementes ficaram firmes (#684) | 1 |
 | 144 | ✅ As 28 fotos do TM sem crédito: 26 ganharam o crédito certo e 2, que eram de outras pessoas, saíram (#681) | 2 |
 | 145 | 🔎 A IA jogando por você demora até ~1 s a mais para cobrar a bola parada depois que já pode (achado no #681) | 1 |
-| 146 | 🔎 As 10 fotos de fundo do menu do TM sem crédito: achar a fonte e a licença ou trocar as fotos (achado no #681) | 1 |
+| 146 | ✅ As 10 fotos de fundo do menu do TM com o crédito (autor e licença do Pexels); a do Morumbi, que sumiu do Pexels, trocada por outra do Morumbi; um teste não deixa entrar fundo sem crédito (#685) | 1 |
 
 ---
 
@@ -180,7 +180,7 @@
 
 ---
 
-## 🎨 I. Visual, corpo e estádios — as ligas dos rostos e o lote 5 dos estádios
+## 🎨 I. Visual, corpo e estádios — as ligas dos rostos
 
 | nº | o que é | horas |
 |---|---|---|
@@ -206,7 +206,7 @@
 | 135 | ✅ **Fotos melhores para os rostos reais**: cinco jogadores ganharam uma foto melhor, escolhida pela medida das manchas e da semelhança (o Anthony Valencia e o Weverton com fotos de 2026; o Jhon Arias, o Luiz Gustavo e o Adson com a mesma foto em resolução maior); nenhum rosto novo passou na régua. Para o Pablo Maia, o Felipe Jonatan, o Braithwaite, o Lucas Ramon e o Neto Moura não há foto livre melhor: ficaram, e a troca pela cabeça genérica espera a sua escolha (#669) | ~6 |
 | 141 | ✅ **O Estádio Total Match com a cara do TM** (a Arena icônica TM): dois anéis com os camarotes no meio, a cobertura escura em volta, a faixa de LED verde com a marca dando a volta no estádio, a marca no teto, 4 telões nos cantos com a marca e os escudos, a fachada preta com lâminas de LED inclinadas como as letras do TM, a praça com a marca no chão e o totem; no gol as luzes piscam começando perto da bola (#676) | 18 |
 | 54 | 🟡 **Rostos reais das outras ligas** (uma por PR): a Premier League, a La Liga e a Serie A prontas, com 127, 77 e 60 jogadores com o rosto deles e o formato da cabeça; faltam de, fr, pt, ar e nl (#676, #680, #683) | ~4 por liga |
-| 55 | 🟡 **Os estádios sem forma própria, em lotes**: os lotes 2, 3 e 4 prontos (os 128 de 30 a 50 mil, os 112 de 20 a 30 mil e os 116 de 10 a 20 mil lugares; 461 estádios com forma própria), o teto visto de dentro sem o verde e 14 fotos de estádio do TM corrigidas (#676, #679, #682); falta o lote 5 (os 62 abaixo de 10 mil lugares) | ~10 |
+| 55 | ✅ **Os estádios sem forma própria, em lotes**: os lotes 2 a 5 prontos (os 128 de 30 a 50 mil, os 112 de 20 a 30 mil, os 116 de 10 a 20 mil e os 62 abaixo de 10 mil lugares): os 523 estádios da base com forma própria, o teto visto de dentro sem o verde e 17 fotos de estádio do TM corrigidas (#676, #679, #682, #686) | ~10 por lote |
 | 142 | ✅ Os cantos "meio abertos" da planta dos estádios sem cadeira em cima de outra; o Pedro Bidegain e o Fritz-Walter com os cantos de verdade (#679) | 3 |
 
 ---
@@ -502,11 +502,23 @@
     - a IA que cobra por você sai do ponto do passe curto (dá para valer só no online e no Simular o resto);
     - a meta de gols de um teste ficou no nível que a E1 entregou, 2,0 por partida, em vez de 2,1 (dá para manter 2,1 e voltar a trabalhar no volume de gols);
     - o tempo de replay no jogo está no limite do teto de 16% quando a conta usa 3,5 gols por partida (dá para encurtar os replays das paradas ou subir o teto para 17%).
+63. 🖼️ As fotos de fundo do menu (#685): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - as 9 fotos do Pexels ficam, com o crédito (a licença do Pexels é de uso livre, mas não é Creative Commons; dá para trocar todas por fotos do Commons, e o menu muda de cara);
+    - a foto do Morumbi que sumiu do Pexels foi trocada por outra do Morumbi (dá para só tirá-la do menu).
+64. 🏟️ O lote 5 dos estádios (#686): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - nos estádios com um lado sem arquibancada, a tribuna principal fica do lado de lá, de frente para a TV (dá para deixar o lado de lá vazio, como na TV de verdade);
+    - o tamanho das arquibancadas acompanha a capacidade nos dois sentidos: 26 encolheram e 3 cresceram (dá para só crescer);
+    - o Cambuur com o estádio antigo, demolido em 2025, o da base e da foto (dá para pôr o Kooi Stadion, onde ele joga hoje);
+    - as capacidades da base ficam, mesmo onde a real é bem diferente (dá para usar a da Wikipédia);
+    - 2 fotos do TM de outro estádio saíram (La Louvière e Boston River) e o Kolos ganhou a foto certa, em 500 px (dá para trocar pela de 800 px quando o Commons deixar);
+    - 15 clubes do lote seguem sem foto do estádio no TM (dá para procurar fotos livres).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🏟️ Os últimos 62 estádios de verdade entraram no jogo: todos os que têm menos de 10 mil lugares — o Ipurúa de Eibar entre as montanhas, o Rheinpark de Vaduz na beira do Reno, o Joseph Marien com a tribuna art déco, o Stade Bauer em obras, o Estádio da Madeira na encosta do Funchal, o Druso de Bolzano, o Cornaredo de Lugano, o Saroldi no Prado de Montevidéu, o Arsenio Erico com a treliça de luz, a Obolon Arena dos mastros amarelos, Zubieta e outros —, cada um com o teto, as arquibancadas, as cores das cadeiras, a fachada, as torres de luz e o bairro em volta; agora são os 523 estádios do jogo com forma própria. E 3 clubes do Total Match mostravam a foto de outro estádio: o Kolos Kovalivka agora mostra o certo, e o La Louvière e o Boston River ficam sem foto até aparecer uma livre (item 55, lote 5, #686).
+- 🖼️ As 10 fotos de estádio do fundo do menu do Total Match ganharam o crédito: cada uma foi conferida na página dela no Pexels (o autor e a licença, de uso livre); a do Morumbi visto do alto tinha saído do Pexels e foi trocada por outra foto do Morumbi, também livre (item 146, #685).
 - 🧤 O goleiro não corre mais à toa no tiro de meta curto: quando a IA bate por você (na demonstração, no Simular o resto ou no online), ele sai de perto da bola e toca curto em pouco mais de 1 segundo, como o goleiro da IA. E seis testes que reprovavam por sorteio (a mudança na partida embaralhava as sementes) passaram a reprovar só quando o defeito é provado (item 143, #684).
 - 🙂 Os rostos reais da Serie A (a versão de teste): 60 jogadores ganharam o rosto e o formato da cabeça tirados de fotos livres, entre eles Lautaro Martínez, Marcus Thuram, Çalhanoğlu, Pulisic, De Bruyne, McKennie, De Ketelaere, Kessié, El Shaarawy e Loftus-Cheek. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, e o cabelo dos 286 jogadores foi conferido olhando a foto de cada um. Também saíram do Total Match 5 fotos da Serie A que eram de outras pessoas: um jogador de hóquei, um de handebol, um uruguaio com o mesmo nome, o pai no lugar do filho e um homônimo do Benfica; esses jogadores mostram a silhueta até ganharem a foto certa (item 54, #683).
 - 🏟️ Mais 116 estádios de verdade no jogo: todos os que têm de 10 a 20 mil lugares — o Bosuil, o Stayen, o Montilivi, o Butarque, o Holstein-Stadion, o Bremer Brücke, o Penzo de Veneza, o Allianz Field, o Children's Mercy Park, o Lobanovskyi de Kyiv e outros —, cada um com o teto, as arquibancadas, as cores das cadeiras, a fachada, as torres de luz e o bairro em volta; já são 461 estádios com forma própria (faltam só os menores, abaixo de 10 mil). E 5 clubes do Total Match mostravam a foto de outro estádio: 3 agora mostram o certo (Dynamo Kyiv, Veres Rivne e Lausanne-Sport) e 2 ficam sem foto até aparecer uma livre (Al-Shabab e FUS Rabat) (item 55, lote 4, #682).

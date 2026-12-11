@@ -5650,7 +5650,7 @@ derivative work: Edwod2001 (talk) — CC BY-SA 2.0 — https://commons.wikimedia
 - `ru-kryvbas.jpg` (, ru/Kryvbas) — Friend — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:%D0%A1%D1%82%D0%B0%D0%B4%D1%96%D0%BE%D0%BD_%D0%93%D1%96%D1%80%D0%BD%D0%B8%D0%BA_%D0%9A%D1%80%D0%B8%D0%B2%D0%B8%D0%B9_%D0%A0%D1%96%D0%B3_2026-1.jpg — identidade: https://www.wikidata.org/wiki/Q12157157
 - `ru-epitsentr-k-p.jpg` (, ru/Epitsentr K-P) — Хмельницька районна державна адміністрація — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Kamianets-Podilskyi_Tonkocheiev_Stadium_1.jpg — identidade: https://www.wikidata.org/wiki/Q118948251
 - `ru-kudrivka.jpg` (, ru/Kudrivka) — Svitlo — Public domain — https://commons.wikimedia.org/wiki/File:%D0%A4%D1%83%D1%82%D0%B1%D0%BE%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9_%D1%81%D1%82%D0%B0%D0%B4%D1%96%D0%BE%D0%BD_%D0%9E%D0%B1%D0%BE%D0%BB%D0%BE%D0%BD%D1%8C_%D0%90%D1%80%D0%B5%D0%BD%D0%B0_(1).JPG — identidade: https://www.wikidata.org/wiki/Q2042146
-- `ru-kolos-kovalivka.jpg` (, ru/Kolos Kovalivka) — V&amp;A Dudush — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Boryspil_Kolos_Stadium2.jpg — identidade: https://www.wikidata.org/wiki/Q967887
+- `ru-kolos-kovalivka.jpg` (, ru/Kolos Kovalivka) — Ковалівська громада — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Kovalivka_Kolos_Stadium_2018.jpg — identidade: https://www.wikidata.org/wiki/Q26253987
 - `ru-chornomorets.jpg` (, ru/Chornomorets) — V&amp;A Dudush — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Odesa_Chornomorets_Stadium_3.jpg — identidade: https://www.wikidata.org/wiki/Q190797
 - `ru-veres-rivne.jpg` (, ru/Veres Rivne) — Рівненська обласна державна адміністрація — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:%D0%A1%D1%82%D0%B0%D0%B4%D1%96%D0%BE%D0%BD_%C2%AB%D0%90%D0%B2%D0%B0%D0%BD%D0%B3%D0%B0%D1%80%D0%B4%C2%BB_%D1%83_%D0%A0%D1%96%D0%B2%D0%BD%D0%BE%D0%BC%D1%83.jpg — identidade: https://www.wikidata.org/wiki/Q4055343
 - `ru-obolon-kyiv.jpg` (, ru/Obolon Kyiv) — Svitlo — Public domain — https://commons.wikimedia.org/wiki/File:%D0%A4%D1%83%D1%82%D0%B1%D0%BE%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9_%D1%81%D1%82%D0%B0%D0%B4%D1%96%D0%BE%D0%BD_%D0%9E%D0%B1%D0%BE%D0%BB%D0%BE%D0%BD%D1%8C_%D0%90%D1%80%D0%B5%D0%BD%D0%B0_(1).JPG — identidade: https://www.wikidata.org/wiki/Q2042146
@@ -5719,7 +5719,6 @@ derivative work: Edwod2001 (talk) — CC BY-SA 2.0 — https://commons.wikimedia
 - `be-anderlecht.jpg` (, be/Anderlecht) — Dirk Grosemans at Dutch Wikipedia
 
 (Original text: dirk grosemans) — Public domain — https://commons.wikimedia.org/wiki/File:Constant_Vanden_Stockstadion,_Anderlecht.jpg — identidade: https://www.wikidata.org/wiki/Q262326
-- `be-la-louviere.jpg` (, be/La Louvière) — KSKB1935 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Stade_communal_de_Tivoli.jpg — identidade: https://www.wikidata.org/wiki/Q3496100
 - `ar-defensa-y-justicia.jpg` (, ar/Defensa y Justicia) — Dyjmanda — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Estadio.JPG — identidade: https://www.wikidata.org/wiki/Q5400433
 - `mx-atlante.jpg` (, mx/Atlante) — ProtoplasmaKid — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_del_Estadio_de_la_Ciudad_de_los_Deportes_02.jpg — identidade: https://www.wikidata.org/wiki/Q1369097
 - `sa-al-hilal.jpg` (, sa/Al-Hilal) — بندر الساري — CC0 — https://commons.wikimedia.org/wiki/File:Kingdom_Arena.jpg — identidade: https://www.wikidata.org/wiki/Q123412407
@@ -5734,7 +5733,6 @@ derivative work: Edwod2001 (talk) — CC BY-SA 2.0 — https://commons.wikimedia
 - `co-alianza-fc.jpg` (, co/Alianza FC) — Theshield03 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Armandomaestre.jpg — identidade: https://www.wikidata.org/wiki/Q5400098
 - `ec-macara.jpg` (, ec/Macará) — Newcastle24743 at English Wikipedia — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Estadio_Bellavista.JPG — identidade: https://www.wikidata.org/wiki/Q4755061
 - `uy-cerro-largo.jpg` (, uy/Cerro Largo) — SuperBraulio13 — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Estadio_Ubilla_Cerro_Largo_vs_Pe%C3%B1arol.jpg — identidade: https://www.wikidata.org/wiki/Q328542
-- `uy-boston-river.jpg` (, uy/Boston River) — Rentistas — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Complejo_Rentistas.jpg — identidade: https://www.wikidata.org/wiki/Q3288777
 - `uy-montevideo-wanderers.jpg` (, uy/Montevideo Wanderers) — SebaZX — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Estadio_Parque_Alfredo_Victor_Viera.jpg — identidade: https://www.wikidata.org/wiki/Q73968
 - `uy-plaza-colonia.jpg` (, uy/Plaza Colonia) — t_y_l — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:Campus_Municipal_Profesor_Alberto_Suppici_2011.jpg — identidade: https://www.wikidata.org/wiki/Q48710
 - `uy-miramar-misiones.jpg` (, uy/Miramar Misiones) — Soul Train — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Estadio_Parque_Luis_M%C3%A9ndez_Piana.jpg — identidade: https://www.wikidata.org/wiki/Q3621863
@@ -5902,6 +5900,22 @@ derivative work: Edwod2001 (talk) — CC BY-SA 2.0 — https://commons.wikimedia
 - `fr2-dunkerque.jpg` (, fr2/Dunkerque) — autor no Commons — Wikipedia (ver página) — https://en.wikipedia.org/wiki/Stade_Marcel-Tribut
 - `fr2-nantes.jpg` (, fr2/Nantes) — autor no Commons — Wikipedia (ver página) — https://en.wikipedia.org/wiki/Stade_de_la_Beaujoire
 - `de2-1-fc-heidenheim.jpg` (, de2/1. FC Heidenheim) — autor no Commons — Wikipedia (ver página) — https://en.wikipedia.org/wiki/Voith-Arena
+
+## Estádios — fundos do menu (fotos do Pexels)
+Fotos genéricas de estádio dos fundos do menu e das redes sociais do jogo (`assets/estadios/st-<número>.jpg`, o número é o da foto
+no Pexels). Licença do Pexels (https://www.pexels.com/license/): uso livre, inclusive comercial, sem atribuição obrigatória; o
+autor fica registrado aqui. Cada foto conferida pela página dela em 11/12/2026; a do Morumbi de antes (Pexels 9735500) saiu do
+Pexels e foi trocada por outra do Morumbi (34304582).
+- `st-270085.jpg` (Camp Nou cheio, Barcelona) — Pixabay — Licença do Pexels — https://www.pexels.com/photo/soccer-stadium-270085/
+- `st-1171084.jpg` (o campo visto de cima, com o jogo) — Mike — Licença do Pexels — https://www.pexels.com/photo/aerial-view-of-soccer-field-1171084/
+- `st-10287243.jpg` (arquibancada vazia de cadeiras vermelhas) — El gringo photo — Licença do Pexels — https://www.pexels.com/photo/an-empty-stadium-10287243/
+- `st-10463656.jpg` (torcida num estádio inglês) — Tembela Bohle — Licença do Pexels — https://www.pexels.com/photo/sport-fans-inside-a-soccer-stadium-10463656/
+- `st-17071576.jpg` (torcida no estádio) — Willian Santos — Licença do Pexels — https://www.pexels.com/photo/soccer-fans-in-the-stadium-17071576/
+- `st-17779076.jpg` (estádio de Bury visto do alto) — Mylo Kaye — Licença do Pexels — https://www.pexels.com/photo/football-stadium-seen-from-above-17779076/
+- `st-30651230.jpg` (estádio iluminado à noite, com torcida) — George Zografidis — Licença do Pexels — https://www.pexels.com/photo/illuminated-soccer-stadium-at-night-with-crowd-30651230/
+- `st-399187.jpg` (campo iluminado à noite, Norrtälje) — Jonathan Petersson — Licença do Pexels — https://www.pexels.com/photo/green-football-field-399187/
+- `st-6295431.jpg` (estádio vazio de cadeiras vermelhas, Brasília) — Leandro Sales — Licença do Pexels — https://www.pexels.com/photo/an-empty-football-stadium-6295431/
+- `st-34304582.jpg` (o Morumbi visto do alto, São Paulo) — Caio Cezar — Licença do Pexels — https://www.pexels.com/photo/aerial-view-of-morumbi-stadium-in-sao-paulo-brazil-34304582/
 
 ## Avatares (retratos de pessoas, redes sociais)
 - `avatares/a1.jpg` (, ) — Autumn Goodman auttgood — CC0 — https://commons.wikimedia.org/wiki/File:Mother_Nature,_Summer_(Unsplash).jpg

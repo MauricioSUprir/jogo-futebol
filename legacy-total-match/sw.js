@@ -1,5 +1,5 @@
 /* Total Match — service worker (app instalável + offline) */
-var CACHE = "total-match-v402";
+var CACHE = "total-match-v404";
 /* Concha do app: caminhos base (sem ?v=) — combinados por ignoreSearch. */
 var SHELL = [
   "./", "./index.html", "./manifest.webmanifest",
@@ -17,7 +17,7 @@ var SHELL = [
   "assets/estadios/st-10287243.jpg", "assets/estadios/st-10463656.jpg", "assets/estadios/st-1171084.jpg",
   "assets/estadios/st-17071576.jpg", "assets/estadios/st-17779076.jpg", "assets/estadios/st-270085.jpg",
   "assets/estadios/st-30651230.jpg", "assets/estadios/st-399187.jpg", "assets/estadios/st-6295431.jpg",
-  "assets/estadios/st-9735500.jpg"
+  "assets/estadios/st-34304582.jpg"
 ];
 
 self.addEventListener("install", function (e) {
