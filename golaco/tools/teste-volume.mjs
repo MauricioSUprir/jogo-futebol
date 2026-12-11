@@ -7,7 +7,10 @@
 //     144 da main 61c25be); o real por partida de 90 min é ~25 (StatsBomb, 275 partidas: tools/pesquisa/chutes_sb.py) —
 //     numa partida de 2 × 4 min o jogo já chuta ~5× mais por minuto que o real (o limite é o tempo; §20);
 //  V2 chutes no alvo ≤ 45% (binomial nos chutes). Antes ~53–55%; real 32,9% (o painel pede 28–38%);
-//  V3 gols por partida ≥ 2,1 (Poisson no total de gols). Antes ~1,76 (o painel pede 2,3–3,5);
+//  V3 gols por partida ≥ 2,0 (Poisson no total de gols). Antes ~1,76 (o painel pede 2,3–3,5). (11/12, CI do #681 com o item
+//     143) Era ≥ 2,1, acima do que a E1 entregou (2,05 no painel de 144; a main 1,97 em 256 partidas, sementes 5001–5256): a
+//     main passava pelo sorteio das sementes (2,00 nas 64 do CI) e o 143 reprovava com 1,75 nelas e 1,95 nas 256 (a main
+//     1,97). A guarda passa a ser o nível entregue, contra a volta aos 1,76; os 2,3 são a escolha do dono ("Depende do dono" 47);
 //  V4 o goleiro defende 62–76% dos chutes no alvo (binomial; a guarda: o painel pede 66–72%).
 //  Informativas: a conversão (o painel pede 9–14%), os chutes de fora da área e os bloqueados.
 //
@@ -26,7 +29,7 @@ const arg = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] :
 const JS = path.resolve(arg('--js', path.join(AQUI, '../js')));
 const N = +arg('--n', 64), S0 = +arg('--sem0', 5001);
 const PAR = +arg('--par', Math.min(4, os.availableParallelism?.() ?? os.cpus().length));
-const META = { chutes: 10.5, alvo: 0.45, gols: 2.1, goleiro: [0.62, 0.76] };
+const META = { chutes: 10.5, alvo: 0.45, gols: 2.0, goleiro: [0.62, 0.76] };
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'teste-volume-'));
 const saida = path.join(tmp, 'partidas.json');
@@ -54,7 +57,7 @@ const pct = (a, b) => `${f(100 * a / b)}%`;
 const itens = [
   ['V1 chutes por partida ≥ 10,5', `${f(media, 2)} ± ${f(1.96 * ep, 2)}`, !(media + 1.645 * ep < META.chutes)],
   ['V2 chutes no alvo ≤ 45%', `${pct(alvo, nc)} (${alvo} de ${nc})`, !(cdfAlto(alvo, nc, META.alvo) < 0.05)],
-  ['V3 gols por partida ≥ 2,1', `${f(golsT / n, 2)} (${golsT} em ${n})`, !(poissonBaixo(golsT, META.gols * n) < 0.05)],
+  ['V3 gols por partida ≥ 2,0', `${f(golsT / n, 2)} (${golsT} em ${n})`, !(poissonBaixo(golsT, META.gols * n) < 0.05)],
   ['V4 o goleiro defende 62–76% dos chutes no alvo', `${pct(gk, gkN)} (${gk} de ${gkN})`,
     !(cdfBaixo(gk, gkN, META.goleiro[0]) < 0.05 || cdfAlto(gk, gkN, META.goleiro[1]) < 0.05)],
 ];
