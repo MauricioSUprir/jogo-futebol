@@ -1109,6 +1109,34 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   quando a janela do homem fecha); as informativas contra o real no subconjunto COMPARÁVEL e pela MESMA medida da fonte (a
   foto aos 2 s contava o passe no ar como "sem dono": 8,7% no alcançável; a próxima posse em 4 s, como a Wyscout, dá 19,2%
   contra 22,8%); o processo filho do teste com a serialização 'advanced' (o JSON troca Infinity por null).
+- **A queda de quem sofre o carrinho e a bola morta (itens 76 e 79, categoria F)** (contrato "Carrinho (item 34)", partes "A queda" e
+  "A bola morta"; `PESQUISA-ETAPA4.md` §22; PR #678; as escolhas no "Depende do dono" 58): o contato da perna do carrinho da PESSOA (o
+  plano com `pessoa`, gravado só pelo `defesa.js carrinho` do botão) num jogador de linha de pé, com falta ou com a força dos corpos ≥ 1 m/s,
+  o DERRUBA (`defesa.js podeCair/derrubar`). O plano da queda mora no MESMO `j.carrinho` com `queda: true` (`carrinho.js
+  montarQueda/quadroQueda`, despachados pelo `quadroCarrinho`; `anim.js poseQueda`, pura como a do deslize): por ser o mesmo campo, tudo
+  que o deitado já não faz vale para quem caiu; o que é só do DESLIZE pula a queda (a perna na bola, no homem e o 'fora'). A direção
+  d = V0 − empurra·f·n (o embalo e o empurrão para o lado de quem desliza: Smeesters et al. 2001, o tropeço derruba para a frente); de
+  bruços nos antebraços, ou de costas (sentado nos cotovelos) com d atrás do rumo; a pelve no chão em 0,6 s (de costas 0,7: Hsiao &
+  Robinovitch 1998), o deslize, 0,6 s no chão e 1,0 s para levantar (de pé em 2,3–2,9 s); a bola do pé dele fica solta. Entre o apito e a
+  montagem o corpo do carrinho da pessoa e o de quem ele derrubou, deitado, é SÓLIDO para a bola morta (`defesa.js corpoNaBolaMorta`), sem
+  evento nenhum. O bote e o carrinho da IA e a DIVIDIDA continuam com a velocidade reduzida: `hash-partida` e `hash-igual` IGUAIS (a 2ª
+  parte, que derruba pela IA, muda a IA × IA). Testes: `teste-queda` (padrão: 0, A, P, C, M, E1, G) e o E6 do `teste-carrinho`. Lições:
+  - um plano novo do mesmo tipo de corpo (deitado) mora no MESMO campo, com um tipo — as cerca de 100 listas e travas do deitado valem sem
+    mexer nelas;
+  - o alvo de uma perna deitada pela pelve de AGORA tem uma raiz perto de zero quando ela ainda está alta (o pé saltava 0,1 m num tick): a
+    conta pela pelve deitada, fixa;
+  - o antebraço pela soma das direções gira o plano do cotovelo ~150° com ele quase reto (a torção do braço do corpo novo saltava 50° num
+    quadro): a dobra e o plano separados, o plano gira com o cotovelo dobrado; o polo do joelho exatamente embaixo do eixo deixa o
+    `joelhoFora` sem saída;
+  - as mãos e a cabeça da pose normal no contato não são as da conta com o peso 0 (saltavam 0,23 / 0,33 m): o corpo de cima sai da pose
+    normal guardada no plano (`sup0`) em 0,2 s;
+  - a pele do corpo novo de bruços é mais grossa que as cápsulas (a pelve a 0,15 m entrava 4 cm no chão): calibrar a altura deitada pela
+    pele;
+  - a bola entre as duas coxas pede voltas de soltar (cada empurrão a punha na outra);
+  - teste de "no fim" mede no tick do fim (no passo seguinte já anda a locomoção) e tira a queda que um teleporte interrompeu;
+  - uma mudança só com o botão muda o caminho das partidas dos testes que apertam botões aleatórios (o D2 do `teste-dois-humanos`): medir
+    base × PR com mais sementes antes de concluir — lá era a corrida do item 70 que muda de alvo (a meta passou a medir o COMEÇO da
+    cobrança; o achado virou o item 143).
 - **Tempo de jogo e dificuldade (item 33)** (dono, 17/10: "editar o TEMPO de jogo e a DIFICULDADE"; contrato "Tempo de jogo e
   dificuldade", `PESQUISA-DIFICULDADE.md` §11, PR #618): 3, 4, 5, 6, 8 ou 10 min por tempo (padrão 4; `partida.js mudarDuracao`,
   puro, mantém o minuto e o segundo do relógio; recusa online, Livre, Pênaltis e fim) e Fácil/Normal/Difícil/Lenda SÓ contra a
