@@ -46,6 +46,10 @@
 //     do jogo na mesma velocidade (o mergulho era 0,29 m). As corridas de todas as partes (A, B) e um
 //     CANHÃO DE COBRADORES (cada cena com outro jogador de linha do time batendo: a distância, o ângulo e a velocidade da
 //     corrida são de cada um — corrida.js fracDoJogador — e o pé de apoio também), que confere também o C3 e o C4 neles.
+//  C12 o tiro de meta pelo alvo (item 143, 11/12): num canhão de 2 × cenas tiros de meta na IA, na IA pelo controlado (a
+//     demo) e no bit IA dos dois humanos (o online), o passe curto sai sempre da corrida curta (o ponto do perfil
+//     tiroDeMetaCurto) e chega à bola em ≤ 1,3 s do começo da corrida; o longo em ≤ 1,8 s. Na main ae038099 a IA pelo
+//     controlado saía do ponto do longo da pessoa: o passe curto corria 4,8 m em 1,68 s (REPROVA nela).
 //
 //   node tools/teste-corrida-cobranca.mjs                               (lógica do repositório)
 //   node tools/teste-corrida-cobranca.mjs --js <pasta js>                (outra cópia: a main → REPROVA)
@@ -533,6 +537,68 @@ if (ML) {
     `${f2(min(can.apoio))}–${f2(max(can.apoio))} m, plantado ${plantadosC}/${can.planta.length} · ${f2(can.plantado)} m/s · ${f2(can.razao)} · ${f2(can.pouso)} · ${f2(can.arrasta)} m (não rolou ${can.falhou})`,
     '0,2–0,45 m, todos · ≤ 0,05 · ≤ 1 · ≤ 1 · 0', can.apoio.length >= 39 && can.falhou === 0 && min(can.apoio) >= 0.2 && max(can.apoio) <= 0.45 && plantadosC === can.planta.length
       && can.plantado <= 0.05 && can.razao <= 1 && can.pouso <= 1 && can.arrasta === 0);
+}
+
+// ---------------------------------------------------------------------------------- E. o tiro de meta pelo alvo (C12)
+// (item 143) a corrida do goleiro pelo alvo da IA: a saída curta (pr.curta, sorteada na montagem) corre do ponto do curto
+// (2,5–3 m) e o longo, do longo (4–5,5 m) — na IA do time de fora, na IA pelo controlado (a demo) e no bit IA dos dois
+// humanos (o online, o D2 do teste-dois-humanos). Antes (a main ae038099) a cobrança da IA pelo controlado saía sempre do
+// ponto do longo da pessoa (colocarNaCorrida: o `pessoa` pelo controlado do time humano, sem olhar a marca da IA na
+// entrada) e o passe curto corria 4,8 m em 1,68 s (o curto da IA: 2,8 m em 1,18 s). O alvo pode mudar no contato (a IA
+// decide de novo com o mundo de lá: o zagueiro que chegou): a corrida segue o eixo da cobrança, não o alvo — o que
+// alongava era o ponto de partida.
+{
+  const NT = 2 * NC;
+  /** O controlado do time t (a partida do teste nasce com 1 humano: o do time 1 só existe depois de uma montagem). */
+  const comControlado = (m, t) => {
+    if (m.controlado[t] != null && jog(m, m.controlado[t])) return;
+    let mel = null, dm = Infinity;
+    for (const o of m.jogadores) {
+      if (o.time !== t || o.posicao === 'GOL') continue;
+      const d = Math.hypot(o.x - m.bola.p.x, o.z - m.bola.p.z);
+      if (d < dm || (d === dm && o.id < mel.id)) { dm = d; mel = o; }
+    }
+    m.controlado[t] = mel.id;
+  };
+  const CAM_META = [
+    { nome: 'IA', prep: m => { m.humanos = []; }, ent: () => NADA },
+    { nome: 'demo', prep: (m, t) => { m.humanos = [t]; m.timeHumano = t; comControlado(m, t); }, ent: m => P.entradaDemoPartida(m) },
+    { nome: 'online', prep: (m, t) => { m.humanos = [0, 1]; m.timeHumano = t; comControlado(m, 0); comControlado(m, 1); },
+      ent: m => ({ 0: P.entradaDemoPartida(m, 0), 1: P.entradaDemoPartida(m, 1) }) },
+  ];
+  const r12 = [];
+  for (const K of CAM_META) {
+    for (let k = 0; k < NT; k++) {
+      const q = cena('tiroDeMeta', k);
+      if (!q) continue;
+      const m = q.m;
+      K.prep(m, q.t);
+      let pr = null, t0 = -1, perfil = null, a0 = null, fim = null;
+      for (let i = 0; i < 60 * 15 && !fim; i++) {
+        const p = m.parada;
+        if (p && !p.rolou && p.tipo === 'tiroDeMeta' && p.cobrador != null) pr = p;
+        const c = pr && !pr.rolou ? jog(m, pr.cobrador) : null;
+        const a = c ? P.alvoCobranca(m, c, 'tiroDeMeta') : null;
+        const antes = pr?.corrida?.estado;
+        P.passoPartida(m, K.ent(m));
+        if (pr && pr.corrida && antes === 'espera' && pr.corrida.estado === 'corre') { t0 = m.tick; perfil = pr.corrida.perfil; a0 = a; }
+        if (pr && (pr.rolou || m.parada !== pr)) fim = { tipo: m.voo ? m.voo.tipo : null, para: m.voo ? m.voo.para : null };
+      }
+      if (!fim || t0 < 0) { r12.push({ cam: K.nome, falhou: true }); continue; }
+      r12.push({ cam: K.nome, perfil, tipo: fim.tipo, dur: (m.tick - t0) * PASSO, mudou: !!a0 && (a0.tipo !== fim.tipo || a0.para !== fim.para) });
+    }
+  }
+  const ok12 = r12.filter(x => !x.falhou);
+  const curtos = ok12.filter(x => x.tipo === 'passe'), longos = ok12.filter(x => x.tipo === 'lancamento');
+  const doLongo = curtos.filter(x => x.perfil !== 'tiroDeMetaCurto');
+  const porCam = CAM_META.map(K => `${K.nome} ${doLongo.filter(x => x.cam === K.nome).length}/${curtos.filter(x => x.cam === K.nome).length}`).join(' · ');
+  reg('C12 tiro de meta (item 143): o passe curto da IA sai da corrida curta (passes curtos do ponto do longo, por caminho: IA · demo · bit IA do online)',
+    `${doLongo.length} de ${curtos.length} (${porCam}); não rolou ${r12.length - ok12.length}`, `0 · ≥ ${NC} passes curtos`,
+    doLongo.length === 0 && curtos.length >= NC && ok12.length === r12.length && CAM_META.every(K => curtos.some(x => x.cam === K.nome)));
+  const dc = curtos.map(x => x.dur), dl = longos.map(x => x.dur), mud = ok12.filter(x => x.mudou);
+  reg('C12 tiro de meta: a corrida do goleiro do começo ao contato — o passe curto (máximo) · o longo (máximo) · o alvo mudou do começo ao contato (o tipo ou quem recebe; informativo)',
+    `${f2(max(dc))} s (mediana ${f2(dc.slice().sort((a, b) => a - b)[dc.length >> 1])}) · ${f2(max(dl))} s · ${mud.length} de ${ok12.length} (corridas curtas ${mud.filter(x => x.perfil === 'tiroDeMetaCurto').length}, longas ${mud.filter(x => x.perfil !== 'tiroDeMetaCurto').length})`,
+    '≤ 1,30 s · ≤ 1,80 s · —', dc.length > 0 && max(dc) <= 1.3 && (dl.length === 0 || max(dl) <= 1.8));
 }
 
 // ---------------------------------------------------------------------------------- saída
