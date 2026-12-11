@@ -1810,7 +1810,7 @@ cruzamento) tem o contrato próprio: "Goleiro realista (16/10)", no fim deste ar
 Item 34 da FILA (dono, 17/10: "botão de CARRINHO — dividida deslizando; falta/cartão pela Regra 12"; 23/10: "preciso do botão
 de carrinho"). Da PESSOA pelo botão; desde o item 75 também da IA (a parte "O carrinho da IA" abaixo). Pesquisa em `PESQUISA-ETAPA4.md` §18; constantes
 em `config.js DEFESA_HUMANO.carrinho` (o corpo e o contato) e `FALTAS.carrinho` (a Regra 12). As escolhas de produto com a
-recomendada aplicada: "CARRIN." no toque; ninguém cai (item 76); sem "levantar rápido"; vale em toda bola baixa (condutor,
+recomendada aplicada: "CARRIN." no toque; quem sofre o carrinho da pessoa cai e levanta (item 76, a parte "A queda" abaixo); sem "levantar rápido"; vale em toda bola baixa (condutor,
 passe, bola livre, chute) e parado (o impulso de 3 m/s); L/X na defesa = carrinho, com a bola alta = lançamento; o vermelho
 direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não tocou a bola quando o outro tocou.
 - **O plano e o quadro** (`js/carrinho.js`, puro, folha: só `config.js`, `matdet.js`, `mat.js`; nada sorteia). No aperto,
@@ -1878,7 +1878,8 @@ direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não toc
   contato. SPA na própria área tentando a bola: pênalti SEM cartão (desde o item 74 também no bote da IA e na DIVIDIDA).
   Dois carrinhos opostos que se tocam: falta só de quem não tocou a bola quando o outro
   tocou, sem sorteio de chance (abaixo de `forca.min`, incidental). No adversário: com falta, a velocidade × 0,5 e, com a
-  bola, sem domínio por `FALTAS.queda`; sem falta, × 0,7; ninguém cai. A falta 'depois' no jogador que a perna desarmou
+  bola, sem domínio por `FALTAS.queda`; sem falta, × 0,7 — menos no carrinho da PESSOA, que derruba (item 76: a parte "A queda"
+  abaixo). A falta 'depois' no jogador que a perna desarmou
   desfaz o desarme: evento `desarmeAnulado {id, de, carrinho}`, e a súmula tira o desarme, a roubada e as perdas do toque.
   Daí em diante, o caminho de sempre (`registrarFalta`, `decidirFalta`: vantagem, tiro livre direto, pênalti; o cartão na
   bola morta).
@@ -1940,6 +1941,53 @@ direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não toc
   no Livre, no treino, com a bola alta, nas mãos, no pé do companheiro, no goleiro); I2 as 24 partidas IA × IA (2–5,5 carrinhos
   por time em 57 min de bola rolando e a falta em 10–25%, pelas provas de Poisson e binomial; os dois times); I3 contra a pessoa
   (os companheiros dela nunca, com a entrada dela no passo; os da IA, informativo).
+- **A queda** (item 76 da FILA, categoria F; `PESQUISA-ETAPA4.md` §22; constantes em `config.js DEFESA_HUMANO.carrinho.queda`):
+  quem sofre o carrinho da PESSOA cai e levanta. O plano mora no MESMO campo `j.carrinho`, com `queda: true` (o molde do deslize:
+  um PLANO puro montado no contato e um QUADRO puro do tempo), então tudo que o deitado já não faz vale para quem caiu (dominar,
+  receber, o controle e a troca, o 1º/2º homem, o bote, a marcação, as listas de quem chega antes, o `congela` do apito, o
+  `teleportar`, o `tirarCarrinhos` da montagem, a cópia funda das cenas, o `levar`, o assentar); o que é só do DESLIZE pula a queda
+  (`defesa.js`: a perna na bola `contatosCarrinho`, na bola morta só deitado, o 'fora' `fimDoDeslize`, a perna no homem
+  `contatosHomemCarrinho` e o par de dois carrinhos). Os campos do deslize que outros módulos leem sem perguntar o tipo ficam neutros
+  no plano da queda (`bola` −1, `homem` null, `desarmou` −1, `pessoa` false); os ticks absolutos são só `tick0` e `fim` (o assentar
+  das cenas volta os dois).
+  - **Quem cai** (`defesa.js podeCair`/`derrubar`, no `homemDoCarrinho` depois da Regra 12): o contato da perna do plano com
+    `pessoa` (o `carrinho()` do botão grava; o `carrinhoIA` não) num adversário de linha de pé (fora do goleiro, do parado, do pulo do
+    cabeceio já no ar e de quem já está no chão), com falta ou com a força dos corpos ≥ `fMin` 1,0 m/s (a `FALTAS.forca.min`: abaixo
+    é incidental — o "qualquer toque derruba" foi a crítica ao Player Impact Engine do FIFA 12). O bote da IA, a DIVIDIDA e o
+    carrinho da IA continuam com a velocidade × 0,5 / × 0,7: derrubar neles mudaria a partida IA × IA (a 2ª parte). `derrubar`
+    monta o plano (`carrinho.js montarQueda`, com a pose normal do tick em `pose0`), zera as ações como o aperto do carrinho
+    (`iniciarCarrinho`), solta a bola do pé dele (`m.posse` null, sem domínio por `FALTAS.queda`) e grava o evento `queda {id, de}`.
+  - **O plano** (`montarQueda`, puro, nada sorteia): a direção da queda d = V0 − `empurra`·f·n (o embalo dele e o empurrão da perna
+    para o lado de quem desliza: o corpo passa por cima da perna); de bruços, ou de costas (sentado) quando d fica a mais de `costas`
+    1,75 rad do rumo — o rumo gira até o da queda (≤ ~100°); a velocidade na direção dela no chão v1 = (1 − `perda`)·(V0·d) em
+    `vChao` [0,6; 4]; `tC` (`tChao` 0,6 s de bruços, `tChaoCostas` 0,7 s), `tS` = tC + v1/`desac`, `fim` = tS + `chao` 0,6 +
+    `levantar` 1,0 s; o ponto de pé `levX, levZ` (à frente da pelve deitada: `avancoFrente`/`avancoCostas`); a perna que vem primeiro
+    no levantar pelo id; `sup0` (o corpo de cima da pose normal do contato, em relação à pelve).
+  - **O quadro** (`quadroQueda`, despachado pelo `quadroCarrinho`: o `passoCarrinho`, o `fixarCarrinho`, o `pesCarrinho`, a altura
+    do quadril e as cenas usam o mesmo): fases 0 queda (a pelve cai acelerando até a deitada — `hFrente` 0,195 / `hCostas` 0,14 m —,
+    o tronco vai à inclinação da queda, os pés saem do chão num arco de `sobePe` e vão ao desenho deitado), 2 desliza, 3 chão, 4
+    levantar (de bruços um pé vem para baixo do corpo e depois o outro; sentado, os dois juntos; cada pé plantado quando chega ao ponto
+    de pé); as juntas das duas pernas pela conta de 2 ossos (`joelho2Ossos`, o `joelhoFora` — de bruços o joelho a ≥ `joelhoFrente`
+    0,1 m); a ponta do pé de bruços para baixo (os dedos no chão) e sentada para cima, nunca no prolongamento da canela; o tornozelo
+    deitado pela distância da pelve DEITADA (fixa: pela de agora a raiz perto de zero fazia o pé saltar ~0,1 m num tick); `wb` o peso
+    dos braços no apoio.
+  - **A pose** (`anim.js poseQueda`, pura: só `j.carrinho`, `j.fase`, `m.tick`, `m.bola` — as cenas a chamam com um jogador mínimo):
+    a pelve e as pernas COPIADAS do quadro; o tronco da inclinação da corrida (no levantar, a de pé parado) à da queda; a cabeça para
+    a bola a ≤ 16° da linha do tronco; os braços do balanço ao APOIO — de bruços nos antebraços (o cotovelo embaixo do ombro a
+    `cotovelo` 0,05 m, o antebraço deitado à frente), sentado nos cotovelos (o antebraço deitado para trás e para fora) — pela dobra
+    do cotovelo e pelo plano dela, cada um no seu tempo (o plano gira com o cotovelo dobrado e só depois ele estica: pela soma das
+    direções a torção do braço do corpo novo saltava 50° num quadro); o corpo de cima sai do `sup0` em `misturaIni` 0,2 s.
+  - Só com o botão: a demo e a partida IA × IA ficam bit a bit iguais (`hash-partida --ref`: demo e humano IGUAIS — o humano do
+    `hash-partida` não aperta o carrinho), o treino também (`hash-igual`). Teste `teste-queda` (padrão; na base reprova com "não existe").
+- **A bola morta** (item 79 da FILA; `defesa.js corpoNaBolaMorta`, sim.js passo 5 depois do `colisaoBolaCorpo`): entre o apito e a
+  montagem (a parada aberta sem cobrador) a bola rola e o `colisaoBolaCorpo` não a deixa bater em ninguém. O corpo de quem está no
+  carrinho da PESSOA (do aperto ao fim) e o de quem ele derrubou, DEITADO (a pelve desenhada abaixo de `pelveDeitado`), é SÓLIDO
+  para ela: as cápsulas da pose desenhada no fim do passo (o maior raio de cada segmento do `SEGMENTOS` e a esfera da cabeça; as
+  pernas = as do quadro) contra o caminho da bola no passo; vale a entrada mais cedo, a bola volta pela normal relativa ao corpo com
+  a restituição da perna (`eBola`) e fica na superfície; até 4 voltas a mais a tiram de outra cápsula (a bola entre as duas coxas: o
+  empurrão de uma a punha na outra). SEM efeito de jogo: nenhum evento, toque, posse, sorteio, tempo no chão ou marca no plano. O
+  corpo de pé e o carrinho da IA continuam sem bater na bola parada (a partida IA × IA não muda). Medida: `teste-queda` M e
+  `teste-carrinho` E6.
 - **Online**: o bit 256 vai nos bytes 3–4 da entrada de 9 bytes (`online.js`) sem mudança; a simulação é a mesma nos dois
   aparelhos (só `MD`, sorteios pelo `m.rng`, as guardas do disparo valem sem a fase da página, dois carrinhos sem depender da
   ordem). Junto, a correção de um defeito publicado: `entradaValida` aceita PARADINHA e PULINHO no byte 5 (antes o pacote com
@@ -1959,7 +2007,10 @@ direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não toc
   binomial; C2–C5 informativas contra a Wyscout no subconjunto alcançável); D a Regra 12 montada (D1–D14); E as travas; F o
   determinismo (F2 os sorteios por origem; F4 o online espelhado); G as cenas (G1–G9). E mais: `teste-entrada`,
   `teste-controles` (L, X e o toque; nos treinos, lançamento), `teste-botoes` B16, `teste-online` O1c/O1d,
-  `teste-dois-humanos` C4, `teste-math-proibido` (o bit na LISTA) e `teste-hud-minimo` H1 (com 2 casas).
+  `teste-dois-humanos` C4, `teste-math-proibido` (o bit na LISTA) e `teste-hud-minimo` H1 (com 2 casas). Desde os itens 76 e 79,
+  `teste-queda` (padrão: 0 a estrutura; A a física da queda; P a pose e o corpo novo; C o canhão — quem cai, as travas, as pernas
+  cruzadas; M a bola morta no corpo deitado; E1 o carrinho da IA não derruba; G as cenas) e o E6 do `teste-carrinho` (a perna sólida
+  para a bola morta).
 
 ### Bolas paradas (Regras 13, 15 e 16) e disputa pelo alto
 Pedido do dono (seção 8). Tudo só com `m.partida`: o treino fica bit a bit igual (`hash-igual`).

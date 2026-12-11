@@ -6,6 +6,8 @@
 // nem DOM; trigonometria só pelo MD (matdet.js: o online compara o hash dos dois aparelhos; teste-math-proibido). Nada
 // aqui sorteia. Contrato: CONTRATOS.md "Carrinho (item 34)"; constantes em config.js DEFESA_HUMANO.carrinho. O disparo (o
 // aperto, as guardas e a bola prevista da ajuda de mira) mora no defesa.js carrinho; a pose no anim.js poseCarrinho.
+// Desde o item 76, o MESMO campo j.carrinho guarda também a QUEDA de quem sofre o carrinho da pessoa (`queda: true`: montarQueda
+// / quadroQueda, no fim deste arquivo; o quadroCarrinho despacha), para tudo que vale para o deitado valer para quem caiu.
 //
 // Fases (t em s desde o aperto, o tick0; o quadro de t = 0 é o corpo no aperto):
 //   0 queda     0 → tAr       a pelve cai pela gravidade (h0 → hImpacto) em QUALQUER entrada; a velocidade horizontal
@@ -187,6 +189,8 @@ export function novoQuadroCarrinho() {
   return {
     t: 0, fase: 0, x: 0, z: 0, vx: 0, vz: 0, yaw: 0, h: 0, w: 0, incl: 0, rol: 0, lado: 1,
     qd: [p(), p()], jo: [p(), p()], to: [p(), p()], po: [p(), p()], apoio0: false, apoio1: false, mao: p(),
+    // (a queda, item 76: o peso dos braços no apoio — de bruços nos antebraços, sentado nos cotovelos; a pose os monta)
+    wb: 0, costas: false,
   };
 }
 
@@ -288,6 +292,9 @@ export function montarCarrinho(j, tick, opc = {}) {
     ux: 1, uz: 0, ve: 0, tq: T_AR, v1: 0, aD: C.desac / esc, tD: T_D, tS: T_D,
     frente: 1, p0: [peDesenhado(j.pes[0]), peDesenhado(j.pes[1])], levX: j.x, levZ: j.z,
     esc, mirou: false, dMira: -1, tMira: -1, tChao: C.chaoErrou, fim: tick, bola: -1, homem: null, desarmou: -1,
+    // o carrinho da PESSOA (o botão: defesa.js carrinho grava true): só ele derruba quem sofre o contato (item 76) e tem a perna
+    // sólida para a bola morta (item 79); o da IA (item 75) fica como antes — a partida IA × IA não muda
+    pessoa: false,
   };
   // 1) a direção pedida (opc.dir: a da IA, defesa.js carrinhoIA — no lugar do analógico)
   let ux, uz;
@@ -405,6 +412,8 @@ const _a = { x: 0, y: 0, z: 0 }, _a0 = { x: 0, y: 0, z: 0 }, _cs = { x: 0, z: 0,
  * a pose as copia sem IK), os apoios (apoio0, apoio1) e o ponto da mão de apoio (mao).
  */
 export function quadroCarrinho(c, t, q) {
+  // (a queda de quem sofre o carrinho, item 76: o mesmo plano no chão, com o quadro dela)
+  if (c.queda) return quadroQueda(c, t, q);
   const tF = (c.fim - c.tick0) * PASSO;
   if (!(t > 0)) t = 0; else if (t > tF) t = tF;
   const tS = c.tS, tL = tS > tF - C.levantar ? tS : tF - C.levantar, dL = tF - tL;
@@ -617,4 +626,203 @@ export function pesCarrinho(m, j) {
     pe.tx = a.x; pe.ty = a.y; pe.tz = a.z; pe.ox = 0; pe.oz = 0;
   }
   if (m.tick + 1 >= c.fim) { j.vx = 0; j.vz = 0; }
+}
+
+// ------------------------------------------------------------------ A QUEDA de quem sofre o carrinho (item 76)
+// O adversário que a perna do carrinho da PESSOA derruba (defesa.js derrubar, no contato da perna com o homem) ganha um plano
+// no MESMO campo j.carrinho, com `queda: true` — o molde do deslize: um PLANO puro montado no contato e um QUADRO puro do tempo,
+// lidos pela simulação (passoCarrinho/fixarCarrinho/pesCarrinho: o corpo e os pés pelo quadro, sem locomoção nem empurrão), pela
+// altura do quadril e pela pose (anim.js poseQueda) e pelas cenas (a cópia funda, o levar, o assentar, o `congela` do apito). Por
+// ser o mesmo campo, tudo que o deitado já não faz (dominar, receber, ser o 1º/2º homem, dar bote, o controle, a marcação, as
+// listas de quem chega antes...) vale para quem caiu; o que é só do DESLIZE (a perna na bola e no homem, o 'fora', o acerto)
+// pula o plano da queda (defesa.js). Nada aqui sorteia. Constantes: config.js DEFESA_HUMANO.carrinho.queda.
+// Fases (t em s desde o contato; o quadro de t = 0 é o corpo no contato):
+//   0 queda    0 → tC     o tropeço: a pelve cai (h0 → deitada, acelerando), o tronco cai para a direção da queda, os pés saem
+//                         do chão num arco (passam por cima da perna) e vão para trás (de bruços) ou para a frente (sentado); o
+//                         rumo gira até o da queda (≤ ~100°); a velocidade vai de V0 a d·v1 (o embalo perde `perda`)
+//   2 desliza  tC → tS    deitado, o corpo desliza na direção da queda (desac) até parar
+//   3 chão     tS → tL    parado no chão
+//   4 levantar tL → tF    de bruços: um pé vem para baixo do corpo e depois o outro; sentado: os dois pés vêm, e a pelve sobe
+//                         sobre eles; de pé no tick `fim`, os dois pés plantados
+const QD = C.queda;
+const EL_FRENTE = -0.95, EL_COSTAS = 0.95; // rad — a ponta do pé deitado: de bruços para baixo (os dedos no chão); sentado para cima
+
+/** O centro e a velocidade da queda no t (sem o levantar): a velocidade vai de V0 a d·v1 em [0, tC] (linear: a integral
+ * fechada) e depois desacelera em d até parar em tS. */
+function centroQueda(c, t, q) {
+  const tC = c.tC, v1x = c.ux * c.v1, v1z = c.uz * c.v1;
+  if (t <= tC) {
+    const k = t * t / (2 * tC);
+    q.x = c.x0 + c.vx0 * t + (v1x - c.vx0) * k;
+    q.z = c.z0 + c.vz0 * t + (v1z - c.vz0) * k;
+    q.vx = c.vx0 + (v1x - c.vx0) * t / tC;
+    q.vz = c.vz0 + (v1z - c.vz0) * t / tC;
+    return q;
+  }
+  const tau = (t < c.tS ? t : c.tS) - tC;
+  const d = c.v1 * tau - 0.5 * QD.desac * tau * tau;
+  q.x = c.x0 + (c.vx0 + v1x) * tC / 2 + c.ux * d;
+  q.z = c.z0 + (c.vz0 + v1z) * tC / 2 + c.uz * d;
+  const v = t < c.tS ? c.v1 - QD.desac * tau : 0;
+  q.vx = c.ux * v; q.vz = c.uz * v;
+  return q;
+}
+
+/** O tornozelo deitado da perna k (s = −1 esquerda, +1 direita) com o quadril em (hx, hz) e a frente (fx, fz) do corpo: de
+ * bruços para trás (os dedos no chão), sentado para a frente (o calcanhar no chão), a perna quase reta — a distância no chão
+ * pela pelve DEITADA, fixa (pela pelve de agora, a raiz perto de zero fazia o alvo saltar ~0,1 m num tick no começo da queda). */
+function tornozeloDeitado(c, k, hx, hz, fx, fz, out) {
+  const s = k === 0 ? -1 : 1, rx = -fz, rz = fx;
+  const y = c.costas ? QD.tornCostas : QD.tornFrente, L = c.costas ? QD.pernaCostas : QD.pernaFrente;
+  const dy = (c.costas ? QD.hCostas : QD.hFrente) - y, a = Math.sqrt(Math.max(0, L * L - dy * dy)), sg = c.costas ? 1 : -1, ab = c.costas ? 0.06 : 0.04;
+  out.x = hx + fx * a * sg + rx * s * ab; out.y = y; out.z = hz + fz * a * sg + rz * s * ab;
+  return out;
+}
+
+const _cq = { x: 0, z: 0, vx: 0, vz: 0 };
+
+/**
+ * O PLANO da queda de j (o adversário que a perna do carrinho da pessoa derrubou), montado no tick do contato (o fim do passo:
+ * o corpo de j é o do tick). Puro: não escreve em j; nada sorteia. opc: a normal do contato (nx, nz: de quem desliza para j),
+ * a força f (a aproximação dos corpos nela, m/s) e o id de quem deslizou (de).
+ * A direção da queda: d = V0 − empurra·f·n — o embalo de j e o empurrão da perna, para o lado de quem desliza (o corpo passa
+ * por cima da perna: o tropeço); de costas quando d fica a mais de `costas` rad do rumo. Os campos do deslize que outros
+ * módulos leem sem perguntar o tipo ficam com valores neutros (a perna na bola e no homem pula a queda: defesa.js).
+ */
+export function montarQueda(j, tick, opc) {
+  const nx = opc.nx, nz = opc.nz, f = opc.f > 0 ? opc.f : 0;
+  const vx0 = j.vx, vz0 = j.vz;
+  let dx = vx0 - QD.empurra * f * nx, dz = vz0 - QD.empurra * f * nz;
+  let dl = Math.sqrt(dx * dx + dz * dz);
+  if (dl < 1e-6) { dx = -nx; dz = -nz; dl = Math.sqrt(dx * dx + dz * dz); }
+  if (dl < 1e-6) { dx = MD.cos(j.rumo); dz = MD.sin(j.rumo); dl = 1; }
+  dx /= dl; dz /= dl;
+  const fx = MD.cos(j.rumo), fz = MD.sin(j.rumo);
+  const phi = MD.atan2(fx * dz - fz * dx, fx * dx + fz * dz);
+  const costas = phi > QD.costas || phi < -QD.costas;
+  const v1 = clamp((1 - QD.perda) * Math.max(0, vx0 * dx + vz0 * dz), QD.vChao[0], QD.vChao[1]);
+  const c = {
+    queda: true, tick0: tick, x0: j.x, z0: j.z, vx0, vz0, rumo0: j.rumo, h0: j.quadril ?? C.hPe,
+    ux: dx, uz: dz, costas, yawF: costas ? MD.atan2(-dz, -dx) : MD.atan2(dz, dx), v1, tC: costas ? QD.tChaoCostas : QD.tChao, tS: 0,
+    p0: [peDesenhado(j.pes[0]), peDesenhado(j.pes[1])], primeira: (j.id & 1), levX: j.x, levZ: j.z, fim: tick, de: opc.de ?? -1,
+    // o corpo de cima da pose normal no contato (opc.pose0, a do tick: as juntas 1–10 — lombar → mãos — em relação à pelve): a
+    // pose da queda sai dela em `misturaIni` s (anim.js poseQueda), sem salto das mãos e da cabeça; sem ela, nada
+    sup0: null,
+    // (os campos do deslize, neutros: defesa.js pula a queda na perna na bola, no homem e no 'fora')
+    frente: 1, bola: -1, homem: null, desarmou: -1, tChao: 0, mirou: false, pessoa: false,
+  };
+  const p0 = opc.pose0;
+  if (p0) {
+    c.sup0 = [];
+    for (let i = 3; i < 33; i++) c.sup0.push(p0[i] - p0[i % 3]);
+  }
+  c.tS = c.tC + v1 / QD.desac;
+  c.fim = tick + Math.round((c.tS + QD.chao + QD.levantar) / PASSO);
+  // de pé no fim: o centro à frente (do rumo final) da pelve deitada — sobre os pés que vêm para baixo do corpo
+  centroQueda(c, c.tS, _cq);
+  const av = costas ? QD.avancoCostas : QD.avancoFrente;
+  c.levX = _cq.x + MD.cos(c.yawF) * av; c.levZ = _cq.z + MD.sin(c.yawF) * av;
+  return c;
+}
+
+const _qa = { x: 0, y: 0, z: 0 }, _qa0 = { x: 0, y: 0, z: 0 }, _qcs = { x: 0, z: 0, vx: 0, vz: 0 };
+
+/**
+ * O quadro da QUEDA no t (s desde o contato; aceita fração; fora de [0, tF] fica nas pontas). Puro: lê o plano e escreve só em
+ * q, com os MESMOS campos do quadro do deslize: o centro, a velocidade, o rumo, a pelve, o peso deitado w (0 de pé → 1 no
+ * chão), a inclinação do tronco (incl: para trás positivo, como no deslize — de bruços negativo), a fase (0 queda, 2 desliza,
+ * 3 chão, 4 levantar), as juntas das DUAS pernas (a pose as copia sem IK), os apoios e o peso dos braços no apoio (wb).
+ */
+export function quadroQueda(c, t, q) {
+  const tF = (c.fim - c.tick0) * PASSO;
+  if (!(t > 0)) t = 0; else if (t > tF) t = tF;
+  const tC = c.tC, tS = c.tS, tL = tS > tF - QD.levantar ? tS : tF - QD.levantar, dL = tF - tL;
+  const lev = t > tL, sL = lev ? (t - tL) / dL : 0;
+  q.t = t;
+  centroQueda(c, lev ? tS : t, q);
+  // o rumo gira até o da queda no tropeço (smoothstep: sem salto da velocidade de giro nas pontas)
+  const yaw = t < tC ? c.rumo0 + normAng(c.yawF - c.rumo0) * sm(t / tC) : c.yawF;
+  const fx = MD.cos(yaw), fz = MD.sin(yaw), rx = -fz, rz = fx;
+  // a pelve: cai acelerando até o chão (a gravidade e a rotação do corpo em volta dos pés: Hsiao & Robinovitch 1998), deitada,
+  // e sobe no levantar; o peso deitado pelo mesmo relógio
+  const hL = c.costas ? QD.hCostas : QD.hFrente;
+  let h, w;
+  if (t <= tC) { const k = t / tC; h = c.h0 + (hL - c.h0) * k * k; w = sm(k); }
+  else if (!lev) { h = hL; w = 1; }
+  else { h = hL + (C.hPe - hL) * sm(sL); w = 1 - sm(sL); }
+  q.fase = t < tC ? 0 : t < tS ? 2 : !lev ? 3 : 4;
+  if (lev) {
+    // o centro vai do ponto da parada ao de pé no fim (os pés plantados ao lado dele)
+    const k = sm(sL), dk = dsm(sL) / dL;
+    _qcs.x = q.x; _qcs.z = q.z;
+    q.x = _qcs.x + (c.levX - _qcs.x) * k; q.z = _qcs.z + (c.levZ - _qcs.z) * k;
+    q.vx = (c.levX - _qcs.x) * dk; q.vz = (c.levZ - _qcs.z) * dk;
+  }
+  const sg = c.costas ? -1 : 1;
+  q.yaw = yaw; q.h = h; q.w = w; q.costas = c.costas;
+  q.incl = -sg * (c.costas ? QD.troncoCostas : QD.troncoFrente) * w; q.rol = 0; q.lado = 1;
+  // os braços: no apoio um pouco antes da pelve no chão (o punho ~38 ms antes: Hsiao & Robinovitch) e saindo na 1ª metade do
+  // levantar (o corpo sobe por eles)
+  q.wb = t <= tC ? sm(t / (0.9 * tC)) : !lev ? 1 : 1 - sm(sL / 0.6);
+  q.mao.x = q.x; q.mao.y = C.mao[2]; q.mao.z = q.z;
+  const hy = h - 0.03 * (1 - w);
+  const tr = t < tC ? sm(t / tC) : 1; // os pés vão ao desenho deitado no tropeço
+  // o levantar: de bruços uma perna de cada vez (a `primeira` vem para baixo do corpo); sentado, as duas juntas
+  const sA = sm(sL / (c.costas ? 0.5 : 0.55)), sB = c.costas ? sA : sm((sL - 0.45) / 0.55);
+  for (let k = 0; k < 2; k++) {
+    const s = k === 0 ? -1 : 1;
+    const H = q.qd[k];
+    H.x = q.x + rx * s * MQ; H.y = hy; H.z = q.z + rz * s * MQ;
+    let wp; // o peso deitado DESTA perna (o polo do joelho e a ponta do pé)
+    if (!lev) {
+      tornozeloDeitado(c, k, H.x, H.z, fx, fz, _qa);
+      if (tr < 1) {
+        // a diferença do começo some andando com o corpo (o molde do deslize) e os pés saem do chão num arco no meio
+        const r0x = -MD.sin(c.rumo0), r0z = MD.cos(c.rumo0);
+        tornozeloDeitado(c, k, c.x0 + r0x * s * MQ, c.z0 + r0z * s * MQ, MD.cos(c.rumo0), MD.sin(c.rumo0), _qa0);
+        const p0 = c.p0[k], e = 1 - tr;
+        _qa.x -= (_qa0.x - p0.x) * e; _qa.y -= (_qa0.y - p0.y) * e; _qa.z -= (_qa0.z - p0.z) * e;
+        _qa.y += (c.costas ? QD.sobePe / 2 : QD.sobePe) * 4 * tr * (1 - tr); // (sentado, os pés vão à frente rentes ao chão)
+      }
+      wp = w;
+    } else {
+      // do desenho deitado no começo do levantar ao ponto de pé, num arco
+      const sk = k === c.primeira ? sA : sB;
+      const xL = _qcs.x + rx * s * MQ, zL = _qcs.z + rz * s * MQ;
+      tornozeloDeitado(c, k, xL, zL, fx, fz, _qa0);
+      const ex = c.levX + rx * s * AF, ez = c.levZ + rz * s * AF;
+      _qa.x = _qa0.x + (ex - _qa0.x) * sk;
+      _qa.y = _qa0.y + (TORN - _qa0.y) * sk + C.passoLevanta * 4 * sk * (1 - sk);
+      _qa.z = _qa0.z + (ez - _qa0.z) * sk;
+      wp = 1 - sk;
+    }
+    // dentro do alcance da perna (a IK não mexe no tornozelo: a pose copia)
+    let ax = _qa.x - H.x, ay = _qa.y - H.y, az = _qa.z - H.z;
+    const da = Math.sqrt(ax * ax + ay * ay + az * az);
+    if (da > LMAX) { const f = LMAX / da; ax *= f; ay *= f; az *= f; }
+    // o polo do joelho: o de pé (a frente do pé no contato, girando com o corpo) → o deitado (de bruços para o chão, sentado
+    // para cima e para a frente), pelo peso desta perna
+    const dp = lev ? 0 : normAng(c.p0[k].r - c.rumo0);
+    const pf = yaw + dp * (1 - wp), pcx = MD.cos(pf), pcz = MD.sin(pf);
+    // (de bruços para baixo e um pouco para fora: o joelho exatamente embaixo do eixo deixava o joelhoFora sem o "para cima"
+    // do círculo, e o joelho ficava a 1,4 cm do chão)
+    const px = (pcx + rx * s * POLO_FORA) * (1 - wp) + (c.costas ? fx * 0.3 : rx * s * 0.35) * wp;
+    const py = POLO_CIMA * (1 - wp) + sg * -wp;
+    const pz = (pcz + rz * s * POLO_FORA) * (1 - wp) + (c.costas ? fz * 0.3 : rz * s * 0.35) * wp;
+    const J = q.jo[k], T = q.to[k];
+    joelho2Ossos(H.x, H.y, H.z, H.x + ax, H.y + ay, H.z + az, px, py, pz, J, T);
+    // (de bruços o joelho fica a joelhoFrente do chão: a coxa da pele do corpo novo é mais grossa na frente que a cápsula)
+    joelhoFora(H, T, J, c.costas ? Y_JOELHO_MIN : Y_JOELHO_MIN + (QD.joelhoFrente - Y_JOELHO_MIN) * wp);
+    // a ponta: para a frente do pé (o rumo dele no contato → o do corpo), descendo de bruços (os dedos no chão, o calcanhar para
+    // cima) ou subindo sentado (o calcanhar no chão) — nunca no prolongamento da canela (o esqueleto do corpo novo degenera)
+    const el = EL_PE + ((c.costas ? EL_COSTAS : EL_FRENTE) - EL_PE) * wp, ce = MD.cos(el);
+    const P = q.po[k];
+    P.x = T.x + MD.cos(pf) * ce * PONTA_DE_PE; P.y = T.y + MD.sin(el) * PONTA_DE_PE; P.z = T.z + MD.sin(pf) * ce * PONTA_DE_PE;
+    const yMin = PONTA_Y0 + (PONTA_Y1 - PONTA_Y0) * wp;
+    if (P.y < yMin) P.y = yMin;
+  }
+  // os apoios: da queda ao fim do chão, nenhum (deslizam com o corpo); no levantar, cada pé plantado quando chega ao ponto de pé
+  q.apoio0 = lev && (0 === c.primeira ? sA : sB) >= 1;
+  q.apoio1 = lev && (1 === c.primeira ? sA : sB) >= 1;
+  return q;
 }

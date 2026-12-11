@@ -1925,6 +1925,35 @@ export const DEFESA_HUMANO = {
     // (o time que não cobra) ou a esta distância da bola (o que cobra): deitado, ele pula a paredeParada (partida.js
     // tirarCarrinhos; desenho)
     bolaParada: 2.5,
+    // A QUEDA de quem sofre o carrinho da PESSOA (item 76; carrinho.js montarQueda/quadroQueda, defesa.js derrubar; contrato
+    // "Carrinho (item 34)", parte "A queda"; PESQUISA-ETAPA4.md §22): o contato da perna no homem com força ≥ fMin (a
+    // FALTAS.forca.min: abaixo é incidental) ou com falta o derruba — o tropeço, a queda na direção do embalo dele mais o empurrão
+    // da perna (d = V0 − empurra·f·n: o corpo passa por cima da perna; Smeesters et al. 2001: o tropeço derruba para a FRENTE em
+    // qualquer velocidade), o chão e o levantar. De bruços apoiado nos antebraços; com a queda para trás do rumo além de `costas`
+    // rad, sentado para trás apoiado nos cotovelos. Fontes: Hsiao & Robinovitch 1998 (J Biomech 31:1–9: ~0,7 s da perda do
+    // equilíbrio ao impacto, de pé; o punho no chão a ~38 ms da pelve); Sanchez et al. (NABEPO, "Resisting arrest": de bruços à
+    // posição atlética em ≤ ~2 s). O resto é estimativa ou desenho (marcado)
+    queda: {
+      fMin: 1.0,              // m/s — a força do contato que derruba (a FALTAS.forca.min); com falta, sempre
+      tChao: 0.6,             // s — do contato à pelve no chão, de bruços (correndo, o tropeço já começa com o corpo à frente: < 0,7 s) — estimativa
+      tChaoCostas: 0.7,       // s — idem, de costas (quase parado: a queda de pé de Hsiao & Robinovitch, ~0,7 s)
+      empurra: 1.0,           // o empurrão da perna na direção da queda (× f, para o lado de quem desliza) — desenho
+      perda: 0.45,            // fração da velocidade perdida até o chão (o passo de freada do tropeço e o impacto) — estimativa
+      vChao: [0.6, 4.0],      // m/s — a velocidade na direção da queda quando a pelve chega ao chão
+      desac: 6.0,             // m/s² — o corpo deitado desliza no gramado (μ ≈ 0,6; Tay et al. 2017: 0,57) — estimativa
+      chao: 0.6,              // s — deitado, parado, antes de levantar — estimativa
+      levantar: 1.0,          // s — do chão a de pé (Sanchez: ≤ ~2 s da posição deitada à atlética; um atleta no jogo, ~1 s) — estimativa
+      costas: 1.75,           // rad — a queda passa disto do rumo: de costas (sentado), e o corpo gira ≤ π − isto — desenho
+      hFrente: 0.195, hCostas: 0.14, // m — a pelve de bruços (a barriga e as coxas da pele do corpo novo ficam ≥ −1 cm) / sentada — desenho
+      joelhoFrente: 0.1,      // m — o joelho de bruços (a coxa da pele do corpo novo é mais grossa na frente que a cápsula) — desenho
+      troncoFrente: 1.2, troncoCostas: 1.1, // rad do vertical — de bruços nos antebraços (69°) / sentado nos cotovelos (63°) — desenho
+      tornFrente: 0.17, tornCostas: 0.085, // m — o tornozelo deitado: de bruços com os dedos no chão / sentado com o calcanhar — desenho
+      pernaFrente: 0.86, pernaCostas: 0.72, // m — quadril → tornozelo deitado (de bruços quase reta, o joelho para baixo; sentado, dobrada) — desenho
+      sobePe: 0.18,           // m — os pés saem do chão no tropeço (o arco do meio da queda: passam por cima da perna) — desenho
+      avancoFrente: 0.35, avancoCostas: 0.45, // m — de pé no fim: o centro à frente da pelve deitada (sobre os pés) — desenho
+      cotovelo: 0.05,         // m — a altura do cotovelo apoiado (o antebraço deitado no chão: raio 0,04) — desenho
+      misturaIni: 0.2,        // s — o corpo de cima sai da pose normal do contato (as mãos e a cabeça sem salto) — desenho
+    },
   },
   // PRESSÃO (segurar): grava m.pedidoPressao[time] = tick (contrato da Parte 0); o pedido vale até `validade` s depois do
   // último passo com o botão, só com o time defendendo (a retomada o encerra: defesa.js pressaoPedida/encerrarPressao).

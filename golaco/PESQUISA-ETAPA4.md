@@ -1519,3 +1519,60 @@ passe nas costas — na densidade do real, ~4 por jogo em 57 min, a fração do 
   0,54 ponto; o teto fica em 16,26% (z 0,91) e passa. O que a folga não cobre continua reprovando: o replay do gol e o do
   impedimento mais longos, mais replays por bola morta que a publicada (a fidelidade sobe e a folga não) e bolas mortas que a TV
   não repetiria. A fidelidade (56,2%, z −1,41 contra os 61,53%) passa como antes.
+
+## 22. A queda de quem sofre o carrinho e a bola morta no corpo deitado (itens 76 e 79 da FILA, categoria F; 11/12)
+O dono mandou fazer "o resto" da fila do carrinho; os dois itens não dependiam do aval dele. Contrato: `CONTRATOS.md` "Carrinho
+(item 34)", partes "A queda" e "A bola morta"; constantes em `config.js DEFESA_HUMANO.carrinho.queda`.
+
+**O que estava** (a main `22208692`). Ninguém caía: quem sofria o contato da perna seguia em pé com a velocidade × 0,5 (com falta)
+ou × 0,7 (sem) e, com a bola, sem domínio por `FALTAS.queda` 0,7 s; as pernas dele cruzavam as do deslizante no desenho. Entre o
+apito e a montagem a bola morta rolava por dentro de quem estava deitado (o `colisaoBolaCorpo` não deixa a bola parada bater em
+ninguém).
+
+| Fonte | O que diz | O que foi aproveitado |
+|---|---|---|
+| Hsiao & Robinovitch 1998, "Common protective movements govern unexpected falls from standing height" (*J Biomech* 31(1):1–9) | ~700 ms da perda do equilíbrio ao impacto numa queda de pé; o punho toca o chão quase junto da pelve (38 ms em média) | `tChaoCostas` 0,7 s (a queda quase parada, de costas) e `tChao` 0,6 s de bruços (o tropeço correndo já começa com o corpo à frente); os braços vão ao apoio antes da pelve (`wb` em 0,9·tC) |
+| Smeesters, Hayes & McMahon 2001, "Disturbance type and gait speed affect fall direction and impact location" (*J Biomech* 34(3):309–317) | o tropeço (o pé preso) derruba para a FRENTE, com o impacto de frente, em qualquer velocidade da marcha; o escorregão, para trás | a direção d = V0 − `empurra`·f·n: o embalo manda e o empurrão da perna desvia para o lado de quem desliza (o corpo passa por cima da perna); de costas só quando d fica atrás do rumo (o parado empurrado por trás); a meta A3 do `teste-queda` |
+| Sanchez, Dawes, Stephenson, Orr & Lockie, "Resisting Arrest: Analysis of Different Prone Body Positions on Time to Stand and Engage" (Bond University / NABEPO) | universitários vão de bruços à posição atlética em ~2 s ou menos (a mais lenta ~2,04 s) | `levantar` 1,0 s (um atleta no jogo, depois do chão parado `chao` 0,6 s): do contato a de pé 2,3–2,9 s, perto do carrinho errado (2,2 s) |
+| Tay et al. 2017 (*J Sports Sci* 35(15):1500–1507; o §18) | μ ≈ 0,57 da pele no gramado sintético | `desac` 6 m/s² do corpo deitado deslizando |
+| EA, "Player Impact Engine" (FIFA 12, 2011) e a cobertura dele (PC Gamer, Deadspin) | o contato em tempo real em cada ponto do corpo; a crítica: "até o toque mais leve derruba o jogador, qualquer que seja o embalo" | só derruba com falta ou com a força dos corpos ≥ `fMin` 1,0 m/s (a `FALTAS.forca.min`: abaixo é incidental); o embalo decide a direção |
+| Pijnappels et al. 2004 (*J Biomech*; o tropeço no balanço em 12 adultos jovens) | a perna de apoio segura o momento angular para a frente; o pé preso no meio do balanço | os pés saem do chão num arco no começo da queda (`sobePe`): o pé que bateu na perna não fica plantado |
+
+**O modelo** (estimativa e desenho, marcados no `config.js`): de bruços nos antebraços (a "esfinge": o cotovelo embaixo do ombro,
+o antebraço deitado à frente) ou sentado nos cotovelos (o antebraço deitado para trás e para fora, como o braço de apoio do
+deslize); com o antebraço deitado, os dedos do corpo novo (que seguem o antebraço além do punho) não entram no chão. A pelve de
+bruços a 0,195 m e o joelho a ≥ 0,1 m: com 0,15 m a barriga e as coxas da pele do corpo novo entravam 4,2 e 3,1 cm no chão (a
+pele é mais grossa na frente que as cápsulas do manequim, que ficam ~6 cm acima). A ponta do pé de bruços para baixo (os dedos no
+chão, o calcanhar para cima), nunca no prolongamento da canela (o esqueleto do corpo novo degenera: a lição do §18).
+
+**Medido** (`teste-queda`; antes = a main 22208692 com o mesmo teste, `--js <a base>`):
+
+| medida | antes | depois |
+|---|---|---|
+| quem sofre o carrinho da pessoa com falta ou força ≥ 1 m/s cai (canhão de 8 estados × 36) | 0 de 61 | 61 de 61 (0 abaixo da força sem falta) |
+| do contato a de pé | — (segue correndo a × 0,5) | 2,30–2,87 s (média 2,46); a pelve no chão em 0,60–0,70 s |
+| o tropeço com o embalo ≥ 3 m/s: de bruços e para a frente | — | 66 de 66 |
+| a bola morta dentro de um corpo deitado > 1 cm, nas faltas do carrinho (do apito à montagem) | 6 de 46 (13,0%; pior 16,8 cm) | 0 de 46 (pior −0,5 cm) |
+| a próxima posse (até 4 s) do time do carrinho, no alcançável (`teste-carrinho` C3, informativa; Wyscout 22,8%) | 15,0% | 17,0% |
+| as pernas de quem sofreu × as de quem deslizou nos 0,6 s depois do contato (informativa): a maior entrada; ticks com > 2 cm por contato | 0,122 m; 9,1 | 0,147 m; 8,7 |
+| o corpo novo na queda (LOD0): o vértice mais baixo da pele; os saltos O2 | — | ≥ 0,000 m em 3.537 quadros; 0 em 10.801 |
+
+A revisão do item 34 via 24 de 99 faltas com a bola por dentro das pernas (outra amostra e outra régua); aqui, 6 de 46 com mais de
+1 cm.
+
+**Lições.** (1) O alvo do tornozelo deitado pela pelve de AGORA tem uma raiz perto de zero quando ela ainda está alta: o pé saltava
+~0,1 m num tick no começo da queda (6,5 m/s); pela pelve deitada, fixa, o alvo fica fora do alcance e a perna o persegue sem salto.
+(2) O antebraço pela soma das direções gira o plano do cotovelo ~150° com ele quase esticado: a torção do braço do corpo novo saltava
+50° num quadro (O2 0,08%); a dobra e o plano separados (o plano gira com o cotovelo dobrado, depois ele estica) zeram. (3) O polo do
+joelho exatamente embaixo do eixo deixa o `joelhoFora` sem o "para cima" do círculo (o joelho ficava a 1,4 cm do chão): de bruços,
+para baixo e um pouco para fora. (4) As mãos e a cabeça da pose normal no contato (o balanço, a torção, a inclinação pela aceleração)
+não são as da conta da queda com o peso 0: saltavam até 0,23 / 0,33 m no 1º quadro; o corpo de cima sai da pose normal guardada
+no plano (`sup0`) em 0,2 s. (5) A bola morta entre as duas coxas de quem desliza: cada empurrão a punha na outra coxa (5 cm dentro
+por 40 ticks) — tirar da mais funda em voltas. (6) Um teste de "no fim" que mede depois do passo em que o plano saiu já mede um passo
+da locomoção: medir no tick `fim`, e a queda interrompida por um teleporte (a montagem) fica fora.
+
+**Limites/pendente.** Só o carrinho da PESSOA derruba (o bote da IA, a DIVIDIDA e o carrinho da IA continuam com a velocidade
+reduzida: derrubar neles muda a partida IA × IA — a 2ª parte, com o painel). As pernas de quem sofreu ainda cruzam as de quem
+deslizou nos primeiros ~0,15 s (o contato é a própria entrada da perna no pé; o arco dos pés sobe, mas não desvia da perna). Sem
+"cai cavando" (a simulação de falta) e sem a queda pelo contato do corpo (a carga). Na pública (o manequim), a barriga de bruços fica
+~6 cm acima do chão (a pele do corpo novo manda na altura).
