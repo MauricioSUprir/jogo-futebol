@@ -16,7 +16,7 @@
 
 ---
 
-## 🛠️ B. Correções e regras — ~3 h a fazer (o item 136 espera o seu aval) ⚙️ *(escolhida em 01/12)*
+## 🛠️ B. Correções e regras — ~2 h a fazer (o item 136 espera o seu aval) ⚙️ *(escolhida em 01/12)*
 
 | nº | o que é | horas |
 |---|---|---|
@@ -49,7 +49,7 @@
 | 143 | ✅ O tiro de meta curto da IA jogando por você sai de perto da bola: a corrida do goleiro caiu de 1,7 para 1,2 s; e seis réguas de teste que dependiam do sorteio das sementes ficaram firmes (#684) | 1 |
 | 144 | ✅ As 28 fotos do TM sem crédito: 26 ganharam o crédito certo e 2, que eram de outras pessoas, saíram (#681) | 2 |
 | 145 | 🔎 A IA jogando por você demora até ~1 s a mais para cobrar a bola parada depois que já pode (achado no #681) | 1 |
-| 146 | 🔎 As 10 fotos de fundo do menu do TM sem crédito: achar a fonte e a licença ou trocar as fotos (achado no #681) | 1 |
+| 146 | ✅ As 10 fotos de fundo do menu do TM com o crédito (autor e licença do Pexels); a do Morumbi, que sumiu do Pexels, trocada por outra do Morumbi; um teste não deixa entrar fundo sem crédito (#685) | 1 |
 
 ---
 
@@ -502,11 +502,15 @@
     - a IA que cobra por você sai do ponto do passe curto (dá para valer só no online e no Simular o resto);
     - a meta de gols de um teste ficou no nível que a E1 entregou, 2,0 por partida, em vez de 2,1 (dá para manter 2,1 e voltar a trabalhar no volume de gols);
     - o tempo de replay no jogo está no limite do teto de 16% quando a conta usa 3,5 gols por partida (dá para encurtar os replays das paradas ou subir o teto para 17%).
+63. 🖼️ As fotos de fundo do menu (#685): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - as 9 fotos do Pexels ficam, com o crédito (a licença do Pexels é de uso livre, mas não é Creative Commons; dá para trocar todas por fotos do Commons, e o menu muda de cara);
+    - a foto do Morumbi que sumiu do Pexels foi trocada por outra do Morumbi (dá para só tirá-la do menu).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🖼️ As 10 fotos de estádio do fundo do menu do Total Match ganharam o crédito: cada uma foi conferida na página dela no Pexels (o autor e a licença, de uso livre); a do Morumbi visto do alto tinha saído do Pexels e foi trocada por outra foto do Morumbi, também livre (item 146, #685).
 - 🧤 O goleiro não corre mais à toa no tiro de meta curto: quando a IA bate por você (na demonstração, no Simular o resto ou no online), ele sai de perto da bola e toca curto em pouco mais de 1 segundo, como o goleiro da IA. E seis testes que reprovavam por sorteio (a mudança na partida embaralhava as sementes) passaram a reprovar só quando o defeito é provado (item 143, #684).
 - 🙂 Os rostos reais da Serie A (a versão de teste): 60 jogadores ganharam o rosto e o formato da cabeça tirados de fotos livres, entre eles Lautaro Martínez, Marcus Thuram, Çalhanoğlu, Pulisic, De Bruyne, McKennie, De Ketelaere, Kessié, El Shaarawy e Loftus-Cheek. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, e o cabelo dos 286 jogadores foi conferido olhando a foto de cada um. Também saíram do Total Match 5 fotos da Serie A que eram de outras pessoas: um jogador de hóquei, um de handebol, um uruguaio com o mesmo nome, o pai no lugar do filho e um homônimo do Benfica; esses jogadores mostram a silhueta até ganharem a foto certa (item 54, #683).
 - 🏟️ Mais 116 estádios de verdade no jogo: todos os que têm de 10 a 20 mil lugares — o Bosuil, o Stayen, o Montilivi, o Butarque, o Holstein-Stadion, o Bremer Brücke, o Penzo de Veneza, o Allianz Field, o Children's Mercy Park, o Lobanovskyi de Kyiv e outros —, cada um com o teto, as arquibancadas, as cores das cadeiras, a fachada, as torres de luz e o bairro em volta; já são 461 estádios com forma própria (faltam só os menores, abaixo de 10 mil). E 5 clubes do Total Match mostravam a foto de outro estádio: 3 agora mostram o certo (Dynamo Kyiv, Veres Rivne e Lausanne-Sport) e 2 ficam sem foto até aparecer uma livre (Al-Shabab e FUS Rabat) (item 55, lote 4, #682).

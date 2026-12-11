@@ -1185,6 +1185,10 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     mesmas sementes é OUTRA amostra quando a partida diverge; a meta acima do nível entregue (o V3 em 2,1 com a main em 1,97)
     reprova ~1 em 5 mudanças da IA × IA por sorteio; medida pela caixa da tela depende da pose (o par de costas): medir pelas
     juntas da pose desenhada; texto que fica < 1 s na tela se vigia por MutationObserver, não por polling.
+- **As fotos de fundo do menu do TM (item 146, PR #685; "Depende do dono" 67):** os `legacy-total-match/assets/estadios/st-<número>.jpg`
+  vêm do Pexels (o número é o da foto lá; licença do Pexels: uso livre, sem atribuição obrigatória, NÃO é Creative Commons): a linha
+  de cada uma na seção "Estádios — fundos do menu" do `CREDITOS-imagens.md` com o autor e a página; o K8 do `testar-creditos.mjs`
+  cobra. Foto nova de fundo: preferir o Commons com licença CC; do Pexels, conferir a página (as fotos saem de lá: a 9735500 deu 404).
 - **Tempo de jogo e dificuldade (item 33)** (dono, 17/10: "editar o TEMPO de jogo e a DIFICULDADE"; contrato "Tempo de jogo e
   dificuldade", `PESQUISA-DIFICULDADE.md` §11, PR #618): 3, 4, 5, 6, 8 ou 10 min por tempo (padrão 4; `partida.js mudarDuracao`,
   puro, mantém o minuto e o segundo do relógio; recusa online, Livre, Pênaltis e fim) e Fácil/Normal/Difícil/Lenda SÓ contra a
