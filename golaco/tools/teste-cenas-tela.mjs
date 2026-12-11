@@ -1600,21 +1600,22 @@ const doSumula = pg => pg.evaluate(async () => {
 });
 
 /**
- * A troca de camisa na captura: o peito de cada um do par (a mediana do L* de 9 pontos na altura do peito, do lado de FORA
- * do abraço — a caixa da pose inclui o braço nas costas do outro) — {la, lb} (o do time 0 e o do time 1) e o RGB do meio.
+ * A troca de camisa na captura: o peito de cada um do par (a mediana do L* de 9 pontos no TRONCO da pose desenhada — entre a
+ * lombar e o peito, de um ombro ao outro —; sem a pose, na altura do peito do lado de FORA do abraço pela caixa da tela, que
+ * inclui o braço nas costas do outro) — {la, lb} (o do time 0 e o do time 1) e o RGB do meio.
  */
-async function peitosTroca(pg, na, nb) {
+async function peitosTroca(pg, na, nb, troncos = null) {
   const pts = (nt, outro) => {
     const w = nt.x1 - nt.x0, h = nt.y1 - nt.y0, fora = (nt.x0 + nt.x1) / 2 >= (outro.x0 + outro.x1) / 2;
     const out = [];
     for (const fx of [0.55, 0.65, 0.75]) for (const fy of [0.18, 0.22, 0.26]) out.push([fora ? nt.x0 + fx * w : nt.x1 - fx * w, nt.y0 + fy * h]);
     return out;
   };
-  const pa = pts(na, nb), pb = pts(nb, na);
+  const [pa, pb] = troncos ?? [pts(na, nb), pts(nb, na)];
   const cs = await pixels(pg, [...pa, ...pb]);
   const med = v => [...v].sort((x, y) => x - y)[v.length >> 1];
   const la = med(cs.slice(0, 9).map(c => lab(c)[0])), lb = med(cs.slice(9).map(c => lab(c)[0]));
-  return { la, lb, rgbA: cs[4].map(Math.round), rgbB: cs[13].map(Math.round) };
+  return { la, lb, rgbA: cs[4].map(Math.round), rgbB: cs[13].map(Math.round), pelaPose: !!troncos };
 }
 
 /** F1 de uma cena andada até a faixa final: começou no apito, o resultado, os planos na ordem e a duração. */
@@ -1660,10 +1661,26 @@ async function andarCena(pg, o = {}, nomeCap = null) {
         const mate = time => ats.find(a => a.time === time && !a.goleiro && a.ativo !== false && a.id !== t.a && a.id !== t.b && a.camisaDe == null && cor(a.id));
         const m0 = mate(0), m1 = mate(1);
         const cores = { a: cor(t.a), b: cor(t.b), m0: m0 ? cor(m0.id) : null, m1: m1 ? cor(m1.id) : null };
-        return { a: t.a, b: t.b, na: g.cenas.naTela(t.a), nb: g.cenas.naTela(t.b), kitA: t.kitA, kitB: t.kitB, cores };
+        // (11/12, CI do #681 com o item 143) os pontos do TRONCO de cada um pela pose DESENHADA (entre a lombar e o peito, de
+        // um ombro ao outro), projetados na tela: as frações da caixa da tela caíam fora do tronco com o par de costas para a
+        // câmera (o braço de cada um nas costas do outro alarga a caixa) e a mediana pegava a camisa do outro
+        const tronco = id => {
+          const p = g.estadio.cabelos?.pose?.(id);
+          if (!p || !Number.isFinite(p[2 * 3 + 1])) return null;
+          const J = k => [p[k * 3], p[k * 3 + 1], p[k * 3 + 2]], L = J(1), P = J(2), OE = J(5), OD = J(8);
+          const out = [];
+          for (const v of [0.3, 0.5, 0.7]) for (const s of [-0.25, 0, 0.25]) {
+            const q = [0, 1, 2].map(c => L[c] + (P[c] - L[c]) * v + (OD[c] - OE[c]) * s);
+            const n = g.naTela(q[0], q[1], q[2]);
+            if (n.atras) return null;
+            out.push([n.x, n.y]);
+          }
+          return out;
+        };
+        return { a: t.a, b: t.b, na: g.cenas.naTela(t.a), nb: g.cenas.naTela(t.b), ta: tronco(t.a), tb: tronco(t.b), kitA: t.kitA, kitB: t.kitB, cores };
       });
       if (q?.na && q?.nb) {
-        px = { ...q, ...(await peitosTroca(pg, q.na, q.nb)) };
+        px = { ...q, ...(await peitosTroca(pg, q.na, q.nb, q.ta && q.tb ? [q.ta, q.tb] : null)) };
         if (nomeCap) await capturar(pg, nomeCap + '-troca');
       } else px = q;
     }
@@ -1706,7 +1723,7 @@ function conferirTroca(rot, M, px, opcTroca = {}) {
   const okPar = !!t && !!ida && !!idb && ida.camisaDe === t.b && idb.camisaDe === t.a && !ida.goleiro && !idb.goleiro && t.a !== M.ini.melhor?.id && t.b !== M.ini.melhor?.id && /^troca:/.test(t.kitA ?? '') && /^troca:/.test(t.kitB ?? '');
   const okPx = !!px && Number.isFinite(px.la) && Number.isFinite(px.lb) && px.la - px.lb >= LIM_FIM.trocaL;
   meta(`F5b a troca de camisa (${rot}): o par de linha (não o melhor em campo) com a camisa do outro — o kit misto — e o peito na captura pela camisa trocada (L* do time 0 − L* do time 1)`,
-    t ? `${t.a} (time 0) ↔ ${t.b} (time 1) no plano ${t.fase}; kits ${t.kitA} / ${t.kitB}; L* do peito ${px ? `${f2(px.la)} [${px.rgbA}] × ${f2(px.lb)} [${px.rgbB}]` : 'não medido'}` : 'sem troca',
+    t ? `${t.a} (time 0) ↔ ${t.b} (time 1) no plano ${t.fase}; kits ${t.kitA} / ${t.kitB}; L* do peito ${px ? `${f2(px.la)} [${px.rgbA}] × ${f2(px.lb)} [${px.rgbB}] (${px.pelaPose ? 'pelo tronco da pose' : 'pela caixa da tela'})` : 'não medido'}` : 'sem troca',
     `a camisa do outro; ≥ ${LIM_FIM.trocaL}`, okPar && okPx);
   // (revisão) as cores do manequim do kit misto: o tronco = o do companheiro do OUTRO time; o calção, a listra da coxa, o meião
   // e a faixa do meião = os do companheiro do PRÓPRIO time (antes a listra e a faixa vinham com o acento da camisa)
