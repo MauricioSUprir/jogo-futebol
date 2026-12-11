@@ -368,12 +368,8 @@ function cobradorNoPonto(m, c, bx, bz, rumo) {
 function colocarNaCorrida(m, c, rumo, estilo = null) {
   const pr = m.parada;
   const pessoa = m.humanos.includes(pr.time) && m.controlado[pr.time] === c.id;
-  // (item 143) o tiro de meta da IA pelo controlado (a demo, o bit IA do online, o Simular o resto: a marca da IA na entrada
-  // do time, m.iaNaEntrada do sim.js) sai do ponto da escolha da IA (pr.curta), como o da IA: antes saía do ponto do longo da
-  // pessoa e a saída curta corria 4,8 m (1,68 s) em vez de 2,8 m (1,18 s). A pessoa de verdade, o longo de sempre
-  const iaDecide = !pessoa || (pr.tipo === 'tiroDeMeta' && !!m.iaNaEntrada?.[pr.time]);
   // (o pênalti da IA sai do ponto de partida do estilo dela — P2; o da pessoa e o da demo, do normal: o estilo é do soltar)
-  const perfil = estilo && !pessoa ? perfilDoEstilo(estilo) : perfilDaParada(m, pr, !iaDecide);
+  const perfil = estilo && !pessoa ? perfilDoEstilo(estilo) : perfilDaParada(m, pr, pessoa);
   if (!perfil) return 0;
   const cr = planejarCorrida(c, pr.x, pr.z, rumo, perfil);
   if (estilo) {
