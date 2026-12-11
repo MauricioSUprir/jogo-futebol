@@ -1215,8 +1215,8 @@ export function alvoCobranca(m, j, tipo = m.parada?.tipo) {
 
 /**
  * Entrada do humano jogada pela IA na cobrança (a demonstração e quem não mexe no controle):
- * aponta o analógico para o alvo e aperta o botão pelo tempo da força a partir de pronta + atraso
- * (e de novo a cada PARTIDA.repeteCobranca s, se a cobrança não saiu). Pura (função do estado).
+ * aponta o analógico para o alvo e aperta o botão pelo tempo da força a partir do 1º tick em que a cobrança pode sair
+ * (pr.iaPodeDesde; e de novo a cada PARTIDA.repeteCobranca s, se a cobrança não saiu). Pura (função do estado).
  */
 export function entradaCobranca(m, j) {
   const pr = m.parada;
@@ -1225,10 +1225,13 @@ export function entradaCobranca(m, j) {
   // (a corrida da cobrança, item 70: o aperto adiantado da corrida prevista; na corrida, nada)
   if (pr.corrida && pr.corrida.estado === 'corre') return { x: a.dx, z: a.dz, botoes: 0 };
   const ant = antecipa(pr);
-  const t0 = pr.pronta + pr.atraso - ant;
   if (!iaPodeCobrar(m, ant)) return { x: a.dx, z: a.dz, botoes: 0 };
   const k = Math.max(2, Math.round(a.forca * ACOES.cargaCheia / PASSO));
-  const fase = (m.tick - t0) % seg(PARTIDA.repeteCobranca);
+  // (item 145) o ciclo do aperto conta do 1º tick em que a cobrança pode sair (pr.iaPodeDesde, marcado no cobrar; null = é
+  // agora): contado de pronta + atraso, a espera dos zagueiros, da zona livre ou de quem recebe o toque curto deixava o 1º
+  // aperto no meio do ciclo, e a bola rolava até ~1 s depois de poder (o D2 do teste-dois-humanos: aos 6,00 s com a corrida
+  // começada aos 4,83 s)
+  const fase = (m.tick - (pr.iaPodeDesde ?? m.tick)) % seg(PARTIDA.repeteCobranca);
   return { x: a.dx, z: a.dz, botoes: fase < k ? BOTAO_ACAO[a.tipo] : 0 };
 }
 
@@ -1256,6 +1259,9 @@ export function cobrar(m, entrada) {
   }
   const humano = m.humanos.includes(c.time) && m.controlado[c.time] === c.id;
   const iaAssume = !humano || m.tick - pr.inicio >= seg(PARTIDA.cobrancaHumanoMax);
+  // (item 145) o 1º tick em que a IA poderia cobrar pelo humano (a demo, o bit IA do online, o Simular o resto: o ciclo do
+  // aperto da entradaCobranca conta dele). Fora do hash; a pessoa não lê
+  if (humano && pr.iaPodeDesde == null && iaPodeCobrar(m, antecipa(pr))) pr.iaPodeDesde = m.tick;
   if (iaAssume) {
     if (!iaPodeCobrar(m, antecipa(pr))) { c.pedido = null; c.carga = null; return false; }
     c.carga = null;
