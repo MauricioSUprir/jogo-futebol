@@ -125,6 +125,12 @@ export function formaDaPesquisa(e) {
   // a cor do arco da sustentação (Estádio da Luz: os 4 arcos vermelhos)
   const arco = marcas.find(m => m.tipo === 'arco');
   if (C.sustentacao === 'arco' && arco) { marcas.splice(marcas.indexOf(arco), 1); }
+  // As torres de luz dos estádios pequenos (a revisão do lote 4 do item 55, que virou regra): com a cobertura parcial ou
+  // nenhuma e sem as torres pedidas, o desenho punha um poste a cada 7,5° no alto de cada arquibancada descoberta (a régua
+  // dos grandes: o Camp Nou, o Monumental) — nos de 10 a 20 mil, uma cerca de postes no plano geral, quando as fotos mostram
+  // 4 torres nos cantos — e, na família pequeno, as 4 torres de canto, 2 delas do lado de cá (a coluna no plano geral do
+  // pré-jogo, a lição do lote 3). Vale da pesquisa do lote 4 em diante: as 2 torres do lado de lá.
+  if ((e.lote ?? 0) >= 4 && (C.tipo === 'parcial' || C.tipo === 'nenhuma') && !marcas.some(m => m.tipo === 'torres_luz')) marcas.push({ tipo: 'torres_luz', lado: 'la', n: 2 });
   const pistaTxt = (e.marcas_proprias ?? []).map(m => `${m.descricao}`).join(' ').toLowerCase();
   const pistaCor = /pista/.test(pistaTxt) ? corDoTexto(pistaTxt.match(/pista[^.;|]*/)?.[0]) : null;
   const F = e.fachada ?? {}, K = e.cadeiras ?? {}, E = e.entorno ?? {};
@@ -136,7 +142,10 @@ export function formaDaPesquisa(e) {
     // na pista o recuo da planta é a folga DEPOIS da raia 8 (a pesquisa mede da linha lateral: a raia 8 termina a ~12,3 m)
     recuo: [e.recuo_m?.lateral == null ? null : (e.tipo === 'pista' || e.pista_atletismo ? Math.max(1.5, e.recuo_m.lateral - 12.3) : e.recuo_m.lateral), e.recuo_m?.fundo ?? null],
     lados,
-    cob: { tipo: C.tipo, mat: C.material, cor: hex(C.cor) ?? corDoTexto(C.cor), sust: C.sustentacao, alto: C.altura_m || null, estr: corEstr ?? (C.sustentacao === 'arco' ? arco?.cor ?? null : null) },
+    cob: { tipo: C.tipo, mat: C.material, cor: hex(C.cor) ?? corDoTexto(C.cor), sust: C.sustentacao, alto: C.altura_m || null, estr: corEstr ?? (C.sustentacao === 'arco' ? arco?.cor ?? null : null),
+      // o comprimento coberto no meio de cada lado coberto (a marquise só no centro da principal: o `cob.comp` da revisão,
+      // lido da pesquisa desde o lote 4 do item 55; sem ele a chave não entra e as formas dos lotes 1 a 3 ficam iguais)
+      ...(Number.isFinite(C.comprimento_m) && C.comprimento_m > 0 ? { comp: C.comprimento_m } : {}) },
     fach: { estilo: F.estilo, cor: hex(F.cor), cor2: F.estilo === 'paineis' && (e.lote ?? 0) >= 3 ? cor2Paineis(hex(F.cor), hex(F.cor2)) : hex(F.cor2), led },
     cad: (K.cores ?? []).map(hex).filter(Boolean),
     padrao: K.padrao,

@@ -1,0 +1,1298 @@
+[
+ {
+  "chave": "coliseum",
+  "lote": 4,
+  "nome_oficial": "Coliseum",
+  "capacidade": 17393,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna (oeste)",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, a única com o teto que cobre quase toda a arquibancada (Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lateral (leste)",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Descoberta (a foto do TM: o GETAFE em letras brancas nas cadeiras azuis)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d9dcdf",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "Só a tribuna oeste coberta (Wikipédia; a reforma de 2025 em andamento)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d9d4c9",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro com o azul do Getafe.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul com GETAFE em letras brancas (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No sul de Getafe, entre o shopping Forus e os bairros de prédios.",
+   "marcos": []
+  },
+  "orientacao_graus": 172.5,
+  "foto_confere": true,
+  "notas": "Bacia de um anel com os cantos fechados (OSM: diagonais 35 m); só a oeste coberta.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Coliseum",
+   "http://www.wikidata.org/wiki/Q929109",
+   "https://www.openstreetmap.org/way/380991629",
+   "https://www.openstreetmap.org/way/118386524",
+   "foto do TM (es-getafe.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadi montilivi",
+  "lote": 4,
+  "nome_oficial": "Estadi Montilivi",
+  "capacidade": 14624,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, coberta, com os camarotes."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lateral",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Ampliada em 2017 e 2022 (estrutura tubular)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Gol Nord",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Gol Sud",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d9dcdf",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "Só a tribuna coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d2c6",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro com o vermelho do Girona.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do Girona (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campus",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No bairro de Montilivi, ao lado do campus da Universidade de Girona.",
+   "marcos": [
+    "Universitat de Girona"
+   ]
+  },
+  "orientacao_graus": 160.0,
+  "foto_confere": true,
+  "notas": "4 arquibancadas separadas, cantos abertos (OSM: diagonais 15–19 m); ampliado com estruturas tubulares.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadi_Montilivi",
+   "http://www.wikidata.org/wiki/Q2097709",
+   "https://www.openstreetmap.org/relation/965577",
+   "https://www.openstreetmap.org/way/32650923",
+   "foto do TM (es2-girona.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio carlos belmonte",
+  "lote": 4,
+  "nome_oficial": "Estadio Carlos Belmonte",
+  "capacidade": 17524,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna (leste)",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A de dois anéis em balanço de 1991 (Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia (oeste)",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Refeita em 1998 (Wikipédia)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Arquibancada aberta de 1998, no lugar da pista."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "As duas laterais cobertas em balanço; os fundos abertos (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#c9cdd0",
+   "cor2": "#c8102e",
+   "descricao": "Fachada prateada (OSM: colour=silver) com o vermelho do Albacete.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2f2f0",
+    "#c8102e"
+   ],
+   "padrao": "misto",
+   "texto": "Branco com detalhes vermelhos (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No centro de Albacete, ao lado do Parque Abelardo Sánchez.",
+   "marcos": [
+    "Parque Abelardo Sánchez"
+   ]
+  },
+  "orientacao_graus": 172.8,
+  "foto_confere": true,
+  "notas": "A pista saiu em 1998 e os fundos ganharam arquibancadas abertas; os cantos baixos (OSM: diagonais 20–26 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Carlos_Belmonte",
+   "http://www.wikidata.org/wiki/Q1369118",
+   "https://www.openstreetmap.org/way/141428090",
+   "https://www.openstreetmap.org/way/141428063",
+   "foto do TM (es2-albacete.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "estadio de vallecas",
+  "lote": 4,
+  "nome_oficial": "Estadio de Vallecas",
+  "capacidade": 14708,
+  "tipo": "inglesa",
+  "planta": "ferradura",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, com o teto de treliça (OSM: teto a 13 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Coberta (OSM: teto a 13 m); a frase PORQUE SIN TI LA VIDA NO SERÍA IGUAL nas cadeiras."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Descoberto."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "O muro",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada atrás de um gol: o muro dos prédios da Avenida de la Albufera (OSM: 6 m do campo)."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 14,
+   "notas": "As duas laterais cobertas, o fundo descoberto e o muro do outro lado."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e8e2d4",
+   "cor2": "#c8102e",
+   "descricao": "Concreto branco com a faixa vermelha do Rayo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2f2f0",
+    "#c8102e"
+   ],
+   "padrao": "mosaico",
+   "texto": "Branco com a faixa vermelha e a frase em letras (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Encaixado no quarteirão de Vallecas, entre prédios de 10 andares.",
+   "marcos": []
+  },
+  "orientacao_graus": 124.1,
+  "foto_confere": true,
+  "notas": "A ferradura: três lados com os cantos fechados e o muro atrás de um gol (OSM: diagonal 9 m nesse lado).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Vallecas_Stadium",
+   "http://www.wikidata.org/wiki/Q983806",
+   "https://www.openstreetmap.org/way/339388126",
+   "https://www.openstreetmap.org/way/28049445",
+   "foto do TM (es-rayo-vallecano.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "estadio municipal el plantio",
+  "lote": 4,
+  "nome_oficial": "Estadio Municipal de El Plantío",
+  "capacidade": 12194,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lateral",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A mais comprida (OSM: 149 × 23 m)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 17,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 98 × 20 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 17,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 98 × 22 m.)"
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "trelica",
+   "altura_m": 20,
+   "notas": "Os tetos novos brancos de treliça nas quatro (a reforma de 2023–24; foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e9e9e6",
+   "cor2": "#1c1c1c",
+   "descricao": "Painéis brancos com o preto do Burgos.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2f2f0",
+    "#1c1c1c"
+   ],
+   "padrao": "mosaico",
+   "texto": "Branco com letras pretas (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "No bairro de El Plantío, entre prédios de 4 andares, perto do rio Arlanzón.",
+   "marcos": [
+    "rio Arlanzón"
+   ]
+  },
+  "orientacao_graus": 82.6,
+  "foto_confere": true,
+  "notas": "4 arquibancadas separadas (OSM), todas cobertas desde a reforma; cantos abertos.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_El_Plant%C3%ADo",
+   "http://www.wikidata.org/wiki/Q3321211",
+   "https://www.openstreetmap.org/way/35805548",
+   "https://www.openstreetmap.org/way/35805553",
+   "foto do TM (es2-burgos.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio ontime butarque",
+  "lote": 4,
+  "nome_oficial": "Estadio Municipal de Butarque",
+  "capacidade": 14500,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, coberta (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lateral",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d9dcdf",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "Só a tribuna coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro com o azul do Leganés.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Azul e branco do Leganés (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No sul de Leganés, entre bairros e o Parque de Butarque.",
+   "marcos": [
+    "Parque de Butarque"
+   ]
+  },
+  "orientacao_graus": 6.1,
+  "foto_confere": true,
+  "notas": "Bacia de um anel ampliada em 2016 e 2024 (Wikipédia: 8.138 → 13.089); a base dá 14.500.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Butarque_Stadium",
+   "http://www.wikidata.org/wiki/Q1369462",
+   "https://www.openstreetmap.org/way/616253154",
+   "https://www.openstreetmap.org/way/28668266",
+   "foto do TM (es2-leganes.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio skyfi castalia",
+  "lote": 4,
+  "nome_oficial": "Estadio SkyFi Castalia",
+  "capacidade": 15500,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, coberta (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Gol Nord",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Gol Sud",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d9dcdf",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "Só a tribuna coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#1c1c1c",
+   "descricao": "Concreto claro com o preto do Castellón.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Preto e branco do Castellón (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No centro de Castellón, entre prédios de apartamentos.",
+   "marcos": []
+  },
+  "orientacao_graus": 178.6,
+  "foto_confere": true,
+  "notas": "Bacia baixa de 1987 com os cantos fechados (OSM: 16 m além do campo nos fundos, 24 m nas laterais).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Nou_Estadi_Cast%C3%A0lia",
+   "http://www.wikidata.org/wiki/Q264581",
+   "https://www.openstreetmap.org/way/22193298",
+   "https://www.openstreetmap.org/way/218993859",
+   "foto do TM (es2-castellon.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "mendizorroza",
+  "lote": 4,
+  "nome_oficial": "Mendizorroza",
+  "capacidade": 19840,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Principal",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 1,
+    "altura_m": 15,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#d9dcdf",
+   "sustentacao": "trelica",
+   "altura_m": 22,
+   "notas": "Teto em volta com as treliças por cima (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis claros com o azul do Alavés.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul com letras brancas (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Ao lado do parque de Mendizorrotza, no sul de Vitoria-Gasteiz.",
+   "marcos": [
+    "Parque de Mendizorrotza"
+   ]
+  },
+  "orientacao_graus": 98.1,
+  "foto_confere": true,
+  "notas": "Os cantos preenchidos em 1998 (Wikipédia; OSM: diagonais 25–43 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Mendizorrotza_Stadium",
+   "http://www.wikidata.org/wiki/Q1369390",
+   "https://www.openstreetmap.org/way/39962765",
+   "https://www.openstreetmap.org/way/654203648",
+   "foto do TM (es-alaves.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "nova creu alta",
+  "lote": 4,
+  "nome_oficial": "Estadi de la Nova Creu Alta",
+  "capacidade": 11908,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 10
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, coberta (OSM: 78 × 26 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferència",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Gol Nord",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Gol Sud",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d9dcdf",
+   "sustentacao": "balanco",
+   "altura_m": 16,
+   "notas": "Só a tribuna coberta (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro com o azul do Sabadell.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Sabadell (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na Plaça Olímpia, no norte de Sabadell.",
+   "marcos": []
+  },
+  "orientacao_graus": 173.9,
+  "foto_confere": true,
+  "notas": "Bacia baixa de cantos curvos (a foto do TM; OSM: diagonais 19–20 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadi_de_la_Nova_Creu_Alta",
+   "http://www.wikidata.org/wiki/Q1313926",
+   "https://www.openstreetmap.org/way/131702036",
+   "https://www.openstreetmap.org/way/131702037",
+   "foto do TM (es2-sabadell.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "ud almeria stadium",
+  "lote": 4,
+  "nome_oficial": "UD Almería Stadium",
+  "capacidade": 18311,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 10
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, com o teto pendurado nos mastros."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "mastros",
+   "altura_m": 26,
+   "notas": "As laterais cobertas, o teto preso aos mastros (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e4d3b4",
+   "cor2": "#c8102e",
+   "descricao": "Concreto areia com o vermelho do Almería.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho com detalhes brancos (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "mar",
+   "descricao": "Na Vega de Acá, no leste de Almería, perto do mar.",
+   "marcos": []
+  },
+  "orientacao_graus": 5.4,
+  "foto_confere": true,
+  "notas": "O estádio dos Jogos do Mediterrâneo de 2005 sem a pista desde a reforma (a foto do TM: as cadeiras junto do campo); 17.400 lugares no futebol (Wikipédia).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/UD_Almer%C3%ADa_Stadium",
+   "http://www.wikidata.org/wiki/Q1130617",
+   "https://www.openstreetmap.org/way/27197903",
+   "https://www.openstreetmap.org/way/27197904",
+   "foto do TM (es2-almeria.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio cidade de barcelos",
+  "lote": 4,
+  "nome_oficial": "Estádio Cidade de Barcelos",
+  "capacidade": 12046,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bancada Central",
+    "aneis": 2,
+    "altura_m": 13,
+    "profundidade_m": 15,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Bancada Nascente",
+    "aneis": 2,
+    "altura_m": 11,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Dois anéis com o teto (foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Topo Norte",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Topo Sul",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#d9dcdf",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "As duas laterais cobertas."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro com o vermelho do Gil Vicente.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho com letras brancas (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Na saída de Barcelos, entre casas e campos do Minho.",
+   "marcos": []
+  },
+  "orientacao_graus": 172.3,
+  "foto_confere": true,
+  "notas": "De 2004; laterais de dois anéis, os topos baixos (OSM: um canto aberto, diagonal 7 m). Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,32 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Est%C3%A1dio_Cidade_de_Barcelos",
+   "http://www.wikidata.org/wiki/Q1167583",
+   "https://www.openstreetmap.org/way/107680289",
+   "https://www.openstreetmap.org/way/617582773",
+   "foto do TM (pt-gil-vicente.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio de sao miguel",
+  "lote": 4,
+  "nome_oficial": "Estádio de São Miguel",
+  "capacidade": 13277,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 14
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bancada Central",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A única com teto, só no meio (OSM: teto de 51 × 27 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Bancada Poente",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Topo Norte",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Topo Sul",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d9dcdf",
+   "sustentacao": "balanco",
+   "altura_m": 16,
+   "notas": "Só o centro da bancada principal coberto (OSM; foto do TM).",
+   "comprimento_m": 51
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "Torres de refletores: as 2 torres do lado de lá (as do lado de cá ficam de fora: tapavam o plano geral)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "mar",
+   "descricao": "Em Ponta Delgada, na ilha de São Miguel (Açores), de frente para o mar.",
+   "marcos": [
+    "oceano Atlântico"
+   ]
+  },
+  "orientacao_graus": 7.4,
+  "foto_confere": true,
+  "notas": "A bacia baixa descoberta (a foto do TM: as cadeiras azuis em volta, o mar ao fundo); reformada em 2009 e 2014.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Est%C3%A1dio_de_S%C3%A3o_Miguel_(Ponta_Delgada)",
+   "http://www.wikidata.org/wiki/Q3514858",
+   "https://www.openstreetmap.org/way/1558095644",
+   "https://www.openstreetmap.org/way/727331117",
+   "foto do TM (pt-santa-clara.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio dos barreiros",
+  "lote": 4,
+  "nome_oficial": "Estádio do Marítimo",
+  "capacidade": 10600,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bancada Poente",
+    "aneis": 2,
+    "altura_m": 14,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, com os 42 camarotes (Wikipédia) e o teto branco."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Bancada Nascente",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: teto verde de 111 × 24 m, 20 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Bancada Norte",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 11,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: teto verde de 80 × 25 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Bancada Sul",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Tetos em balanço sobre as quatro (OSM; foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#f2f2f0",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto branco com o verde e vermelho do Marítimo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2f2f0",
+    "#1f7a3a",
+    "#c8102e"
+   ],
+   "padrao": "mosaico",
+   "texto": "Branco com MARÍTIMO em verde e vermelho (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "mar",
+   "descricao": "Em Funchal (Madeira), na encosta, com as montanhas atrás e o mar à frente.",
+   "marcos": [
+    "montanhas da Madeira"
+   ]
+  },
+  "orientacao_graus": 4.8,
+  "foto_confere": true,
+  "notas": "Refeito de 2009 a 2016 (Wikipédia), as quatro arquibancadas cobertas e os cantos baixos (OSM: diagonais 23–29 m). Profundidades × 0,6 pela capacidade (a grade do jogo ficava em 1,72 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Est%C3%A1dio_do_Mar%C3%ADtimo",
+   "http://www.wikidata.org/wiki/Q1272724",
+   "https://www.openstreetmap.org/way/378676204",
+   "https://www.openstreetmap.org/way/490727380",
+   "foto do TM (pt-maritimo.jpg)"
+  ],
+  "confianca": "alta"
+ }
+]

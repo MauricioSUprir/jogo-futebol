@@ -1019,6 +1019,21 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     dizer nas notas); fotos do TM de outro lugar (4 no lote 3, uma era um palco a 4 km do estádio): olhar todas na folha de contato
     e conferir a coordenada da foto no Commons; a tarefa em 2º plano do Bash morre aos 30 min sem `timeout` maior (os prints dos
     112 levam ~45 min: `--retomar`); o testar-3d item 106 reprova com carga ~12 também na main.
+  **Lote 4** (PR #682, 11/12; os 116 de 10 a 20 mil lugares; 461 com forma; as escolhas no "Depende do dono" 62):
+  - A mesma pesquisa por script (`tools/estadios/pesquisa-forma-lote4-a…g.json`, `lote: 4`); o G10 cobra toda a base com ≥ 10 mil.
+  - Regras novas do gerador pelo `lote` (os lotes 1 a 3 iguais byte a byte): com a cobertura parcial ou nenhuma e sem `torres_luz`
+    na pesquisa, as 2 torres de luz do lado de lá (lote ≥ 4; sem elas o desenho punha um poste a cada 7,5° no alto das arquibancadas
+    descobertas — a régua dos grandes — e, no `pequeno`, 2 das 4 torres de canto do lado de cá); o `cob.comp` lido da pesquisa
+    (`cobertura.comprimento_m`; sem ele a chave não entra). Homônimo de outra cidade: `pesquisa-forma-homonimos.json` com a
+    `cidade` e o clube (o Romeo Menti de Castellammare di Stabia).
+  - Lições: nos de 10 a 20 mil a grade pelas profundidades do OSM PASSA da capacidade (os corredores e as escadas dentro do
+    contorno: 1,25–1,8 em 28 de 116) — a escala pela capacidade vale nos dois sentidos; o Wikidata erra também pela CIDADE (o
+    Avanhard de Luhansk no lugar do de Rivne, o São Miguel de Gondomar no de Ponta Delgada): conferir a coordenada contra a cidade
+    do clube; o slug do clube se repete entre ligas (o Libertad do Equador pegava a foto do do Paraguai): a foto pelo prefixo da
+    liga; o lado sem arquibancada é risco para o G5 do teste-camera (a fumaça dos sinalizadores daquele fundo entra no escanteio do
+    lado de lá) e os fundos de profundidade 0 com recuo pequeno entortam as fileiras de trás das laterais (o E4 do
+    teste-cadeiras-estadios: subir o recuo do fundo); o `--retomar` do prints-estadios pula o estádio que tem a folha
+    `<chave>.png`: para refazer, apagar ela também.
 - **Estádio Total Match** (dono, 02/12: "o estádio do total match podia ser bem mais legal né" → a "Arena icônica TM"; contrato
   "Estádio Total Match", `PESQUISA-ESTADIO.md` §22; item 141 da FILA, PR #676; as escolhas no "Depende do dono" 57): só desenho (fecho 0,
   hashes IGUAIS), só com `?tm` e o Estádio Total Match (a edição pública, o jogo neutro, o estádio fora da base); `?estadioTM=0`
@@ -1154,6 +1169,10 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   - uma mudança só com o botão muda o caminho das partidas dos testes que apertam botões aleatórios (o D2 do `teste-dois-humanos`): medir
     base × PR com mais sementes antes de concluir — lá era a corrida do item 70 que muda de alvo (a meta passou a medir o COMEÇO da
     cobrança; o achado virou o item 143).
+- **As fotos do TM sem crédito (item 144, PR #681; "Depende do dono" 61):** foto com linha órfã (o jogador trocou de clube e o jpg mudou
+  de nome) se confere de novo — 2 de 28 eram de outras pessoas —, e o `legacy-total-match/ferramentas/testar-creditos.mjs` (no CI do TM)
+  cobra foto ↔ linha de crédito. (O item 143, o tiro de meta curto da IA pelo controlado, saiu deste PR: uma mudança que muda o caminho das
+  partidas IA × IA reprova testes de semente fixa; triagem base × PR em cada um antes do PR próprio.)
 - **Tempo de jogo e dificuldade (item 33)** (dono, 17/10: "editar o TEMPO de jogo e a DIFICULDADE"; contrato "Tempo de jogo e
   dificuldade", `PESQUISA-DIFICULDADE.md` §11, PR #618): 3, 4, 5, 6, 8 ou 10 min por tempo (padrão 4; `partida.js mudarDuracao`,
   puro, mantém o minuto e o segundo do relógio; recusa online, Livre, Pênaltis e fim) e Fácil/Normal/Difícil/Lenda SÓ contra a
@@ -1649,10 +1668,11 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
       acha e o recorte vai ao MediaPipe (e a identidade sai desse recorte, não do maior rosto da foto).
     - **O 429 do Commons tem duas origens**: a geração de miniatura (a largura que não está pronta; alguns segundos depois ela
       está) e as páginas (esperar mais); a página do arquivo só da candidata que passa nos filtros.
-- **Os rostos reais das outras ligas** (item 54, PRs #676 e #680; contrato "Rostos reais — as outras ligas (item 54)", `tools/rostos-reais/README.md` 4e; as escolhas no "Depende do dono" 56 e 60): uma liga por PR.
+- **Os rostos reais das outras ligas** (item 54, PRs #676, #680 e #683; contrato "Rostos reais — as outras ligas (item 54)", `tools/rostos-reais/README.md` 4e; as escolhas no "Depende do dono" 56, 60 e 63): uma liga por PR.
   - **A Premier League (`en`):** 116 rostos. No render, SFace 0,076 → 0,448 e confusão 445 → 0. No jogo, 0,501; os de outra foto, 0,446.
   - **A La Liga (`es`):** 77 rostos. No render, SFace 0,072 → 0,430 e confusão 254 → 0. No jogo, 0,510; os de outra foto, 0,495. A en foi a
     127 (a L7 e a busca de novo com a categoria). 16 fotos do TM da es eram de outras pessoas e saíram (TM v399).
+  - **A Serie A (`it`):** 60 rostos. No render, SFace 0,074 → 0,423 e confusão 285 → 0. No jogo, 0,502; os de outra foto, 0,364 (confusão 2/60). 5 fotos do TM eram de outras pessoas e saíram (TM v402).
   - **Só as ligas do pedido** (desde a 3ª liga, a L6): `main.js ligasDoPedido` baixa os índices só das ligas das FOTOS do pedido. O time
     sem foto nenhuma pede todas.
   - Só desenho (fecho 0, hashes IGUAIS), só na pro.
@@ -1664,7 +1684,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     3. a escolha pela régua do rosto novo e a folha (`folha_escolhidas.py`);
     4. a busca inteira de quem ficou sem, com a categoria do Commons e a 2ª volta de 40;
     5. o cabelo com a curadoria;
-    6. `MIN_ROSTOS`.
+    6. depois da rodada, o `teste-rostos-reais` da liga (o F4) e o `MIN_ROSTOS`.
   - **Lições:**
     - **O caminho de um asset por liga se testa com duas ligas no mesmo jogo.** Com uma liga só, o `base: pastas.br` passava em tudo, e a en daria 404 em `br/en-…webp`.
     - **A referência de identidade também precisa ser conferida.** A foto do TM é a régua de todo o processo, então a foto de outra pessoa passa em todos os filtros. A foto principal do item do Wikidata (P18) vai contra a do TM antes de a liga entrar. Na en eram 4 erradas: o nome invertido, o recorte do vizinho, o homônimo.
@@ -1684,6 +1704,10 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
       em 02/12 voltaram à folha; na da es, 3 da 1ª passada voltaram pela de 220².
     - **O manifesto guarda caminhos absolutos.** Com a worktree apagada, o `processar_liga.py` pulou calado 17 rostos da en: conferir o
       "fim: N rostos" contra o manifesto.
+    - **Homônimo da mesma profissão: a idade não ajuda.** O item do Wikidata é o certo e a foto não é (o pai Luis Milla, o Rodrigo Mora do Peñarol, o João Mário do Benfica). Só a página do arquivo (a descrição, a categoria e a data) separa. Na it, 4 das 6 fotos sem P18 eram de outra pessoa.
+    - **O original de um recorte é a mesma foto.** A recusada "X (cropped).jpg" voltava na busca como "X.jpg"; o `BUSCA_EXCLUI` passou a valer sem o "(cropped…)".
+    - **A escolha não confere a forma.** O F4 (um triângulo da pele esticado além de 2,5×) reprovou o Bisseck só depois da rodada da liga: rodar o `teste-rostos-reais` da liga antes da medida no jogo.
+    - **O tom lavado só aparece olhando.** O rosto bem mais claro que a foto, na pele média ou escura (Curtis Jones, Kalulu, Djibril Sow), passa na régua: o C35 compara o rosto com o corpo, os dois tirados da textura. O close no jogo pegou o que a folha deixou passar.
 - **O mocap da locomoção** (Etapa 5.3, fase 3a: itens 50 e 51, PR #662; dono, 29/11: "aumente em 100% a taxa de realismo dos
   jogadores ... de uma forma equilibrada e realista"; contrato "Mocap — Etapa 5.3", `PESQUISA-ETAPA5.md` "Etapa 5.3a/5.3b — o mocap
   da locomoção"; as escolhas no "Depende do dono" 38): só desenho (fecho 0, hashes IGUAIS, nada no `config.js`, no `anim.js` nem na

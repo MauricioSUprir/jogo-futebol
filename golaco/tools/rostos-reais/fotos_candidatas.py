@@ -14,7 +14,8 @@
 # recorte em <saida>/<chave>/NN.jpg) e as 'vistos'. Quem escolhe entre elas é a medida (README, 4d).
 # Uso: python -I fotos_candidatas.py <CREDITOS-imagens.md> <face_landmarker.task> <pasta das fotos do TM> <saida_dir> <arquivo_tm>...
 #   ambiente: FOTO_SFACE, FOTO_YUNET (os .onnx do OpenCV Zoo); BUSCA_N (candidatas avaliadas por jogador, 40); BUSCA_OK (para
-#   depois de N boas, 6); BUSCA_EXCLUI (títulos a pular, separados por |: as fotos já usadas); FOTO_YAW/FOTO_SORRISO como no
+#   depois de N boas, 6); BUSCA_EXCLUI (títulos a pular, separados por |: as fotos já usadas; o original e os outros
+#   recortes de um "(cropped)" também); FOTO_YAW/FOTO_SORRISO como no
 #   fotos_html.py; BUSCA_TM=1 põe a FOTO DO TM (o arquivo do Commons do CREDITOS-imagens.md) em resolução maior na frente da fila
 #   e, sem ela, a própria foto do TM (220²; README, 4d e 4e) — as duas pela régua da foto do TM (escolher_fotos.py neutra_tm);
 #   BUSCA_SO_TM=1 = só ela (sem o Wikidata, a categoria nem a busca: a 1ª passada de uma liga nova, item 54)
@@ -191,6 +192,10 @@ BUSCA_TM, SO_TM = os.environ.get('BUSCA_TM') == '1' or os.environ.get('BUSCA_SO_
 IDENT = 0.40
 NCAND, NOK = int(os.environ.get('BUSCA_N', 40)), int(os.environ.get('BUSCA_OK', 6))
 EXCLUI = set(x for x in os.environ.get('BUSCA_EXCLUI', '').split('|') if x)
+# (11/12, a Serie A) o original de um recorte é a MESMA foto: a recusada "X (cropped).jpg" voltava como "X.jpg" na busca
+# inteira (o Koni De Winter, o Ché Adams e o Scamacca); um título vale também sem o "(cropped…)" — e os outros recortes dele
+sem_recorte = lambda t: re.sub(r' \(cropped[^)]*\)', '', t)
+EXCLUI_BASE = {sem_recorte(x) for x in EXCLUI}
 sem_acento = lambda x: unicodedata.normalize('NFD', x).encode('ascii', 'ignore').decode().lower()
 def busca_imagens(q, fichas):
     b = pegar('https://commons.wikimedia.org/w/index.php?' + urllib.parse.urlencode({'search': q, 'title': 'Special:MediaSearch', 'type': 'image'}))
@@ -245,7 +250,7 @@ for arq in ALVOS:
     ref_id = identidade(cv2.imread(os.path.join(REF, arq)))
     cands = []
     for t, ano in arquivos.items():
-        if t in EXCLUI or DOC.search(t): continue
+        if t in EXCLUI or sem_recorte(t) in EXCLUI_BASE or DOC.search(t): continue
         dn = data_do_nome(t)
         dt = dn if dn and (not ano or dn[0] == ano) else ((ano, 0, 0) if ano else None)
         cands.append({'titulo': t, 'data': dt})

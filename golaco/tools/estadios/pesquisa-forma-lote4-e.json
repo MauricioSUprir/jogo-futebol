@@ -1,0 +1,900 @@
+[
+ {
+  "chave": "allianz field",
+  "lote": 4,
+  "nome_oficial": "Allianz Field",
+  "capacidade": 19400,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, com o nível dos clubes."
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North End",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "O Brew Hall e o placar manual (Wikipédia)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Wonderwall",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A arquibancada de pé de 2.920 torcedores atrás do gol sul, 34,9% de inclinação (Wikipédia)."
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "membrana",
+   "cor": "#eef0f0",
+   "sustentacao": "trelica",
+   "altura_m": 30,
+   "notas": "O anel de cobertura em volta (a foto do TM); os cantos baixos, a expansão futura (Wikipédia)."
+  },
+  "fachada": {
+   "estilo": "membrana",
+   "cor": "#eef0f0",
+   "cor2": "#8a9399",
+   "descricao": "A malha de polímero clara em volta, acesa por LEDs que mudam de cor (Wikipédia).",
+   "led": "#8cd2f4"
+  },
+  "cadeiras": {
+   "cores": [
+    "#3b4246",
+    "#8cd2f4"
+   ],
+   "padrao": "misto",
+   "texto": "Cinza-escuro com o azul-claro do Minnesota United"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Midway de Saint Paul, entre a Snelling Avenue e a rodovia I-94.",
+   "marcos": [
+    "Snelling Avenue"
+   ]
+  },
+  "orientacao_graus": 179.9,
+  "foto_confere": true,
+  "notas": "Estádio em anel (Populous, 2019) com os cantos baixos (Wikipédia: 24.474 lugares quando fecharem); OSM: diagonais 36–38 m.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Allianz_Field",
+   "http://www.wikidata.org/wiki/Q22096631",
+   "https://www.openstreetmap.org/way/588533245",
+   "https://www.openstreetmap.org/way/588533251",
+   "foto do TM (us-minnesota-united.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "children s mercy park",
+  "lote": 4,
+  "nome_oficial": "Children's Mercy Park",
+  "capacidade": 18467,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, com os camarotes."
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "The Cauldron",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A torcida organizada atrás do gol norte."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South End",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "policarbonato",
+   "cor": "#c9dcea",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "O teto de painéis translúcidos azulados sobre treliças, em volta (a foto aérea do TM)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#a9b0b6",
+   "cor2": "#93b1d7",
+   "descricao": "Metal e vidro com o azul do Sporting Kansas City.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#93b1d7",
+    "#0c2340"
+   ],
+   "padrao": "misto",
+   "texto": "Azul-claro e azul-marinho do Sporting KC"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Village West de Kansas City (Kansas), ao lado do autódromo e de estacionamentos.",
+   "marcos": [
+    "Kansas Speedway"
+   ]
+  },
+  "orientacao_graus": 52.9,
+  "foto_confere": true,
+  "notas": "Bacia fechada de um anel com o teto em volta (a foto aérea do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Sporting_Park",
+   "http://www.wikidata.org/wiki/Q1787141",
+   "https://www.openstreetmap.org/way/195234182",
+   "https://www.openstreetmap.org/way/195234186",
+   "foto do TM (us-sporting-kansas-city.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "dick s sporting goods park",
+  "lote": 4,
+  "nome_oficial": "Dick's Sporting Goods Park",
+  "capacidade": 18061,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, com o teto de várias águas em pirâmide (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North End",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South End",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Só a oeste coberta (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#8b3a2e",
+   "cor2": "#862633",
+   "descricao": "Tijolo e metal com o grená do Colorado Rapids.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#862633",
+    "#8bb8e8"
+   ],
+   "padrao": "misto",
+   "texto": "Grená e azul do Colorado Rapids"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Em Commerce City, entre campos de futebol e a reserva do Rocky Mountain Arsenal, com as Rochosas ao longe.",
+   "marcos": [
+    "Montanhas Rochosas"
+   ]
+  },
+  "orientacao_graus": 0.5,
+  "foto_confere": true,
+  "notas": "O estádio no meio de um complexo de 24 campos (OSM: o contorno do complexo); só a oeste coberta.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Dick%27s_Sporting_Goods_Park",
+   "http://www.wikidata.org/wiki/Q1210268",
+   "https://www.openstreetmap.org/way/626539832",
+   "https://www.openstreetmap.org/way/547800355",
+   "foto do TM (us-colorado-rapids.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "subaru park",
+  "lote": 4,
+  "nome_oficial": "Subaru Park",
+  "capacidade": 18500,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Opposite Stand",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "River End",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Os Sons of Ben, de frente para o rio Delaware."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Toyota End",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "As laterais com as treliças brancas à mostra (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#8b3a2e",
+   "cor2": "#0c2340",
+   "descricao": "Tijolo e vidro com o azul-marinho do Philadelphia Union.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#0c2340",
+    "#b19b69"
+   ],
+   "padrao": "misto",
+   "texto": "Azul-marinho e dourado do Philadelphia Union"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Em Chester, na margem do rio Delaware, ao pé da ponte Commodore Barry.",
+   "marcos": [
+    "rio Delaware",
+    "ponte Commodore Barry"
+   ]
+  },
+  "orientacao_graus": 171.2,
+  "foto_confere": true,
+  "notas": "Bacia fechada de um anel, as laterais cobertas (OSM: arquibancadas de 100 × 22 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Subaru_Park",
+   "http://www.wikidata.org/wiki/Q1637843",
+   "https://www.openstreetmap.org/way/158031721",
+   "https://www.openstreetmap.org/way/182552791",
+   "foto do TM (us-philadelphia-union.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "city light stadium",
+  "lote": 4,
+  "nome_oficial": "JFE Harenokuni Stadium",
+  "capacidade": 15479,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 13,
+    "profundidade_m": 17,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, coberta (OSM: 185 × 52 m, 2 andares; foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Stand",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 186 × 37 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "Só a principal coberta (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d0c4",
+   "cor2": "#7b1f2a",
+   "descricao": "Concreto claro com o carmim do Fagiano Okayama.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#4a5056",
+    "#7b1f2a"
+   ],
+   "padrao": "misto",
+   "texto": "Cinza-escuro com o carmim do Fagiano (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Parque Esportivo da Província de Okayama.",
+   "marcos": [
+    "Parque Esportivo de Okayama"
+   ]
+  },
+  "orientacao_graus": 175.9,
+  "foto_confere": true,
+  "notas": "Estádio de atletismo com a pista vermelha (foto do TM); o nome de hoje é JFE Harenokuni Stadium (Wikipédia). Profundidades × 0,65 pela capacidade (a grade do jogo ficava em 1,48 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/JFE_Harenokuni_Stadium",
+   "http://www.wikidata.org/wiki/Q5363497",
+   "https://www.openstreetmap.org/way/664203596",
+   "https://www.openstreetmap.org/way/303176396",
+   "foto do TM (jp-fagiano-okayama.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "fukuda denshi arena",
+  "lote": 4,
+  "nome_oficial": "Fukuda Denshi Arena",
+  "capacidade": 19781,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Stand",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Stand",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "membrana",
+   "cor": "#eeeeea",
+   "sustentacao": "mastros",
+   "altura_m": 30,
+   "notas": "O teto branco em volta preso a mastros em V (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#c8ccd0",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto aparente com as escadas por fora (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#ffd200",
+    "#1f7a3a"
+   ],
+   "padrao": "setores",
+   "texto": "Amarelo e verde do JEF United"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "Em Kawasaki-chō, Chiba, na zona industrial da baía de Tóquio.",
+   "marcos": [
+    "baía de Tóquio"
+   ]
+  },
+  "orientacao_graus": 169.6,
+  "foto_confere": true,
+  "notas": "Estádio de futebol de 2005 (Nihonsekkei), um anel em volta com o teto (OSM: diagonais 33–36 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Fukuda_Denshi_Arena",
+   "http://www.wikidata.org/wiki/Q1137281",
+   "https://www.openstreetmap.org/relation/2146987",
+   "https://www.openstreetmap.org/way/160452126",
+   "foto do TM (jp-jef-united-chiba.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "k s denki stadium mito",
+  "lote": 4,
+  "nome_oficial": "K's denki Stadium Mito",
+  "capacidade": 12000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Coberta pelo teto de treliça em arco (OSM: 170 × 53 m; foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Stand",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 151 × 22 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "trelica",
+   "altura_m": 22,
+   "notas": "Só a principal coberta (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d0c4",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul do Mito HollyHock (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No parque esportivo de Mito.",
+   "marcos": []
+  },
+  "orientacao_graus": 31.3,
+  "foto_confere": true,
+  "notas": "Estádio de atletismo com a pista (foto do TM); 10.152 lugares na Wikipédia, a base dá 12.000. Profundidades × 0,65 pela capacidade (a grade do jogo ficava em 1,46 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/K%27s_denki_Stadium_Mito",
+   "http://www.wikidata.org/wiki/Q11548615",
+   "https://www.openstreetmap.org/way/89869259",
+   "https://www.openstreetmap.org/way/357065057",
+   "foto do TM (jp-mito-hollyhock.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "machida gion stadium",
+  "lote": 4,
+  "nome_oficial": "Machida GION Stadium",
+  "capacidade": 15489,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Palace",
+    "aneis": 2,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, de 6 andares (OSM: 121 × 38 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Palace",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 15,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Ampliada em 2021, com teto no meio (OSM: 136 × 35 m, teto de 54 m)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 9,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 9,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "As laterais cobertas no meio (OSM).",
+   "comprimento_m": 60
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d0c4",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#ef7d1a"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e laranja (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No Parque Nozuta, entre os morros de Machida (Tóquio).",
+   "marcos": [
+    "Parque Nozuta"
+   ]
+  },
+  "orientacao_graus": 119.7,
+  "foto_confere": true,
+  "notas": "Estádio de atletismo com a pista (foto do TM), ampliado em 2021 (Wikipédia). Profundidades × 0,75 pela capacidade (a grade do jogo ficava em 1,26 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Machida_GION_Stadium",
+   "http://www.wikidata.org/wiki/Q6723564",
+   "https://www.openstreetmap.org/way/1426589294",
+   "https://www.openstreetmap.org/way/395037112",
+   "foto do TM (jp-machida-zelvia.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "sankyo frontier kashiwa stadium",
+  "lote": 4,
+  "nome_oficial": "Sankyo Frontier Kashiwa Stadium",
+  "capacidade": 15349,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 4.5,
+   "fundo": 5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 1,
+    "altura_m": 17,
+    "profundidade_m": 23,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A única coberta (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Back Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Hitachidai",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 17,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A arquibancada de pé da torcida amarela."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Stand",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 17,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 16,
+   "notas": "Só a principal coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d0c4",
+   "cor2": "#ffd200",
+   "descricao": "Concreto claro com o amarelo do Kashiwa Reysol.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#ffd200",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e preto do Reysol (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Kashiwa, entre casas e a fábrica da Hitachi.",
+   "marcos": []
+  },
+  "orientacao_graus": 132.0,
+  "foto_confere": true,
+  "notas": "Estádio de futebol apertado: a torcida a poucos metros do campo (OSM: 12–28 m além das linhas; cantos abertos, diagonais 4–17 m). Profundidades × 1,45 pela capacidade (a grade do jogo ficava em 0,68 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Sankyo_Frontier_Kashiwa_Stadium",
+   "http://www.wikidata.org/wiki/Q1366075",
+   "https://www.openstreetmap.org/way/463900052",
+   "https://www.openstreetmap.org/way/594178841",
+   "foto do TM (jp-kashiwa-reysol.jpg)"
+  ],
+  "confianca": "alta"
+ }
+]

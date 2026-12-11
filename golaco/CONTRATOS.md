@@ -3736,10 +3736,15 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
   estr}, fach: {estilo, cor, cor2, led}, cad: [cores], padrao, marcas: [{tipo, lado?, n?, alto?, cor?}], entorno: {tipo,
   relevo, agua, lado?}, pistaCor?, piso?, orientacao?, capacidade, letreiro}`, gerado por `tools/estadios/gerar-formas.mjs` a
   partir da pesquisa (`tools/estadios/pesquisa-forma-*.json`: os agentes com a foto do TM e 2+ fontes por estádio) e dos
-  ajustes da revisão contra as fotos (`tools/estadios/ajustes-forma.json`, por cima).
+  ajustes da revisão contra as fotos (`tools/estadios/ajustes-forma.json`, por cima). Regras do gerador pelo `lote` da
+  entrada da pesquisa (as formas dos lotes já revistos ficam iguais byte a byte): a 2ª cor dos painéis neutra (`cor2Paineis`,
+  lote ≥ 3) e, com a cobertura parcial ou nenhuma e sem `torres_luz` na pesquisa, as 2 torres de luz do lado de lá (lote ≥ 4:
+  sem elas o desenho põe um poste a cada 7,5° no alto das arquibancadas descobertas — uma cerca no plano de dentro e no geral
+  do pré-jogo — e, na família `pequeno`, as 4 torres de canto, 2 delas do lado de cá).
 - **Campos da revisão** (21/10, os defeitos repetidos que a revisão contra as fotos achou): `cob.comp` (m coberto no meio de
   cada lado coberto: a marquise só no centro da principal; `cobEm` devolve null fora dele, a chapa, os sólidos e a sombra
-  seguem); `fach.estilo 'talude'` (o barranco de grama — ou de pedra, com a cor escura — do topo da arquibancada ao chão,
+  seguem; desde o lote 4 do item 55 o gerador lê da pesquisa, `cobertura.comprimento_m`, e sem ele a chave nem entra);
+  `fach.estilo 'talude'` (o barranco de grama — ou de pedra, com a cor escura — do topo da arquibancada ao chão,
   `dTal` = 0,95 × a altura, 5–20 m, com a escadaria; a fachada vira esse barranco, o `rFach` passa a ser a base dele e a
   entrada principal é o bloco `portal` com a placa no lado de cá); `fach.casca false` (a membrana sem a casca abaulada); o
   `concreto` é o MURO do estádio (pilares a cada 6 m, a fresta de ventilação no alto, uma seteira por pano: antes as
@@ -3755,7 +3760,7 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
   lugares no degrau e fora dos sólidos, G3 festa, G4 câmera de TV, G5 trilhos do pré-jogo, G6 clássico, G7 desempenho, G8 sem
   forma nada muda, G9 os homônimos: o da mesma cidade com a forma da principal e os do Brasil com forma válida — os de outra
   cidade com forma entram em G1–G7 como "<chave>|<cidade>"; G10 os lotes entregues do item 55, a lista FIXA de cada lote em
-  `tools/estadios/lotes.json`, e toda entrada acima do `piso` do menor lote entregue — 30 mil no lote 2, 20 mil no lote 3 — com
+  `tools/estadios/lotes.json`, e toda entrada acima do `piso` do menor lote entregue — 30 mil no lote 2, 20 mil no lote 3, 10 mil no lote 4 — com
   forma válida); `teste-prejogo` item 14 com os Aflitos;
   prints de conferência `tools/prints-estadios.mjs` (`--retomar`, `--dpr`).
 - **O forro da cobertura** (revisão do lote 2 do item 55): a face virada para baixo só recebe a luz do hemisfério de baixo, a
@@ -4956,9 +4961,7 @@ matemática pelo MD, sem sorteio). A P2 (os estilos do pênalti, o goleiro na li
   SUA distância, ângulo e velocidade dentro da faixa, pelo id — `fracDoJogador`) e pelo pé que bate (`pePreferido`; o ponto
   fica do lado do pé de apoio): pênalti 4–5 m a 25–35°; tiro livre com chute a gol (direto, a ≤ 30 m, dentro da largura da
   área) como o pênalti; o de passe/lançamento 2,6–3,2 m a 20–30°; escanteio 2,5–4 m a 25–40°; tiro de meta longo 4–5,5 m a
-  30–40° e curto 2,5–3 m (o curto pela escolha da IA, `pr.curta`; a pessoa sempre o longo; a IA pelo controlado — a demo, o
-  bit IA do online, o Simular o resto: a marca da IA na entrada do time, `m.iaNaEntrada` — pela escolha da IA desde o item
-  143, 11/12). O ponto nunca passa das placas
+  30–40° e curto 2,5–3 m (o curto pela escolha da IA, `pr.curta`; a pessoa sempre o longo). O ponto nunca passa das placas
   (`borda`) nem fica dentro do gol (`linhaGol`): a distância encolhe na mesma reta (≥ 1,8 m). O pé de apoio tem o ponto dele:
   `apoio.lado` 0,3 m ao lado do centro da bola e `apoio.atras` 0,08 m atrás.
 - **Os estados** (`ESTADOS_CORRIDA`): `'espera'` — o cobrador ('parado', sem `j.guia`) no ponto de partida; a pessoa mira e
@@ -5064,23 +5067,6 @@ matemática pelo MD, sem sorteio). A P2 (os estilos do pênalti, o goleiro na li
   também) e sem as DUAS guardas do apoio e do voo (o `ritmoVoo` também com um pé no chão e `vooMin` 0: 0,141 m) reprovam; uma
   delas sozinha cobre a outra nestas cenas (só o apoio esticado: 0,100 m, porque com o voo ≥ 0,8 o apoio estica no máximo a
   0,93× o natural; só o voo sem piso: 0,110 m) — as duas ficam (o apoio natural é o mecanismo; o piso do voo evita o salto).
-  C12 (item 143, 11/12) o tiro de meta pelo alvo: num canhão de 2 × cenas tiros de meta na IA, na demo e no bit IA dos dois
-  humanos, o passe curto sai sempre da corrida curta (o perfil `tiroDeMetaCurto`) e chega à bola em ≤ 1,3 s do começo da
-  corrida; o longo em ≤ 1,8 s (o alvo que muda do começo ao contato fica informativo). Na main ae038099: 40 de 60 passes curtos
-  do ponto do longo (a demo e o online: 20 de 20 cada), 1,68 s; agora 0 de 60, 1,18 s.
-- **O tiro de meta da IA pelo controlado (item 143, 11/12).** A corrida do goleiro "que mudava de alvo" e levava ~1,9 s (o D2
-  do `teste-dois-humanos`: a bola rolava aos 6,07 s com a cobrança começada aos 4,1 s) não mudava de rumo: o `j.guia` vai no
-  eixo da cobrança do começo ao contato (o alvo, sim, é decidido de novo no contato — o zagueiro da saída curta que chegou —, e
-  isso não estica a corrida). O que a alongava era o PONTO DE PARTIDA: o `colocarNaCorrida` escolhia o perfil pelo controlado
-  do time humano (`pessoa`), sem olhar se quem cobra é a IA por ele (a demo, o bit IA do online, o Simular o resto: `iaCobra`
-  na entrada), e essa cobrança saía do ponto do longo da pessoa (4–5,5 m, 3,6–4,4 m/s: 4,8 m em 1,68 s) para bater a saída
-  curta que a IA sorteou na montagem. Agora, no tiro de meta, a marca da IA na entrada do time (`m.iaNaEntrada`, a do passo da
-  montagem) põe a cobrança na escolha da IA: o passe curto sai do curto (2,8 m em 1,18 s), como o da IA do time de fora. No
-  canhão (64 tiros de meta por caminho, sementes 3001+): a demo de 37 passes curtos do longo (1,68 s; a bola rolando na mediana
-  aos 4,47 s) a 0 (1,18 s; 4,20 s); a IA do time de fora igual. A pessoa (sem a marca) continua com o longo; o pênalti, o
-  escanteio e o tiro livre não mudam. Fica (outro item): a demo aperta o botão da cobrança num ciclo de 1 s contado da hora
-  prevista (`entradaCobranca`), então, depois da espera dos zagueiros, ela pode esperar até ~1 s mais o aperto — a IA do time de
-  fora decide no passo em que pode.
 
 ## Estilos de pênalti (item 70, P2; 01/11; contrato)
 
@@ -8117,7 +8103,7 @@ mudam. Pesquisa: `PESQUISA-ETAPA5.md` "O físico de cada jogador".
 Uma liga por PR, na ordem en, es, it, de, fr, pt, ar, nl (a 1ª: a Premier League, `en`). SÓ DESENHO (`fecho-hash --diff` 0,
 `hash-igual` e `hash-partida` IGUAIS) e só na edição pro com o corpo humano.
 
-- **A lista**: `main.js LIGAS_ROSTOS` (hoje `['br', 'en', 'es']`) é a única fonte. O `teste-rostos-reais` (R1–R9 e F2–F7 por liga;
+- **A lista**: `main.js LIGAS_ROSTOS` (hoje `['br', 'en', 'es', 'it']`) é a única fonte. O `teste-rostos-reais` (R1–R9 e F2–F7 por liga;
   o F1, o molde, uma vez), o `teste-cabelos` A5 e o `teste-corpo-tela` C20/C34/C35 leem a lista de lá. Liga nova = a entrada na
   lista + os assets + a cobertura mínima dela no F7 (`MIN_ROSTOS`) e no A5 (`MIN_FOTOS`).
 - **Só as ligas do pedido** (desde a 3ª liga, a La Liga; "Depende do dono" 56, L6): o jogo baixa o `<liga>.json` e o
@@ -8135,10 +8121,11 @@ Uma liga por PR, na ordem en, es, it, de, fr, pt, ar, nl (a 1ª: a Premier Leagu
 - **O cabelo da liga**: `<liga>-cabelo.json` (`tools/humano/cabelos_fotos.py` com a curadoria `tools/humano/cabelos-curadoria-
   <liga>.json`; todas as fotos da liga olhadas nas folhas de contato), o mesmo formato do br.
 - **A escolha da foto** de uma liga nova: a régua do ROSTO NOVO de "as fotos melhores" (nitidez ≥ 60, manchas v2 ≤ 8%, SFace ≥ 0,25,
-  o 1º lugar na galeria DA LIGA, o C20 em zero) e a folha das escolhidas olhada (`folha_escolhidas.py`). A 1ª passada é a foto do TM
+  o 1º lugar na galeria DA LIGA, o C20 em zero) e a folha das escolhidas olhada (`folha_escolhidas.py`); depois da rodada da liga,
+  o `teste-rostos-reais` dela (a forma que estica um triângulo da pele além de 2,5×, o F4, sai: o Yann Bisseck na it). A 1ª passada é a foto do TM
   em resolução maior (`fotos_candidatas.py BUSCA_SO_TM=1`, a régua da foto do TM); a 2ª, a busca inteira para quem ficou sem.
 - **A identidade da foto do TM** (`identidade_tm.py`): a foto do TM é a referência de identidade; antes de uma liga entrar, a foto
-  principal do item do Wikidata de cada jogador contra a do TM, e as duvidosas olhadas. Sem a P18 (na es, 11 das 16 erradas), a
+  principal do item do Wikidata de cada jogador contra a do TM, e as duvidosas olhadas. Sem a P18 (na es, 11 das 16 erradas; na it, 4 das 5), a
   página do arquivo (a descrição, as categorias e o item do Wikidata da categoria) e a idade (a do TM × o nascimento do item); as
   fotos parecidas demais entre dois jogadores (`--pares`). A foto do TM que é de outra pessoa sai do TM (o arquivo, a linha do
   `CREDITOS-imagens.md`, a entrada do `photo-index.js` e a cor do `cores-jogadores.json`; a altura do `fisico.js` fica: vem do
