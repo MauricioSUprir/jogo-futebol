@@ -506,20 +506,39 @@ const f1 = v => v.toFixed(1).replace('.', ','), f2 = v => (Number.isFinite(v) ? 
 // contagem de replays de PARADA por partida menos dispersa que a de Poisson (variância ÷ média 0,99 / 0,77 / 0,62 /
 // 0,84), e ele sai ACIMA do entre partidas medido nas 4 (0,352 / 0,344 / 0,374 / 0,388 × 0,347 / 0,314 / 0,317 / 0,384)
 // — a regra ficaria mais frouxa do que a amostra sustenta.
+// (11/12, CI do #681 com o item 143) A FOLGA DA TV (abaixo) também é uma estimativa da amostra: as bolas mortas que a TV
+// repetiria variam de partida para partida como os replays. Descontada do teto sem o erro dela, o veredito dependia do sorteio
+// das bolas mortas: nas sementes 1–48 a main tinha 0,611 por minuto (folga 0,54 ponto, z 0,91) e o item 143 0,566 (folga 0,25,
+// z 1,89) com o MESMO ar no teto (16,80 × 16,82%); nas 192 partidas de 1 a 192 a TV deu 0,562 × 0,555 e o teto 16,53 × 16,58%.
+// O ep do teto e do medido sai da MESMA linearização com a parte da folga dentro de cada partida (os replays e as bolas mortas
+// da partida andam juntos: a covariância entra), com kf = FID × d̄ (segundos de replay por bola morta que a TV repetiria a
+// mais) enquanto a folga é positiva; sem a régua da publicada (ou com a folga em 0), kf = 0 e nada muda.
+const longeTV = (await imp('config.js')).BARREIRA.longe;
+const tvPorPartida = res.map(r => r.mortas.reduce((b, q) => { const st = situacaoTV(q, longeTV); return b + (st ? st.p : 0); }, 0));
+const tvEsp = tvPorPartida.reduce((a, v) => a + v, 0);
+const tvMin = tvEsp / (jogoS / 60);
+const fmPub = arg('--fid-main', null), tmPub = arg('--tv-main', null);
+const fidPub = fmPub != null ? (v => (v > 3 ? v / 100 : v))(+String(fmPub).replace(',', '.')) : PADRAO ? FID_MAIN : null;
+const tvPub = tmPub != null ? +String(tmPub).replace(',', '.') : PADRAO ? TV_MAIN : null;
+const dPar = nEsp ? res.reduce((a, r) => a + r.durPar, 0) / nEsp : 0;
+const folgaTV = fidPub != null && tvPub != null ? 100 * Math.max(0, tvMin - tvPub) * fidPub * dPar / 60 : 0;
+const kfTV = folgaTV > 0 ? fidPub * dPar : 0;
 const epAr = (() => {
   const k = res.length, T = jogoS, desv = xs => { const m = xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length); return xs.reduce((a, d) => a + (d - m) ** 2, 0); };
   const vImp = desv(res.flatMap(r => r.dImp)), vPar = desv(res.flatMap(r => r.esperas.map(e => e.dur)));
   const vGol = res.reduce((a, r) => a + r.dGol.reduce((b, d) => b + (d - segGol) ** 2, 0), 0);
-  // o teto/piso com c gols por partida (c = null: o medido, com os gols da amostra)
-  return c => {
-    const H = (c == null ? ar : semGol + segGol * c * k) / T;
-    const u = r => (c == null ? r.durImp + r.durPar + r.durGol : r.durImp + r.durPar + c * segGol + c * k * (r.durGol - segGol * r.nGol) / nGol) - H * r.ticks / 60;
-    const ep = k > 1 ? Math.sqrt(k / (k - 1) * res.reduce((a, r) => a + u(r) ** 2, 0)) / T : 0;
+  // a parte da folga na partida i (segundos): kf × (as bolas mortas que a TV repetiria nela − as da publicada no tempo dela)
+  const fol = (i, kf) => (kf ? kf * (tvPorPartida[i] - tvPub * res[i].ticks / 3600) : 0);
+  // o teto/piso com c gols por partida (c = null: o medido, com os gols da amostra); kf: a folga dentro da conta (o teto e o medido)
+  return (c, kf = 0) => {
+    const H = ((c == null ? ar : semGol + segGol * c * k) - res.reduce((a, r, i) => a + fol(i, kf), 0)) / T;
+    const u = (r, i) => (c == null ? r.durImp + r.durPar + r.durGol : r.durImp + r.durPar + c * segGol + c * k * (r.durGol - segGol * r.nGol) / nGol) - fol(i, kf) - H * r.ticks / 60;
+    const ep = k > 1 ? Math.sqrt(k / (k - 1) * res.reduce((a, r, i) => a + u(r, i) ** 2, 0)) / T : 0;
     const piso = Math.sqrt(vImp + vPar + (c == null ? vGol : (c * k / nGol) ** 2 * vGol)) / T;
     return { ep: 100 * ep, piso: 100 * piso, e: 100 * Math.max(ep, piso) };
   };
 })();
-const [eLo, eHi, eMed] = nGol > 0 ? [epAr(2.3), epAr(3.5), epAr(null)] : [{}, {}, {}];
+const [eLo, eHi, eMed] = nGol > 0 ? [epAr(2.3), epAr(3.5, kfTV), epAr(null, kfTV)] : [{}, {}, {}];
 // (02/12, itens 28 e 75: o carrinho da IA e as faltas no alto e no escanteio) O TETO REFEITO PELA FIDELIDADE. Os replays de
 // parada valem pela FIDELIDADE À TV (decisão do dono de 28/10, abaixo): a partida com mais faltas de verdade (0,31 → 0,36 por
 // minuto de bola rolando; o real ~0,40) tem mais bolas mortas que a TV repetiria — nas sementes 1–48, os replays que a TV
@@ -531,14 +550,6 @@ const [eLo, eHi, eMed] = nGol > 0 ? [epAr(2.3), epAr(3.5), epAr(null)] : [{}, {}
 // --tv-main), a folga é 0: a regra de antes. O que a folga NÃO cobre continua reprovando: o replay do gol e o do impedimento
 // mais longos, mais replays por bola morta que a publicada (a fidelidade sobe e a folga não), e bolas mortas a mais que a TV
 // não repetiria. Sem ela o PR reprovava o teto (16,80%, z 2,79; a E1 16,29%, z 0,87).
-const longeTV = (await imp('config.js')).BARREIRA.longe;
-const tvEsp = res.reduce((a, r) => a + r.mortas.reduce((b, q) => { const st = situacaoTV(q, longeTV); return b + (st ? st.p : 0); }, 0), 0);
-const tvMin = tvEsp / (jogoS / 60);
-const fmPub = arg('--fid-main', null), tmPub = arg('--tv-main', null);
-const fidPub = fmPub != null ? (v => (v > 3 ? v / 100 : v))(+String(fmPub).replace(',', '.')) : PADRAO ? FID_MAIN : null;
-const tvPub = tmPub != null ? +String(tmPub).replace(',', '.') : PADRAO ? TV_MAIN : null;
-const dPar = nEsp ? res.reduce((a, r) => a + r.durPar, 0) / nEsp : 0;
-const folgaTV = fidPub != null && tvPub != null ? 100 * Math.max(0, tvMin - tvPub) * fidPub * dPar / 60 : 0;
 const zLo = (arLo - 8) / eLo.e, zHi = (arHi - folgaTV - 16) / eHi.e, zMed = (fat - folgaTV - 16) / eMed.e;
 const f3 = v => (Number.isFinite(v) ? v.toFixed(3).replace('.', ',') : '—');
 reg('P3 o ar em replay (gol + impedimento + paradas) / o tempo de jogo, com 2,3–3,5 gols por partida',
