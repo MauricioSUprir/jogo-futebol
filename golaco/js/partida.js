@@ -1047,6 +1047,12 @@ function iaPodeCobrar(m, ant = 0) {
   return zonaLivre(m, t) || limite;
 }
 
+/** A IA (ou a demo pelo humano) já pode cobrar a parada de agora? (testes: tools/teste-corrida-cobranca.mjs C13) */
+export function iaPodeCobrarAgora(m) {
+  const pr = m.parada;
+  return !!pr && !pr.rolou && pr.cobrador != null && iaPodeCobrar(m, antecipa(pr));
+}
+
 /** Quem recebe o toque curto do indireto (pr.rolador) já está ao lado da bola (a ≤ 1 m do lugar dele)? */
 function roladorNoLugar(m, pr) {
   const o = jogadorPorId(m, pr.rolador);
@@ -1231,11 +1237,13 @@ export function entradaCobranca(m, j) {
   const ant = antecipa(pr);
   if (!iaPodeCobrar(m, ant)) return { x: a.dx, z: a.dz, botoes: 0 };
   const k = Math.max(2, Math.round(a.forca * ACOES.cargaCheia / PASSO));
-  // (item 145) o ciclo do aperto conta do 1º tick em que a cobrança pode sair (pr.iaPodeDesde, marcado no cobrar; null = é
-  // agora): contado de pronta + atraso, a espera dos zagueiros, da zona livre ou de quem recebe o toque curto deixava o 1º
-  // aperto no meio do ciclo, e a bola rolava até ~1 s depois de poder (o D2 do teste-dois-humanos: aos 6,00 s com a corrida
-  // começada aos 4,83 s)
-  const fase = (m.tick - (pr.iaPodeDesde ?? m.tick)) % seg(PARTIDA.repeteCobranca);
+  // (item 145) o 1º tick em que a cobrança pode sair (pr.iaPodeDesde, marcado no cobrar; null = é agora) caindo FORA da
+  // janela do aperto do ciclo contado de pronta + atraso − antecipação (a espera dos zagueiros, da zona livre ou de quem
+  // recebe o toque curto) recomeça o ciclo nele: antes o 1º aperto esperava o próximo ciclo e a bola rolava até ~1 s depois
+  // de poder (o D2 do teste-dois-humanos: aos 6,00 s com a corrida começada aos 4,83 s). Dentro da janela (o pênalti, que
+  // só corre no apito), o ciclo de sempre (o C5 do teste-corrida-cobranca)
+  const t0 = pr.pronta + pr.atraso - ant, ciclo = seg(PARTIDA.repeteCobranca), tp = pr.iaPodeDesde ?? m.tick;
+  const fase = (m.tick - ((tp - t0) % ciclo < k ? t0 : tp)) % ciclo;
   return { x: a.dx, z: a.dz, botoes: fase < k ? BOTAO_ACAO[a.tipo] : 0 };
 }
 
