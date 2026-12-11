@@ -234,6 +234,29 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
      apagada, o `processar_liga.py` pula calado quem não acha o arquivo (17 da en na 1ª rodada de 11/12): conferir o "fim: N
      rostos" contra o manifesto, e trocar o caminho antes de refazer.
    - **A licença dupla**: o GFDL com o CC BY-SA na mesma página (o Raúl Moro, o Orel Mangala) vai aos créditos como o CC BY-SA.
+     Ainda à mão: o `processar_liga.py` escreve a 1ª licença da página (o Marc-Oliver Kempf, na it, saiu "GFDL"; corrigido no índice
+     e nos créditos).
+   - **A Serie A (`it`, 11/12; a 3ª das outras ligas).** 60 rostos de 286 fotos do TM (as 291 menos as 5 de outras pessoas, tiradas
+     do TM):
+     - 49 da 1ª passada: 90 com candidata (70 pela grande, 20 pela de 220²), 68 passaram na régua e a folha recusou 18;
+     - 11 da busca inteira com a categoria e da 2ª volta de 40: 55 jogadores com candidata (70 candidatas), 19 passaram na régua e a
+       folha recusou 7;
+     - depois da folha saíram mais 2: o Yann Bisseck (a forma esticava 2 triângulos da pele 2,6×: o F4 do `teste-rostos-reais`, que a
+       escolha não confere) e o Djibril Sow (o tom lavado que a folha deixou passar; o 8º da galeria no jogo).
+     No render, SFace 0,074 (a cabeça genérica) → 0,423, ≥ 0,40 0% → 62%, confusão 285/286 → 0/60; no jogo, 0,502 (os 11 de outra
+     foto: 0,364), confusão 2/60 (o Kevin De Bruyne 2º por 0,002 e o Jay Idzes 3º, os dois da busca). Manchas v2 mediana 2,13% e p90
+     4,53%; C35 mediana 0,51; C20 zero; a pasta `it` com 2,75 MB. O cabelo das 286 fotos olhado (175 mudados).
+   - **As 5 fotos erradas da it** (a P18 igual à foto do TM em 230 de 291; 6 sem P18, e 4 DELAS eram de outra pessoa): o Billy
+     Gilmour (o jogador de hóquei do Ottawa Hockey Club; SFace 0,057 contra a P18), o Rodrigo Mora (o uruguaio do Peñarol, de 2012),
+     o Luis Milla (o pai: a categoria do Commons é a do nascido em 1966), o Thomas Kristensen (o jogador de handebol) e o João Mário
+     (o do Benfica, nascido em 1993). Nos homônimos da MESMA profissão a idade não ajuda — o item do Wikidata é o certo e a foto não:
+     só a página do arquivo (a descrição, a categoria, a data) separa.
+   - **O original do recorte é a mesma foto** (11/12): a foto recusada "X (cropped).jpg" voltava na busca inteira como "X.jpg" (o Koni
+     De Winter, o Ché Adams e o Scamacca, recusados de novo na folha). O `BUSCA_EXCLUI` vale também sem o "(cropped…)"
+     (`fotos_candidatas.py sem_recorte`), e os outros recortes do mesmo original junto.
+   - **O tom lavado** (o rosto da textura bem mais claro que a foto, na pele média ou escura: o Curtis Jones, o Pierre Kalulu e o
+     Djibril Sow) só aparece olhando a folha ou no jogo: a régua não compara o tom da textura com a foto do TM (o C35 é o rosto × o
+     corpo, os dois tirados da textura).
 5. **`avaliar_sface.py`: a medida.** O SFace entre o render de frente da cabeça com o rosto (e a forma) e a foto do TM; a
    confusão contra a galeria de todas as fotos do TM da liga. `--sem-forma` mede a cabeça única.
 
