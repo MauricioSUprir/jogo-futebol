@@ -1185,7 +1185,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     mesmas sementes é OUTRA amostra quando a partida diverge; a meta acima do nível entregue (o V3 em 2,1 com a main em 1,97)
     reprova ~1 em 5 mudanças da IA × IA por sorteio; medida pela caixa da tela depende da pose (o par de costas): medir pelas
     juntas da pose desenhada; texto que fica < 1 s na tela se vigia por MutationObserver, não por polling.
-- **As fotos de fundo do menu do TM (item 146, PR #685; "Depende do dono" 67):** os `legacy-total-match/assets/estadios/st-<número>.jpg`
+- **As fotos de fundo do menu do TM (item 146, PR #685; "Depende do dono" 65):** os `legacy-total-match/assets/estadios/st-<número>.jpg`
   vêm do Pexels (o número é o da foto lá; licença do Pexels: uso livre, sem atribuição obrigatória, NÃO é Creative Commons): a linha
   de cada uma na seção "Estádios — fundos do menu" do `CREDITOS-imagens.md` com o autor e a página; o K8 do `testar-creditos.mjs`
   cobra. Foto nova de fundo: preferir o Commons com licença CC; do Pexels, conferir a página (as fotos saem de lá: a 9735500 deu 404).
