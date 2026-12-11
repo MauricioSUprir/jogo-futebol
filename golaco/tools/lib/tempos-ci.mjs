@@ -52,7 +52,7 @@ export const TEMPOS_NODE = {
   'teste-rede-veu.mjs': 3,
   'teste-gramado.mjs': 5, // item 45, C4: medido 4,5 s aqui sozinho (a maior parte no GLSL interpretado em 140 mil x)
   'teste-ritmo-desenho.mjs': 1, // item 45, C12 e C13: medido 0,35 s aqui sozinho
-  'teste-camera.mjs': 290, // item 66: S ~1 s, G ~37 s (o G5 com as 32 bandeiras de mastro e os sinalizadores — a fumaça de toda a queima — nos 233 estádios com forma desde o lote 2 do item 55; eram 106: revisão R2 do item 65), P 10 partidas inteiras em 2 processos (~56 s aqui numa máquina de 4 vCPU sozinha), T 8 do Rumo ao Estrelato (~40 s), L 3 do Livre (~20 s); + P2 a aproximada e o PC em pé (item 85: 10 partidas, ~45 s) e L2 o Livre de verdade (item 86: 6 × 3 min, ~40 s)
+  'teste-camera.mjs': 310, // item 66: S ~1 s, G ~55 s (o G5 com as 32 bandeiras de mastro e os sinalizadores — a fumaça de toda a queima — nos 345 estádios com forma desde o lote 3 do item 55, 66 s aqui com a máquina carregada; eram 233 no lote 2 e 106 antes: revisão R2 do item 65), P 10 partidas inteiras em 2 processos (~56 s aqui numa máquina de 4 vCPU sozinha), T 8 do Rumo ao Estrelato (~40 s), L 3 do Livre (~20 s); + P2 a aproximada e o PC em pé (item 85: 10 partidas, ~45 s) e L2 o Livre de verdade (item 86: 6 × 3 min, ~40 s)
   'teste-torcida.mjs': 12, // item 69, PR 3: + H (o assamento 2×, o Banorte: ~+1,5 s aqui)
   'teste-replay-anel.mjs': 715, // (C3: + G18, o canhão de 60 cruzamentos gravado no anel: ~25 s)
   'teste-replay-paradas.mjs': 680, // 28/10: 24 → 48 partidas (localmente 623–640 s com 2 processos; as 24, 285–315 s)
@@ -107,12 +107,12 @@ export const TEMPOS_NODE = {
   'teste-escalacao-campo.mjs': 0.5, // item 29 (medido: ~0,3 s aqui)
   'teste-identidade.mjs': 1,
   'teste-estadio-forma.mjs': 1,
-  'teste-estadio-generico.mjs': 150, // item 69: a grade das cadeiras nos lugares (+~0,15 s por estádio); lote 2 do item 55: 238 casos, medido 131 s aqui com a máquina carregada (eram 110)
-  'teste-sombra-estadio.mjs': 35, // item 46 (medido: ~25 s aqui com outro teste rodando; 29 estádios × 900 pontos com o raio até o sol); lote 2 do item 55: a amostra cresce com a base (51 s aqui com a máquina carregada)
+  'teste-estadio-generico.mjs': 165, // item 69: a grade das cadeiras nos lugares (+~0,15 s por estádio); lote 2 do item 55: 238 casos, medido 131 s aqui com a máquina carregada (eram 110); lote 3: 350 casos, 141 s aqui com a carga em 27
+  'teste-sombra-estadio.mjs': 50, // item 46 (medido: ~25 s aqui com outro teste rodando; 29 estádios × 900 pontos com o raio até o sol); lote 2 do item 55: a amostra cresce com a base (51 s aqui com a máquina carregada); lote 3: 345 formas, 43 s aqui com a carga em 10
   'teste-cadeiras.mjs': 30, // item 69 (estimado: ~20 s aqui sozinho; as 104 genéricas)
-  'teste-cadeiras-estadios.mjs': 85, // item 69, PR 4 (medido: 33 s aqui com 3 linhas de execução — ocupa 3 vagas; ~70 s numa só); lote 2 do item 55: 232 genéricas (eram 104), 170 s aqui com a máquina carregada
+  'teste-cadeiras-estadios.mjs': 125, // item 69, PR 4 (medido: 33 s aqui com 3 linhas de execução — ocupa 3 vagas; ~70 s numa só); lote 2 do item 55: 232 genéricas (eram 104), 170 s aqui com a máquina carregada; lote 3: 345 genéricas, 94 s aqui com a carga em 11 (× 1,48 as plantas)
   'teste-estadio-tm.mjs': 12, // 02/12, o Estádio Total Match (medido: ~10 s aqui com outras frentes rodando)
-  'teste-fotografos.mjs': 80, // item 48 (medido: ~37 s aqui com outra frente rodando; as 105 plantas no P5, no C1 e no T1); lote 2 do item 55: 233 plantas (estimado ×2)
+  'teste-fotografos.mjs': 100, // item 48 (medido: ~37 s aqui com outra frente rodando; as 105 plantas no P5, no C1 e no T1); lote 2 do item 55: 233 plantas (estimado ×2); lote 3: 345 plantas, 56 s aqui com a carga em 8
   'teste-corrida-cobranca.mjs': 40, // item 70 P1 (medido: ~15 s aqui com outro processo; 01/11, + o C11 com o canhão de 75 cobradores: ~19 s) (01/11, P2: + o canhão de estilos, 68 cobranças)
   'teste-estilos-penalti.mjs': 130, // item 70 P2: 1.760 cobranças da IA em 3 processos + a pessoa, a disputa e a IA (~80 s aqui com 3 processos e a máquina livre; estimado)
   'teste-ossos.mjs': 32, // + O10–O12 da Etapa 5.4 (o canhão de 60 cruzamentos e a grade de 480 chutes: ~+7 s; 31 s aqui, 29/11)
