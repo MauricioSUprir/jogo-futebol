@@ -1,0 +1,2079 @@
+[
+ {
+  "chave": "estadio ciudad de vicente lopez",
+  "lote": 3,
+  "nome_oficial": "Estadio Ciudad de Vicente López",
+  "capacidade": 22000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 6.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Platea",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 21,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A platéia coberta, com a fachada pintada (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Platea opuesta",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 21,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Popular local",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Popular visitante",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "Só a platéia coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6cfc4",
+   "cor2": "#6b4a3a",
+   "descricao": "Concreto pintado com o marrom e branco do Platense e as propagandas na fachada (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#6b4a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Marrom e branco do Platense"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Florida, Vicente López, entre casas baixas da Grande Buenos Aires.",
+   "marcos": []
+  },
+  "orientacao_graus": 149.1,
+  "foto_confere": true,
+  "notas": "Arquibancadas baixas e separadas (OSM: 14–30 m além do campo). Profundidades × 1,3 pela capacidade (a grade do jogo ficava em 0,46 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Ciudad_de_Vicente_L%C3%B3pez",
+   "http://www.wikidata.org/wiki/Q1159010",
+   "https://www.openstreetmap.org/way/444843639",
+   "https://www.openstreetmap.org/way/435398483",
+   "foto do TM (ar-platense.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio diego armando maradona",
+  "lote": 3,
+  "nome_oficial": "Estadio Diego Armando Maradona",
+  "capacidade": 25000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 5.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Platea Boyacá",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 21,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, com a marquise e o letreiro ESTADIO DIEGO ARMANDO MARADONA (a foto do Commons)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Platea Gavilán",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 21,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sobre a rua J. A. García."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Popular San Blas",
+    "aneis": 1,
+    "altura_m": 15,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Popular Juan Agustín García",
+    "aneis": 1,
+    "altura_m": 15,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#4a5056",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "Só a platéia principal coberta, com a marquise escura (a foto do Commons)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e9e7e2",
+   "cor2": "#c8102e",
+   "descricao": "Concreto pintado de branco e vermelho.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Vermelho e branco do Argentinos Juniors (a foto do Commons)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em La Paternal, Buenos Aires, colado nas ruas de casas.",
+   "marcos": []
+  },
+  "orientacao_graus": 147.9,
+  "foto_confere": true,
+  "notas": "Reconstruído em 2003, compacto, só a platéia principal coberta. A foto do TM era a do estádio de Nápoles (trocada pela do Commons, do Governo da Cidade de Buenos Aires). Profundidades × 1,5 pela capacidade (a grade do jogo ficava em 0,39 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Diego_Armando_Maradona",
+   "http://www.wikidata.org/wiki/Q1369186",
+   "https://www.openstreetmap.org/relation/4161394",
+   "https://www.openstreetmap.org/way/189683712",
+   "foto do TM (ar-argentinos-juniors.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio jose dellagiovanna",
+  "lote": 3,
+  "nome_oficial": "Estadio José Dellagiovanna",
+  "capacidade": 26282,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 6.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Perón",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 25,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Platea",
+    "aneis": 1,
+    "altura_m": 11,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Popular Local",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 28,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Com as letras CAT (foto do TM)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Popular Visitante",
+    "aneis": 1,
+    "altura_m": 17,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "Só a tribuna coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6cfc4",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto pintado de azul e vermelho.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#c8102e"
+   ],
+   "padrao": "faixas",
+   "texto": "Azul e vermelho do Tigre (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Em Victoria, perto do delta do Paraná.",
+   "marcos": [
+    "delta do Paraná"
+   ]
+  },
+  "orientacao_graus": 60.7,
+  "foto_confere": true,
+  "notas": "O Monumental de Victoria (OSM: diagonais 21–38 m). Profundidades × 1,4 pela capacidade (a grade do jogo ficava em 0,43 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Jos%C3%A9_Dellagiovanna",
+   "http://www.wikidata.org/wiki/Q1067384",
+   "https://www.openstreetmap.org/way/24723136",
+   "https://www.openstreetmap.org/way/129383892",
+   "foto do TM (ar-tigre.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio juan domingo peron",
+  "lote": 3,
+  "nome_oficial": "Estadio Monumental Presidente Perón",
+  "capacidade": 26000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5.5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Platea",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 21,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A fachada de concreto vermelha e branca com o nome do clube (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Platea opuesta",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Popular Norte",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Popular Sur",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "concreto",
+   "cor": "#c9c5bd",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "A marquise de concreto da platéia."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e9e7e2",
+   "cor2": "#c8102e",
+   "descricao": "Concreto com os pilares vermelhos e brancos e o letreiro INSTITUTO ATLETICO CENTRAL CORDOBA (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Vermelho e branco do Instituto"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Alta Córdoba, entre ruas de casas.",
+   "marcos": []
+  },
+  "orientacao_graus": 180.0,
+  "foto_confere": true,
+  "notas": "O Monumental de Alta Córdoba (OSM: diagonais 19–21 m). Profundidades × 1,15 pela capacidade (a grade do jogo ficava em 0,52 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Monumental_Presidente_Per%C3%B3n",
+   "http://www.wikidata.org/wiki/Q3495828",
+   "https://www.openstreetmap.org/way/31474812",
+   "https://www.openstreetmap.org/way/304138174",
+   "foto do TM (ar-instituto.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio alfonso lopez",
+  "lote": 3,
+  "nome_oficial": "Estadio Américo Montanini (Alfonso López)",
+  "capacidade": 25000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Occidental",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal com a marquise em balanço (foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Oriental",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Norte",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Sur",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#4a5056",
+   "sustentacao": "balanco",
+   "altura_m": 26,
+   "notas": "Só a occidental coberta, com a marquise escura (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto com o amarelo e verde do Bucaramanga.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1f7a3a",
+    "#c8102e"
+   ],
+   "padrao": "setores",
+   "texto": "Amarelo, verde e vermelho em setores (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Em Bucaramanga, com as montanhas em volta.",
+   "marcos": []
+  },
+  "orientacao_graus": 1.7,
+  "foto_confere": true,
+  "notas": "O estádio de 1941 ampliado em 1972 (Wikipédia); renomeado Américo Montanini.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Am%C3%A9rico_Montanini",
+   "http://www.wikidata.org/wiki/Q1369057",
+   "https://www.openstreetmap.org/way/118199561",
+   "https://www.openstreetmap.org/way/118199563",
+   "foto do TM (co-bucaramanga.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio departamental libertad",
+  "lote": 3,
+  "nome_oficial": "Estadio Departamental Libertad",
+  "capacidade": 20000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Occidental",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Oriental",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Norte",
+    "aneis": 2,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Ampliada, fechou a bacia."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Sur",
+    "aneis": 2,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "Só a principal coberta (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "setores",
+   "texto": "Vermelho, amarelo e azul em setores (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Em Pasto, a 2.500 m, com o vulcão Galeras atrás.",
+   "marcos": [
+    "vulcão Galeras"
+   ]
+  },
+  "orientacao_graus": 12.2,
+  "foto_confere": true,
+  "notas": "A bacia de dois anéis em volta da pista (Wikipédia; a foto aérea do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Departamental_Libertad",
+   "http://www.wikidata.org/wiki/Q3495565",
+   "https://www.openstreetmap.org/way/90778267",
+   "https://www.openstreetmap.org/way/90778265",
+   "foto do TM (co-deportivo-pasto.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio la independencia",
+  "lote": 3,
+  "nome_oficial": "Estadio La Independencia",
+  "capacidade": 20000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Occidental",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Oriental",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Norte",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Sur",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "As marquises escuras das duas laterais; os fundos abertos (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto claro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Vermelho, verde e branco em faixas (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Em Tunja, a 2.800 m de altitude.",
+   "marcos": []
+  },
+  "orientacao_graus": 1.0,
+  "foto_confere": true,
+  "notas": "Remodelado em 2008 (Wikipédia; foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_La_Independencia",
+   "http://www.wikidata.org/wiki/Q5400324",
+   "https://www.openstreetmap.org/way/90633077",
+   "https://www.openstreetmap.org/way/90633076",
+   "foto do TM (co-boyaca-chico.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio manuel murillo toro",
+  "lote": 3,
+  "nome_oficial": "Estadio Manuel Murillo Toro",
+  "capacidade": 28000,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Occidental",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Oriental",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Com IBAGUÉ nas cadeiras (foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Norte",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Sur",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Só a occidental coberta (a foto aérea do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#c8102e",
+    "#1f7a3a"
+   ],
+   "padrao": "mosaico",
+   "texto": "Amarelo e vermelho do Tolima com IBAGUÉ nas cadeiras (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Em Ibagué, entre bairros e as montanhas da cordilheira (a foto aérea do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 6.1,
+  "foto_confere": true,
+  "notas": "A bacia oval (a foto aérea do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Manuel_Murillo_Toro",
+   "http://www.wikidata.org/wiki/Q3495726",
+   "https://www.openstreetmap.org/way/374890605",
+   "https://www.openstreetmap.org/way/374890568",
+   "foto do TM (co-deportes-tolima.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio palogrande",
+  "lote": 3,
+  "nome_oficial": "Estadio Palogrande",
+  "capacidade": 28000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Occidental",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 16 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Oriental",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Norte",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Sur",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#ececea",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "Marquises brancas sobre as duas laterais (a foto aérea do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#f2f2f0",
+   "descricao": "Concreto claro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2f2f0",
+    "#c8102e"
+   ],
+   "padrao": "misto",
+   "texto": "Branco e vermelho do Once Caldas (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Em Manizales, nas encostas da cordilheira (a foto aérea do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 4.3,
+  "foto_confere": true,
+  "notas": "A bacia com a pista (a foto aérea do TM: a pista vermelha).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Palogrande",
+   "http://www.wikidata.org/wiki/Q943259",
+   "https://www.openstreetmap.org/way/47459545",
+   "https://www.openstreetmap.org/way/95926468",
+   "foto do TM (co-once-caldas.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "estadio feliciano caceres",
+  "lote": 3,
+  "nome_oficial": "Estadio Feliciano Cáceres",
+  "capacidade": 25000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Platea",
+    "aneis": 2,
+    "altura_m": 21,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 15,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Graderia Norte",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Com CSL nas cadeiras (foto do TM)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Graderia Sur",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 15,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "Só a platéia coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto pintado de azul e amarelo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#fde100"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul com CSL em amarelo (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Luque, perto do aeroporto de Assunção.",
+   "marcos": []
+  },
+  "orientacao_graus": 14.1,
+  "foto_confere": true,
+  "notas": "Arquibancadas baixas e separadas (OSM: 12–27 m além do campo). Profundidades × 1,5 pela capacidade (a grade do jogo ficava em 0,39 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Feliciano_C%C3%A1ceres",
+   "http://www.wikidata.org/wiki/Q1369203",
+   "https://www.openstreetmap.org/way/166727087",
+   "https://www.openstreetmap.org/way/166727086",
+   "foto do TM (py-sportivo-luqueno.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio manuel ferreira",
+  "lote": 3,
+  "nome_oficial": "Estadio Ueno Osvaldo Domínguez Dibb (Manuel Ferreira)",
+  "capacidade": 20000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 6.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Platea",
+    "aneis": 2,
+    "altura_m": 15,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 1,
+    "altura_m": 11,
+    "profundidade_m": 13,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Graderia Norte",
+    "aneis": 1,
+    "altura_m": 11,
+    "profundidade_m": 13,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Graderia Sur",
+    "aneis": 1,
+    "altura_m": 11,
+    "profundidade_m": 13,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "Só a platéia coberta (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e9e7e2",
+   "cor2": "#1c1c1c",
+   "descricao": "Concreto branco e preto do Olimpia.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Preto e branco do Olimpia"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No bairro Mariscal López, em Assunção.",
+   "marcos": []
+  },
+  "orientacao_graus": 20.4,
+  "foto_confere": true,
+  "notas": "O estádio do Olimpia, renomeado Osvaldo Domínguez Dibb; reformas em 2024 e 2026 (Wikipédia). Profundidades × 1,1 pela capacidade (a grade do jogo ficava em 0,59 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Osvaldo_Dom%C3%ADnguez_Dibb",
+   "http://www.wikidata.org/wiki/Q1369355",
+   "https://www.openstreetmap.org/way/612210319",
+   "https://www.openstreetmap.org/way/29989662",
+   "foto do TM (py-olimpia.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio jocay",
+  "lote": 3,
+  "nome_oficial": "Estadio Jocay",
+  "capacidade": 20000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 16 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "General",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Norte",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Sur",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "Só a tribuna coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#fde100",
+   "descricao": "Concreto claro com o amarelo do Delfín.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e azul do Delfín"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "orla",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "Em Manta, cidade portuária no Pacífico.",
+   "marcos": [
+    "oceano Pacífico"
+   ]
+  },
+  "orientacao_graus": 50.4,
+  "foto_confere": false,
+  "notas": "Sem foto no TM; medidas pelo OSM (16 m de altura nos 4 lados).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Jocay",
+   "http://www.wikidata.org/wiki/Q5400264",
+   "https://www.openstreetmap.org/relation/17836148",
+   "https://www.openstreetmap.org/way/599519999"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio luis troccoli",
+  "lote": 3,
+  "nome_oficial": "Estadio Luis Tróccoli",
+  "capacidade": 25000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oeste",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera Sur",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 18,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "nenhuma",
+   "material": "nenhum",
+   "cor": null,
+   "sustentacao": "nenhuma",
+   "altura_m": null,
+   "notas": "Descoberto (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#6cace4",
+   "descricao": "Concreto com o celeste e vermelho do Cerro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#6cace4",
+    "#c8102e"
+   ],
+   "padrao": "faixas",
+   "texto": "Celeste e vermelho do Cerro"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "mar",
+   "descricao": "No Cerro de Montevidéu, de frente para a baía.",
+   "marcos": [
+    "o Cerro de Montevidéu",
+    "baía de Montevidéu"
+   ]
+  },
+  "orientacao_graus": 79.7,
+  "foto_confere": true,
+  "notas": "A bacia de concreto descoberta em volta da pista (a foto do TM, 1964).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Luis_Tr%C3%B3ccoli",
+   "http://www.wikidata.org/wiki/Q1369351",
+   "https://www.openstreetmap.org/way/37353477",
+   "https://www.openstreetmap.org/way/179531726",
+   "foto do TM (uy-cerro.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "al awwal park",
+  "lote": 3,
+  "nome_oficial": "Al-Awwal Park",
+  "capacidade": 25000,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 10
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "membrana",
+   "cor": "#f2f2f0",
+   "sustentacao": "cabos",
+   "altura_m": 26,
+   "notas": "A cobertura de membrana branca em volta (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#d8c3a0",
+   "cor2": "#fde100",
+   "descricao": "Painéis areia com o amarelo do Al-Nassr.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "mosaico",
+   "texto": "Amarelo com azul do Al-Nassr (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campus",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No campus da Universidade Rei Saud, em Riad.",
+   "marcos": [
+    "Universidade Rei Saud"
+   ]
+  },
+  "orientacao_graus": 0.8,
+  "foto_confere": true,
+  "notas": "O antigo King Saud University Stadium (2015); cantos fechados (OSM: diagonais 27–29 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/King_Saud_University_Stadium",
+   "http://www.wikidata.org/wiki/Q20421103",
+   "https://www.openstreetmap.org/way/623544763",
+   "https://www.openstreetmap.org/way/623544764",
+   "foto do TM (sa-al-nassr.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "king abdullah sport city stadium",
+  "lote": 3,
+  "nome_oficial": "King Abdullah Sport City Stadium (Buraidá)",
+  "capacidade": 25000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Principal",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oposta",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Norte",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sul",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 26,
+   "notas": "As duas retas cobertas (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e4d3b4",
+   "cor2": "#fde100",
+   "descricao": "Concreto areia.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#fde100"
+   ],
+   "padrao": "misto",
+   "texto": "Azul com amarelo (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na cidade esportiva de Buraidá, entre estacionamentos e o deserto.",
+   "marcos": []
+  },
+  "orientacao_graus": 152.1,
+  "foto_confere": true,
+  "notas": "Estádio de atletismo com a pista de tartan vermelho (foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/King_Abdullah_Sports_City_Stadium_Buraydah",
+   "http://www.wikidata.org/wiki/Q4119060",
+   "https://www.openstreetmap.org/way/180602633",
+   "https://www.openstreetmap.org/way/136794953",
+   "foto do TM (sa-al-taawoun.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "kingdom arena",
+  "lote": 3,
+  "nome_oficial": "Kingdom Arena",
+  "capacidade": 25000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Stand",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Com o telão (foto do Commons)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Stand",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#3c4248",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "A arena fechada: a treliça de aço escura por cima de tudo (a foto do Commons)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#3c4248",
+   "cor2": "#1d4f91",
+   "descricao": "O caixote escuro com o LED azul do Al-Hilal.",
+   "led": "#2a7de1"
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Al-Hilal (a foto do Commons)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "telao",
+    "descricao": "Os telões curvos nos fundos (a foto do Commons)",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Boulevard Riyadh City, em Riad.",
+   "marcos": [
+    "Boulevard Riyadh City"
+   ]
+  },
+  "orientacao_graus": 154.9,
+  "foto_confere": true,
+  "notas": "Arena coberta multiuso (2023). A foto do TM era a do Estádio Rei Fahd (trocada pela do Commons).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Kingdom_Arena",
+   "http://www.wikidata.org/wiki/Q123412407",
+   "https://www.openstreetmap.org/way/1559094898",
+   "foto do TM (sa-al-hilal.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "prince abdullah bin jalawi stadium",
+  "lote": 3,
+  "nome_oficial": "Prince Abdullah bin Jalawi Stadium",
+  "capacidade": 20000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Principal",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oposta",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Norte",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sul",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "Só a principal coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e4d3b4",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto areia.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul das cadeiras (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Al-Hofuf, no oásis de Al-Ahsa.",
+   "marcos": []
+  },
+  "orientacao_graus": 156.2,
+  "foto_confere": true,
+  "notas": "Estádio de atletismo com a pista vermelha (foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Prince_Abdullah_bin_Jalawi_Stadium",
+   "http://www.wikidata.org/wiki/Q4116944",
+   "https://www.openstreetmap.org/way/846715089",
+   "https://www.openstreetmap.org/way/329361702",
+   "foto do TM (sa-al-fateh.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "prince faisal bin fahd stadium",
+  "lote": 3,
+  "nome_oficial": "Prince Faisal bin Fahd Sports City Stadium",
+  "capacidade": 22000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Principal",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oposta",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Norte",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sul",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Só a principal coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e4d3b4",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto areia.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e branco"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No bairro de Al-Malaz, em Riad.",
+   "marcos": []
+  },
+  "orientacao_graus": 148.3,
+  "foto_confere": false,
+  "notas": "Sem foto no TM; estádio de atletismo (OSM: a pista).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Prince_Faisal_bin_Fahd_Sports_City_Stadium",
+   "http://www.wikidata.org/wiki/Q3273652",
+   "https://www.openstreetmap.org/way/53157805",
+   "https://www.openstreetmap.org/way/612670677"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "prince saud bin jalawi stadium",
+  "lote": 3,
+  "nome_oficial": "Prince Saud bin Jalawi Sports City Stadium",
+  "capacidade": 20000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Principal",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oposta",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Norte",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sul",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "Só a principal coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e4d3b4",
+   "cor2": "#fde100",
+   "descricao": "Concreto areia.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#c8102e"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e vermelho do Al-Qadsiah"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "orla",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "Em Khobar, perto do golfo Pérsico.",
+   "marcos": [
+    "golfo Pérsico"
+   ]
+  },
+  "orientacao_graus": 139.9,
+  "foto_confere": false,
+  "notas": "Sem foto no TM; estádio de atletismo (OSM: a pista).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Prince_Saud_bin_Jalawi_Sports_City_Stadium",
+   "http://www.wikidata.org/wiki/Q4116127",
+   "https://www.openstreetmap.org/way/699137164"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "prince sultan bin abdul aziz stadium",
+  "lote": 3,
+  "nome_oficial": "Prince Sultan bin Abdul Aziz Stadium",
+  "capacidade": 20000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Principal",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oposta",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Norte",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sul",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "Só a principal coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e4d3b4",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto areia.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e branco do Abha"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Em Abha, nas montanhas de Asir, a 2.200 m.",
+   "marcos": [
+    "montanhas de Asir"
+   ]
+  },
+  "orientacao_graus": 163.1,
+  "foto_confere": false,
+  "notas": "Sem foto no TM e sem artigo; o OSM só tem o campo. Medidas pela capacidade.",
+  "fontes": [
+   "http://www.wikidata.org/wiki/Q4120210",
+   "https://www.openstreetmap.org/way/135230777"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "stade prince moulay hassan",
+  "lote": 3,
+  "nome_oficial": "Moulay El Hassan Stadium",
+  "capacidade": 22000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Ouest",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Est",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Virage Nord",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Virage Sud",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "Teto sobre os 4 lados (estádio de futebol novo de 2025)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e4d3b4",
+   "cor2": "#a9472f",
+   "descricao": "Painéis claros e terracota.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1f7a3a"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e verde"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Rabat, na avenida Mohamed Hassan Ouazzani, perto do Complexo Moulay Abdellah.",
+   "marcos": [
+    "Estádio Príncipe Moulay Abdellah"
+   ]
+  },
+  "orientacao_graus": 171.0,
+  "foto_confere": false,
+  "notas": "Sem foto no TM; refeito em 2024–25 para a Copa Africana (Wikipédia). Medidas pela capacidade.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Moulay_El_Hassan_Stadium",
+   "http://www.wikidata.org/wiki/Q56311087",
+   "https://www.openstreetmap.org/way/989202948"
+  ],
+  "confianca": "baixa"
+ }
+]

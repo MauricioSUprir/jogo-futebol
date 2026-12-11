@@ -1,0 +1,1523 @@
+[
+ {
+  "chave": "ashton gate",
+  "lote": 3,
+  "nome_oficial": "Ashton Gate Stadium",
+  "capacidade": 27000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Lansdown Stand",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A nova de 2016 (oeste), com os camarotes e a treliça branca à mostra no teto (OSM: 35 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Dolman Stand",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Reformada em 2016, dois anéis."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Atyeo Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Wedlock Stand",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e9ebec",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Tetos por arquibancada; a Lansdown com a treliça branca alta (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#9aa1a6",
+   "cor2": "#c8102e",
+   "descricao": "Painéis cinza e vidro com o vermelho do Bristol City.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho com letras brancas (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Em Ashton, no sudoeste de Bristol, logo ao sul do rio Avon, com os morros de Bristol em volta.",
+   "marcos": [
+    "rio Avon",
+    "Clifton Suspension Bridge ao longe"
+   ]
+  },
+  "orientacao_graus": 156.4,
+  "foto_confere": true,
+  "notas": "Reconstruído em 2014–16 (as duas laterais); os cantos da Lansdown fechados, os outros abertos (OSM: diagonais 44–95 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Ashton_Gate_(stadium)",
+   "http://www.wikidata.org/wiki/Q726370",
+   "https://www.openstreetmap.org/way/188698415",
+   "https://www.openstreetmap.org/way/128617880",
+   "foto do TM (en2-bristol-city.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "carrow road",
+  "lote": 3,
+  "nome_oficial": "Carrow Road",
+  "capacidade": 27150,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Geoffrey Watling City Stand",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, de um anel, com os camarotes."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Norwich & Peterborough Stand",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A grande do lado do rio (OSM: 22 m)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Barclay End",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "River End",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Ligada à Norwich & Peterborough pelo canto fechado (2005)."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e8e9",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "Um teto por arquibancada; o canto sudeste fechado."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#d9dcde",
+   "cor2": "#00a650",
+   "descricao": "Painéis claros com o amarelo e o verde do Norwich.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#00a650"
+   ],
+   "padrao": "mosaico",
+   "texto": "Amarelo e verde do Norwich (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Ao lado do rio Wensum e da estação de Norwich, entre galpões e o Riverside.",
+   "marcos": [
+    "rio Wensum",
+    "estação de Norwich"
+   ]
+  },
+  "orientacao_graus": 43.6,
+  "foto_confere": true,
+  "notas": "4 arquibancadas com um canto fechado (OSM: diagonal 47 m nele, 29–32 m nos outros).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Carrow_Road",
+   "http://www.wikidata.org/wiki/Q123017",
+   "https://www.openstreetmap.org/way/662365383",
+   "https://www.openstreetmap.org/way/80916491",
+   "foto do TM (en2-norwich-city.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "craven cottage",
+  "lote": 3,
+  "nome_oficial": "Craven Cottage",
+  "capacidade": 29589,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Johnny Haynes Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A de Archibald Leitch (1905), tombada, de madeira, com a fachada de tijolo da Stevenage Road."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Riverside Stand",
+    "aneis": 2,
+    "altura_m": 34,
+    "profundidade_m": 36,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A nova (2024), na margem do Tâmisa, com o terraço no alto."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Hammersmith End",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 31,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Putney End",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 31,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#dfe1e2",
+   "sustentacao": "balanco",
+   "altura_m": 26,
+   "notas": "Um teto por arquibancada."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#9c4a36",
+   "cor2": "#f2f2f0",
+   "descricao": "A fachada de tijolo vermelho da Johnny Haynes Stand (Leitch, 1905; foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2f2f0",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Branco e preto do Fulham (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "estatua",
+    "descricao": "A estátua de Johnny Haynes diante da Johnny Haynes Stand",
+    "posicao": "principal"
+   }
+  ],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Na margem do Tâmisa, ao lado do Bishop's Park, entre casas vitorianas de Fulham.",
+   "marcos": [
+    "rio Tâmisa",
+    "Bishop's Park",
+    "a Cottage, o pavilhão no canto"
+   ]
+  },
+  "orientacao_graus": 156.0,
+  "foto_confere": true,
+  "notas": "O pavilhão (a Cottage) num canto aberto; 4 arquibancadas separadas (foto do TM e OSM). Profundidades × 1,4 pela capacidade (a grade do jogo ficava em 0,51 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Craven_Cottage",
+   "http://www.wikidata.org/wiki/Q318043",
+   "https://www.openstreetmap.org/way/4380344",
+   "https://www.openstreetmap.org/way/124582889",
+   "foto do TM (en-fulham.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "deepdale",
+  "lote": 3,
+  "nome_oficial": "Deepdale",
+  "capacidade": 23404,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Sir Tom Finney Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Invincibles Pavilion",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Bill Shankly Kop",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Alan Kelly Town End",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#f2f2f0",
+   "sustentacao": "trelica",
+   "altura_m": 22,
+   "notas": "Cada arquibancada com a treliça branca por cima do teto (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#d9dcde",
+   "cor2": "#1f3557",
+   "descricao": "Painéis claros com o azul-marinho do Preston.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2f2f0",
+    "#1f3557"
+   ],
+   "padrao": "mosaico",
+   "texto": "Branco com os rostos em azul (o de Tom Finney nas cadeiras; foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "estatua",
+    "descricao": "The Splash, a estátua de Tom Finney",
+    "posicao": "principal"
+   }
+  ],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Ao lado do Moor Park, no norte de Preston.",
+   "marcos": [
+    "Moor Park"
+   ]
+  },
+  "orientacao_graus": 1.4,
+  "foto_confere": true,
+  "notas": "4 arquibancadas novas (1995–2008), cantos abertos (OSM: diagonais 0–3 m). Profundidades × 1,25 pela capacidade (a grade do jogo ficava em 0,59 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Deepdale",
+   "http://www.wikidata.org/wiki/Q1141958",
+   "https://www.openstreetmap.org/way/193207310",
+   "https://www.openstreetmap.org/way/4920231",
+   "foto do TM (en2-preston-north-end.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "fratton park",
+  "lote": 3,
+  "nome_oficial": "Fratton Park",
+  "capacidade": 20867,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5.5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "South Stand",
+    "aneis": 2,
+    "altura_m": 17,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A de Archibald Leitch (1925), dois anéis."
+   },
+   {
+    "lado": "oposta",
+    "nome": "North Stand",
+    "aneis": 2,
+    "altura_m": 19,
+    "profundidade_m": 29,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fratton End",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 19,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Refeita em 1997."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Milton End",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "O fundo baixo, o último sem teto."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "Tetos antigos com pilares nas laterais e na Fratton End; a Milton End aberta."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#8b3a2e",
+   "cor2": "#f2f2f0",
+   "descricao": "Tijolo e o pavilhão em estilo Tudor da Frogmore Road (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul do Portsmouth com branco (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "Em Milton, entre ruas de casas geminadas de Portsmouth, perto do mar.",
+   "marcos": [
+    "Solent"
+   ]
+  },
+  "orientacao_graus": 96.5,
+  "foto_confere": true,
+  "notas": "Estádio antigo de 4 arquibancadas separadas (OSM e a foto aérea do TM). Profundidades × 1,2 pela capacidade (a grade do jogo ficava em 0,62 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Fratton_Park",
+   "http://www.wikidata.org/wiki/Q619531",
+   "https://www.openstreetmap.org/way/12357544",
+   "https://www.openstreetmap.org/way/193897004",
+   "foto do TM (en2-portsmouth.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "mkm stadium",
+  "lote": 3,
+  "nome_oficial": "MKM Stadium",
+  "capacidade": 25400,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, mais alta, de dois anéis com os camarotes."
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Stand",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Stand",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9ced2",
+   "sustentacao": "trelica",
+   "altura_m": 30,
+   "notas": "Teto contínuo em volta, mais alto na West Stand (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#bcc4c9",
+   "cor2": "#1c1c1c",
+   "descricao": "Vidro e metal curvos; o âmbar e preto do Hull.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#f5a12a"
+   ],
+   "padrao": "mosaico",
+   "texto": "Preto com HULL em âmbar (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No West Park de Hull, ao lado da Anlaby Road.",
+   "marcos": [
+    "West Park"
+   ]
+  },
+  "orientacao_graus": 139.2,
+  "foto_confere": true,
+  "notas": "Bacia de um anel com a West Stand de dois, cantos fechados (OSM: diagonais 36–39 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/MKM_Stadium",
+   "http://www.wikidata.org/wiki/Q630160",
+   "https://www.openstreetmap.org/way/219432070",
+   "https://www.openstreetmap.org/way/219432086",
+   "foto do TM (en-hull-city.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "selhurst park",
+  "lote": 3,
+  "nome_oficial": "Selhurst Park",
+  "capacidade": 25486,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 23,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A de 1924."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Arthur Wait Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 29,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Holmesdale Road Stand",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 34,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Dois anéis (1995), a da torcida organizada."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Whitehorse Lane Stand",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Pequena, com os camarotes por cima e o supermercado atrás."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "Tetos por arquibancada, alguns com pilares."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#8e5a46",
+   "cor2": "#1d4f91",
+   "descricao": "Tijolo e painéis; o vermelho e azul do Palace.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#c8102e"
+   ],
+   "padrao": "faixas",
+   "texto": "Azul e vermelho do Crystal Palace (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Selhurst, no sul de Londres, entre ruas de casas e a ferrovia (foto aérea do TM).",
+   "marcos": [
+    "estação de Selhurst"
+   ]
+  },
+  "orientacao_graus": 142.3,
+  "foto_confere": true,
+  "notas": "4 arquibancadas separadas (OSM e foto aérea do TM). Profundidades × 1,3 pela capacidade (a grade do jogo ficava em 0,57 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Selhurst_Park",
+   "http://www.wikidata.org/wiki/Q1066373",
+   "https://www.openstreetmap.org/way/704819406",
+   "https://www.openstreetmap.org/way/15111117",
+   "foto do TM (en-crystal-palace.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "st andrew s",
+  "lote": 3,
+  "nome_oficial": "St Andrew's @ Knighthead Park",
+  "capacidade": 29409,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Main Stand",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A antiga (anos 1950), dois anéis com camarotes."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gil Merrick Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tilton Road End",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Ligada à Kop pelo canto fechado (1994–99)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Kop",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Um teto por arquibancada; os três lados novos ligados."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#9aa1a6",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis cinza e azuis.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul com THE BLUES em branco (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Bordesley, entre galpões e a ferrovia, a leste do centro de Birmingham.",
+   "marcos": []
+  },
+  "orientacao_graus": 105.4,
+  "foto_confere": true,
+  "notas": "Três lados novos ligados pelos cantos e a Main Stand antiga separada (OSM: diagonais 27–51 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/St_Andrew%27s_(stadium)",
+   "http://www.wikidata.org/wiki/Q819179",
+   "https://www.openstreetmap.org/way/124424185",
+   "https://www.openstreetmap.org/way/141823607",
+   "foto do TM (en2-birmingham-city.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "swansea com stadium",
+  "lote": 3,
+  "nome_oficial": "Swansea.com Stadium",
+  "capacidade": 21000,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal."
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e9ebec",
+   "sustentacao": "trelica",
+   "altura_m": 24,
+   "notas": "Teto contínuo branco sobre os 4 lados, com a treliça branca por fora (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#eef0f1",
+   "cor2": "#c9cdd0",
+   "descricao": "Branca, de chapa e treliça (a foto do TM, do morro).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Preto com letras brancas"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Em Landore, na margem do rio Tawe, entre galpões e os morros do vale (foto do TM).",
+   "marcos": [
+    "rio Tawe",
+    "morro de Kilvey"
+   ]
+  },
+  "orientacao_graus": 160.1,
+  "foto_confere": true,
+  "notas": "Bacia de um anel de cantos fechados (OSM: diagonais 34–47 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Swansea.com_Stadium",
+   "http://www.wikidata.org/wiki/Q580480",
+   "https://www.openstreetmap.org/way/23211181",
+   "https://www.openstreetmap.org/way/47494135",
+   "foto do TM (en2-swansea-city.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "the den",
+  "lote": 3,
+  "nome_oficial": "The Den",
+  "capacidade": 20146,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "East Stand",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Stand",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cold Blow Lane",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e3e5e6",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "4 tetos iguais, os cantos baixos."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#9aa1a6",
+   "cor2": "#1f3557",
+   "descricao": "Painéis cinza e azul-marinho.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f3557",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul-marinho do Millwall"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em South Bermondsey, entre galpões e os viadutos da ferrovia.",
+   "marcos": [
+    "ferrovia de South Bermondsey"
+   ]
+  },
+  "orientacao_graus": 135.4,
+  "foto_confere": true,
+  "notas": "4 arquibancadas de dois anéis iguais (1993; foto do TM), os cantos com o teto mais baixo.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/The_Den",
+   "http://www.wikidata.org/wiki/Q908481",
+   "https://www.openstreetmap.org/way/8783648",
+   "https://www.openstreetmap.org/way/1340783812",
+   "foto do TM (en2-millwall.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "the hawthorns",
+  "lote": 3,
+  "nome_oficial": "The Hawthorns",
+  "capacidade": 26688,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Halfords Lane Stand",
+    "aneis": 2,
+    "altura_m": 16,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A de 2001."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Birmingham Road End",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Smethwick End",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#dfe1e2",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Tetos por arquibancada, com os cantos da East fechados."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#9aa1a6",
+   "cor2": "#1f3557",
+   "descricao": "Painéis cinza e o azul-marinho do Albion.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f3557",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Azul-marinho com faixas brancas (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Entre West Bromwich e Smethwick, ao lado da estação The Hawthorns.",
+   "marcos": [
+    "estação The Hawthorns"
+   ]
+  },
+  "orientacao_graus": 6.1,
+  "foto_confere": true,
+  "notas": "4 arquibancadas com cantos parciais (OSM: diagonais 27–37 m); o estádio mais alto acima do mar da Inglaterra (168 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/The_Hawthorns",
+   "http://www.wikidata.org/wiki/Q31678",
+   "https://www.openstreetmap.org/way/26986235",
+   "https://www.openstreetmap.org/way/866670500",
+   "foto do TM (en2-west-bromwich-albion.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "the valley",
+  "lote": 3,
+  "nome_oficial": "The Valley",
+  "capacidade": 27111,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Refeita em 1998, com os camarotes."
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "1994."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Stand",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "2001."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Jimmy Seed Stand",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A antiga, baixa."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#ececea",
+   "sustentacao": "balanco",
+   "altura_m": 26,
+   "notas": "Tetos brancos; os cantos da North fechados (foto aérea do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e9e7e2",
+   "cor2": "#c8102e",
+   "descricao": "Painéis brancos e vermelhos.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho com CAFC em branco (foto aérea do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Charlton, no sudeste de Londres, entre casas e conjuntos de prédios.",
+   "marcos": []
+  },
+  "orientacao_graus": 25.7,
+  "foto_confere": true,
+  "notas": "Três lados reconstruídos (1994–2001) e a Jimmy Seed antiga; os cantos do norte fechados (foto aérea do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/The_Valley_(stadium)",
+   "http://www.wikidata.org/wiki/Q958319",
+   "https://www.openstreetmap.org/way/704823227",
+   "https://www.openstreetmap.org/way/4970626",
+   "foto do TM (en2-charlton-athletic.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "toughsheet community stadium",
+  "lote": 3,
+  "nome_oficial": "Toughsheet Community Stadium",
+  "capacidade": 28723,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "West Stand",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "East Stand",
+    "aneis": 2,
+    "altura_m": 28,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "North Stand",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "South Stand",
+    "aneis": 1,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#2f5f9e",
+   "sustentacao": "trelica",
+   "altura_m": 34,
+   "notas": "O teto azul contínuo pendurado nas treliças tubulares brancas que sobem nos 4 cantos com os refletores (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#b9c1c7",
+   "cor2": "#2f5f9e",
+   "descricao": "Metal cinza e azul.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Bolton"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "mastros",
+    "descricao": "As 4 treliças tubulares brancas nos cantos, com os refletores no alto",
+    "posicao": "cantos"
+   }
+  ],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Horwich, ao lado do centro comercial de Middlebrook e da rodovia M61.",
+   "marcos": [
+    "rodovia M61",
+    "Middlebrook"
+   ]
+  },
+  "orientacao_graus": 134.4,
+  "foto_confere": true,
+  "notas": "Bacia de cantos fechados (OSM: diagonais 36–38 m) com a estrutura de treliças brancas por fora (foto aérea do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Toughsheet_Community_Stadium",
+   "http://www.wikidata.org/wiki/Q242772",
+   "https://www.openstreetmap.org/way/4729749",
+   "https://www.openstreetmap.org/way/124551964",
+   "foto do TM (en2-bolton-wanderers.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "turf moor",
+  "lote": 3,
+  "nome_oficial": "Turf Moor",
+  "capacidade": 21944,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bob Lord Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal (1974)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "James Hargreaves Stand",
+    "aneis": 2,
+    "altura_m": 21,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A antiga Longside."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Jimmy McIlroy Stand",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 25,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A antiga Bee Hole End."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "David Fishwick Stand",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A Cricket Field End."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "Um teto por arquibancada."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#8b3a2e",
+   "cor2": "#6c1d45",
+   "descricao": "Tijolo vermelho com o letreiro BURNLEY FOOTBALL CLUB (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#6c1d45",
+    "#6cace4"
+   ],
+   "padrao": "misto",
+   "texto": "Grená e azul-claro do Burnley"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No leste de Burnley, entre ruas de casas de tijolo, com os morros dos Peninos no horizonte.",
+   "marcos": [
+    "Peninos"
+   ]
+  },
+  "orientacao_graus": 106.3,
+  "foto_confere": true,
+  "notas": "4 arquibancadas separadas (foto do TM e OSM). Profundidades × 1,15 pela capacidade (a grade do jogo ficava em 0,64 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Turf_Moor",
+   "http://www.wikidata.org/wiki/Q683112",
+   "https://www.openstreetmap.org/way/663006865",
+   "https://www.openstreetmap.org/way/52344832",
+   "foto do TM (en2-burnley.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "vicarage road",
+  "lote": 3,
+  "nome_oficial": "Vicarage Road",
+  "capacidade": 22200,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Sir Elton John Stand",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal nova (2014)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Sir Stanley Rous Stand",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Graham Taylor Stand",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A Rookery, dois níveis."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Vicarage Road Stand",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "Um teto por arquibancada; um canto fechado (2015)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#9aa1a6",
+   "cor2": "#fde100",
+   "descricao": "Painéis cinza com o amarelo do Watford.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "setores",
+   "texto": "Amarelo, vermelho e preto do Watford (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Ao lado do hospital de Watford, entre ruas de casas.",
+   "marcos": [
+    "Watford General Hospital"
+   ]
+  },
+  "orientacao_graus": 139.6,
+  "foto_confere": true,
+  "notas": "4 arquibancadas, um canto fechado (OSM: diagonais 31–45 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Vicarage_Road",
+   "http://www.wikidata.org/wiki/Q10626",
+   "https://www.openstreetmap.org/way/7989344",
+   "https://www.openstreetmap.org/way/158264546",
+   "foto do TM (en2-watford.jpg)"
+  ],
+  "confianca": "media"
+ }
+]

@@ -17,7 +17,7 @@
 // desenhada no cabeceio, cabecaNaBola; goleiro.js parte de j.quadril no mergulho) e tem de sair igual em todo motor JS
 // (online 1×1: tools/teste-math-proibido.mjs).
 
-import { JOGADOR, PASSO, G, CONDUCAO, GOLEIRO, LATERAL, CABECEIO } from './config.js';
+import { JOGADOR, PASSO, G, CONDUCAO, GOLEIRO, LATERAL, CABECEIO, DEFESA_HUMANO } from './config.js';
 import { clamp, lerp, difAng } from './mat.js';
 import { MD } from './matdet.js';
 import { progressoBalanco } from './jogador.js';
@@ -641,6 +641,8 @@ const SEN_ABRE = MD.sin(0.12), COS_ABRE = MD.cos(0.12), BOLHA = 0.7;
  */
 export function poseCarrinho(j, m, out, info) {
   const c = j.carrinho;
+  // (a queda de quem sofre o carrinho, item 76: o mesmo plano no chão, com a pose dela)
+  if (c.queda) return poseQueda(j, m, out, info);
   const q = quadroCarrinho(c, tempoCarrinho(c, m.tick), _qcP);
   const w = q.w, px = q.x, py = q.h, pz = q.z;
   por(out, J.pelve, px, py, pz);
@@ -723,6 +725,130 @@ export function poseCarrinho(j, m, out, info) {
     const cx = ox + bx * BRACO, cy = oy + by * BRACO, cz = oz + bz * BRACO;
     por(out, iC, cx, cy, cz);
     por(out, iM, cx + ax * ANTEBRACO, cy + ay * ANTEBRACO, cz + az * ANTEBRACO);
+  }
+  // ---- pernas: COPIADAS do quadro (a perna da simulação)
+  for (let p = 0; p < 2; p++) {
+    const H = q.qd[p], K = q.jo[p], T = q.to[p], P = q.po[p];
+    por(out, p === 0 ? J.quadrilE : J.quadrilD, H.x, H.y, H.z);
+    por(out, p === 0 ? J.joelhoE : J.joelhoD, K.x, K.y, K.z);
+    por(out, p === 0 ? J.tornozeloE : J.tornozeloD, T.x, T.y, T.z);
+    por(out, p === 0 ? J.pontaE : J.pontaD, P.x, P.y, P.z);
+    if (info) {
+      info.pes = info.pes || [{}, {}];
+      info.pes[p].apoio = p === 0 ? q.apoio0 : q.apoio1;
+      info.pes[p].x = T.x; info.pes[p].y = T.y; info.pes[p].z = T.z;
+      info.pes[p].alvoX = T.x; info.pes[p].alvoZ = T.z;
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- a queda de quem sofre o carrinho (item 76)
+const QDA = DEFESA_HUMANO.carrinho.queda;
+
+/**
+ * Pose de quem CAIU (pura; só LÊ o plano — carrinho.js quadroQueda; e só j.carrinho, j.fase, m.tick e m.bola, como a do
+ * deslize: as cenas a chamam com um jogador mínimo): a pelve e as pernas COPIADAS do quadro, sem IK. O tronco sai da
+ * inclinação da corrida no contato (no levantar, a de pé parado: v = 0) para a da queda (q.incl: de bruços para a frente,
+ * sentado para trás) pelo peso deitado; a cabeça olha a bola a ≤ 16° da linha do tronco (o portão da postura do corpo novo); os
+ * braços saem do balanço da passada para o APOIO pelo peso q.wb — de bruços nos ANTEBRAÇOS (o cotovelo embaixo do ombro, o
+ * antebraço deitado à frente, as mãos para dentro: a "esfinge"), sentado nos COTOVELOS para trás (o antebraço deitado para trás
+ * e para fora, como o braço de apoio do deslize) — com o antebraço deitado, os dedos do corpo novo (que seguem o antebraço além
+ * do punho) não entram no chão.
+ */
+export function poseQueda(j, m, out, info) {
+  const c = j.carrinho;
+  const q = quadroCarrinho(c, tempoCarrinho(c, m.tick), _qcP);
+  const w = q.w, px = q.x, py = q.h, pz = q.z;
+  por(out, J.pelve, px, py, pz);
+  const fx = MD.cos(q.yaw), fz = MD.sin(q.yaw), rx = -fz, rz = fx;
+  // ---- tronco: o eixo "para cima" pela inclinação (para a frente positivo), sem rolagem
+  const v0 = q.fase === 4 ? 0 : Math.sqrt(c.vx0 * c.vx0 + c.vz0 * c.vz0);
+  const pitch = clamp(0.03 + 0.022 * v0, -0.3, 0.42) * (1 - w) - q.incl;
+  const sp = MD.sin(pitch), cp = MD.cos(pitch);
+  const ux = fx * sp, uy = cp, uz = fz * sp;
+  const lomb = [px + ux * 0.17, py + uy * 0.17, pz + uz * 0.17];
+  por(out, J.lombar, lomb[0], lomb[1], lomb[2]);
+  const pei = [lomb[0] + ux * 0.22, lomb[1] + uy * 0.22, lomb[2] + uz * 0.22];
+  por(out, J.peito, pei[0], pei[1], pei[2]);
+  const pes2 = [pei[0] + ux * 0.13, pei[1] + uy * 0.13, pei[2] + uz * 0.13];
+  por(out, J.pescoco, pes2[0], pes2[1], pes2[2]);
+  // ---- cabeça: de pé um pouco à frente (a da pose normal); deitado, para a bola — a ≤ CAB_MAX da linha do tronco (a conta da
+  // pose do deslize)
+  {
+    const b = m.bola.p;
+    let dx = b.x - pes2[0], dy = b.y - pes2[1], dz = b.z - pes2[2];
+    const du = dx * ux + dy * uy + dz * uz;
+    dx -= du * ux; dy -= du * uy; dz -= du * uz;
+    const dl = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    const k = dl > 1e-9 ? (du > 0 ? Math.min(CAB_TAN, dl / du) : CAB_TAN) / dl : 0;
+    let hx = ux * 0.13 + (fx * 0.02 * (1 - w) + dx * k * 0.13 * w);
+    let hy = uy * 0.13 + dy * k * 0.13 * w;
+    let hz = uz * 0.13 + (fz * 0.02 * (1 - w) + dz * k * 0.13 * w);
+    const hu = hx * ux + hy * uy + hz * uz;
+    const tx = hx - hu * ux, ty = hy - hu * uy, tz = hz - hu * uz, tl = Math.sqrt(tx * tx + ty * ty + tz * tz);
+    if (tl > hu * CAB_TAN && tl > 1e-12) {
+      const f = hu * CAB_TAN / tl;
+      hx = hu * ux + tx * f; hy = hu * uy + ty * f; hz = hu * uz + tz * f;
+    }
+    por(out, J.cabeca, pes2[0] + hx, pes2[1] + hy, pes2[2] + hz);
+  }
+  // ---- ombros e braços: a direita do tronco (sem rolagem: a do corpo) e, por braço, as DIREÇÕES do braço e do antebraço
+  // (comprimentos exatos), do balanço da passada ao apoio pelo peso wb (o molde do deslize: sem a IK por um polo)
+  const wb = q.wb, costas = q.costas;
+  const amp = lerp(0.25, 0.95, clamp(v0 / 7, 0, 1)), flex = lerp(0.35, 1.45, clamp(v0 / 5, 0, 1));
+  for (let lado = -1; lado <= 1; lado += 2) {
+    const iO = lado < 0 ? J.ombroE : J.ombroD, iC = lado < 0 ? J.cotoveloE : J.cotoveloD, iM = lado < 0 ? J.maoE : J.maoD;
+    const ox = pei[0] + ux * 0.07 + rx * lado * 0.19, oy = pei[1] + uy * 0.07, oz = pei[2] + uz * 0.07 + rz * lado * 0.19;
+    por(out, iO, ox, oy, oz);
+    const balanco = amp * MD.sin(Math.PI * j.fase) * (lado < 0 ? 1 : -1), a2 = balanco + flex;
+    let bx = fx * MD.sin(balanco) + rx * lado * SEN_ABRE, by = -MD.cos(balanco) * COS_ABRE, bz = fz * MD.sin(balanco) + rz * lado * SEN_ABRE;
+    let ax = fx * MD.sin(a2) + rx * lado * 0.08, ay = -MD.cos(a2), az = fz * MD.sin(a2) + rz * lado * 0.08;
+    let l = Math.sqrt(bx * bx + by * by + bz * bz) || 1; bx /= l; by /= l; bz /= l;
+    l = Math.sqrt(ax * ax + ay * ay + az * az) || 1; ax /= l; ay /= l; az /= l;
+    // o apoio: o braço desce do ombro até o cotovelo na altura `cotovelo` (o ângulo do vertical pela altura do ombro), para a
+    // frente e um pouco para fora (de bruços) ou para trás e para fora (sentado); o antebraço deitado
+    const ca = clamp((oy - QDA.cotovelo) / BRACO, 0, 1), sa = Math.sqrt(1 - ca * ca);
+    let hx, hz, fhx, fhz;
+    if (!costas) { hx = fx + rx * lado * 0.25; hz = fz + rz * lado * 0.25; fhx = fx - rx * lado * 0.3; fhz = fz - rz * lado * 0.3; }
+    else { hx = -fx * 0.9 + rx * lado * 0.45; hz = -fz * 0.9 + rz * lado * 0.45; fhx = -fx * 0.35 + rx * lado * 0.94; fhz = -fz * 0.35 + rz * lado * 0.94; }
+    l = Math.sqrt(hx * hx + hz * hz) || 1; hx /= l; hz /= l;
+    l = Math.sqrt(fhx * fhx + fhz * fhz) || 1; fhx /= l; fhz /= l;
+    const b1x = hx * sa, b1y = -ca, b1z = hz * sa;
+    bx += (b1x - bx) * wb; by += (b1y - by) * wb; bz += (b1z - bz) * wb;
+    l = Math.sqrt(bx * bx + by * by + bz * bz) || 1; bx /= l; by /= l; bz /= l;
+    // o antebraço pela DOBRA do cotovelo e pelo PLANO dela em volta do braço, cada um no seu tempo: o plano gira com o cotovelo
+    // ainda dobrado (wb de 1 a ~0,4) e só depois o cotovelo estica (a soma das direções fazia o plano girar ~150° com o cotovelo
+    // a ~20°: a torção do braço do corpo novo saltava 50° num quadro — teste-queda P5 O2)
+    let ox2 = rx * lado, oz2 = rz * lado; // a direção para fora, ⟂ ao braço (o plano quando o antebraço está na linha)
+    const ob = ox2 * bx + oz2 * bz; let oxp = ox2 - ob * bx, oyp = -ob * by, ozp = oz2 - ob * bz;
+    l = Math.sqrt(oxp * oxp + oyp * oyp + ozp * ozp) || 1; oxp /= l; oyp /= l; ozp /= l;
+    const cS = clamp(ax * bx + ay * by + az * bz, -1, 1), c1 = clamp(fhx * bx + fhz * bz, -1, 1);
+    let psx = ax - cS * bx, psy = ay - cS * by, psz = az - cS * bz, p1x = fhx - c1 * bx, p1y = -c1 * by, p1z = fhz - c1 * bz;
+    l = Math.sqrt(psx * psx + psy * psy + psz * psz); if (l > 1e-6) { psx /= l; psy /= l; psz /= l; } else { psx = oxp; psy = oyp; psz = ozp; }
+    l = Math.sqrt(p1x * p1x + p1y * p1y + p1z * p1z); if (l > 1e-6) { p1x /= l; p1y /= l; p1z /= l; } else { p1x = oxp; p1y = oyp; p1z = ozp; }
+    const kP = suave((wb - 0.35) / 0.5), kB = suave(wb / 0.65), bo = BOLHA * 4 * kP * (1 - kP);
+    let qx = psx + (p1x - psx) * kP + oxp * bo, qy = psy + (p1y - psy) * kP + oyp * bo, qz = psz + (p1z - psz) * kP + ozp * bo;
+    const qb = qx * bx + qy * by + qz * bz; qx -= qb * bx; qy -= qb * by; qz -= qb * bz;
+    l = Math.sqrt(qx * qx + qy * qy + qz * qz); if (l > 1e-6) { qx /= l; qy /= l; qz /= l; } else { qx = oxp; qy = oyp; qz = ozp; }
+    const beta = MD.acos(cS) + (MD.acos(c1) - MD.acos(cS)) * kB, cb = MD.cos(beta), sbt = MD.sin(beta);
+    ax = bx * cb + qx * sbt; ay = by * cb + qy * sbt; az = bz * cb + qz * sbt;
+    const cx = ox + bx * BRACO, cy = oy + by * BRACO, cz = oz + bz * BRACO;
+    por(out, iC, cx, cy, cz);
+    por(out, iM, cx + ax * ANTEBRACO, cy + ay * ANTEBRACO, cz + az * ANTEBRACO);
+  }
+  // ---- o corpo de cima sai da pose normal do contato (c.sup0, girada com o rumo) em misturaIni s: as mãos e a cabeça da pose
+  // normal (o balanço, a torção, a inclinação pela aceleração) não saltam para as da queda no 1º quadro
+  if (c.sup0 && q.t < QDA.misturaIni) {
+    const k = 1 - suave(q.t / QDA.misturaIni);
+    const g = q.yaw - c.rumo0, cg = MD.cos(g), sg = MD.sin(g);
+    for (let i = 1; i <= 10; i++) {
+      const ox = c.sup0[(i - 1) * 3], oy = c.sup0[(i - 1) * 3 + 1], oz = c.sup0[(i - 1) * 3 + 2];
+      const rx2 = ox * cg - oz * sg, rz2 = ox * sg + oz * cg;
+      out[i * 3] += (px + rx2 - out[i * 3]) * k;
+      out[i * 3 + 1] += (py + oy - out[i * 3 + 1]) * k;
+      out[i * 3 + 2] += (pz + rz2 - out[i * 3 + 2]) * k;
+    }
   }
   // ---- pernas: COPIADAS do quadro (a perna da simulação)
   for (let p = 0; p < 2; p++) {

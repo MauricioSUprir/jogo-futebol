@@ -115,8 +115,9 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   estendida) no PR #663 (30/11); a altura e o peso reais (item 132, no TM) no PR #665 (30/11); a altura e o físico de cada
   jogador no desenho (item 133) no PR #666 (30/11); as manchas e as cores dos rostos (item
   134) no PR #668 (30/11); as fotos melhores dos rostos (item 135) no PR #669 (01/12); o Estádio Total Match (item 141), o lote 2
-  dos estádios (item 55) e os rostos da Premier League (item 54) no PR #676 (10/12); as escolhas em `golaco/FILA.md` "Depende do
-  dono" 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 55, 56 e 57.
+  dos estádios (item 55) e os rostos da Premier League (item 54) no PR #676 (10/12); os cantos parciais (item 142) e o lote 3 dos
+  estádios no PR #679 (11/12); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
+  41, 42, 43, 55, 56, 57 e 59.
   **Dono, 01/12: "B e E, depois G, e o resto"** (o Amigo Oculto e o Hub da Família saíram: "não são usados", PRs #655 e #108
   fechados) — a ordem em vigor: as categorias B (correções e regras) e E (equilíbrio) em paralelo, depois a G (o 3D no lugar
   da simulação), depois A, F, H e I. Feito no PR #670 (01/12): as REGRAS da B (itens 57, 11, 74, 127, 73 e 78), as correções curtas e os testes da B
@@ -1002,6 +1003,22 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     Samsun): conferir o nome do contorno no OSM; fotos do TM podem ser de outro estádio (5 no lote 2): conferir cada uma na
     revisão; testes de navegador com tempo (`teste-tm-tela`, `testar-3d`, `teste-estadio` 16h, G7) reprovam com carga acima de
     ~12 numa máquina de 4 CPUs, na main também — decidir com carga baixa, um processo pesado por vez.
+  **Lote 3** (PR #679, 11/12; os 112 de 20 a 30 mil lugares; 345 com forma; as escolhas no "Depende do dono" 59) e o item 142:
+  - A mesma pesquisa por script do lote 2: o Wikidata (EntitySearch com nomes alternativos, conferido pelo país e pela coordenada),
+    o OSM, a Wikipédia e as fotos do TM achadas pelo clube na linha "(, liga/Clube)" do `CREDITOS-imagens.md`, em folhas de contato.
+  - A entrada da pesquisa leva `lote` e o `lotes.json` o `piso` de cada lote: o G10 cobra toda a base acima do piso do menor lote
+    entregue. Regra nova do gerador vale pelo `lote` da entrada (a 2ª cor neutra dos painéis, `cor2Paineis`, do lote 3 em diante):
+    as formas dos lotes já revistos ficam iguais byte a byte.
+  - Item 142: nos cantos parciais (mistura de ±9°) as fileiras por metro viram espirais e a ÚLTIMA fileira de cada θ (a que fica
+    com a sobra até o fim da faixa) caía ao lado da última de outro θ, na mesma altura; ali a cadeira dela só existe a ≥ 0,6 m da
+    fileira da frente (`estadio-generico.js`, só nos parciais: nos outros cantos tiraria 1–7 cadeiras de 65 estádios sem defeito).
+  - Lições: a busca do Wikidata erra com nome comum (6 de 112: o estádio antigo de mesmo nome, outro estádio, uma estação, um
+    consultório) — conferir o rótulo e o nome do contorno do OSM; a sustentação por pilares e as torres de luz do lado de cá põem
+    uma coluna no meio do plano geral do pré-jogo (os 26 com pilares dos lotes 1 e 2 têm o mesmo risco); arquibancadas inglesas de
+    cantos abertos e populares de pé medidos pelo OSM dão a grade em 0,4–0,7 da capacidade (subir a profundidade pela capacidade e
+    dizer nas notas); fotos do TM de outro lugar (4 no lote 3, uma era um palco a 4 km do estádio): olhar todas na folha de contato
+    e conferir a coordenada da foto no Commons; a tarefa em 2º plano do Bash morre aos 30 min sem `timeout` maior (os prints dos
+    112 levam ~45 min: `--retomar`); o testar-3d item 106 reprova com carga ~12 também na main.
 - **Estádio Total Match** (dono, 02/12: "o estádio do total match podia ser bem mais legal né" → a "Arena icônica TM"; contrato
   "Estádio Total Match", `PESQUISA-ESTADIO.md` §22; item 141 da FILA, PR #676; as escolhas no "Depende do dono" 57): só desenho (fecho 0,
   hashes IGUAIS), só com `?tm` e o Estádio Total Match (a edição pública, o jogo neutro, o estádio fora da base); `?estadioTM=0`
@@ -1109,6 +1126,34 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   quando a janela do homem fecha); as informativas contra o real no subconjunto COMPARÁVEL e pela MESMA medida da fonte (a
   foto aos 2 s contava o passe no ar como "sem dono": 8,7% no alcançável; a próxima posse em 4 s, como a Wyscout, dá 19,2%
   contra 22,8%); o processo filho do teste com a serialização 'advanced' (o JSON troca Infinity por null).
+- **A queda de quem sofre o carrinho e a bola morta (itens 76 e 79, categoria F)** (contrato "Carrinho (item 34)", partes "A queda" e
+  "A bola morta"; `PESQUISA-ETAPA4.md` §22; PR #678; as escolhas no "Depende do dono" 58): o contato da perna do carrinho da PESSOA (o
+  plano com `pessoa`, gravado só pelo `defesa.js carrinho` do botão) num jogador de linha de pé, com falta ou com a força dos corpos ≥ 1 m/s,
+  o DERRUBA (`defesa.js podeCair/derrubar`). O plano da queda mora no MESMO `j.carrinho` com `queda: true` (`carrinho.js
+  montarQueda/quadroQueda`, despachados pelo `quadroCarrinho`; `anim.js poseQueda`, pura como a do deslize): por ser o mesmo campo, tudo
+  que o deitado já não faz vale para quem caiu; o que é só do DESLIZE pula a queda (a perna na bola, no homem e o 'fora'). A direção
+  d = V0 − empurra·f·n (o embalo e o empurrão para o lado de quem desliza: Smeesters et al. 2001, o tropeço derruba para a frente); de
+  bruços nos antebraços, ou de costas (sentado nos cotovelos) com d atrás do rumo; a pelve no chão em 0,6 s (de costas 0,7: Hsiao &
+  Robinovitch 1998), o deslize, 0,6 s no chão e 1,0 s para levantar (de pé em 2,3–2,9 s); a bola do pé dele fica solta. Entre o apito e a
+  montagem o corpo do carrinho da pessoa e o de quem ele derrubou, deitado, é SÓLIDO para a bola morta (`defesa.js corpoNaBolaMorta`), sem
+  evento nenhum. O bote e o carrinho da IA e a DIVIDIDA continuam com a velocidade reduzida: `hash-partida` e `hash-igual` IGUAIS (a 2ª
+  parte, que derruba pela IA, muda a IA × IA). Testes: `teste-queda` (padrão: 0, A, P, C, M, E1, G) e o E6 do `teste-carrinho`. Lições:
+  - um plano novo do mesmo tipo de corpo (deitado) mora no MESMO campo, com um tipo — as cerca de 100 listas e travas do deitado valem sem
+    mexer nelas;
+  - o alvo de uma perna deitada pela pelve de AGORA tem uma raiz perto de zero quando ela ainda está alta (o pé saltava 0,1 m num tick): a
+    conta pela pelve deitada, fixa;
+  - o antebraço pela soma das direções gira o plano do cotovelo ~150° com ele quase reto (a torção do braço do corpo novo saltava 50° num
+    quadro): a dobra e o plano separados, o plano gira com o cotovelo dobrado; o polo do joelho exatamente embaixo do eixo deixa o
+    `joelhoFora` sem saída;
+  - as mãos e a cabeça da pose normal no contato não são as da conta com o peso 0 (saltavam 0,23 / 0,33 m): o corpo de cima sai da pose
+    normal guardada no plano (`sup0`) em 0,2 s;
+  - a pele do corpo novo de bruços é mais grossa que as cápsulas (a pelve a 0,15 m entrava 4 cm no chão): calibrar a altura deitada pela
+    pele;
+  - a bola entre as duas coxas pede voltas de soltar (cada empurrão a punha na outra);
+  - teste de "no fim" mede no tick do fim (no passo seguinte já anda a locomoção) e tira a queda que um teleporte interrompeu;
+  - uma mudança só com o botão muda o caminho das partidas dos testes que apertam botões aleatórios (o D2 do `teste-dois-humanos`): medir
+    base × PR com mais sementes antes de concluir — lá era a corrida do item 70 que muda de alvo (a meta passou a medir o COMEÇO da
+    cobrança; o achado virou o item 143).
 - **Tempo de jogo e dificuldade (item 33)** (dono, 17/10: "editar o TEMPO de jogo e a DIFICULDADE"; contrato "Tempo de jogo e
   dificuldade", `PESQUISA-DIFICULDADE.md` §11, PR #618): 3, 4, 5, 6, 8 ou 10 min por tempo (padrão 4; `partida.js mudarDuracao`,
   puro, mantém o minuto e o segundo do relógio; recusa online, Livre, Pênaltis e fim) e Fácil/Normal/Difícil/Lenda SÓ contra a

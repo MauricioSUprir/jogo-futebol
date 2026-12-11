@@ -20,7 +20,7 @@
 // render/torcida-dados.js, render/bandeiras-dados.js e prejogo-roteiro.js usam): lugares, solido, cameraNoLadoDeCa,
 // faixas, bandeiras, bandeiroes, sinalizadores, ajustarPlano, ajustarAbertura, cameraGeral.
 import { ESTADIO, CAMPO } from './config.js';
-import { criarGradeAnel } from './render/cadeiras-dados.js';
+import { criarGradeAnel, CADEIRA } from './render/cadeiras-dados.js';
 
 const RAD = Math.PI / 180;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -240,7 +240,7 @@ export function criarPlantaGenerica(formaBruta, opc = {}) {
   const dividida = !!opc?.dividida;
   const Fr = F.frente, LD = LADOS.map(k => F.lados[k]);
   const T = ESTADIO.tunel;
-  const abertos = F.cantos === 'abertos';
+  const abertos = F.cantos === 'abertos', parciais = F.cantos === 'parciais';
   // semi-eixos da 1ª fileira por quadrante: a em x (fa ou fb), b em z (ca ou la)
   const aF = c => (c >= 0 ? Fr.fa : Fr.fb), bF = s => (s >= 0 ? Fr.ca : Fr.la);
   const profDe = k => LD[k].prof;
@@ -771,6 +771,18 @@ export function criarPlantaGenerica(formaBruta, opc = {}) {
         const [x0, z0] = ponto(th, L[0]), [x1, z1] = ponto(th, L[1]);
         const prof = Math.abs((x1 - x0) * Math.cos(geo.rumo) + (z1 - z0) * Math.sin(geo.rumo));
         if (prof < FILEIRA_MIN || geo.larg < LARG_MIN || perfil(L[1], th) - y > prof * TAN_MAX) return false;
+        // a ÚLTIMA fileira da faixa no θ, nos cantos PARCIAIS (item 142): ela fica com a sobra até o fim da faixa (a prof
+        // dela passa dos 0,6 m pela sobra). No canto parcial a mistura dos lados é mais curta (BL 9°), a profundidade por
+        // metro muda depressa com o θ e, nas arquibancadas fundas de 2 anéis (o Pedro Bidegain, o Fritz-Walter), as
+        // fileiras viram espirais: as últimas de θ vizinhos, de fileiras diferentes, caem na mesma linha, lado a lado, e o
+        // mergulho do canto as deixa na mesma altura (a cadeira 3D de uma em cima da outra). Ali a fileira da frente, no
+        // mesmo θ, fica a menos de 0,6 m pela perpendicular (o rumo): a cadeira da última fileira só existe com os 0,6 m até
+        // a da frente, como as outras fileiras (nelas a conta de cima já dá isso: a prof é o mesmo passo). (Nos cantos
+        // fechados e abertos a mesma regra tiraria 1 a 7 cadeiras de 65 estádios sem cadeira sobreposta: fica só aqui.)
+        if (parciais && r.iFaixa > 0 && L[1] === faixasS[r.faixa][1]) {
+          const sF = sD(th, dS(th, faixasS[r.faixa][0]) + (r.iFaixa - 1) * CADEIRA.fileira), [xf, zf] = ponto(th, sF), [xa, za] = ponto(th, L[0]);
+          if (Math.abs((xa - xf) * Math.cos(geo.rumo) + (za - zf) * Math.sin(geo.rumo)) < FILEIRA_MIN) return false;
+        }
         // nada de cadeira dentro de um sólido da planta, do assento ao pulo de quem está de pé: o arco das marcas (as pontas
         // dele descem até a arquibancada: o Dragão), as colunas, a cobertura baixa demais (o sólido inteiro só perto de algum)
         // (as 4 alturas na mesma coluna do sólido: as contas de (x, z) uma vez só — colunaSolido; a mesma resposta)

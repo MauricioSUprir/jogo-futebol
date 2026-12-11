@@ -1,0 +1,2004 @@
+[
+ {
+  "chave": "roazhon park",
+  "lote": 3,
+  "nome_oficial": "Roazhon Park",
+  "capacidade": 29778,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Ouest",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Est",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Nord",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Sud",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Reconstruído em 1999–2004: teto sobre os 4 lados e os cantos."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#d6d8d8",
+   "cor2": "#c8102e",
+   "descricao": "Painéis claros e o vermelho do Stade Rennais na Route de Lorient (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e preto do Rennes (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Na Route de Lorient, na margem do Vilaine, a oeste do centro de Rennes.",
+   "marcos": [
+    "rio Vilaine"
+   ]
+  },
+  "orientacao_graus": 69.6,
+  "foto_confere": true,
+  "notas": "O OSM desta área não tem o contorno do estádio; as medidas pela capacidade e pela foto do TM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Roazhon_Park",
+   "http://www.wikidata.org/wiki/Q1121760",
+   "https://www.openstreetmap.org/way/25950257",
+   "foto do TM (fr-rennes.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade auguste bonal",
+  "lote": 3,
+  "nome_oficial": "Stade Auguste-Bonal",
+  "capacidade": 20005,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Présidentielle",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Est",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Nord",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Sud",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#b9bec3",
+   "sustentacao": "trelica",
+   "altura_m": 22,
+   "notas": "O teto cinza contínuo sobre os 4 lados (a foto aérea do TM)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#d0d4d7",
+   "cor2": "#1d4f91",
+   "descricao": "Metal e vidro cinza-claros, com o azul do Sochaux (a foto aérea do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#fde100"
+   ],
+   "padrao": "misto",
+   "texto": "Azul com amarelo do Sochaux (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Em Montbéliard, ao lado da fábrica da Peugeot e do rio Allan.",
+   "marcos": [
+    "fábrica da Peugeot",
+    "rio Allan"
+   ]
+  },
+  "orientacao_graus": 168.6,
+  "foto_confere": true,
+  "notas": "Caixote de cantos fechados (1998–2000; OSM: diagonais 33–35 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Auguste-Bonal",
+   "http://www.wikidata.org/wiki/Q1341629",
+   "https://www.openstreetmap.org/way/30375424",
+   "https://www.openstreetmap.org/way/35094111",
+   "foto do TM (fr2-fc-sochaux.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stade auguste delaune",
+  "lote": 3,
+  "nome_oficial": "Stade Auguste-Delaune",
+  "capacidade": 21029,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Bataille",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Jonquet",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Kopa",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Fontaine",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#f0f0ee",
+   "sustentacao": "trelica",
+   "altura_m": 24,
+   "notas": "O teto branco contínuo da reconstrução de 2004–2008 (Michel Rémon; foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e9e9e6",
+   "cor2": "#c8102e",
+   "descricao": "Painéis brancos com o vermelho do Reims.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho e branco do Reims (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "canal",
+   "descricao": "Na Chaussée Bocquaine, entre o parque e o canal do Aisne ao Marne.",
+   "marcos": [
+    "canal do Aisne ao Marne"
+   ]
+  },
+  "orientacao_graus": 133.7,
+  "foto_confere": true,
+  "notas": "Reconstruído em 2004–2008 com os cantos fechados (OSM: diagonais 38–58 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Auguste-Delaune",
+   "http://www.wikidata.org/wiki/Q530735",
+   "https://www.openstreetmap.org/way/762501755",
+   "https://www.openstreetmap.org/way/801540181",
+   "foto do TM (fr2-reims.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade de l aube",
+  "lote": 3,
+  "nome_oficial": "Stade de l'Aube",
+  "capacidade": 20400,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Honneur",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 23,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Aube",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 23,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Lumières",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 21,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Ouest",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 21,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#dfe1e2",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "Tetos claros por arquibancada (foto do TM, à noite)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#d6d8d8",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis claros e azuis.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#fde100"
+   ],
+   "padrao": "misto",
+   "texto": "Azul do Troyes com amarelo (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Na Avenue Robert-Schumann, perto do Sena, no leste de Troyes.",
+   "marcos": [
+    "rio Sena"
+   ]
+  },
+  "orientacao_graus": 11.4,
+  "foto_confere": true,
+  "notas": "O OSM desta área não tem o contorno do estádio; 4 arquibancadas separadas (foto do TM). Profundidades × 1,15 pela capacidade (a grade do jogo ficava em 0,66 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_de_l%27Aube",
+   "http://www.wikidata.org/wiki/Q2001732",
+   "https://www.openstreetmap.org/way/131867453",
+   "foto do TM (fr-troyes.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade de la meinau",
+  "lote": 3,
+  "nome_oficial": "Stade de la Meinau",
+  "capacidade": 26109,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Ouest",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Est",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Nord",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Sud",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#d4d7da",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Teto sobre os 4 lados e os quartos de canto (Wikipédia; a reforma de 2022–26)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9d3dc",
+   "cor2": "#1d4f91",
+   "descricao": "A pele nova da reforma (2022–26) em tons de azul.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Strasbourg (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No bairro da Meinau, no sul de Estrasburgo.",
+   "marcos": []
+  },
+  "orientacao_graus": 91.1,
+  "foto_confere": true,
+  "notas": "Retangular compacto com os quartos de canto entre as 4 arquibancadas (Wikipédia; OSM: diagonais 31–32 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_de_la_Meinau",
+   "http://www.wikidata.org/wiki/Q374883",
+   "https://www.openstreetmap.org/relation/3856635",
+   "https://www.openstreetmap.org/way/186558755",
+   "foto do TM (fr-strasbourg.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade des alpes",
+  "lote": 3,
+  "nome_oficial": "Stade des Alpes",
+  "capacidade": 20068,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Ouest",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 23 m de altura.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Est",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Nord",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Sud",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "policarbonato",
+   "cor": "#e6ecef",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Teto translúcido sobre os 4 lados (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#c9d3d8",
+   "cor2": "#5b6266",
+   "descricao": "Vidro e metal claros.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#e6e8ea",
+    "#1d4f91"
+   ],
+   "padrao": "misto",
+   "texto": "Cadeiras claras com o azul do Grenoble (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "No Parc Paul-Mistral, no centro de Grenoble, com os Alpes em volta.",
+   "marcos": [
+    "Parc Paul-Mistral",
+    "os Alpes"
+   ]
+  },
+  "orientacao_graus": 60.8,
+  "foto_confere": true,
+  "notas": "Caixote de 2008 de cantos fechados (OSM: diagonais 41–42 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_des_Alpes",
+   "http://www.wikidata.org/wiki/Q2299298",
+   "https://www.openstreetmap.org/way/25532413",
+   "foto do TM (fr2-grenoble.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade jean bouin",
+  "lote": 3,
+  "nome_oficial": "Stade Jean-Bouin",
+  "capacidade": 20000,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Ouest",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Est",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Nord",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Sud",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "concreto",
+   "cor": "#dcdcd8",
+   "sustentacao": "balanco",
+   "altura_m": 26,
+   "notas": "A casca de concreto rendado (Rudy Ricciotti, 2013) que vira o teto sobre os 4 lados."
+  },
+  "fachada": {
+   "estilo": "membrana",
+   "cor": "#dcdcd8",
+   "cor2": "#bfc2c0",
+   "descricao": "A renda de concreto de fibra (3.600 painéis) que sobe do chão e dobra até o teto (a foto aérea do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#4a5056",
+    "#e75480"
+   ],
+   "padrao": "misto",
+   "texto": "Cinza com o rosa do Stade Français (foto aérea do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No 16º distrito de Paris, ao lado do Parc des Princes e de Roland-Garros.",
+   "marcos": [
+    "Parc des Princes",
+    "Roland-Garros"
+   ]
+  },
+  "orientacao_graus": 97.0,
+  "foto_confere": true,
+  "notas": "Reconstruído por Rudy Ricciotti (2013): a casca rendada contínua (a foto aérea do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Jean-Bouin_(Paris)",
+   "http://www.wikidata.org/wiki/Q670499",
+   "https://www.openstreetmap.org/way/403524549",
+   "https://www.openstreetmap.org/way/403524547",
+   "foto do TM (fr-paris-fc.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stade marcel picot",
+  "lote": 3,
+  "nome_oficial": "Stade Marcel-Picot",
+  "capacidade": 20087,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Jacques-Hourcade",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Joseph-Piazza",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Haut-du-Lièvre",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Michel-Hidalgo",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 22,
+   "notas": "Teto sobre os 4 lados (reforma de 1999–2003)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#c8102e",
+   "descricao": "Painéis cinza com o vermelho do Nancy.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do Nancy"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Em Tomblaine, na margem do Meurthe, a leste de Nancy.",
+   "marcos": [
+    "rio Meurthe"
+   ]
+  },
+  "orientacao_graus": 144.9,
+  "foto_confere": false,
+  "notas": "Sem foto no TM; cantos fechados pelo OSM (diagonais 52–66 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Marcel_Picot",
+   "http://www.wikidata.org/wiki/Q1341607",
+   "https://www.openstreetmap.org/way/266223964",
+   "https://www.openstreetmap.org/way/100774069"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "stade marie marvingt",
+  "lote": 3,
+  "nome_oficial": "Stade Marie-Marvingt",
+  "capacidade": 25064,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Ouest",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Est",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Nord",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Sud",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "membrana",
+   "cor": "#ecedeb",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Teto de membrana branca sobre os 4 lados (a MMArena de 2011)."
+  },
+  "fachada": {
+   "estilo": "membrana",
+   "cor": "#e5e7e8",
+   "cor2": "#c8102e",
+   "descricao": "A pele clara que envolve a bacia.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#fde100"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e amarelo do Le Mans"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Ao sul de Le Mans, ao lado do circuito das 24 Horas.",
+   "marcos": [
+    "circuito das 24 Horas de Le Mans"
+   ]
+  },
+  "orientacao_graus": 163.4,
+  "foto_confere": false,
+  "notas": "Sem foto no TM; bacia de cantos fechados (OSM: diagonais 36 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Marie-Marvingt",
+   "http://www.wikidata.org/wiki/Q1862372",
+   "https://www.openstreetmap.org/way/482284852",
+   "https://www.openstreetmap.org/way/182384555"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "stade oceane",
+  "lote": 3,
+  "nome_oficial": "Stade Océane",
+  "capacidade": 25178,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Ouest",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Est",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Nord",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Sud",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "membrana",
+   "cor": "#3f8fd0",
+   "sustentacao": "trelica",
+   "altura_m": 30,
+   "notas": "O teto e a pele azul de almofadas translúcidas, contínuos."
+  },
+  "fachada": {
+   "estilo": "membrana",
+   "cor": "#3f8fd0",
+   "cor2": "#1f3557",
+   "descricao": "A pele de almofadas azuis que acende de azul à noite (o \"cubo azul\" do Havre).",
+   "led": "#1d6fe0"
+  },
+  "cadeiras": {
+   "cores": [
+    "#6cace4",
+    "#1f3557"
+   ],
+   "padrao": "misto",
+   "texto": "Azul-celeste e marinho do Le Havre"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "outro",
+    "descricao": "A pele de almofadas azul que acende à noite",
+    "posicao": "fachada"
+   }
+  ],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "canal",
+   "descricao": "No bairro do Soquence, perto do porto do Havre e do canal.",
+   "marcos": [
+    "porto do Havre"
+   ]
+  },
+  "orientacao_graus": 178.4,
+  "foto_confere": false,
+  "notas": "Sem foto no TM; a casca azul translúcida (Wikipédia, SCAU 2012).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Oc%C3%A9ane",
+   "http://www.wikidata.org/wiki/Q219462",
+   "https://www.openstreetmap.org/way/238067304",
+   "https://www.openstreetmap.org/way/202378987"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade saint symphorien",
+  "lote": 3,
+  "nome_oficial": "Stade Saint-Symphorien",
+  "capacidade": 28786,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Ouest",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Est",
+    "aneis": 1,
+    "altura_m": 22,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 16 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Nord",
+    "aneis": 1,
+    "altura_m": 19,
+    "profundidade_m": 27,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Sud",
+    "aneis": 2,
+    "altura_m": 27,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A nova de 2021."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "Um teto por arquibancada."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#7b1f2a",
+   "descricao": "Painéis cinza com o grená do Metz.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#7b1f2a",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Grená com METZ em branco (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Na ilha de Saint-Symphorien, no Mosela, em Longeville-lès-Metz.",
+   "marcos": [
+    "rio Mosela"
+   ]
+  },
+  "orientacao_graus": 124.3,
+  "foto_confere": true,
+  "notas": "4 arquibancadas separadas (OSM: diagonais 0–5 m). Profundidades × 1,35 pela capacidade (a grade do jogo ficava em 0,55 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Saint-Symphorien",
+   "http://www.wikidata.org/wiki/Q1483409",
+   "https://www.openstreetmap.org/way/268785935",
+   "https://www.openstreetmap.org/way/35331105",
+   "foto do TM (fr2-metz.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "cegeka arena",
+  "lote": 3,
+  "nome_oficial": "Cegeka Arena",
+  "capacidade": 24956,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tegenover",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Noord",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Zuid",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "Teto sobre os 4 lados (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#bfc3c8",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis cinza e azuis.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Azul com RACING GENK em branco (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No sul de Genk, entre bosques e bairros.",
+   "marcos": []
+  },
+  "orientacao_graus": 18.8,
+  "foto_confere": true,
+  "notas": "Cantos fechados (OSM: diagonais 38–42 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Cegeka_Arena",
+   "http://www.wikidata.org/wiki/Q925654",
+   "https://www.openstreetmap.org/relation/1368410",
+   "https://www.openstreetmap.org/way/629463851",
+   "foto do TM (be-genk.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "jan breydel stadium",
+  "lote": 3,
+  "nome_oficial": "Jan Breydelstadion",
+  "capacidade": 29042,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 14
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tegenovertribune",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Noord",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A curva da antiga pista."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Zuid",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#d4d7da",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Tetos sobre os lados e as curvas (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#cfcfcb",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro e azul.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e preto do Club Brugge e verde do Cercle (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Sint-Andries, no sudoeste de Bruges.",
+   "marcos": []
+  },
+  "orientacao_graus": 162.6,
+  "foto_confere": true,
+  "notas": "O antigo Olympiastadion: a bacia oval de dois anéis, com as curvas nos fundos (foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Jan_Breydel_Stadium",
+   "http://www.wikidata.org/wiki/Q1070150",
+   "https://www.openstreetmap.org/way/184958291",
+   "https://www.openstreetmap.org/way/166522336",
+   "foto do TM (be-club-brugge.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "lotto park",
+  "lote": 3,
+  "nome_oficial": "Lotto Park",
+  "capacidade": 21500,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune 1",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune 3",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune 2",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune 4",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#d9dcde",
+   "sustentacao": "trelica",
+   "altura_m": 24,
+   "notas": "Teto sobre os 4 lados (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#d0d1d3",
+   "cor2": "#5b2a86",
+   "descricao": "Painéis claros e o roxo do Anderlecht.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#5b2a86",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Roxo e branco do Anderlecht (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Parque Astrid, em Anderlecht.",
+   "marcos": [
+    "Parque Astrid"
+   ]
+  },
+  "orientacao_graus": 12.0,
+  "foto_confere": true,
+  "notas": "O OSM junta o parque inteiro; as medidas pela capacidade e pela foto do TM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Constant_Vanden_Stock_Stadium",
+   "http://www.wikidata.org/wiki/Q262326",
+   "https://www.openstreetmap.org/way/241845074",
+   "https://www.openstreetmap.org/way/241834426",
+   "foto do TM (be-anderlecht.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "planet group arena",
+  "lote": 3,
+  "nome_oficial": "Planet Group Arena",
+  "capacidade": 20000,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 16 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tegenover",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Noord",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Zuid",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#3c4248",
+   "sustentacao": "trelica",
+   "altura_m": 24,
+   "notas": "Teto escuro sobre os 4 lados."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#3c4a55",
+   "cor2": "#1d4f91",
+   "descricao": "O caixote de vidro escuro com os telões na fachada (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Gent"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Ao lado do trevo da E40 com a E17 e do hospital universitário.",
+   "marcos": [
+    "rodovia E40"
+   ]
+  },
+  "orientacao_graus": 132.5,
+  "foto_confere": true,
+  "notas": "Caixote de 2013 com os cantos fechados (OSM: diagonais 50–51 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Planet_Group_Arena",
+   "http://www.wikidata.org/wiki/Q1708705",
+   "https://www.openstreetmap.org/relation/3300749",
+   "https://www.openstreetmap.org/way/244297713",
+   "foto do TM (be-gent.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stade maurice dufrasne",
+  "lote": 3,
+  "nome_oficial": "Stade Maurice Dufrasne",
+  "capacidade": 27670,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune 1",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 30 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune 3",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 30 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune 2",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune 4",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "Teto sobre as 4 arquibancadas altas, os cantos fechados."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#bfc2c0",
+   "cor2": "#c8102e",
+   "descricao": "Painéis cinza com o vermelho do Standard.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho do Standard (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Em Sclessin, entre a siderúrgica, o Mosa e os morros de Liège (foto do TM).",
+   "marcos": [
+    "rio Mosa",
+    "a siderúrgica de Sclessin"
+   ]
+  },
+  "orientacao_graus": 9.2,
+  "foto_confere": true,
+  "notas": "O \"caldeirão\" de 4 arquibancadas altas de dois anéis (OSM: 30 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Maurice_Dufrasne",
+   "http://www.wikidata.org/wiki/Q959934",
+   "https://www.openstreetmap.org/way/184960106",
+   "https://www.openstreetmap.org/way/28774769",
+   "foto do TM (be-standard-liege.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "abe lenstra stadion",
+  "lote": 3,
+  "nome_oficial": "Abe Lenstra Stadion",
+  "capacidade": 26100,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 26 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tegenover",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Noord",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Zuid",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "Teto sobre os 4 lados com a treliça branca por cima (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#d0d4d7",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis brancos e cinza com os escritórios na fachada e o azul do Heerenveen (foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Heerenveen"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Sportstad, no sul de Heerenveen, entre estacionamentos e campos.",
+   "marcos": []
+  },
+  "orientacao_graus": 144.2,
+  "foto_confere": true,
+  "notas": "Caixote de dois anéis com os cantos fechados (OSM: diagonais 37–42 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Abe_Lenstra_Stadion",
+   "http://www.wikidata.org/wiki/Q318125",
+   "https://www.openstreetmap.org/way/44966221",
+   "https://www.openstreetmap.org/way/185039070",
+   "foto do TM (nl-heerenveen.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "euroborg",
+  "lote": 3,
+  "nome_oficial": "Euroborg",
+  "capacidade": 22550,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 30 m.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Oost",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 23 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Z-Side",
+    "aneis": 1,
+    "altura_m": 15,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A da torcida (15 m)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Noord",
+    "aneis": 1,
+    "altura_m": 15,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "mastros",
+   "altura_m": 28,
+   "notas": "Teto sobre os 4 lados com os mastros de treliça branca por cima (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#5d6b63",
+   "cor2": "#1f7a3a",
+   "descricao": "Painéis escuros com o cassino e o cinema na fachada (Wiel Arets).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Verde com Z-SIDE FC GRONINGEN em branco (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "canal",
+   "descricao": "No Europapark, no sudeste de Groningen, ao lado do canal.",
+   "marcos": [
+    "canal Winschoterdiep"
+   ]
+  },
+  "orientacao_graus": 0.8,
+  "foto_confere": true,
+  "notas": "Caixote de cantos fechados (OSM: diagonais 46–49 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Euroborg",
+   "http://www.wikidata.org/wiki/Q1374804",
+   "https://www.openstreetmap.org/way/268957094",
+   "https://www.openstreetmap.org/way/185043967",
+   "foto do TM (nl-groningen.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stadion galgenwaard",
+  "lote": 3,
+  "nome_oficial": "Stadion Galgenwaard",
+  "capacidade": 23750,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tegenover",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Bunnikside",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A da torcida."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Noord",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "arco",
+   "altura_m": 30,
+   "notas": "Cada teto pendurado num arco branco por cima da arquibancada (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#d0d1d3",
+   "cor2": "#c8102e",
+   "descricao": "Painéis claros e vermelhos.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho com BUNNIKSIDE e FC em branco (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No leste de Utrecht, ao lado do campus De Uithof.",
+   "marcos": [
+    "campus De Uithof"
+   ]
+  },
+  "orientacao_graus": 111.7,
+  "foto_confere": true,
+  "notas": "Reformado em 2000–2004; os arcos brancos sobre cada lado (foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadion_Galgenwaard",
+   "http://www.wikidata.org/wiki/Q1675996",
+   "https://www.openstreetmap.org/way/261309797",
+   "https://www.openstreetmap.org/way/24815004",
+   "foto do TM (nl-utrecht.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "letzigrund",
+  "lote": 3,
+  "nome_oficial": "Stadion Letzigrund",
+  "capacidade": 26104,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 1,
+    "altura_m": 18,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegentribüne",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordkurve",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südkurve",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "anel",
+   "material": "metal",
+   "cor": "#a79a8a",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "O teto contínuo baixo sobre a bacia, com os 31 mastros de luz inclinados em volta (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#bfb3a2",
+   "cor2": "#7b1f2a",
+   "descricao": "Concreto e metal cor de ferrugem, meio enterrado no bairro.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#7b1f2a",
+    "#4a5056"
+   ],
+   "padrao": "misto",
+   "texto": "Grená e cinza (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "Os mastros de iluminação inclinados atrás da oposta, 8 torres (os do lado de cá ficam de fora: tapavam o plano geral do pré-jogo)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No bairro de Altstetten, em Zurique, entre prédios e a ferrovia.",
+   "marcos": [
+    "os morros de Zurique"
+   ]
+  },
+  "orientacao_graus": 38.4,
+  "foto_confere": true,
+  "notas": "Estádio de atletismo (2007) com a pista vermelha; o Zürich e o Grasshopper (foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Letzigrund",
+   "http://www.wikidata.org/wiki/Q207623",
+   "https://www.openstreetmap.org/way/28733849",
+   "https://www.openstreetmap.org/way/168927595",
+   "foto do TM (ch-zurich.jpg)"
+  ],
+  "confianca": "alta"
+ }
+]

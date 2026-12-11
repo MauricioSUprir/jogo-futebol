@@ -67,8 +67,10 @@
 //     chega antes à bola livre não conta o deitado (a recepção assistida do controlado, o goleiro com o pé fora da área);
 //     E10 (item 78) nem as outras listas: o goleiro que varre a bola solta e o que sai no 1×1, as opções do lateral, o alvo da
 //     cobrança da IA e quem ataca a bola do escanteio (cada uma reproduzida: deitado = de pé ≠ ausente na base).
-//     E6 a bola morta (lateral, falta de outro, gol): o carrinho segue sem efeito — 0 eventos e o tempo no chão de erro
-//     (a mesma bola na perna com a bola viva toca: o controle).
+//     E6 a bola morta (lateral, falta de outro, gol): o carrinho segue sem efeito de JOGO — 0 eventos e o tempo no chão de erro
+//     (a mesma bola na perna com a bola viva toca: o controle); desde o item 79 o corpo deitado do carrinho da pessoa é sólido
+//     para ela (defesa.js corpoNaBolaMorta): a bola parada na frente da perna é empurrada (anda ≥ 5 cm) e nunca fica mais de
+//     1 cm dentro dela (na base a perna passava por dentro da bola).
 //  B. o contato da perna desenhada com a bola (defesa.js contatosCarrinho), no mundo mínimo do contato (sim.js passo 5:
 //     passoBola e o contato) contra um árbitro INDEPENDENTE (a trajetória livre da bola × as 6 cápsulas do quadro no mesmo
 //     instante, 32 amostras por passo + busca ternária): B1 a bola dentro da cápsula varrida (centro ≤ 0,6 m; folga 0,5 cm +
@@ -2245,7 +2247,9 @@ if (TEM_CONTATO && ESTADOS.posse1) {
       const bb = w.bola; bb.p.x = q.po[c.frente].x + c.ux * 0.02; bb.p.z = q.po[c.frente].z + c.uz * 0.02; BL.chutarRasteiro(bb, 0, 0);
       // (os eventos do carrinho: os do contato levam `carrinho: true`; o raspão é `carrinho {fase: 'bola'}`)
       const doCarrinho = e => e.id === j.id && (e.carrinho === true || (e.tipo === 'carrinho' && e.fase !== 'inicio'));
-      let ev = 0;
+      let ev = 0, dentro = 0;
+      const b0 = { x: bb.p.x, z: bb.p.z };
+      const qq = K.novoQuadroCarrinho();
       for (let n = 0; n < 300 && j.carrinho; n++) {
         const morta0 = !K.vivaCarrinho(w);
         if (matar && !morta0) break; // a bola rolou de novo: o que vem depois é jogo
@@ -2253,12 +2257,19 @@ if (TEM_CONTATO && ESTADOS.posse1) {
         if (matar && K.vivaCarrinho(w)) break; // (o passo da cobrança)
         for (const e of w.eventos) if (doCarrinho(e)) ev++;
         if (!matar && ev) break;
+        // (item 79) a bola dentro da perna (as cápsulas do quadro, a pose a copia) enquanto ela está morta e antes da montagem
+        if (matar && j.carrinho && w.parada && w.parada.cobrador == null) {
+          K.quadroCarrinho(j.carrinho, K.tempoCarrinho(j.carrinho, w.tick), qq);
+          dentro = Math.max(dentro, RB_C - Math.min(dPernaBola(qq, 0, w.bola.p), dPernaBola(qq, 1, w.bola.p)));
+        }
       }
       const cc = j.carrinho ?? c;
-      r.push([nome, matar ? ev === 0 && cc.bola < 0 && cc.tChao === CC.chaoErrou : ev > 0, `${ev} eventos, tChao ${f2(cc.tChao)}`]);
+      const anda = Math.hypot(bb.p.x - b0.x, bb.p.z - b0.z);
+      r.push([nome, matar ? ev === 0 && cc.bola < 0 && cc.tChao === CC.chaoErrou && dentro <= 0.01 && anda >= 0.05 : ev > 0,
+        `${ev} eventos, tChao ${f2(cc.tChao)}${matar ? `, dentro ${f3(dentro)} m, a bola andou ${f2(anda)} m` : ''}`]);
     }
   }
-  reg('E6 bola morta: 0 eventos do carrinho até rolar, tChao 1,2 (a viva toca)', ap ? r.map(x => `${x[0]}: ${x[2]}`).join('; ') : 'o carrinho não saiu', 'mortas 0; viva > 0', !!ap && r.length === 4 && r.every(x => x[1]));
+  reg('E6 bola morta: 0 eventos de jogo até rolar, tChao 1,2, a perna sólida (empurra a bola, nunca > 1 cm dentro: item 79; a viva toca)', ap ? r.map(x => `${x[0]}: ${x[2]}`).join('; ') : 'o carrinho não saiu', 'mortas: 0 eventos, ≤ 0,01 m dentro, anda ≥ 0,05 m; viva > 0', !!ap && r.length === 4 && r.every(x => x[1]));
 }
 
 // F1 (o determinismo com carrinhos; a parte F completa vem com as faltas): a mesma semente e as mesmas entradas — o aperto, o

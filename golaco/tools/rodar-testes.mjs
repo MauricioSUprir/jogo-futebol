@@ -129,6 +129,8 @@ const LISTA = [
   ['carrinho: o corpo pelo quadro (resposta, pés, pose, esqueleto), a perna desenhada na bola, a falta e o cartão pela Regra 12, as travas, o determinismo e as cenas', 'teste-carrinho.mjs', [], 'padrao', 2],
   // Item 75 (categoria E): a IA dá carrinho quando o bote em pé não chega (o último homem na arrancada, a bola entre dois, o bloqueio)
   ['carrinho da IA: os três lances, nunca no time da pessoa, a taxa e a falta na partida IA × IA', 'teste-carrinho-ia.mjs', [], 'padrao', 2],
+  // Itens 76 e 79 (categoria F): quem sofre o carrinho da pessoa cai e levanta; a bola morta não passa por dentro de quem está deitado
+  ['queda de quem sofre o carrinho: o plano, a pose e o corpo novo, quem cai, as cenas e a bola morta no corpo deitado', 'teste-queda.mjs'],
   // Item 72 (categoria B): o mergulho e o pulo do cabeceio param no apito (o `congela` do carrinho)
   ['o mergulho do goleiro e o pulo do cabeceio param no apito (intervalo e fim, só o desenho; a saída zera; as cenas sem o congela)', 'teste-congela-apito.mjs'],
   // Pedidos do dono de 11/10 (regras e controles)

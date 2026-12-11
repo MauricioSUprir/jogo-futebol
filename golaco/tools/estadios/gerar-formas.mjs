@@ -92,6 +92,21 @@ const REGIOES = {
 };
 /** A região das cores do entorno pelo país (o da base; sem ele, Brasil). */
 export function regiaoDoPais(p) { for (const [k, l] of Object.entries(REGIOES)) if (l.includes(p)) return k; return 'br'; }
+/**
+ * A 2ª cor dos painéis (a revisão do lote 2 do item 55, que virou regra no lote 3): o mosaico dos painéis alterna as duas
+ * cores, e com a cor do clube como 2ª (saturada) metade da fachada saía vermelha, rosa ou verde. Saturada, ela vira a 1ª
+ * escurecida com um toque da cor do clube (0,67 × a 1ª + 0,15 × a do clube, a conta das 28 do lote 2); neutra, fica. Vale
+ * da pesquisa do lote 3 em diante (`lote` ≥ 3 na entrada): nos lotes 1 e 2 a revisão já decidiu cada uma (as 28 pelos ajustes,
+ * as outras de propósito, como o dourado e preto do Molineux) e as formas deles ficam iguais.
+ */
+function cor2Paineis(c1, c2) {
+  if (!c1 || !c2) return c2;
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const [r, g, b] = rgb(c2), mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  if (mx < 40 || (mx - mn) / mx < 0.45) return c2;
+  const a = rgb(c1);
+  return '#' + a.map((v, i) => Math.round(Math.min(255, 0.67 * v + 0.15 * [r, g, b][i])).toString(16).padStart(2, '0')).join('');
+}
 /** A forma do jogo a partir de um estádio da pesquisa. */
 export function formaDaPesquisa(e) {
   const lados = {};
@@ -122,7 +137,7 @@ export function formaDaPesquisa(e) {
     recuo: [e.recuo_m?.lateral == null ? null : (e.tipo === 'pista' || e.pista_atletismo ? Math.max(1.5, e.recuo_m.lateral - 12.3) : e.recuo_m.lateral), e.recuo_m?.fundo ?? null],
     lados,
     cob: { tipo: C.tipo, mat: C.material, cor: hex(C.cor) ?? corDoTexto(C.cor), sust: C.sustentacao, alto: C.altura_m || null, estr: corEstr ?? (C.sustentacao === 'arco' ? arco?.cor ?? null : null) },
-    fach: { estilo: F.estilo, cor: hex(F.cor), cor2: hex(F.cor2), led },
+    fach: { estilo: F.estilo, cor: hex(F.cor), cor2: F.estilo === 'paineis' && (e.lote ?? 0) >= 3 ? cor2Paineis(hex(F.cor), hex(F.cor2)) : hex(F.cor2), led },
     cad: (K.cores ?? []).map(hex).filter(Boolean),
     padrao: K.padrao,
     marcas,
