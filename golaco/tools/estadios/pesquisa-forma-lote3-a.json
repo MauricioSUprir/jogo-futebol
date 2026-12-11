@@ -1,0 +1,1307 @@
+[
+ {
+  "chave": "abanca balaidos",
+  "lote": 3,
+  "nome_oficial": "Abanca-Balaídos",
+  "capacidade": 29000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Grada de Tribuna",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal (norte), a frente trazida 3 m para o campo e os camarotes novos (OSM: 128 × 41 m, 25 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Grada de Río",
+    "aneis": 2,
+    "altura_m": 25,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Dois anéis, refeita em 1982 e reformada com o teto novo (OSM: 184 × 55 m, 25 m de altura)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Grada de Marcador",
+    "aneis": 2,
+    "altura_m": 25,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Refeita inteira até 2023 (6.209 lugares), com a pele de alumínio ondulada por fora."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Grada de Gol",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "O fundo de 1982, na 4ª e última fase da reforma (2025)."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 30,
+   "notas": "Os tetos novos brancos em balanço sobre cada arquibancada (as fases da reforma de 2015 a 2025)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#c3c8cd",
+   "cor2": "#7d858c",
+   "descricao": "A pele de alumínio prateado em gomos ondulados que dá a volta (a foto do TM do Celta Fortuna, com o letreiro ABANCA Balaídos).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#8cc4ea",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Celeste com letras e desenhos brancos (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Em Balaídos, ao lado do rio Lagares e da Avenida de Balaídos, com os morros de Vigo em volta.",
+   "marcos": [
+    "rio Lagares",
+    "Avenida de Balaídos"
+   ]
+  },
+  "orientacao_graus": 67.4,
+  "foto_confere": true,
+  "notas": "O mesmo estádio da entrada \"balaidos\" (o Celta e o Celta Fortuna); a capacidade da base (29 mil, a meta da reforma). 4 arquibancadas de 2 anéis com os cantos baixos (OSM: diagonais 39–51 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Bala%C3%ADdos_Stadium",
+   "http://www.wikidata.org/wiki/Q1326578",
+   "https://www.openstreetmap.org/way/197449779",
+   "https://www.openstreetmap.org/way/380374713",
+   "foto do TM (es-celta-de-vigo.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "balaidos",
+  "lote": 3,
+  "nome_oficial": "Estadio Municipal de Balaídos",
+  "capacidade": 24870,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Grada de Tribuna",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal (norte), a frente trazida 3 m para o campo e os camarotes novos (OSM: 128 × 41 m, 25 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Grada de Río",
+    "aneis": 2,
+    "altura_m": 25,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Dois anéis, refeita em 1982 e reformada com o teto novo (OSM: 184 × 55 m, 25 m de altura)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Grada de Marcador",
+    "aneis": 2,
+    "altura_m": 25,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Refeita inteira até 2023 (6.209 lugares), com a pele de alumínio ondulada por fora."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Grada de Gol",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "O fundo de 1982, na 4ª e última fase da reforma (2025)."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e8ea",
+   "sustentacao": "balanco",
+   "altura_m": 30,
+   "notas": "Os tetos novos brancos em balanço sobre cada arquibancada (as fases da reforma de 2015 a 2025)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#c3c8cd",
+   "cor2": "#7d858c",
+   "descricao": "A pele de alumínio prateado em gomos ondulados que dá a volta (a foto do TM do Celta Fortuna, com o letreiro ABANCA Balaídos).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#8cc4ea",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Celeste com letras e desenhos brancos (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "Em Balaídos, ao lado do rio Lagares e da Avenida de Balaídos, com os morros de Vigo em volta.",
+   "marcos": [
+    "rio Lagares",
+    "Avenida de Balaídos"
+   ]
+  },
+  "orientacao_graus": 67.4,
+  "foto_confere": true,
+  "notas": "O mesmo estádio do \"abanca balaidos\" (a foto do TM do Celta Fortuna mostra a pele de alumínio). Capacidade de hoje, 24.870 (Wikipédia).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Bala%C3%ADdos_Stadium",
+   "http://www.wikidata.org/wiki/Q1326578",
+   "https://www.openstreetmap.org/way/197449779",
+   "https://www.openstreetmap.org/way/380374713",
+   "foto do TM (es2-celta-fortuna.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "ciutat de valencia",
+  "lote": 3,
+  "nome_oficial": "Estadi Ciutat de València",
+  "capacidade": 26354,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7.5,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Grada Central",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Gol Norte",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Gol Sud",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e8eaec",
+   "sustentacao": "trelica",
+   "altura_m": 32,
+   "notas": "O teto novo de 2020 sobre os 4 lados, com a treliça branca à mostra por dentro (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#1f3557",
+   "descricao": "Fachada clara com a faixa azul-grená; a iluminação ambiente de 2020.",
+   "led": "#1d4f91"
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#a50034"
+   ],
+   "padrao": "setores",
+   "texto": "Azul e grená do Levante (foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "telao",
+    "descricao": "Os telões de vídeo de 2020 nos fundos",
+    "posicao": "fundo"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No bairro de Orriols, entre prédios de 10 a 13 andares (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 15.4,
+  "foto_confere": true,
+  "notas": "Bacia de cantos fechados (OSM: diagonais 34–36 m) com o teto novo de 2020.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadi_Ciutat_de_Val%C3%A8ncia",
+   "http://www.wikidata.org/wiki/Q1122715",
+   "https://www.openstreetmap.org/way/549557293",
+   "https://www.openstreetmap.org/way/549557291",
+   "foto do TM (es-levante.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "el sadar",
+  "lote": 3,
+  "nome_oficial": "Estadio El Sadar",
+  "capacidade": 23576,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Principal",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Gol Norte",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Gol Sur",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#e3e5e6",
+   "sustentacao": "trelica",
+   "altura_m": 30,
+   "notas": "A cobertura nova de 2021 sobre os 4 lados e os cantos, com a estrutura metálica por dentro (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#a8312f",
+   "cor2": "#d6d6d3",
+   "descricao": "A pele nova de 2021 em lâminas verticais vermelhas e cinza.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1f3557"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho do Osasuna com toques azul-marinho (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No bairro da Milagrosa, em Pamplona, com os morros de Navarra no horizonte.",
+   "marcos": [
+    "Pabellón Navarra Arena ao lado"
+   ]
+  },
+  "orientacao_graus": 117.9,
+  "foto_confere": true,
+  "notas": "Reformado em 2020–21 (23.576 lugares): caixote de 2 anéis com os cantos fechados (OSM: 168 × 131 m, 30 m, diagonais 43–45 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/El_Sadar_Stadium",
+   "http://www.wikidata.org/wiki/Q735783",
+   "https://www.openstreetmap.org/way/23454955",
+   "https://www.openstreetmap.org/way/264079724",
+   "foto do TM (es-osasuna.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "el sardinero",
+  "lote": 3,
+  "nome_oficial": "Campos de Sport de El Sardinero",
+  "capacidade": 22222,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 1,
+    "altura_m": 11,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 1,
+    "altura_m": 11,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#d9dcdf",
+   "sustentacao": "balanco",
+   "altura_m": 18,
+   "notas": "O teto claro contínuo sobre os 4 lados e os cantos, sem pilares na frente (a foto aérea do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d6d0",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto claro com a faixa verde do Racing.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e branco do Racing"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "morros",
+   "agua": "mar",
+   "descricao": "No Sardinero, ao lado do Palacio de Deportes (a cúpula prateada) e a poucas quadras da praia.",
+   "marcos": [
+    "Palacio de Deportes de Santander",
+    "praia do Sardinero"
+   ]
+  },
+  "orientacao_graus": 158.2,
+  "foto_confere": true,
+  "notas": "Retangular de cantos fechados, de um anel baixo (OSM: contorno só 20–29 m além do campo).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Campos_de_Sport_de_El_Sardinero",
+   "http://www.wikidata.org/wiki/Q195391",
+   "https://www.openstreetmap.org/relation/11678725",
+   "https://www.openstreetmap.org/way/181850130",
+   "foto do TM (es-racing-santander.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadi mallorca son moix",
+  "lote": 3,
+  "nome_oficial": "Estadi Mallorca Son Moix",
+  "capacidade": 25736,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 10
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, a única coberta, com a marquise branca."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Grada Lateral",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 30,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Gol Nord",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Os anéis novos de 2024 sobre a antiga pista."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Gol Sud",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 26,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#ececea",
+   "sustentacao": "balanco",
+   "altura_m": 32,
+   "notas": "Só a marquise branca sobre a tribuna (a foto aérea do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#f0eeea",
+   "cor2": "#c8102e",
+   "descricao": "Branca com as letras MALLORCA em vermelho (a foto aérea do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho com toques pretos (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Na zona industrial de Can Valero, no noroeste de Palma, com a serra ao fundo.",
+   "marcos": [
+    "Serra de Tramuntana ao fundo"
+   ]
+  },
+  "orientacao_graus": 160.5,
+  "foto_confere": true,
+  "notas": "A bacia oval do estádio de atletismo de 1999; a reforma de 2023–24 tirou a pista e pôs anéis novos nos fundos (Wikipédia).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadi_Mallorca_Son_Moix",
+   "http://www.wikidata.org/wiki/Q276163",
+   "https://www.openstreetmap.org/way/27263829",
+   "https://www.openstreetmap.org/way/27263830",
+   "foto do TM (es2-mallorca.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio bahrain victorious nuevo arcangel de cordoba",
+  "lote": 3,
+  "nome_oficial": "Estadio Nuevo Arcángel",
+  "capacidade": 25800,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Este",
+    "aneis": 2,
+    "altura_m": 30,
+    "profundidade_m": 32,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Dois anéis com o prédio de escritórios de 8 andares atrás."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oeste",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 20,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A original, baixa."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 28,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e2e4e5",
+   "sustentacao": "balanco",
+   "altura_m": 26,
+   "notas": "Tetos de chapa sobre a Este e os dois fundos (OSM: as partes de telhado)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e9e7e2",
+   "cor2": "#1f7a3a",
+   "descricao": "Painéis claros com o verde do Córdoba; o prédio de escritórios inacabado atrás da Este.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e branco do Córdoba (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Na margem do Guadalquivir, a sudoeste do centro de Córdoba.",
+   "marcos": [
+    "rio Guadalquivir"
+   ]
+  },
+  "orientacao_graus": 4.7,
+  "foto_confere": true,
+  "notas": "3 lados refeitos em 2 anéis, o oeste original (Wikipédia). Profundidades × 1,25 pela capacidade (a grade do jogo ficava em 0,59 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Nuevo_Arc%C3%A1ngel",
+   "http://www.wikidata.org/wiki/Q121879",
+   "https://www.openstreetmap.org/relation/1407255",
+   "https://www.openstreetmap.org/way/43111654",
+   "foto do TM (es2-cordoba.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio de la ceramica",
+  "lote": 3,
+  "nome_oficial": "Estadio de la Cerámica",
+  "capacidade": 23500,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 20,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 2,
+    "altura_m": 18,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Com o anfiteatro e o setor VIP."
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#eeeeec",
+   "sustentacao": "trelica",
+   "altura_m": 26,
+   "notas": "O teto único da reforma de 2022 (IDOM) sobre os 4 lados."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e9d36a",
+   "cor2": "#f2f2f0",
+   "descricao": "A pele de peças de cerâmica amarelas da reforma de 2022.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1f3557"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo do Villarreal (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No meio de Vila-real, entre ruas de prédios baixos.",
+   "marcos": []
+  },
+  "orientacao_graus": 47.6,
+  "foto_confere": true,
+  "notas": "Arquibancadas coladas no campo (OSM: 17–29 m além do campo) unidas pela reforma de 2022.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_de_la_Cer%C3%A1mica",
+   "http://www.wikidata.org/wiki/Q741157",
+   "https://www.openstreetmap.org/way/21875758",
+   "https://www.openstreetmap.org/way/464618828",
+   "foto do TM (es-villarreal.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio heliodoro rodriguez lopez",
+  "lote": 3,
+  "nome_oficial": "Estadio Heliodoro Rodríguez López",
+  "capacidade": 22824,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6.5,
+   "fundo": 7.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Gol Norte",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Gol Sur",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 24,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e6e7e8",
+   "sustentacao": "balanco",
+   "altura_m": 20,
+   "notas": "Marquises brancas sobre as duas laterais (foto do TM, à noite)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e7e4dc",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro com faixas azuis.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Tenerife (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "mar",
+   "descricao": "No centro de Santa Cruz de Tenerife, entre o hotel-escola e as piscinas municipais, com o maciço de Anaga atrás.",
+   "marcos": [
+    "maciço de Anaga",
+    "porto de Santa Cruz"
+   ]
+  },
+  "orientacao_graus": 106.1,
+  "foto_confere": true,
+  "notas": "Retangular de cantos fechados, fundos mais fundos (OSM: 43–45 m) que as laterais (26–28 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Heliodoro_Rodr%C3%ADguez_L%C3%B3pez",
+   "http://www.wikidata.org/wiki/Q255447",
+   "https://www.openstreetmap.org/way/24928638",
+   "https://www.openstreetmap.org/way/634661074",
+   "foto do TM (es2-tenerife.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio municipal el molinon enrique castro quini",
+  "lote": 3,
+  "nome_oficial": "Estadio Municipal El Molinón – Enrique Castro \"Quini\"",
+  "capacidade": 29371,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 2,
+    "altura_m": 26,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Ampliada em 2009–2011."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#e2e4e6",
+   "sustentacao": "balanco",
+   "altura_m": 30,
+   "notas": "Tetos sobre cada lado (foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e9e9e6",
+   "cor2": "#c8102e",
+   "descricao": "Painéis brancos com o vermelho do Sporting.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Vermelho e branco do Sporting de Gijón (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "No parque de Isabel la Católica, na margem do rio Piles, perto da praia de San Lorenzo.",
+   "marcos": [
+    "rio Piles",
+    "praia de San Lorenzo"
+   ]
+  },
+  "orientacao_graus": 21.2,
+  "foto_confere": true,
+  "notas": "Cantos fechados (OSM: diagonais 32–46 m); o estádio de clube mais antigo da Espanha (1908).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/El_Molin%C3%B3n",
+   "http://www.wikidata.org/wiki/Q929315",
+   "https://www.openstreetmap.org/way/4540461",
+   "https://www.openstreetmap.org/way/14889422",
+   "foto do TM (es2-sporting-gijon.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio nuevo los carmenes",
+  "lote": 3,
+  "nome_oficial": "Nuevo Estadio de Los Cármenes",
+  "capacidade": 21600,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8.5
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A única coberta, com o teto alto (OSM: 15 m de borda)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 24,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 24,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#dbdfdb",
+   "sustentacao": "balanco",
+   "altura_m": 24,
+   "notas": "Só a tribuna coberta (OSM: o telhado de 114 × 37 m)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e4e4dc",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro (OSM: #E4E4DC) com o vermelho do Granada.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Vermelho com faixas brancas (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "No sul de Granada, com a Sierra Nevada no horizonte.",
+   "marcos": [
+    "Sierra Nevada"
+   ]
+  },
+  "orientacao_graus": 171.3,
+  "foto_confere": true,
+  "notas": "Bacia de cantos arredondados de 1995 (OSM: 173 × 154 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Nuevo_Estadio_de_Los_C%C3%A1rmenes",
+   "http://www.wikidata.org/wiki/Q574565",
+   "https://www.openstreetmap.org/way/123567646",
+   "https://www.openstreetmap.org/way/92417016",
+   "foto do TM (es2-granada.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "jose zorrilla stadium",
+  "lote": 3,
+  "nome_oficial": "Estadio José Zorrilla",
+  "capacidade": 27846,
+  "tipo": "tigela",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Principal",
+    "aneis": 2,
+    "altura_m": 22,
+    "profundidade_m": 30,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "120 camarotes."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lateral Este",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 28,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 26,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 26,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e6e7e8",
+   "sustentacao": "balanco",
+   "altura_m": 28,
+   "notas": "Só a tribuna principal coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3e1db",
+   "cor2": "#5b2a86",
+   "descricao": "Concreto claro com o roxo do Valladolid.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#5b2a86",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Roxo e branco do Valladolid (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na Avenida del Mundial, no oeste de Valladolid, entre campos e o parque.",
+   "marcos": []
+  },
+  "orientacao_graus": 178.8,
+  "foto_confere": true,
+  "notas": "A bacia da Copa de 1982, de cantos arredondados (OSM: 189 × 165 m; diagonais 28–37 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Jos%C3%A9_Zorrilla_Stadium",
+   "http://www.wikidata.org/wiki/Q151816",
+   "https://www.openstreetmap.org/way/26947312",
+   "https://www.openstreetmap.org/way/186188240",
+   "foto do TM (es2-valladolid.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "jp financial estadio",
+  "lote": 3,
+  "nome_oficial": "Estadio Nuevo Mirandilla",
+  "capacidade": 20724,
+  "tipo": "arena",
+  "planta": "retangular",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 2,
+    "altura_m": 24,
+    "profundidade_m": 24,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 2,
+    "altura_m": 20,
+    "profundidade_m": 22,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#ededeb",
+   "sustentacao": "trelica",
+   "altura_m": 28,
+   "notas": "A reconstrução de 2003–2012 com teto sobre os 4 lados."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#efeeea",
+   "cor2": "#fde100",
+   "descricao": "Branco com o amarelo do Cádiz.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e azul do Cádiz (foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "orla",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "Na Plaza de Madrid, em Cádiz, entre prédios de 10 andares e a estação, a uma quadra do mar.",
+   "marcos": [
+    "praia de la Victoria"
+   ]
+  },
+  "orientacao_graus": 156.8,
+  "foto_confere": true,
+  "notas": "Reconstruído em fases (2003–2012) em 4 arquibancadas de 2 anéis com os cantos fechados (OSM: diagonais 41–55 m).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Nuevo_Mirandilla",
+   "http://www.wikidata.org/wiki/Q2301915",
+   "https://www.openstreetmap.org/way/39361183",
+   "https://www.openstreetmap.org/way/1434618711",
+   "foto do TM (es2-cadiz.jpg)"
+  ],
+  "confianca": "media"
+ }
+]

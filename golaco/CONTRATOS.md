@@ -3710,8 +3710,10 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
   fechados), **pista** (a curva de atletismo oficial: retas de 84,39 m, raio 36,5 m, 8 raias de 1,22 m), **pequeno**.
   Contas por ângulo polar θ como no Maracanã: 1ª e última fileira em superelipse de semi-eixos POR QUADRANTE (a pista: a
   curva de atletismo), a fileira s pela interpolação radial; a altura do degrau pelo perfil de cada lado (`la` lado de lá,
-  `fa` fundo +x, `fb` fundo −x, `ca` lado de cá = o setor 0–3), misturada nos cantos fechados (±14° de ψ; nos parciais o
-  canto desce); nos cantos ABERTOS a arquibancada termina numa reta (|x| ≤ X nos lados, |z| ≤ Z nos fundos) e o canto fica
+  `fa` fundo +x, `fb` fundo −x, `ca` lado de cá = o setor 0–3), misturada nos cantos fechados (±14° de ψ; nos parciais ±9° e o
+  canto desce; neles a cadeira da ÚLTIMA fileira de cada θ — a que fica com a sobra até o fim da faixa — só existe a ≥ 0,6 m da
+  fileira da frente no mesmo θ pela perpendicular: item 142, as fileiras em espiral das arquibancadas fundas de 2 anéis caíam
+  lado a lado na mesma altura); nos cantos ABERTOS a arquibancada termina numa reta (|x| ≤ X nos lados, |z| ≤ Z nos fundos) e o canto fica
   vazio. Perfil de 1–3 anéis com a face dos camarotes (vidro) ou do corredor entre eles. A 1ª fileira contém a quina das
   placas com ≥ 1,5 m e a do lado de cá fica na boca do túnel (mais longe na pista ou com recuo grande: a caixa do túnel por
   cima). Cobertura: anel/total/retrátil contínuas ou por arquibancada/parcial (só os lados cobertos), sustentação por
@@ -3752,7 +3754,8 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
   lugares no degrau e fora dos sólidos, G3 festa, G4 câmera de TV, G5 trilhos do pré-jogo, G6 clássico, G7 desempenho, G8 sem
   forma nada muda, G9 os homônimos: o da mesma cidade com a forma da principal e os do Brasil com forma válida — os de outra
   cidade com forma entram em G1–G7 como "<chave>|<cidade>"; G10 os lotes entregues do item 55, a lista FIXA de cada lote em
-  `tools/estadios/lotes.json`, e toda entrada com ≥ 30 mil lugares com forma válida); `teste-prejogo` item 14 com os Aflitos;
+  `tools/estadios/lotes.json`, e toda entrada acima do `piso` do menor lote entregue — 30 mil no lote 2, 20 mil no lote 3 — com
+  forma válida); `teste-prejogo` item 14 com os Aflitos;
   prints de conferência `tools/prints-estadios.mjs` (`--retomar`, `--dpr`).
 - **O forro da cobertura** (revisão do lote 2 do item 55): a face virada para baixo só recebe a luz do hemisfério de baixo, a
   cor da grama (`cena.js hemiChao`), e o forro saía verde-escuro. `render/estadio-generico.js comForroNeutro` (nos materiais

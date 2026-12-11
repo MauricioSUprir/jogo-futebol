@@ -5565,7 +5565,7 @@ Fotos de jogadores e estádios obtidas do **Wikimedia Commons**, sob licenças l
 - `ar-estudiantes.jpg` (, ar/Estudiantes) — Carlos A. Cermele — Public domain — https://commons.wikimedia.org/wiki/File:Estadio-Jorge-Luis-Hirschi-Reinauguraci%C3%B3n-2019-Vista-Platea-Oficial.jpg — identidade: https://www.wikidata.org/wiki/Q678824
 - `ar-velez-sarsfield.jpg` (, ar/Vélez Sarsfield) — Sabalero20 — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Argentina_A_vs_Inglaterra_A_02.JPG — identidade: https://www.wikidata.org/wiki/Q1196603
 - `ar-talleres.jpg` (, ar/Talleres) — Córdoba Municipality — CC BY 2.5 ar — https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_del_Estadio_Mario_Alberto_Kempes,_C%C3%B3rdoba.jpg — identidade: https://www.wikidata.org/wiki/Q1062157
-- `ar-argentinos-juniors.jpg` (, ar/Argentinos Juniors) — Gaetano Capaldo — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Stadio_Maradona_Serie_A.jpg — identidade: https://www.wikidata.org/wiki/Q82709
+- `ar-argentinos-juniors.jpg` (, ar/Argentinos Juniors) — Gobierno de la Ciudad de Buenos Aires — CC BY 2.5 AR — https://commons.wikimedia.org/wiki/File:Estadio_diego_maradona_gcba.jpg — identidade: https://www.wikidata.org/wiki/Q1369186
 - `ar-rosario-central.jpg` (, ar/Rosario Central) — Rodrigo Accurcio from São Paulo, Brasil — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:2009_Argentina-Brasil_en_el_Gigante.jpg — identidade: https://www.wikidata.org/wiki/Q713597
 - `ar-newell-s-old-boys.jpg` (, ar/Newell's Old Boys) — PitchdGroundhopping — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Estadio_Marcelo_Bielsa.jpg — identidade: https://www.wikidata.org/wiki/Q1369357
 - `ar-lanus.jpg` (, ar/Lanús) — 1915CAL — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Hinchada_del_Club_Lan%C3%BAs.jpg — identidade: https://www.wikidata.org/wiki/Q533015
@@ -5631,7 +5631,7 @@ Fotos de jogadores e estádios obtidas do **Wikimedia Commons**, sob licenças l
 - `tr-kas-mpasa.jpg` (, tr/Kasımpaşa) — Scisa at Dutch Wikipedia — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Stadion_Kasimpasa.JPG — identidade: https://www.wikidata.org/wiki/Q1770357
 - `tr-alanyaspor.jpg` (, tr/Alanyaspor) — beIN SPORTS Türkiye — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Bah%C3%A7e%C5%9Fehir_Okullar%C4%B1_Stadyumu_%E2%80%93_D%C4%B1%C5%9F_manzara.png — identidade: https://www.wikidata.org/wiki/Q12808383
 - `tr-kocaelispor.jpg` (, tr/Kocaelispor) — Medelam — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Y%C4%B1ld%C4%B1z_Entegre_Kocaeli_Stadyumu_(2025).jpg — identidade: https://www.wikidata.org/wiki/Q19611724
-- `tr-erzurumspor.jpg` (, tr/Erzurumspor) — Prime Minister's Office from Greece — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:Recep_Tayyip_Erdo%C4%9Fan_and_George_Papandreou,_Erzurum_January_2011_12.jpg — identidade: https://www.wikidata.org/wiki/Q6381835
+- `tr-erzurumspor.jpg` (, tr/Erzurumspor) — Ultraslansi — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Galatasaray-FB_Skupa.jpg — identidade: https://www.wikidata.org/wiki/Q6381835
 - `tr-gaziantep-fk.jpg` (, tr/Gaziantep FK) — YG01 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Kalyon_Arena_(Gaziantep).jpg — identidade: https://www.wikidata.org/wiki/Q17512849
 - `tr-amedspor.jpg` (, tr/Amedspor) — Chansey — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Diyarbekirspor-Eskisehirspor1.jpg — identidade: https://www.wikidata.org/wiki/Q20988336
 - `tr-goztepe.jpg` (, tr/Göztepe) — Estin Giç Giç — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:G%C3%B6ztepe_Stadyumu.jpg — identidade: https://www.wikidata.org/wiki/Q5995439
@@ -5752,7 +5752,7 @@ derivative work: Edwod2001 (talk) — CC BY-SA 2.0 — https://commons.wikimedia
 - `be-la-louviere.jpg` (, be/La Louvière) — KSKB1935 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Stade_communal_de_Tivoli.jpg — identidade: https://www.wikidata.org/wiki/Q3496100
 - `ar-defensa-y-justicia.jpg` (, ar/Defensa y Justicia) — Dyjmanda — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Estadio.JPG — identidade: https://www.wikidata.org/wiki/Q5400433
 - `mx-atlante.jpg` (, mx/Atlante) — ProtoplasmaKid — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_del_Estadio_de_la_Ciudad_de_los_Deportes_02.jpg — identidade: https://www.wikidata.org/wiki/Q1369097
-- `sa-al-hilal.jpg` (, sa/Al-Hilal) — alobayd — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:KingFahdInternationalStadium.jpg — identidade: https://www.wikidata.org/wiki/Q763077
+- `sa-al-hilal.jpg` (, sa/Al-Hilal) — بندر الساري — CC0 — https://commons.wikimedia.org/wiki/File:Kingdom_Arena.jpg — identidade: https://www.wikidata.org/wiki/Q123412407
 - `sa-al-nassr.jpg` (, sa/Al-Nassr) — Alina.chiorean — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Entire_King_Saud_University_Stadium.jpg — identidade: https://www.wikidata.org/wiki/Q20421103
 - `sa-al-shabab.jpg` (, sa/Al-Shabab) — alobayd — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:KingFahdInternationalStadium.jpg — identidade: https://www.wikidata.org/wiki/Q763077
 - `sa-al-fayha.jpg` (, sa/Al-Fayha) — Suliman Al-Kurishan from Unaizah , Saudi Arabia — CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Prince_Salman_Bin_Abdulaziz_Sport_City_Stadium_2010.jpg — identidade: https://www.wikidata.org/wiki/Q7244241
@@ -5788,7 +5788,7 @@ derivative work: Edwod2001 (talk) — CC BY-SA 2.0 — https://commons.wikimedia
 - `ma-chabab-mohammedia.jpg` (, ma/Chabab Mohammédia) — KSKB1935 — Public domain — https://commons.wikimedia.org/wiki/File:Stade_El_Bachir,_Mohammedia.jpg — identidade: https://www.wikidata.org/wiki/Q3495534
 - `jp-cerezo-osaka.jpg` (, jp/Cerezo Osaka) — WAKA77 — Public domain — https://commons.wikimedia.org/wiki/File:Kinchostadium1008081.JPG — identidade: https://www.wikidata.org/wiki/Q3070472
 - `jp-gamba-osaka.jpg` (, jp/Gamba Osaka) — Tokumeigakarinoaoshima — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Suita_City_Football_Stadium.jpg — identidade: https://www.wikidata.org/wiki/Q16714657
-- `jp-kyoto-sanga.jpg` (, jp/Kyoto Sanga) — Kanko3131 — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Nishikyogoku_stadium20130428.JPG — identidade: https://www.wikidata.org/wiki/Q7040605
+- `jp-kyoto-sanga.jpg` (, jp/Kyoto Sanga) — Kanko3131 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Sanga_stadium_by_kyocera05.jpg — identidade: https://www.wikidata.org/wiki/Q11374806
 - `jp-machida-zelvia.jpg` (, jp/Machida Zelvia) — Waka77 — CC0 — https://commons.wikimedia.org/wiki/File:Machidashiriku2011_1.JPG — identidade: https://www.wikidata.org/wiki/Q6723564
 - `jp-kashiwa-reysol.jpg` (, jp/Kashiwa Reysol) — Waka77 — CC0 — https://commons.wikimedia.org/wiki/File:Kashiwa20120311-1.JPG — identidade: https://www.wikidata.org/wiki/Q1366075
 - `jp-fagiano-okayama.jpg` (, jp/Fagiano Okayama) — Kanko3131 — Public domain — https://commons.wikimedia.org/wiki/File:Momotaro_Stadium_01.jpg — identidade: https://www.wikidata.org/wiki/Q5363497
