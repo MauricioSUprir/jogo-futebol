@@ -1,0 +1,253 @@
+{
+"pt-academico-de-viseu__hugo-gambor": {
+"estilo": "black_power",
+"motivo": "conferido na foto: black volumoso cacheado"
+},
+"pt-academico-de-viseu__marcos-lavin": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado para trás"
+},
+"pt-alverca__sergi-gomez": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado volumoso no alto, lados curtos"
+},
+"pt-alverca__vivaldo-semedo": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto no alto"
+},
+"pt-alverca__ze-rafael": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"pt-arouca__boris-popovic": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso caído na testa, até as orelhas"
+},
+"pt-arouca__espen-van-ee": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso penteado para trás, até a nuca"
+},
+"pt-arouca__jose-fontan": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto bagunçado, lados curtos"
+},
+"pt-benfica__alessandro-circati": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado no alto, lados curtos"
+},
+"pt-benfica__alexander-bah": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto no alto, degradê"
+},
+"pt-benfica__andreas-schjelderup": {
+"estilo": "medio",
+"motivo": "conferido na foto: loiro liso até as orelhas"
+},
+"pt-benfica__claudio-echeverri": {
+"estilo": "curto_espetado",
+"motivo": "conferido na foto: espetado no alto"
+},
+"pt-benfica__jhon-duran": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto no alto, degradê; a cor pegava o fundo",
+"cor": "#1c1614"
+},
+"pt-benfica__leandro-barreiro": {
+"estilo": "dreads",
+"motivo": "conferido na foto: dreads longos presos"
+},
+"pt-benfica__souffian-el-karouani": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto texturizado, lados curtos"
+},
+"pt-braga__bright-arrey-mbi": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos no alto"
+},
+"pt-braga__gustaf-lagerbielke": {
+"estilo": "topete",
+"motivo": "conferido na foto: ondulado alto na frente, lados curtos"
+},
+"pt-braga__joao-aragao": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cacheado médio"
+},
+"pt-braga__joao-moutinho": {
+"estilo": "topete",
+"motivo": "conferido na foto: curto, alto na frente"
+},
+"pt-braga__ricardo-horta": {
+"estilo": "topete",
+"motivo": "conferido na foto: curto, alto na frente"
+},
+"pt-braga__sikou-niakate": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente; a cor pegava o fundo",
+"cor": "#1a1614"
+},
+"pt-braga__tiago-sa": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso caído de lado"
+},
+"pt-casa-pia__abdu-conte": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"pt-casa-pia__jeremy-livolant": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados; a cor pegava o fundo",
+"cor": "#4a3a2c"
+},
+"pt-casa-pia__patrick-sequeira": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto no alto"
+},
+"pt-casa-pia__seba-perez": {
+"estilo": "longo",
+"motivo": "conferido na foto: liso comprido com faixa"
+},
+"pt-estoril__joao-carvalho": {
+"estilo": "curto_espetado",
+"motivo": "conferido na foto: curto espetado"
+},
+"pt-estoril__joel-robles": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"pt-estoril__ricard-sanchez": {
+"estilo": "topete",
+"motivo": "conferido na foto: ondulado alto de lado"
+},
+"pt-estoril__yanis-begraoui": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"pt-estrela-amadora__jefferson-encada": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto descolorido, lados raspados"
+},
+"pt-estrela-amadora__jeremy-arevalo": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"pt-estrela-amadora__joan-jordan": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto descolorido"
+},
+"pt-estrela-amadora__lucas-mincarelli": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado, lados raspados"
+},
+"pt-estrela-amadora__stefan-lekovic": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado; a cor pegava o fundo",
+"cor": "#2a2220"
+},
+"pt-famalicao__tom-van-de-looi": {
+"estilo": "topete",
+"motivo": "conferido na foto: ondulado alto na frente"
+},
+"pt-gil-vicente__lucao": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto no alto"
+},
+"pt-gil-vicente__ricardo-esgaio": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso caído na testa"
+},
+"pt-maritimo__bryan-limbombe": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"pt-maritimo__tomas-tavares": {
+"estilo": "longo",
+"motivo": "conferido na foto: cacheado comprido jogado para trás"
+},
+"pt-nacional__miguel-baeza": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado"
+},
+"pt-nacional__song-min-kyu": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso descolorido com franja"
+},
+"pt-porto__andre-silva": {
+"estilo": "topete",
+"motivo": "conferido na foto: curto, alto na frente"
+},
+"pt-porto__hwang-in-beom": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso com franja"
+},
+"pt-porto__jan-bednarek": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto com risca de lado"
+},
+"pt-porto__oskar-pietuszewski": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado no alto"
+},
+"pt-porto__pablo-rosario": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"pt-porto__santiago-gimenez": {
+"estilo": "topete",
+"motivo": "conferido na foto: ondulado alto na frente"
+},
+"pt-rio-ave__ennio-van-der-gouw": {
+"estilo": "topete",
+"motivo": "conferido na foto: ondulado alto penteado; a cor pegava o fundo",
+"cor": "#4e3a2e"
+},
+"pt-rio-ave__joao-tome": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"pt-rio-ave__tamas-nikitscher": {
+"estilo": "topete",
+"motivo": "conferido na foto: curto, alto na frente"
+},
+"pt-santa-clara__goncalo-paciencia": {
+"estilo": "medio",
+"motivo": "conferido na foto: ondulado até a nuca"
+},
+"pt-sporting__eduardo-quaresma": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto com franja"
+},
+"pt-sporting__goncalo-inacio": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados curtos; a cor pegava o fundo",
+"cor": "#2a201c"
+},
+"pt-sporting__ivan-fresneda": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto com franja"
+},
+"pt-sporting__luis-guilherme": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"pt-sporting__nuno-santos": {
+"estilo": "topete",
+"motivo": "conferido na foto: curto, alto na frente"
+},
+"pt-sporting__zeno-debast": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: franja reta, lados raspados"
+},
+"pt-vitoria-de-guimaraes__thiago-balieiro": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto no alto, lados curtos"
+},
+"pt-vitoria-de-guimaraes__tony-strata": {
+"estilo": "topete",
+"motivo": "conferido na foto: ondulado alto penteado"
+},
+"pt-nacional__fernando-nava": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso e assentado; a cor pegava o fundo",
+"cor": "#1a1614"
+}
+}

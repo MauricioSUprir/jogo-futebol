@@ -4993,8 +4993,8 @@ function comando(c, v, opc) {
 
 // ------------------------------------------------------------------ início
 // ---- rostos reais (edição pro do TM): o perfil de cada jogador do pedido e o índice das texturas
-// (item 54: uma liga por PR — o br, a Premier League, a La Liga, a Serie A, a Bundesliga; cada uma na sua pasta, assets/rostos-reais/<liga>/)
-const LIGAS_ROSTOS = ['br', 'en', 'es', 'it', 'de'];
+// (item 54: uma liga por PR — o br, a Premier, a La Liga, a Serie A, a Bundesliga, a Liga Portugal; cada uma em rostos-reais/<liga>/)
+const LIGAS_ROSTOS = ['br', 'en', 'es', 'it', 'de', 'pt'];
 const slugTM = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // a chave da FOTO que o TM mandou ("<liga>-<clube>__<jogador>", de assets/jogadores/<chave>.jpg) ou null
 const chaveDaFoto = p => {

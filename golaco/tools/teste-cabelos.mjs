@@ -238,7 +238,7 @@ const CURTOS = ['degrade', 'moicano', 'curto_liso', 'curto_espetado', 'topete'];
   // as ligas dos rostos reais: a MESMA lista que o jogo carrega (main.js LIGAS_ROSTOS); o mínimo de fotos de cada uma no TM
   const ml = /const LIGAS_ROSTOS = \[([^\]]*)\]/.exec(fs.readFileSync(path.join(RAIZ, 'js/main.js'), 'utf8'));
   const LIGAS = ml ? [...ml[1].matchAll(/'([a-z0-9]+)'/g)].map(x => x[1]) : [];
-  const MIN_FOTOS = { br: 273, en: 440, es: 250, it: 280, de: 270 };
+  const MIN_FOTOS = { br: 273, en: 440, es: 250, it: 280, de: 270, pt: 100 };
   for (const lg of LIGAS) {
     const arqC = path.join(RAIZ, `assets/rostos-reais/${lg}-cabelo.json`), arqR = path.join(RAIZ, `assets/rostos-reais/${lg}.json`);
     const ok = fs.existsSync(arqC) && fs.existsSync(FOTOS);

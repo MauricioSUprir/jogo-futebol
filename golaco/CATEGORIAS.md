@@ -53,7 +53,7 @@
 
 ---
 
-## 🧤 C. Goleiro e chute — ~45 h a fazer ⚙️ *(escolhida em 27/10)*
+## 🧤 C. Goleiro e chute — ✅ FEITA ⚙️ *(escolhida em 27/10)*
 
 | nº | o que é | horas |
 |---|---|---|
@@ -205,7 +205,7 @@
 | 134 | ✅ **Os rostos sem manchas e com as cores certas**: a bochecha verde, a linha escura ao lado do nariz e o salpicado saíram; a pele do corpo e do pescoço no tom do rosto; quem não tem rosto real ganhou a cor da pele e do cabelo da foto dele no TM (#668). O brilho que vem da própria foto ficou nos piores (precisa de foto nova) | 8 |
 | 135 | ✅ **Fotos melhores para os rostos reais**: cinco jogadores ganharam uma foto melhor, escolhida pela medida das manchas e da semelhança (o Anthony Valencia e o Weverton com fotos de 2026; o Jhon Arias, o Luiz Gustavo e o Adson com a mesma foto em resolução maior); nenhum rosto novo passou na régua. Para o Pablo Maia, o Felipe Jonatan, o Braithwaite, o Lucas Ramon e o Neto Moura não há foto livre melhor: ficaram, e a troca pela cabeça genérica espera a sua escolha (#669) | ~6 |
 | 141 | ✅ **O Estádio Total Match com a cara do TM** (a Arena icônica TM): dois anéis com os camarotes no meio, a cobertura escura em volta, a faixa de LED verde com a marca dando a volta no estádio, a marca no teto, 4 telões nos cantos com a marca e os escudos, a fachada preta com lâminas de LED inclinadas como as letras do TM, a praça com a marca no chão e o totem; no gol as luzes piscam começando perto da bola (#676) | 18 |
-| 54 | 🟡 **Rostos reais das outras ligas** (uma por PR): a Premier League, a La Liga, a Serie A e a Bundesliga prontas, com 127, 77, 60 e 49 jogadores com o rosto deles e o formato da cabeça; faltam fr, pt, ar e nl (#676, #680, #683, #687) | ~4 por liga |
+| 54 | 🟡 **Rostos reais das outras ligas** (uma por PR): a Premier League, a La Liga, a Serie A, a Bundesliga e a Liga Portugal prontas, com 127, 77, 60, 49 e 11 jogadores com o rosto deles e o formato da cabeça; faltam fr, ar e nl (#676, #680, #683, #687, #689) | ~4 por liga |
 | 55 | ✅ **Os estádios sem forma própria, em lotes**: os lotes 2 a 5 prontos (os 128 de 30 a 50 mil, os 112 de 20 a 30 mil, os 116 de 10 a 20 mil e os 62 abaixo de 10 mil lugares): os 523 estádios da base com forma própria, o teto visto de dentro sem o verde e 17 fotos de estádio do TM corrigidas (#676, #679, #682, #686) | ~10 por lote |
 | 142 | ✅ Os cantos "meio abertos" da planta dos estádios sem cadeira em cima de outra; o Pedro Bidegain e o Fritz-Walter com os cantos de verdade (#679) | 3 |
 
@@ -521,11 +521,17 @@
     - medir o olhar de lado e o tom na escolha fica para um PR de ferramenta (dá para seguir olhando).
 66. ⏱️ A cobrança da IA que joga por você (#688): feito com a escolha recomendada. A alternativa:
     - o aperto recomeça quando a cobrança fica liberada, menos no pênalti, que segue como antes (dá para apertar sempre na hora, mas o pênalti da demonstração fica um quarto de segundo mais lento).
+67. 🙂 Os rostos reais da Liga Portugal (#689): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - entram só os rostos que passam na régua, na folha olhada e nos closes do jogo; a liga tem poucas fotos livres boas e ficou com 11 (dá para aceitar fotos um pouco menos nítidas: entrariam o Ferro e os dois Pérez);
+    - 6 fotos do TM eram de outras pessoas e saíram; esses jogadores mostram a silhueta (dá para pôr a foto certa e dar o rosto depois);
+    - o Seko Fofana saiu depois da rodada (o crânio careca bem mais claro que o rosto); o Circati ficou, mesmo um pouco mais moreno que a foto do TM (dá para trocar as duas escolhas);
+    - o cabelo dos 104 pela foto, conferido olhando (dá para usar o visual do TM).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🙂 Os rostos reais da Liga Portugal (a versão de teste): 11 jogadores ganharam o rosto e o formato da cabeça tirados de fotos livres: Diogo Costa, Rafa Silva, Gonçalo Inácio, Alessandro Circati, Song Min-kyu, Miguel Baeza, Fernando Nava, Patrick Sequeira, Jeremy Arévalo, Bryan Limbombe e Ennio van der Gouw. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, e o cabelo dos 104 jogadores foi conferido olhando a foto de cada um. A liga tem poucas fotos livres boas: os outros seguem com a cabeça de sempre até aparecer uma foto de frente e nítida. Também saíram do Total Match 6 fotos da Liga Portugal que eram de outras pessoas: um soldado americano, um deputado britânico, um dirigente chileno de 1924, um jogador de floorball, um homônimo brasileiro mais velho e o recorte de uma foto com dois jogadores que mostrava o outro; esses jogadores mostram a silhueta até ganharem a foto certa (item 54, #689).
 - ⏱️ A IA que joga por você (na demonstração, no Simular o resto e no online) cobra a bola parada assim que pode: antes, depois de esperar os zagueiros abrirem ou o colega chegar para o toque curto, ela ainda podia esperar até 1 segundo a mais (item 145, #688).
 - 🙂 Os rostos reais da Bundesliga (a versão de teste): 49 jogadores ganharam o rosto e o formato da cabeça tirados de fotos livres, entre eles Kimmich, Laimer, Stanišić, Guirassy, Kobel, Sabitzer, Götze, Edin Džeko, Baumgartner e Mittelstädt. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, e o cabelo dos 275 jogadores foi conferido olhando a foto de cada um. Também saíram do Total Match 7 fotos da Bundesliga que eram de outras pessoas: um jogador de curling, um ator, dois homônimos mais velhos e três recortes de fotos com dois jogadores que mostravam o outro; esses jogadores mostram a silhueta até ganharem a foto certa (item 54, #687).
 - 🏟️ Os últimos 62 estádios de verdade entraram no jogo: todos os que têm menos de 10 mil lugares — o Ipurúa de Eibar entre as montanhas, o Rheinpark de Vaduz na beira do Reno, o Joseph Marien com a tribuna art déco, o Stade Bauer em obras, o Estádio da Madeira na encosta do Funchal, o Druso de Bolzano, o Cornaredo de Lugano, o Saroldi no Prado de Montevidéu, o Arsenio Erico com a treliça de luz, a Obolon Arena dos mastros amarelos, Zubieta e outros —, cada um com o teto, as arquibancadas, as cores das cadeiras, a fachada, as torres de luz e o bairro em volta; agora são os 523 estádios do jogo com forma própria. E 3 clubes do Total Match mostravam a foto de outro estádio: o Kolos Kovalivka agora mostra o certo, e o La Louvière e o Boston River ficam sem foto até aparecer uma livre (item 55, lote 5, #686).
