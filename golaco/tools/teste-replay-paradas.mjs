@@ -523,6 +523,16 @@ const tvPub = tmPub != null ? +String(tmPub).replace(',', '.') : PADRAO ? TV_MAI
 const dPar = nEsp ? res.reduce((a, r) => a + r.durPar, 0) / nEsp : 0;
 const folgaTV = fidPub != null && tvPub != null ? 100 * Math.max(0, tvMin - tvPub) * fidPub * dPar / 60 : 0;
 const kfTV = folgaTV > 0 ? fidPub * dPar : 0;
+// e a RÉGUA da publicada (TV_MAIN) é outra amostra das mesmas sementes: a partida de uma versão que mudou a IA × IA diverge da
+// dela, e as bolas mortas dela são um sorteio independente das daqui, com a mesma dispersão entre partidas. O erro dela
+// (o ep entre partidas das bolas mortas que a TV repetiria por minuto, medido aqui, na escala da folga) entra no z junto com
+// o do ar, só enquanto a folga é positiva.
+const epTvMin = (() => {
+  const k = res.length, M = jogoS / 60;
+  if (k < 2 || !(M > 0)) return 0;
+  return Math.sqrt(k / (k - 1) * res.reduce((a, r, i) => a + (tvPorPartida[i] - tvMin * r.ticks / 3600) ** 2, 0)) / M;
+})();
+const epRegua = kfTV ? 100 * kfTV / 60 * epTvMin : 0;
 const epAr = (() => {
   const k = res.length, T = jogoS, desv = xs => { const m = xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length); return xs.reduce((a, d) => a + (d - m) ** 2, 0); };
   const vImp = desv(res.flatMap(r => r.dImp)), vPar = desv(res.flatMap(r => r.esperas.map(e => e.dur)));
@@ -550,10 +560,10 @@ const [eLo, eHi, eMed] = nGol > 0 ? [epAr(2.3), epAr(3.5, kfTV), epAr(null, kfTV
 // --tv-main), a folga é 0: a regra de antes. O que a folga NÃO cobre continua reprovando: o replay do gol e o do impedimento
 // mais longos, mais replays por bola morta que a publicada (a fidelidade sobe e a folga não), e bolas mortas a mais que a TV
 // não repetiria. Sem ela o PR reprovava o teto (16,80%, z 2,79; a E1 16,29%, z 0,87).
-const zLo = (arLo - 8) / eLo.e, zHi = (arHi - folgaTV - 16) / eHi.e, zMed = (fat - folgaTV - 16) / eMed.e;
+const zLo = (arLo - 8) / eLo.e, zHi = (arHi - folgaTV - 16) / Math.hypot(eHi.e, epRegua), zMed = (fat - folgaTV - 16) / Math.hypot(eMed.e, epRegua);
 const f3 = v => (Number.isFinite(v) ? v.toFixed(3).replace('.', ',') : '—');
 reg('P3 o ar em replay (gol + impedimento + paradas) / o tempo de jogo, com 2,3–3,5 gols por partida',
-  `${f2(arLo)}–${f2(arHi)}% (z do piso ${f2(zLo)}, do teto ${f2(zHi)}; ep entre partidas ${f2(eLo.ep)} / ${f2(eHi.ep)} pt, piso das durações ${f2(eLo.piso)} / ${f2(eHi.piso)}; medido ${f1(fat)}% com ${nGol} gols, ${f1(segGol)} s por gol, z ${f2(zMed)}; paradas ${f2(pPar)}%; folga da TV ${f2(folgaTV)} pt: a TV repetiria ${f3(tvMin)} por minuto${tvPub != null ? ` × ${f3(tvPub)} na publicada` : ' (sem a régua da publicada)'}, ${f1(dPar)} s por replay de parada)`,
+  `${f2(arLo)}–${f2(arHi)}% (z do piso ${f2(zLo)}, do teto ${f2(zHi)}; ep entre partidas ${f2(eLo.ep)} / ${f2(eHi.ep)} pt, piso das durações ${f2(eLo.piso)} / ${f2(eHi.piso)}; medido ${f1(fat)}% com ${nGol} gols, ${f1(segGol)} s por gol, z ${f2(zMed)}; paradas ${f2(pPar)}%; folga da TV ${f2(folgaTV)} pt (ep da régua ${f2(epRegua)} pt): a TV repetiria ${f3(tvMin)} por minuto${tvPub != null ? ` × ${f3(tvPub)} na publicada` : ' (sem a régua da publicada)'}, ${f1(dPar)} s por replay de parada)`,
   '8–16% (SoccerNet 13,3%; o teto e o medido menos a folga da TV; reprova quando prova: z > 1,645)',
   nGol > 0 && zLo >= -1.645 && zHi <= 1.645 && zMed <= 1.645);
 // (28/10, decisão do dono) A FIDELIDADE À TV POR SITUAÇÃO: os replays de parada ÷ os que a TV faria nas mesmas bolas
