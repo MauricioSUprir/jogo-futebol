@@ -19,7 +19,7 @@
 //     quadro no celular ≤ 40 chamadas e ≤ 130 mil triângulos; E8 no Modo Livre (TV, celular) o de lá também volta por corte
 //     e a bola fica no quadro ≥ 85% (revisão R5).
 //  F  a TV na bola parada da IA (o escanteio dos 2 lados e a falta a 25 m): F1 a área inteira, o gol e a bola no quadro.
-//  N  de noite, os mesmos ticks: render.camera igual (Δ ≤ 1 mm: só o resto da mola do relógio de verdade antes do manual).
+//  N  de noite, os mesmos ticks: render.camera igual (Δ ≤ 1 mm; as duas páginas com o relógio manual desde a carga, ?prints=1).
 //  Nenhum erro no console.
 //   node tools/teste-camera-tela.mjs [--raiz <pasta golaco>] [--so J|A|E|F|N] [--prints <pasta>]
 import path from 'node:path';
@@ -414,7 +414,10 @@ try {
     for (const hora of ['dia', 'noite']) {
       const { navegador, pagina, erros } = await abrir({ largura: T.largura, altura: T.altura, dpr: T.dpr, toque: T.toque });
       try {
-        await pagina.goto(`${srv.url}?q=media&demo=1&semente=4&toque=1&hora=${hora}&replay=0&comemoracao=0`, { waitUntil: 'load' });
+        // (?prints=1: o relógio manual desde a carga — nenhum quadro no relógio de verdade antes do teste. Sem ele, a página andava
+        // alguns quadros com o dt da máquina antes do usarManual, e a zona morta da TV guardava a diferença: no CI lento, de dia × de
+        // noite 5,5 cm, duas vezes, sem nada da noite mudar a câmera)
+        await pagina.goto(`${srv.url}?q=media&demo=1&semente=4&toque=1&hora=${hora}&replay=0&comemoracao=0&prints=1`, { waitUntil: 'load' });
         await pronta(pagina);
         cams[hora] = await pagina.evaluate(() => {
           const g = window.__golaco; g.relogio.usarManual(true);
@@ -425,11 +428,14 @@ try {
         errosTot += erros.length;
       } finally { await navegador.close(); }
     }
-    let d = 0;
-    cams.dia.forEach((c, i) => { const o = cams.noite[i]; d = Math.max(d, o.tick !== c.tick ? Infinity : Math.hypot(c.x - o.x, c.y - o.y, c.z - o.z)); });
-    // (≤ 1 mm, não 0: antes do relógio manual a página anda alguns quadros no relógio de verdade, com dt variável, e a mola
-    // guarda um resto que some exponencialmente — 4,6e-5 m no 1º instante, 1e-13 m depois)
-    meta(`N ${T.nome}: de noite, os mesmos ticks — render.camera`, `Δ ${d === Infinity ? 'ticks diferentes' : d.toExponential(1)} m`, d <= 1e-3, '≤ 1 mm');
+    let d = 0, pior = '';
+    cams.dia.forEach((c, i) => {
+      const o = cams.noite[i], di = o.tick !== c.tick ? Infinity : Math.hypot(c.x - o.x, c.y - o.y, c.z - o.z);
+      // (a amostra e as duas câmeras na saída quando passa de 1 mm: o CI do #675 e o do #681 deram 5,5 cm que não se repetem aqui)
+      if (di > d) { d = di; if (di > 1e-3) pior = ` (amostra ${i}, tick ${c.tick}/${o.tick}: dia ${[c.x, c.y, c.z].map(v => v.toFixed(3)).join(', ')} × noite ${[o.x, o.y, o.z].map(v => v.toFixed(3)).join(', ')})`; }
+    });
+    // (≤ 1 mm: com o relógio manual desde a carga as duas páginas andam os mesmos passos com o mesmo dt)
+    meta(`N ${T.nome}: de noite, os mesmos ticks — render.camera`, `Δ ${d === Infinity ? 'ticks diferentes' : d.toExponential(1)} m${pior}`, d <= 1e-3, '≤ 1 mm');
   }
   meta('Nenhum erro no console', `${errosTot}`, errosTot === 0, '0');
 } finally { await srv.fechar(); }
