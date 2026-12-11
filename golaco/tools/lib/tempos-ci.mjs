@@ -224,7 +224,7 @@ export const TEMPOS_NAVEGADOR = {
   // aqui com a máquina dividida)
   // +C28–C33 da pele dos closes (29/11: 2 closes × 5 capturas, 48 quadros da cintilação, 3 variantes do fragment shader; o
   // --so-pele inteiro ~210 s aqui com a página): ~+120 s
-  'teste-corpo-tela.mjs': 615,
+  'teste-corpo-tela.mjs': 1320, // item 54, a La Liga: 1320 s no log do CI do #680, com os rostos de 3 ligas no C20, C34, C35 e C4b
   // (31/10, C6: medido aqui com a máquina dividida, carga ~10 em 4 núcleos: 52 s; acertar pelo log do CI)
   'teste-mira-tela.mjs': 60,
   // (item 66: medido aqui com a máquina sozinha, J 75 s + A/E/F/N 130 s; acertar pelo log do CI)
