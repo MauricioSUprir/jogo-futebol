@@ -16,7 +16,7 @@
 
 ---
 
-## 🛠️ B. Correções e regras — ~2 h a fazer (o item 136 espera o seu aval) ⚙️ *(escolhida em 01/12)*
+## 🛠️ B. Correções e regras — ~4 h a fazer (o item 136 espera o seu aval) ⚙️ *(escolhida em 01/12)*
 
 | nº | o que é | horas |
 |---|---|---|
@@ -47,6 +47,7 @@
 | 136 | 🔎 O download com o TM até o 3D pronto: 4,14 MB na pública e 4,96 na pro (a meta da tela antes do jogo era 3,85); o logo do TM sozinho tem 114 KB | 1 |
 | 137 | ✅ O teste do estádio espera a torcida carregar antes de medir a troca de qualidade (#674) | 1 |
 | 143 | 🔎 Tiro de meta curto da IA: a corrida do goleiro que muda de alvo no meio leva ~1,9 s (achado no #678) | 1 |
+| 144 | 🔎 28 fotos de jogadores do TM sem o crédito (autor e licença) registrado: escrever o crédito de cada uma ou tirar a foto (achado no #680) | 2 |
 
 ---
 
@@ -202,7 +203,7 @@
 | 134 | ✅ **Os rostos sem manchas e com as cores certas**: a bochecha verde, a linha escura ao lado do nariz e o salpicado saíram; a pele do corpo e do pescoço no tom do rosto; quem não tem rosto real ganhou a cor da pele e do cabelo da foto dele no TM (#668). O brilho que vem da própria foto ficou nos piores (precisa de foto nova) | 8 |
 | 135 | ✅ **Fotos melhores para os rostos reais**: cinco jogadores ganharam uma foto melhor, escolhida pela medida das manchas e da semelhança (o Anthony Valencia e o Weverton com fotos de 2026; o Jhon Arias, o Luiz Gustavo e o Adson com a mesma foto em resolução maior); nenhum rosto novo passou na régua. Para o Pablo Maia, o Felipe Jonatan, o Braithwaite, o Lucas Ramon e o Neto Moura não há foto livre melhor: ficaram, e a troca pela cabeça genérica espera a sua escolha (#669) | ~6 |
 | 141 | ✅ **O Estádio Total Match com a cara do TM** (a Arena icônica TM): dois anéis com os camarotes no meio, a cobertura escura em volta, a faixa de LED verde com a marca dando a volta no estádio, a marca no teto, 4 telões nos cantos com a marca e os escudos, a fachada preta com lâminas de LED inclinadas como as letras do TM, a praça com a marca no chão e o totem; no gol as luzes piscam começando perto da bola (#676) | 18 |
-| 54 | 🟡 **Rostos reais das outras ligas** (uma por PR): a Premier League pronta, com 116 jogadores com o rosto deles e o formato da cabeça (antes, nenhum); faltam es, it, de, fr, pt, ar e nl (#676) | ~5 por liga |
+| 54 | 🟡 **Rostos reais das outras ligas** (uma por PR): a Premier League e a La Liga prontas, com 127 e 77 jogadores com o rosto deles e o formato da cabeça; faltam it, de, fr, pt, ar e nl (#676, #680) | ~4 por liga |
 | 55 | 🟡 **Os estádios sem forma própria, em lotes**: os lotes 2 e 3 prontos (os 128 de 30 a 50 mil e os 112 de 20 a 30 mil lugares; 345 estádios com forma própria), o teto visto de dentro sem o verde e 9 fotos de estádio do TM corrigidas (#676, #679); faltam os lotes 4 e 5 (178 estádios) | ~10 por lote |
 | 142 | ✅ Os cantos "meio abertos" da planta dos estádios sem cadeira em cima de outra; o Pedro Bidegain e o Fritz-Walter com os cantos de verdade (#679) | 3 |
 
@@ -466,10 +467,21 @@
       família "beisebol", ~3–4 h) e a Kingdom Arena com a cobertura total (dá para um "teto fechado", ~2 h);
     - 4 fotos do TM de outro lugar trocadas pela certa; 8 estádios sem foto no TM continuam sem (dá para procurar foto livre, ~1–2 h).
 
+58. 🙂 Os rostos reais da La Liga (#680): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - a mesma régua e a folha olhada (dá para aceitar quem fica em até 3º na comparação com os outros da liga); 19 da La Liga e 18 da
+      Premier League que passavam na régua ficaram de fora olhando a folha (sorriso, órbitas escuras, foto escura, sombra dura, preto e
+      branco; dá para aceitá-los);
+    - as 16 fotos do TM que eram de outras pessoas saíram e ele mostra a silhueta (dá para pôr a foto certa de cada um e depois o rosto);
+    - o cabelo dos 255 pela foto, olhado um a um;
+    - a partida da versão de teste baixa só os índices das ligas das fotos do jogo (dá para baixar todos sempre, ~71 KB a mais);
+    - a busca da Premier League refeita deu mais 8 rostos; o Van Dijk ficou no limite (3º no jogo nesta rodada) e fica (dá para tirar);
+    - 28 fotos do TM estão sem o crédito registrado: um PR próprio confere e escreve o crédito ou tira a foto (item 144; dá para tirar já).
+
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🙂 Os rostos reais da La Liga (a versão de teste): 77 jogadores dos 20 clubes ganharam o rosto e o formato da cabeça tirados de fotos livres, entre eles Lamine Yamal, Pedri, Mbappé, Bellingham, Vinícius Júnior, Rodrygo, Julián Álvarez, Koke e Iñaki Williams. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, e o cabelo dos 255 jogadores foi conferido olhando a foto de cada um. A Premier League ganhou mais 11 rostos (Van Dijk, Havertz, Rúben Dias, Pedro Porro e outros), porque a busca voltou a olhar a pasta de fotos de cada jogador no Commons. Também saíram do Total Match 16 fotos da La Liga que eram de outras pessoas: um fuzileiro naval, um político, um ciclista, jogadores de handebol, de basquete e de beisebol, um técnico, fotos antigas de homônimos e a foto de um jogador no lugar da de outro; esses jogadores mostram a silhueta até ganharem a foto certa (item 54, #680).
 - 🏟️ Mais 112 estádios de verdade no jogo: todos os que têm de 20 a 30 mil lugares — Craven Cottage, Ashton Gate, El Sadar, Balaídos, Roazhon Park, o Jean-Bouin com a casca rendada, o Océane azul, o Millerntor, o Olímpico de Turim, a VTB Arena, o Yankee Stadium e outros —, cada um com o teto, os anéis, as cores das cadeiras, a fachada e o bairro em volta; já são 345 estádios com forma própria. Nos cantos meio abertos nenhuma cadeira fica mais em cima de outra, e o Pedro Bidegain (San Lorenzo) e o Fritz-Walter (Kaiserslautern) voltaram a ter os cantos de verdade. E 4 clubes do Total Match que mostravam a foto de outro lugar (Argentinos Juniors, Al-Hilal, Kyoto Sanga e Erzurumspor) agora mostram o estádio certo (itens 55 e 142, #679).
 - 🦵 O carrinho derruba: quando o seu carrinho pega o adversário (com falta ou com força), ele tropeça, cai de bruços (ou sentado, se você o derrubou por trás quase parado), apoia nos antebraços, fica um instante no chão e levanta em uns 2,5 segundos; a bola que estava com ele fica solta. E depois do apito a bola não atravessa mais quem está deitado: bate na perna e sai. Por enquanto só o seu carrinho derruba; o da IA e o bote continuam como antes (itens 76 e 79, #678).
 - 🏟️ O Estádio Total Match ficou com a cara do TM: era o Estádio Golaço com o nome trocado; agora é uma arena só dele — dois anéis de arquibancada com os camarotes no meio, a cobertura escura em volta, uma faixa de LED verde com a marca correndo o estádio inteiro entre os anéis, outra pendurada na borda do teto, a marca grande no teto (para quem vê de cima), 4 telões nos cantos com a marca e os escudos dos dois times, e por fora a fachada preta com lâminas de LED inclinadas como as letras do TM — apagadas de dia, acesas à noite. Na entrada, uma praça com a marca no chão e um totem preto com a marca acesa, nas cenas antes do jogo. No gol (e um pouco na chance) as luzes piscam, começando perto da bola e dando a volta no estádio. É o estádio de toda a edição pública, dos jogos neutros e dos clubes sem estádio próprio no jogo, e não pesa mais no celular (item 141, #676).

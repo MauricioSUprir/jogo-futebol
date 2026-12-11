@@ -116,8 +116,8 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   jogador no desenho (item 133) no PR #666 (30/11); as manchas e as cores dos rostos (item
   134) no PR #668 (30/11); as fotos melhores dos rostos (item 135) no PR #669 (01/12); o Estádio Total Match (item 141), o lote 2
   dos estádios (item 55) e os rostos da Premier League (item 54) no PR #676 (10/12); os cantos parciais (item 142) e o lote 3 dos
-  estádios no PR #679 (11/12); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
-  41, 42, 43, 55, 56, 57 e 59.
+  estádios no PR #679 (11/12); os rostos da La Liga no PR #680 (11/12); as escolhas em `golaco/FILA.md` "Depende do dono" 27, 28, 30,
+  31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 55, 56, 57, 59 e 60.
   **Dono, 01/12: "B e E, depois G, e o resto"** (o Amigo Oculto e o Hub da Família saíram: "não são usados", PRs #655 e #108
   fechados) — a ordem em vigor: as categorias B (correções e regras) e E (equilíbrio) em paralelo, depois a G (o 3D no lugar
   da simulação), depois A, F, H e I. Feito no PR #670 (01/12): as REGRAS da B (itens 57, 11, 74, 127, 73 e 78), as correções curtas e os testes da B
@@ -1649,16 +1649,20 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
       acha e o recorte vai ao MediaPipe (e a identidade sai desse recorte, não do maior rosto da foto).
     - **O 429 do Commons tem duas origens**: a geração de miniatura (a largura que não está pronta; alguns segundos depois ela
       está) e as páginas (esperar mais); a página do arquivo só da candidata que passa nos filtros.
-- **Os rostos reais das outras ligas** (item 54, PR #676; contrato "Rostos reais — as outras ligas (item 54)", `tools/rostos-reais/README.md` 4e; as escolhas no "Depende do dono" 56): uma liga por PR.
+- **Os rostos reais das outras ligas** (item 54, PRs #676 e #680; contrato "Rostos reais — as outras ligas (item 54)", `tools/rostos-reais/README.md` 4e; as escolhas no "Depende do dono" 56 e 60): uma liga por PR.
   - **A Premier League (`en`):** 116 rostos. No render, SFace 0,076 → 0,448 e confusão 445 → 0. No jogo, 0,501; os de outra foto, 0,446.
+  - **A La Liga (`es`):** 77 rostos. No render, SFace 0,072 → 0,430 e confusão 254 → 0. No jogo, 0,510; os de outra foto, 0,495. A en foi a
+    127 (a L7 e a busca de novo com a categoria). 16 fotos do TM da es eram de outras pessoas e saíram (TM v399).
+  - **Só as ligas do pedido** (desde a 3ª liga, a L6): `main.js ligasDoPedido` baixa os índices só das ligas das FOTOS do pedido. O time
+    sem foto nenhuma pede todas.
   - Só desenho (fecho 0, hashes IGUAIS), só na pro.
   - `main.js LIGAS_ROSTOS` é a única lista; os testes leem dela.
   - Cada chave carrega da pasta da liga dela (`pastaDe`), e a chave sai antes da foto do pedido (`p.foto`).
   - **Liga nova, na ordem:**
     1. a 1ª passada pela foto do TM grande (`BUSCA_SO_TM=1`);
-    2. `identidade_tm.py`;
+    2. `identidade_tm.py` (nas sem P18, a página do arquivo e a idade);
     3. a escolha pela régua do rosto novo e a folha (`folha_escolhidas.py`);
-    4. a busca inteira de quem ficou sem;
+    4. a busca inteira de quem ficou sem, com a categoria do Commons e a 2ª volta de 40;
     5. o cabelo com a curadoria;
     6. `MIN_ROSTOS`.
   - **Lições:**
@@ -1669,6 +1673,17 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     - **O que chega sozinho depois do pronto não pode cair entre dois quadros comparados.** Esperar os módulos sob demanda que desenham e conferir o par (o 1º quadro de novo no fim).
     - **Comparar pela MESMA máscara de antes.** O par que terminava no quadro com o cabelo forçado encolheu a máscara da cabeça do C12b.
     - **Processo longo fora do repositório precisa de laço que retome e de cache em disco.** O contêiner reiniciou três vezes no meio.
+    - **A foto do TM sem P18 é a mais perigosa.** Na es, 11 das 16 fotos erradas não tinham P18 no Wikidata. Elas se conferem pela página
+      do arquivo (a descrição, as categorias, o item da categoria) e pela idade do TM contra o nascimento do item.
+    - **Uma busca que acha pouco pode estar quebrada, não a liga.** A página do Wikidata passou a mostrar a categoria do Commons como
+      texto, e a busca inteira não leu a categoria de ninguém desde 02/12 (0 de 315 na en). Refeita, deu 108 jogadores com candidata,
+      contra 82.
+    - **Mais arquivos pedem uma ordem melhor.** Com a categoria, as 20 fotos avaliadas eram do jogo, com vários jogadores. O título só com
+      o nome dele vai na frente, e uma 2ª volta de 40 pega o resto.
+    - **A recusa da folha entra no `BUSCA_EXCLUI` da busca seguinte**, a foto de 220² do TM também. Na busca nova da en, 6 fotos recusadas
+      em 02/12 voltaram à folha; na da es, 3 da 1ª passada voltaram pela de 220².
+    - **O manifesto guarda caminhos absolutos.** Com a worktree apagada, o `processar_liga.py` pulou calado 17 rostos da en: conferir o
+      "fim: N rostos" contra o manifesto.
 - **O mocap da locomoção** (Etapa 5.3, fase 3a: itens 50 e 51, PR #662; dono, 29/11: "aumente em 100% a taxa de realismo dos
   jogadores ... de uma forma equilibrada e realista"; contrato "Mocap — Etapa 5.3", `PESQUISA-ETAPA5.md` "Etapa 5.3a/5.3b — o mocap
   da locomoção"; as escolhas no "Depende do dono" 38): só desenho (fecho 0, hashes IGUAIS, nada no `config.js`, no `anim.js` nem na
