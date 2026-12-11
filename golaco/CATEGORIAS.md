@@ -16,7 +16,7 @@
 
 ---
 
-## 🛠️ B. Correções e regras — ~2 h a fazer (o item 136 espera o seu aval) ⚙️ *(escolhida em 01/12)*
+## 🛠️ B. Correções e regras — ~1 h a fazer (o item 136 espera o seu aval) ⚙️ *(escolhida em 01/12)*
 
 | nº | o que é | horas |
 |---|---|---|
@@ -48,7 +48,7 @@
 | 137 | ✅ O teste do estádio espera a torcida carregar antes de medir a troca de qualidade (#674) | 1 |
 | 143 | ✅ O tiro de meta curto da IA jogando por você sai de perto da bola: a corrida do goleiro caiu de 1,7 para 1,2 s; e seis réguas de teste que dependiam do sorteio das sementes ficaram firmes (#684) | 1 |
 | 144 | ✅ As 28 fotos do TM sem crédito: 26 ganharam o crédito certo e 2, que eram de outras pessoas, saíram (#681) | 2 |
-| 145 | 🔎 A IA jogando por você demora até ~1 s a mais para cobrar a bola parada depois que já pode (achado no #681) | 1 |
+| 145 | ✅ A IA jogando por você cobra a bola parada assim que pode: não espera mais até ~1 s a mais depois que os zagueiros abrem ou o toque curto chega (#688) | 1 |
 | 146 | ✅ As 10 fotos de fundo do menu do TM com o crédito (autor e licença do Pexels); a do Morumbi, que sumiu do Pexels, trocada por outra do Morumbi; um teste não deixa entrar fundo sem crédito (#685) | 1 |
 
 ---
@@ -519,11 +519,14 @@
     - o Tah e o Neuer saíram depois da rodada (dá para trazê-los de volta: passam na régua);
     - o Orbán e o Arthur ficam, mesmo em 2º na comparação no jogo (dá para tirar);
     - medir o olhar de lado e o tom na escolha fica para um PR de ferramenta (dá para seguir olhando).
+66. ⏱️ A cobrança da IA que joga por você (#688): feito com a escolha recomendada. A alternativa:
+    - o aperto recomeça quando a cobrança fica liberada, menos no pênalti, que segue como antes (dá para apertar sempre na hora, mas o pênalti da demonstração fica um quarto de segundo mais lento).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- ⏱️ A IA que joga por você (na demonstração, no Simular o resto e no online) cobra a bola parada assim que pode: antes, depois de esperar os zagueiros abrirem ou o colega chegar para o toque curto, ela ainda podia esperar até 1 segundo a mais (item 145, #688).
 - 🙂 Os rostos reais da Bundesliga (a versão de teste): 49 jogadores ganharam o rosto e o formato da cabeça tirados de fotos livres, entre eles Kimmich, Laimer, Stanišić, Guirassy, Kobel, Sabitzer, Götze, Edin Džeko, Baumgartner e Mittelstädt. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, e o cabelo dos 275 jogadores foi conferido olhando a foto de cada um. Também saíram do Total Match 7 fotos da Bundesliga que eram de outras pessoas: um jogador de curling, um ator, dois homônimos mais velhos e três recortes de fotos com dois jogadores que mostravam o outro; esses jogadores mostram a silhueta até ganharem a foto certa (item 54, #687).
 - 🏟️ Os últimos 62 estádios de verdade entraram no jogo: todos os que têm menos de 10 mil lugares — o Ipurúa de Eibar entre as montanhas, o Rheinpark de Vaduz na beira do Reno, o Joseph Marien com a tribuna art déco, o Stade Bauer em obras, o Estádio da Madeira na encosta do Funchal, o Druso de Bolzano, o Cornaredo de Lugano, o Saroldi no Prado de Montevidéu, o Arsenio Erico com a treliça de luz, a Obolon Arena dos mastros amarelos, Zubieta e outros —, cada um com o teto, as arquibancadas, as cores das cadeiras, a fachada, as torres de luz e o bairro em volta; agora são os 523 estádios do jogo com forma própria. E 3 clubes do Total Match mostravam a foto de outro estádio: o Kolos Kovalivka agora mostra o certo, e o La Louvière e o Boston River ficam sem foto até aparecer uma livre (item 55, lote 5, #686).
 - 🖼️ As 10 fotos de estádio do fundo do menu do Total Match ganharam o crédito: cada uma foi conferida na página dela no Pexels (o autor e a licença, de uso livre); a do Morumbi visto do alto tinha saído do Pexels e foi trocada por outra foto do Morumbi, também livre (item 146, #685).

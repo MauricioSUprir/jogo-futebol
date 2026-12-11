@@ -1047,6 +1047,12 @@ function iaPodeCobrar(m, ant = 0) {
   return zonaLivre(m, t) || limite;
 }
 
+/** A IA (ou a demo pelo humano) já pode cobrar a parada de agora? (testes: tools/teste-corrida-cobranca.mjs C13) */
+export function iaPodeCobrarAgora(m) {
+  const pr = m.parada;
+  return !!pr && !pr.rolou && pr.cobrador != null && iaPodeCobrar(m, antecipa(pr));
+}
+
 /** Quem recebe o toque curto do indireto (pr.rolador) já está ao lado da bola (a ≤ 1 m do lugar dele)? */
 function roladorNoLugar(m, pr) {
   const o = jogadorPorId(m, pr.rolador);
@@ -1219,8 +1225,8 @@ export function alvoCobranca(m, j, tipo = m.parada?.tipo) {
 
 /**
  * Entrada do humano jogada pela IA na cobrança (a demonstração e quem não mexe no controle):
- * aponta o analógico para o alvo e aperta o botão pelo tempo da força a partir de pronta + atraso
- * (e de novo a cada PARTIDA.repeteCobranca s, se a cobrança não saiu). Pura (função do estado).
+ * aponta o analógico para o alvo e aperta o botão pelo tempo da força a partir do 1º tick em que a cobrança pode sair
+ * (pr.iaPodeDesde; e de novo a cada PARTIDA.repeteCobranca s, se a cobrança não saiu). Pura (função do estado).
  */
 export function entradaCobranca(m, j) {
   const pr = m.parada;
@@ -1229,10 +1235,15 @@ export function entradaCobranca(m, j) {
   // (a corrida da cobrança, item 70: o aperto adiantado da corrida prevista; na corrida, nada)
   if (pr.corrida && pr.corrida.estado === 'corre') return { x: a.dx, z: a.dz, botoes: 0 };
   const ant = antecipa(pr);
-  const t0 = pr.pronta + pr.atraso - ant;
   if (!iaPodeCobrar(m, ant)) return { x: a.dx, z: a.dz, botoes: 0 };
   const k = Math.max(2, Math.round(a.forca * ACOES.cargaCheia / PASSO));
-  const fase = (m.tick - t0) % seg(PARTIDA.repeteCobranca);
+  // (item 145) o 1º tick em que a cobrança pode sair (pr.iaPodeDesde, marcado no cobrar; null = é agora) caindo FORA da
+  // janela do aperto do ciclo contado de pronta + atraso − antecipação (a espera dos zagueiros, da zona livre ou de quem
+  // recebe o toque curto) recomeça o ciclo nele: antes o 1º aperto esperava o próximo ciclo e a bola rolava até ~1 s depois
+  // de poder (o D2 do teste-dois-humanos: aos 6,00 s com a corrida começada aos 4,83 s). Dentro da janela (o pênalti, que
+  // só corre no apito), o ciclo de sempre (o C5 do teste-corrida-cobranca)
+  const t0 = pr.pronta + pr.atraso - ant, ciclo = seg(PARTIDA.repeteCobranca), tp = pr.iaPodeDesde ?? m.tick;
+  const fase = (m.tick - ((tp - t0) % ciclo < k ? t0 : tp)) % ciclo;
   return { x: a.dx, z: a.dz, botoes: fase < k ? BOTAO_ACAO[a.tipo] : 0 };
 }
 
@@ -1260,6 +1271,9 @@ export function cobrar(m, entrada) {
   }
   const humano = m.humanos.includes(c.time) && m.controlado[c.time] === c.id;
   const iaAssume = !humano || m.tick - pr.inicio >= seg(PARTIDA.cobrancaHumanoMax);
+  // (item 145) o 1º tick em que a IA poderia cobrar pelo humano (a demo, o bit IA do online, o Simular o resto: o ciclo do
+  // aperto da entradaCobranca conta dele). Fora do hash; a pessoa não lê
+  if (humano && pr.iaPodeDesde == null && iaPodeCobrar(m, antecipa(pr))) pr.iaPodeDesde = m.tick;
   if (iaAssume) {
     if (!iaPodeCobrar(m, antecipa(pr))) { c.pedido = null; c.carga = null; return false; }
     c.carga = null;

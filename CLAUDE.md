@@ -1208,6 +1208,10 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   vêm do Pexels (o número é o da foto lá; licença do Pexels: uso livre, sem atribuição obrigatória, NÃO é Creative Commons): a linha
   de cada uma na seção "Estádios — fundos do menu" do `CREDITOS-imagens.md` com o autor e a página; o K8 do `testar-creditos.mjs`
   cobra. Foto nova de fundo: preferir o Commons com licença CC; do Pexels, conferir a página (as fotos saem de lá: a 9735500 deu 404).
+- **O aperto da cobrança da IA pelo humano (item 145, PR #688; "Depende do dono" 68):** o `cobrar` marca `pr.iaPodeDesde` (o 1º tick em
+  que a IA pode cobrar pelo controlado; fora do hash) e a `entradaCobranca` recomeça o ciclo de 1 s nele quando ele cai fora da
+  janela do aperto do ciclo de pronta + atraso − antecipação (dentro dela, o de sempre: o pênalti só corre no apito, e recomeçar
+  nele o deixava +0,26 s mais lento — o C5 do `teste-corrida-cobranca`). `partida.js iaPodeCobrarAgora` (para os testes); C13.
 - **Tempo de jogo e dificuldade (item 33)** (dono, 17/10: "editar o TEMPO de jogo e a DIFICULDADE"; contrato "Tempo de jogo e
   dificuldade", `PESQUISA-DIFICULDADE.md` §11, PR #618): 3, 4, 5, 6, 8 ou 10 min por tempo (padrão 4; `partida.js mudarDuracao`,
   puro, mantém o minuto e o segundo do relógio; recusa online, Livre, Pênaltis e fim) e Fácil/Normal/Difícil/Lenda SÓ contra a

@@ -50,6 +50,9 @@
 //     demo) e no bit IA dos dois humanos (o online), o passe curto sai sempre da corrida curta (o ponto do perfil
 //     tiroDeMetaCurto) e chega à bola em ≤ 1,3 s do começo da corrida; o longo em ≤ 1,8 s. Na main ae038099 a IA pelo
 //     controlado saía do ponto do longo da pessoa: o passe curto corria 4,8 m em 1,68 s (REPROVA nela).
+//  C13 o aperto da cobrança da IA pelo controlado (item 145, 11/12): na demo, tiro de meta, escanteio e tiro livre, ≤ 1 tick
+//     entre o 1º em que a IA pode cobrar (partida.js iaPodeCobrarAgora) e o 1º aperto. Na main 25328cd9 (com o 143) 4 de 45
+//     com mais de 1 tick, até 28 no tiro de meta (REPROVA nela).
 //
 //   node tools/teste-corrida-cobranca.mjs                               (lógica do repositório)
 //   node tools/teste-corrida-cobranca.mjs --js <pasta js>                (outra cópia: a main → REPROVA)
@@ -599,6 +602,51 @@ if (ML) {
   reg('C12 tiro de meta: a corrida do goleiro do começo ao contato — o passe curto (máximo) · o longo (máximo) · o alvo mudou do começo ao contato (o tipo ou quem recebe; informativo)',
     `${f2(max(dc))} s (mediana ${f2(dc.slice().sort((a, b) => a - b)[dc.length >> 1])}) · ${f2(max(dl))} s · ${mud.length} de ${ok12.length} (corridas curtas ${mud.filter(x => x.perfil === 'tiroDeMetaCurto').length}, longas ${mud.filter(x => x.perfil !== 'tiroDeMetaCurto').length})`,
     '≤ 1,30 s · ≤ 1,80 s · —', dc.length > 0 && max(dc) <= 1.3 && (dl.length === 0 || max(dl) <= 1.8));
+}
+
+// ---------------------------------------------------------------------------------- F. o aperto da demo (C13)
+// (item 145) a IA pelo controlado (a demo, o bit IA do online, o Simular o resto) aperta a cobrança no 1º tick em que ela pode
+// sair. Antes (a main 25328cd9) o ciclo do aperto (PARTIDA.repeteCobranca, 1 s) contava de pronta + atraso: com a espera
+// dos zagueiros do tiro de meta curto, da zona livre ou de quem recebe o toque curto, o 1º aperto caía no meio do ciclo e a
+// bola rolava até ~1 s depois de poder (o D2 do teste-dois-humanos: aos 6,00 s com a corrida começada aos 4,83 s).
+// Mede, num canhão de cenas por tipo na demo, os ticks entre o 1º em que a IA pode cobrar (partida.js iaPodeCobrarAgora) e
+// o 1º aperto da entrada do humano (na main 25328cd9 com o 143: 4 de 45 com mais de 1 tick, até 28 no tiro de meta).
+{
+  // na lógica de antes do item (--js da main) a conta do "pode cobrar" vem da cópia daqui (a mesma do iaPodeCobrar dela)
+  const PODE = P.iaPodeCobrarAgora ?? (await import(pathToFileURL(path.join(AQUI, '../js/partida.js')).href)).iaPodeCobrarAgora;
+  const r13 = [];
+  for (const tipo of ['tiroDeMeta', 'escanteio', 'tiroLivre']) {
+    for (let k = 0; k < NC; k++) {
+      const q = cena(tipo, k);
+      if (!q) continue;
+      const m = q.m;
+      m.humanos = [q.t]; m.timeHumano = q.t;
+      if (m.controlado[q.t] == null || !jog(m, m.controlado[q.t])) {
+        let mel = null, dm = Infinity;
+        for (const o of m.jogadores) { if (o.time !== q.t || o.posicao === 'GOL') continue; const d = Math.hypot(o.x - m.bola.p.x, o.z - m.bola.p.z); if (d < dm) { dm = d; mel = o; } }
+        m.controlado[q.t] = mel.id;
+      }
+      let pr = null, tPode = -1, tAperta = -1, fim = false;
+      for (let i = 0; i < 60 * 15 && !fim; i++) {
+        const p = m.parada;
+        if (p && !p.rolou && p.cobrador != null) pr = p;
+        const e = P.entradaDemoPartida(m);
+        if (pr && !pr.rolou && m.parada === pr && m.humanos.includes(pr.time) && m.controlado[pr.time] === pr.cobrador) {
+          const pode = PODE ? PODE(m) : null;
+          if (tPode < 0 && pode) tPode = m.tick;
+          if (tAperta < 0 && (e?.botoes ?? 0) && !(pr.corrida && pr.corrida.estado === 'corre')) tAperta = m.tick;
+        }
+        P.passoPartida(m, e);
+        if (pr && (pr.rolou || m.parada !== pr)) fim = true;
+      }
+      if (tPode >= 0 && tAperta >= 0) r13.push({ tipo, d: tAperta - tPode });
+    }
+  }
+  const ds = r13.map(x => x.d), porTipo = ['tiroDeMeta', 'escanteio', 'tiroLivre'].map(tp => { const v = r13.filter(x => x.tipo === tp).map(x => x.d); return `${tp} ${v.length ? max(v) : '—'}`; }).join(' · ');
+  const tarde = r13.filter(x => x.d > 1);
+  reg('C13 o aperto da cobrança da demo (item 145): ticks entre o 1º em que a IA pode cobrar e o 1º aperto (máximo por tipo); casos com mais de 1 tick',
+    `${porTipo}; ${tarde.length} de ${r13.length} (média ${f2(ds.reduce((a, b) => a + b, 0) / Math.max(1, ds.length))} ticks)${P.iaPodeCobrarAgora ? '' : '; o "pode" pela cópia daqui'}`,
+    `≤ 1 tick · 0 de ≥ ${NC}`, !!PODE && r13.length >= NC && tarde.length === 0);
 }
 
 // ---------------------------------------------------------------------------------- saída

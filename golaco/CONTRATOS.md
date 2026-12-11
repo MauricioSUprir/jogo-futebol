@@ -5088,9 +5088,15 @@ matemática pelo MD, sem sorteio). A P2 (os estilos do pênalti, o goleiro na li
   montagem) põe a cobrança na escolha da IA: o passe curto sai do curto (2,8 m em 1,18 s), como o da IA do time de fora. No
   canhão (64 tiros de meta por caminho, sementes 3001+): a demo de 37 passes curtos do longo (1,68 s; a bola rolando na mediana
   aos 4,47 s) a 0 (1,18 s; 4,20 s); a IA do time de fora igual. A pessoa (sem a marca) continua com o longo; o pênalti, o
-  escanteio e o tiro livre não mudam. Fica (outro item): a demo aperta o botão da cobrança num ciclo de 1 s contado da hora
-  prevista (`entradaCobranca`), então, depois da espera dos zagueiros, ela pode esperar até ~1 s mais o aperto — a IA do time de
-  fora decide no passo em que pode.
+  escanteio e o tiro livre não mudam.
+- **O aperto da cobrança da IA pelo humano (item 145, 11/12).** A demo (e o bit IA do online, o Simular o resto) aperta o botão da
+  cobrança num ciclo de `PARTIDA.repeteCobranca` (1 s) contado de pronta + atraso − antecipação (`entradaCobranca`); depois da
+  espera dos zagueiros, da zona livre ou de quem recebe o toque curto, o 1º aperto caía no meio do ciclo e a bola rolava até ~1 s
+  depois de poder (a IA do time de fora decide no passo em que pode). O `cobrar` marca `pr.iaPodeDesde` (o 1º tick em que a IA
+  pode cobrar pelo controlado; fora do hash) e, quando ele cai FORA da janela do aperto do ciclo de sempre, o ciclo recomeça
+  nele; dentro dela (o pênalti, que só corre no apito), o de sempre — recomeçar o pênalti no apito o deixava +0,26 s mais lento
+  (o C5). `iaPodeCobrarAgora(m)` exporta a conta para os testes. `teste-corrida-cobranca` C13: na demo, ≤ 1 tick entre poder e
+  apertar (na main 4 de 45 com mais, até 28 no tiro de meta; agora 0).
 
 ## Estilos de pênalti (item 70, P2; 01/11; contrato)
 
