@@ -1034,6 +1034,25 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     lado de lá) e os fundos de profundidade 0 com recuo pequeno entortam as fileiras de trás das laterais (o E4 do
     teste-cadeiras-estadios: subir o recuo do fundo); o `--retomar` do prints-estadios pula o estádio que tem a folha
     `<chave>.png`: para refazer, apagar ela também.
+  **Lote 5** (PR #686, 11/12; os 62 abaixo de 10 mil lugares; os 523 com forma; as escolhas no "Depende do dono" 66):
+  - A mesma pesquisa por script (`tools/estadios/pesquisa-forma-lote5-a…e.json`, `lote: 5`); o `piso` 0 no `lotes.json`: o G10
+    cobra a base inteira, e nenhum estádio fica sem forma.
+  - Regra nova do gerador pelo `lote` (os lotes 1 a 4 iguais byte a byte): com a oposta vazia e a principal com arquibancada, a
+    principal vai para o lado de lá e o lado vazio fica no de cá, as marcas com lado trocando junto menos as torres de luz
+    (lote ≥ 5; sem ela a TV via o jogo contra um campo vazio e as quinas dos sinalizadores caíam no fundo junto do canto de lá:
+    a fumaça a 6,5–6,7% do quadro do escanteio, o G5 do teste-camera — o mesmo defeito do Bosuil no lote 4).
+  - O piso do G2 do teste-estadio-generico: 3 mil torcedores ou metade da capacidade real, o menor (nos de 2.500 lugares a grade
+    de verdade dá ~1.800). Sem estádio sem forma na base, o item 14 do teste-prejogo passa o Suppici e o BUKO pelo caminho da
+    forma que não carrega (o `js/estadio-generico.js` servido com a planta nula) e o E9 dos sem forma do teste-cadeiras-estadios
+    mede capacidades fixas.
+  - Lições: o QID do crédito da foto do TM é o do estádio DA FOTO — quando a foto é de outro estádio (3 no lote 5: o Kolos de
+    Boryspil, o Complejo Rentistas, o Tivoli antigo) ele leva ao estádio errado: conferir a coordenada contra a cidade do clube;
+    o estádio do OSM mais perto da coordenada pode ser o vizinho (o Centenário no lugar do Méndez Piana, o Viera no do Saroldi,
+    a praça de touros no do Ipurúa): conferir o nome do contorno; sem coordenada no Wikidata, o Nominatim acha pelo nome (um
+    pedido por segundo; com mais ele devolve vazio); nos pequenos a escala pela capacidade desce até 0,6 e a arquibancada rasa
+    some (com menos de 2,5 m a planta não põe torcedor): no mínimo 4 m; teste que conta "os sem forma" da base fica sem amostra
+    quando a base se completa — procurar esses testes antes (`semForma`, nomes de estádio fixos); o Commons e o
+    upload.wikimedia.org dão 429 por horas seguidas a esta máquina: a miniatura de 500 px saiu depois de ~40 min, o original não.
 - **Estádio Total Match** (dono, 02/12: "o estádio do total match podia ser bem mais legal né" → a "Arena icônica TM"; contrato
   "Estádio Total Match", `PESQUISA-ESTADIO.md` §22; item 141 da FILA, PR #676; as escolhas no "Depende do dono" 57): só desenho (fecho 0,
   hashes IGUAIS), só com `?tm` e o Estádio Total Match (a edição pública, o jogo neutro, o estádio fora da base); `?estadioTM=0`
