@@ -1703,11 +1703,12 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
       acha e o recorte vai ao MediaPipe (e a identidade sai desse recorte, não do maior rosto da foto).
     - **O 429 do Commons tem duas origens**: a geração de miniatura (a largura que não está pronta; alguns segundos depois ela
       está) e as páginas (esperar mais); a página do arquivo só da candidata que passa nos filtros.
-- **Os rostos reais das outras ligas** (item 54, PRs #676, #680 e #683; contrato "Rostos reais — as outras ligas (item 54)", `tools/rostos-reais/README.md` 4e; as escolhas no "Depende do dono" 56, 60 e 63): uma liga por PR.
+- **Os rostos reais das outras ligas** (item 54, PRs #676, #680, #683 e #687; contrato "Rostos reais — as outras ligas (item 54)", `tools/rostos-reais/README.md` 4e; as escolhas no "Depende do dono" 56, 60, 63 e 67): uma liga por PR.
   - **A Premier League (`en`):** 116 rostos. No render, SFace 0,076 → 0,448 e confusão 445 → 0. No jogo, 0,501; os de outra foto, 0,446.
   - **A La Liga (`es`):** 77 rostos. No render, SFace 0,072 → 0,430 e confusão 254 → 0. No jogo, 0,510; os de outra foto, 0,495. A en foi a
     127 (a L7 e a busca de novo com a categoria). 16 fotos do TM da es eram de outras pessoas e saíram (TM v399).
   - **A Serie A (`it`):** 60 rostos. No render, SFace 0,074 → 0,423 e confusão 285 → 0. No jogo, 0,502; os de outra foto, 0,364 (confusão 2/60). 5 fotos do TM eram de outras pessoas e saíram (TM v402).
+  - **A Bundesliga (`de`):** 49 rostos. No render, SFace 0,075 → 0,456 e confusão 274 → 0. No jogo, 0,506; os de outra foto, 0,475 (confusão 2/49). 7 fotos do TM eram de outras pessoas e saíram (TM v405).
   - **Só as ligas do pedido** (desde a 3ª liga, a L6): `main.js ligasDoPedido` baixa os índices só das ligas das FOTOS do pedido. O time
     sem foto nenhuma pede todas.
   - Só desenho (fecho 0, hashes IGUAIS), só na pro.
@@ -1719,7 +1720,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     3. a escolha pela régua do rosto novo e a folha (`folha_escolhidas.py`);
     4. a busca inteira de quem ficou sem, com a categoria do Commons e a 2ª volta de 40;
     5. o cabelo com a curadoria;
-    6. depois da rodada, o `teste-rostos-reais` da liga (o F4) e o `MIN_ROSTOS`.
+    6. depois da rodada, o `teste-rostos-reais` da liga (o F4), os closes do jogo olhados contra a foto do TM e o `MIN_ROSTOS`.
   - **Lições:**
     - **O caminho de um asset por liga se testa com duas ligas no mesmo jogo.** Com uma liga só, o `base: pastas.br` passava em tudo, e a en daria 404 em `br/en-…webp`.
     - **A referência de identidade também precisa ser conferida.** A foto do TM é a régua de todo o processo, então a foto de outra pessoa passa em todos os filtros. A foto principal do item do Wikidata (P18) vai contra a do TM antes de a liga entrar. Na en eram 4 erradas: o nome invertido, o recorte do vizinho, o homônimo.
@@ -1743,6 +1744,10 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     - **O original de um recorte é a mesma foto.** A recusada "X (cropped).jpg" voltava na busca como "X.jpg"; o `BUSCA_EXCLUI` passou a valer sem o "(cropped…)".
     - **A escolha não confere a forma.** O F4 (um triângulo da pele esticado além de 2,5×) reprovou o Bisseck só depois da rodada da liga: rodar o `teste-rostos-reais` da liga antes da medida no jogo.
     - **O tom lavado só aparece olhando.** O rosto bem mais claro que a foto, na pele média ou escura (Curtis Jones, Kalulu, Djibril Sow), passa na régua: o C35 compara o rosto com o corpo, os dois tirados da textura. O close no jogo pegou o que a folha deixou passar.
+    - **O recorte de uma foto com dois jogadores pode ser do outro.** Na de, 3 das 7 fotos erradas do TM tinham a P18 e o título citava os dois ("Hamad Al Qallaf, Vladimír Coufal … (cropped)" era o do Kuwait). O SFace contra a P18 abaixo de 0,16 e a página do arquivo pegaram as 7.
+    - **O olhar de lado fica gravado na pele.** A íris longe do meio do olho passa na régua, e no jogo o olho parece torto. Na de, a folha recusou 10 jogadores por isso.
+    - **O tom se confere no close do jogo, nos dois sentidos.** O Tah saiu lavado e o Neuer escuro (a foto na sombra, a pele com L* 48), os dois depois da régua e da folha. Olhar os closes de todos contra a foto do TM antes da medida.
+    - **O cabelo também se confere no jogo.** Os dreads da biblioteca são longos: os twists curtos vão ao curto cacheado e as tranças nagô rentes ao degradê. A cor do cabelo rente pega o fundo claro (o Becker saía grisalho): a curadoria troca a cor, como no br.
 - **O mocap da locomoção** (Etapa 5.3, fase 3a: itens 50 e 51, PR #662; dono, 29/11: "aumente em 100% a taxa de realismo dos
   jogadores ... de uma forma equilibrada e realista"; contrato "Mocap — Etapa 5.3", `PESQUISA-ETAPA5.md` "Etapa 5.3a/5.3b — o mocap
   da locomoção"; as escolhas no "Depende do dono" 38): só desenho (fecho 0, hashes IGUAIS, nada no `config.js`, no `anim.js` nem na
