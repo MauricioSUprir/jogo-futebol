@@ -491,11 +491,16 @@ async function secaoP8() {
         const janA = LA.filter(l => l[0] >= iniA && l[0] <= G.t1);
         const avisos = [...new Set(janA.map(l => l[7]).filter(Boolean))];
         const vendo = janA.filter(l => /vendo a cena/.test(l[7])).length;
+        // (CI do #685) o pacote de B sem a marca da cena chega a A pelo ritmo dos pacotes de B, não pelo relógio: no runner lento
+        // o 1º quadro da janela de A ainda trazia o aviso de antes (1 de 47). Vale o aviso de antes só no COMEÇO da janela (os
+        // quadros iniciais seguidos, ≤ 1 s); depois do 1º quadro sem ele, nenhum
+        let pref = 0; while (pref < janA.length && /vendo a cena/.test(janA[pref][7])) pref++;
+        const prefMs = pref ? janA[pref - 1][0] - iniA : 0, vendoDepois = vendo - pref;
         const congelou = tB.length >= 2 && Math.max(...tB) - Math.min(...tB) <= 0.05;
-        ok = G.tPe != null && G.cenaIni === true && G.cenaFim === true && janB.length >= 2 && janB.every(l => l[10] === 1 && l[3] === 1) && congelou && janA.length >= 3 && vendo === 0;
-        txt = `B em pé ${f1((G.t1 - G.t0) / 1000)} s (o 1º quadro em pé ${G.tPe != null ? `${f1((G.tPe - G.t0) / 1000)} s depois do giro` : 'NÃO veio'}) com a cena ${G.cenaIni && G.cenaFim ? 'ativa' : 'NÃO ativa'} (${janB.filter(l => l[10] === 1).length}/${janB.length} quadros em pé; tempo da cena ${tB.length ? `${f2(Math.min(...tB))}–${f2(Math.max(...tB))} s` : '—'}); A em ${janA.length} quadros: avisos ${avisos.map(t => `"${t}"`).join(' · ') || 'nenhum'} ("vendo a cena" em ${vendo}; o quadro de A ${Math.round(quadroA)} ms)`;
+        ok = G.tPe != null && G.cenaIni === true && G.cenaFim === true && janB.length >= 2 && janB.every(l => l[10] === 1 && l[3] === 1) && congelou && janA.length >= 3 && vendoDepois === 0 && prefMs <= 1000 && pref < janA.length;
+        txt = `B em pé ${f1((G.t1 - G.t0) / 1000)} s (o 1º quadro em pé ${G.tPe != null ? `${f1((G.tPe - G.t0) / 1000)} s depois do giro` : 'NÃO veio'}) com a cena ${G.cenaIni && G.cenaFim ? 'ativa' : 'NÃO ativa'} (${janB.filter(l => l[10] === 1).length}/${janB.length} quadros em pé; tempo da cena ${tB.length ? `${f2(Math.min(...tB))}–${f2(Math.max(...tB))} s` : '—'}); A em ${janA.length} quadros: avisos ${avisos.map(t => `"${t}"`).join(' · ') || 'nenhum'} ("vendo a cena" em ${vendo}: ${pref} no começo da janela, até ${Math.round(prefMs)} ms, e ${vendoDepois} depois; o quadro de A ${Math.round(quadroA)} ms)`;
       }
-      meta('P8g B em pé na cena dele: a cena de B congela e A, esperando, não lê "Lado 1 ainda está vendo a cena"', txt, ok);
+      meta('P8g B em pé na cena dele: a cena de B congela e A, esperando, não lê "Lado 1 ainda está vendo a cena" (o aviso de antes só no começo da janela, ≤ 1 s)', txt, ok);
     }
     // P8h: do último quadro da cena de B até o aviso de A sumir, nenhum "não voltou ao jogo"; e o aviso some
     {

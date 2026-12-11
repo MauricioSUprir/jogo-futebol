@@ -1,0 +1,795 @@
+{
+"de-1-fc-koln__borna-sosa": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso até o queixo, com faixa"
+},
+"de-1-fc-koln__gideon-mensah": {
+"estilo": "dreads",
+"motivo": "conferido na foto: tranças longas"
+},
+"de-1-fc-koln__luca-waldschmidt": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado volumoso no alto, lados curtos"
+},
+"de-1-fc-koln__marvin-schwabe": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente, entradas"
+},
+"de-1-fc-koln__mikey-moore": {
+"estilo": "degrade",
+"motivo": "conferido na foto: de boné; curto por baixo",
+"cor": "#2a2018"
+},
+"de-1-fc-koln__paul-okon-engstler": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto",
+"cor": "#2f241c"
+},
+"de-1-fc-koln__ragnar-ache": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-1-fc-koln__ron-robert-zieler": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado"
+},
+"de-1-fc-koln__timo-hubers": {
+"estilo": "topete",
+"motivo": "conferido na foto: curto arrepiado na frente"
+},
+"de-augsburg__han-noah-massengo": {
+"estilo": "black_power",
+"motivo": "conferido na foto: black volumoso"
+},
+"de-augsburg__juma-bah": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos no alto"
+},
+"de-augsburg__marius-wolf": {
+"estilo": "topete",
+"motivo": "conferido na foto: lados raspados, alto penteado para trás"
+},
+"de-augsburg__michael-gregoritsch": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"de-augsburg__noahkai-banks": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto"
+},
+"de-augsburg__seol-young-woo": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso com franja"
+},
+"de-augsburg__sima-suso": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos curtos no alto"
+},
+"de-bayer-leverkusen__edmond-tapsoba": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto e no jogo: dreads curtos espetados (os dreads da biblioteca são longos)"
+},
+"de-bayer-leverkusen__eliesse-ben-seghir": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos volumosos"
+},
+"de-bayer-leverkusen__guela-doue": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-bayer-leverkusen__ibrahim-maza": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos volumosos no alto"
+},
+"de-bayer-leverkusen__janis-blaswich": {
+"estilo": "topete",
+"motivo": "conferido na foto: lados raspados, alto penteado"
+},
+"de-bayer-leverkusen__jarell-quansah": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-bayer-leverkusen__jonas-hofmann": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso penteado para trás"
+},
+"de-bayer-leverkusen__loic-bade": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos curtos no alto"
+},
+"de-bayer-leverkusen__lucas-vazquez": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto, entradas"
+},
+"de-bayer-leverkusen__malik-tillman": {
+"estilo": "degrade",
+"motivo": "conferido na foto e no jogo: tranças nagô rentes (os dreads dariam um volume que ele não tem)"
+},
+"de-bayer-leverkusen__mark-flekken": {
+"estilo": "topete",
+"motivo": "conferido na foto: curto claro levantado na frente"
+},
+"de-bayer-leverkusen__martin-terrier": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado curto"
+},
+"de-bayer-leverkusen__moussa-diaby": {
+"estilo": "degrade",
+"motivo": "conferido na foto: rente"
+},
+"de-bayer-leverkusen__nathan-tella": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-bayer-leverkusen__patrik-schick": {
+"estilo": "topete",
+"motivo": "conferido na foto: curto levantado na frente"
+},
+"de-bayern-de-munique__alphonso-davies": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto no alto"
+},
+"de-bayern-de-munique__dayot-upamecano": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto",
+"cor": "#1a1614"
+},
+"de-bayern-de-munique__harry-kane": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado"
+},
+"de-bayern-de-munique__ismael-saibari": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-bayern-de-munique__jamal-musiala": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos curtos no alto"
+},
+"de-bayern-de-munique__jonathan-tah": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente",
+"cor": "#1a1614"
+},
+"de-bayern-de-munique__kim-min-jae": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso levantado"
+},
+"de-bayern-de-munique__leon-goretzka": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente",
+"cor": "#3f2d20"
+},
+"de-bayern-de-munique__luis-diaz": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos curtos"
+},
+"de-bayern-de-munique__michael-olise": {
+"estilo": "dreads",
+"motivo": "conferido na foto: dreads até a nuca"
+},
+"de-bayern-de-munique__nathaniel-brown": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos curtos no alto"
+},
+"de-bayern-de-munique__nicolas-jackson": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente",
+"cor": "#1a1614"
+},
+"de-bayern-de-munique__sacha-boey": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos"
+},
+"de-bayern-de-munique__serge-gnabry": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: crespo volumoso no alto"
+},
+"de-bayern-de-munique__sven-ulreich": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado"
+},
+"de-borussia-dortmund__alexander-meyer": {
+"estilo": "topete",
+"motivo": "conferido na foto: descolorido, alto na frente"
+},
+"de-borussia-dortmund__daniel-svensson": {
+"estilo": "topete",
+"motivo": "conferido na foto: loiro, alto na frente"
+},
+"de-borussia-dortmund__ethan-nwaneri": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-borussia-dortmund__fabio-silva": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos até as orelhas"
+},
+"de-borussia-dortmund__felix-nmecha": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-borussia-dortmund__giannis-konstantelias": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente, lados curtos"
+},
+"de-borussia-dortmund__gregor-kobel": {
+"estilo": "topete",
+"motivo": "conferido na foto: ondulado curto levantado"
+},
+"de-borussia-dortmund__joane-gadou": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto volumoso"
+},
+"de-borussia-dortmund__jobe-bellingham": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-borussia-dortmund__marcel-sabitzer": {
+"estilo": "longo_preso",
+"motivo": "conferido na foto: coque com faixa"
+},
+"de-borussia-dortmund__maximilian-beier": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"de-borussia-dortmund__nico-schlotterbeck": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente, lados curtos"
+},
+"de-borussia-dortmund__ramy-bensebaini": {
+"estilo": "longo_preso",
+"motivo": "conferido na foto: penteado para trás e preso"
+},
+"de-borussia-dortmund__silas-ostrzinski": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado curto"
+},
+"de-eintracht-frankfurt__ansgar-knauff": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos curtos no alto"
+},
+"de-eintracht-frankfurt__jessic-ngankam": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-eintracht-frankfurt__lilian-brassier": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"de-eintracht-frankfurt__mario-gotze": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"de-eintracht-frankfurt__noah-atubolu": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-eintracht-frankfurt__raphael-onyedika": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-eintracht-frankfurt__ritsu-doan": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso com franja, claro"
+},
+"de-eintracht-frankfurt__timothy-chandler": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos curtos descoloridos"
+},
+"de-elversberg__florian-le-joncour": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"de-elversberg__luca-pfeiffer": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente, lados curtos"
+},
+"de-elversberg__luca-sirch": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto",
+"cor": "#3a2a20"
+},
+"de-elversberg__lukas-petkov": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso penteado de lado"
+},
+"de-elversberg__lukas-pinckert": {
+"estilo": "topete",
+"motivo": "conferido na foto: penteado para cima"
+},
+"de-elversberg__tim-boss": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"de-elversberg__ukasz-poreba": {
+"estilo": "topete",
+"motivo": "conferido na foto: curto levantado na frente"
+},
+"de-freiburg__anthony-jung": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado, lados curtos"
+},
+"de-freiburg__christian-gunter": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: penteado para trás"
+},
+"de-freiburg__florian-muller": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"de-freiburg__igor-matanovic": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: ondulado curto penteado"
+},
+"de-freiburg__jordy-makengo": {
+"estilo": "dreads",
+"motivo": "conferido na foto: dreads até o pescoço"
+},
+"de-freiburg__lucas-holer": {
+"estilo": "topete",
+"motivo": "conferido na foto: lados raspados, alto penteado"
+},
+"de-freiburg__matthias-ginter": {
+"estilo": "curto_espetado",
+"motivo": "conferido na foto: curto espetado"
+},
+"de-freiburg__philipp-lienhart": {
+"estilo": "topete",
+"motivo": "conferido na foto: loiro, alto na frente"
+},
+"de-freiburg__philipp-treu": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos curtos no alto"
+},
+"de-freiburg__yuito-suzuki": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso curto"
+},
+"de-hamburger-sv__albert-sambi-lokonga": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-hamburger-sv__bakery-jatta": {
+"estilo": "dreads",
+"motivo": "conferido na foto: dreads presos"
+},
+"de-hamburger-sv__bilal-nadir": {
+"estilo": "medio",
+"motivo": "conferido na foto: rosto coberto; cabelo até a nuca"
+},
+"de-hamburger-sv__daniel-heuer-fernandes": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto",
+"cor": "#3b2c22"
+},
+"de-hamburger-sv__david-m-ller-wolfe": {
+"estilo": "topete",
+"motivo": "conferido na foto: penteado para cima"
+},
+"de-hamburger-sv__fabio-vieira": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso curto"
+},
+"de-hamburger-sv__joel-agyekum": {
+"estilo": "degrade",
+"motivo": "conferido na foto e no jogo: tranças nagô rentes (os dreads dariam um volume que ele não tem)"
+},
+"de-hamburger-sv__otto-stange": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso com franja"
+},
+"de-hamburger-sv__sander-tangvik": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: loiro penteado de lado"
+},
+"de-hamburger-sv__sebastiaan-bornauw": {
+"estilo": "medio",
+"motivo": "conferido na foto: até a nuca, com faixa"
+},
+"de-hamburger-sv__terem-moffi": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-hamburger-sv__warmed-omari": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-hamburger-sv__yussuf-poulsen": {
+"estilo": "longo_preso",
+"motivo": "conferido na foto: tranças presas atrás"
+},
+"de-hamburger-sv__zakaria-el-ouahdi": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente, lados curtos"
+},
+"de-hoffenheim__adam-hlozek": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso curto"
+},
+"de-hoffenheim__fisnik-asllani": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado"
+},
+"de-hoffenheim__koki-machida": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso cobrindo a testa e as orelhas"
+},
+"de-hoffenheim__mats-rots": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso penteado de lado"
+},
+"de-hoffenheim__oliver-baumann": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: penteado para trás"
+},
+"de-hoffenheim__ozan-kabak": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente, lados curtos"
+},
+"de-hoffenheim__patrick-wimmer": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso curto"
+},
+"de-mainz-05__alexander-schwolow": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"de-mainz-05__benedict-hollerbach": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos volumosos claros"
+},
+"de-mainz-05__danny-da-costa": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto e no jogo: twists espetados curtos (os dreads da biblioteca são longos)"
+},
+"de-mainz-05__dominik-kohr": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"de-mainz-05__kaishu-sano": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso com franja até as orelhas"
+},
+"de-mainz-05__lee-jae-sung": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso curto"
+},
+"de-mainz-05__maximilian-kinzig": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado bagunçado"
+},
+"de-mainz-05__nadiem-amiri": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado, lados curtos"
+},
+"de-mainz-05__paul-nebel": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"de-mainz-05__phillip-tietz": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"de-mainz-05__phillipp-mwene": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-mainz-05__ransford-yeboah-konigsdorffer": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos curtos no alto"
+},
+"de-mainz-05__robin-zentner": {
+"estilo": "longo_preso",
+"motivo": "conferido na foto: preso atrás"
+},
+"de-mainz-05__sheraldo-becker": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto",
+"cor": "#1a1614"
+},
+"de-mainz-05__silvan-widmer": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente, lados curtos"
+},
+"de-mainz-05__stefan-bell": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado"
+},
+"de-mainz-05__stefan-posch": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: loiro penteado de lado"
+},
+"de-monchengladbach__florian-neuhaus": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: penteado de lado"
+},
+"de-monchengladbach__hugo-bolin": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado curto"
+},
+"de-monchengladbach__isac-lidberg": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: loiro curto"
+},
+"de-monchengladbach__joe-scally": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: penteado para trás"
+},
+"de-monchengladbach__kevin-diks": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos curtos no alto"
+},
+"de-monchengladbach__kevin-stoger": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"de-monchengladbach__ko-itakura": {
+"estilo": "curto_espetado",
+"motivo": "conferido na foto: arrepiado"
+},
+"de-monchengladbach__shuto-machino": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso até as orelhas"
+},
+"de-monchengladbach__tim-kleindienst": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"de-monchengladbach__tobias-sippel": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente, entradas"
+},
+"de-paderborn__markus-schubert": {
+"estilo": "topete",
+"motivo": "conferido na foto: lados raspados, alto penteado"
+},
+"de-paderborn__rayan-philippe": {
+"estilo": "longo_preso",
+"motivo": "conferido na foto: preso atrás"
+},
+"de-paderborn__steffen-tigges": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado"
+},
+"de-rb-leipzig__abdoul-kone": {
+"estilo": "degrade",
+"motivo": "conferido na foto: de boné; curto por baixo"
+},
+"de-rb-leipzig__antonio-nusa": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto descolorido"
+},
+"de-rb-leipzig__assan-ouedraogo": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-rb-leipzig__christoph-baumgartner": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente, lados curtos"
+},
+"de-rb-leipzig__christopher-nkunku": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto e no jogo: twists curtos (os dreads da biblioteca são longos)"
+},
+"de-rb-leipzig__david-raum": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado bagunçado"
+},
+"de-rb-leipzig__johan-bakayoko": {
+"estilo": "dreads",
+"motivo": "conferido na foto: dreads longos"
+},
+"de-rb-leipzig__lukas-klostermann": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"de-rb-leipzig__maarten-vandevoordt": {
+"estilo": "longo_preso",
+"motivo": "conferido na foto: rabo preso"
+},
+"de-rb-leipzig__maxime-esteve": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"de-rb-leipzig__neil-el-aynaoui": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cachos curtos",
+"cor": "#2c2119"
+},
+"de-rb-leipzig__nicolas-seiwald": {
+"estilo": "topete",
+"motivo": "conferido na foto: ruivo, alto na frente"
+},
+"de-rb-leipzig__ridle-baku": {
+"estilo": "degrade",
+"motivo": "conferido na foto: rente"
+},
+"de-rb-leipzig__rjan-nyland": {
+"estilo": "longo_preso",
+"motivo": "conferido na foto: penteado para trás e preso"
+},
+"de-rb-leipzig__willi-orban": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"de-schalke-04__adil-aouchiche": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos volumosos"
+},
+"de-schalke-04__dejan-ljubicic": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente, lados curtos"
+},
+"de-schalke-04__edin-dzeko": {
+"estilo": "curto_espetado",
+"motivo": "conferido na foto: curto espetado"
+},
+"de-schalke-04__finn-porath": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: loiro curto"
+},
+"de-schalke-04__hasan-kurucay": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto",
+"cor": "#2a2018"
+},
+"de-schalke-04__hwang-hee-chan": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso curto"
+},
+"de-schalke-04__junior-adamu": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto e no jogo: twists curtos descoloridos (os dreads da biblioteca são longos)"
+},
+"de-schalke-04__junior-dina-ebimbe": {
+"estilo": "degrade",
+"motivo": "conferido na foto: rente"
+},
+"de-schalke-04__kenan-karaman": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado"
+},
+"de-schalke-04__kevin-muller": {
+"estilo": "topete",
+"motivo": "conferido na foto: lados raspados, alto penteado"
+},
+"de-schalke-04__loris-karius": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso penteado para trás até a nuca"
+},
+"de-schalke-04__maximilian-wober": {
+"estilo": "curto_espetado",
+"motivo": "conferido na foto: arrepiado"
+},
+"de-schalke-04__timo-becker": {
+"estilo": "degrade",
+"motivo": "conferido na foto: de gorro; curto por baixo"
+},
+"de-stuttgart__angelo-stiller": {
+"estilo": "topete",
+"motivo": "conferido na foto: ondulado alto na frente"
+},
+"de-stuttgart__fabian-bredlow": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: penteado de lado"
+},
+"de-stuttgart__leo-sauer": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso com franja"
+},
+"de-stuttgart__lorenz-assignon": {
+"estilo": "dreads",
+"motivo": "conferido na foto: tranças finas"
+},
+"de-stuttgart__marius-funk": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: loiro curto"
+},
+"de-stuttgart__maximilian-mittelstadt": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente, lados curtos"
+},
+"de-stuttgart__nikolas-nartey": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente",
+"cor": "#1a1614"
+},
+"de-union-berlin__aljoscha-kemlein": {
+"estilo": "topete",
+"motivo": "conferido na foto: arrepiado na frente"
+},
+"de-union-berlin__andras-schafer": {
+"estilo": "topete",
+"motivo": "conferido na foto: loiro, alto na frente"
+},
+"de-union-berlin__christopher-trimmel": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado"
+},
+"de-union-berlin__emmanuel-latte-lath": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"de-union-berlin__frederik-r-nnow": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"de-union-berlin__janik-haberer": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado"
+},
+"de-union-berlin__jeong-woo-yeong": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso curto"
+},
+"de-union-berlin__leopold-querfeld": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado curto loiro"
+},
+"de-union-berlin__linus-guther": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cachos volumosos"
+},
+"de-union-berlin__marvin-friedrich": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"de-union-berlin__matheo-raab": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado"
+},
+"de-union-berlin__rani-khedira": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado"
+},
+"de-union-berlin__robert-skov": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado"
+},
+"de-union-berlin__stanley-nsoki": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente",
+"cor": "#1a1614"
+},
+"de-union-berlin__tim-skarke": {
+"estilo": "topete",
+"motivo": "conferido na foto: loiro, alto na frente"
+},
+"de-werder-bremen__cedric-itten": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado"
+},
+"de-werder-bremen__felix-agu": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"de-werder-bremen__justin-njinmah": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto no alto"
+},
+"de-werder-bremen__karl-hein": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"de-werder-bremen__ludovit-reis": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado, lados curtos"
+},
+"de-werder-bremen__marco-friedl": {
+"estilo": "topete",
+"motivo": "conferido na foto: arrepiado na frente"
+},
+"de-werder-bremen__mitchell-weiser": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"de-werder-bremen__niklas-stark": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado"
+},
+"de-werder-bremen__senne-lynen": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+}
+}

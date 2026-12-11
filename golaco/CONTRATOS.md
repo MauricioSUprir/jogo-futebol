@@ -3740,7 +3740,10 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
   entrada da pesquisa (as formas dos lotes já revistos ficam iguais byte a byte): a 2ª cor dos painéis neutra (`cor2Paineis`,
   lote ≥ 3) e, com a cobertura parcial ou nenhuma e sem `torres_luz` na pesquisa, as 2 torres de luz do lado de lá (lote ≥ 4:
   sem elas o desenho põe um poste a cada 7,5° no alto das arquibancadas descobertas — uma cerca no plano de dentro e no geral
-  do pré-jogo — e, na família `pequeno`, as 4 torres de canto, 2 delas do lado de cá).
+  do pré-jogo — e, na família `pequeno`, as 4 torres de canto, 2 delas do lado de cá); com a oposta vazia e a principal com
+  arquibancada (o estádio de uma arquibancada só), a principal vai para o lado de lá e o lado vazio fica no de cá, as marcas com
+  lado trocando junto menos as torres de luz (lote ≥ 5: com o lado de lá vazio a TV via o jogo contra um campo vazio e as quinas
+  dos sinalizadores caíam no fundo, junto do canto de lá — a fumaça a 6,5–6,7% do quadro do escanteio, o G5 do teste-camera).
 - **Campos da revisão** (21/10, os defeitos repetidos que a revisão contra as fotos achou): `cob.comp` (m coberto no meio de
   cada lado coberto: a marquise só no centro da principal; `cobEm` devolve null fora dele, a chapa, os sólidos e a sombra
   seguem; desde o lote 4 do item 55 o gerador lê da pesquisa, `cobertura.comprimento_m`, e sem ele a chave nem entra);
@@ -3757,11 +3760,13 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
   slot (0 lado de lá, 1 organizada; o que a forma não tem fica `vazio`, no subsolo — o shader da torcida e o das bandeiras
   leem 2: o Barradão, sem o lado de lá, quebrava a página).
 - **Testes**: `teste-estadio-generico` (Node, padrão; os 5 de exemplo + a base inteira: G1 forma válida/quina/túnel, G2
-  lugares no degrau e fora dos sólidos, G3 festa, G4 câmera de TV, G5 trilhos do pré-jogo, G6 clássico, G7 desempenho, G8 sem
+  lugares no degrau e fora dos sólidos — de 3 mil, ou metade da capacidade real nos menores (o lote 5), a 30 mil —, G3 festa, G4 câmera de TV, G5 trilhos do pré-jogo, G6 clássico, G7 desempenho, G8 sem
   forma nada muda, G9 os homônimos: o da mesma cidade com a forma da principal e os do Brasil com forma válida — os de outra
   cidade com forma entram em G1–G7 como "<chave>|<cidade>"; G10 os lotes entregues do item 55, a lista FIXA de cada lote em
-  `tools/estadios/lotes.json`, e toda entrada acima do `piso` do menor lote entregue — 30 mil no lote 2, 20 mil no lote 3, 10 mil no lote 4 — com
-  forma válida); `teste-prejogo` item 14 com os Aflitos;
+  `tools/estadios/lotes.json`, e toda entrada acima do `piso` do menor lote entregue — 30 mil no lote 2, 20 mil no lote 3, 10 mil no lote 4, 0 no
+  lote 5: desde ele, a base inteira — com forma válida); `teste-prejogo` item 14 com os Aflitos (e, desde o lote 5, o Suppici e
+  o BUKO pelo caminho da forma que não carrega: o `js/estadio-generico.js` servido com a planta nula, o Estádio Golaço nas cores
+  deles); `teste-cadeiras-estadios` E9 dos sem forma com as capacidades dos últimos (2.500 a 9.534) quando a base não tem mais nenhum;
   prints de conferência `tools/prints-estadios.mjs` (`--retomar`, `--dpr`).
 - **O forro da cobertura** (revisão do lote 2 do item 55): a face virada para baixo só recebe a luz do hemisfério de baixo, a
   cor da grama (`cena.js hemiChao`), e o forro saía verde-escuro. `render/estadio-generico.js comForroNeutro` (nos materiais
@@ -8122,7 +8127,7 @@ mudam. Pesquisa: `PESQUISA-ETAPA5.md` "O físico de cada jogador".
 Uma liga por PR, na ordem en, es, it, de, fr, pt, ar, nl (a 1ª: a Premier League, `en`). SÓ DESENHO (`fecho-hash --diff` 0,
 `hash-igual` e `hash-partida` IGUAIS) e só na edição pro com o corpo humano.
 
-- **A lista**: `main.js LIGAS_ROSTOS` (hoje `['br', 'en', 'es', 'it']`) é a única fonte. O `teste-rostos-reais` (R1–R9 e F2–F7 por liga;
+- **A lista**: `main.js LIGAS_ROSTOS` (hoje `['br', 'en', 'es', 'it', 'de']`) é a única fonte. O `teste-rostos-reais` (R1–R9 e F2–F7 por liga;
   o F1, o molde, uma vez), o `teste-cabelos` A5 e o `teste-corpo-tela` C20/C34/C35 leem a lista de lá. Liga nova = a entrada na
   lista + os assets + a cobertura mínima dela no F7 (`MIN_ROSTOS`) e no A5 (`MIN_FOTOS`).
 - **Só as ligas do pedido** (desde a 3ª liga, a La Liga; "Depende do dono" 56, L6): o jogo baixa o `<liga>.json` e o
@@ -8141,12 +8146,14 @@ Uma liga por PR, na ordem en, es, it, de, fr, pt, ar, nl (a 1ª: a Premier Leagu
   <liga>.json`; todas as fotos da liga olhadas nas folhas de contato), o mesmo formato do br.
 - **A escolha da foto** de uma liga nova: a régua do ROSTO NOVO de "as fotos melhores" (nitidez ≥ 60, manchas v2 ≤ 8%, SFace ≥ 0,25,
   o 1º lugar na galeria DA LIGA, o C20 em zero) e a folha das escolhidas olhada (`folha_escolhidas.py`); depois da rodada da liga,
-  o `teste-rostos-reais` dela (a forma que estica um triângulo da pele além de 2,5×, o F4, sai: o Yann Bisseck na it). A 1ª passada é a foto do TM
+  o `teste-rostos-reais` dela (a forma que estica um triângulo da pele além de 2,5×, o F4, sai: o Yann Bisseck na it) e os closes
+  do jogo olhados contra a foto do TM (o tom lavado ou escuro sai: o Jonathan Tah e o Manuel Neuer na de). A 1ª passada é a foto do TM
   em resolução maior (`fotos_candidatas.py BUSCA_SO_TM=1`, a régua da foto do TM); a 2ª, a busca inteira para quem ficou sem.
 - **A identidade da foto do TM** (`identidade_tm.py`): a foto do TM é a referência de identidade; antes de uma liga entrar, a foto
   principal do item do Wikidata de cada jogador contra a do TM, e as duvidosas olhadas. Sem a P18 (na es, 11 das 16 erradas; na it, 4 das 5), a
   página do arquivo (a descrição, as categorias e o item do Wikidata da categoria) e a idade (a do TM × o nascimento do item); as
-  fotos parecidas demais entre dois jogadores (`--pares`). A foto do TM que é de outra pessoa sai do TM (o arquivo, a linha do
+  fotos parecidas demais entre dois jogadores (`--pares`). O recorte de uma foto com DOIS jogadores no título pode ser do outro
+  (na de, 3 das 7 erradas: o Coufal era o Hamad Al-Qallaf). A foto do TM que é de outra pessoa sai do TM (o arquivo, a linha do
   `CREDITOS-imagens.md`, a entrada do `photo-index.js` e a cor do `cores-jogadores.json`; a altura do `fisico.js` fica: vem do
   item do Wikidata do jogador).
 - **Testes**: `teste-rostos-reais` (as ligas da lista; a que falta reprova no R1), `teste-cabelos` A5 (cada liga), `teste-corpo-tela`

@@ -1,0 +1,1586 @@
+[
+ {
+  "chave": "stade de la liberation",
+  "lote": 5,
+  "nome_oficial": "Stade de la Libération",
+  "capacidade": 9534,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "abertos",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune d'honneur",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal coberta, de cadeiras azuis (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Virage",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Coberta, de cadeiras amarelas e pretas (a foto do TM)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Virage",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "balanco",
+   "altura_m": 13,
+   "notas": "As tribunas cobertas, separadas, em volta da pista (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto com o azul das cadeiras.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#fde100"
+   ],
+   "padrao": "setores",
+   "texto": "Azuis nas laterais e amarelas e pretas num fundo (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Boulogne-sur-Mer, entre as casas e as árvores, a 1 km do porto (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 151.8,
+  "foto_confere": true,
+  "notas": "Com a pista de atletismo (a foto do TM; Wikipédia: refeita em 2024); 15.034 lugares em 2009 com as arquibancadas provisórias, 9.534 desde 2021 (Wikipédia).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_de_la_Lib%C3%A9ration",
+   "http://www.wikidata.org/wiki/Q2067371",
+   "https://www.openstreetmap.org/way/89247561",
+   "foto do TM (fr2-boulogne.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade paul lignon",
+  "lote": 5,
+  "nome_oficial": "Stade Paul-Lignon",
+  "capacidade": 5955,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune d'honneur",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 9,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal coberta, refeita na obra de 2019–2026 (Wikipédia; OSM: 146 × 90 m com os prédios)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Est",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 8,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Coberta, com o teto escuro e a catedral de Rodez atrás (a foto do TM; OSM: 133 × 13 m)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Gradins",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 5,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 81 × 12 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Virage",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#3f4448",
+   "sustentacao": "balanco",
+   "altura_m": 13,
+   "notas": "As duas laterais cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d2c6",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro com o vermelho e amarelo do Rodez.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#fde100"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e amarelo (sang et or) do Rodez"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Rodez, no alto da cidade, com a catedral de Notre-Dame ao fundo (a foto do TM).",
+   "marcos": [
+    "catedral de Rodez"
+   ]
+  },
+  "orientacao_graus": 12.9,
+  "foto_confere": true,
+  "notas": "O estádio do futebol e do rúgbi de Rodez, reformado de 2019 a 2026 (Wikipédia: 6.761 lugares). Profundidades × 0,65 pela capacidade (a grade do jogo ficava em 1,35 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Paul-Lignon",
+   "http://www.wikidata.org/wiki/Q2325894",
+   "https://www.openstreetmap.org/way/45418312",
+   "foto do TM (fr2-rodez.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade bauer",
+  "lote": 5,
+  "nome_oficial": "Stade Bauer",
+  "capacidade": 5600,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune Ouest",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A tribuna antiga, coberta pelo telhado de aço com as treliças à mostra (a foto do TM); a de honra nova em obra até 2027 (Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune Est",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A nova, inaugurada em janeiro de 2024 (Wikipédia)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune Nord",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Entregue no verão de 2026 (Wikipédia)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune Sud",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A nova, de 834 lugares (Wikipédia)."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#3f4448",
+   "sustentacao": "trelica",
+   "altura_m": 12,
+   "notas": "O telhado de aço antigo e as tribunas novas cobertas (a foto do TM; Wikipédia)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto claro com o verde do Red Star.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e branco do Red Star"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Saint-Ouen, colado ao mercado das pulgas e aos prédios de apartamentos (a foto do TM; OSM).",
+   "marcos": [
+    "Marché aux puces de Saint-Ouen"
+   ]
+  },
+  "orientacao_graus": 44.9,
+  "foto_confere": true,
+  "notas": "O estádio de 1909 em obra de 2021 a 2027, uma tribuna de cada vez (Wikipédia: 5.600 hoje, 10.000 no fim). Profundidades × 0,6 pela capacidade (a grade do jogo ficava em 1,59 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Bauer",
+   "http://www.wikidata.org/wiki/Q1320249",
+   "https://www.openstreetmap.org/way/170350372",
+   "https://www.openstreetmap.org/way/49860831",
+   "foto do TM (fr2-red-star.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade marcel tribut",
+  "lote": 5,
+  "nome_oficial": "Stade Marcel-Tribut",
+  "capacidade": 4933,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 9,
+   "fundo": 10
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune d'honneur",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal coberta, de estrutura azul e cadeiras azuis (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Virage",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Virage",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 13,
+   "notas": "A comprida, com os pilares azuis (a foto do TM); sem os pilares no desenho (do lado de cá, a coluna no plano geral do pré-jogo)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e6e2d8",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro com o azul do Dunkerque.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azuis e brancas (a foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "outro",
+    "descricao": "A faixa azul-claro em volta do campo, a antiga pista (a foto do TM)",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Dunkerque, entre os prédios de Rosendaël, perto do mar do Norte (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 70.5,
+  "foto_confere": true,
+  "notas": "Reformado de 2018 a 2022 (Wikipédia); a faixa azul em volta do campo e a tribuna de estrutura azul (a foto do TM). Profundidades × 0,6 pela capacidade (a grade do jogo ficava em 1,57 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stade_Marcel-Tribut",
+   "http://www.wikidata.org/wiki/Q2325881",
+   "https://www.openstreetmap.org/way/438266900",
+   "https://www.openstreetmap.org/way/72488223",
+   "foto do TM (fr2-dunkerque.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "nouste camp",
+  "lote": 5,
+  "nome_oficial": "Stade communautaire Nouste Camp",
+  "capacidade": 4031,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune d'honneur",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal sob a caixa preta da cobertura, de cadeiras amarelas e azuis (a foto do TM; OSM: 56 × 18 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 55 × 12 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fond",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada (OSM: o contorno na linha de fundo)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fond",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#1c1c1c",
+   "sustentacao": "balanco",
+   "altura_m": 11,
+   "notas": "A caixa preta sobre a principal e a tenda branca ao lado (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#1c1c1c",
+   "cor2": "#fde100",
+   "descricao": "A fachada preta com o amarelo do Pau.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "mosaico",
+   "texto": "Amarelas com o azul do Pau (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Larribau, na saída de Pau, entre campos e árvores (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 21.7,
+  "foto_confere": true,
+  "notas": "O estádio novo do Pau FC (reformado em 2021, Wikipédia: 4.031 lugares): duas tribunas laterais e os fundos sem arquibancada (OSM); o recuo dos fundos a 12 m. Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,26 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Nouste_Camp",
+   "http://www.wikidata.org/wiki/Q63975205",
+   "https://www.openstreetmap.org/way/717244734",
+   "https://www.openstreetmap.org/way/694338579",
+   "foto do TM (fr2-pau.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade joseph marien",
+  "lote": 5,
+  "nome_oficial": "Stade Joseph Marien",
+  "capacidade": 9400,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune d'honneur",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A tribuna art déco de 1926, tombada (Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "La Butte",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Os degraus de concreto com as grades na encosta do parque Duden, descobertos (a foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A coberta de cadeiras azuis da ampliação de 2018 (a foto do TM; Wikipédia)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fond",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#1d4f91",
+   "sustentacao": "balanco",
+   "altura_m": 12,
+   "notas": "A tribuna de honra e a do fundo cobertas; a encosta descoberta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#b38a5a",
+   "cor2": "#1d4f91",
+   "descricao": "O tijolo amarelado da tribuna art déco com o azul do Union.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#fde100"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e amarelo do Union (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Forest, encaixado na encosta do parque Duden, entre as árvores (a foto do TM).",
+   "marcos": [
+    "Parc Duden"
+   ]
+  },
+  "orientacao_graus": 34.5,
+  "foto_confere": true,
+  "notas": "O estádio de 1919 na encosta do parque Duden, com a tribuna art déco de 1926 e a encosta de degraus (a foto do TM; Wikipédia); ampliado em 2018.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Joseph_Marien_Stadium",
+   "http://www.wikidata.org/wiki/Q3495665",
+   "https://www.openstreetmap.org/way/817807086",
+   "https://www.openstreetmap.org/way/17379423",
+   "foto do TM (be-union-sg.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "guldensporen stadion",
+  "lote": 5,
+  "nome_oficial": "Guldensporen Stadion",
+  "capacidade": 9399,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal coberta (OSM: 99 × 18 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune 2",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 96 × 10 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune 3",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 76 × 13 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune 4",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A arquibancada de pé (a foto do TM; OSM: 61 × 16 m)."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "balanco",
+   "altura_m": 12,
+   "notas": "As quatro cobertas, com os pilares (a foto do TM); sem os pilares no desenho (do lado de cá, a coluna no plano geral do pré-jogo)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#c8102e",
+   "descricao": "Concreto com o vermelho do Kortrijk.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelhas (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Kortrijk, entre as casas e o centro comercial ao lado (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 146.4,
+  "foto_confere": true,
+  "notas": "4 arquibancadas cobertas, coladas no campo, cantos abertos (a foto do TM; OSM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Guldensporen_Stadion",
+   "http://www.wikidata.org/wiki/Q1554251",
+   "https://www.openstreetmap.org/way/271989643",
+   "https://www.openstreetmap.org/way/107887283",
+   "foto do TM (be-kortrijk.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "freethiel stadion",
+  "lote": 5,
+  "nome_oficial": "Freethiel Stadion",
+  "capacidade": 8190,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune 1",
+    "aneis": 1,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A nova, de cadeiras amarelas com o azul em letras (a foto do TM; OSM: 108 × 38 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune 2",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Coberta."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune 3",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Coberta (a foto do TM)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune 4",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "As grades azuis (a foto do TM)."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 14,
+   "notas": "Três cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#fde100",
+   "descricao": "Concreto com o amarelo e azul do Beveren.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "mosaico",
+   "texto": "Amarelas com o azul em letras (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Beveren, entre as casas (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 92.5,
+  "foto_confere": true,
+  "notas": "Ampliado em várias etapas (Wikipédia: 1949–2009); a tribuna principal nova (a foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Freethiel_Stadion",
+   "http://www.wikidata.org/wiki/Q2135912",
+   "https://www.openstreetmap.org/way/10508355",
+   "foto do TM (be-beveren.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "easi arena",
+  "lote": 5,
+  "nome_oficial": "Easi Arena",
+  "capacidade": 8050,
+  "tipo": "arena",
+  "planta": "retangular_cantos_curvos",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune principale",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal com o prédio do clube (OSM: 109 × 28 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "total",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "trelica",
+   "altura_m": 13,
+   "notas": "A volta inteira coberta (OSM: o prédio do estádio de 136 × 109 m)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e6e8ea",
+   "cor2": "#1f7a3a",
+   "descricao": "Os painéis claros com o verde da RAAL.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e branco da RAAL La Louvière"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em La Louvière, ao lado do antigo Stade du Tivoli (Wikipédia).",
+   "marcos": []
+  },
+  "orientacao_graus": 32.4,
+  "foto_confere": false,
+  "notas": "O estádio novo de 2025, a dezenas de metros do Tivoli (Wikipédia: 8.050 lugares); a planta pelo prédio do OSM (136 × 109 m). A foto do TM era o Tivoli antigo, com a pista: tirada. Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,34 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Easi_Arena",
+   "http://www.wikidata.org/wiki/Q135110334",
+   "https://www.openstreetmap.org/way/1256567898",
+   "https://www.openstreetmap.org/way/1357578180"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "het kuipje",
+  "lote": 5,
+  "nome_oficial": "Het Kuipje",
+  "capacidade": 8035,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 9,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "(OSM: 124 × 86 m com o prédio.)"
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 8,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 126 × 26 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 6,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 78 × 15 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 6,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#3f4448",
+   "sustentacao": "balanco",
+   "altura_m": 12,
+   "notas": "As quatro cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto com o azul e amarelo do Westerlo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#fde100"
+   ],
+   "padrao": "misto",
+   "texto": "Azuis com o amarelo (a foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "outro",
+    "descricao": "O piso azul em volta do campo, com as faixas amarelas (a foto do TM)",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Westerlo, entre as casas e o canal.",
+   "marcos": []
+  },
+  "orientacao_graus": 71.9,
+  "foto_confere": true,
+  "notas": "\"A tinazinha\": as quatro arquibancadas cobertas, coladas no campo, e o piso azul em volta (a foto do TM). Profundidades × 0,65 pela capacidade (a grade do jogo ficava em 1,34 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Het_Kuipje",
+   "http://www.wikidata.org/wiki/Q606856",
+   "https://www.openstreetmap.org/way/100006192",
+   "foto do TM (be-westerlo.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "soevereinstadion",
+  "lote": 5,
+  "nome_oficial": "Soevereinstadion",
+  "capacidade": 8000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal com a fachada verde (a foto do TM; OSM: 60 × 25 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 62 × 23 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Staanplaatsen",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Os degraus baixos de pé (OSM: 8 m além da linha)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Staanplaatsen",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#1f7a3a",
+   "sustentacao": "balanco",
+   "altura_m": 11,
+   "notas": "As duas laterais cobertas, a fachada verde (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto com o verde do Lommel.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#8c9096"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e cinza (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Lommel, entre os pinheiros (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 6.4,
+  "foto_confere": true,
+  "notas": "5.000 cadeiras e 3.000 de pé depois da reforma de 2015–16 (Wikipédia); as duas laterais cobertas e os fundos baixos (a foto do TM; OSM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Soevereinstadion",
+   "http://www.wikidata.org/wiki/Q3153676",
+   "https://www.openstreetmap.org/way/663134990",
+   "https://www.openstreetmap.org/way/110238688",
+   "foto do TM (be-lommel.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "cambuur stadion",
+  "lote": 5,
+  "nome_oficial": "Cambuur Stadion",
+  "capacidade": 8574,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Westtribune",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 148 × 40 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Noord",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Zuid",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "balanco",
+   "altura_m": 12,
+   "notas": "As quatro cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#fde100",
+   "descricao": "Concreto com o amarelo e azul do Cambuur.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e azul do Cambuur (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na Cambuurplein, no leste de Leeuwarden.",
+   "marcos": []
+  },
+  "orientacao_graus": 176.4,
+  "foto_confere": true,
+  "notas": "O estádio antigo da foto do TM (Wikipédia: fechado em 2024, demolido em 2025); o Cambuur joga desde 2025 no Kooi Stadion novo (15.000 lugares).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Cambuur_Stadion",
+   "http://www.wikidata.org/wiki/Q1028392",
+   "https://www.openstreetmap.org/way/639622152",
+   "foto do TM (nl-sc-cambuur.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "van donge de roo stadion",
+  "lote": 5,
+  "nome_oficial": "Stadion Woudestein",
+  "capacidade": 4400,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Hoofdtribune",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal com o prédio de tijolo e o caixote de vidro preto e vermelho (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#3f4448",
+   "sustentacao": "balanco",
+   "altura_m": 11,
+   "notas": "As quatro cobertas (OSM: os tetos)."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#8b3a2e",
+   "cor2": "#1c1c1c",
+   "descricao": "O tijolo com o caixote de vidro preto de faixas vermelhas (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e preto do Excelsior"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Kralingen, no leste de Roterdã, com os prédios da universidade (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 22.2,
+  "foto_confere": true,
+  "notas": "O Woudestein do Excelsior (Wikipédia: 4.500 lugares), pequeno e coberto (OSM). Profundidades × 0,6 pela capacidade (a grade do jogo ficava em 1,71 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadion_Woudestein",
+   "http://www.wikidata.org/wiki/Q2298643",
+   "https://www.openstreetmap.org/way/19840836",
+   "https://www.openstreetmap.org/way/85682623",
+   "foto do TM (nl-excelsior.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "buko stadion",
+  "lote": 5,
+  "nome_oficial": "BUKO Stadion",
+  "capacidade": 3625,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Westtribune",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A de 2009, sob a lona creme nas vigas de madeira, cadeiras amarelas e vermelhas (a foto do TM; Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Oosttribune",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 5,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Toda de cadeiras desde 1999 (Wikipédia; OSM: 117 × 16 m)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Noordtribune",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 5,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A de 2.000 lugares de 2025 (Wikipédia)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Zuidtribune",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A de 400 lugares de 2025 (Wikipédia)."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "membrana",
+   "cor": "#eeeeea",
+   "sustentacao": "trelica",
+   "altura_m": 10,
+   "notas": "A lona creme da oeste e as tribunas cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "vidro",
+   "cor": "#c9cdd0",
+   "cor2": "#fde100",
+   "descricao": "O vidro da tribuna oeste com o amarelo das cadeiras (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#c8102e"
+   ],
+   "padrao": "setores",
+   "texto": "Amarelas com o vermelho (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "canal",
+   "descricao": "Em Velsen-Zuid, perto do canal do mar do Norte.",
+   "marcos": [
+    "canal do mar do Norte"
+   ]
+  },
+  "orientacao_graus": 162.6,
+  "foto_confere": true,
+  "notas": "O estádio do Telstar (Wikipédia: 6.000 lugares depois de 2025; a base dá 3.625). Profundidades × 0,6 pela capacidade (a grade do jogo ficava em 1,75 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Sportpark_Schoonenberg",
+   "http://www.wikidata.org/wiki/Q1851894",
+   "https://www.openstreetmap.org/way/482698293",
+   "https://www.openstreetmap.org/way/79102507",
+   "foto do TM (nl-telstar.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stadio di cornaredo",
+  "lote": 5,
+  "nome_oficial": "Stadio di Cornaredo",
+  "capacidade": 6330,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "abertos",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna principale",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Coberta pela laje de concreto (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A do outro lado, coberta (a foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 65 × 23 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 67 × 22 m.)"
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "concreto",
+   "cor": "#a7a296",
+   "sustentacao": "balanco",
+   "altura_m": 13,
+   "notas": "As duas laterais cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#bfc2c0",
+   "cor2": "#1c1c1c",
+   "descricao": "O concreto à mostra do Cornaredo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Preto e branco do Lugano (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Em Lugano, entre os prédios e as montanhas do Ticino (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 21.5,
+  "foto_confere": true,
+  "notas": "O estádio antigo com a pista de atletismo (a foto do TM, de 2024, já com a obra do novo ao lado); fechado em 2026 para o estádio novo (Wikipédia).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Cornaredo_Stadium",
+   "http://www.wikidata.org/wiki/Q671287",
+   "https://www.openstreetmap.org/way/32639949",
+   "https://www.openstreetmap.org/way/311031126",
+   "foto do TM (ch-lugano.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "rheinpark stadion",
+  "lote": 5,
+  "nome_oficial": "Rheinpark Stadion",
+  "capacidade": 5873,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Haupttribüne",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal coberta, as cadeiras em blocos vermelhos e azul-claros (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gegentribüne",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "(OSM: 79 × 11 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nordtribüne",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 5,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Coberta em 2006 (Wikipédia)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Südtribüne",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 5,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Coberta em 2006 (Wikipédia)."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#3f4448",
+   "sustentacao": "balanco",
+   "altura_m": 13,
+   "notas": "As quatro cobertas desde 2006 (Wikipédia; a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#c8102e",
+   "descricao": "Concreto com o vermelho e azul de Liechtenstein.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#6cace4"
+   ],
+   "padrao": "setores",
+   "texto": "Blocos vermelhos e azul-claros (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "montanhas",
+   "agua": "rio",
+   "descricao": "Em Vaduz, na margem do Reno, debaixo dos Alpes (a foto do TM).",
+   "marcos": [
+    "rio Reno"
+   ]
+  },
+  "orientacao_graus": 162.8,
+  "foto_confere": true,
+  "notas": "5.873 cadeiras e 7.584 com os lugares de pé (Wikipédia); o estádio nacional de Liechtenstein, colado no Reno. Profundidades × 0,6 pela capacidade (a grade do jogo ficava em 1,46 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Rheinpark_Stadion",
+   "http://www.wikidata.org/wiki/Q597004",
+   "https://www.openstreetmap.org/way/1584481771",
+   "https://www.openstreetmap.org/way/320911509",
+   "foto do TM (ch-vaduz.jpg)"
+  ],
+  "confianca": "alta"
+ }
+]

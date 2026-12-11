@@ -1,0 +1,1490 @@
+[
+ {
+  "chave": "estadio jose gomes",
+  "lote": 5,
+  "nome_oficial": "Estádio José Gomes",
+  "capacidade": 9000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "parciais",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bancada Central Poente",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 11,
+    "coberta": false,
+    "camarotes": true,
+    "notas": "A principal (OSM: 125 × 23 m), em faixas de cadeiras vermelhas, brancas e verdes (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Bancada Nascente",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Descoberta, com as mesmas faixas (a foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Bancada da Magia",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Um degrau estreito atrás do gol (OSM: 71 × 5 m; o contorno só 11 m além da linha de fundo)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Topo Sul",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 11,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 12,
+   "notas": "Só o meio da principal coberto (os camarotes); o resto descoberto (a foto do TM).",
+   "comprimento_m": 40
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e6e2d8",
+   "cor2": "#c8102e",
+   "descricao": "Concreto branco com o vermelho da Estrela da Amadora.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0",
+    "#1f7a3a"
+   ],
+   "padrao": "faixas",
+   "texto": "Faixas horizontais vermelhas, brancas e verdes (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na Reboleira, entre os blocos de apartamentos de 10 a 15 andares (a foto do TM; OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 157.7,
+  "foto_confere": true,
+  "notas": "O estádio da Reboleira, descoberto quase todo, com as cadeiras nas cores do clube em faixas (a foto do TM); a curva da Nascente fecha o canto (OSM: diagonal 39 m). Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,32 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Est%C3%A1dio_Jos%C3%A9_Gomes",
+   "http://www.wikidata.org/wiki/Q3059095",
+   "https://www.openstreetmap.org/way/1082003238",
+   "https://www.openstreetmap.org/way/689657372",
+   "foto do TM (pt-estrela-amadora.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio municipal de rio maior",
+  "lote": 5,
+  "nome_oficial": "Estádio Municipal de Rio Maior",
+  "capacidade": 8500,
+  "tipo": "pequeno",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bancada principal",
+    "aneis": 1,
+    "altura_m": 16,
+    "profundidade_m": 26,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A única arquibancada, comprida, com a cobertura branca de abas curvas (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lado nascente",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada: a grade e o relvado (a foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Topo norte",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Topo sul",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada."
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#eeeeea",
+   "sustentacao": "balanco",
+   "altura_m": 13,
+   "notas": "A cobertura branca de abas curvas sobre a principal (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e6e2d8",
+   "cor2": "#8c9096",
+   "descricao": "O corpo branco da tribuna com os vãos de vidro (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#8c9096"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e cinza (as cores da câmara)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As 4 torres de luz altas e inclinadas (a foto do TM): as 2 do lado de lá",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "No complexo desportivo de Rio Maior, entre campos e as serras com as eólicas ao fundo (a foto do TM).",
+   "marcos": [
+    "Serra dos Candeeiros"
+   ]
+  },
+  "orientacao_graus": 16.4,
+  "foto_confere": true,
+  "notas": "O estádio do centro de alto rendimento de Rio Maior (7.000 lugares na Wikipédia; a base dá 8.500), onde o Casa Pia jogou: uma tribuna só, comprida e coberta (a foto do TM); a pista de atletismo do OSM é a do complexo, ao lado. Profundidades × 1,6 pela capacidade (a grade do jogo ficava em 0,43 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Est%C3%A1dio_Municipal_de_Rio_Maior",
+   "http://www.wikidata.org/wiki/Q2990539",
+   "https://www.openstreetmap.org/relation/13900988",
+   "https://www.openstreetmap.org/way/1037998519",
+   "foto do TM (pt-casa-pia.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio antonio coimbra da mota",
+  "lote": 5,
+  "nome_oficial": "Estádio António Coimbra da Mota",
+  "capacidade": 8000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bancada Central",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal com o telhado de duas águas sobre as treliças escuras, cadeiras azuis no meio e amarelas nos lados (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Bancada Nascente",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Descoberta, de cadeiras amarelas."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Topo Norte",
+    "aneis": 2,
+    "altura_m": 12,
+    "profundidade_m": 16,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A de dois anéis de 2010, fechada por defeito na fundação (Wikipédia)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Topo Sul",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "trelica",
+   "altura_m": 14,
+   "notas": "Só a principal coberta, com o telhado de duas águas e as treliças à mostra (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro com o azul e o amarelo do Estoril.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#fde100"
+   ],
+   "padrao": "setores",
+   "texto": "Azul no meio e amarelo nos lados (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Na Amoreira (Alcabideche), entre moradias, nas colinas acima do Estoril (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 170.3,
+  "foto_confere": true,
+  "notas": "8.000 lugares, 5.094 liberados com o topo norte fechado (Wikipédia); a principal coberta de 1939 com o telhado de duas águas (a foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Est%C3%A1dio_Ant%C3%B3nio_Coimbra_da_Mota",
+   "http://www.wikidata.org/wiki/Q1370647",
+   "https://www.openstreetmap.org/way/553641593",
+   "https://www.openstreetmap.org/way/195730990",
+   "foto do TM (pt-estoril.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "complexo desportivo do fc alverca",
+  "lote": 5,
+  "nome_oficial": "Complexo Desportivo do FC Alverca",
+  "capacidade": 6932,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bancada Poente",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, coberta (OSM: 107 × 48 m com o prédio do clube)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Bancada Nascente",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 52 × 7 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Topo Norte",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 62 × 17 m.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Topo Sul",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 54 × 16 m.)"
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 15,
+   "notas": "Só a principal coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e6e2d8",
+   "cor2": "#c8102e",
+   "descricao": "Concreto claro com o vermelho do Alverca.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e branco do Alverca"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Em Alverca do Ribatejo, entre os bairros e a lezíria do Tejo.",
+   "marcos": [
+    "rio Tejo"
+   ]
+  },
+  "orientacao_graus": 179.1,
+  "foto_confere": false,
+  "notas": "O estádio do clube ampliado para a Primeira Liga (OSM: as quatro arquibancadas). Sem foto no TM: as cores e as alturas pelo OSM e pelo clube. Profundidades × 0,65 pela capacidade (a grade do jogo ficava em 1,38 da capacidade).",
+  "fontes": [
+   "http://www.wikidata.org/wiki/Q136001729",
+   "https://www.openstreetmap.org/way/114731386",
+   "https://www.openstreetmap.org/way/422190034"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "parque de jogos comendador joaquim de almeida freitas",
+  "lote": 5,
+  "nome_oficial": "Parque de Jogos Comendador Joaquim de Almeida Freitas",
+  "capacidade": 6153,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bancada Central",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 11,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal com a cobertura branca em balanço sobre os pilares (a foto do TM; OSM: 159 × 74 m com o prédio)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Bancada Nascente",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Cadeiras escuras (a foto do TM; OSM: 104 × 10 m)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Topo Norte",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Topo Sul",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#eeeeea",
+   "sustentacao": "balanco",
+   "altura_m": 13,
+   "notas": "Só a principal coberta, em balanço sobre os pilares (a foto do TM); sem os pilares no desenho: do lado de cá, eles põem uma coluna no meio do plano geral do pré-jogo (a lição do lote 3)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#f2f2f0",
+   "cor2": "#1f7a3a",
+   "descricao": "O prédio branco do clube ao lado da principal (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2f2f0",
+    "#1f7a3a"
+   ],
+   "padrao": "misto",
+   "texto": "Branco e verde do Moreirense (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Moreira de Cónegos, entre as casas e as colinas do Minho (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 56.2,
+  "foto_confere": true,
+  "notas": "O campo do Moreirense, com a principal coberta e as outras baixas (a foto do TM; OSM). Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,31 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Parque_de_Jogos_Comendador_Joaquim_de_Almeida_Freitas",
+   "http://www.wikidata.org/wiki/Q256588",
+   "https://www.openstreetmap.org/way/535285231",
+   "foto do TM (pt-moreirense.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio municipal de arouca",
+  "lote": 5,
+  "nome_oficial": "Estádio Municipal de Arouca",
+  "capacidade": 5600,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bancada Central",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal coberta, com os bancos à frente e as cadeiras azuis e amarelas (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Bancada Nascente",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Descoberta, comprida, de cadeiras azuis e cinza (a foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Topo Norte",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Topo Sul",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 11,
+   "notas": "Só a principal coberta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro com o azul e o amarelo do Arouca.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#fde100"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e amarelo do Arouca (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "No vale de Arouca, entre as casas e as encostas da serra da Freita (a foto do TM).",
+   "marcos": [
+    "serra da Freita"
+   ]
+  },
+  "orientacao_graus": 137.3,
+  "foto_confere": true,
+  "notas": "Ampliado em 2013 para a Primeira Liga (Wikipédia); a do outro lado descoberta, as cabeceiras baixas (a foto do TM). Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,25 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Est%C3%A1dio_Municipal_de_Arouca",
+   "http://www.wikidata.org/wiki/Q1370706",
+   "https://www.openstreetmap.org/way/1078506940",
+   "foto do TM (pt-arouca.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio municipal de famalicao",
+  "lote": 5,
+  "nome_oficial": "Estádio Municipal 22 de Junho",
+  "capacidade": 5307,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bancada Central",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal coberta, com FC FAMALICÃO em letras (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Bancada Nascente",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Os degraus de concreto com as cadeiras azuis pintadas, descobertos (a foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Topo Norte",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Topo Sul",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 11,
+   "notas": "Só a principal coberta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto com o azul do Famalicão.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Famalicão (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Em Vila Nova de Famalicão, entre os prédios e as colinas (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 88.8,
+  "foto_confere": true,
+  "notas": "O antigo Campo dos Bargos (Wikipédia); a do lado de lá de degraus de concreto, descoberta (a foto do TM). A câmara planeia levar a 10.000. Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,26 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Est%C3%A1dio_Municipal_22_de_Junho",
+   "http://www.wikidata.org/wiki/Q1293399",
+   "https://www.openstreetmap.org/way/1152786140",
+   "https://www.openstreetmap.org/way/118467681",
+   "foto do TM (pt-famalicao.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio da madeira",
+  "lote": 5,
+  "nome_oficial": "Estádio da Madeira",
+  "capacidade": 5132,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bancada Poente",
+    "aneis": 2,
+    "altura_m": 9,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A de 2007, toda coberta, de 6 pisos (Wikipédia; OSM: 113 × 21 m, teto branco)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Bancada Nascente",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A primeira, de 1999, de 4 pisos (OSM: 113 × 21 m, o teto verde)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Topo Norte",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada (OSM: o contorno na linha de fundo)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Topo Sul",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#eeeeea",
+   "sustentacao": "balanco",
+   "altura_m": 22,
+   "notas": "As duas laterais cobertas (OSM: os tetos de uma água); os fundos sem arquibancada."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#c9cdd0",
+   "cor2": "#1c1c1c",
+   "descricao": "O concreto cinza das duas tribunas (a foto do TM; OSM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#f2f2f0"
+   ],
+   "padrao": "mosaico",
+   "texto": "Preto e branco do Nacional"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Na Choupana, a ~650 m de altitude nas encostas acima do Funchal, entre a mata (a foto do TM).",
+   "marcos": [
+    "Funchal"
+   ]
+  },
+  "orientacao_graus": 174.5,
+  "foto_confere": true,
+  "notas": "Duas tribunas laterais altas, sem nada atrás dos gols (OSM; Wikipédia); o recuo dos fundos a 12 m (o lote 4: os fundos sem arquibancada entortavam as fileiras de trás das laterais). Profundidades × 0,65 pela capacidade (a grade do jogo ficava em 1,43 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Est%C3%A1dio_da_Madeira",
+   "http://www.wikidata.org/wiki/Q1370765",
+   "https://www.openstreetmap.org/way/169116953",
+   "https://www.openstreetmap.org/way/54733421",
+   "foto do TM (pt-nacional.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio do fontelo",
+  "lote": 5,
+  "nome_oficial": "Estádio do Fontelo",
+  "capacidade": 5000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "abertos",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bancada Central",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal coberta (OSM: 111 × 18 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Bancada Nascente",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Descoberta, ao longo da pista."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Topo Norte",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada: a curva da pista."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Topo Sul",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada."
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 12,
+   "notas": "Só a principal coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#1c1c1c",
+   "descricao": "Concreto claro com o preto do Académico.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Preto e branco do Académico de Viseu"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "morros",
+   "agua": "nenhuma",
+   "descricao": "Ao lado da Mata do Fontelo, o grande parque de Viseu.",
+   "marcos": [
+    "Mata do Fontelo"
+   ]
+  },
+  "orientacao_graus": 32.2,
+  "foto_confere": false,
+  "notas": "O estádio municipal com a pista de atletismo (OSM: a pista e as duas laterais). Sem foto no TM.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Est%C3%A1dio_do_Fontelo",
+   "http://www.wikidata.org/wiki/Q1369675",
+   "https://www.openstreetmap.org/way/636339158",
+   "https://www.openstreetmap.org/way/437323141"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio dos arcos",
+  "lote": 5,
+  "nome_oficial": "Estádio do Rio Ave FC",
+  "capacidade": 5000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 7,
+   "fundo": 9
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Bancada Poente",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, de teto verde de uma água (OSM: 150 × 28 m, roof:colour=green)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Bancada Nascente",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Demolida em novembro de 2020 por problemas de estrutura (Wikipédia): o lado de lá vazio."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Topo Norte",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Topo Sul",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#1f7a3a",
+   "sustentacao": "balanco",
+   "altura_m": 17,
+   "notas": "Só a poente coberta, com o teto verde (OSM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#1f7a3a",
+   "descricao": "Concreto claro com o verde do Rio Ave.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e branco do Rio Ave"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "Em Vila do Conde, perto do aqueduto de Santa Clara e do mar.",
+   "marcos": [
+    "aqueduto de Santa Clara"
+   ]
+  },
+  "orientacao_graus": 177.8,
+  "foto_confere": false,
+  "notas": "O estádio ficou com 5.300 lugares desde que a nascente foi demolida em 2020 (Wikipédia). Sem foto no TM. Profundidades × 0,6 pela capacidade (a grade do jogo ficava em 1,76 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Est%C3%A1dio_do_Rio_Ave_FC",
+   "http://www.wikidata.org/wiki/Q550041",
+   "https://www.openstreetmap.org/way/41889724",
+   "https://www.openstreetmap.org/way/397645146"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio municipal de ipurua",
+  "lote": 5,
+  "nome_oficial": "Estadio Municipal de Ipurúa",
+  "capacidade": 8164,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 11,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal de 1998, toda coberta (Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 9,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Coberta, com SDEIBAR 1940 no teto (a foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo Norte",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Refeito em 2016 (Wikipédia)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo Sur",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Refeito em 2019 (Wikipédia)."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 14,
+   "notas": "As quatro cobertas desde 2019 (Wikipédia; a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e6e8ea",
+   "cor2": "#1d4f91",
+   "descricao": "Os painéis claros com o azul e grená do Eibar.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#c8102e"
+   ],
+   "padrao": "faixas",
+   "texto": "Azul e grená em faixas (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "No vale de Eibar, apertado entre os prédios de 16 andares e as montanhas (a foto do TM; OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 110.7,
+  "foto_confere": true,
+  "notas": "O estádio apertado no fundo do vale, todo refeito entre 2016 e 2019 (Wikipédia: 8.164 lugares); o recuo pequeno (OSM). Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,33 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Ipurua_Municipal_Stadium",
+   "http://www.wikidata.org/wiki/Q3320428",
+   "https://www.openstreetmap.org/way/4361003",
+   "foto do TM (es2-eibar.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "estadio alfonso murube",
+  "lote": 5,
+  "nome_oficial": "Estadio Municipal Alfonso Murube",
+  "capacidade": 6500,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 16,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal coberta (a foto do TM; OSM: o lado mais fundo, 25 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Estreita (OSM: 9 m além da linha)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "As cadeiras pretas com os corredores brancos (a foto do TM)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#eeeeea",
+   "sustentacao": "balanco",
+   "altura_m": 13,
+   "notas": "Só a tribuna coberta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e6e2d8",
+   "cor2": "#1c1c1c",
+   "descricao": "Concreto claro com o preto e branco do Ceuta.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1c1c1c",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Pretas com detalhes brancos (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "mar",
+   "descricao": "Na Avenida de Otero, entre os prédios de Ceuta, com o estreito ao fundo (a foto do TM).",
+   "marcos": [
+    "estreito de Gibraltar"
+   ]
+  },
+  "orientacao_graus": 145.7,
+  "foto_confere": true,
+  "notas": "Grama sintética e as arquibancadas apertadas entre os prédios (a foto do TM; OSM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Alfonso_Murube",
+   "http://www.wikidata.org/wiki/Q1369445",
+   "https://www.openstreetmap.org/way/93497207",
+   "https://www.openstreetmap.org/way/162848366",
+   "foto do TM (es2-ceuta.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio municipal nuevo pepico amat",
+  "lote": 5,
+  "nome_oficial": "Estadio Municipal Nuevo Pepico Amat",
+  "capacidade": 5776,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 9,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, sob os 8 módulos brancos de membrana em arco (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Preferencia",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 5,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 5,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "membrana",
+   "cor": "#eeeeea",
+   "sustentacao": "trelica",
+   "altura_m": 13,
+   "notas": "A fila de abóbadas brancas de membrana sobre a tribuna (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro com o azul-grená do Eldense; AYUNTAMIENTO DE ELDA na tribuna.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#c8102e"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e grená do Eldense"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Em Elda, entre os prédios e as serras do vale do Vinalopó (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 125.7,
+  "foto_confere": true,
+  "notas": "A tribuna com a cobertura em abóbadas é a marca dele (a foto do TM); grama natural desde 2021 (Wikipédia). Profundidades × 0,65 pela capacidade (a grade do jogo ficava em 1,41 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Nuevo_Pepico_Amat",
+   "http://www.wikidata.org/wiki/Q26709118",
+   "https://www.openstreetmap.org/way/301258659",
+   "https://www.openstreetmap.org/way/295678595",
+   "foto do TM (es2-eldense.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadi de la faf",
+  "lote": 5,
+  "nome_oficial": "L'Estadi de la FAF",
+  "capacidade": 5108,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal coberta."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Lateral",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Gol",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 5,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Gol",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 5,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "balanco",
+   "altura_m": 13,
+   "notas": "Todas cobertas (estádio novo, aberto em 2024)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e6e8ea",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis claros com o azul de Andorra.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#c8102e",
+    "#fde100"
+   ],
+   "padrao": "setores",
+   "texto": "As cores de Andorra"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "montanhas",
+   "agua": "rio",
+   "descricao": "Em Encamp, no vale do Valira, entre os Pireneus.",
+   "marcos": [
+    "rio Valira d'Orient"
+   ]
+  },
+  "orientacao_graus": 80.9,
+  "foto_confere": false,
+  "notas": "O estádio novo da federação de Andorra (obra de dezembro de 2022, Wikipédia: 5.108 lugares). Sem foto no TM. Profundidades × 0,6 pela capacidade (a grade do jogo ficava em 1,68 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadi_de_la_FAF",
+   "http://www.wikidata.org/wiki/Q134706123",
+   "https://www.openstreetmap.org/way/1412155487",
+   "https://www.openstreetmap.org/way/1412155488"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "zubieta",
+  "lote": 5,
+  "nome_oficial": "Zubieta (Campo José Luis Orbegozo)",
+  "capacidade": 2500,
+  "tipo": "pequeno",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 9,
+   "fundo": 10
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A única arquibancada, coberta, de cadeiras azuis (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Talude",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada: o barranco de grama."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fondo",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fondo",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "balanco",
+   "altura_m": 11,
+   "notas": "Só a tribuna coberta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro com o azul da Real Sociedad.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco da Real Sociedad (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "morros",
+   "agua": "rio",
+   "descricao": "No centro de treinos de Zubieta, entre os campos, a mata e o rio Oria (a foto do TM).",
+   "marcos": [
+    "rio Oria"
+   ]
+  },
+  "orientacao_graus": 176.3,
+  "foto_confere": true,
+  "notas": "O campo principal do centro de treinos da Real Sociedad (2.500 lugares): uma tribuna coberta e os outros lados abertos (a foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Zubieta_Facilities",
+   "http://www.wikidata.org/wiki/Q9008642",
+   "https://www.openstreetmap.org/way/34768891",
+   "foto do TM (es2-real-sociedad-b.jpg)"
+  ],
+  "confianca": "media"
+ }
+]
