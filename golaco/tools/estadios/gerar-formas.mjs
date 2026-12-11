@@ -118,10 +118,20 @@ export function formaDaPesquisa(e) {
   // lado que faltou: o espelho (oposta ↔ principal, um fundo ↔ o outro)
   const par = { la: 'ca', ca: 'la', fa: 'fb', fb: 'fa' };
   for (const k of ['la', 'ca', 'fa', 'fb']) if (!lados[k] && lados[par[k]]) lados[k] = lados[par[k]].slice();
+  // O estádio sem nada do outro lado da principal (a revisão do lote 5 do item 55, que virou regra; o Bosuilstadion do lote 4
+  // tinha o mesmo defeito, corrigido à mão): com a oposta vazia, a câmera de TV — do lado de cá, o da principal — via o jogo
+  // inteiro contra um campo vazio e as quinas dos sinalizadores caíam no fundo, junto do canto de lá (no escanteio a fumaça
+  // tapava 6,5–6,7% do quadro: o G5 do teste-camera). A principal vai para o lado de lá e o lado vazio fica no de cá (a
+  // câmera fica do lado sem arquibancada, como a foto do TM de quem vê a tribuna); as marcas com lado trocam junto, menos as
+  // torres de luz, que ficam do lado de lá (do lado de cá elas põem uma coluna no plano geral do pré-jogo: o lote 3). Vale da
+  // pesquisa do lote 5 em diante.
+  const trocaLados = (e.lote ?? 0) >= 5 && lados.la && lados.ca && lados.la[0] === 0 && lados.ca[0] > 0;
+  if (trocaLados) [lados.la, lados.ca] = [lados.ca, lados.la];
   const C = e.cobertura ?? {};
   const notas = `${C.notas ?? ''}`.toLowerCase();
   const corEstr = /treliça|treliças|vigas|arcos?/.test(notas) ? corDoTexto(notas.match(/(treliça|treliças|vigas|arcos?)[^.;]*/)?.[0]) : null;
   const marcas = (e.marcas_proprias ?? []).map(m => marcaDoJogo(m, e)).filter(Boolean);
+  if (trocaLados) for (const m of marcas) if (m.tipo !== 'torres_luz' && (m.lado === 'la' || m.lado === 'ca')) m.lado = m.lado === 'la' ? 'ca' : 'la';
   // a cor do arco da sustentação (Estádio da Luz: os 4 arcos vermelhos)
   const arco = marcas.find(m => m.tipo === 'arco');
   if (C.sustentacao === 'arco' && arco) { marcas.splice(marcas.indexOf(arco), 1); }

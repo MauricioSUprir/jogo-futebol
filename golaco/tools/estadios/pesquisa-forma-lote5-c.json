@@ -1,0 +1,909 @@
+[
+ {
+  "chave": "stadio enrico sannazzari",
+  "lote": 5,
+  "nome_oficial": "Stadio Comunale Enrico Sannazzari",
+  "capacidade": 5535,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 6,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal coberta, com o teto escuro (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gradinata",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Descoberta, de cadeiras brancas (a foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "Coberta, de cadeiras azuis (a foto do TM)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#3f4448",
+   "sustentacao": "balanco",
+   "altura_m": 10,
+   "notas": "A tribuna e uma curva cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#6cace4",
+   "descricao": "Concreto claro com o branco e celeste da Entella.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2f2f0",
+    "#6cace4"
+   ],
+   "padrao": "misto",
+   "texto": "Brancas e celestes da Entella (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "morros",
+   "agua": "mar",
+   "descricao": "Em Chiavari, apertado entre os prédios de 6 andares, a poucos quarteirões do mar da Ligúria (a foto do TM).",
+   "marcos": [
+    "mar da Ligúria"
+   ]
+  },
+  "orientacao_graus": 43.4,
+  "foto_confere": true,
+  "notas": "O estádio da Virtus Entella, colado aos prédios (a foto do TM; OSM: 12 m além das laterais). Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,28 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Comunale_(Chiavari)",
+   "https://www.openstreetmap.org/way/58898977",
+   "https://www.openstreetmap.org/way/431568457",
+   "foto do TM (it2-virtus-entella.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stadio marco druso",
+  "lote": 5,
+  "nome_oficial": "Stadio Druso",
+  "capacidade": 5500,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A refeita na obra de 2019–2022, coberta, de cadeiras vermelhas e cinza (a foto do TM; Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gradinata",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A outra, também refeita e coberta (a foto do TM; Wikipédia)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Nord",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada (Wikipédia: as duas tribunas)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Sud",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#3f4448",
+   "sustentacao": "balanco",
+   "altura_m": 13,
+   "notas": "As duas laterais cobertas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e3ddd2",
+   "cor2": "#7b1f2a",
+   "descricao": "A fachada racionalista preservada na nova (Wikipédia).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#7b1f2a",
+    "#8c9096"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelhas e cinza (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "montanhas",
+   "agua": "rio",
+   "descricao": "Em Bolzano, ao pé das montanhas, perto do rio Talvera (a foto do TM).",
+   "marcos": [
+    "rio Talvera"
+   ]
+  },
+  "orientacao_graus": 30.5,
+  "foto_confere": true,
+  "notas": "As duas tribunas laterais refeitas de 2019 a 2022 com a fachada racionalista de 1932 (Wikipédia); o recuo dos fundos a 12 m.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_Druso",
+   "http://www.wikidata.org/wiki/Q1261440",
+   "https://www.openstreetmap.org/way/30342416",
+   "https://www.openstreetmap.org/way/207990903",
+   "foto do TM (it2-f-c-sudtirol.jpg)"
+  ],
+  "confianca": "alta"
+ },
+ {
+  "chave": "stadio dei marmi iv olimpionici azzurri",
+  "lote": 5,
+  "nome_oficial": "Stadio dei Marmi - IV Olimpionici Azzurri",
+  "capacidade": 3520,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A coberta (OSM: 80 × 15 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gradinata",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 5,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva Nord",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva Sud",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada."
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "balanco",
+   "altura_m": 10,
+   "notas": "Só a tribuna coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#ece6d6",
+   "cor2": "#1d4f91",
+   "descricao": "O muro branco da entrada, entre os pinheiros (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "misto",
+   "texto": "Amarelo e azul da Carrarese"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Em Carrara, entre os pinheiros, com os Alpes Apuanos e as pedreiras de mármore ao fundo (a foto do TM).",
+   "marcos": [
+    "Alpes Apuanos"
+   ]
+  },
+  "orientacao_graus": 173.6,
+  "foto_confere": true,
+  "notas": "O estádio da Carrarese (Wikipédia: 4.194 lugares, reformado em 2013 e 2024; a base dá 3.520); a foto do TM é a entrada. Profundidades × 0,6 pela capacidade (a grade do jogo ficava em 1,52 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Stadio_dei_Marmi_(Carrara)",
+   "http://www.wikidata.org/wiki/Q3967924",
+   "https://www.openstreetmap.org/way/27643000",
+   "https://www.openstreetmap.org/way/268352706",
+   "foto do TM (it2-carrarese.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "tsentralnyi stadion zhytomyr",
+  "lote": 5,
+  "nome_oficial": "Tsentralnyi Stadion",
+  "capacidade": 5928,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "abertos",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zakhidna",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": true,
+    "notas": "A oeste, reformada até 2021, de cadeiras azuis em cima e amarelas embaixo, com a cabine de imprensa (a foto do TM; Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Skhidna",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A pequena de 1980 (Wikipédia)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Pivnichna",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Pivdenna",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "nenhuma",
+   "material": "nenhum",
+   "cor": null,
+   "sustentacao": "nenhuma",
+   "altura_m": null,
+   "notas": "Descoberto (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d6d2c8",
+   "cor2": "#1d4f91",
+   "descricao": "Concreto claro com o azul e amarelo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#fde100"
+   ],
+   "padrao": "faixas",
+   "texto": "Azuis em cima e amarelas embaixo (a foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "outro",
+    "descricao": "A pista cinza-escura de atletismo em volta do campo (a foto do TM)",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Zhytomyr, entre as árvores do centro (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 172.7,
+  "foto_confere": true,
+  "notas": "O estádio central de 1951 com a pista, a oeste reformada e as três pequenas de 1980 (Wikipédia); 21.928 no Wikidata, 5.928 na base.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Tsentralnyi_Stadium_(Zhytomyr)",
+   "http://www.wikidata.org/wiki/Q9341111",
+   "https://www.openstreetmap.org/way/1560543275",
+   "https://www.openstreetmap.org/way/308193564",
+   "foto do TM (ru-polissya.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "obolon arena",
+  "lote": 5,
+  "nome_oficial": "Obolon Arena",
+  "capacidade": 5100,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zakhidna",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal, com o prédio de fachada cinza (a foto do TM; OSM: 109 × 19 m, 3 andares)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Skhidna",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A de 2004, com 3.000 lugares (Wikipédia)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Pivnichna",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Pivdenna",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#c9cdd0",
+   "sustentacao": "mastros",
+   "altura_m": 12,
+   "notas": "Os tetos pendurados nos mastros, as vigas amarelas (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#8c9096",
+   "descricao": "Os painéis cinza da fachada com o nome em vermelho (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f7a3a",
+    "#fde100"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e amarelo do Obolon"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "rio",
+   "descricao": "Em Obolon, entre os prédios de 9 andares, perto do Dnipro (OSM).",
+   "marcos": [
+    "rio Dnipro"
+   ]
+  },
+  "orientacao_graus": 91.3,
+  "foto_confere": true,
+  "notas": "Duas tribunas laterais cobertas, a 2ª de 2004 (Wikipédia); o recuo dos fundos a 12 m.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Obolon_Arena",
+   "http://www.wikidata.org/wiki/Q2042146",
+   "https://www.openstreetmap.org/way/478667500",
+   "https://www.openstreetmap.org/way/4325428",
+   "foto do TM (ru-kudrivka.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "kolos stadium",
+  "lote": 5,
+  "nome_oficial": "Kolos Stadium",
+  "capacidade": 5000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Zakhidna",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": true,
+    "notas": "A principal refeita em 2020: o prédio de painéis cinza com KOLOS KOVALIVKA e as cabines, as cadeiras brancas descobertas (a foto do Commons de 2021)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Skhidna",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A pequena coberta do outro lado (a foto aérea do Commons de 2018)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Pivnichna",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada (a foto aérea)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Pivdenna",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#1d4f91",
+   "sustentacao": "balanco",
+   "altura_m": 8,
+   "notas": "Só a pequena do outro lado coberta (a foto aérea de 2018)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#c9cdd0",
+   "cor2": "#8c9096",
+   "descricao": "O prédio de painéis cinza da tribuna com KOLOS KOVALIVKA (a foto de 2021).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2f2f0",
+    "#fde100"
+   ],
+   "padrao": "misto",
+   "texto": "Brancas com o amarelo do Kolos (as fotos do Commons)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na aldeia de Kovalivka, entre as casas e os campos (a foto aérea de 2018).",
+   "marcos": []
+  },
+  "orientacao_graus": 122.9,
+  "foto_confere": true,
+  "notas": "O estádio da aldeia, refeito em 2020 (Wikipédia: 5.000 lugares): a tribuna principal comprida e uma pequena do outro lado, sem nada atrás dos gols (as fotos do Commons de 2018 e 2021); o recuo dos fundos a 12 m. A foto do TM era o Kolos de Boryspil: trocada pela aérea de Kovalivka (Ковалівська громада, CC BY 4.0).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Kolos_Stadium_(Kovalivka)",
+   "http://www.wikidata.org/wiki/Q26253987",
+   "https://www.openstreetmap.org/way/427629837",
+   "https://commons.wikimedia.org/wiki/File:Kovalivka_Kolos_Stadium_2018.jpg",
+   "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D1%82%D1%87_%C2%AB%D0%9A%D0%BE%D0%BB%D0%BE%D1%81%C2%BB_-_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_0-3._9_%D0%BC%D0%B0%D1%8F_2021_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_1228134.jpg",
+   "foto do TM (ru-kolos-kovalivka.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "arena livyi bereh",
+  "lote": 5,
+  "nome_oficial": "Arena Livyi Bereh",
+  "capacidade": 4700,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Tsentralna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A principal coberta, com o telão em cima (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": true,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": true,
+    "camarotes": false,
+    "notas": "A do fundo, coberta, de cadeiras azuis (a foto do TM)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fundo",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada."
+   }
+  ],
+  "cobertura": {
+   "tipo": "por_arquibancada",
+   "material": "metal",
+   "cor": "#1f3557",
+   "sustentacao": "balanco",
+   "altura_m": 11,
+   "notas": "As arquibancadas cobertas pelos tetos azul-escuros (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "paineis",
+   "cor": "#e6e8ea",
+   "cor2": "#1d4f91",
+   "descricao": "Painéis claros com o azul.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1d4f91",
+    "#1f7a3a"
+   ],
+   "padrao": "misto",
+   "texto": "Azuis e verdes (a foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "telao",
+    "descricao": "O telão em cima da tribuna central (a foto do TM)",
+    "posicao": "principal"
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Hnidyn, na saída de Kyiv, entre os campos (Wikidata).",
+   "marcos": []
+  },
+  "orientacao_graus": 116.7,
+  "foto_confere": true,
+  "notas": "O estádio novo do Livyi Bereh, também a casa do FC Kharkiv (Wikipédia: 4.700 lugares, grama aquecida). Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,27 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Arena_Livyi_Bereh",
+   "http://www.wikidata.org/wiki/Q121891235",
+   "https://www.openstreetmap.org/way/1420326526",
+   "https://www.openstreetmap.org/way/1421317976",
+   "foto do TM (ru-fc-kharkiv.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "hirnyk stadium",
+  "lote": 5,
+  "nome_oficial": "Hirnyk Stadium",
+  "capacidade": 3219,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna Skhidna",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 6,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A refeita em 2023, coberta, de fachada preta e cadeiras vermelhas (a foto do TM; Wikipédia)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Zakhidna",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 5,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A outra (Wikipédia: duas arquibancadas)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Pivnichna",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Pivdenna",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#1c1c1c",
+   "sustentacao": "balanco",
+   "altura_m": 10,
+   "notas": "Só a leste coberta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "metal",
+   "cor": "#1c1c1c",
+   "cor2": "#c8102e",
+   "descricao": "O preto com o vermelho do Kryvbas.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#1c1c1c"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelhas e pretas (a foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As 4 torres de luz de 2021 (Wikipédia): as 2 do lado de lá",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "industrial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Kryvyi Rih, entre as minas e os bairros operários.",
+   "marcos": []
+  },
+  "orientacao_graus": 31.8,
+  "foto_confere": true,
+  "notas": "Duas arquibancadas (Wikipédia: 3.219 lugares; a leste refeita em 2023, a outra parada pela guerra); o recuo dos fundos a 12 m. Profundidades × 0,65 pela capacidade (a grade do jogo ficava em 1,33 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Hirnyk_Stadium_(Kryvyi_Rih)",
+   "http://www.wikidata.org/wiki/Q12157157",
+   "https://www.openstreetmap.org/way/30839902",
+   "foto do TM (ru-kryvbas.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "tonkocheyev stadium",
+  "lote": 5,
+  "nome_oficial": "Tonkocheyev Stadium",
+  "capacidade": 2587,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "abertos",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": true,
+    "notas": "A principal descoberta, de cadeiras laranja e azuis em blocos (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Pivnichna",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada: a curva da pista."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Pivdenna",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "nenhuma",
+   "material": "nenhum",
+   "cor": null,
+   "sustentacao": "nenhuma",
+   "altura_m": null,
+   "notas": "Descoberto (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e6e2d8",
+   "cor2": "#ef7d1a",
+   "descricao": "Concreto claro com o laranja e azul.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#ef7d1a",
+    "#1d4f91"
+   ],
+   "padrao": "setores",
+   "texto": "Blocos laranja e azuis (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na Avenida Hrushevsky, entre as casas e os prédios de Kamianets-Podilskyi (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 1.7,
+  "foto_confere": true,
+  "notas": "O estádio com a pista vermelha, reformado em 2010 e 2022 (Wikipédia: 2.587 lugares).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Tonkocheyev_Stadium",
+   "http://www.wikidata.org/wiki/Q118948251",
+   "https://www.openstreetmap.org/way/95131803",
+   "https://www.openstreetmap.org/way/1549864189",
+   "foto do TM (ru-epitsentr-k-p.jpg)"
+  ],
+  "confianca": "media"
+ }
+]

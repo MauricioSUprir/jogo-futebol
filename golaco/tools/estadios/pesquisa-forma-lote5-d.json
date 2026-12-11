@@ -1,0 +1,1672 @@
+[
+ {
+  "chave": "estadio alberto suppici",
+  "lote": 5,
+  "nome_oficial": "Campus Municipal Profesor Alberto Suppici",
+  "capacidade": 9000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "abertos",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 14,
+    "profundidade_m": 22,
+    "coberta": false,
+    "camarotes": true,
+    "notas": "A comprida, de concreto com as faixas vermelhas e brancas e a cabine de imprensa azul no meio (a foto do TM; OSM: 157 × 25 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 100 × 7 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada: a curva da pista."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "nenhuma",
+   "material": "nenhum",
+   "cor": null,
+   "sustentacao": "nenhuma",
+   "altura_m": null,
+   "notas": "Descoberto; só a cabine de imprensa (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#cfc4ae",
+   "cor2": "#f0efea",
+   "descricao": "O concreto das arquibancadas baixas.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#b83a2e",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Faixas vermelhas e brancas no concreto (a foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "outro",
+    "descricao": "A pista cinza de asfalto em volta do campo (a foto do TM)",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "mar",
+   "descricao": "Em Colonia del Sacramento, com o Rio da Prata logo atrás (a foto do TM).",
+   "marcos": [
+    "Rio da Prata"
+   ]
+  },
+  "orientacao_graus": 12.8,
+  "foto_confere": true,
+  "notas": "O estádio municipal com a pista e as arquibancadas baixas na beira do Rio da Prata (a foto do TM; Wikipédia: 6.500 lugares, a base dá 9.000). Profundidades × 1,55 pela capacidade (a grade do jogo ficava em 0,49 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Profesor_Alberto_Suppici",
+   "http://www.wikidata.org/wiki/Q48710",
+   "https://www.openstreetmap.org/way/179065823",
+   "https://www.openstreetmap.org/way/136483220",
+   "foto do TM (uy-plaza-colonia.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio osvaldo roberto",
+  "lote": 5,
+  "nome_oficial": "Estadio Osvaldo Roberto",
+  "capacidade": 8500,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com um teto curto no meio."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#9ea2a6",
+   "sustentacao": "balanco",
+   "altura_m": 10,
+   "notas": "Só o meio da tribuna coberto.",
+   "comprimento_m": 40
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#dcdad3",
+   "cor2": "#2e7d32",
+   "descricao": "Concreto com o verde e branco do Racing.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#2e7d32",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Verdes e brancas do Racing"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Sayago, entre as casas baixas de Montevidéu.",
+   "marcos": []
+  },
+  "orientacao_graus": 15.0,
+  "foto_confere": false,
+  "notas": "O estádio de bairro do Racing de Montevidéu (Wikipédia: 8.500 lugares). Sem foto no TM: as cores da base.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Osvaldo_Roberto",
+   "http://www.wikidata.org/wiki/Q328080",
+   "https://www.openstreetmap.org/way/221266737"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio abraham paladino",
+  "lote": 5,
+  "nome_oficial": "Estadio Parque Abraham Paladino",
+  "capacidade": 8000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 10 m além da linha.)"
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 23 m além da linha.)"
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#9ea2a6",
+   "sustentacao": "balanco",
+   "altura_m": 9,
+   "notas": "Só o meio da tribuna coberto.",
+   "comprimento_m": 40
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e0d9c4",
+   "cor2": "#c62828",
+   "descricao": "Concreto com o amarelo e vermelho do Progreso.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2c200",
+    "#c62828"
+   ],
+   "padrao": "faixas",
+   "texto": "Amarelas e vermelhas do Progreso"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em La Teja, entre as casas, perto da baía de Montevidéu (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 46.0,
+  "foto_confere": false,
+  "notas": "O estádio de bairro do Progreso (OSM: o contorno apertado, 13–23 m além das linhas). Sem foto no TM: as cores da base.",
+  "fontes": [
+   "https://www.openstreetmap.org/way/37663273",
+   "https://www.openstreetmap.org/way/304103725"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio antonio ubilla",
+  "lote": 5,
+  "nome_oficial": "Estadio Arquitecto Antonio Eleuterio Ubilla",
+  "capacidade": 8000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "abertos",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 9,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Sob a concha branca da cobertura (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "concreto",
+   "cor": "#f0f0ee",
+   "sustentacao": "balanco",
+   "altura_m": 13,
+   "notas": "A concha branca sobre a tribuna principal (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e4e2dc",
+   "cor2": "#1f4fa3",
+   "descricao": "Concreto claro com o azul do Cerro Largo.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f4fa3",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e branco do Cerro Largo"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Melo, entre as casas e as árvores (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 3.5,
+  "foto_confere": true,
+  "notas": "O estádio de Melo com a pista e a concha branca da tribuna (a foto do TM; OSM; Wikipédia: 9.000 lugares, reformado em 1990).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Arquitecto_Antonio_Eleuterio_Ubilla",
+   "http://www.wikidata.org/wiki/Q328542",
+   "https://www.openstreetmap.org/way/277015578",
+   "https://www.openstreetmap.org/way/134886759",
+   "foto do TM (uy-cerro-largo.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio federico omar saroldi",
+  "lote": 5,
+  "nome_oficial": "Estadio Parque Federico Omar Saroldi",
+  "capacidade": 8000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "O prédio branco no meio com PARQUE FEDERICO SAROLDI e C.A. RIVER PLATE (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "concreto",
+   "cor": "#efefed",
+   "sustentacao": "balanco",
+   "altura_m": 10,
+   "notas": "Só o prédio do meio da tribuna coberto (a foto do TM).",
+   "comprimento_m": 30
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#efefed",
+   "cor2": "#a8322d",
+   "descricao": "O branco com o vermelho do River Plate (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#9b2f2b",
+    "#f2f2f0"
+   ],
+   "padrao": "faixas",
+   "texto": "Degraus vermelhos e brancos (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Prado de Montevidéu, entre as árvores altas (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 9.3,
+  "foto_confere": true,
+  "notas": "O estádio do River Plate uruguaio no Prado (Wikipédia: 6.000 lugares, reformado em 1993 e 2008); OSM: o contorno de 150 × 100 m.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Saroldi",
+   "http://www.wikidata.org/wiki/Q45117",
+   "https://www.openstreetmap.org/way/37754369",
+   "https://www.openstreetmap.org/way/180081977",
+   "foto do TM (uy-river-plate.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "parque luis mendez piana",
+  "lote": 5,
+  "nome_oficial": "Parque Luis Méndez Piana",
+  "capacidade": 6500,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#a0a4a8",
+   "sustentacao": "balanco",
+   "altura_m": 9,
+   "notas": "Só o meio da tribuna coberto.",
+   "comprimento_m": 30
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#a8442f",
+   "cor2": "#2f6b3c",
+   "descricao": "O muro vermelho com os portões verdes (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#a8442f",
+    "#2f6b3c"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e verde do Miramar Misiones"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Parque Batlle, a 400 m do Centenário (OSM).",
+   "marcos": [
+    "Estadio Centenario"
+   ]
+  },
+  "orientacao_graus": 84.3,
+  "foto_confere": true,
+  "notas": "O campo do Miramar Misiones no Parque Batlle (Wikipédia: 4.000 lugares; a base dá 6.500); a foto do TM é a entrada.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Parque_Luis_M%C3%A9ndez_Piana",
+   "http://www.wikidata.org/wiki/Q3621863",
+   "https://www.openstreetmap.org/way/179534059",
+   "https://www.openstreetmap.org/way/179534057",
+   "foto do TM (uy-miramar-misiones.jpg)"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio campeones olimpicos",
+  "lote": 5,
+  "nome_oficial": "Estadio Municipal Campeones Olímpicos",
+  "capacidade": 5000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "De estrutura metálica com os bancos vermelhos."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#a0a4a8",
+   "sustentacao": "balanco",
+   "altura_m": 10,
+   "notas": "Só o meio da tribuna coberto.",
+   "comprimento_m": 40
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8d4cc",
+   "cor2": "#c0392b",
+   "descricao": "Concreto com o vermelho.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c0392b",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelhos"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Florida, entre as casas e as árvores (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 21.5,
+  "foto_confere": false,
+  "notas": "O estádio municipal de Florida, a casa do Boston River (Wikidata: 4.000 lugares). A foto do TM era o Complejo Rentistas, de Montevidéu: tirada.",
+  "fontes": [
+   "http://www.wikidata.org/wiki/Q328052",
+   "https://www.openstreetmap.org/way/181623627",
+   "https://www.openstreetmap.org/way/181623626"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio rogelio livieres",
+  "lote": 5,
+  "nome_oficial": "Estadio Rogelio Silvino Livieres",
+  "capacidade": 8500,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#7a7d80",
+   "sustentacao": "balanco",
+   "altura_m": 11,
+   "notas": "Só a tribuna coberta."
+  },
+  "fachada": {
+   "estilo": "tijolo",
+   "cor": "#b5653e",
+   "cor2": "#f2efe8",
+   "descricao": "O tijolo aparente com o telhado colonial e o escudo aurinegro (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#f2c200",
+    "#1a1a1a"
+   ],
+   "padrao": "faixas",
+   "texto": "Amarelo e preto do Guaraní"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Pinozá, Assunção, entre as lojas da avenida (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 15.3,
+  "foto_confere": true,
+  "notas": "O estádio do Guaraní (Wikipédia: 8.000 lugares); a foto do TM é a entrada de tijolo.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Rogelio_Livieres",
+   "http://www.wikidata.org/wiki/Q1369616",
+   "https://www.openstreetmap.org/way/130761110",
+   "foto do TM (py-guarani.jpg)"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio rio parapiti",
+  "lote": 5,
+  "nome_oficial": "Estadio Río Parapití",
+  "capacidade": 8000,
+  "tipo": "tigela",
+  "planta": "oval",
+  "cantos": "fechados",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 10,
+   "fundo": 14
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A tribuna coberta (OSM: o prédio da arquibancada de 205 × 134 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 11,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#8a8d90",
+   "sustentacao": "balanco",
+   "altura_m": 15,
+   "notas": "Só o meio da tribuna coberto.",
+   "comprimento_m": 60
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e2ddd2",
+   "cor2": "#c8102e",
+   "descricao": "Concreto com o vermelho.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#b0aea8",
+    "#c8102e"
+   ],
+   "padrao": "faixas",
+   "texto": "Concreto com faixas vermelhas"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Pedro Juan Caballero, colado na fronteira com Ponta Porã.",
+   "marcos": [
+    "Ponta Porã"
+   ]
+  },
+  "orientacao_graus": 151.1,
+  "foto_confere": false,
+  "notas": "O \"Monumental\" da fronteira (Wikipédia: 25.000 lugares; Wikidata 18.000; a base dá 8.000): a bacia de concreto em volta (OSM: o contorno de 228 × 226 m). Profundidades × 0,6 pela capacidade (a grade do jogo ficava em 2,05 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Monumental_R%C3%ADo_Parapit%C3%AD",
+   "http://www.wikidata.org/wiki/Q642688",
+   "https://www.openstreetmap.org/relation/17301287",
+   "https://www.openstreetmap.org/way/168071463"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio ameliano villeta",
+  "lote": 5,
+  "nome_oficial": "Estadio José Tomás Silva",
+  "capacidade": 7000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": true,
+    "notas": "As arquibancadas baixas de metal azul (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "nenhuma",
+   "material": "nenhum",
+   "cor": null,
+   "sustentacao": "nenhuma",
+   "altura_m": null,
+   "notas": "Descoberto (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#efefef",
+   "cor2": "#1f4fa0",
+   "descricao": "Os muros brancos com as portas azuis (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f4fa0",
+    "#b5b5b0"
+   ],
+   "padrao": "misto",
+   "texto": "Azul e cinza"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No bairro de Assunção, entre as casas baixas e as árvores (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": null,
+  "foto_confere": true,
+  "notas": "O campo do Sportivo Ameliano é o José Tomás Silva (a foto do TM e o crédito dela; Wikipédia: 800 lugares, Wikidata 2.000); a base o chama de \"Estadio Ameliano Villeta\", com 7.000.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Jos%C3%A9_Tom%C3%A1s_Silva",
+   "http://www.wikidata.org/wiki/Q5848036",
+   "foto do TM (py-sportivo-ameliano.jpg)"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio ka arendy",
+  "lote": 5,
+  "nome_oficial": "Estadio Ka'arendy",
+  "capacidade": 6000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A tribuna pequena coberta."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#8a8d90",
+   "sustentacao": "balanco",
+   "altura_m": 11,
+   "notas": "Só a tribuna coberta.",
+   "comprimento_m": 50
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e2ddd2",
+   "cor2": "#6fa8d6",
+   "descricao": "Concreto com o celeste.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#b0aea8",
+    "#6fa8d6"
+   ],
+   "padrao": "faixas",
+   "texto": "Concreto com faixas celestes"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Juan León Mallorquín, cidade do interior, entre as casas baixas (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 2.5,
+  "foto_confere": false,
+  "notas": "O antigo Estadio Leandro Ovelar, reformado em 2022 (Wikipédia: 10.120 lugares; a base dá 6.000). Sem foto no TM. Profundidades × 0,7 pela capacidade (a grade do jogo ficava em 1,29 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Ka%27arendy",
+   "http://www.wikidata.org/wiki/Q60853540",
+   "https://www.openstreetmap.org/way/1419280840",
+   "https://www.openstreetmap.org/way/262429856"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio roque battilana",
+  "lote": 5,
+  "nome_oficial": "Estadio Roque Battilana",
+  "capacidade": 6000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "nenhuma",
+   "material": "nenhum",
+   "cor": null,
+   "sustentacao": "nenhuma",
+   "altura_m": null,
+   "notas": "Descoberto."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e6e4de",
+   "cor2": "#1f4fa0",
+   "descricao": "Concreto com o azul.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#b0aea8",
+    "#1f4fa0"
+   ],
+   "padrao": "misto",
+   "texto": "Concreto com o azul"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No bairro de Recoleta, em Assunção (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 117.6,
+  "foto_confere": false,
+  "notas": "O estádio de bairro do Deportivo Recoleta (Wikipédia: 6.000 lugares). Sem foto no TM: as cores da base.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Roque_Battilana",
+   "https://www.openstreetmap.org/way/506765539"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio la arboleda",
+  "lote": 5,
+  "nome_oficial": "Estadio La Arboleda",
+  "capacidade": 5000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 5,
+    "profundidade_m": 7,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "nenhuma",
+   "material": "nenhum",
+   "cor": null,
+   "sustentacao": "nenhuma",
+   "altura_m": null,
+   "notas": "Descoberto."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e6e4de",
+   "cor2": "#2e7d4a",
+   "descricao": "Concreto com o verde do Rubio Ñu.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#b0aea8",
+    "#2e7d4a"
+   ],
+   "padrao": "faixas",
+   "texto": "Concreto com faixas verdes"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "parque",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No bairro arborizado de Santísima Trinidad, em Assunção (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 147.0,
+  "foto_confere": false,
+  "notas": "O campo do Rubio Ñu (Wikipédia: 8.000 lugares; a base dá 5.000). Sem foto no TM: as cores da base.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_La_Arboleda",
+   "http://www.wikidata.org/wiki/Q3058807",
+   "https://www.openstreetmap.org/way/276458599"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio arsenio erico",
+  "lote": 5,
+  "nome_oficial": "Estadio Arsenio Erico",
+  "capacidade": 4000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 12
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": true,
+    "notas": "As cadeiras azuis, brancas e vermelhas do Nacional (a foto do TM; OSM: 95 × 14 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "(OSM: 95 × 7 m.)"
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada (OSM: o contorno na linha de fundo)."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "nenhuma",
+   "material": "nenhum",
+   "cor": null,
+   "sustentacao": "nenhuma",
+   "altura_m": null,
+   "notas": "Descoberto: a treliça de luz em cima da arquibancada (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e8e8e8",
+   "cor2": "#1e3a8a",
+   "descricao": "Concreto claro com o azul do Nacional.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#2a3f9e",
+    "#f2f2f2",
+    "#c8102e"
+   ],
+   "padrao": "setores",
+   "texto": "Blocos azuis, brancos e vermelhos (a foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "torres_luz",
+    "descricao": "As 6 torres da treliça de luz comprida em cima da arquibancada (a foto do TM)",
+    "posicao": "oposta"
+   }
+  ],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No Barrio Obrero de Assunção, ao lado do supermercado (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 32.6,
+  "foto_confere": true,
+  "notas": "As duas laterais (OSM; Wikipédia: 4.434 cadeiras, reformado em 2012–14) e a treliça de luz sobre os pilares (a foto do TM); o recuo dos fundos a 12 m.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Arsenio_Erico",
+   "http://www.wikidata.org/wiki/Q685185",
+   "https://www.openstreetmap.org/way/28439068",
+   "https://www.openstreetmap.org/way/664217836",
+   "foto do TM (py-nacional.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio martin torres",
+  "lote": 5,
+  "nome_oficial": "Estadio Martín Torres",
+  "capacidade": 3000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 5,
+   "fundo": 6
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": true,
+    "notas": ""
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "nenhuma",
+   "material": "nenhum",
+   "cor": null,
+   "sustentacao": "nenhuma",
+   "altura_m": null,
+   "notas": "Descoberto."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e6e4de",
+   "cor2": "#6fa8d6",
+   "descricao": "Concreto com o celeste.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#b0aea8",
+    "#6fa8d6"
+   ],
+   "padrao": "faixas",
+   "texto": "Concreto com faixas celestes"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "residencial",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "No bairro de Santísima Trinidad, em Assunção, entre as casas (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 136.3,
+  "foto_confere": false,
+  "notas": "O estádio de bairro do Sportivo Trinidense (Wikidata: 3.000 lugares). Sem foto no TM: as cores da base. Profundidades × 0,6 pela capacidade (a grade do jogo ficava em 1,66 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Mart%C3%ADn_Torres",
+   "http://www.wikidata.org/wiki/Q1369359",
+   "https://www.openstreetmap.org/way/274758804"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "estadio coac mushuc runa",
+  "lote": 5,
+  "nome_oficial": "Estadio COAC Mushuc Runa",
+  "capacidade": 8200,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "Com o prédio verde da cooperativa (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Barranco",
+    "aneis": 1,
+    "altura_m": 10,
+    "profundidade_m": 14,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Os degraus de concreto cavados na encosta, com a torcida também no barranco acima (a foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Cabecera",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#9a9a9a",
+   "sustentacao": "balanco",
+   "altura_m": 11,
+   "notas": "Só a tribuna coberta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "talude",
+   "cor": "#5f8a3e",
+   "cor2": "#2e8b3e",
+   "descricao": "A encosta de terra e grama em volta (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#c8102e",
+    "#2e8b3e"
+   ],
+   "padrao": "misto",
+   "texto": "Vermelho e verde do Mushuc Runa (a foto do TM)"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Na encosta dos Andes, em Echaleche, na saída de Ambato (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": null,
+  "foto_confere": true,
+  "notas": "O estádio cavado na encosta (a foto do TM; Wikipédia: 8.200 lugares, a obra de 2012). Sem contorno no OSM: a orientação fica a padrão.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_COAC_Mushuc_Runa",
+   "http://www.wikidata.org/wiki/Q60852830",
+   "foto do TM (ec-mushuc-runa.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "estadio metropolitano de techo",
+  "lote": 5,
+  "nome_oficial": "Estadio Metropolitano de Techo",
+  "capacidade": 8000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 7
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 8,
+    "profundidade_m": 12,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A coberta, de onde a foto do TM foi tirada (OSM: 152 × 69 m com os prédios)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna Oriental",
+    "aneis": 1,
+    "altura_m": 7,
+    "profundidade_m": 12,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A comprida de concreto cinza, descoberta (a foto do TM)."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Norte",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Sur",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#a0a4a8",
+   "sustentacao": "balanco",
+   "altura_m": 11,
+   "notas": "Só a principal coberta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#b8b4ab",
+   "cor2": "#e5c22a",
+   "descricao": "O concreto cinza.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#b3b0a8",
+    "#1f7a3a"
+   ],
+   "padrao": "misto",
+   "texto": "Concreto cinza com o verde"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "montanhas",
+   "agua": "nenhuma",
+   "descricao": "Em Kennedy, no sudoeste de Bogotá, entre os prédios coloridos e os morros (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 19.0,
+  "foto_confere": true,
+  "notas": "O estádio de Techo, reformado em 2010–11 (Wikipédia: 10.000 lugares; a base dá 8.000).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Estadio_Metropolitano_de_Techo",
+   "http://www.wikidata.org/wiki/Q5400377",
+   "https://www.openstreetmap.org/way/28282671",
+   "foto do TM (co-fortaleza-ceif.jpg)"
+  ],
+  "confianca": "media"
+ }
+]
