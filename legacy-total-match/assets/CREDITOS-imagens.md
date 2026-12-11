@@ -5910,6 +5910,22 @@ derivative work: Edwod2001 (talk) — CC BY-SA 2.0 — https://commons.wikimedia
 - `fr2-nantes.jpg` (, fr2/Nantes) — autor no Commons — Wikipedia (ver página) — https://en.wikipedia.org/wiki/Stade_de_la_Beaujoire
 - `de2-1-fc-heidenheim.jpg` (, de2/1. FC Heidenheim) — autor no Commons — Wikipedia (ver página) — https://en.wikipedia.org/wiki/Voith-Arena
 
+## Estádios — fundos do menu (fotos do Pexels)
+Fotos genéricas de estádio dos fundos do menu e das redes sociais do jogo (`assets/estadios/st-<número>.jpg`, o número é o da foto
+no Pexels). Licença do Pexels (https://www.pexels.com/license/): uso livre, inclusive comercial, sem atribuição obrigatória; o
+autor fica registrado aqui. Cada foto conferida pela página dela em 11/12/2026; a do Morumbi de antes (Pexels 9735500) saiu do
+Pexels e foi trocada por outra do Morumbi (34304582).
+- `st-270085.jpg` (Camp Nou cheio, Barcelona) — Pixabay — Licença do Pexels — https://www.pexels.com/photo/soccer-stadium-270085/
+- `st-1171084.jpg` (o campo visto de cima, com o jogo) — Mike — Licença do Pexels — https://www.pexels.com/photo/aerial-view-of-soccer-field-1171084/
+- `st-10287243.jpg` (arquibancada vazia de cadeiras vermelhas) — El gringo photo — Licença do Pexels — https://www.pexels.com/photo/an-empty-stadium-10287243/
+- `st-10463656.jpg` (torcida num estádio inglês) — Tembela Bohle — Licença do Pexels — https://www.pexels.com/photo/sport-fans-inside-a-soccer-stadium-10463656/
+- `st-17071576.jpg` (torcida no estádio) — Willian Santos — Licença do Pexels — https://www.pexels.com/photo/soccer-fans-in-the-stadium-17071576/
+- `st-17779076.jpg` (estádio de Bury visto do alto) — Mylo Kaye — Licença do Pexels — https://www.pexels.com/photo/football-stadium-seen-from-above-17779076/
+- `st-30651230.jpg` (estádio iluminado à noite, com torcida) — George Zografidis — Licença do Pexels — https://www.pexels.com/photo/illuminated-soccer-stadium-at-night-with-crowd-30651230/
+- `st-399187.jpg` (campo iluminado à noite, Norrtälje) — Jonathan Petersson — Licença do Pexels — https://www.pexels.com/photo/green-football-field-399187/
+- `st-6295431.jpg` (estádio vazio de cadeiras vermelhas, Brasília) — Leandro Sales — Licença do Pexels — https://www.pexels.com/photo/an-empty-football-stadium-6295431/
+- `st-34304582.jpg` (o Morumbi visto do alto, São Paulo) — Caio Cezar — Licença do Pexels — https://www.pexels.com/photo/aerial-view-of-morumbi-stadium-in-sao-paulo-brazil-34304582/
+
 ## Avatares (retratos de pessoas, redes sociais)
 - `avatares/a1.jpg` (, ) — Autumn Goodman auttgood — CC0 — https://commons.wikimedia.org/wiki/File:Mother_Nature,_Summer_(Unsplash).jpg
 - `avatares/a2.jpg` (, ) — A. Xromatik axromatik — CC0 — https://commons.wikimedia.org/wiki/File:Black_and_white_portrait_(Unsplash).jpg
