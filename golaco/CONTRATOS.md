@@ -8064,9 +8064,11 @@ Uma liga por PR, na ordem en, es, it, de, fr, pt, ar, nl (a 1ª: a Premier Leagu
   o 1º lugar na galeria DA LIGA, o C20 em zero) e a folha das escolhidas olhada (`folha_escolhidas.py`). A 1ª passada é a foto do TM
   em resolução maior (`fotos_candidatas.py BUSCA_SO_TM=1`, a régua da foto do TM); a 2ª, a busca inteira para quem ficou sem.
 - **A identidade da foto do TM** (`identidade_tm.py`): a foto do TM é a referência de identidade; antes de uma liga entrar, a foto
-  principal do item do Wikidata de cada jogador contra a do TM, e as duvidosas olhadas. A foto do TM que é de outra pessoa sai do TM
-  (o arquivo, a linha do `CREDITOS-imagens.md`, a entrada do `photo-index.js` e a cor do `cores-jogadores.json`; a altura do
-  `fisico.js` fica: vem do item do Wikidata do jogador).
+  principal do item do Wikidata de cada jogador contra a do TM, e as duvidosas olhadas. Sem a P18 (na es, 11 das 16 erradas), a
+  página do arquivo (a descrição, as categorias e o item do Wikidata da categoria) e a idade (a do TM × o nascimento do item); as
+  fotos parecidas demais entre dois jogadores (`--pares`). A foto do TM que é de outra pessoa sai do TM (o arquivo, a linha do
+  `CREDITOS-imagens.md`, a entrada do `photo-index.js` e a cor do `cores-jogadores.json`; a altura do `fisico.js` fica: vem do
+  item do Wikidata do jogador).
 - **Testes**: `teste-rostos-reais` (as ligas da lista; a que falta reprova no R1), `teste-cabelos` A5 (cada liga), `teste-corpo-tela`
   C4b (`--so-ligas`: um clube da en em casa e um do br fora, edição pro, todos com a foto no pedido — todos os rostos carregam com a
   forma, cada um da pasta da liga dele, nenhum pedido com erro, o jogador com o nome trocado e a foto do TM no `foto` tem o rosto
