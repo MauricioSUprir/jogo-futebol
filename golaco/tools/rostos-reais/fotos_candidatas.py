@@ -130,8 +130,10 @@ def info_arquivo(titulo):
         m = re.search(r'exif-datetimeoriginal"><th>[^<]*</th><td>[^<]*?(\d{1,2}) (\w+) (\d{4})', s)
         if m and m.group(2).lower() in MESES:
             r['data'] = (int(m.group(3)), MESES.index(m.group(2).lower()) + 1, int(m.group(1))); r['fonte_data'] = 'EXIF'
-    m = re.search(r'licensetpl(?:_|&#95;)short"[^>]*>([^<]*)<', s)
-    r['licenca'] = html.unescape(m.group(1)).strip() if m else ''
+    # a licença dupla (o GFDL com uma CC na mesma página, "License migration redundant"): vale a CC (o Kempf na it e o Götze, o
+    # Silas e o Stöger na de saíam "GFDL" e eram corrigidos à mão nos créditos)
+    lics = [html.unescape(x).strip() for x in re.findall(r'licensetpl(?:_|&#95;)short"[^>]*>([^<]*)<', s)]
+    r['licenca'] = next((x for x in lics if re.match(r'cc', x, re.I)), lics[0] if lics else '')
     m = re.search(r'fileinfotpl(?:_|&#95;)aut"[^>]*>[^<]*</td>\s*<td[^>]*>(.*?)</td>', s, re.S)
     r['autor'] = autor_da_celula(m.group(1)) if m else ''
     return r

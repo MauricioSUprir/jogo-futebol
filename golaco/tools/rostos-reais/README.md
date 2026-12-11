@@ -257,6 +257,32 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
    - **O tom lavado** (o rosto da textura bem mais claro que a foto, na pele média ou escura: o Curtis Jones, o Pierre Kalulu e o
      Djibril Sow) só aparece olhando a folha ou no jogo: a régua não compara o tom da textura com a foto do TM (o C35 é o rosto × o
      corpo, os dois tirados da textura).
+   - **A Bundesliga (`de`, 11/12; a 4ª das outras ligas).** 49 rostos de 275 fotos do TM (as 282 menos as 7 de outras pessoas,
+     tiradas do TM), em 17 dos 18 clubes (o Elversberg sem nenhum):
+     - 37 da 1ª passada: 99 com candidata (85 pela grande, 16 pela de 220², antes de tirar as erradas: 101), 76 passaram na régua e
+       a folha recusou 39; das 37, só o Götze vem da de 220²;
+     - 12 da busca inteira com a categoria e da 2ª volta de 40: 62 jogadores com candidata (89 candidatas), 28 passaram na régua e a
+       folha recusou 14;
+     - depois da rodada saíram mais 2, olhando os closes do jogo: o Jonathan Tah (o tom lavado, que a folha deixou passar) e o Manuel
+       Neuer (a foto na sombra, a pele L* 48: o rosto escuro no jogo e o 2º da galeria).
+     No render, SFace 0,075 (a cabeça genérica) → 0,456, ≥ 0,40 0% → 84%, confusão 274/275 → 0/49; no jogo, 0,506 (os 12 de outra
+     foto: 0,475; os 37 da foto do TM: 0,524), confusão 2/49 (o Willi Orbán 2º por 0,006 e o Arthur por 0,016). Manchas v2 mediana
+     1,63% e p90 4,24%; C35 mediana 0,64; C20 zero; a pasta `de` com 2,26 MB. O cabelo das 275 fotos olhado (186 penteados mudados) e
+     13 cores trocadas.
+   - **As 7 fotos erradas da de** (todas as 282 com P18; a P18 igual à foto do TM em 208): três RECORTES de uma foto com dois
+     jogadores que pegaram o outro (o Vladimír Coufal era o Hamad Al-Qallaf, do Kuwait; o Bilal El Khannouss, o Danilo; o Derrick
+     Köhn, o Nicolas Feldhahn), dois homônimos de OUTRA profissão (o Sven Michel era o jogador de curling suíço; o Moussa Sylla, um
+     ator francês) e dois da MESMA (o Marin Ljubičić de 1988 e o Hiroki Ito de 1978). As 7 tinham o SFace contra a P18 abaixo de 0,16,
+     e a página do arquivo (a descrição e a categoria) confirmou cada uma. O título que cita dois jogadores ("Hamad Al Qallaf,
+     Vladimír Coufal …(cropped)") é o sinal: o recorte pode ser do outro.
+   - **O olhar de lado** (a íris longe do meio do olho na foto) fica gravado na pele e passa na régua: no jogo o olho parece torto. A
+     folha da de recusou 10 por isso (o Stanišić, o Alexander Meyer, o Ryerson, o Matanović, o Ginter, o Stöger, o Undav, o Scally, o
+     Olise e o Harry Kane; os quatro primeiros entraram com outra foto da busca); o leve (o Aouchiche, o Götze) ficou.
+   - **O cabelo também se confere no jogo.** Os dreads da biblioteca são longos: as tranças nagô rentes (o Tillman, o Agyekum) ficam
+     no degradê e os twists curtos (o Tapsoba, o Danny da Costa, o Nkunku, o Junior Adamu) no curto cacheado. A cor do cabelo rente
+     pega o fundo claro ou a pele (o Sheraldo Becker saía grisalho): a curadoria troca a cor (`cor`), como no br.
+   - **A licença dupla na busca** (11/12): com o GFDL e uma CC na mesma página ("License migration redundant"), o
+     `fotos_candidatas.py` passa a escrever a CC (o Götze, o Silas e o Stöger da de; o Kempf da it tinha sido corrigido à mão).
 5. **`avaliar_sface.py`: a medida.** O SFace entre o render de frente da cabeça com o rosto (e a forma) e a foto do TM; a
    confusão contra a galeria de todas as fotos do TM da liga. `--sem-forma` mede a cabeça única.
 
