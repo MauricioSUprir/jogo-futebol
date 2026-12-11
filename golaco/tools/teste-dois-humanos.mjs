@@ -15,9 +15,10 @@
 //  D) o bit IA (entradaDemoPartida(m, time): a IA joga pelo controlado daquele time) — D1 m.iaJoga de cada time segue a
 //     entrada DELE a cada passo; D2 IA × humano (um lado só com o bit IA, a partida inteira, e o espelho): acaba, o lado
 //     da IA cobra sem esperar o prazo do humano e joga (passes e chutes) — a hora da cobrança é a em que ela COMEÇA (com a
-//     corrida do item 70, a corrida que sai da espera; sem ela, a bola que rola): a corrida do goleiro no tiro de meta curto
-//     que muda de alvo no meio leva até ~2 s e a bola rolava depois do prazo com a cobrança começada aos 4 s (11/12, achado
-//     com a queda do item 76, que mudou o caminho de uma partida);
+//     corrida do item 70, a corrida que sai da espera; sem ela, a bola que rola): a bola rolava depois do prazo com a
+//     cobrança começada aos 4 s (11/12, achado com a queda do item 76, que mudou o caminho de uma partida) — a corrida do
+//     goleiro no tiro de meta curto da IA pelo controlado saía do ponto do longo da pessoa (1,68 s; item 143: agora do curto,
+//     1,18 s, o C12 do teste-corrida-cobranca);
 //  E) criarPartida: com humanos [0, 1] os dois controlados são os cobradores da saída, a trava não vale e m.timeHumano é o
 //     MEU lado; com humanos [h] (e o padrão) a mesma partida de 1 humano, bit a bit; entradaDemoPartida(m) = a do
 //     m.timeHumano.

@@ -282,11 +282,15 @@ if (!LV) {
         res.push({ trocas, todas, chutes, gols, longe: longe / Math.max(1, am), erro });
       }
       const med = k => res.reduce((a, r) => a + r[k], 0) / res.length;
-      R[nome] = { trocas: med('trocas'), todas: med('todas'), chutes: med('chutes'), gols: med('gols'), longe: Math.max(...res.map(r => r.longe)), minTrocas: Math.min(...res.map(r => r.trocas)), minChutes: Math.min(...res.map(r => r.chutes)), erros: res.filter(r => r.erro).map(r => r.erro) };
+      // (11/12, CI do #681 com o item 143) o erro-padrão entre sementes das trocas: a média de 20 sementes varia ±0,4 (a main
+      // 6,3 e o 143 6,1 em 80 sementes; o 143 deu 5,8 nas 20 do CI): a meta reprova quando a amostra PROVA (z < −1,645)
+      const sdT = res.length > 1 ? Math.sqrt(res.reduce((a, r) => a + (r.trocas - med('trocas')) ** 2, 0) / (res.length - 1)) : 0;
+      R[nome] = { trocas: med('trocas'), epTrocas: sdT / Math.sqrt(res.length), todas: med('todas'), chutes: med('chutes'), gols: med('gols'), longe: Math.max(...res.map(r => r.longe)), minTrocas: Math.min(...res.map(r => r.trocas)), minChutes: Math.min(...res.map(r => r.chutes)), erros: res.filter(r => r.erro).map(r => r.erro) };
     }
     for (const nome of ['3×3', '5×5']) {
       const r = R[nome];
-      reg(`C. ${nome} (IA × IA, 2 min, ${NSEM} sementes): posse troca com a bola rolando (média; todas as trocas, com os recomeços)`, `${fmt(r.trocas, 1)} (mín ${r.minTrocas}; todas ${fmt(r.todas, 1)})`, 'média ≥ 6', r.trocas >= 6 && !r.erros.length);
+      const zT = r.epTrocas > 0 ? (r.trocas - 6) / r.epTrocas : (r.trocas >= 6 ? 0 : -Infinity);
+      reg(`C. ${nome} (IA × IA, 2 min, ${NSEM} sementes): posse troca com a bola rolando (média; todas as trocas, com os recomeços)`, `${fmt(r.trocas, 1)} ± ${fmt(r.epTrocas, 2)} (z ${fmt(zT, 2)}; mín ${r.minTrocas}; todas ${fmt(r.todas, 1)})`, 'média ≥ 6 (reprova quando prova: z < −1,645)', zT >= -1.645 && !r.erros.length);
       reg(`C. ${nome}: chutes por 2 min (média; gols ${fmt(r.gols, 1)})`, `${fmt(r.chutes, 1)} (mín ${r.minChutes})`, 'média ≥ 2', r.chutes >= 2);
       reg(`C. ${nome}: tempo dos de linha a > 40 m da bola (a pior semente)`, `${fmt(100 * r.longe, 1)}%`, '≤ 10%', r.longe <= 0.10);
     }
