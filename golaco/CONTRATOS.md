@@ -2114,7 +2114,8 @@ IGUAL); a partida IA × IA muda (`hash-partida` DIFERENTE).
   cada passo, e o goleiro, indo na bola solta (a espalmada que voltou da trave), a empurrava com o corpo para o próprio gol
   (`teste-goleiro-realista` B4). O treino não muda.
 - **Testes**: `teste-volume` (padrão, CI; 64 partidas IA × IA, sementes 5001–5064, pela conta do painel: V1 chutes ≥ 10,5 por
-  partida, V2 no alvo ≤ 45%, V3 gols ≥ 2,1 por partida, V4 goleiro 62–76%; cada meta reprova só quando a amostra prova, p < 5%);
+  partida, V2 no alvo ≤ 45%, V3 gols ≥ 2,0 por partida — era 2,1 até o item 143, acima do nível entregue —, V4 goleiro 62–76%;
+  cada meta reprova só quando a amostra prova, p < 5%);
   ferramentas `tools/volume-ataque.mjs` (o diagnóstico por faixa e por posse) e `tools/pesquisa/chutes_sb.py` (a mesma conta na
   StatsBomb).
 

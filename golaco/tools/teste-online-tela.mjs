@@ -820,6 +820,24 @@ async function secaoVolta() {
      */
     async function recarrega(p, outro, prazo = 180000) {
       const visto = { avisos: new Set(), wo: 0, carregando: new Set() };
+      // (CI do #681) o aviso "Lado N está voltando à partida…" fica na tela só enquanto o outro refaz os passos (913 passos em
+      // 547 ms numa rodada): a vigia de 150 ms com duas leituras na página perdia a janela. Um MutationObserver no aviso anota
+      // TODO texto que ele mostrou (e se teve botão de W.O.), além da vigia.
+      await outro.evaluate(() => {
+        const a = document.getElementById('online-aviso');
+        window.__vigiaAviso?.obs?.disconnect();
+        const V = window.__vigiaAviso = { avisos: [], wo: 0, obs: null };
+        if (!a) return;
+        const anota = () => {
+          if (a.hidden) return;
+          const txt = a.textContent.slice(0, 90);
+          if (txt && !V.avisos.includes(txt)) V.avisos.push(txt);
+          if ([...a.querySelectorAll('button')].some(b => /W\.O\./.test(b.textContent))) V.wo++;
+        };
+        V.obs = new MutationObserver(anota);
+        V.obs.observe(a, { attributes: true, childList: true, subtree: true, characterData: true });
+        anota();
+      }).catch(() => {});
       const t = Date.now();
       let parar = false;
       const vigia = (async () => {
@@ -843,6 +861,8 @@ async function secaoVolta() {
       await esperar(800);
       parar = true;
       await vigia;
+      const obs = await outro.evaluate(() => { const V = window.__vigiaAviso; V?.obs?.disconnect(); return V ? { avisos: V.avisos, wo: V.wo } : null; }).catch(() => null);
+      if (obs) { for (const x of obs.avisos) visto.avisos.add(x); visto.wo += obs.wo; }
       visto.segundos = (Date.now() - t) / 1000;
       return { voltou, visto, depois: await ler(p) };
     }
