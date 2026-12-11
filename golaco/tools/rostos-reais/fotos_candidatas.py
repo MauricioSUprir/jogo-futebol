@@ -297,7 +297,8 @@ for arq in ALVOS:
         ent['boas'].append({'titulo': cnd['titulo'], 'data': list(cnd['data']), 'licenca': inf['licenca'], 'autor': inf['autor'], 'passada': 3, 'id': idv,
                             'pagina': inf['pagina'], 'av': av, 'arquivo': destino, 'fonte': 'commons'})
         if len(ent['boas']) >= NOK: break
-    if BUSCA_TM and tm_tit and not any(b['titulo'] == tm_tit for b in ent['boas']) and len(ent['boas']) < NOK:
+    # (11/12) a de 220² também respeita o BUSCA_EXCLUI: a foto do TM recusada na folha voltava pela de 220²
+    if BUSCA_TM and tm_tit and tm_tit not in EXCLUI and not any(b['titulo'] == tm_tit for b in ent['boas']) and len(ent['boas']) < NOK:
         img = cv2.imread(os.path.join(REF, arq)); av = avaliar(img) if img is not None else None
         ent['vistos'].append({'titulo': tm_tit + ' (220² do TM)', 'data': (0, 0, 0), 'av': av, 'id': 1.0})
         inf = info_arquivo(tm_tit) if neutra_tm(av, 28) and not DOC.search(tm_tit) else None

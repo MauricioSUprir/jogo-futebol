@@ -83,6 +83,7 @@ CREDITOS-imagens.md).
 - `en-liverpool__milos-kerkez` (Milos Kerkez) — AFC Bournemouth — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AMilot_Kerkez_%28cropped%29.png — 2023 — foto do TM
 - `en-liverpool__rio-ngumoha` (Rio Ngumoha) — Timmy96 — CC0 — https://commons.wikimedia.org/wiki/File%3ARio_Ngumoha_04012026_%286%29.jpg — 2026
 - `en-liverpool__ryan-gravenberch` (Ryan Gravenberch) — crop by Sepguilherme — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3A2022-07-30_Fu%C3%9Fball%2C_M%C3%A4nner%2C_DFL-Supercup%2C_RB_Leipzig_-_FC_Bayern_M%C3%BCnchen_1DX_3342_by_Stepro_%28cropped%29.jpg — 2022
+- `en-liverpool__virgil-van-dijk` (Virgil van Dijk) — Mehdi Bolourian — CC BY 4.0 — https://commons.wikimedia.org/wiki/File%3ALiverpool_vs._Chelsea%2C_UEFA_Super_Cup_2019-08-14_05_%28Virgil_Van_Dijk%29.jpg — 2019
 - `en-manchester-city__abdukodir-khusanov` (Abdukodir Khusanov) — olympic.uz — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AAbdukodir_Khusanov_%28cropped%29.jpg — 2025
 - `en-manchester-city__ayyoub-bouaddi` (Ayyoub Bouaddi) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AAyyoub_Bouaddi_France_v_Morocco_9_July_2026-034.jpg — 2026
 - `en-manchester-city__elliot-anderson` (Elliot Anderson) — YantsImages — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AElliot_Anderson_8_England_v_Ghana_at_2026_Fifa_World_Cup_by_YantsImages_01.jpg — 2026
@@ -117,7 +118,9 @@ CREDITOS-imagens.md).
 - `en-sunderland__jules-ahoka` (Jules Ahoka) — Timmy96 — CC0 — https://commons.wikimedia.org/wiki/File%3AJules_Ahoka_01082026_%285%29.jpg — 2026
 - `en-sunderland__nilson-angulo` (Nilson Angulo) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ANilson_Angulo_Cote_D%27Ivoire_v_Ecuador_14_June_2026-32.jpg — 2026 — foto do TM
 - `en-sunderland__noah-sadiki` (Noah Sadiki) — 13tez — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ANoah_Sadiki_versus_Real_Betis_2nd_August_2025.jpg — 2025
+- `en-sunderland__thomas-meunier` (Thomas Meunier) — Кирилл Венедиктов — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AThomas_Meunier.jpg — 2018
 - `en-tottenham__andy-robertson` (Andy Robertson) — Анна Джалалян — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AAndrew_Robertson_v_Russia_2019.jpg — 2019
 - `en-tottenham__lucas-bergvall` (Lucas Bergvall) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ALucas_Bergvall_France_v_Sweden_6.30.26-050.jpg — 2026
 - `en-tottenham__marcos-senesi` (Marcos Senesi) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AMarcos_Senesi_Argentina_v_Egypt_7_July_2026-024.jpg — 2026
+- `en-tottenham__pedro-porro` (Pedro Porro) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3APedro_Porro_France_v_Spain_7.24.26-022.jpg — 2026
 - `en-tottenham__richarlison` (Richarlison) — Assembleia Legislativa do Espírito Santo — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3ARicharlison_%C3%A9_homenageado_na_ALES_%2810.July.2019%29_08_%28cropped%29.jpg — 2019

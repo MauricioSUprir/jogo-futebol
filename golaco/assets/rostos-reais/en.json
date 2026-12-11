@@ -2963,6 +2963,44 @@
 ]
 }
 },
+"en-liverpool__virgil-van-dijk": {
+"nome": "Virgil van Dijk",
+"pele": "#bf9d7e",
+"foto": {
+"titulo": "File:Liverpool vs. Chelsea, UEFA Super Cup 2019-08-14 05 (Virgil Van Dijk).jpg",
+"data": [
+2019,
+8,
+14
+],
+"autor": "Mehdi Bolourian",
+"licenca": "CC BY 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3ALiverpool_vs._Chelsea%2C_UEFA_Super_Cup_2019-08-14_05_%28Virgil_Van_Dijk%29.jpg",
+"av": {
+"yaw": 0.2,
+"pitch": -6.0,
+"roll": 0.7,
+"sorriso": 0.0,
+"boca": 0.04,
+"bico": 0.0,
+"piscada": 0.23,
+"io": 188.8
+},
+"id": 0.651,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 202.4,
+"io": 190.3
+}
+},
+"forma": {
+"res": 0.0041,
+"olhos": [
+0.92,
+0.92
+]
+}
+},
 "en-manchester-city__abdukodir-khusanov": {
 "nome": "Abdukodir Khusanov",
 "pele": "#c59377",
@@ -4255,6 +4293,44 @@
 ]
 }
 },
+"en-sunderland__thomas-meunier": {
+"nome": "Thomas Meunier",
+"pele": "#b6895f",
+"foto": {
+"titulo": "File:Thomas Meunier.jpg",
+"data": [
+2018,
+7,
+13
+],
+"autor": "Кирилл Венедиктов",
+"licenca": "CC BY-SA 3.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3AThomas_Meunier.jpg",
+"av": {
+"yaw": -1.2,
+"pitch": 10.7,
+"roll": 1.1,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.02,
+"piscada": 0.06,
+"io": 280.7
+},
+"id": 0.642,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 892.6,
+"io": 239.9
+}
+},
+"forma": {
+"res": 0.0033,
+"olhos": [
+1.031,
+1.032
+]
+}
+},
 "en-tottenham__andy-robertson": {
 "nome": "Andy Robertson",
 "pele": "#c8b09e",
@@ -4366,6 +4442,44 @@
 "olhos": [
 0.964,
 0.967
+]
+}
+},
+"en-tottenham__pedro-porro": {
+"nome": "Pedro Porro",
+"pele": "#d19f71",
+"foto": {
+"titulo": "File:Pedro Porro France v Spain 7.24.26-022.jpg",
+"data": [
+2026,
+7,
+14
+],
+"autor": "Bryan Berlin",
+"licenca": "CC BY-SA 4.0",
+"pagina": "https://commons.wikimedia.org/wiki/File%3APedro_Porro_France_v_Spain_7.24.26-022.jpg",
+"av": {
+"yaw": 15.2,
+"pitch": -6.9,
+"roll": 1.5,
+"sorriso": 0.0,
+"boca": 0.0,
+"bico": 0.01,
+"piscada": 0.08,
+"io": 215.5
+},
+"id": 0.706,
+"fonte": "commons",
+"qualidade": {
+"nitidez": 709.9,
+"io": 219.8
+}
+},
+"forma": {
+"res": 0.0035,
+"olhos": [
+0.998,
+0.991
 ]
 }
 },
