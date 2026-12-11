@@ -422,7 +422,10 @@ const nomeFam = [...R.familias.keys()];
   // os sem forma: a lotação (a capacidade real ÷ a da grade do Golaço) na torcida; a Alta com o público 1 desenha no
   // máximo os lugares de verdade mais as fileiras da frente (a TV)
   const capG = CD.gradeGolaco().capacidade;
-  const caps = semForma.map(([, e]) => Number(e.capacidade)).filter(Number.isFinite).sort((a, b) => a - b);
+  // (desde o lote 5 do item 55 nenhum estádio da base fica sem forma: a conta da lotação na geometria do Golaço continua — o
+  // `?estadioTM=0` e a forma que não carrega —, medida nas capacidades dos últimos sem forma, de 2.500 a 9.534 lugares)
+  const capsBase = semForma.map(([, e]) => Number(e.capacidade)).filter(Number.isFinite);
+  const caps = (capsBase.length ? capsBase : [2500, 5000, 8000, 9534]).sort((a, b) => a - b);
   const testes = [caps[0], pct(caps, 0.25), pct(caps, 0.5), pct(caps, 0.9)];
   const res = [];
   let ok = true;

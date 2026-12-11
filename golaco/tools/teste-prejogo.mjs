@@ -57,6 +57,9 @@
 //      o Maracanã (16/10: a forma própria, tigela oval com o anel de cobertura, estadio-planta.js + render/estadio-real.js):
 //      o estádio achado na base com o desenho dele (o Maracanã com a forma dele carregada), cada plano com cor, ≤ 40
 //      chamadas e ≤ 130 mil triângulos, a marquise escondida só no pré-jogo da 'nenhuma' (de volta no jogo) e 0 erros.
+//      Desde o lote 5 do item 55 todo estádio da base tem forma: o Suppici e o BUKO ("sem forma", o Estádio Golaço nas cores
+//      dele) passam pelo caminho de quando a forma NÃO carrega — o js/estadio-generico.js servido com a planta nula (o resto
+//      do módulo é o de verdade), a reserva de identidade-pagina.js —, e o desenho é o mesmo de antes.
 //  16) (item 110) a FOTO da edição pro nas cartas da escalação: no PC (1280×720, 1920×1080) 10/11 cartas de cada folha com a foto
 //      carregada ao lado do número, tudo dentro da carta, a folga e nenhum nome cortado; no celular (844×390), nenhuma foto (--so-foto).
 // Na versão publicada não há pré-jogo (reprova no item 1).
@@ -791,12 +794,21 @@ try {
     const baseEst = JSON.parse(fs.readFileSync(path.join(raiz, 'assets', 'tm', 'estadios.json'), 'utf8')).estadios;
     const famAflitos = baseEst.aflitos?.forma?.familia ?? null;
     const CASOS_TM = [['Estadio Alberto Suppici', 'concreto', 'nenhuma'], ['BUKO Stadion', 'vidro', 'parcial'], ['Maracanã', 'concreto', 'total', 'tigela'], ['Aflitos', baseEst.aflitos?.fachada_estilo ?? 'concreto', baseEst.aflitos?.cobertura ?? 'nenhuma', famAflitos]];
+    // os "sem forma" (o Estádio Golaço nas cores dele): desde o lote 5 do item 55 eles têm forma na base, e o desenho sem ela
+    // é o da forma que não carrega — o js/estadio-generico.js com a planta nula e o resto do módulo de verdade (?real); só nos
+    // casos cujo estádio tem forma na base e o caso não pede uma (com a rota, o Playwright desliga o cache HTTP)
+    const SEM_FORMA_STUB = "export * from './estadio-generico.js?real';\nexport function criarPlantaGenerica() { return null; }\n";
+    const ROTA_GENERICO = /\/js\/estadio-generico\.js$/;
+    const semFormaNaBase = nome => { const e = Object.values(baseEst).find(x => x.nome === nome); return !!(e?.forma && e.forma.entorno !== 'maracana'); };
     const ids = CASOS_TM.map((_, i) => `prejogo-tm-${i}`);
     const { navegador, contexto, pagina: pg, erros } = await abrir({ largura: 844, altura: 390, dpr: 2, toque: true });
     await contexto.addInitScript(lista => { for (const [k, v] of lista) try { localStorage.setItem(k, v); } catch (_) { /* nada */ } },
       CASOS_TM.map(([nome], i) => ['tm3d:pedido:' + ids[i], JSON.stringify({ ...PED_A, id: ids[i], edicao: 'pro', home: { ...PED_A.home, stadium: nome } })]));
     for (const [i, [nome, estilo, cob, forma = null]] of CASOS_TM.entries()) {
       const nErros = erros.length;
+      const stub = !forma && semFormaNaBase(nome);
+      if (stub) await contexto.route(ROTA_GENERICO, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: SEM_FORMA_STUB }));
+      else await contexto.unroute(ROTA_GENERICO).catch(() => {});
       await pg.goto(`${srv.url}?tm=${ids[i]}&prejogo=1&semente=${SEMENTE}&q=media&hora=dia&toque=1`, { waitUntil: 'load' });
       await pg.waitForFunction(() => window.__golaco && window.__golaco.pronto && (window.__golaco.sobDemanda?.ja() ?? true), null, { timeout: 180000 });
       const est = await pg.evaluate(() => {

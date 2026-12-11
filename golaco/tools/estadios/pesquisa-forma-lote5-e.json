@@ -1,0 +1,503 @@
+[
+ {
+  "chave": "al majma ah sports city stadium",
+  "lote": 5,
+  "nome_oficial": "Al-Majma'ah Sports City Stadium",
+  "capacidade": 8000,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "abertos",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna principal",
+    "aneis": 2,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A grande de concreto bege, de dois anéis, sob a cobertura em balanço (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A do outro lado, baixa e descoberta."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada: a curva da pista."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "trelica",
+   "altura_m": 18,
+   "notas": "Só a principal coberta, com as treliças escuras (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8c3a0",
+   "cor2": "#8c9096",
+   "descricao": "O concreto bege da tribuna com os pilares de canto (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#8c9096",
+    "#1d4f91"
+   ],
+   "padrao": "misto",
+   "texto": "Cinza com o azul (a foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "outro",
+    "descricao": "A pista cinza em volta do campo (a foto do TM)",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na cidade esportiva de Al-Majma'ah, entre as palmeiras e o deserto (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 7.0,
+  "foto_confere": true,
+  "notas": "A antiga Prince/King Salman Sports City (Wikipédia: 6.843 lugares, reformado em 2025), a casa do Al-Fayha e do Al-Faisaly: a tribuna grande coberta e a pista (a foto do TM).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Majmaah_Sports_City_Stadium",
+   "http://www.wikidata.org/wiki/Q7244241",
+   "https://www.openstreetmap.org/way/1364817854",
+   "foto do TM (sa-al-fayha.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "al majma ah sports city",
+  "lote": 5,
+  "nome_oficial": "Al-Majma'ah Sports City Stadium",
+  "capacidade": 6266,
+  "tipo": "pista",
+  "planta": "oval",
+  "cantos": "abertos",
+  "pista_atletismo": true,
+  "recuo_m": {
+   "lateral": 14,
+   "fundo": 0
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna principal",
+    "aneis": 2,
+    "altura_m": 14,
+    "profundidade_m": 18,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A grande de concreto bege, de dois anéis, sob a cobertura em balanço (a foto do TM)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "A do outro lado, baixa e descoberta."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Curva",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada: a curva da pista."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Curva",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#5b6266",
+   "sustentacao": "trelica",
+   "altura_m": 18,
+   "notas": "Só a principal coberta, com as treliças escuras (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#d8c3a0",
+   "cor2": "#8c9096",
+   "descricao": "O concreto bege da tribuna com os pilares de canto (a foto do TM).",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#8c9096",
+    "#1d4f91"
+   ],
+   "padrao": "misto",
+   "texto": "Cinza com o azul (a foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "outro",
+    "descricao": "A pista cinza em volta do campo (a foto do TM)",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Na cidade esportiva de Al-Majma'ah, entre as palmeiras e o deserto (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 7.0,
+  "foto_confere": true,
+  "notas": "O mesmo estádio da entrada de cima (o Al-Faisaly também joga nele; a base tem as duas chaves): a mesma forma, com a capacidade desta.",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Majmaah_Sports_City_Stadium",
+   "http://www.wikidata.org/wiki/Q7244241",
+   "https://www.openstreetmap.org/way/1364817854",
+   "foto do TM (sa-al-faisaly.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "al hazem club stadium",
+  "lote": 5,
+  "nome_oficial": "Al-Hazem Club Stadium",
+  "capacidade": 8000,
+  "tipo": "inglesa",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 8,
+   "fundo": 8
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 13,
+    "profundidade_m": 19,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A comprida coberta, de degraus cinza com a faixa de cadeiras coloridas em cima (a foto do TM; OSM: 97 × 15 m)."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Tribuna",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 10,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fundo",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Sem arquibancada."
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fundo",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#d9d9d9",
+   "sustentacao": "balanco",
+   "altura_m": 11,
+   "notas": "Só a tribuna coberta (a foto do TM)."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e2dccd",
+   "cor2": "#c0392b",
+   "descricao": "O concreto bege com o vermelho do Al-Hazem.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#8a8d91",
+    "#d23a2a",
+    "#fde100",
+    "#1d4f91"
+   ],
+   "padrao": "setores",
+   "texto": "Degraus cinza e a faixa de cadeiras vermelhas, amarelas e azuis (a foto do TM)"
+  },
+  "marcas_proprias": [
+   {
+    "tipo": "outro",
+    "descricao": "O piso vermelho em volta do campo (a foto do TM)",
+    "posicao": ""
+   }
+  ],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Ar Rass, na planície de Al-Qassim (a foto do TM).",
+   "marcos": []
+  },
+  "orientacao_graus": 139.6,
+  "foto_confere": true,
+  "notas": "O estádio do Al-Hazem, também do Al-Kholood (Wikidata: 3.000 lugares; a base dá 8.000); o recuo dos fundos a 8 m. Profundidades × 1,6 pela capacidade (a grade do jogo ficava em 0,52 da capacidade).",
+  "fontes": [
+   "https://en.wikipedia.org/wiki/Al-Hazem_Club_Stadium",
+   "http://www.wikidata.org/wiki/Q4704017",
+   "https://www.openstreetmap.org/way/291221534",
+   "https://www.openstreetmap.org/way/291221415",
+   "foto do TM (sa-al-kholood.jpg)"
+  ],
+  "confianca": "media"
+ },
+ {
+  "chave": "stade ahmed fana",
+  "lote": 5,
+  "nome_oficial": "Stade Ahmed Fana",
+  "capacidade": 3000,
+  "tipo": "pequeno",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 10
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A tribuna coberta."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gradins",
+    "aneis": 1,
+    "altura_m": 4,
+    "profundidade_m": 6,
+    "coberta": false,
+    "camarotes": false,
+    "notas": "Os degraus de concreto."
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fond",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fond",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e0e0e0",
+   "sustentacao": "balanco",
+   "altura_m": 9,
+   "notas": "Só a tribuna coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#ddd6c8",
+   "cor2": "#b8b0a0",
+   "descricao": "O concreto bege.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#bdb8ae",
+    "#1f7a3a"
+   ],
+   "padrao": "misto",
+   "texto": "Concreto com o verde"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "urbano_denso",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Dcheïra El Jihadia, na grande Agadir, entre as escolas e os prédios (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 160.4,
+  "foto_confere": false,
+  "notas": "O campo municipal de Dcheïra (OSM: o contorno do complexo, 195 × 173 m; a pista do OSM é de outro campo). Sem foto no TM: as cores da base.",
+  "fontes": [
+   "https://www.openstreetmap.org/way/381289033",
+   "https://www.openstreetmap.org/relation/6440915"
+  ],
+  "confianca": "baixa"
+ },
+ {
+  "chave": "ahmed choukri stadium",
+  "lote": 5,
+  "nome_oficial": "Stade Ahmed Choukri",
+  "capacidade": 2500,
+  "tipo": "pequeno",
+  "planta": "retangular",
+  "cantos": "abertos",
+  "pista_atletismo": false,
+  "recuo_m": {
+   "lateral": 6,
+   "fundo": 10
+  },
+  "arquibancadas": [
+   {
+    "lado": "principal",
+    "nome": "Tribune",
+    "aneis": 1,
+    "altura_m": 6,
+    "profundidade_m": 8,
+    "coberta": true,
+    "camarotes": true,
+    "notas": "A tribuna única coberta."
+   },
+   {
+    "lado": "oposta",
+    "nome": "Gradins",
+    "aneis": 1,
+    "altura_m": 3,
+    "profundidade_m": 4,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_a",
+    "nome": "Fond",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   },
+   {
+    "lado": "fundo_b",
+    "nome": "Fond",
+    "aneis": 1,
+    "altura_m": 0,
+    "profundidade_m": 0,
+    "coberta": false,
+    "camarotes": false,
+    "notas": ""
+   }
+  ],
+  "cobertura": {
+   "tipo": "parcial",
+   "material": "metal",
+   "cor": "#e8e8e8",
+   "sustentacao": "balanco",
+   "altura_m": 9,
+   "notas": "Só a tribuna coberta."
+  },
+  "fachada": {
+   "estilo": "concreto",
+   "cor": "#e6e2d8",
+   "cor2": "#1f8a4a",
+   "descricao": "Concreto claro com o verde do RCA Zemamra.",
+   "led": null
+  },
+  "cadeiras": {
+   "cores": [
+    "#1f8a4a",
+    "#f2f2f0"
+   ],
+   "padrao": "misto",
+   "texto": "Verde e branco do RCA Zemamra"
+  },
+  "marcas_proprias": [],
+  "entorno": {
+   "tipo": "campo_aberto",
+   "relevo": "plano",
+   "agua": "nenhuma",
+   "descricao": "Em Zemamra, cidade do interior na planície de Doukkala (OSM).",
+   "marcos": []
+  },
+  "orientacao_graus": 76.4,
+  "foto_confere": false,
+  "notas": "O estádio municipal de Zemamra (o item do Wikidata sem coordenada; o contorno do OSM 885702245). Sem foto no TM: as cores da base.",
+  "fontes": [
+   "https://www.openstreetmap.org/way/885702245"
+  ],
+  "confianca": "baixa"
+ }
+]
