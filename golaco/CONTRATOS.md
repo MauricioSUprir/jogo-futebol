@@ -8133,7 +8133,7 @@ mudam. Pesquisa: `PESQUISA-ETAPA5.md` "O físico de cada jogador".
 Uma liga por PR, na ordem en, es, it, de, fr, pt, ar, nl (a 1ª: a Premier League, `en`). SÓ DESENHO (`fecho-hash --diff` 0,
 `hash-igual` e `hash-partida` IGUAIS) e só na edição pro com o corpo humano.
 
-- **A lista**: `main.js LIGAS_ROSTOS` (hoje `['br', 'en', 'es', 'it', 'de', 'fr']`) é a única fonte. O `teste-rostos-reais` (R1–R9 e F2–F7 por liga;
+- **A lista**: `main.js LIGAS_ROSTOS` (hoje `['br', 'en', 'es', 'it', 'de', 'pt', 'fr']`) é a única fonte. O `teste-rostos-reais` (R1–R9 e F2–F7 por liga;
   o F1, o molde, uma vez), o `teste-cabelos` A5 e o `teste-corpo-tela` C20/C34/C35 leem a lista de lá. Liga nova = a entrada na
   lista + os assets + a cobertura mínima dela no F7 (`MIN_ROSTOS`) e no A5 (`MIN_FOTOS`).
 - **Só as ligas do pedido** (desde a 3ª liga, a La Liga; "Depende do dono" 56, L6): o jogo baixa o `<liga>.json` e o
@@ -8153,15 +8153,16 @@ Uma liga por PR, na ordem en, es, it, de, fr, pt, ar, nl (a 1ª: a Premier Leagu
 - **A escolha da foto** de uma liga nova: a régua do ROSTO NOVO de "as fotos melhores" (nitidez ≥ 60, manchas v2 ≤ 8%, SFace ≥ 0,25,
   o 1º lugar na galeria DA LIGA, o C20 em zero) e a folha das escolhidas olhada (`folha_escolhidas.py`); depois da rodada da liga,
   o `teste-rostos-reais` dela (a forma que estica um triângulo da pele além de 2,5×, o F4, sai: o Yann Bisseck na it) e os closes
-  do jogo olhados contra a foto do TM (o tom lavado ou escuro sai: o Jonathan Tah e o Manuel Neuer na de; as manchas escuras nas
-  bochechas também: o Désiré Doué na fr). A 1ª passada é a foto do TM
+  do jogo olhados contra a foto do TM (o tom lavado ou escuro sai: o Jonathan Tah e o Manuel Neuer na de; na cabeça careca, o crânio
+  mais claro que o rosto: o Seko Fofana na pt; as manchas escuras nas bochechas: o Désiré Doué na fr). A 1ª passada é a foto do TM
   em resolução maior (`fotos_candidatas.py BUSCA_SO_TM=1`, a régua da foto do TM); a 2ª, a busca inteira para quem ficou sem.
 - **A identidade da foto do TM** (`identidade_tm.py`): a foto do TM é a referência de identidade; antes de uma liga entrar, a foto
-  principal do item do Wikidata de cada jogador contra a do TM, e as duvidosas olhadas. Sem a P18 (na es, 11 das 16 erradas; na it, 4 das 5), a
+  principal do item do Wikidata de cada jogador contra a do TM, e as duvidosas olhadas. Sem a P18 (na es, 11 das 16 erradas; na it, 4 das 5; na pt, 5 das 6), a
   página do arquivo (a descrição, as categorias e o item do Wikidata da categoria) e a idade (a do TM × o nascimento do item); as
   fotos parecidas demais entre dois jogadores (`--pares`). O recorte de uma foto com DOIS jogadores no título pode ser do outro
-  (na de, 3 das 7 erradas: o Coufal era o Hamad Al-Qallaf); a P18 igual à foto do TM não prova nada quando o recorte errado É
-  a P18 (o Fredrik Oppegård na fr): as folhas do cabelo de toda a liga se olham sabendo quem é cada jogador. A foto do TM que é de outra pessoa sai do TM (o arquivo, a linha do
+  (na de, 3 das 7 erradas: o Coufal era o Hamad Al-Qallaf; na pt, o Borja Sainz era o Stefan Lainer, e só as categorias da
+  página citavam os dois); a P18 igual à foto do TM não prova nada quando o recorte errado É a P18 (o Fredrik Oppegård na fr): as
+  folhas do cabelo de toda a liga se olham sabendo quem é cada jogador. A foto do TM que é de outra pessoa sai do TM (o arquivo, a linha do
   `CREDITOS-imagens.md`, a entrada do `photo-index.js` e a cor do `cores-jogadores.json`; a altura do `fisico.js` fica: vem do
   item do Wikidata do jogador).
 - **Testes**: `teste-rostos-reais` (as ligas da lista; a que falta reprova no R1), `teste-cabelos` A5 (cada liga), `teste-corpo-tela`

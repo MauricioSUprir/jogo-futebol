@@ -1707,12 +1707,13 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
       acha e o recorte vai ao MediaPipe (e a identidade sai desse recorte, não do maior rosto da foto).
     - **O 429 do Commons tem duas origens**: a geração de miniatura (a largura que não está pronta; alguns segundos depois ela
       está) e as páginas (esperar mais); a página do arquivo só da candidata que passa nos filtros.
-- **Os rostos reais das outras ligas** (item 54, PRs #676, #680, #683 e #687; contrato "Rostos reais — as outras ligas (item 54)", `tools/rostos-reais/README.md` 4e; as escolhas no "Depende do dono" 56, 60, 63 e 67): uma liga por PR.
+- **Os rostos reais das outras ligas** (item 54, PRs #676, #680, #683, #687 e #689; contrato "Rostos reais — as outras ligas (item 54)", `tools/rostos-reais/README.md` 4e; as escolhas no "Depende do dono" 56, 60, 63, 67 e 69): uma liga por PR.
   - **A Premier League (`en`):** 116 rostos. No render, SFace 0,076 → 0,448 e confusão 445 → 0. No jogo, 0,501; os de outra foto, 0,446.
   - **A La Liga (`es`):** 77 rostos. No render, SFace 0,072 → 0,430 e confusão 254 → 0. No jogo, 0,510; os de outra foto, 0,495. A en foi a
     127 (a L7 e a busca de novo com a categoria). 16 fotos do TM da es eram de outras pessoas e saíram (TM v399).
   - **A Serie A (`it`):** 60 rostos. No render, SFace 0,074 → 0,423 e confusão 285 → 0. No jogo, 0,502; os de outra foto, 0,364 (confusão 2/60). 5 fotos do TM eram de outras pessoas e saíram (TM v402).
   - **A Bundesliga (`de`):** 49 rostos. No render, SFace 0,075 → 0,456 e confusão 274 → 0. No jogo, 0,506; os de outra foto, 0,475 (confusão 2/49). 7 fotos do TM eram de outras pessoas e saíram (TM v405).
+  - **A Liga Portugal (`pt`):** 11 rostos. No render, SFace 0,059 → 0,433 e confusão 103 → 0. No jogo, 0,510 (confusão 0/11). 6 fotos do TM eram de outras pessoas e saíram (TM v406).
   - **Só as ligas do pedido** (desde a 3ª liga, a L6): `main.js ligasDoPedido` baixa os índices só das ligas das FOTOS do pedido. O time
     sem foto nenhuma pede todas.
   - Só desenho (fecho 0, hashes IGUAIS), só na pro.
@@ -1752,6 +1753,10 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     - **O olhar de lado fica gravado na pele.** A íris longe do meio do olho passa na régua, e no jogo o olho parece torto. Na de, a folha recusou 10 jogadores por isso.
     - **O tom se confere no close do jogo, nos dois sentidos.** O Tah saiu lavado e o Neuer escuro (a foto na sombra, a pele com L* 48), os dois depois da régua e da folha. Olhar os closes de todos contra a foto do TM antes da medida.
     - **O cabelo também se confere no jogo.** Os dreads da biblioteca são longos: os twists curtos vão ao curto cacheado e as tranças nagô rentes ao degradê. A cor do cabelo rente pega o fundo claro (o Becker saía grisalho): a curadoria troca a cor, como no br.
+    - **Liga pequena, poucas fotos boas.** Na pt, de 104 fotos do TM, só 8 tinham uma foto grande que passava na régua e na folha, e a busca inteira achou candidata para 18 de 95. A folha recusou 16 das 28 que passavam na régua: liga nova com poucos rostos é a foto, não o processo.
+    - **O título não diz quem está no recorte; as categorias dizem.** A foto do TM do Borja Sainz era o Stefan Lainer: o título ("FC Salzburg gegen FC Porto … 69") não cita ninguém, as categorias citam os dois. Sem P18, só o SFace contra outra foto da categoria de cada um separa.
+    - **A cabeça careca mostra o tom do crânio.** O Seko Fofana passou na régua e na folha e era 1º no jogo, mas o crânio e a testa saíam bem mais claros que o rosto. Olhar nos closes o careca de pele escura de cima a baixo.
+    - **A busca não lê tudo o que a página diz.** A data "Taken on 2 May 2026" saía "sem data", e o recorte sem o campo Author saía sem autor (o crédito está no original do Flickr). Conferir os créditos da liga antes da rodada.
 - **O mocap da locomoção** (Etapa 5.3, fase 3a: itens 50 e 51, PR #662; dono, 29/11: "aumente em 100% a taxa de realismo dos
   jogadores ... de uma forma equilibrada e realista"; contrato "Mocap — Etapa 5.3", `PESQUISA-ETAPA5.md` "Etapa 5.3a/5.3b — o mocap
   da locomoção"; as escolhas no "Depende do dono" 38): só desenho (fecho 0, hashes IGUAIS, nada no `config.js`, no `anim.js` nem na

@@ -283,7 +283,34 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
      pega o fundo claro ou a pele (o Sheraldo Becker saía grisalho): a curadoria troca a cor (`cor`), como no br.
    - **A licença dupla na busca** (11/12): com o GFDL e uma CC na mesma página ("License migration redundant"), o
      `fotos_candidatas.py` passa a escrever a CC (o Götze, o Silas e o Stöger da de; o Kempf da it tinha sido corrigido à mão).
-   - **A Ligue 1 (`fr`, 12/12; a 5ª das outras ligas).** 24 rostos de 245 fotos do TM (as 253 menos as 8 de outras pessoas,
+   - **A Liga Portugal (`pt`, 11/12; a 5ª das outras ligas).** 11 rostos de 104 fotos do TM (as 110 menos as 6 de outras pessoas,
+     tiradas do TM), em 8 dos 18 clubes. A liga é pequena no TM e quase sem foto livre boa:
+     - 8 da 1ª passada: 33 com candidata (25 pela grande, 8 pela de 220²; 31 depois de tirar as erradas), 21 passaram na régua e a
+       folha recusou 12; nenhuma das 8 vem da de 220²;
+     - 3 da busca inteira com a categoria (95 jogadores procurados: 18 com candidata, 29 candidatas; 7 passaram na régua e a folha
+       recusou 4); a 2ª volta de 40 (91 procurados) achou 1 candidata nova, que a régua recusou;
+     - depois da rodada saiu o Seko Fofana, olhando o close do jogo: careca e de pele escura, o crânio e a testa saíam bem mais claros
+       que o rosto (o tom lavado na cabeça, que a folha da textura não mostra).
+     No render, SFace 0,059 (a cabeça genérica) → 0,433, ≥ 0,40 0% → 91%, confusão 103/104 → 0/11; no jogo, 0,510 (os 3 de outra foto:
+     0,510; os 8 da foto do TM: 0,490), confusão 0/11. Manchas v2 mediana 1,31% e p90 2,99%; C35 mediana 0,50; C20 zero; a pasta
+     `pt` com 0,53 MB. O cabelo das 104 fotos olhado (60 penteados mudados) e 7 cores trocadas.
+   - **As 6 fotos erradas da pt** (102 com P18, a P18 igual à foto do TM em 72; 8 SEM P18, e 5 DELAS eram de outra pessoa): o Kevin
+     Prieto (um soldado do Exército dos EUA, praticante de taekwondo), o Pedro Pacheco (um dirigente chileno da revista Los Sports, de
+     1924), o Victor Andersson (um jogador de floorball, numa foto de 2013), o Diego Rodrigues (o Diego Rigonato, brasileiro de 1988,
+     numa foto do Tours de 2012: a categoria do Commons é a dele, o item do Wikidata é o do jogador de 21 anos) e o Borja Sainz (o
+     recorte de uma foto do Salzburg × Porto com dois jogadores: era o Stefan Lainer; sem P18, confirmado pelo SFace contra outra foto
+     da categoria do Lainer, 0,79); com P18, o Alberto Costa (o retrato oficial do deputado britânico Alberto Costa; SFace 0,07 contra
+     a P18). A foto sem P18 continua a mais perigosa: es 11 de 13, it 4 de 6, pt 5 de 8.
+   - **O que a folha da pt recusou** (16, além do olhar de lado e das órbitas pretas de sempre): o microfone da coletiva no queixo (o
+     Bernardo Schappo: a mancha escura no queixo da textura), o brilho do flash (o Léo Santos), as pálpebras caídas do olhar para baixo
+     (o Samuel Dahl, o Abdu Conté, o Bruma, o Sudakov), a boca aberta falando (o Pepê, o Lagerbielke), a luz de lado (o Mincarelli) e a
+     foto borrada (o Zé Rafael, o Zaidu Sanusi).
+   - **A foto do TM repetida**: a do Diogo Costa do Porto também está no TM como `pt-gil-vicente__diogo-costa` (uma foto órfã: o Gil
+     Vicente não tem Diogo Costa). Na galeria, o render dele fica em 2º atrás da própria cópia (0,457 × 0,468 no jogo); o do Porto
+     entrou e a cópia ficou sem rosto.
+   - **O que a busca não lê e se corrige à mão**: a data "Taken on 2 May 2026" (o Song Min-kyu saía "sem data") e o autor do recorte
+     sem o campo Author (o Rafa Silva: a página só diz que veio do Flickr do Beşiktaş JK).
+   - **A Ligue 1 (`fr`, 12/12; a 6ª das outras ligas).** 24 rostos de 245 fotos do TM (as 253 menos as 8 de outras pessoas,
      tiradas do TM), em 13 dos 18 clubes (o Angers, o Brest, o Le Havre, o Le Mans e o Marseille sem nenhum):
      - 15 da 1ª passada: 63 com candidata (42 pela grande, 21 pela de 220²), 41 passaram na régua, a folha recusou 25 e, depois da
        rodada, saiu o Lucas Tousart (o tom lavado e a barba acinzentada no jogo); 3 vêm da de 220² (o Senaya, o Talbi e o Pagis);
@@ -298,10 +325,10 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
      - 52787513607" pegou o OUTRO jogador, um do Go Ahead Eagles; a P18 do item é o MESMO recorte, então a conferência da P18 passava:
      só a folha do cabelo pegou — um norueguês loiro com o rosto de outro), o Vincent Marchetti (o arquivo é "Lorenzo Rajot sous les
      couleurs du SM Caen (cropped)"; contra as 4 fotos dele de 2015 e 2019, SFace 0,07–0,28), o Jérémy Le Douaron (o recorte
-     "(Claudio Gomes)" de Cesena × Palermo, atrás da rede) e, nas 8 sem P18, cinco: o Mamadou Coulibaly de 2004 (a categoria é a do
-     nascido em 1999), o Pape Demba Diop (o Papakouli Diop do Levante, 2013), o Karim Coulibaly de 2007 ("Karim coulibaly diaby",
-     enviada em 2012: um adulto), o Mamadou Koné de 2006 (um senhor de beca numa universidade de Abidjan) e o Bryan Reynolds (o
-     jogador de beisebol). A idade do TM bate com o nascimento do item em todas as 253: o item é o certo e a foto não.
+     "(Claudio Gomes)" de Cesena × Palermo, atrás da rede) e, nas 8 sem P18, cinco (a foto sem P18 de novo a mais perigosa: fr 5
+     de 8): o Mamadou Coulibaly de 2004 (a categoria é a do nascido em 1999), o Pape Demba Diop (o Papakouli Diop do Levante, 2013),
+     o Karim Coulibaly de 2007 ("Karim coulibaly diaby", enviada em 2012: um adulto), o Mamadou Koné de 2006 (um senhor de beca numa
+     universidade de Abidjan) e o Bryan Reynolds (o jogador de beisebol). A idade do TM bate com o nascimento do item em todas as 253: o item é o certo e a foto não.
    - **A P18 igual à foto do TM não prova a identidade** (12/12): quando o recorte errado é a própria P18 (o Oppegård), as duas
      conferências concordam com o erro. O que pegou foi OLHAR as folhas do cabelo (todas as fotos da liga) sabendo quem é o jogador; no
      original, o SFace dos dois rostos contra o recorte (0,89 e 0,18) mostra quem foi recortado.
