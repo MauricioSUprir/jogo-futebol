@@ -315,8 +315,9 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
      - 15 da 1ª passada: 63 com candidata (42 pela grande, 21 pela de 220²), 41 passaram na régua, a folha recusou 25 e, depois da
        rodada, saiu o Lucas Tousart (o tom lavado e a barba acinzentada no jogo); 3 vêm da de 220² (o Senaya, o Talbi e o Pagis);
      - 9 da busca inteira com a categoria: 229 procurados, 44 com candidata (82 candidatas), 20 jogadores na régua, a folha recusou
-       10 e, depois da rodada, saíram o Désiré Doué (as manchas escuras nas bochechas no jogo) e o Axel Witsel (o tom lavado); a 2ª
-       volta de 40 (47 procurados, os que tinham mais de 20 arquivos) achou 3 com candidata e nenhuma passou.
+       9 e, depois da rodada, saíram o Désiré Doué (as manchas escuras nas bochechas no jogo) e o Axel Witsel (o tom lavado); a 2ª
+       volta de 40 (47 procurados, os que tinham mais de 20 arquivos) achou 3 com candidata, e a única na régua (o Florian Sotoca)
+       a folha recusou (borrada).
      No render, SFace 0,061 (a cabeça genérica) → 0,443, ≥ 0,40 0% → 75%, confusão 244/245 → 0/24; no jogo, 0,489 (os 9 de outra
      foto: 0,452; os 15 da foto do TM: 0,497), confusão 2/24 (o Amadou Haidara 2º por 0,027 e o Hamari Traoré por 0,003). Manchas v2
      mediana 2,24% e p90 4,00%; C35 mediana 0,54; C20 zero; a pasta `fr` com 1,09 MB. O cabelo das 245 fotos olhado (170 penteados
