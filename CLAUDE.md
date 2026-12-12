@@ -1707,7 +1707,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
       acha e o recorte vai ao MediaPipe (e a identidade sai desse recorte, não do maior rosto da foto).
     - **O 429 do Commons tem duas origens**: a geração de miniatura (a largura que não está pronta; alguns segundos depois ela
       está) e as páginas (esperar mais); a página do arquivo só da candidata que passa nos filtros.
-- **Os rostos reais das outras ligas** (item 54, PRs #676, #680, #683, #687, #689 e #690; contrato "Rostos reais — as outras ligas (item 54)", `tools/rostos-reais/README.md` 4e; as escolhas no "Depende do dono" 56, 60, 63, 67, 69 e 70): uma liga por PR.
+- **Os rostos reais das outras ligas** (item 54, PRs #676, #680, #683, #687, #689, #690 e #691; contrato "Rostos reais — as outras ligas (item 54)", `tools/rostos-reais/README.md` 4e; as escolhas no "Depende do dono" 56, 60, 63, 67, 69 e 70): uma liga por PR.
   - **A Premier League (`en`):** 116 rostos. No render, SFace 0,076 → 0,448 e confusão 445 → 0. No jogo, 0,501; os de outra foto, 0,446.
   - **A La Liga (`es`):** 77 rostos. No render, SFace 0,072 → 0,430 e confusão 254 → 0. No jogo, 0,510; os de outra foto, 0,495. A en foi a
     127 (a L7 e a busca de novo com a categoria). 16 fotos do TM da es eram de outras pessoas e saíram (TM v399).
@@ -1715,6 +1715,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   - **A Bundesliga (`de`):** 49 rostos. No render, SFace 0,075 → 0,456 e confusão 274 → 0. No jogo, 0,506; os de outra foto, 0,475 (confusão 2/49). 7 fotos do TM eram de outras pessoas e saíram (TM v405).
   - **A Liga Portugal (`pt`):** 11 rostos. No render, SFace 0,059 → 0,433 e confusão 103 → 0. No jogo, 0,510 (confusão 0/11). 6 fotos do TM eram de outras pessoas e saíram (TM v406).
   - **A Ligue 1 (`fr`):** 24 rostos. No render, SFace 0,061 → 0,443 e confusão 244 → 0. No jogo, 0,489; os de outra foto, 0,452 (confusão 2/24). 8 fotos do TM eram de outras pessoas e saíram, e a do Ethan Mbappé, apagada do Commons (TM v407).
+  - **A Liga Argentina (`ar`):** 17 rostos. No render, SFace 0,086 → 0,472 e confusão 118 → 0. No jogo, 0,516; os de outra foto, 0,404 (confusão 0/17). 9 fotos do TM eram de outras pessoas e saíram (TM v408).
   - **Só as ligas do pedido** (desde a 3ª liga, a L6): `main.js ligasDoPedido` baixa os índices só das ligas das FOTOS do pedido. O time
     sem foto nenhuma pede todas.
   - Só desenho (fecho 0, hashes IGUAIS), só na pro.
@@ -1762,6 +1763,10 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     - **O tom e o olhar se medem antes da folha.** O `pele` da textura contra a pele da foto do TM (`cores-jogadores.json`) dá ΔL* +0,6 a +6,8 na mesma foto; acima de +10 na pele média ou escura é o tom lavado (o Hakimi, o Aguerd, o Balogun). A íris do MediaPipe entre os cantos do olho mede o olhar de lado (13 das 25 recusas da 1ª passada). Mesmo assim, os closes do jogo pegaram mais 3 (o Doué, o Witsel e o Tousart).
     - **A medida no jogo muda com a página.** O mandante e o visitante olham para lados opostos do sol, e quem divide a página muda quando um rosto sai: o Hamari Traoré foi de 0,395 a 0,298 só porque o Doué saiu. Comparar o jogo só na MESMA rodada.
     - **Foto apagada do Commons perde a licença.** A do Ethan Mbappé foi apagada por um pedido de apagamento depois de entrar no TM, e nenhum teste olha se a página do arquivo ainda existe: na busca de cada liga, conferir também as páginas das fotos do TM; a apagada sai como as de outras pessoas.
+    - **A lista de duvidosas do `identidade_tm.py` corta cedo demais.** Ela mostra só o SFace contra a P18 abaixo de 0,25. Na ar, o Matías Pérez (0,272, o Matías Pérez García de 1984) e o Gabriel Arias (0,284, o jogador de beisebol) eram de outra pessoa e ficavam fora: olhar lado a lado todas abaixo de ~0,45.
+    - **A foto do TM errada passa na régua da 1ª passada.** Na ar, a do Enzo Martínez (o uruguaio de 1990) e a do Alexis González (uma foto de 1972) tinham candidata pronta para virar rosto: conferir a identidade antes da escolha, não depois.
+    - **A foto antiga em domínio público é um sinal.** O PD-Chile e o PD-Peru-photo da foto do TM (o Romero de 1954 e o Alexis González de 1972) são de jogadores de outra época com o mesmo nome; a categoria do arquivo diz o ano.
+    - **A data errada no Wikidata não é a foto errada.** O item do Agustín Marchesín diz 1945 e a foto é dele: a idade aponta o que olhar, não o que tirar.
 - **O mocap da locomoção** (Etapa 5.3, fase 3a: itens 50 e 51, PR #662; dono, 29/11: "aumente em 100% a taxa de realismo dos
   jogadores ... de uma forma equilibrada e realista"; contrato "Mocap — Etapa 5.3", `PESQUISA-ETAPA5.md` "Etapa 5.3a/5.3b — o mocap
   da locomoção"; as escolhas no "Depende do dono" 38): só desenho (fecho 0, hashes IGUAIS, nada no `config.js`, no `anim.js` nem na

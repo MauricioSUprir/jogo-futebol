@@ -1,0 +1,338 @@
+{
+"ar-argentinos-juniors__enzo-perez": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"ar-argentinos-juniors__federico-mancuello": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado para trás, lados curtos"
+},
+"ar-argentinos-juniors__franco-vazquez": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso penteado de lado"
+},
+"ar-argentinos-juniors__gino-infantino": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"ar-argentinos-juniors__leandro-fernandez": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados curtos"
+},
+"ar-banfield__favio-alvarez": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente, lados raspados"
+},
+"ar-banfield__nacho-pais": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso até as orelhas, franja"
+},
+"ar-banfield__sergio-vittor": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso até as orelhas, desalinhado"
+},
+"ar-belgrano__emiliano-rigoni": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"ar-belgrano__lisandro-lopez": {
+"estilo": "degrade",
+"motivo": "conferido na foto: de boné; curto por baixo"
+},
+"ar-belgrano__lucas-zelarayan": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto no alto, lados raspados"
+},
+"ar-boca-juniors__agustin-marchesin": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso penteado"
+},
+"ar-boca-juniors__enner-valencia": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente, descolorido; cor: loiro platinado",
+"cor": "#cbbd9f"
+},
+"ar-boca-juniors__leandro-paredes": {
+"estilo": "topete",
+"motivo": "conferido na foto: penteado para trás, molhado"
+},
+"ar-defensa-y-justicia__domingo-blanco": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado no alto, lados mais curtos"
+},
+"ar-defensa-y-justicia__emiliano-amor": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado, lados raspados"
+},
+"ar-defensa-y-justicia__ever-banega": {
+"estilo": "curto_espetado",
+"motivo": "conferido na foto: curto espetado"
+},
+"ar-defensa-y-justicia__leandro-fernandez": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados curtos"
+},
+"ar-estudiantes__adolfo-gaich": {
+"estilo": "medio",
+"motivo": "conferido na foto: ondulado no alto, descolorido; cor: loiro",
+"cor": "#bfa274"
+},
+"ar-estudiantes__baltasar-rodriguez": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso até as orelhas, desalinhado"
+},
+"ar-estudiantes__edwuin-cetre": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto no alto, lados raspados"
+},
+"ar-estudiantes__gabriel-neves": {
+"estilo": "medio",
+"motivo": "conferido na foto: ondulado até a nuca, com faixa"
+},
+"ar-estudiantes__guido-carrillo": {
+"estilo": "curto_espetado",
+"motivo": "conferido na foto: curto espetado, desalinhado"
+},
+"ar-estudiantes__jalil-elias": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado para cima, lados raspados"
+},
+"ar-estudiantes__joaquin-correa": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso, comprido em cima, caindo na testa"
+},
+"ar-estudiantes__lucas-alario": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado para cima, lados curtos"
+},
+"ar-estudiantes__ramiro-funes-mori": {
+"estilo": "topete",
+"motivo": "conferido na foto: penteado para trás, lados curtos"
+},
+"ar-gimnasia-lp__german-conti": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso com franja"
+},
+"ar-gimnasia-lp__ignacio-miramon": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso penteado de lado; cor: castanho-claro",
+"cor": "#5e4632"
+},
+"ar-gimnasia-lp__marcelo-torres": {
+"estilo": "moicano",
+"motivo": "conferido na foto: alto no meio, lados curtos"
+},
+"ar-gimnasia-lp__nicolas-barros-schelotto": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cacheado volumoso no alto"
+},
+"ar-huracan__emmanuel-ojeda": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados; cor: preto (a regra pegou o fundo)",
+"cor": "#1e1a18"
+},
+"ar-huracan__hernan-galindez": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado de lado"
+},
+"ar-huracan__leonardo-gil": {
+"estilo": "medio",
+"motivo": "conferido na foto: ondulado, comprido em cima"
+},
+"ar-huracan__leonardo-sequeira": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"ar-huracan__oscar-cortes": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados; cor: preto (a regra pegou o gramado)",
+"cor": "#141210"
+},
+"ar-independiente__david-martinez": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"ar-independiente__facundo-zabala": {
+"estilo": "degrade",
+"motivo": "conferido na foto: de boné; curto por baixo"
+},
+"ar-independiente__ivan-marcone": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto penteado, lados curtos"
+},
+"ar-independiente__ivan-morales": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"ar-independiente__rodrigo-rey": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso penteado"
+},
+"ar-independiente__santiago-arias": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso penteado de lado"
+},
+"ar-independiente__santiago-mele": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente, lados raspados"
+},
+"ar-instituto__jonatan-galvan": {
+"estilo": "degrade",
+"motivo": "conferido na foto: de boné e óculos; curto por baixo"
+},
+"ar-instituto__leonel-mosevich": {
+"estilo": "degrade",
+"motivo": "conferido na foto: de boné; curto por baixo"
+},
+"ar-instituto__nicolas-guerra": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"ar-lanus__carlos-izquierdoz": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto, entradas"
+},
+"ar-lanus__eduardo-salvio": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado para cima, lados curtos"
+},
+"ar-lanus__facundo-sanchez": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado, lados curtos; cor: loiro",
+"cor": "#9a7647"
+},
+"ar-lanus__walter-bou": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"ar-newell-s-old-boys__franco-escobar": {
+"estilo": "topete",
+"motivo": "conferido na foto: penteado para cima e para trás, lados curtos"
+},
+"ar-newell-s-old-boys__lautaro-giannetti": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto (a bola na cabeça)"
+},
+"ar-newell-s-old-boys__matias-coccaro": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado curto no alto, lados curtos"
+},
+"ar-platense__juan-carlos-gauto": {
+"estilo": "topete",
+"motivo": "conferido na foto: franja no alto, lados curtos; cor: platinado (a regra pegou o fundo)",
+"cor": "#d2cbbf"
+},
+"ar-platense__mauro-luna-diale": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"ar-platense__victor-cuesta": {
+"estilo": "moicano",
+"motivo": "conferido na foto: alto e espetado no meio, lados raspados; cor: preto",
+"cor": "#1a1614"
+},
+"ar-river-plate__anibal-moreno": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"ar-river-plate__fausto-vera": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado, lados raspados; cor: descolorido",
+"cor": "#a59d90"
+},
+"ar-river-plate__giovanni-gonzalez": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados; cor: castanho-escuro (a regra pegou o fundo)",
+"cor": "#2a2420"
+},
+"ar-river-plate__lucas-beltran": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"ar-river-plate__lucas-martinez-quarta": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado curto no alto; cor: castanho-escuro",
+"cor": "#2a221c"
+},
+"ar-river-plate__nicolas-otamendi": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto penteado, lados raspados, entradas"
+},
+"ar-river-plate__rafael-santos-borre": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto espetado na frente, lados curtos"
+},
+"ar-river-plate__sebastian-driussi": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado para cima, lados curtos"
+},
+"ar-river-plate__thiago-almada": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"ar-rosario-central__angel-di-maria": {
+"estilo": "topete",
+"motivo": "conferido na foto: penteado para trás"
+},
+"ar-rosario-central__franco-cervi": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"ar-rosario-central__julian-fernandez": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente, lados raspados"
+},
+"ar-rosario-central__marco-ruben": {
+"estilo": "curto_espetado",
+"motivo": "conferido na foto: curto espetado"
+},
+"ar-rosario-central__pol-fernandez": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado para trás, lados raspados"
+},
+"ar-san-lorenzo__emiliano-amor": {
+"estilo": "curto_espetado",
+"motivo": "conferido na foto: espetado no alto, lados curtos"
+},
+"ar-san-lorenzo__ezequiel-cerutti": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso com franja"
+},
+"ar-san-lorenzo__jose-devecchi": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso, comprido e desalinhado"
+},
+"ar-talleres__diego-valoyes": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto no alto, lados raspados"
+},
+"ar-talleres__ezequiel-unsain": {
+"estilo": "curto_espetado",
+"motivo": "conferido na foto: espetado no alto; cor: castanho-claro (a regra pegou o fundo)",
+"cor": "#5a4532"
+},
+"ar-talleres__juan-sforza": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso com franja"
+},
+"ar-tigre__gonzalo-martinez": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto penteado"
+},
+"ar-tigre__joaquin-laso": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado no alto, lados curtos"
+},
+"ar-velez-sarsfield__claudio-baeza": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto penteado, lados raspados"
+},
+"ar-velez-sarsfield__diego-valdes": {
+"estilo": "topete",
+"motivo": "conferido na foto: penteado para trás, lados curtos"
+},
+"ar-velez-sarsfield__manuel-lanzini": {
+"estilo": "topete",
+"motivo": "conferido na foto: penteado para trás, lados curtos"
+}
+}
