@@ -2,7 +2,7 @@
 
 > Resumo da `golaco/FILA.md` (lá estão o status, a evidência e o plano de cada item).
 > **Como funciona:** o dono escolhe a categoria; nada começa sem o aval dele. Cada item vira um PR.
-> Atualizado em 01/12. Ordem do dono (01/12): **"B e E, depois G, e o resto"**.
+> Atualizado em 12/12. Ordem do dono (01/12): **"B e E, depois G, e o resto"**.
 
 **Legenda:** 🆕 pedido novo (23/10 ou 29/10) · 🔎 achado na entrega do carrinho, da faixa de baixo, do placar, da câmera, da mira (02/11) ou da pausa e da tela antes do jogo (04/11) ou da escalação em pé, da foto do autor e do tempo de jogo e da dificuldade (05/11) ou do clássico e do CI do #621 (06/11) · ⏳ espera o seu aval para começar · ⭐ prioridade pedida pelo dono · ⚙️ muda as partidas (os lances do jogo) · ✅ entregue
 
@@ -180,7 +180,7 @@
 
 ---
 
-## 🎨 I. Visual, corpo e estádios — as ligas dos rostos
+## 🎨 I. Visual, corpo e estádios — ✅ FEITA (12/12)
 
 | nº | o que é | horas |
 |---|---|---|
@@ -205,7 +205,7 @@
 | 134 | ✅ **Os rostos sem manchas e com as cores certas**: a bochecha verde, a linha escura ao lado do nariz e o salpicado saíram; a pele do corpo e do pescoço no tom do rosto; quem não tem rosto real ganhou a cor da pele e do cabelo da foto dele no TM (#668). O brilho que vem da própria foto ficou nos piores (precisa de foto nova) | 8 |
 | 135 | ✅ **Fotos melhores para os rostos reais**: cinco jogadores ganharam uma foto melhor, escolhida pela medida das manchas e da semelhança (o Anthony Valencia e o Weverton com fotos de 2026; o Jhon Arias, o Luiz Gustavo e o Adson com a mesma foto em resolução maior); nenhum rosto novo passou na régua. Para o Pablo Maia, o Felipe Jonatan, o Braithwaite, o Lucas Ramon e o Neto Moura não há foto livre melhor: ficaram, e a troca pela cabeça genérica espera a sua escolha (#669) | ~6 |
 | 141 | ✅ **O Estádio Total Match com a cara do TM** (a Arena icônica TM): dois anéis com os camarotes no meio, a cobertura escura em volta, a faixa de LED verde com a marca dando a volta no estádio, a marca no teto, 4 telões nos cantos com a marca e os escudos, a fachada preta com lâminas de LED inclinadas como as letras do TM, a praça com a marca no chão e o totem; no gol as luzes piscam começando perto da bola (#676) | 18 |
-| 54 | 🟡 **Rostos reais das outras ligas** (uma por PR): a Premier League, a La Liga, a Serie A, a Bundesliga, a Liga Portugal, a Ligue 1 e a Liga Argentina prontas, com 127, 77, 60, 49, 11, 24 e 17 jogadores com o rosto deles e o formato da cabeça; falta a nl (#676, #680, #683, #687, #689, #690, #691) | ~4 por liga |
+| 54 | ✅ **Rostos reais das outras ligas** (uma por PR): as 8 prontas — a Premier League, a La Liga, a Serie A, a Bundesliga, a Liga Portugal, a Ligue 1, a Liga Argentina e a Eredivisie, com 127, 77, 60, 49, 11, 24, 17 e 14 jogadores com o rosto deles e o formato da cabeça (#676, #680, #683, #687, #689, #690, #691, #692) | ~4 por liga |
 | 55 | ✅ **Os estádios sem forma própria, em lotes**: os lotes 2 a 5 prontos (os 128 de 30 a 50 mil, os 112 de 20 a 30 mil, os 116 de 10 a 20 mil e os 62 abaixo de 10 mil lugares): os 523 estádios da base com forma própria, o teto visto de dentro sem o verde e 17 fotos de estádio do TM corrigidas (#676, #679, #682, #686) | ~10 por lote |
 | 142 | ✅ Os cantos "meio abertos" da planta dos estádios sem cadeira em cima de outra; o Pedro Bidegain e o Fritz-Walter com os cantos de verdade (#679) | 3 |
 
@@ -538,11 +538,18 @@
     - o Leandro Paredes entrou com a 2ª foto (a 1ª deixava o queixo esverdeado); o Enner Valencia e o Julián Fernández ficaram, mesmo ganhando de outro jogador por pouco na medida da semelhança no jogo (dá para trocar as duas escolhas);
     - 3 fotos do TM que não batem com o elenco (a mesma foto em dois clubes, um jogador no clube errado, um que não está no elenco) ficaram no TM, sem rosto (dá para tirar);
     - o cabelo dos 119 pela foto, conferido olhando (dá para usar o visual do TM).
+70. 🙂 Os rostos reais da Eredivisie (#692): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - entram só os rostos que passam na régua, na folha olhada (com o olhar de lado e o tom medidos) e nos closes do jogo de todos; a liga tem poucas fotos livres de frente e com boa luz e ficou com 14 (dá para aceitar as fotos recusadas na folha);
+    - 7 saíram depois da rodada, olhando os closes do jogo (as manchas cinzas na barba, as órbitas escuras, o tom escuro e um rosto esticado), entre eles o Klaassen e o Brandt (dá para trazer de volta os que passavam na régua);
+    - a foto do Jerry St. Juste era de um jogador do Salzburg e saiu do TM; ele mostra a silhueta (dá para pôr a foto certa dele);
+    - a foto repetida do Mees Hilgers e 5 fotos do Twente de jogadores que não estão no elenco ficaram no TM, sem rosto (dá para tirar);
+    - o cabelo dos 188 pela foto, conferido olhando, com os castanhos que saíam pretos clareados (dá para usar o visual do TM).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🙂 Os rostos reais da Eredivisie (a versão de teste): 14 jogadores ganharam o rosto e o formato da cabeça tirados de fotos livres, entre eles Dušan Tadić, Marc-André ter Stegen, Daley Blind, Sergiño Dest, Viktor Tsyhankov, Tjaronn Chery, Mika Mármol e Casper Widell. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, também dentro do jogo, e o cabelo dos 188 jogadores foi conferido olhando a foto de cada um (os castanhos que saíam pretos ficaram castanhos). A Eredivisie tem poucas fotos livres de frente e com boa luz: quem não tem uma foto de frente, nítida e com o tom certo segue com a cabeça de sempre. Também saiu do Total Match a foto do Jerry St. Juste, que era de um jogador do Salzburg; ele mostra a silhueta até ganhar a foto certa (item 54, #692).
 - 🙂 Os rostos reais da Liga Argentina (a versão de teste): 17 jogadores ganharam o rosto e o formato da cabeça tirados de fotos livres, entre eles Leandro Paredes, Marcos Rojo, Sebastián Driussi, Enner Valencia, Iván Marcone, Marco Ruben, José Sosa, Franco Vázquez, Hernán Galíndez e Emanuel Mammana. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, e o cabelo dos 119 jogadores foi conferido olhando a foto de cada um. Quem não tem uma foto livre de frente, nítida e com o tom certo segue com a cabeça de sempre (entre eles Otamendi, Di María e Muslera). Também saíram do Total Match 9 fotos da liga argentina que eram de outras pessoas: um jogador de rúgbi, um de beisebol, um senhor de terno, duas fotos antigas (de 1954 e de 1972) e quatro homônimos, entre eles o goleiro chileno Claudio Bravo e o Santiago Solari que jogou no Real Madrid; esses jogadores mostram a silhueta até ganharem a foto certa (item 54, #691).
 - 🙂 Os rostos reais da Ligue 1 (a versão de teste): 24 jogadores ganharam o rosto e o formato da cabeça tirados de fotos livres, entre eles Kvaratskhelia, Vitinha, Safonov, Eric Dier, Morgan Sanson, Elye Wahi, Jonathan Clauss, Moïse Bombito, Yvon Mvogo e Musa Al-Taamari. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, e o cabelo dos 245 jogadores foi conferido olhando a foto de cada um. A Ligue 1 tem muitas fotos de lado, de cima ou com outra luz: quem não tem uma foto de frente, nítida e com o tom certo segue com a cabeça de sempre. Também saíram do Total Match 8 fotos da Ligue 1 que eram de outras pessoas: um jogador de beisebol, um senhor de beca numa universidade, três homônimos (um deles do Levante, de 2013) e três recortes que mostravam outro jogador; esses jogadores mostram a silhueta até ganharem a foto certa. E saiu a foto do Ethan Mbappé, que foi apagada do site de fotos livres e não tem mais a licença conferida (item 54, #690).
 - 🙂 Os rostos reais da Liga Portugal (a versão de teste): 11 jogadores ganharam o rosto e o formato da cabeça tirados de fotos livres: Diogo Costa, Rafa Silva, Gonçalo Inácio, Alessandro Circati, Song Min-kyu, Miguel Baeza, Fernando Nava, Patrick Sequeira, Jeremy Arévalo, Bryan Limbombe e Ennio van der Gouw. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, e o cabelo dos 104 jogadores foi conferido olhando a foto de cada um. A liga tem poucas fotos livres boas: os outros seguem com a cabeça de sempre até aparecer uma foto de frente e nítida. Também saíram do Total Match 6 fotos da Liga Portugal que eram de outras pessoas: um soldado americano, um deputado britânico, um dirigente chileno de 1924, um jogador de floorball, um homônimo brasileiro mais velho e o recorte de uma foto com dois jogadores que mostrava o outro; esses jogadores mostram a silhueta até ganharem a foto certa (item 54, #689).
