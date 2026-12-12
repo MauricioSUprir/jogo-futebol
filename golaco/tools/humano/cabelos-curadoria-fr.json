@@ -1,0 +1,781 @@
+{
+"fr-angers__amine-sbai": {
+"estilo": "topete",
+"motivo": "conferido na foto: ondulado penteado para trás, lados curtos"
+},
+"fr-angers__anthony-lopes": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado para trás, lados raspados"
+},
+"fr-angers__carlens-arcus": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente; cor: preto, rente",
+"cor": "#1a1512"
+},
+"fr-angers__lilian-raolisoa": {
+"estilo": "degrade",
+"motivo": "conferido na foto: de touca; curto por baixo"
+},
+"fr-angers__louis-mouton": {
+"estilo": "topete",
+"motivo": "conferido na foto: curto nos lados, alto penteado"
+},
+"fr-angers__melvin-zinga": {
+"estilo": "topete",
+"motivo": "conferido na foto: franja no alto, lados raspados"
+},
+"fr-angers__yassin-belkhdim": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado no alto, lados raspados"
+},
+"fr-auxerre__axel-tuanzebe": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos no alto"
+},
+"fr-auxerre__bryan-okoh": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"fr-auxerre__cameron-archer": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto no alto; cor: preto",
+"cor": "#1c1612"
+},
+"fr-auxerre__clement-akpa": {
+"estilo": "dreads",
+"motivo": "conferido na foto: dreads até os ombros"
+},
+"fr-auxerre__kevin-danois": {
+"estilo": "degrade",
+"motivo": "conferido na foto: tranças nagô rentes"
+},
+"fr-auxerre__naouirou-ahamada": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto, pouco volume"
+},
+"fr-auxerre__paul-nardi": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente; cor: loiro",
+"cor": "#a88a5c"
+},
+"fr-auxerre__pierre-ekwah": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo no alto, lados raspados"
+},
+"fr-brest__egil-selvik": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso, entradas; cor: castanho-claro",
+"cor": "#7a6248"
+},
+"fr-brest__joris-chotard": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado, lados curtos"
+},
+"fr-brest__joseph-nonge": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"fr-brest__kamory-doumbia": {
+"estilo": "degrade",
+"motivo": "conferido na foto: de touca; curto por baixo"
+},
+"fr-brest__kenny-lala": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"fr-brest__luck-zogbe": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos no alto"
+},
+"fr-brest__ludovic-ajorque": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto; foto em preto e branco",
+"cor": "#2a2018"
+},
+"fr-brest__mama-balde": {
+"estilo": "dreads",
+"motivo": "conferido na foto: dreads longos"
+},
+"fr-brest__mamady-diambou": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto no alto"
+},
+"fr-brest__mathieu-patouillet": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"fr-le-havre__amir-richardson": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto no alto"
+},
+"fr-le-havre__gauthier-gallon": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado para cima, lados curtos"
+},
+"fr-le-havre__josh-maja": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"fr-le-havre__junior-mwanga": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos presos para trás"
+},
+"fr-le-havre__timothee-pembele": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado tingido no alto, lados raspados"
+},
+"fr-le-mans__billal-brahimi": {
+"estilo": "longo_preso",
+"motivo": "conferido na foto: coque; cor: castanho",
+"cor": "#4a3a2c"
+},
+"fr-le-mans__habib-diallo": {
+"estilo": "degrade",
+"motivo": "conferido na foto: de touca; curto por baixo"
+},
+"fr-le-mans__lucas-bretelle": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cacheado médio no alto"
+},
+"fr-le-mans__nicolas-kocik": {
+"estilo": "degrade",
+"motivo": "conferido na foto: de touca; curto por baixo"
+},
+"fr-le-mans__samuel-yohou": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos no alto"
+},
+"fr-lens__abdallah-sima": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"fr-lens__florian-thauvin": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado para trás, lados raspados"
+},
+"fr-lens__jean-clair-todibo": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto no alto"
+},
+"fr-lens__jhoanner-chavez": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto no alto"
+},
+"fr-lens__jonathan-gradit": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado, lados curtos; cor: castanho",
+"cor": "#5a4232"
+},
+"fr-lens__kyllian-antonio": {
+"estilo": "dreads",
+"motivo": "conferido na foto: tranças até os ombros"
+},
+"fr-lens__mathieu-gorgelin": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado, lados raspados"
+},
+"fr-lens__nidal-celik": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"fr-lens__ruben-aguilar": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto penteado"
+},
+"fr-lens__samson-baidoo": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"fr-lens__saud-abdulhamid": {
+"estilo": "degrade",
+"motivo": "conferido na foto: as mãos na cabeça; curto"
+},
+"fr-lens__thorgan-hazard": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto texturizado"
+},
+"fr-lens__yacine-titraoui": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"fr-lille__alexsandro": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"fr-lille__ayase-ueda": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso com franja, cobre as orelhas"
+},
+"fr-lille__dilane-bakwa": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos no alto"
+},
+"fr-lille__hakon-haraldsson": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: platinado, curto"
+},
+"fr-lille__hamza-igamane": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto no alto, lados raspados"
+},
+"fr-lille__ignacio-miramon": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso; cor: castanho-escuro",
+"cor": "#2a2018"
+},
+"fr-lille__maurits-kj-rgaard": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: ondulado até as orelhas, com faixa; cor: castanho-claro",
+"cor": "#6e5238"
+},
+"fr-lille__nabil-bentaleb": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto; cor: escuro, rente",
+"cor": "#1f1813"
+},
+"fr-lille__nathan-ngoy": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos no alto"
+},
+"fr-lille__olivier-giroud": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado para trás, lados curtos"
+},
+"fr-lille__osame-sahraoui": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado para a frente, lados raspados"
+},
+"fr-lille__ousmane-toure": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"fr-lille__romain-perraud": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto; cor: castanho-escuro",
+"cor": "#2e2219"
+},
+"fr-lille__tiago-santos": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto no alto"
+},
+"fr-lorient__bandiougou-fadiga": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente; cor: preto, rente",
+"cor": "#1a1512"
+},
+"fr-lorient__benjamin-leroy": {
+"estilo": "curto_espetado",
+"motivo": "conferido na foto: espetado com gel"
+},
+"fr-lorient__bingourou-kamara": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"fr-lorient__formose-mendy": {
+"estilo": "degrade",
+"motivo": "conferido na foto: de boné; curto por baixo; cor: preto, de boné",
+"cor": "#1a1512"
+},
+"fr-lorient__jean-victor-makengo": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto no alto; cor: preto",
+"cor": "#1c1612"
+},
+"fr-lorient__montassar-talbi": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto no alto, lados raspados"
+},
+"fr-lorient__panos-katseris": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso, franja de lado"
+},
+"fr-lorient__yvon-mvogo": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"fr-lyon__abner": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto no alto, lados raspados"
+},
+"fr-lyon__alejandro-gomes-rodriguez": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto no alto, lados raspados"
+},
+"fr-lyon__clinton-mata": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"fr-lyon__corentin-tolisso": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto"
+},
+"fr-lyon__keito-nakamura": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso com franja, claro; cor: tingido de claro",
+"cor": "#9a7e52"
+},
+"fr-lyon__lois-openda": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, com faixa"
+},
+"fr-lyon__mads-bidstrup": {
+"estilo": "medio",
+"motivo": "conferido na foto: ondulado até as orelhas, com faixa"
+},
+"fr-lyon__nicolas-tagliafico": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado para trás"
+},
+"fr-lyon__noah-nartey": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto no alto"
+},
+"fr-lyon__pavel-sulc": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"fr-lyon__remy-descamps": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado"
+},
+"fr-lyon__ruben-kluivert": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto no alto"
+},
+"fr-lyon__tanner-tessmann": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto ondulado"
+},
+"fr-lyon__tyler-morton": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: liso volumoso no alto"
+},
+"fr-marseille__amine-gouiri": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"fr-marseille__amine-harit": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto no alto, lados raspados; cor: preto",
+"cor": "#1c1612"
+},
+"fr-marseille__angel-gomes": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto no alto, lados raspados"
+},
+"fr-marseille__bamo-meite": {
+"estilo": "dreads",
+"motivo": "conferido na foto: twists até o queixo"
+},
+"fr-marseille__cj-egan-riley": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto no alto, lados raspados"
+},
+"fr-marseille__derek-cornelius": {
+"estilo": "degrade",
+"motivo": "conferido na foto: descolorido no alto, lados raspados; cor: descolorido no alto",
+"cor": "#b09060"
+},
+"fr-marseille__emerson-palmieri": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto no alto, lados raspados"
+},
+"fr-marseille__geoffrey-kondogbia": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"fr-marseille__igor-paixao": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto"
+},
+"fr-marseille__jeffrey-de-lange": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto; cor: castanho",
+"cor": "#4e3a2c"
+},
+"fr-marseille__keyliane-abdallah": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"fr-marseille__pierre-emile-h-jbjerg": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto; cor: castanho-escuro",
+"cor": "#2e2218"
+},
+"fr-marseille__timothy-weah": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"fr-marseille__ulisses-garcia": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"fr-monaco__aleksandr-golovin": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado para cima, lados curtos; cor: castanho-claro",
+"cor": "#8a6c48"
+},
+"fr-monaco__ansu-fati": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto no alto, lados raspados"
+},
+"fr-monaco__christian-mawissa": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos no alto"
+},
+"fr-monaco__eric-dier": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente; cor: castanho-claro, rente",
+"cor": "#7a6248"
+},
+"fr-monaco__jordan-teze": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"fr-monaco__lukas-hradecky": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto; cor: castanho-claro",
+"cor": "#7a5a3a"
+},
+"fr-monaco__mathys-detourbet": {
+"estilo": "topete",
+"motivo": "conferido na foto: penteado de lado, lados raspados"
+},
+"fr-monaco__matthis-abline": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado, lados raspados"
+},
+"fr-monaco__mika-biereth": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente; cor: loiro",
+"cor": "#a88c58"
+},
+"fr-monaco__mohammed-salisu": {
+"estilo": "dreads",
+"motivo": "conferido na foto: dreads longos presos"
+},
+"fr-monaco__takumi-minamino": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso até o queixo"
+},
+"fr-monaco__vanderson": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto"
+},
+"fr-nice__ali-abdi": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto penteado"
+},
+"fr-nice__axel-witsel": {
+"estilo": "black_power",
+"motivo": "conferido na foto: black volumoso"
+},
+"fr-nice__elye-wahi": {
+"estilo": "dreads",
+"motivo": "conferido na foto: cabelo abaixo das orelhas; cor: preto",
+"cor": "#151110"
+},
+"fr-nice__gauthier-hein": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: platinado, curto"
+},
+"fr-nice__hicham-boudaoui": {
+"estilo": "degrade",
+"motivo": "conferido na foto: de touca; curto por baixo"
+},
+"fr-nice__laurent-abergel": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso com franja"
+},
+"fr-nice__mohamed-abdelmonem": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado no alto, lados raspados"
+},
+"fr-nice__mohamed-amoura": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente; cor: preto",
+"cor": "#1c1612"
+},
+"fr-nice__morgan-sanson": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"fr-nice__nathan-ngoumou": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cacheado médio"
+},
+"fr-nice__salis-abdul-samed": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"fr-nice__sofiane-diop": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto no alto, lados raspados"
+},
+"fr-nice__teddy-boulhendi": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado no alto, lados curtos"
+},
+"fr-nice__yehvann-diouf": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"fr-paris-fc__diego-coppola": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto; de fone"
+},
+"fr-paris-fc__hamari-traore": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos no alto"
+},
+"fr-paris-fc__jonathan-ikone": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente; cor: escuro, rente",
+"cor": "#1a1512"
+},
+"fr-paris-fc__kevin-trapp": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado para trás, volumoso"
+},
+"fr-paris-fc__luca-koleosho": {
+"estilo": "dreads",
+"motivo": "conferido na foto: twists até o queixo; cor: escuro",
+"cor": "#2a1f18"
+},
+"fr-paris-fc__moses-simon": {
+"estilo": "dreads",
+"motivo": "conferido na foto: tranças presas para trás"
+},
+"fr-paris-fc__nhoa-sangui": {
+"estilo": "degrade",
+"motivo": "conferido na foto: de touca; curto por baixo"
+},
+"fr-paris-fc__pablo-pagis": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto penteado"
+},
+"fr-paris-fc__patrick-zabi": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos no alto"
+},
+"fr-paris-fc__thibault-de-smet": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado para cima, lados raspados"
+},
+"fr-paris-saint-germain__desire-doue": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado descolorido no alto, lados raspados; cor: descolorido no alto",
+"cor": "#a07c50"
+},
+"fr-paris-saint-germain__fabian-ruiz": {
+"estilo": "topete",
+"motivo": "conferido na foto: penteado de lado"
+},
+"fr-paris-saint-germain__ferran-torres": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"fr-paris-saint-germain__illia-zabarnyi": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto; cor: castanho-claro",
+"cor": "#6a5040"
+},
+"fr-paris-saint-germain__joao-neves": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cacheado médio no alto"
+},
+"fr-paris-saint-germain__khvicha-kvaratskhelia": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso até o queixo, para trás"
+},
+"fr-paris-saint-germain__lucas-beraldo": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado, lados raspados"
+},
+"fr-paris-saint-germain__lucas-chevalier": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"fr-paris-saint-germain__lucas-hernandez": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente; cor: escuro, rente",
+"cor": "#231a14"
+},
+"fr-paris-saint-germain__maghnes-akliouche": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cacheado volumoso"
+},
+"fr-paris-saint-germain__matvey-safonov": {
+"estilo": "longo_preso",
+"motivo": "conferido na foto: liso puxado para trás, preso"
+},
+"fr-paris-saint-germain__mika-godts": {
+"estilo": "medio",
+"motivo": "conferido na foto: ondulado até as orelhas"
+},
+"fr-paris-saint-germain__ousmane-dembele": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"fr-paris-saint-germain__senny-mayulu": {
+"estilo": "black_power",
+"motivo": "conferido na foto: crespo volumoso"
+},
+"fr-paris-saint-germain__vitinha": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: ondulado médio; cor: castanho-escuro",
+"cor": "#2a1f18"
+},
+"fr-paris-saint-germain__warren-zaire-emery": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto no alto, lados raspados"
+},
+"fr-paris-saint-germain__willian-pacho": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"fr-rennes__abdelhamid-ait-boudlal": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"fr-rennes__aboubakar-nagida": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: crespo curto"
+},
+"fr-rennes__adrien-thomasson": {
+"estilo": "topete",
+"motivo": "conferido na foto: penteado de lado, lados raspados"
+},
+"fr-rennes__arnaud-nordin": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"fr-rennes__boulaye-dia": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos no alto"
+},
+"fr-rennes__brice-samba": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos no alto"
+},
+"fr-rennes__charlie-cresswell": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"fr-rennes__issa-soumare": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"fr-rennes__ludovic-blas": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto no alto, lados raspados"
+},
+"fr-rennes__mahdi-camara": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado no alto, lados raspados"
+},
+"fr-rennes__sebastian-szymanski": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto penteado"
+},
+"fr-strasbourg__filip-jorgensen": {
+"estilo": "degrade",
+"motivo": "conferido na foto: de boné; curto por baixo; cor: castanho, de boné",
+"cor": "#3a2c22"
+},
+"fr-strasbourg__giovanni-reyna": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cacheado médio"
+},
+"fr-strasbourg__ismael-doukoure": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos"
+},
+"fr-strasbourg__jeyland-mitchell": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto; cor: preto",
+"cor": "#16120f"
+},
+"fr-strasbourg__martial-godo": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos"
+},
+"fr-strasbourg__sebastian-nanasi": {
+"estilo": "medio",
+"motivo": "conferido na foto: cabelo abaixo das orelhas; cor: loiro",
+"cor": "#b09a6c"
+},
+"fr-toulouse__guillaume-restes": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados raspados"
+},
+"fr-toulouse__mark-mckenzie": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto; cor: preto",
+"cor": "#141110"
+},
+"fr-toulouse__mathis-amougou": {
+"estilo": "dreads",
+"motivo": "conferido na foto: dreads longos presos"
+},
+"fr-toulouse__niklas-schmidt": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto; cor: castanho-claro",
+"cor": "#8a6e4e"
+},
+"fr-toulouse__niko-sigur": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto penteado, lados raspados"
+},
+"fr-toulouse__rafik-messali": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado no alto"
+},
+"fr-toulouse__rasmus-nicolaisen": {
+"estilo": "medio",
+"motivo": "conferido na foto: ondulado médio"
+},
+"fr-troyes__adrien-monfray": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+},
+"fr-troyes__hillel-konate": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente; cor: escuro, rente",
+"cor": "#1a1512"
+},
+"fr-troyes__hugo-picard": {
+"estilo": "medio",
+"motivo": "conferido na foto: liso com franja, cobre a testa"
+},
+"fr-troyes__ismael-boura": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto; cor: descolorido no alto",
+"cor": "#9a7040"
+},
+"fr-troyes__junior-diaz": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: twists curtos"
+},
+"fr-troyes__kandet-diawara": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: cacheado curto no alto"
+},
+"fr-troyes__mouhamed-diop": {
+"estilo": "degrade",
+"motivo": "conferido na foto: descolorido no alto, lados raspados",
+"cor": "#b88a4a"
+},
+"fr-troyes__patrick-beach": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: ondulado curto"
+},
+"fr-troyes__renaud-ripart": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto penteado"
+},
+"fr-troyes__zacharie-boucher": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto"
+}
+}
