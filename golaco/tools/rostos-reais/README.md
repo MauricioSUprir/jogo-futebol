@@ -283,6 +283,35 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
      pega o fundo claro ou a pele (o Sheraldo Becker saía grisalho): a curadoria troca a cor (`cor`), como no br.
    - **A licença dupla na busca** (11/12): com o GFDL e uma CC na mesma página ("License migration redundant"), o
      `fotos_candidatas.py` passa a escrever a CC (o Götze, o Silas e o Stöger da de; o Kempf da it tinha sido corrigido à mão).
+   - **A Ligue 1 (`fr`, 12/12; a 5ª das outras ligas).** 24 rostos de 245 fotos do TM (as 253 menos as 8 de outras pessoas,
+     tiradas do TM), em 13 dos 18 clubes (o Angers, o Brest, o Le Havre, o Le Mans e o Marseille sem nenhum):
+     - 15 da 1ª passada: 63 com candidata (42 pela grande, 21 pela de 220²), 41 passaram na régua, a folha recusou 25 e, depois da
+       rodada, saiu o Lucas Tousart (o tom lavado e a barba acinzentada no jogo); 3 vêm da de 220² (o Senaya, o Talbi e o Pagis);
+     - 9 da busca inteira com a categoria: 229 procurados, 44 com candidata (82 candidatas), 20 jogadores na régua, a folha recusou
+       10 e, depois da rodada, saíram o Désiré Doué (as manchas escuras nas bochechas no jogo) e o Axel Witsel (o tom lavado); a 2ª
+       volta de 40 (47 procurados, os que tinham mais de 20 arquivos) achou 3 com candidata e nenhuma passou.
+     No render, SFace 0,061 (a cabeça genérica) → 0,443, ≥ 0,40 0% → 75%, confusão 244/245 → 0/24; no jogo, 0,489 (os 9 de outra
+     foto: 0,452; os 15 da foto do TM: 0,497), confusão 2/24 (o Amadou Haidara 2º por 0,027 e o Hamari Traoré por 0,003). Manchas v2
+     mediana 2,24% e p90 4,00%; C35 mediana 0,54; C20 zero; a pasta `fr` com 1,09 MB. O cabelo das 245 fotos olhado (170 penteados
+     mudados) e 39 cores trocadas.
+   - **As 8 fotos erradas da fr** (245 de 253 com P18; a P18 igual à foto do TM em 185): o Fredrik Oppegård (o recorte de "GAE - Ajax
+     - 52787513607" pegou o OUTRO jogador, um do Go Ahead Eagles; a P18 do item é o MESMO recorte, então a conferência da P18 passava:
+     só a folha do cabelo pegou — um norueguês loiro com o rosto de outro), o Vincent Marchetti (o arquivo é "Lorenzo Rajot sous les
+     couleurs du SM Caen (cropped)"; contra as 4 fotos dele de 2015 e 2019, SFace 0,07–0,28), o Jérémy Le Douaron (o recorte
+     "(Claudio Gomes)" de Cesena × Palermo, atrás da rede) e, nas 8 sem P18, cinco: o Mamadou Coulibaly de 2004 (a categoria é a do
+     nascido em 1999), o Pape Demba Diop (o Papakouli Diop do Levante, 2013), o Karim Coulibaly de 2007 ("Karim coulibaly diaby",
+     enviada em 2012: um adulto), o Mamadou Koné de 2006 (um senhor de beca numa universidade de Abidjan) e o Bryan Reynolds (o
+     jogador de beisebol). A idade do TM bate com o nascimento do item em todas as 253: o item é o certo e a foto não.
+   - **A P18 igual à foto do TM não prova a identidade** (12/12): quando o recorte errado é a própria P18 (o Oppegård), as duas
+     conferências concordam com o erro. O que pegou foi OLHAR as folhas do cabelo (todas as fotos da liga) sabendo quem é o jogador; no
+     original, o SFace dos dois rostos contra o recorte (0,89 e 0,18) mostra quem foi recortado.
+   - **O tom e o olhar medidos para a folha** (12/12; só na pasta de trabalho, não no repositório): o olhar de lado pela íris do
+     MediaPipe (os marcos 468 e 473 entre os cantos do olho; |a média dos dois| ≥ 0,12 recusa, 0,07–0,12 olhar) e o tom da textura (o
+     `pele` do índice da candidata) × o da foto do TM (`cores-jogadores.json`): na mesma foto, ΔL* +0,6 a +6,8 (a conta bate); com
+     ΔL* acima de +10 na pele média ou escura (o Hakimi +17,7, o Aguerd +15,6, o Balogun +11,2, o Josh Maja +22,4), o tom lavado. Os
+     closes do jogo ainda pegaram 3 que a folha deixou passar (o Doué, o Witsel e o Tousart).
+   - **A foto do TM apagada do Commons** (12/12): o arquivo da foto do Ethan Mbappé ("Ethan Mbappe.png") foi apagado em 17/09/2026
+     por um pedido de apagamento; a foto continua no TM (fora deste item: a decisão é do dono).
 5. **`avaliar_sface.py`: a medida.** O SFace entre o render de frente da cabeça com o rosto (e a forma) e a foto do TM; a
    confusão contra a galeria de todas as fotos do TM da liga. `--sem-forma` mede a cabeça única.
 
