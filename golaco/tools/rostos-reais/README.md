@@ -339,7 +339,8 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
      ΔL* acima de +10 na pele média ou escura (o Hakimi +17,7, o Aguerd +15,6, o Balogun +11,2, o Josh Maja +22,4), o tom lavado. Os
      closes do jogo ainda pegaram 3 que a folha deixou passar (o Doué, o Witsel e o Tousart).
    - **A foto do TM apagada do Commons** (12/12): o arquivo da foto do Ethan Mbappé ("Ethan Mbappe.png") foi apagado em 17/09/2026
-     por um pedido de apagamento; a foto continua no TM (fora deste item: a decisão é do dono).
+     por um pedido de apagamento, e a licença não se confere mais. A foto saiu do TM como as de outras pessoas (o jpg, o crédito,
+     o índice, a cor e o cabelo: a fr fica com 244 fotos); a alternativa (deixar) está no "Depende do dono" 70, D9.
 5. **`avaliar_sface.py`: a medida.** O SFace entre o render de frente da cabeça com o rosto (e a forma) e a foto do TM; a
    confusão contra a galeria de todas as fotos do TM da liga. `--sem-forma` mede a cabeça única.
 
