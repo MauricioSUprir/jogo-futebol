@@ -4994,7 +4994,7 @@ function comando(c, v, opc) {
 // ------------------------------------------------------------------ início
 // ---- rostos reais (edição pro do TM): o perfil de cada jogador do pedido e o índice das texturas
 // (item 54: uma liga por PR, cada uma em rostos-reais/<liga>/; as ligas e a ordem no README 4e dos rostos reais)
-const LIGAS_ROSTOS = ['br', 'en', 'es', 'it', 'de', 'pt', 'fr', 'ar'];
+const LIGAS_ROSTOS = ['br', 'en', 'es', 'it', 'de', 'pt', 'fr', 'ar', 'nl'];
 const slugTM = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // a chave da FOTO que o TM mandou ("<liga>-<clube>__<jogador>", de assets/jogadores/<chave>.jpg) ou null
 const chaveDaFoto = p => {

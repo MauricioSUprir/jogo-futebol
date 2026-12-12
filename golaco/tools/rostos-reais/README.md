@@ -378,6 +378,36 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
      no TM). Ficam no TM e no cabelo (o A5 cobra toda foto), fora da busca.
    - **Corrigido à mão nos créditos**: a data do Iván Marcone (a descrição da página: "jugando para Elche en 2020") e o autor do recorte
      do González Pírez (a página escreve o original e a obra derivada num campo só).
+   - **A Eredivisie (`nl`, 12/12; a 8ª das outras ligas).** 14 rostos de 188 fotos do TM (as 189 menos a do Jerry St. Juste, de outra
+     pessoa, tirada do TM), em 10 dos 18 clubes (o ADO Den Haag, o AZ, o Groningen, o Heerenveen, o PEC Zwolle, o Twente, o Utrecht e o
+     Willem II sem nenhum):
+     - 9 da 1ª passada: 42 com candidata (32 pela grande, 10 pela de 220²), 26 passaram na régua, a folha recusou 14 e, depois da
+       rodada, saíram 3: o Armando Obispo (o F4: um triângulo da pele esticado 2,63×), o Thom van Bergen (as manchas cinzas nas
+       bochechas no jogo) e o Guus Til (as órbitas escuras no jogo); nenhuma das 9 vem da de 220²;
+     - 4 da busca inteira com a categoria: 176 procurados, 27 com candidata (36 candidatas), 11 jogadores na régua, a folha recusou 4
+       (e mais 5 candidatas de quem entrou com outra foto) e, depois da rodada, saíram o Davy Klaassen (as órbitas escuras), o Julian
+       Brandt e o Gjivai Zechiel (o tom escuro);
+     - 1 da 2ª volta de 40 (36 procurados: os 33 sem candidata com mais de 20 arquivos e os 3 que saíram da 1ª passada): 4 com
+       candidata, 3 na régua; a folha recusou o Clement Bischoff (a testa franzida) e, depois da rodada, saiu o Joris Kramer (a barba
+       rala em manchas cinzas no jogo): entrou o Viktor Tsyhankov.
+     No render, SFace 0,096 (a cabeça genérica) → 0,408, ≥ 0,40 0% → 57%, confusão 187/188 → 0/14; no jogo, 0,467 (os 5 de outra
+     foto: 0,444; os 9 da foto do TM: 0,492), ≥ 0,40 86%, confusão 0/14. Manchas v2 mediana 1,80% e p90 2,67%; C35 mediana 0,61;
+     C20 zero; a pasta `nl` com 0,63 MB. O cabelo das 188 fotos olhado (105 penteados mudados) e 41 cores trocadas.
+   - **A foto errada da nl** (187 de 189 com P18; a P18 igual à foto do TM em 153): o Jerry St. Juste era o recorte de "FC Red Bull
+     Salzburg gegen Feyenoord Rotterdam (Testspiel 12. Juli 2019) 50": um jogador do Salzburg, o Andreas Ulmer (as categorias da página
+     citam os dois; SFace 0,122 contra a P18). As 2 sem P18 (o Jasper Dahlhaus e o Yannick Gerritsen) conferem pela página (a
+     categoria dele; a apresentação do elenco do Twente de 2025-26). As páginas dos 189 arquivos existem no Commons (nenhuma apagada
+     nem pedida para apagar: `paginas_tm.py`, só na pasta de trabalho). A idade do TM não bate em 2 (o Fabiano Rust e o Noach
+     Shenkman: 26 no TM, 2005 e 2006 no item): a foto é a do item, o erro é da idade do TM.
+   - **A foto do TM repetida e as órfãs** (12/12): a foto do Mees Hilgers está no TM duas vezes, igual byte a byte
+     (`nl-heerenveen__` e `nl-twente__`), e 5 fotos do Twente são de jogadores que não estão mais no elenco do TM (o Arno
+     Verschueren, o Issam El Maach, o Mees Hilgers, o Sam Lammers e o Sayfallah Ltaief). Nenhum deles ganhou rosto; na galeria a cópia
+     igual empata (não é confusão).
+   - **A cor escura do cabelo sai preta no jogo** (12/12): o atlas do cabelo guarda só a luminância dos fios, e uma cor escura (L* abaixo
+     de ~40) sai quase preta no close (o Daley Blind, o ter Stegen, o Sulzbacher, o Bas Kuipers e o Joris Kramer, castanhos e loiro-escuros
+     na foto). A curadoria clareou a cor de quem tem o rosto real e a de quem saía preto com o cabelo claro.
+   - **A data em holandês** (12/12): "11 juli 2023" (o Julius Dirksen, Wikiportret) saía "sem data"; e o autor com a assinatura
+     inteira ("Steindy (talk) 13:00, 6 September 2018 (UTC)", o Nicolas Binder). Os dois corrigidos à mão no índice e nos créditos.
 5. **`avaliar_sface.py`: a medida.** O SFace entre o render de frente da cabeça com o rosto (e a forma) e a foto do TM; a
    confusão contra a galeria de todas as fotos do TM da liga. `--sem-forma` mede a cabeça única.
 
