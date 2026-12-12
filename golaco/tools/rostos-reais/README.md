@@ -341,7 +341,44 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
    - **A foto do TM apagada do Commons** (12/12): o arquivo da foto do Ethan Mbappé ("Ethan Mbappe.png") foi apagado em 17/09/2026
      por um pedido de apagamento, e a licença não se confere mais. A foto saiu do TM como as de outras pessoas (o jpg, o crédito,
      o índice, a cor e o cabelo: a fr fica com 244 fotos); a alternativa (deixar) está no "Depende do dono" 70, D9.
-   - **A Eredivisie (`nl`, 12/12; a 7ª das outras ligas).** 14 rostos de 188 fotos do TM (as 189 menos a do Jerry St. Juste, de outra
+   - **A Liga Argentina (`ar`, 12/12; a 7ª das outras ligas).** 17 rostos de 119 fotos do TM (as 128 menos as 9 de outras pessoas,
+     tiradas do TM), em 12 dos 20 clubes (o Banfield, o Defensa y Justicia, o Gimnasia, o Instituto, o Lanús, o Platense, o San
+     Lorenzo e o Tigre sem nenhum):
+     - 12 da 1ª passada: 36 com candidata (30 pela grande, 6 pela de 220²; duas delas eram fotos do TM de outra pessoa, tiradas antes
+       da escolha), 25 passaram na régua e a folha recusou 13; nenhuma das 12 vem da de 220²;
+     - 4 da busca inteira com a categoria: 104 procurados (os 3 de fotos órfãs fora: abaixo), 31 com candidata (44 candidatas), 13
+       jogadores na régua e a folha recusou 9; o Leandro Paredes entrou com a 2ª candidata (a 1ª, a de maior SFace, deixava o queixo
+       esverdeado);
+     - 1 da 2ª volta de 40 (20 procurados, os sem candidata com mais de 20 arquivos): o Julián Fernández;
+     - nos closes do jogo nenhum saiu (o tom no jogo × a foto de origem entre −13 e +9,5 L*; o Edwuin Cetré +9,5 na pele escura e o
+       Franco Escobar −13 contra uma foto bem clara ficaram).
+     No render, SFace 0,086 (a cabeça genérica) → 0,472, ≥ 0,40 0% → 82%, confusão 118/119 → 0/17; no jogo, 0,516 (os 5 de outra
+     foto: 0,404; os 12 da foto do TM: 0,573), ≥ 0,40 82%, confusão 0/17 (o Enner Valencia 1º por 0,008). Manchas v2 mediana 1,61% e
+     p90 2,63%; C35 mediana 0,56; C20 zero; a pasta `ar` com 0,78 MB. O cabelo das 119 fotos olhado (77 penteados mudados) e 12 cores
+     trocadas (os descoloridos e as cores que pegavam o fundo ou o gramado). As 128 páginas dos arquivos das fotos do TM existem no
+     Commons (nenhuma apagada, como a do Ethan Mbappé na fr).
+   - **As 9 fotos erradas da ar** (118 com P18, a P18 igual à foto do TM em 86; 10 SEM P18, e 6 DELAS eram de outra pessoa): sem P18, o
+     Claudio Bravo do Argentinos (o goleiro chileno na final da Copa das Confederações de 2017), o Enzo Martínez do Gimnasia (o
+     uruguaio de 1990 da USL), o Santiago Solari do Newell's (o ex-Real Madrid, em 2014), o Tomás Galván do River (um senhor de terno
+     nascido na Cidade do México), o Santiago Fernández do Talleres (o jogador de rúgbi do Top 14) e o Alexis González do Lanús (Pedro
+     Alexis González, Lima, 1972; o item do Wikidata dos créditos é de um nascido em 2005, e o do TM tem 26 anos); com P18, o Matías
+     Pérez do Racing (o Matías Pérez García do San Jose Earthquakes, de 1984), o Gabriel Arias do Newell's (o jogador de beisebol do
+     Cleveland) e o Ángel Romero do Boca (Juan Ángel Romero Isasi, numa foto de 1954). A foto sem P18 continua a mais perigosa: es 11
+     de 13, it 4 de 6, pt 5 de 8, fr 5 de 8, ar 6 de 10. Duas delas (o Enzo Martínez e o Alexis González) passavam na régua da 1ª
+     passada.
+   - **O lado a lado até 0,45, não só abaixo de 0,25** (12/12): o `identidade_tm.py` lista para olhar só as fotos com o SFace contra a
+     P18 abaixo de 0,25 (na ar, o Giannetti e o Romero). O Matías Pérez (0,272) e o Gabriel Arias (0,284) eram de outra pessoa e
+     ficavam fora da lista; a folha lado a lado das 12 abaixo de 0,45 pegou os dois.
+   - **A foto antiga em domínio público é um sinal**: o PD-Chile e o PD-Peru-photo da foto do TM (o Romero de 1954 e o Alexis González
+     de 1972) são de jogadores de outra época com o mesmo nome; a categoria do arquivo diz o ano.
+   - **A data errada no Wikidata não é a foto errada**: o item do Agustín Marchesín diz 1945 (o TM, 38 anos); a P18 é a foto do TM e é
+     ele. A idade pega o item errado (o Alexis González) e também o dado errado do item: olhar antes de tirar.
+   - **As fotos órfãs** (sem jogador no `data.js` do TM): o Leandro Fernández do Argentinos (os mesmos bytes da foto do Defensa, o clube
+     dele no TM), o Emiliano Amor do Defensa (no TM, o San Lorenzo) e o Marcos Portillo do Platense (de costas; nenhum Marcos Portillo
+     no TM). Ficam no TM e no cabelo (o A5 cobra toda foto), fora da busca.
+   - **Corrigido à mão nos créditos**: a data do Iván Marcone (a descrição da página: "jugando para Elche en 2020") e o autor do recorte
+     do González Pírez (a página escreve o original e a obra derivada num campo só).
+   - **A Eredivisie (`nl`, 12/12; a 8ª das outras ligas).** 14 rostos de 188 fotos do TM (as 189 menos a do Jerry St. Juste, de outra
      pessoa, tirada do TM), em 10 dos 18 clubes (o ADO Den Haag, o AZ, o Groningen, o Heerenveen, o PEC Zwolle, o Twente, o Utrecht e o
      Willem II sem nenhum):
      - 9 da 1ª passada: 42 com candidata (32 pela grande, 10 pela de 220²), 26 passaram na régua, a folha recusou 14 e, depois da

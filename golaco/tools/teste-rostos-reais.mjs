@@ -37,7 +37,7 @@
 //   R9 o processo v4 no índice: a foto guarda a NITIDEZ e o tamanho do rosto que a escolheram (foto.qualidade) — informativo.
 // (o detector de manchas escuras na testa e nas maçãs roda no navegador, que decodifica o WebP: teste-corpo-tela C20)
 // Na versão sem os rostos reais reprova (R1: o índice não existe); sem a forma (a v2), reprova no F1.
-// Item 54 (as outras ligas, uma por PR): cada liga de main.js LIGAS_ROSTOS (o br, a Premier League, a La Liga, a Serie A, a Bundesliga, a Liga Portugal, a Ligue 1) passa por tudo acima, com a
+// Item 54 (as outras ligas, uma por PR): cada liga de main.js LIGAS_ROSTOS (o br, a Premier League, a La Liga, a Serie A, a Bundesliga, a Liga Portugal, a Ligue 1, a Liga Argentina, a Eredivisie) passa por tudo acima, com a
 // cobertura mínima dela no F7 (MIN_ROSTOS); na versão sem a liga, ela reprova no R1 (o índice dela não existe).
 //   node tools/teste-rostos-reais.mjs [--liga br]
 import fs from 'node:fs';
@@ -53,7 +53,7 @@ const args = process.argv.slice(2);
 const ML = /const LIGAS_ROSTOS = \[([^\]]*)\]/.exec(fs.readFileSync(path.join(RAIZ, 'js/main.js'), 'utf8'));
 const LIGAS_JOGO = ML ? [...ML[1].matchAll(/'([a-z0-9]+)'/g)].map(x => x[1]) : [];
 const LIGAS = args.includes('--liga') ? [args[args.indexOf('--liga') + 1]] : LIGAS_JOGO;
-const MIN_ROSTOS = { br: 120, en: 120, es: 70, it: 55, de: 45, pt: 10, fr: 22, nl: 13 };
+const MIN_ROSTOS = { br: 120, en: 120, es: 70, it: 55, de: 45, pt: 10, fr: 22, ar: 15, nl: 13 };
 const PASTA = path.join(RAIZ, 'assets/rostos-reais');
 const FOTOS_TM = path.join(RAIZ, '../legacy-total-match/assets/jogadores');
 const linhas = [['teste', 'medido', 'meta', 'resultado']];
