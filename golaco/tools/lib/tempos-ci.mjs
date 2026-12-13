@@ -124,6 +124,7 @@ export const TEMPOS_NODE = {
   'teste-rosto-vivo.mjs': 15, // Etapa 5.3 (medido: ~13 s aqui sozinho, 29/11; 2 partidas IA × IA no V4 e no V6)
   'teste-patrocinios.mjs': 1,
   'teste-ponte-tm.mjs': 21,
+  'teste-foto-quadro.mjs': 1, // item 112 (medido: ~0,2 s aqui)
   'teste-banco-assistir.mjs': 20,
   'teste-relogio-placar.mjs': 5, // item 32 (medido: ~5 s aqui)
   'teste-disputa.mjs': 16,

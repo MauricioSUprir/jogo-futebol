@@ -879,7 +879,7 @@ Constantes em `config.js COMEMORACAO`.
   na TM Cond 800 (o `--f-disp`; cabe inteiro também em 568×320 pro, onde a Inter de antes cortava "Eduardo Pa…"), o número vai
   na pílula depois de um filete (1,3 × a sigla, TM Cond 800 `tabular-nums` — revisão V3) e a coluna fica centrada na altura da
   foto; o pé da foto escurece até a cor do fundo do cartão (42% de baixo: some a maior parte da camisa de outro clube, mas as
-  listras logo abaixo do queixo continuam — revisão V2; o enquadramento foto a foto é o item 112). Sem minuto nem "GOL"; sem
+  listras logo abaixo do queixo continuam — revisão V2; desde o item 112, só 26% de baixo na foto enquadrada, abaixo). Sem minuto nem "GOL"; sem
   foto, só o texto numa linha da ALTURA DO PLACAR (`--placar-h`, agora no pé da tela; as letras 0,6/0,55 × a altura — revisão
   V4) — nada desenhado no lugar. **Medidas** (item 126; as variáveis no PAI, `.comemoracao`, porque o "Pular" também as usa):
   foto `--ag-foto: clamp(56px, 7.2vh, 76px)` e `--ag-pad: clamp(7px, 0.9vh, 9px)` no PC, `clamp(40px, 12vh, 48px)` e 5 px no
@@ -918,6 +918,27 @@ Constantes em `config.js COMEMORACAO`.
   sem, o molde das tarjas (`css/estilo.css`). `hud.autorGol(spec | null)`, `hud.autorGolSai()`, `hud.autorGolEstado` (as
   caixas do LAYOUT, sem o translateX da animação: funciona com `bottom`/`right`). O selo "Conexão instável" do online continua
   escondido na comemoração pela tela limpa da cena (o cartão já não divide o canto de cima com ele).
+- **A foto enquadrada FOTO A FOTO pela caixa do rosto (item 112, revisão V2 do item 31; `PESQUISA-ESTADIO.md` §10.1, parte "Item
+  112")**: fora do jogo, `tools/rostos-reais/quadro_fotos.py` (o YuNet do OpenCV Zoo, MIT; confiança ≥ 0,8; com mais de um rosto, o
+  maior pesado pelo centro) grava a caixa do rosto de cada foto do TM (`legacy-total-match/assets/jogadores`, 5.000 de 5.017) em
+  `assets/tm/fotos-quadro/<liga>.json` = `{"v": 1, "n", "clubes": {"<clube>": {"<jogador>": "xxqqww"}}}` (o centro do rosto em x, o
+  QUEIXO em y — o fundo da caixa do YuNet — e a largura do rosto, 2 dígitos hexadecimais cada, 0–255 = 0–1 do lado da foto, que é
+  quadrada), pela foto `<liga>-<clube>__<jogador>.jpg`; 30 ligas, 1–11 KB crus cada (136 KB no total). Na página (só `?tm` pro, depois
+  do `pronto`; nunca no download inicial nem na pré-carga — `teste-carga`): o `main.js agendarFotosTM` pede, junto com as fotos, o
+  índice só das ligas das fotos do pedido (`tm-fotos.js ligasDasFotos` e `criarQuadros`: uma promessa por liga, nunca rejeitada,
+  prazo de 4 s) e a foto só fica PRONTA com o índice da liga dela resolvido (nunca entra com o quadro de antes e pula depois). `tm-fotos.js` (puro):
+  `chaveDaFoto(u)` (a chave pelo `/assets/jogadores/<chave>.jpg`; data:, outra pasta → null), `quadroDaFoto(u, índice)` → `{x, q, w}`
+  ou null, `enquadrar(qd, aspecto)` → `{l, t, lw, lh}` em % do quadro e `estiloQuadro` (o `left/top/width/height` da `<img>`, a classe
+  `.fq` tira o object-fit e o scale). A conta (`QUADRO`): o rosto a 0,40 da largura (≈ 50% na régua do Haar, ~1,24× a caixa do
+  YuNet), crescendo até 0,52 quando só assim o queixo desce ao alvo (o rosto alto na foto); o queixo a 0,72 da altura; a foto sempre
+  COBRE o quadro (nunca o fundo à vista: o close fica com o rosto maior, o rosto baixo na foto com o queixo mais baixo — não há camisa
+  abaixo dele) e aproxima no máximo 2,4×. O cartão do autor (quadro 1:1: `main.js dadosAutorGol` → `spec.fotoEstilo` → `hud.autorGol`,
+  `.ag-foto.enquadrada` com o degradê só nos 26% de baixo) e as fichas da tela antes do jogo (o miolo `round(r × 0,9) − 3` × `r − 3`:
+  `criarPrepartida({…, estiloFotoDe(id, aspecto)})`, no `htmlFicha` e no `fotoChegou`). Sem o quadro (a importada da carreira
+  própria, as 17 fotos sem rosto confiável, a foto de fora do índice) e sem o índice: o CSS de antes. Testes: `teste-foto-quadro`
+  (Node, padrão), `teste-comemoracao-tela` J1–J2 e H18, `teste-prepartida-tela` E22e (e o E22a sem `.fq` na rota de fora do índice).
+  A API `__golaco.tm.fotos`: `de(id).quadro`, `quadros`, `ligas`; o cartão `comemoracao.cartaoTela.enquadrada`. Refazer o
+  índice quando o TM trocar ou acrescentar fotos (o Q1 cobra ≥ 98% com o quadro).
 - **Fotos da edição pro (item 31)**: `js/tm-fotos.js` (puro, fora do fecho, só por `import()` com `?tm` e `edicao: 'pro'`,
   depois do `pronto`: `main.js agendarFotosTM`, `requestIdleCallback` com 1,5 s de teto) — `fotosDoPedido(pedido, TM.mapa,
   location.origin)` lê o campo `foto` do PRÓPRIO pedido pelo lado + `tmId` (o `tm-times.js` não o vê: hash igual) e
@@ -2639,7 +2660,9 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   CIMA do busto (a reserva: sem foto, com erro, no regime de emergência sem rosto), recortada pelo chanfro — a ficha não muda de
   medida (L1 do `teste-prepartida` intocado). As fotos chegam depois do `pronto` e trocam o busto ficha a ficha (fade de 0,2 s),
   sem refazer a tela. As cartas da escalação do pré-jogo (item 29) ficam sem foto (não cabem no celular: item 110); as fichas
-  não têm o degradê do pé da foto do cartão do autor (item 112). Teste: `teste-prepartida-tela` E22 (`--so fotos`).
+  não têm o degradê do pé da foto do cartão do autor. Desde o item 112 a foto com o quadro do rosto vai ENQUADRADA (`.fq`, o
+  `estiloFotoDe(id, aspecto)` da página; contrato "Comemoração do gol", parte "A foto enquadrada FOTO A FOTO"). Teste:
+  `teste-prepartida-tela` E22 e E22e (`--so fotos`).
 - **Item 125 (05/11, PR #621; contrato "Sistema tipográfico")**: a competição, os nomes dos times (CAIXA ALTA, 0,03 em), o
   horário (`tabular-nums`) e as abas/botões de baixo (o texto a 1,12 em do de antes, a caixa da aba igual; caixa normal SEM
   espaçamento extra — com 0,01–0,04 em os pequenos saíam "Per sonalizar", "Simul ar": revisão V-R6) na TM Cond 800; a

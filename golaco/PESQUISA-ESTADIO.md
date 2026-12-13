@@ -829,6 +829,29 @@ cartão logo acima dele), a foto 182 → 73 px no PC 1920×1010 e 92 → 47 px n
 janela, o nome em caixa alta na TM Cond 800 (inteiro também em 568×320, onde antes saía "Eduardo Pa…"), a entrada de 280 ms
 pela borda da direita. Os tempos (`autor-cartao.js`) não mudaram. Contrato "Comemoração do gol".
 
+**Item 112 (13/12) — a foto enquadrada FOTO A FOTO pela caixa do rosto** (a revisão V2: a camisa de outro clube abaixo do queixo; o
+aproximar único maior, 1,42×, cortava a cabeça de umas fotos e não tirava a camisa de outras). Medido aqui, nas fotos do TM:
+
+| Fonte | O que diz | O que aproveitamos |
+|---|---|---|
+| A FILA (a pesquisa do item 31) e as cartas da EA (o retrato "cabeça e pescoço") | O rosto ~50–55% da largura (a caixa do Haar do OpenCV) e o queixo a ~70% da altura | O alvo, levado à régua do detector usado (abaixo): o rosto a 0,40 da caixa do YuNet (≈ 50% no Haar) e o queixo a 0,72 |
+| Wu, Peng e Yu 2023, "YuNet: A Tiny Millisecond-level Face Detector" (Machine Intelligence Research 20:656) — o `face_detection_yunet_2023mar.onnx` do OpenCV Zoo (MIT) | Detector leve com a caixa e 5 pontos; o mesmo que os rostos reais já usam (`tools/rostos-reais/README.md`) | A caixa de cada foto, fora do jogo: 5.017 fotos em ~12 s; 5.000 com rosto de confiança ≥ 0,8 |
+| MediaPipe Face Landmarker (Apache 2.0; o queixo é o ponto 152) e o Haar `frontalface_default` (Viola e Jones 2001) | Os marcos do rosto e a caixa da régua da FILA | A régua do YuNet medida em 300 fotos: o fundo da caixa fica no queixo do MediaPipe (mediana 1,00 da altura dela; p5–p95 0,94–1,04); a largura é 0,94 da do MediaPipe (as bochechas) e 1/1,24 da do Haar (233 fotos com os dois) |
+| MDN, `object-fit`/`object-position` e `transform` | O recorte de uma imagem num quadro e o aproximar por uma origem | A conta da página põe a `<img>` absoluta pelo `left/top/width/height` em % (o mesmo resultado, exato para o cartão 1:1 e o miolo 0,89 da ficha, sem a origem do aproximar por foto) |
+
+**As escolhas medidas** (folhas de contato de 48 fotos lado a lado; `teste-foto-quadro` nas 5.000): com o rosto a 0,42 e o queixo a
+0,70 o alto do cabelo saía do quadro na maioria; 0,40 / 0,72 deixa a cabeça e tira a camisa (o degradê do pé começa em 0,74, abaixo
+do queixo). A foto sempre COBRE o quadro: no close (o rosto já maior que o alvo) fica a foto inteira; no rosto baixo na foto (no cartão, o queixo
+abaixo de 0,75 em 16,9% das fotos; o close, a foto inteira, em 14,8%) o queixo fica mais baixo — não há camisa abaixo dele para
+tirar —; no rosto alto na foto (9,6%) ele cresce até 0,52 da largura para o queixo descer ao alvo. Abaixo de 0,8 de confiança o YuNet acha nucas, perfis cortados e o rosto de
+outro de costas (13 fotos): ficam com o CSS de antes, como as 4 sem rosto. **Antes → depois** (o CSS de antes medido pela mesma
+régua; o cartão / a ficha): o queixo a 0,72 ± 0,05 em 34,6 / 34,2% → 84,6 / 83,8% das fotos; ≥ 0,40 da altura abaixo do queixo (muita
+camisa) 23,4 / 23,4% → 0,1 / 0,1%; o rosto p50 0,338 / 0,372 → 0,400 / 0,409 da largura. Na tela (`teste-comemoracao-tela` J, a foto
+do autor de 56 px no PC e 47 no 844×390): o queixo 0,738 → 0,720 e o rosto 0,356 → 0,400 na mesma foto; nas fichas (`E22e`, as 20
+fotos dos dois times) o queixo 0,58–0,79 → 0,72–0,75 e o rosto 0,28–0,43 → 0,40–0,46. Custo: os índices só na pro, depois do pronto,
+das ligas das fotos do pedido (1–11 KB crus cada, ~1–6 KB com gzip); 136 KB no repositório; nenhuma foto nova. Ficou de fora: a foto
+nas cartas da escalação do pré-jogo no PC (item 110) segue com o CSS dela.
+
 ### 10.2 Os cortes da torcida e do treinador no gol (item 7 da FILA, categoria A; pedido do dono de 12/10: "quando sai gol, pode ter cenas de torcida e treinador comemorando"; `js/comemoracao.js`, `js/comemoracao-cortes.js`, `main.js`, `autor-cartao.js`)
 
 Antes: depois do abraço a câmera ia direto à reação de quem sofreu; a torcida só aparecia no fundo do contraplano e o treinador
