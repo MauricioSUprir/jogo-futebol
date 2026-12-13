@@ -126,6 +126,7 @@ export const TEMPOS_NODE = {
   'teste-ponte-tm.mjs': 21,
   'teste-banco-assistir.mjs': 20,
   'teste-relogio-placar.mjs': 5, // item 32 (medido: ~5 s aqui)
+  'teste-bastidores.mjs': 40, // item 95 (medido: ~30 s aqui com dois testes de navegador junto; o B4 com 8 estádios)
   'teste-disputa.mjs': 16,
   'teste-prorrogacao.mjs': 90, // itens 36 e 37 (medido: ~70 s aqui, 01/12; o P10 com 10 partidas de 2 min)
   'teste-penaltis-jogo.mjs': 40, // item 37 (medido: ~25–31 s aqui, 01/12)

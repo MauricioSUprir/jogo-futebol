@@ -207,6 +207,8 @@ const LISTA = [
   ['Total Match sem jogar desde o começo: o Rumo ao Estrelato no banco (entra na parada depois do minuto) e o Palpite assistido', 'teste-banco-assistir.mjs'],
   // Item 32 (dono, 17/10: "o relógio com os SEGUNDOS além dos minutos"): a conta pura do relógio do placar, fora do fecho
   ['relógio do placar em MM:SS: o minuto = o minutoDeJogo, os acréscimos andando com o "+N", o texto, a partida de verdade e a pureza (fora do fecho)', 'teste-relogio-placar.mjs'],
+  // (item 95) a câmera de bastidores da pausa: o enquadramento, o rosto, ninguém no caminho, a lente fora dos sólidos em 8 estádios
+  ['câmera de bastidores da pausa (item 95): o close do controlado na fração da tela, o três-quartos da frente, ninguém no caminho, a lente e os raios fora dos sólidos do estádio, a pureza', 'teste-bastidores.mjs'],
   // Modo Pênaltis 3D (dono, 15/10: "crie uma versão só de jogador de pênaltis"): a disputa pela Regra 10 da IFAB
   ['disputa de pênaltis (Regra 10): 5 alternadas, fim antecipado, alternadas, fila dos cobradores, lugares, goleiro na linha, fim da cobrança, IA × IA até o fim, humano bate e defende, cavadinha repetida, resultado do TM', 'teste-disputa.mjs'],
   // Itens 36 e 37 (categoria G, dono 01/12: "B e E, depois G"): o mata-mata no mesmo jogo — a prorrogação e os pênaltis

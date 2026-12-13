@@ -140,6 +140,7 @@ import * as CFG from './config.js';
 import { hashMundo, jogadorPorId } from './sim.js';
 import { pose, interpolarPose, NJ, J as JUNTA } from './anim.js';
 import { criarLaco, avancarLaco } from './laco.js';
+import { solidoEm } from './estadio-forma.js';
 import * as COND from './conducao.js';
 import * as S from './sessao.js';
 import { criarEntrada } from './entrada.js';
@@ -629,13 +630,16 @@ const SOB = {
   // a pausa do item 58: o cartão do meu time e a tabela das Estatísticas (js/pausa-tela.js + css/pausa.css) e a fonte da cara do
   // TM (a Inter TM: sem ?tm ela só baixa aqui ou com a pausa na tela — fora do download inicial). A lista da pausa é do 1º quadro
   // (abre no 1º Esc); o cartão chega quando isto chega (data-pronto no #pausa-time)
+  // (item 95) e a câmera de bastidores (render/bastidores.js; até chegar, a TV parada)
   pausa: {
     carga: null, ok: false,
-    baixar: () => Promise.all([import('./pausa-tela.js'), cssSobDemanda('css/pausa.css', 'css/prejogo.css'), fontesPausa()]).then(([md]) => md),
-    criar(md) {
+    baixar: () => Promise.all([import('./pausa-tela.js'), import('./render/bastidores.js'), cssSobDemanda('css/pausa.css', 'css/prejogo.css'), fontesPausa()])
+      .then(([md, bast]) => ({ md, bast })),
+    criar({ md, bast }) {
+      MOD_BAST = bast;
       pausaTela = md.criarPausaTela({ cartao: document.getElementById('pausa-time'), est: document.querySelector('#menu-estatisticas .pausa-est') });
       pausaChave = null;
-      if (hud.menuAberto) atualizarPausa(true);
+      if (hud.menuAberto) { atualizarPausa(true); redesenharPausa(); }
     },
   },
   // os fotógrafos atrás do gol (item 48): a TV do 1º quadro (a saída no meio-campo) não chega neles
@@ -786,6 +790,9 @@ let tecnicos = null, tecAlfaCena = false, tecVisiveis = true;
 // Fotógrafos atrás do gol (item 48; render/fotografos.js sob demanda: SOB.fotografos; ?fotografos=0 nunca baixa): só desenho,
 // lendo a bola desenhada (na comemoração, o autor); até o módulo chegar, nenhum
 const FOTOGRAFOS_ON = params.get('fotografos') !== '0';
+// (item 95) a câmera de bastidores da pausa (?bastidores=0 desliga); bastAtivo: este quadro desenhou o close; bastInfo: os testes
+let MOD_BAST = null, bastAtivo = false, bastLigado = params.get('bastidores') !== '0';
+const planoBast = {}, bastInfo = { ativo: false };
 let fotografos = null, MOD_FOT = null;
 const ctxFot = { alvo: { x: 0, y: 0.11, z: 0 }, comemora: 0, prejogo: false, corte: false };
 // x/z de cada treinador no último passo GRAVADO no anel (por time): os passos de uma cena com o mundo parado não são
@@ -1614,12 +1621,14 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   uniformsRede(ondas, redeLigada ? tEst : -1e9, campo.rede.a, campo.rede.b);
   // jogadores interpolados (quantos houver, dos dois times)
   // (assistindo — item 39 —: ninguém é da pessoa, sem o anel e a seta do controlado, o próximo da troca e o chamado da PRESSÃO)
-  const idC = ASSISTIR_TM ? -1 : idControlado();
-  const idProx = fase.atual === 'defesa' && TRAVA_TM == null && !ASSISTIR_TM ? (mundo.proximaTroca?.[TIME_HUMANO] ?? null) : null;
+  // (item 95) nos bastidores da pausa, sem o anel, as setas e o relógio da mão
+  const bast = bastidoresAgora();
+  const idC = ASSISTIR_TM || bast ? -1 : idControlado();
+  const idProx = fase.atual === 'defesa' && TRAVA_TM == null && !ASSISTIR_TM && !bast ? (mundo.proximaTroca?.[TIME_HUMANO] ?? null) : null;
   // companheiro chamado pelo PRESSÃO no último passo (só lê o mundo: o desenho nunca muda a simulação)
-  const idPress = mundo.partida && !ASSISTIR_TM ? pressionadorVisivel(mundo, TIME_HUMANO) : -1;
+  const idPress = mundo.partida && !ASSISTIR_TM && !bast ? pressionadorVisivel(mundo, TIME_HUMANO) : -1;
   // Regra 12.3: o anel dos últimos 5 s sob o goleiro do humano com a bola nas mãos (só lê o mundo)
-  const rel = mundo.partida && !ASSISTIR_TM ? relogioMao(mundo, TIME_HUMANO) : null;
+  const rel = mundo.partida && !ASSISTIR_TM && !bast ? relogioMao(mundo, TIME_HUMANO) : null;
   let n = 0;
   let hx = 0, hz = 0, achou = false;
   let trDaCena = -1;   // o time cujo treinador está desenhado pela cena da comemoração (o plano do treinador): o vivo sai
@@ -1730,6 +1739,15 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
     ? bp.tela.camera(mundo, TIME_HUMANO, window.innerHeight <= bp.baixaPx && document.documentElement.classList.contains('com-toque')) : null;
   bp.yaw = bp.plano?.yaw ?? null;
   cam.bolaParada(bp.plano?.plano);
+  // (item 95) os bastidores por cima; ao sair, a câmera de antes por CORTE (as das cenas e a da disputa se refazem a cada quadro)
+  const plBast = bast ? planoDeBastidores(lista) : null;
+  if (plBast) cam.definirCinema(plBast);
+  else if (bastAtivo) {
+    if (!cenaCartao && !cenaFim && !cenaSub && !cenaGol && !mundo.disputa) cam.definirCinema(null);
+    corteCamera = true;
+  }
+  if (!plBast) bastInfo.ativo = false;
+  bastAtivo = !!plBast;
   cam.atualizar(dt, alvoCam, corteCamera);
   // o rosto vivo (render/rosto-vivo.js)
   ctxVivo.dt = pausado() || pausaTeste ? 0 : dt; ctxVivo.corte = corteCamera;
@@ -1746,7 +1764,7 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
   const prMira = mundo.parada, cobraMira = !!h && !!prMira && !prMira.rolou && prMira.cobrador === h.id;
   const bolaPerto = cobraMira || Math.hypot(_bp.x - hx, _bp.z - hz) <= CFG.ENTRADA.miraBolaPerto;
   telaMira.ox = bolaPerto ? _bp.x : hx; telaMira.oz = bolaPerto ? _bp.z : hz;
-  telaMira.ok = (achou || !!h) && !cenaGol && !cenaSub && !cenaCartao && !cenaFim && !cam.geral;
+  telaMira.ok = (achou || !!h) && !cenaGol && !cenaSub && !cenaCartao && !cenaFim && !cam.geral && !bastAtivo;
   const f = cam.foco();
   cena3d.acompanhar(f.x, f.z);
   const tj0 = performance.now();
@@ -1767,8 +1785,8 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
       placaSub.atualizar(placaNasMaos(cenaSub, q.des ?? q.atu, _placa), renderizar);
     } else placaSub.atualizar(null, renderizar);
   }
-  if (cenaGol || cenaSub || cenaCartao || cenaFim) {
-    // comemoração e cenas: nada do jogo ao vivo no gramado (queda da bola, opções do lateral, linha)
+  if (cenaGol || cenaSub || cenaCartao || cenaFim || bastAtivo) {
+    // comemoração, cenas e os bastidores da pausa: nada do jogo ao vivo no gramado (queda da bola, opções do lateral, linha)
     marcas.grupo.visible = false;
     marcasLat.atualizar(mundo, semPosicao, agoraMs / 1000, dt);
     linhaImped.mostrar(null);
@@ -1781,7 +1799,7 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
     marcasLat.atualizar(mundo, posDesenhada, agoraMs / 1000, dt, cam.camera);
   }
   if (bp.tela) {
-    const cena = cenaGol || cenaSub || cenaCartao || cenaFim || ASSISTIR_TM, v = bp.tela.desenhar(cena ? null : mundo, cam.camera, dt, bp.linha);
+    const cena = cenaGol || cenaSub || cenaCartao || cenaFim || ASSISTIR_TM || bastAtivo, v = bp.tela.desenhar(cena ? null : mundo, cam.camera, dt, bp.linha);
     // a curva por arrasto no toque (item 65): a cobrança mirada da PESSOA esperando — fora do tiro de meta (sem curva), da
     // corrida do item 70 (a mira e a curva congeladas) e das cenas
     if (entrada?.definirCurva) {
@@ -1791,8 +1809,8 @@ function desenharQuadro(dt, agoraMs, renderizar = true) {
       entrada.definirCurva(ativa, ativa ? pr.mira.curva : 0);
     }
   }
-  // (a câmera de jogo — a TV — sem cadeira 3D de perto: item 69)
-  campo.atualizar(agoraMs / 1000, cam.camera, renderizar, cam.deJogo);
+  // (a câmera de jogo — a TV — sem cadeira 3D de perto: item 69; nem os bastidores, item 95: a lente longa amplia o fundo)
+  campo.atualizar(agoraMs / 1000, cam.camera, renderizar, cam.deJogo || bastAtivo);
   marcarCondutor(agoraMs);
   // (com a câmera da bola parada — a do escanteio sobe atrás do cobrador até em cima da arquibancada, item 66 — as bandeiras de
   // mastro perto da lente abaixam e o fogo e a fumaça dos sinalizadores perto dela somem: revisão R2 do item 65)
@@ -3338,6 +3356,25 @@ function pausaParada() {
   if (!pausaVista) { pausaVista = true; redesenharPausa(); }
   if (pausaQuadros > 0) { pausaQuadros--; return false; }
   return true;
+}
+/** (item 95) Os bastidores agora? Com a pausa, a Ajuda ou o editor abertos, fora do online e das câmeras de cinema (contrato). */
+function bastidoresAgora() {
+  if (!bastLigado || !MOD_BAST || !cam || mundo.online || !(hud.menuAberto || hud.ajudaAberta || editor?.aberto)) return false;
+  if (hud.antes || pp?.aberta || prejogo?.ativo || cenaGol || cenaSub || cenaCartao || cenaFim || diretor?.ativo || mundo.disputa) return false;
+  return !cam.geral && cam.planoGol !== 'fechado' && hud.nivelMenu !== 'camera-livre';
+}
+/** O plano dos bastidores: o assunto (o travado, o controlado ou o mais perto da bola) e a janela da tela (bastidores.js). */
+function planoDeBastidores(lst) {
+  const t0 = performance.now(), B = MOD_BAST;
+  const suj = B.assuntoBastidores(lst, ASSISTIR_TM ? -1 : (TRAVA_TM ?? idControlado()), _bp);
+  if (!suj) return null;
+  const caixa = s => { const e = document.querySelector(s); return e && !e.hidden && e.getClientRects().length && getComputedStyle(e).display !== 'none' ? e.getBoundingClientRect() : null; };
+  const W = window.innerWidth, H = window.innerHeight, fx = caixa('#menu .pausa-faixa'), ct = caixa('#pausa-time');
+  const sx = B.fracaoBastidores(W, fx?.right ?? null, (H <= 480 ? 0.12 : 0.18) * W, ct?.left ?? null, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sa-r')) || 0);
+  const pl = B.planoBastidores({ x: suj.x, z: suj.z, rumo: suj.rumo, cabecaY: suj.pose ? suj.pose[JUNTA.cabeca * 3 + 1] : undefined },
+    lst.filter(o => o !== suj), { aspecto: W / Math.max(1, H), sx, solidoEm }, planoBast);
+  Object.assign(bastInfo, { ativo: !!pl, id: pl ? suj.id : null, rumo: pl?.rumo, tapando: pl?.tapando, sx: +sx.toFixed(3), ms: +(performance.now() - t0).toFixed(3) });
+  return pl;
 }
 /** O quadro sem o 3D: só o som (a mixagem da pausa e os cantos que acabam). */
 function quadroParado(agoraMs) {
@@ -5880,6 +5917,16 @@ const api = {
     /** (item 96) os desenhos do 3D até agora (o quadro e o replay; a tela antes do jogo conta à parte) e se o quadro está parado */
     get desenhos3d() { return desenhos3d; },
     get parada() { return pausaVista && pausaQuadros === 0; },
+    /** (item 95) Os bastidores: o último plano, ligar/desligar e a caixa do assunto projetada (px; bastidores.js caixaNaTela). */
+    get bastidores() { return { ...bastInfo, ativo: bastAtivo && bastInfo.ativo, ligado: bastLigado, carregado: !!MOD_BAST }; },
+    ligarBastidores(v) { bastLigado = !!v; redesenharPausa(); },
+    bastidoresTela() {
+      const p = bastInfo.id != null && jog3d.poseDesenhada(bastInfo.id, new Float32Array(NJX * 3));
+      if (!p) return null;
+      cam.camera.updateMatrixWorld();
+      const v = new THREE.Vector3();
+      return MOD_BAST.caixaNaTela(p, JUNTA, window.innerWidth, window.innerHeight, (x, y, z) => v.set(x, y, z).project(cam.camera));
+    },
   },
   /** Os comandos que chegaram ao comando() ([c, v]; os últimos 200–400) e os "secos" (só registrados: null = todos executam). */
   get comandosVistos() { return comandosVistos.map(x => x.slice()); },
