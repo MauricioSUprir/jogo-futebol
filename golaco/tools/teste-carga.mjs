@@ -454,8 +454,9 @@ try {
   const painelBaixou = SO_COM_PAINEL.filter(a => pedidos.includes(a));
   meta('Sem o painel (F3, ?qps, ?perf): o medidor dele nunca baixado, nem na pré-carga', painelBaixou.length ? `baixados: ${painelBaixou.join(', ')}` : `nenhum dos ${SO_COM_PAINEL.length}`, 'nenhum', painelBaixou.length === 0);
   // (item 31) as fotos do TM: só com ?tm na edição pro — sem ?tm nunca (nem na pré-carga), e nenhuma foto pedida
-  const tmBaixou = [...SO_TM_ARQ, ...SO_TM_PRO_ARQ].filter(a => pedidos.includes(a)), fotosPedidas = pedidos.filter(a => /assets\/jogadores\/|__fotos\//.test(a));
-  meta('Sem ?tm: o que é só do TM (as fotos da edição pro, o estádio real) nunca baixado, nem na pré-carga; nenhuma foto de jogador', tmBaixou.length || fotosPedidas.length ? `baixados: ${[...tmBaixou, ...fotosPedidas].join(', ')}` : `nenhum dos ${SO_TM_ARQ.length + SO_TM_PRO_ARQ.length}; 0 fotos`, 'nenhum', !tmBaixou.length && !fotosPedidas.length);
+  // (item 112) os índices dos quadros das fotos (assets/tm/fotos-quadro/<liga>.json) também só com ?tm na pro
+  const tmBaixou = [...SO_TM_ARQ, ...SO_TM_PRO_ARQ].filter(a => pedidos.includes(a)), fotosPedidas = pedidos.filter(a => /assets\/jogadores\/|__fotos\/|assets\/tm\/fotos-quadro\//.test(a));
+  meta('Sem ?tm: o que é só do TM (as fotos da edição pro e os quadros delas, o estádio real) nunca baixado, nem na pré-carga; nenhuma foto de jogador', tmBaixou.length || fotosPedidas.length ? `baixados: ${[...tmBaixou, ...fotosPedidas].join(', ')}` : `nenhum dos ${SO_TM_ARQ.length + SO_TM_PRO_ARQ.length}; 0 fotos`, 'nenhum', !tmBaixou.length && !fotosPedidas.length);
 
   // a página continua viva depois de tudo
   await pagina.waitForTimeout(500);

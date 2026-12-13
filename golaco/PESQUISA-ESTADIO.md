@@ -855,6 +855,29 @@ cartão logo acima dele), a foto 182 → 73 px no PC 1920×1010 e 92 → 47 px n
 janela, o nome em caixa alta na TM Cond 800 (inteiro também em 568×320, onde antes saía "Eduardo Pa…"), a entrada de 280 ms
 pela borda da direita. Os tempos (`autor-cartao.js`) não mudaram. Contrato "Comemoração do gol".
 
+**Item 112 (13/12) — a foto enquadrada FOTO A FOTO pela caixa do rosto** (a revisão V2: a camisa de outro clube abaixo do queixo; o
+aproximar único maior, 1,42×, cortava a cabeça de umas fotos e não tirava a camisa de outras). Medido aqui, nas fotos do TM:
+
+| Fonte | O que diz | O que aproveitamos |
+|---|---|---|
+| A FILA (a pesquisa do item 31) e as cartas da EA (o retrato "cabeça e pescoço") | O rosto ~50–55% da largura (a caixa do Haar do OpenCV) e o queixo a ~70% da altura | O alvo, levado à régua do detector usado (abaixo): o rosto a 0,40 da caixa do YuNet (≈ 50% no Haar) e o queixo a 0,72 |
+| Wu, Peng e Yu 2023, "YuNet: A Tiny Millisecond-level Face Detector" (Machine Intelligence Research 20:656) — o `face_detection_yunet_2023mar.onnx` do OpenCV Zoo (MIT) | Detector leve com a caixa e 5 pontos; o mesmo que os rostos reais já usam (`tools/rostos-reais/README.md`) | A caixa de cada foto, fora do jogo: 5.017 fotos em ~12 s; 5.000 com rosto de confiança ≥ 0,8 |
+| MediaPipe Face Landmarker (Apache 2.0; o queixo é o ponto 152) e o Haar `frontalface_default` (Viola e Jones 2001) | Os marcos do rosto e a caixa da régua da FILA | A régua do YuNet medida em 300 fotos: o fundo da caixa fica no queixo do MediaPipe (mediana 1,00 da altura dela; p5–p95 0,94–1,04); a largura é 0,94 da do MediaPipe (as bochechas) e 1/1,24 da do Haar (233 fotos com os dois) |
+| MDN, `object-fit`/`object-position` e `transform` | O recorte de uma imagem num quadro e o aproximar por uma origem | A conta da página põe a `<img>` absoluta pelo `left/top/width/height` em % (o mesmo resultado, exato para o cartão 1:1 e o miolo 0,89 da ficha, sem a origem do aproximar por foto) |
+
+**As escolhas medidas** (folhas de contato de 48 fotos lado a lado; `teste-foto-quadro` nas 5.000): com o rosto a 0,42 e o queixo a
+0,70 o alto do cabelo saía do quadro na maioria; 0,40 / 0,72 deixa a cabeça e tira a camisa (o degradê do pé começa em 0,74, abaixo
+do queixo). A foto sempre COBRE o quadro: no close (o rosto já maior que o alvo) fica a foto inteira; no rosto baixo na foto (no cartão, o queixo
+abaixo de 0,75 em 16,9% das fotos; o close, a foto inteira, em 14,8%) o queixo fica mais baixo — não há camisa abaixo dele para
+tirar —; no rosto alto na foto (9,6%) ele cresce até 0,52 da largura para o queixo descer ao alvo. Abaixo de 0,8 de confiança o YuNet acha nucas, perfis cortados e o rosto de
+outro de costas (13 fotos): ficam com o CSS de antes, como as 4 sem rosto. **Antes → depois** (o CSS de antes medido pela mesma
+régua; o cartão / a ficha): o queixo a 0,72 ± 0,05 em 34,6 / 34,2% → 84,6 / 83,8% das fotos; ≥ 0,40 da altura abaixo do queixo (muita
+camisa) 23,4 / 23,4% → 0,1 / 0,1%; o rosto p50 0,338 / 0,372 → 0,400 / 0,409 da largura. Na tela (`teste-comemoracao-tela` J, a foto
+do autor de 56 px no PC e 47 no 844×390): o queixo 0,738 → 0,720 e o rosto 0,356 → 0,400 na mesma foto; nas fichas (`E22e`, as 20
+fotos dos dois times) o queixo 0,58–0,79 → 0,72–0,75 e o rosto 0,28–0,43 → 0,40–0,46. Custo: os índices só na pro, depois do pronto,
+das ligas das fotos do pedido (1–11 KB crus cada, ~1–6 KB com gzip); 136 KB no repositório; nenhuma foto nova. Ficou de fora: a foto
+nas cartas da escalação do pré-jogo no PC (item 110) segue com o CSS dela.
+
 ### 10.2 Os cortes da torcida e do treinador no gol (item 7 da FILA, categoria A; pedido do dono de 12/10: "quando sai gol, pode ter cenas de torcida e treinador comemorando"; `js/comemoracao.js`, `js/comemoracao-cortes.js`, `main.js`, `autor-cartao.js`)
 
 Antes: depois do abraço a câmera ia direto à reação de quem sofreu; a torcida só aparecia no fundo do contraplano e o treinador
@@ -1538,6 +1561,44 @@ partidas de 3 min, `teste-camera` L2): a bola acima de 3 m fora 4,6 → 0,5% no 
 PC; o controlado fora 18,0 → 15,2% e 16,4 → 12,5%; nas 3 partidas da demo (`teste-camera` L, a mesma Altura e Distância)
 28,6 → 0,0% no celular e 12,5 → 0,0% no PC; na página (?modo=livre no celular, Altura 20 e Distância 0, sementes 4 e 5) a bola
 alta fora 3,1 → 0,0% e 7,3 → 0,5%.
+
+### 18.2 O tiro livre longe abre a TV pelo corte (item 87, categoria F)
+
+O que ficava do item 66: no celular (42 m vistos no foco) o tiro livre da IA a 30–35 m da linha não punha a área inteira no
+quadro em 38% da grade (a bola e o gol sim; `teste-camera` G3, 61,9%). O tiro livre da pessoa é atrás do cobrador (#490). A
+FILA estimava ~46 m no foco; medido aqui, os centrais a 33–35 m pedem até 52 m. Contrato "Câmera de TV (item 66)", parte "Bola
+parada na TV".
+
+| Fonte | O que diz | O que foi aproveitado |
+|---|---|---|
+| Nesky, GDC 2014, "50 Camera Mistakes" (#42; §18 acima) | A distância, a altura e o fov da câmera mudam juntos e devagar; a lente que "respira" incomoda | A TV abre pela distância, a altura e a largura vista juntas (`perfilAjustado(p, k, k)`: o ângulo e o fov iguais, como o "afastar" × 1,06 do item 66) e nunca de forma contínua |
+| Eiserloh, GDC 2016 (§18 acima); Owens via Chen & Carr 2015, Videomaker 2012 | O corte não enjoa, o travelling rápido sim; o fov da TV é fixo dentro do plano | A abertura só muda no CORTE: no quadro da montagem (o cobrador posto) e no do chute (a bola rolou) |
+| StreamGeeks, cap. 11 (§18.1) | A câmera 1 do futebol é o plano aberto do jogo; o diretor troca de plano por corte | O plano mais aberto só nessa bola parada, e de volta ao de sempre no chute |
+| A régua do item 66 (`teste-camera` G1–G3, R1) | A área com os 4 cantos e o alto das 2 traves a \|NDC\| ≤ 0,94; o controlado ≥ 34 px no 844×390 | O mesmo `alvoTV` no corte decide o menor k que põe a área e a bola (passos de 0,005); os jogadores ≥ 30 px com ela aberta |
+
+**As escolhas medidas** (`teste-camera` G3/G3b, a grade de 252 pontos de 30–35 m, z ±25): com o teto da abertura em 1,15 a área
+inteira em 90,5% (os centrais a 33–35 m pedem 1,155–1,235); 1,20 dá 96,8%; 1,25 dá 100% com o jogador de 1,8 m na bola a 30,9 px
+(mediana; o mínimo, na bola do lado de lá, 25,4) e na marca do pênalti a 32,2 px. Ficou o 1,25 (52 m vistos no foco no pior
+caso). No PC (47,7 m) a área já cabia em 100% de 18 a 35 m na régua do teste; pela régua mais justa da abertura (a bola na caixa
+do alvo) 16 pontos abrem um pouco (k ≤ 1,07; o jogador 42,7 px).
+
+Medido (antes → depois; `teste-camera` G3 na grade e P nas partidas, `teste-camera-tela` K na página com o tiro livre da IA a 33 e
+34 m pelo `faltaDeTeste`):
+
+| | antes | depois | meta |
+|---|---|---|---|
+| a área inteira, tiro livre a 30–35 m (celular · PC; grade de 252) | 61,9 · 96,8% | 100 · 100% | ≥ 95% |
+| o jogador de 1,8 m na bola, com a TV aberta (celular; mediana · mínimo) | — | 30,9 · 25,4 px | mediana ≥ 30 |
+| na página, a falta a 33 m · 34 m (celular): a área | 97,0 · 98,2% | inteira · inteira | inteira |
+| … k; o controlado | 1 · 1; 33,6 · 35,5 px | 1,17 · 1,09; 30,3 · 32,4 px | ≥ 30 px |
+| … os jogadores no quadro (mediana) e o cobrador (informativos) | 33,6 · 32,2; 32,5 · 34,7 px | 29,4 · 29,6; 29,4 · 31,7 px | — |
+| … a torcida em pixels (a régua do `teste-estadio` item 10) | 8,6 · 7,2% | 11,6 · 8,6% | ≥ 1% |
+| … a abertura e a volta | — | 2 mudanças, as duas por corte (na montagem e no chute) | só por corte |
+| partidas (20 da demo · 10 com a pessoa passiva): aberturas no celular; k; a área inteira aberta; o controlado | — | 3 · 0; 1,04–1,06; 100%; 32,8–33,2 px | — |
+
+Nas 30 partidas a TV abriu 3 vezes no celular (0,15 por partida da demo) e nenhuma no PC; fora desses instantes, nada muda (os
+outros M do `teste-camera` P iguais, a câmera da página = a do Node no J1). O preço: com a TV aberta tudo fica ~1/k menor (no pior
+caso da grade, ~20%); os 5 jogadores no quadro da falta a 33 m da página ficam a 29,4 px (mediana).
 
 ## 19. Gráficos do celular (item 45 da FILA; plano em `PLANO-GRAFICOS.md`; `js/render/cena.js`, `render/campo.js`, `render/texturas.js`, `render/gramado.js`, `render/bandeiras.js`, `render/torcida.js`, `render/impostor.js`, `main.js`, `hud.js`, `tools/lib/cor-aces.mjs`)
 Pedido do dono (fila antiga, "Urgente"): "melhora extrema dos gráficos no celular (qualidade baixa/média)"; na FILA (item 45,

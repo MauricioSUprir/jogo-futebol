@@ -1222,12 +1222,15 @@ html.com-toque .comemoracao { --ag-sobe: calc(var(--pular-vao) + var(--pular-h) 
 .ag-foto[hidden] { display: none; }
 .ag-foto::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
 /* o pé da foto escurece até a cor do fundo do cartão: a camisa (muitas fotos do Commons são de jogos por OUTRO clube, às vezes com o
-   escudo legível) some quase toda sem cortar a cabeça — revisão V2; enquadrar foto a foto pela caixa do rosto fica com o dono */
+   escudo legível) some quase toda sem cortar a cabeça — revisão V2; enquadrar foto a foto: item 112 (.fq, abaixo) */
 .ag-foto::before {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 42%; z-index: 1; pointer-events: none;
   background: linear-gradient(180deg, rgba(var(--ag-fundo), 0) 0%, rgba(var(--ag-fundo), 0.8) 50%, rgba(var(--ag-fundo), 0.97) 100%);
 }
 .ag-foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; transform: scale(1.12); transform-origin: 50% 40%; }
+/* (item 112) a foto ENQUADRADA pela caixa do rosto (js/tm-fotos.js enquadrar): a <img> pelo estilo dela; o degradê só abaixo do queixo */
+.ag-foto img.fq { position: absolute; max-width: none; object-fit: fill; transform: none; }
+.ag-foto.enquadrada::before { height: 26%; }
 .ag-texto { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: clamp(3px, 0.5vh, 5px); min-width: 0; }
 .autor-gol.sem-foto .ag-texto { flex-direction: row; align-items: center; gap: var(--ag-vao); }
 .autor-gol.sem-foto .ag-time { padding-top: 1px; padding-bottom: 1px; }
