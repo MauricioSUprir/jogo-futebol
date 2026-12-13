@@ -95,6 +95,17 @@
 //      o 'full' aos 120, score90, shootout no formato do TM.engine.shootout) e sem eles o de antes; uma partida de verdade do pedido (os times iguais com e sem o
 //      campo; o resultado com penaltis coerente com o mundo) levada pelo aplicaResultado. Na base REPROVA.
 //
+//  P19 (item 118: o TM lê a dificuldade e a duração que o 3D devolve) o tm3d.js, o ut-modos.js e o ut-temporada.js do TM num vm:
+//      o resultado do GOLAÇO (ajustes-partida.js resultadoComAjustes de uma partida de 6 min no Difícil) → o aplicaResultado põe
+//      result.dificuldade3d 'dificil' e minutos3d 6 e a última linha "Fim de jogo! (partida jogada em 3D: Difícil, 2 × 6 min)";
+//      sem os campos (o result reaproveitado) eles saem e a linha é a de antes; fora da lista (0,4 min, 'extremo', 'LENDA', '6')
+//      não entram; o online só com a duração. As recompensas: fatorRecompensa 0,75 / 1 / 1,25 / 1,5 (nulo = 1), o maisFacil, as
+//      Batalhas pelo nível delas que o 3D só baixa (batDifUsada; os pontos pelo DIFS do nível usado), o fatorNivel das moedas de
+//      Rivais e da Champions e o XP da temporada (310 → 233 no Fácil, 465 no Lenda; o W.O. 30). Sem nenhum passo jogado pela pessoa
+//      (a demo pela pessoa no Lenda: o Simular o resto logo no começo) o resultadoComAjustes vai SEM a dificuldade e o TM fica com o
+//      nível do modo (a Batalha Lendário paga o Lendário, o Rivais × 1; antes ia 'normal' e a Batalha pagava o Profissional). Na
+//      base REPROVA (e o P12, com o golaço da base: o resultado sem passo jogado dizia 'normal').
+//
 //   node tools/teste-ponte-tm.mjs [--js <pasta>] [--tm <pasta do TM>] [--min 0.5] [--base <pasta js>]   (minutos por tempo: P3 com --min, P4 com
 //      2×, P5-A com 4×)
 import path from 'node:path';
@@ -745,7 +756,8 @@ if (typeof SU.melhorEmCampo === 'function') {
     // revisão A3: a "mais fácil usada" conta só o nível em que a pessoa JOGOU um passo (como o main.js rodarPasso: nivelDoPasso
     // depois de cada passo). Lenda 600 passos → no ciclo da pausa Difícil → Lenda → Fácil → Normal SEM passo → 60 passos no
     // Normal: o resultado diz 'normal' (antes, 'facil': o Fácil só atravessado contava). A demo (a IA pela pessoa, o Simular o
-    // resto) e o online não contam; sem nenhum passo jogado, 'normal'.
+    // resto) e o online não contam; sem nenhum passo jogado, o resultado vai SEM a dificuldade (item 118: antes ia 'normal', e a
+    // Batalha Craque Mundial ou Lendário do TM pagava o Profissional; sem o campo o TM fica com o nível do modo).
     if (typeof AJ.nivelDoPasso !== 'function') {
       reg('P12 a dificuldade usada = só a dos passos jogados pela pessoa (revisão A3)', 'sem ajustes-partida.js nivelDoPasso', 'existe', false);
     } else {
@@ -760,17 +772,17 @@ if (typeof SU.melhorEmCampo === 'function') {
       for (let i = 0; i < 60; i++) passo(mC, NEU);
       vistos.push(a.maisFacil);
       const rC = AJ.resultadoComAjustes(r0, a, mC);
-      // a demo (a IA jogando pela pessoa) e o online não contam; sem passo jogado → 'normal'
+      // a demo (a IA jogando pela pessoa) e o online não contam; sem passo jogado → sem a dificuldade (item 118)
       const aD = { maisFacil: null };
       const mD = P.criarPartida({ semente: 4, minutosPorTempo: 1, dificuldade: 'facil' });
       for (let i = 0; i < 300; i++) { P.passoPartida(mD, P.entradaDemoPartida(mD)); const nv = AJ.nivelDoPasso(mD); if (nv) aD.maisFacil = AJ.maisFacil(aD.maisFacil, nv); }
       const rD = AJ.resultadoComAjustes(r0, aD, mD);
       const mO = P.criarPartida({ semente: 4, humanos: [0, 1] }); mO.online = true;
       P.passoPartida(mO, { 0: NEU, 1: NEU });
-      const okC = vistos.join(',') === 'lenda,lenda,normal' && rC.dificuldade === 'normal' && aD.maisFacil === null && rD.dificuldade === 'normal' && AJ.nivelDoPasso(mO) === null;
+      const okC = vistos.join(',') === 'lenda,lenda,normal' && rC.dificuldade === 'normal' && aD.maisFacil === null && !('dificuldade' in rD) && rD.minutosPorTempo === 1 && AJ.nivelDoPasso(mO) === null;
       reg('P12 a dificuldade usada = só a dos passos jogados pela pessoa (revisão A3: o nível só atravessado no ciclo não conta)',
-        `Lenda 600 passos → ${vistos[0]}; o ciclo sem passo → ${vistos[1]}; 60 no Normal → ${vistos[2]}; resultado ${rC.dificuldade}; a demo no Fácil → ${aD.maisFacil ?? 'nada'} (resultado ${rD.dificuldade}); online ${AJ.nivelDoPasso(mO) ?? 'nada'}`,
-        'lenda, lenda, normal; normal; nada (normal); nada', okC);
+        `Lenda 600 passos → ${vistos[0]}; o ciclo sem passo → ${vistos[1]}; 60 no Normal → ${vistos[2]}; resultado ${rC.dificuldade}; a demo no Fácil → ${aD.maisFacil ?? 'nada'} (resultado ${'dificuldade' in rD ? rD.dificuldade : 'sem o campo'}, ${rD.minutosPorTempo} min); online ${AJ.nivelDoPasso(mO) ?? 'nada'}`,
+        'lenda, lenda, normal; normal; nada (sem o campo, 1 min); nada', okC);
     }
   }
 }
@@ -1205,6 +1217,92 @@ if (typeof SU.melhorEmCampo === 'function') {
     }
   }
   reg('P18 o mata-mata no mesmo jogo (itens 36 e 37): mataMataDoPedido; o tm3d.js põe o campo pela forma do empate (d = 0, o agregado, o gol fora como um placar só; nem dois placares soltos nem o nunca); o aplicaResultado com a prorrogação e os pênaltis (e sem eles o de antes); a partida de verdade do pedido',
+    ruins.join('; ') || 'tudo certo', 'tudo certo', ruins.length === 0);
+}
+
+// ------------------------------------------------------------------ P19 o TM lê a dificuldade e a duração do 3D (item 118)
+{
+  const vm = await import('node:vm');
+  const fs = await import('node:fs');
+  const TMD = path.join(path.resolve(arg('--tm', path.join(JS, '../../legacy-total-match'))), 'js');
+  // o tm3d.js, o ut-modos.js e o ut-temporada.js num vm (o DOM e o resto do Ultimate de mentira: só as contas puras)
+  let T3 = null, UM = null, UT = null, erroVm = '';
+  try {
+    const ctx = { TM: { ui: { el() { return null; }, register() {} }, storage: { settings: () => ({}) }, ut: { _i: { on() {} } }, ic() { return null; } }, console };
+    ctx.window = ctx;
+    vm.createContext(ctx);
+    for (const f of ['tm3d.js', 'ut-modos.js', 'ut-temporada.js']) vm.runInContext(fs.readFileSync(path.join(TMD, f), 'utf8'), ctx, { filename: f });
+    T3 = ctx.TM.tm3d; UM = ctx.TM.utModos; UT = ctx.TM.utTemp;
+  } catch (e) { erroVm = String(e.message || e).slice(0, 80); }
+  const ruins = [];
+  let AJ = null;
+  try { AJ = await imp('ajustes-partida.js'); } catch (_) { AJ = null; }
+  if (!T3 || typeof T3.ajustesDo3d !== 'function' || typeof T3.fatorRecompensa !== 'function' || typeof T3.maisFacil !== 'function')
+    ruins.push(`o tm3d.js sem ajustesDo3d/fatorRecompensa/maisFacil (a versão de antes: o TM não lê os dois campos)${erroVm ? ' · ' + erroVm : ''}`);
+  else {
+    const tA = { name: 'Azul', players: [{ id: 'azu1', name: 'Ana Azul' }] }, tB = { name: 'Verde', players: [{ id: 'ver1', name: 'Caio Verde' }] };
+    const base = { homeGoals: 1, awayGoals: 0, gols: [{ lado: 0, tmId: 'azu1', minuto: 30 }], cartoes: [], stats: { possession: [50, 50], shots: [5, 3], onTarget: [2, 1] } };
+    const fimTx = res => (res.events.find(e => e.type === 'full') || {}).text || '';
+    // o resultado do GOLAÇO de verdade (o ajustes-partida.js resultadoComAjustes, o lado do 3D): 6 min e Difícil voltam ao TM
+    let r3 = { ...base, dificuldade: 'dificil', minutosPorTempo: 6 };
+    if (AJ && typeof AJ.resultadoComAjustes === 'function') {
+      const m = P.criarPartida({ semente: 5, minutosPorTempo: 6, dificuldade: 'dificil' });
+      r3 = AJ.resultadoComAjustes(base, { maisFacil: 'dificil' }, m);
+    }
+    const res = {};
+    T3.aplicaResultado(res, r3, tA, tB);
+    if (res.dificuldade3d !== 'dificil' || res.minutos3d !== 6) ruins.push(`o resultado do 3D (${r3.dificuldade}, ${r3.minutosPorTempo}) → dificuldade3d ${res.dificuldade3d}, minutos3d ${res.minutos3d}`);
+    if (fimTx(res) !== 'Fim de jogo! (partida jogada em 3D: Difícil, 2 × 6 min)') ruins.push(`a última linha "${fimTx(res)}"`);
+    // o mesmo result reaproveitado sem os campos (o 3D de antes, o motor antigo): os campos saem e a linha é a de antes
+    T3.aplicaResultado(res, base, tA, tB);
+    if ('dificuldade3d' in res || 'minutos3d' in res || fimTx(res) !== 'Fim de jogo! (partida jogada em 3D)') ruins.push(`sem os campos: ${JSON.stringify({ d: res.dificuldade3d, m: res.minutos3d, t: fimTx(res) })}`);
+    // fora da lista (o ?min dos testes do golaço, um nível que não existe) e o online (só a duração)
+    const cs = [[{ dificuldade: 'extremo', minutosPorTempo: 0.4 }, null, null], [{ dificuldade: 'LENDA', minutosPorTempo: '6' }, null, null],
+      [{ minutosPorTempo: 4 }, null, 4], [{ dificuldade: 'facil', minutosPorTempo: 10 }, 'facil', 10], [{ dificuldade: 'lenda' }, 'lenda', null]];
+    for (const [x, n, mm] of cs) {
+      const o = {};
+      T3.aplicaResultado(o, { ...base, ...x }, tA, tB);
+      if ((o.dificuldade3d ?? null) !== n || (o.minutos3d ?? null) !== mm) ruins.push(`${JSON.stringify(x)} → ${o.dificuldade3d}, ${o.minutos3d}`);
+    }
+    // sem nenhum passo jogado pela pessoa (o Simular o resto logo no começo: a demo pela pessoa), o golaço NÃO manda a
+    // dificuldade e o TM fica com o nível do modo: a Batalha Lendário paga o Lendário (antes: 'normal' → o Profissional) e o Rivais ×1
+    let semPasso = null;
+    if (AJ && typeof AJ.resultadoComAjustes === 'function' && typeof AJ.nivelDoPasso === 'function') {
+      const mS = P.criarPartida({ semente: 6, minutosPorTempo: 4, dificuldade: 'lenda' });
+      const aS = { maisFacil: null };
+      for (let i = 0; i < 600; i++) { P.passoPartida(mS, P.entradaDemoPartida(mS)); const nv = AJ.nivelDoPasso(mS); if (nv) aS.maisFacil = AJ.maisFacil(aS.maisFacil, nv); }
+      const r3S = AJ.resultadoComAjustes(base, aS, mS), oS = {};
+      T3.aplicaResultado(oS, r3S, tA, tB);
+      semPasso = { campo: 'dificuldade' in r3S, d3: oS.dificuldade3d ?? null, min: oS.minutos3d ?? null, fim: fimTx(oS) };
+      if (semPasso.campo || semPasso.d3 !== null || semPasso.min !== 4 || semPasso.fim !== 'Fim de jogo! (partida jogada em 3D: 2 × 4 min)') ruins.push(`sem passo jogado: ${JSON.stringify(semPasso)}`);
+      if (UM && typeof UM.batDifUsada === 'function') {
+        const L = UM.DIFS.find(d => d.id === 'lenda'), u = UM.batDifUsada(L, semPasso.d3);
+        if (!u || u.id !== 'lenda' || UM.fatorNivel({ nivel3d: semPasso.d3 }) !== 1) ruins.push(`sem passo jogado: a Batalha Lendário paga ${u && u.id}, o Rivais × ${UM.fatorNivel({ nivel3d: semPasso.d3 })}`);
+      }
+    } else ruins.push('sem ajustes-partida.js resultadoComAjustes/nivelDoPasso');
+    // as recompensas (Squad Battles: mais difícil paga mais) e o mais fácil dos dois
+    const fs4 = ['facil', 'normal', 'dificil', 'lenda'].map(T3.fatorRecompensa);
+    if (fs4.join() !== '0.75,1,1.25,1.5' || T3.fatorRecompensa(null) !== 1 || T3.fatorRecompensa('x') !== 1) ruins.push(`fatorRecompensa ${fs4.join()}`);
+    if (T3.maisFacil('lenda', 'facil') !== 'facil' || T3.maisFacil('dificil', null) !== 'dificil' || T3.maisFacil(null, 'normal') !== 'normal' || T3.maisFacil(null, null) !== null) ruins.push('maisFacil');
+    // o Ultimate: as Batalhas pelo nível delas, o do 3D só baixa; o fator nas moedas de Rivais e da Champions (fatorNivel) e no XP
+    if (!UM || typeof UM.batDifUsada !== 'function' || typeof UM.fatorNivel !== 'function') ruins.push('o ut-modos.js sem batDifUsada/fatorNivel');
+    else {
+      const D = id => UM.DIFS.find(d => d.id === id);
+      const bat = [['lenda', 'lenda', 'lenda'], ['lenda', 'facil', 'amador'], ['mundial', 'normal', 'pro'], ['amador', 'lenda', 'amador'], ['pro', null, 'pro'], ['mundial', 'dificil', 'mundial']];
+      for (const [d, n3, quer] of bat) { const u = UM.batDifUsada(D(d), n3); if (!u || u.id !== quer) ruins.push(`Batalha ${d} com o 3D ${n3} → ${u && u.id}`); }
+      const vit = { venceu: true, empate: false, gf: 2, ga: 0, wo: false };
+      const pts = UM.batPontos(vit, UM.batDifUsada(D('lenda'), 'facil'), false), ptsL = UM.batPontos(vit, UM.batDifUsada(D('lenda'), 'lenda'), false);
+      if (pts !== Math.round(140 * D('amador').mult) || ptsL !== Math.round(140 * D('lenda').mult)) ruins.push(`pontos da Batalha ${pts} / ${ptsL}`);
+      const fn = ['facil', 'normal', 'dificil', 'lenda', null].map(n => UM.fatorNivel({ nivel3d: n }));
+      if (fn.join() !== '0.75,1,1.25,1.5,1') ruins.push(`fatorNivel ${fn.join()}`);
+    }
+    if (!UT || typeof UT.xpDaPartida !== 'function') ruins.push('o ut-temporada.js sem xpDaPartida');
+    else {
+      const xp = ['facil', null, 'lenda'].map(n => UT.xpDaPartida({ venceu: true, gf: 2, nivel3d: n })), wo = UT.xpDaPartida({ wo: true, nivel3d: 'lenda' });
+      if (xp.join() !== '233,310,465' || wo !== 30) ruins.push(`XP ${xp.join()} · W.O. ${wo}`);
+    }
+  }
+  reg('P19 o TM lê a dificuldade e a duração do 3D (item 118): o aplicaResultado põe dificuldade3d e minutos3d (só os da lista; sem eles, saem) e a última linha diz o nível e a duração; sem passo jogado pela pessoa o golaço não manda a dificuldade e a Batalha Lendário paga o Lendário; as recompensas do Ultimate pelo nível jogado (Fácil ×0,75 … Lenda ×1,5) e as Batalhas pelo nível delas, que o 3D só baixa',
     ruins.join('; ') || 'tudo certo', 'tudo certo', ruins.length === 0);
 }
 

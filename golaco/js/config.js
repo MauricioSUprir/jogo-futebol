@@ -1820,15 +1820,21 @@ export const IA_PESSOA = {
 // vontade de chutar não passa de 4,2 e nos níveis de cima o peso relativo do chute de fora (chuteLonge) nunca passa o do Normal
 // (subir os dois trocava a chance boa pelo chute de longe: mais chutes, menos gols); no Fácil a IA perde a vontade de chutar de
 // DENTRO, chuta mais de longe, erra mais o chute e quase não faz contrapressão.
+// Item 116 (a distância entre os níveis vizinhos; PESQUISA-DIFICULDADE.md §13): depois do #670 o Difícil e o Lenda criavam MENOS
+// chances que o Normal (xG da IA 0,86 / 0,74 / 0,82 em 128 partidas) — a bola roubada a mais era no meio-campo e a vontade de
+// chutar acima da do Normal trocava a chance boa pelo chute de onde a bola estava. Agora o Difícil e o Lenda recuperam a bola MAIS
+// ALTO (engaja +10 e +16: a Média a 79 e 85 m do gol, a linha que sai no zagueiro de quem sai jogando; a contrapressão mais longa e
+// com mais gente) e chutam com a vontade do Normal (o chute de fora do Lenda ainda abaixo dela: chuteLonge 0,18): xG 0,86 / 0,85 /
+// 1,10, gols da IA 0,98 / 1,27 / 1,25 e saldo da pessoa −0,79 / −1,00 / −1,05 (antes −0,79 / −0,64 / −0,81).
 export const DIFICULDADE = {
   niveis: ['facil', 'normal', 'dificil', 'lenda'],
   facil: { boteIA: { chancePorPasso: 0.025, descanso: 110 }, engaja: -8, encurta: 0.10, contencao: 1.0,
     contrapressao: { s: [0, 1, 3], max: [0, 1, 2] }, utilidade: { chute: 2.0, chuteLonge: 0.6, passeAntecipa: 0.2 }, le: 0.35, erroChute: 1.5 },
   normal: {},
-  dificil: { boteIA: { chancePorPasso: 0.12, descanso: 34 }, engaja: 3, encurta: 0.38, contencao: -0.4,
-    contrapressao: { s: [0, 4, 6], max: [0, 2, 3] }, utilidade: { chute: 3.6, passeAntecipa: 0.6 } },
-  lenda: { boteIA: { chancePorPasso: 0.22, descanso: 20 }, engaja: 6, encurta: 0.50, contencao: -0.6,
-    contrapressao: { s: [0, 5, 7], max: [0, 3, 3] }, utilidade: { chute: 4.2, passeAntecipa: 0.7 } },
+  dificil: { boteIA: { chancePorPasso: 0.12, descanso: 34 }, engaja: 10, encurta: 0.38, contencao: -0.4,
+    contrapressao: { s: [0, 5, 7], max: [0, 3, 3] }, utilidade: { passeAntecipa: 0.6 } },
+  lenda: { boteIA: { chancePorPasso: 0.22, descanso: 20 }, engaja: 16, encurta: 0.50, contencao: -0.6,
+    contrapressao: { s: [0, 7, 9], max: [0, 4, 4] }, utilidade: { chuteLonge: 0.18, passeAntecipa: 0.7 } },
 };
 
 // O clássico (item 35; dono, 17/10: "clássico mais PEGADO: mais faltas pela AGRESSIVIDADE dos jogadores (bote mais forte, mais

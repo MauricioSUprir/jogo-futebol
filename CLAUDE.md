@@ -772,6 +772,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   - `import()` resolvido mas preso atrás de tarefas longas perde a corrida para o relógio: uma volta de tarefas antes da reserva;
   - no renderizador por software, a tela DOM à vista disputa o processo da GPU com a montagem do 3D (tirar animações, camada
     própria e contexto WebGL antes não mudaram nada).
+- **O fundo escuro e macio** (item 102, categoria F, PR #697; contrato "Tela antes do jogo (item 64)", parte "O fundo escuro e macio (item 102)"; `PESQUISA-ESTADIO.md` §7.5.1; as escolhas no "Depende do dono" 77): só desenho (fecho 0, hashes IGUAIS). Com a tela antes do jogo À VISTA, o 3D atrás dela desenha num buffer de pixel ratio 0,5 (`render/cena.js definirTetoPixel`, `main.js escalaFundo`/`tetoFundo`; `?fundoPr=<v>`, 0 desliga), ampliado pelo navegador — o desfoque de graça, sem passada nem render target —, e o véu ganha a vinheta que abraça o campinho (`.pp-veu::after`, a elipse pelos `--vx/--vy/--vrx/--vry` do layout). Com a pausa, a Ajuda, o editor ou um submenu do Livre por cima e depois do Jogar, o pixel ratio da qualidade. Teste `teste-prepartida-tela` E28 (`--so fundo`). Lições: o canvas WebGL redimensionado volta LIMPO — a troca vem antes do desenho do MESMO quadro (o laço da tela desenha a 30 qps: a troca fura o ritmo) e o teste confere por quadro do navegador (o tempo do rAF) se a última volta terminou com o canvas redimensionado e sem desenho; o buffer só muda nas TROCAS, nunca por quadro (o Safari do iOS já vazou memória com o canvas WebGL redimensionado a cada quadro); uma vinheta de elipse fixa deixa os lados do campinho claros no PC (o campinho é estreito no 16:9): a elipse vem do bloco do campinho.
 - **Replay** (pedidos de 11/10: "o replay não funciona"; "no impedimento, o replay mostra a linha"; `PESQUISA-ESTADIO.md`
   §9, contrato "Replay" no CONTRATOS.md, `config.js REPLAY`): `render/replay-anel.js` (puro) grava os últimos 10 s do que
   foi DESENHADO (copiado logo depois da pose; 3,36 MB fixos, ~11 µs por passo); `render/replay-roteiro.js` (puro) monta
@@ -1255,6 +1256,26 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   Lições: dificuldade se calibra pelo RESULTADO (gols, xG, saldo), não pelos substitutos — subir a vontade de chutar de longe
   dava mais chutes e menos gols; meta de ponto calibrada nas sementes do CI reprova em outras sementes: a meta só reprova quando
   a amostra PROVA (p5/p95).
+- **A distância entre os níveis vizinhos (item 116) e o TM lendo o nível e a duração do 3D (item 118)** (categoria F, PR #696, TM v410;
+  contrato "Tempo de jogo e dificuldade", partes "A distância entre os níveis vizinhos" e "O Total Match lê o que o 3D devolve";
+  `PESQUISA-DIFICULDADE.md` §12–§13; as escolhas no "Depende do dono" 76).
+  - **116, a tabela**: o Difícil e o Lenda recuperam a bola mais alto (`engaja` +10 e +16; a contrapressão [0,5,7]/[0,3,3] e
+    [0,7,9]/[0,4,4]) e chutam com a vontade do Normal (o Lenda com o `chuteLonge` 0,18).
+  - **116, o resultado** (128 por nível): xG da IA 0,52 / 0,86 / 0,85 / 1,10; gols 0,56 / 0,98 / 1,27 / 1,25; saldo da pessoa −0,08 /
+    −0,79 / −1,00 / −1,05. O D7 do `--completo` reprova só no xG Normal < Difícil. O Normal fica bit a bit igual (hashes IGUAIS).
+  - **118**: o `tm3d.js` põe `dificuldade3d` e `minutos3d` no result. No Ultimate, as moedas de Rivais e da Champions e o XP da
+    temporada são multiplicados pelo fator do nível jogado em 3D (0,75 / 1 / 1,25 / 1,5); as Batalhas pagam pelo delas e o 3D só
+    baixa. A duração não paga; a Arena (Total Coins) fica de fora. Sem nenhum passo jogado pela pessoa (o "Simular o resto" logo no
+    começo), o resultado vai SEM a `dificuldade` (até aqui ia 'normal', e a Batalha Lendário pagava o Profissional). Testes:
+    `teste-ponte-tm` P12 e P19, `testar-3d` seções 3 e 6.
+  - **Lições**:
+    - Recuperar a bola mais vezes não vira chance se for no meio-campo: o que vale é recuperar MAIS ALTO (medir a origem da posse:
+      Opta, "high turnovers").
+    - A vontade de chutar acima da do Normal estraga a bola alta: a IA chuta de onde roubou. Os efeitos só apareceram somados
+      (`engaja` +16 sozinho deu 1,01; com o `chute` 3,0, 1,13–1,17).
+    - A pressão Alta sobe o xG, mas abre o jogo: a pessoa marca mais em contra-ataques que o xG pelo lugar do chute não vê. Olhar
+      também os pontos da pessoa, não só o saldo.
+    - Na triagem, uma variante por vez com 64 partidas e o Normal reaproveitado (`--de`; o Normal não muda) custa ~5 min.
 - **Clássico pegado (item 35)** (dono, 17/10: "clássico mais PEGADO: mais faltas pela AGRESSIVIDADE dos jogadores ... não pelo
   árbitro"; contrato "Clássico pegado (item 35)", `PESQUISA-CLASSICO.md`): `m.classico` só com `criarPartida({classico: true})`
   (AUSENTE no resto, fora do hash; o pedido do TM `partida.classico` pelo `ajustes-partida.js classicoDoPedido` — no online, o do

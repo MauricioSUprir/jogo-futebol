@@ -95,7 +95,7 @@
 
 ---
 
-## 📱 F. Telas, HUD, câmera e controles — ~16 h a fazer ⚙️ *(escolhida em 13/12)*
+## 📱 F. Telas, HUD, câmera e controles — ~7 h a fazer ⚙️ *(escolhida em 13/12)*
 
 | nº | o que é | horas |
 |---|---|---|
@@ -134,16 +134,16 @@
 | 96 | ✅ Com a pausa aberta o jogo parado não é mais redesenhado a cada quadro (economiza bateria) (#674) | 2 |
 | 97 | ✅ O "C" do capitão nas fichas do campinho da pausa, o mesmo da fila do pré-jogo (o fôlego fica para quando houver cansaço) (#674) | 1,5 |
 | 99 | ✅ **Os botões da pausa no celular com 44 px de altura** (o padrão da Apple) onde couber: nos celulares maiores (iPhone Pro Max/Plus, Androids grandes) em toda a pausa, e nas Opções a partir do tamanho de um iPhone comum; nos celulares menores a lista continua como estava, para caber sem rolar (#694) | 2,5 |
-| 102 | 🔎 O fundo da tela antes do jogo escuro e desfocado como o do FC (hoje a cidade ou o estádio aparecem nítidos atrás do campinho) | 3 |
+| 102 | ✅ **O fundo da tela antes do jogo escuro e macio, como o do FC**: a cidade, as placas e os jogadores atrás do campinho aparecem desfocados e escurecidos nas bordas, sem nada competindo com as fichas; ao tocar em Jogar, abrir a pausa ou o Personalizar, o 3D volta nítido na hora. De quebra, o fundo ficou 2 a 3 vezes mais leve de desenhar (#697) | 3 |
 | 103 | ✅ O nome de cada jogador junto do disco na Visão tática, sem encostar (no PC e nos celulares maiores) (#674) | 2 |
 | 104 | ✅ O selo grande da competição no alto da tela antes do jogo no PC (#674) | 2 |
 | 105 | ✅ O Editar time com a cara da tela antes do jogo: as cartas com a moldura e a cor da raridade, a nota, o busto na camisa do time (no PC) e a letra do TM (#674) | 5 |
 | 106 | ✅ **A tela antes do jogo aparece enquanto o estádio 3D carrega**: ~0,3 s depois de a página do 3D abrir (antes, 3–4 s no navegador dos testes, só com o estádio pronto), com um fundo escuro e o Simular partida, a Visão tática e o Personalizar já valendo; o Jogar e o ≡ mostram uma barrinha de carga dentro do botão e voltam sozinhos quando o estádio fica pronto; no TM o X e o "Abrindo o estádio 3D…" saem assim que a tela aparece e, no Simular, o 3D some na hora (antes ficava ~2,4 s à vista) (#635) | 4 |
 | 110 | ✅ A foto da edição pro nas cartas da escalação do pré-jogo, no PC (no celular não cabe) (#674) | 2 |
 | 112 | ✅ A foto do autor do gol e as fotos das fichas da tela antes do jogo enquadradas uma a uma pelo rosto: a cabeça e o pescoço, como nas cartas da EA, e a camisa de outro clube quase some (antes, uma em cada quatro fotos mostrava muita camisa; agora quase nenhuma) (#693) | 4 |
-| 116 | 🔎 Separar mais o Lenda do Difícil: no placar os dois quase empatam (1,07 × 1,2 gol da IA por partida); o Lenda aperta mais, mas não cria chances melhores | 3 |
+| 116 | ✅ **Separar o Lenda do Difícil**: o Difícil e o Lenda voltam a ser mais difíceis que o Normal. Eles roubam a bola mais perto do seu gol e levam a bola até a área em vez de chutar de longe, e o Lenda cria bem mais chances que o Difícil. No placar, o Normal sofre 1 gol por partida e o Difícil e o Lenda, 1,25. (#696) | 4 |
 | 117 | ✅ **Na pausa, ← e → mudam a duração e a dificuldade** também no teclado e no controle (↑ e ↓ passam de uma para a outra), a duração aparece ao lado do nível no item "Modo de jogo" nos celulares onde cabe ("4 MIN · NORMAL") e a tela antes do jogo do celular diz "Dif. Normal" (#694) | 2,5 |
-| 118 | 🔎 O TM usar a dificuldade e a duração da partida 3D (pontos e recompensas por dificuldade; hoje o resultado já traz as duas e o TM não usa) | 3 |
+| 118 | ✅ **O TM usa a dificuldade e a duração da partida 3D**: no Ultimate, jogar em 3D num nível mais difícil paga mais moedas em Rivais e na Champions e mais XP da temporada (Fácil ×0,75, Difícil ×1,25, Lenda ×1,5). As Batalhas pagam pelo nível delas. O fim da partida e o Rumo ao Estrelato mostram o nível e a duração. (#696) | 2 |
 | 125 | ✅ **Fontes mais legais, o campinho da pausa maior e as telas do 3D mais caprichadas**: a letra da carta do TM (condensada, esportiva) nos títulos, menus, números e nomes e a Inter no texto, em todas as telas do 3D (pausa, submenus, Editar time, tela antes do jogo, escalação, cenas, faixas, "GOL!", replay, placar do TM); na pausa a lista com o destaque animado e o campinho do seu time ~1,5× maior no PC e ~1,3× no celular, com a formação grande dentro do campo, os nomes em maiúsculas e "você" em destaque; o Editar time maior no PC e nenhuma letra abaixo de 11 px; sem crescer o download do começo (#621) | 12 |
 | 126 | ✅ **Cartão do autor do gol menor e no canto de baixo**: embaixo à direita (no celular, logo acima do "Pular", que fica no mesmo lugar do replay), ~4× menor no PC e ~2× no celular, o nome em maiúsculas e inteiro também no celular pequeno; nunca em cima do autor nem dos outros jogadores (#621) | 3 |
 | 129 | ✅ **O menu aberto no online não pula mais o replay nem a comemoração** (dono, 06/11: "corrige"): como na cena de substituição, a cena segue andando com o menu, a Ajuda ou o Editar time abertos e as teclas e botões são do menu — P/Start e Esc fecham, H abre a Ajuda, Enter e o A do controle apertam o botão em foco; depois de fechar, um aperto novo pula como antes (antes o P, o H, o Enter, o J e o A pulavam a cena e às vezes deixavam o menu aberto); fora do online nada muda (#630) | 0,5 |
@@ -564,11 +564,26 @@
     - o pulo é automático, sem botão, também para você quando conduz no online (dá para ter um botão próprio, mas não cabe na tela do celular);
     - quem leva a perna no pulo cai (dá para só marcar a falta);
     - vale só contra o SEU carrinho: o carrinho da IA continua como antes, e a partida IA × IA não muda (dá para valer também contra a IA).
+74. 🎮 O Lenda separado do Difícil e o TM pagando pelo nível do 3D (#696): feito com as escolhas abaixo. Cada uma tem alternativa:
+    - o Difícil e o Lenda roubam a bola mais perto do seu gol e chutam com a calma do Normal (dá para usar a pressão alta no Lenda: ele cria ainda mais chances, mas abre o jogo e você marca mais nele que no Difícil);
+    - o Normal e o Difícil ainda empatam nas chances criadas pela IA (o Difícil já faz mais gols); separar também isso pede mexer no que a IA faz com a bola roubada perto da área (~4 h, um item novo);
+    - no Ultimate, a partida em 3D paga as moedas de Rivais e da Champions e o XP da temporada pelo nível: Fácil ×0,75, Difícil ×1,25, Lenda ×1,5 (dá para usar a escala do FC 25, mais forte, ou não escalar fora das Batalhas);
+    - as Batalhas pagam pelo nível delas, e o do 3D só pode baixar o pagamento;
+    - a duração da partida não muda a recompensa (dá para pagar mais na partida mais longa);
+    - os outros modos só mostram o nível e a duração; a Arena, que paga Total Coins, ficou como estava (dá para escalar os Total Coins ou travar a Arena no Normal).
+75. 🌫️ O fundo da tela antes do jogo escuro e macio (#697): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - o estádio de fundo desenhado com menos pixels (fica macio, com as formas ainda reconhecíveis) e as bordas escurecidas em volta do campinho (dá para usar o estádio por dentro, vazio e escuro, numa câmera nova, ou um fundo 2D com as cores do TM e o escudo do mandante);
+    - o quanto desfoca: o mais macio da faixa medida (dá para deixar mais nítido ou ainda mais borrado; para ver: `?fundoPr=0.75` ou `?fundoPr=0.33`);
+    - com a pausa ou o editor abertos por cima, e ao tocar em Jogar, o 3D volta nítido na hora (dá para deixar o fundo macio também atrás deles);
+    - falta conferir num celular de verdade (o fundo no iPhone e no Android, e o Jogar com `?perf=1`).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🌫️ O fundo da tela antes do jogo ficou escuro e macio como o do FC: a cidade, as placas e os jogadores atrás do campinho aparecem desfocados e com as bordas escurecidas, e o 3D volta nítido ao tocar em Jogar, na pausa e no Personalizar; o fundo também ficou 2 a 3 vezes mais leve de desenhar (item 102, #697).
+- 🎮 O Difícil e o Lenda ficaram mais difíceis de verdade. A IA rouba a bola mais perto do seu gol e leva a jogada até a área em vez de chutar de qualquer lugar, e o Lenda cria bem mais chances que o Difícil. Antes, os dois quase empatavam com o Normal (item 116, #696).
+- 🪙 No Ultimate, a partida jogada em 3D paga pelo nível em que você jogou: no Lenda, 1,5× as moedas de Rivais e da Champions e o XP da temporada; no Fácil, 0,75×. O fim de cada partida em 3D mostra o nível e a duração (item 118, #696).
 - 🦵 Quando você dá carrinho, o atacante que vê você deslizando na direção dele pula por cima da sua perna e segue com a bola, como um jogador de verdade. Quem está de costas, ou é pego em cima da hora, continua levando a falta. No teste de carrinhos, a falta caiu de 34% para 26% (de 30% para 15% quando você desliza de mais longe) (item 80, #695).
 - ⏸️ Atrás da pausa, um close do seu jogador de corpo inteiro, como a câmera de "bastidores" do FC 24, com a torcida grande e macia ao fundo; ao voltar ao jogo, a câmera normal volta na hora, e no online fica a de sempre (item 95, #694).
 - 👆 Os botões da pausa no celular com 44 px de altura, como pede a Apple, em toda a pausa nos celulares grandes e nas Opções a partir do tamanho de um iPhone comum; nos menores, como estava, para nada rolar (item 99, #694).

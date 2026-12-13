@@ -2552,7 +2552,8 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   CALADA (`prejogo.iniciar(modo, {abertura, muda})` → `prejogo-tela.mudo(true)`: os três ouvintes dela — o toque da camada, o
   Enter/Espaço na captura e o Ⓐ — não agem) e o fundo `'abertura'`; o resto (pré-jogo desligado, Livre, Pênaltis) → o JOGO PARADO
   no tick 0 (`'jogo'`). Um véu em degradê por cima (sem `backdrop-filter`); o 3D atrás desenha a 30 qps (`PP_QPS`); em pé (o
-  `#girar` cobre) ou com a aba escondida não desenha. O ramo do laço (`quadroPrepartida`, no TOPO do `quadro()`): `entrada.ler`,
+  `#girar` cobre) ou com a aba escondida não desenha. Desde o item 102 (#697) o 3D atrás da tela À VISTA desenha num buffer de pixel
+  ratio 0,5 e o véu ganha a vinheta que abraça o campinho (parte "O fundo escuro e macio", abaixo). O ramo do laço (`quadroPrepartida`, no TOPO do `quadro()`): `entrada.ler`,
   as ações `menu-*` para a tela, `laco.ultimo = agora` (o tempo não se acumula) e, no online, o pacote. `pausado()` e
   `marcarCondutor` olham a tela; o HUD, os botões de toque, as cenas, o canvas e o `#prejogo` ficam `inert` atrás dela.
 - **O "Jogar partida"** (`jogarPrepartida`): é o GESTO (o `som.js` cria e retoma o contexto no 1º gesto; a tela cheia deitada do
@@ -2654,7 +2655,8 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   substituição). O Sair armado = o da pausa: `PAG_ONLINE.sair()` + `tm3d:sair {abandono}` (derrota; o outro recebe o W.O.).
 - **API de teste** (`__golaco.prepartida`): `ligada`, `carregada`, `aberta`, `estado` (modo, fundo, regime, abas, foco, time,
   visão, armado, aguardando, destaqueCanto), `dados()`, `layout()`, `visao()`, `jogar()`, `personalizar()`, `adversario(t)`,
-  `vista()`, `simular()`, `abrir()`, `carregar()`, `timesAntes`, `desenhos`, `fechadaEm`, `escalar(ed)`; `__golaco.online` ganhou
+  `vista()`, `simular()`, `abrir()`, `carregar()`, `timesAntes`, `desenhos`, `fechadaEm`, `escalar(ed)` e, desde o item 102, `pixel`
+  (o buffer do 3D: {teto, pr, w, h, alvo}); `__golaco.online` ganhou
   `fase`, `faseRemota`, `encerrado` e `aviso`; `sobDemanda.estado.prepartida`. Do item 106 (a tela cedo): `__golaco.carga`,
   `__golaco.soltar3d()`, o `?segurar3d=1` e o `estado.carregando`/`abertaEm` (parte "A tela cedo", abaixo).
 - **Metas** (cobradas pelos testes abaixo; os números do PR no `PESQUISA-ESTADIO.md` §7.5): a simulação no tick 0 com a tela
@@ -2664,7 +2666,9 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   abas ≥ 13 de letra e ≥ 177 × 40 (568) / 200 × 44 (640+); o resto ≥ 11/12; toques até o jogo: a partida com o pré-jogo 2 (Jogar
   + Pular), o pré-jogo desligado e os Pênaltis 1; o som `running` em ≤ 1 s depois do Jogar; o Personalizar com 0
   substituições; ≤ 40 chamadas, ≤ 130 mil triângulos e ≤ 31 desenhos 3D por segundo (844×390 Média); o contraste atrás do texto
-  ≤ 50/255 de dia e de noite; as proporções do FC 24 no PC a ±1,5 ponto; com a tela, ≤ 140 KB TRANSFERIDOS a mais até +2,5 s
+  ≤ 50/255 de dia e de noite; o fundo (item 102): o buffer do 3D com pixel ratio ≤ 0,75 com a tela à vista e o da qualidade com a
+  pausa ou o editor por cima e no Jogar, nenhum quadro com o buffer limpo, os lados do campinho com a mediana ≤ 30/255 e o detalhe
+  ≤ 1,4; as proporções do FC 24 no PC a ±1,5 ponto; com a tela, ≤ 140 KB TRANSFERIDOS a mais até +2,5 s
   (medido +99 KB; crus +160); online: a saída conjunta em ≤ 0,5 s (≤ 1 s com 20% de perda), os hashes iguais em todas as
   conferências até ~1200 passos (≥ 20 em comum).
   Fora do teste por enquanto (item 101): o tempo até a tela e do Jogar ao 1º plano (E8; desde o item 106 o E26a cobra, no
@@ -2690,7 +2694,7 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
 - **Fica** (fora da v1, anotado; FILA itens 100–107 e "Depende do dono" 19): o tempo do `teste-prepartida-tela` no
   `tempos-ci.mjs` (600 s, estimado aqui; item 100); as metas da especificação que não entraram no teste — E8, o E16 com `?tm`, 4
   das 5 mutações, o O5 de 100 s e o destaque do Sair aos 60 s (item 101); o fundo escuro e desfocado como o do FC, com o
-  `pixelRatio` baixo atrás da tela (item 102, decisão do dono); o nome embaixo de cada disco da Visão tática (item 103); o selo
+  `pixelRatio` baixo atrás da tela (item 102 — FEITO no #697: parte "O fundo escuro e macio", abaixo); o nome embaixo de cada disco da Visão tática (item 103); o selo
   grande da competição no alto do PC (item 104); o Editar time com a cara da tela (item 105); a "tela cedo", durante o
   carregamento (item 106 — FEITA no #635: parte "A tela cedo", abaixo); o Personalizar no online (item 107, decisão do
   dono); as FOTOS no lugar do busto
@@ -2804,6 +2808,40 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
     [<] → `tm3d:sair` e a carga para); E26j (sem segurar) o editor que só baixa depois do Jogar não abre por cima do jogo. Na base
     5/13 (só os S1); 11 de 12 mutações reprovam (a 12ª, só a espera das fontes nos 300 ms, passa: pedidas cedo, elas chegam antes
     do módulo). Também `teste-ponte-tm` P14 e o `testar-3d` (contrato "Ponte com o Total Match").
+- **O fundo escuro e macio (item 102; 13/12; PR #697, base 3bf5e668)**: dono (FILA 102, a revisão visual V7/V8 do item 64; a
+  categoria F aprovada inteira em 13/12, "vai" / "faz o f"): o fundo como o do FC, escuro e desfocado, sem nada competindo com o
+  campinho — a opção (a) do "Depende do dono" 19; as escolhas no "Depende do dono" 77. Pesquisa em `PESQUISA-ESTADIO.md` §7.5.1.
+  Só desenho e página: `js/render/cena.js`, `js/main.js`, `js/prepartida-tela.js` e `css/prepartida.css`; `fecho-hash --diff` 0,
+  `hash-igual` e `hash-partida` IGUAIS (o mundo, o laço e o tick 0 não mudam).
+  - **O buffer menor**: com a tela À VISTA (aberta e não coberta: `main.js tetoFundo`), o 3D atrás dela — a abertura calada, o jogo
+    parado e já o que nasce atrás do fundo 2D da tela cedo — desenha num buffer de pixel ratio `PP_PIXEL` = 0,5
+    (`cena3d.definirTetoPixel(v)`: o pixel ratio é o menor entre o da qualidade e o teto, que é estado do `criarCena` e passa pela
+    recriação do renderizador; `cena3d.tetoPixel`); o navegador amplia o canvas com o filtro dele (`image-rendering: auto`, suave):
+    ~2 px CSS por px do buffer, o "desfoque" de graça — nenhuma passada, nenhum render target (o MSAA do celular não aceita render
+    target depois da principal: item 45). 844×390 Média dpr 2: 1266×585 → 422×195 (11% dos px); PC 1280×720 Alta dpr 1: 1280×720 →
+    640×360 (25%). `?fundoPr=<v>` troca o teto (0 desliga).
+  - **As trocas** (`main.js escalaFundo`, a cada quadro: no `quadroPrepartida` depois do `pp.cobrir` e antes dos 30 qps; com a tela
+    fechada e o teto ainda posto, no topo do `quadroCorpo`, antes do pré-jogo e do jogo): com a pausa, a Ajuda, o editor (o
+    Personalizar) ou um submenu do Livre por cima (`pp.coberta`) e depois do Jogar — ou de qualquer saída da tela —, o pixel ratio da
+    qualidade volta; de volta à tela, o baixo. O buffer refeito volta LIMPO (MDN, "WebGL best practices"): a troca vem ANTES do
+    desenho do mesmo quadro (`ppDesenho = -1e9` fura os 30 qps; `redesenharPausa()` pede os quadros da pausa parada do item 96) — e
+    o `redimensionar()` da janela faz o mesmo com a tela aberta (antes, o buffer refeito podia ficar um quadro limpo esperando os 30 qps). A
+    troca de qualidade com a pausa por cima refaz o buffer no pixel ratio dela (a tela coberta). O buffer só muda nessas trocas
+    (2 a 6 vezes por partida), nunca por quadro (o Safari do iOS já vazou memória com o canvas WebGL redimensionado a cada quadro).
+  - **A vinheta** (`css/prepartida.css`, `#prepartida .pp-veu::after`): uma elipse radial que ABRAÇA o campinho — a cada layout o
+    `prepartida-tela.js` põe no `.pp-veu` o meio do bloco dele (`--vx`, `--vy`) e a meia base e a meia altura (`--vrx`, `--vry`;
+    padrões antes do 1º layout) —, transparente até 55% do raio, 0,5 na borda do campinho, 0,78 a 1,4× e 0,9 a 2×; por cima do 3D e
+    por BAIXO de tudo da tela (o campinho, as fichas e o texto não escurecem). Some com a tela coberta (a pausa e o editor ficam com o
+    véu de antes). Vale também sobre o fundo 2D da tela cedo.
+  - **API**: `__golaco.prepartida.pixel` ({teto, pr, w, h, alvo}).
+  - **Medido**: no `PESQUISA-ESTADIO.md` §7.5.1 (a tabela antes → depois).
+  - **Testes**: `teste-prepartida-tela` E28 (`--so fundo`; a sonda conta os desenhos no `#tela`, marca o canvas redimensionado e
+    anota o quadro do navegador que termina com o buffer limpo): E28a* o celular 844×390 Média com a abertura de dia — o pixel ratio
+    ≤ 0,75 e os lados do campinho (entre a info e as abas, fora do trapézio) com a mediana ≤ 30/255 e o detalhe (a variação total
+    média por px CSS) ≤ 1,4; E28b* o pixel ratio da qualidade com a pausa por cima (também trocando a qualidade nela), com o editor
+    do Personalizar e no Jogar (já no 1º quadro do pré-jogo), o baixo de volta à tela e depois do PRONTO, 0 quadros com o buffer
+    limpo (a mutação que redimensiona DEPOIS do desenho dá 4); E28c (o E8 do item 101) o Jogar → o 1º quadro desenhado do pré-jogo ≤
+    350 ms no Chromium sem GPU; E28d* o PC 1280×720 Alta com o jogo parado à noite. Na base E28a/b/d reprovam.
 
 ## Sistema tipográfico — a letra esportiva do 3D (item 125; 05/11; contrato)
 Pedido do dono (05/11, com o print da pausa no PC 1917×1010 com `?tm`, West Ham × Preston): "fontes tem que ser mais legais, o
@@ -6869,16 +6907,16 @@ dificuldade padrão (4 min, Normal) nada muda**: `hash-igual` e `hash-partida` I
 | Chave | Cobre | Ponto | Fácil | Normal | Difícil | Lenda |
 |---|---|---|---|---|---|---|
 | `boteIA.chancePorPasso` / `descanso` | `ACOES.boteIA` (a vontade de tentar o bote com a bola ao alcance; o alcance e a chance de ganhar não mudam) | `sim.js boteIA` | 0,025 / 110 | 0,08 / 45 | 0,12 / 34 | 0,22 / 20 |
-| `engaja` (m) | `IA_PESSOA.engaja` (a linha de engajamento, teto 105) | `ia-tatica.js blocoDoTime` | −8 | 0 | +3 | +6 |
+| `engaja` (m) | `IA_PESSOA.engaja` (a linha de engajamento, teto 105; item 116: a bola recuperada mais alto, a Média a 79 e 85 m) | `ia-tatica.js blocoDoTime` | −8 | 0 | +10 | +16 |
 | `encurta` | `IA_PESSOA.encurta[2]` (quem guarda a zona encurta no gatilho) | `ia-tatica.js` (o ponto da zona) | 0,10 | 0,30 | 0,38 | 0,50 |
 | `contencao` (m) | `IA_DEFESA.contencao` (a distância do 1º homem contendo; nunca abaixo de 1,25) | `ia-tatica.js semBola` (o `conter` do 1º homem) | +1,0 | 0 | −0,4 | −0,6 |
-| `contrapressao` {s, max} | `IA_DEFESA.contrapressao` (quanto tempo e quantos vão no condutor depois da perda) | `ia-tatica.js blocoDoTime` | [0,1,3] / [0,1,2] | [0,3,5] / [0,2,3] | [0,4,6] / [0,2,3] | [0,5,7] / [0,3,3] |
-| `utilidade.chute` / `chuteLonge` | `UTIL_P` (a vontade de chutar e o peso relativo do chute de fora; a execução não muda) | `ia-ataque.js decidir` (`utilDe`) | 2,0 / 0,6 | 3,0 / 0,25 | 3,6 / — | 4,2 / — |
+| `contrapressao` {s, max} | `IA_DEFESA.contrapressao` (quanto tempo e quantos vão no condutor depois da perda) | `ia-tatica.js blocoDoTime` | [0,1,3] / [0,1,2] | [0,3,5] / [0,2,3] | [0,5,7] / [0,3,3] | [0,7,9] / [0,4,4] |
+| `utilidade.chute` / `chuteLonge` | `UTIL_P` (a vontade de chutar e o peso relativo do chute de fora; a execução não muda) | `ia-ataque.js decidir` (`utilDe`) | 2,0 / 0,6 | 3,0 / 0,25 | — / — | — / 0,18 |
 | `utilidade.passeAntecipa` (s) | `IA_PESSOA.utilidade.passeAntecipa` (o passe lê a defesa da pessoa N s à frente) | idem | 0,2 | 0,5 | 0,6 | 0,7 |
 | `le` (s) | `IA_DEFESA.livre.le` (ler o passe da pessoa antes de ir cortar; só mais lento) | `ia-tatica.js cortaPasse` | 0,35 | 0,20 | — | — |
 | `erroChute` | × o erro do CHUTE (só ≥ 1, só no Fácil) | `acoes.js executarAcao` | 1,5 | — | — | — |
 
-Regras da tabela (o D0 do `teste-dificuldade` confere): a vontade de chutar até 4,2; nos níveis de cima o `chuteLonge` (o peso
+Regras da tabela (o D0 do `teste-dificuldade` confere): o `engaja` inteiro em [−10, +16] (era +6; item 116); a vontade de chutar até 4,2; nos níveis de cima o `chuteLonge` (o peso
 RELATIVO do chute de fora) nunca passa o do Normal — subir trocava a chance boa pelo chute de longe: mais chutes e menos gols (revisões
 A4/B2) —; no Fácil ele pode subir (chutar de longe à toa é decidir pior: o Fácil que só chutava de perto convertia mais, revisão B3).
 Saíram na revisão (sem efeito medível, B4): `avaliaTicks`, o `erro` do passe e a `reacaoGoleiro` (o `goleiro.js` saiu do diff do
@@ -6890,6 +6928,18 @@ sementes 1–16 e 17–32; `PESQUISA-DIFICULDADE.md` §11): gols da IA por parti
 IA 0,80 / 1 / 1,24 / 1,46 e 0,63 / 1 / 1,12 / 1,09 do Normal; botes da IA 0,52 / 1 / 1,24 / 1,51 do Normal; chutes da pessoa 1,55–1,77
 / 1 / 0,79–0,86 / 0,73–0,84; faltas da IA no Lenda 1,40–1,50×. Provados nas duas amostras: gols da IA Fácil < Lenda e saldo da pessoa
 Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se separa pelo aperto e pelas faltas).
+
+**A distância entre os níveis vizinhos (item 116, #696; 13/12; `PESQUISA-DIFICULDADE.md` §13):** depois do #670 (a IA que dá carrinho e
+as faltas novas) o Difícil e o Lenda criavam MENOS chances que o Normal (xG da IA 0,52 / 0,86 / 0,74 / 0,82; saldo da pessoa −0,08 /
+−0,79 / −0,64 / −0,81: o Difícil era mais fácil que o Normal). As roubadas a mais eram no meio-campo e a vontade de chutar acima da do
+Normal trocava a chance boa pelo chute de onde a bola estava. Agora o Difícil e o Lenda recuperam a bola mais alto (o `engaja` e a
+`contrapressao` acima) e chutam com a vontade do Normal (o chute de fora do Lenda ainda abaixo: `chuteLonge` 0,18). Medido com 128
+partidas por nível (sementes 1–16 e 17–32; o Fácil e o Normal são os mesmos jogos): xG da IA 0,52 / 0,86 / 0,85 / 1,10 (xG por chute do
+Lenda 0,132 → 0,151; chutes de até 20 m 4,09 → 6,05), gols da IA 0,56 / 0,98 / 1,27 / 1,25, saldo da pessoa −0,08 / −0,79 / −1,00 /
+−1,05, pontos da pessoa por partida 1,19 / 0,70 / 0,61 / 0,59; botes 0,51 / 1 / 1,28 / 1,56; faltas da IA no Lenda 1,47× (≤ 1,8). Provados:
+xG Difícil < Lenda e Lenda > Normal, gols da IA Normal < Difícil, os botes de todos os vizinhos. Não provado: o xG Normal < Difícil
+(1,01 [0,89–1,14]) — o D7 do `--completo` reprova só nele. Testada e fora: a pressão Alta no Lenda (`apertaSempre`): mais xG (1,20), mas a
+pessoa marcava mais contra ele (0,36 gol por partida) e somava mais pontos que contra o Difícil.
 - **Fora da v1:** a "gestão de jogo pelo placar" do Lenda (Competitor Mode); o goleiro da IA que se entrega no pênalti; a
   dificuldade no Livre e nos Pênaltis (Normal); o "2º melhor passe" do Fácil e o `antecipaPressao` (a reserva da especificação; a
   contrapressão por nível entrou na revisão).
@@ -6909,8 +6959,9 @@ Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se sepa
   página, não do mundo que acabou (`partidaViva`; revisão A1 — lendo o mundo, o ciclo travava num valor e o rótulo mostrava o da
   partida jogada). `maisFacil`: a dificuldade mais fácil em que a pessoa JOGOU pelo menos um passo (`ajustes-partida.js
   nivelDoPasso` depois de cada `rodarPasso`: só a partida, com uma pessoa jogando contra a IA — a demo, o Simular o resto e o online
-  não contam); zera na partida nova; um nível só atravessado no ciclo da pausa não conta (revisão A3); sem nenhum passo jogado, o
-  resultado diz 'normal' (a IA × IA, onde a dificuldade não age).
+  não contam); zera na partida nova; um nível só atravessado no ciclo da pausa não conta (revisão A3); sem nenhum passo jogado
+  pela pessoa (o Simular o resto logo no começo: a IA × IA, onde a dificuldade não age), o resultado vai SEM a `dificuldade` (item
+  118; até ali ia 'normal', e a Batalha Craque Mundial ou Lendário do TM pagava o Profissional) — o TM fica com o nível do modo.
 - **A pausa** (`index.html #linha-ajustes`, `data-so="partida"`): a linha "Duração | Dificuldade" no "Modo de jogo" (no TM o
   submenu passa a se chamar "Partida e cenas"), dois botões de ciclo ‹ valor › (`data-ciclo`; `duracao-ciclo`: 3 → 4 → 5 → 6 → 8 →
   10; `dificuldade-ciclo`: Fácil → Normal → Difícil → Lenda; o toque ou o clique no TERÇO DA ESQUERDA volta um valor — v
@@ -6943,8 +6994,48 @@ Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se sepa
   Craque Mundial/Lendário" vira Fácil/Normal/Difícil/Lenda, travada — escolher o Lendário pelos pontos e jogar no Fácil seria uma
   brecha). O online leva a duração do anfitrião e nunca a dificuldade (`online3d.js montaPedido`). O golaço ignora os dois nos
   Pênaltis e no Livre.
-- O resultado volta com `minutosPorTempo` (a duração no apito) e `dificuldade` (a mais fácil usada), campos opcionais: o TM ainda não
-  os usa (pontos e recompensas por dificuldade, decisão do dono).
+- O resultado volta com `minutosPorTempo` (a duração no apito) e `dificuldade` (a mais fácil usada), campos opcionais; desde o item
+  118 o TM os lê (abaixo).
+
+### O Total Match lê o que o 3D devolve (item 118, #696; 13/12)
+
+Pedido (FILA 118, aprovado com a categoria F): "o Total Match usar a dificuldade e a duração que o 3D devolve (pontos e recompensas por
+dificuldade, como as Squad Battles do FC)". Só o TM muda (`legacy-total-match/js/tm3d.js`, `ut-modos.js`, `ut-temporada.js`, `rae.js`,
+`settings.js`); o golaço não muda nada nesta parte.
+
+- **A leitura** (`tm3d.js`): `ajustesDo3d(r3)` → `{nivel, minutos}` — o `dificuldade` só se for um dos 4 níveis e o `minutosPorTempo` só
+  se for uma das 6 durações (o `?min` dos testes do golaço e qualquer outro valor ficam de fora); `null` o que faltar (o online não traz a
+  dificuldade). O `aplicaResultado` põe `result.dificuldade3d` e `result.minutos3d` (e os APAGA quando o 3D não os traz: o result
+  reaproveitado) e a última linha da partida diz "Fim de jogo! (partida jogada em 3D: Difícil, 2 × 6 min)" (sem os dois, a linha de
+  antes). Vale em todo modo que passa pelo `aplicaResultado` (também o online de salas e o Online 3D, só com a duração). O Rumo ao
+  Estrelato (`rae.js`, que recebe o r3 direto) mostra "Difícil, 2 × 6 min" numa linha da súmula, embaixo de "Partida jogada em 3D".
+- **A regra de cada modo** (como as Squad Battles do FC, que pagam pelo nível jogado; `PESQUISA-DIFICULDADE.md` §12):
+  - **Ultimate — Rivais e Champions:** jogada em 3D, as moedas DA PARTIDA × `RECOMPENSA_NIVEL` do nível jogado (Fácil ×0,75, Normal ×1,
+    Difícil ×1,25, Lenda ×1,5; `fatorRecompensa`); simulada (sem o 3D), ×1 — a simulação do Ultimate não usa a dificuldade. A nota
+    "Jogada em 3D no Lenda: moedas e XP ×1,5" no resultado. Os pontos de divisão, as recompensas da semana (por vitórias) e os prêmios
+    da Champions (por vitórias) não mudam.
+  - **Ultimate — XP da temporada** (`ut-temporada.js xpDaPartida`, toda partida do Ultimate): × o mesmo fator do nível jogado em 3D (o
+    W.O. fica 30).
+  - **Ultimate — Batalhas de Elenco:** os pontos e as moedas pelo nível DA BATALHA (`DIFS`: ×1,0 / 1,6 / 2,3 / 3,2), travado no 3D
+    (`ajustesFixos`); o nível do 3D só pode BAIXAR o da Batalha (`batDifUsada`: o mais fácil dos dois — um 3D sem a trava, de antes do
+    item 33, não sobe nada). O registro da partida diz o nível que valeu ("2×1 (Amador)").
+  - **Ultimate — Draft:** prêmios por vitórias no fim, como antes (o XP da temporada da partida, sim).
+  - **Os outros modos** (carreira, Rumo ao Estrelato, Competições, Copa, Seleção, Partida rápida, Arena, online): mostram o nível e a
+    duração e não pagam diferente (como o modo Carreira do FC). O Modo Leilão grava o resultado dele sem os dois (`leilao-camp.js
+    resDo3d`; a sala já fixa a duração e a dificuldade). A Arena paga Total Coins: fica como antes ("Depende do dono"
+    76).
+  - **A duração** não muda recompensa nenhuma (o FC paga por partida); só aparece.
+- **O que a pessoa vê antes:** a linha das moedas de Rivais ("… Em 3D, × a dificuldade em que você jogar: Fácil ×0,75 · Difícil ×1,25 ·
+  Lenda ×1,5.") e a dica da Config "Dificuldade".
+- **Sem nenhum passo jogado pela pessoa** (o "Simular o resto" logo no começo): o golaço NÃO manda a `dificuldade`
+  (`ajustes-partida.js resultadoComAjustes`; até aqui ia 'normal' e a Batalha Craque Mundial ou Lendário pagava o Profissional — um
+  defeito). O TM fica com o nível do modo: a Batalha paga o dela; o Rivais e a Champions, ×1. A duração vai sempre.
+- Testes: `golaco/tools/teste-ponte-tm.mjs` P19 (o `tm3d.js`, o `ut-modos.js` e o `ut-temporada.js` num vm: o resultado de uma partida
+  de verdade do golaço → `dificuldade3d`/`minutos3d` e a linha; os campos que saem; fora da lista; sem passo jogado, sem a dificuldade
+  e a Batalha Lendário pagando o Lendário; o fator, o `maisFacil`, as Batalhas e o XP; reprova na base; e o P12, com o resultado sem
+  passo jogado sem o campo) e `legacy-total-match/ferramentas/testar-3d.mjs` seção 6 (a página de ensaio devolve o nível e a duração com
+  `ensaio3d:ajustes`: Rivais no Lenda e no Fácil — as moedas × 1,5 e × 0,75, o XP 465 e 233, a linha —, a Batalha Lendário no Lendário e
+  com o 3D devolvendo o Fácil — as moedas 1 280 e 400) e a seção 3 (a súmula do Estrelato com "Difícil, 2 × 6 min").
 - Testes: `teste-ponte-tm` P12; `testar-3d` (pro e `--publica`); `testar-online3d` (com e sem `--golaco`).
 
 ### Testes
@@ -6957,8 +7048,8 @@ Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se sepa
   as provas exigidas são as que passaram nos 4 blocos de 8 sementes de 1 a 32 (botes Fácil < Normal < Lenda, xG da IA Fácil < Lenda,
   chutes da pessoa Fácil > Lenda, faltas do Lenda, nenhum lado errado provado nos gols da IA e no saldo da pessoa). O `--completo` (16
   sementes: os pontos exatos, o D7 com todos os degraus vizinhos provados nos botes e no xG, e o D9 com Fácil < Lenda provado no
-  resultado) é a medida do DONO, fora do CI e não é passo antes do merge: hoje reprova no D7 (xG Normal < Difícil e Difícil < Lenda)
-  e, nas sementes 17–32, também no ponto do Lenda no xG (1,09 < 1,15) — FILA, "Depende do dono" 22.
+  resultado) é a medida do DONO, fora do CI e não é passo antes do merge: desde o item 116 reprova só no xG Normal < Difícil do D7 (e no
+  ponto do Difícil no xG, ≥ 1,05: 0,88 nas sementes 1–16, 1,12 nas 17–32) — FILA, "Depende do dono" 76.
 - **Download inicial sem `?tm`** (`teste-carga`): a folga até os 4 MB foi de 676,5 KB (8871b09d) a 653,1 KB no item 33 (+23,4 KB:
   main, partida, ajustes-partida, config, as IAs, hud e o index; quase tudo comentário) e a 647,4 KB depois da revisão (+5,7 KB:
   a linha travada com o cadeado, o ‹ ›, o estado do item e o nivelDoPasso no hud, no CSS e no ajustes-partida; o config e as IAs

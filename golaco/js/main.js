@@ -3208,6 +3208,8 @@ function quadroCorpo(agoraMs, desenhar = true) {
   atualizarSimularTM();
   // a tela antes do jogo (item 64): o laço fica no tick 0 e o 3D atrás dela (a abertura calada ou o jogo parado) a 30 qps
   if (pp && pp.aberta) { quadroPrepartida(dtReal, agoraMs, desenhar); return; }
+  // (item 102) a tela fechou: o pixel ratio da qualidade antes do desenho deste quadro
+  if (cena3d?.tetoPixel) escalaFundo();
   // pré-jogo: o laço da partida fica parado (tick 0) e o diretor desenha; em pé no celular ou escondida, para
   if (prejogo && prejogo.ativo) {
     entrada.ler(yawEntrada());
@@ -3746,8 +3748,12 @@ function desenharAgora() {
 function redimensionar() {
   const w = window.innerWidth, h = window.innerHeight;
   redesenharPausa();
-  // (a tela cedo liga o resize antes do 3D: item 106)
-  cena3d?.redimensionar(w, h);
+  // (a tela cedo liga o resize antes do 3D: item 106; o teto do fundo, item 102, antes do buffer; o buffer refeito volta limpo: o
+  // desenho atrás da tela sai já)
+  if (cena3d) {
+    const teto = cena3d.definirTetoPixel(tetoFundo()), tam = cena3d.redimensionar(w, h);
+    if (teto || tam) ppDesenho = -1e9;
+  }
   campo?.definirAlturaTela(h);
   // celular (menor lado < 520 px CSS): a câmera fecha mais o plano (jogadores maiores)
   cam?.redimensionar(w / h, Math.min(w, h) < 520);
@@ -4603,6 +4609,8 @@ function quadroPrepartida(dtReal, agoraMs, desenhar) {
     if (prejogo && prejogo.ativo) prejogo.quadro(0, agoraMs, false, true);
     return;
   }
+  // (item 102) o buffer do fundo; refeito, volta limpo: o desenho é neste quadro
+  escalaFundo();
   if (agoraMs - ppDesenho < 1000 / PP_QPS - 4) return;
   ppDesenho = agoraMs;
   ppDesenhos++;
@@ -4612,6 +4620,20 @@ function quadroPrepartida(dtReal, agoraMs, desenhar) {
   else desenharQuadro(dt, agoraMs, desenhar);
 }
 const PP_QPS = 30;
+// (item 102, o fundo escuro e macio) com a tela À VISTA o 3D atrás dela num buffer de pixel ratio PP_PIXEL, ampliado pelo navegador
+// (o "desfoque" de graça, sem passada); com a pausa, a Ajuda ou o editor por cima e depois do Jogar, o da qualidade. ?fundoPr=<v>
+// troca o teto (0 desliga). A vinheta mora no CSS da tela
+const PP_PIXEL = (() => { const v = params.get('fundoPr'); return v === null ? 0.5 : Math.max(0, +v || 0); })();
+/** O teto que vale agora (também com o fundo 2D da tela cedo: o 3D nasce no buffer menor) ou null. */
+const tetoFundo = () => (pp?.aberta && !pp.coberta && PP_PIXEL > 0 ? PP_PIXEL : null);
+/** Põe o teto de agora; devolve se o buffer mudou (e pede o desenho deste quadro e os da pausa parada, item 96). */
+function escalaFundo() {
+  if (!cena3d) return false;
+  if (!cena3d.definirTetoPixel(tetoFundo())) return false;
+  ppDesenho = -1e9;
+  redesenharPausa();
+  return true;
+}
 /**
  * Online com a tela aberta (sem passos): os avisos de verdade (o outro saiu, a ligação caiu — nada de "Aguardando" enquanto os
  * pacotes chegam), o pacote com a MINHA fase e a saída conjunta: eu pronto e o outro pronto (ou além da tela).
@@ -6041,6 +6063,11 @@ const api = {
     get timesAntes() { return timesAntes ? structuredClone(timesAntes) : null; },
     /** Quantos desenhos do 3D atrás da tela até agora (a régua dos 30 qps). */
     get desenhos() { return ppDesenhos; },
+    /** (item 102) O buffer do 3D: {teto (o do fundo da tela; null), pr (o pixel ratio de agora), w, h (px do buffer), alvo (PP_PIXEL)}. */
+    get pixel() {
+      const r = cena3d?.renderer;
+      return r ? { teto: cena3d.tetoPixel, pr: r.getPixelRatio(), w: r.domElement.width, h: r.domElement.height, alvo: PP_PIXEL } : null;
+    },
     /** Date.now() de quando a tela fechou pela última vez (a saída conjunta do online: duas abas, o mesmo relógio). */
     get fechadaEm() { return ppFechadaEm; },
     /** O PRONTO do editor aberto pelo Personalizar, com a edição `ed` (escalacao.js edicaoDe) — o mesmo caminho do aoPronto. */
