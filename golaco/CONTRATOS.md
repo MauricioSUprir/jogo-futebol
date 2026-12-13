@@ -7059,7 +7059,7 @@ dificuldade, como as Squad Battles do FC)". Só o TM muda (`legacy-total-match/j
   celular de verdade (item 115); a distância entre os níveis vizinhos (item 116); o TM usar a `dificuldade` e o `minutosPorTempo` do
   resultado (item 118). (O ← → nos ciclos e a duração no item do celular, item 117: FEITO.)
 
-## Clássico pegado (item 35, #619; 05/11, revisão 06/11; itens 120 e 121, PR #___, 13/12; contrato)
+## Clássico pegado (item 35, #619; 05/11, revisão 06/11; itens 120 e 121, PR #698, 13/12; contrato)
 
 Pedido do dono (17/10): "clássico mais PEGADO: mais faltas pela AGRESSIVIDADE dos jogadores (bote mais forte, mais contato), não
 pelo árbitro (o pedido do TM já traz `partida.classico`)". Pesquisa e calibração em `PESQUISA-CLASSICO.md` (226 clássicos reais:
@@ -7254,7 +7254,7 @@ pessoa botes 1,12, faltas 1,31, amarelos 1,32 — `PESQUISA-CLASSICO.md` §7.3.)
   e sem o clássico o hash é igual). Não rodaram: o caso do Viverde (senha), o online com `?classico=1` nas duas abas e o celular
   de verdade.
 
-## Cartão sem falta: a reclamação (item 120, PR #___; 13/12; contrato)
+## Cartão sem falta: a reclamação (item 120, PR #698; 13/12; contrato)
 
 Item 120 da FILA (dono, 13/12: "vai", depois da lista dos itens que esperavam o aval): o cartão sem falta — a reclamação
 ("dissent by word or action") e a conduta antidesportiva, as duas amarelo pela Regra 12.3 do IFAB —, com o clássico (item 35) mais

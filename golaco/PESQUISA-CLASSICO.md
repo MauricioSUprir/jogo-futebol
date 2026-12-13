@@ -813,7 +813,7 @@ companheiros da pessoa encostam a 1,5 m/s em vez de 1,0: `defesa.js semAtropelar
   do bote no clássico → o K4 (160 de 24 480 chamadas
   diferentes) e o C3b (1,15 [1,09–1,20]: o teto 0,95 do p dilui a mutação; por isso a faixa do C3b é ±6%, não os ±10% de antes)
   reprovam.
-- **O que fica** (o "Depende do dono" NN): as faltas da IA × IA na metade de cima da faixa (+48%; no painel +54%) e os chutes −9%
+- **O que fica** (o "Depende do dono" 78): as faltas da IA × IA na metade de cima da faixa (+48%; no painel +54%) e os chutes −9%
   (o real −4,6%): a vontade 1,5 deixaria a IA × IA mais perto do centro (a medir); contra a pessoa a IA chuta 15% menos (os
   companheiros dela chegam mais fortes; os chutes e os gols dela, iguais).
 
@@ -867,6 +867,6 @@ que no real sobe +64% no clássico (§1.1) e que o jogo não tinha. Contrato: "C
   faltas com amarelo, na faixa de 10–30%).
 - **A pureza** (R6, a lógica com a chance 0,5 × com 0, 6 partidas IA × IA de 2 × 2 min): os hashes iguais até a 1ª reclamação em
   todas; diferentes depois dela. Sem reclamação a partida é bit a bit a de antes.
-- **O que fica de fora** (anotado; o "Depende do dono" NN): o vermelho direto por ofensa (6 das 217 reclamações do Brasileirão 2026,
+- **O que fica de fora** (anotado; o "Depende do dono" 78): o vermelho direto por ofensa (6 das 217 reclamações do Brasileirão 2026,
   2,8%: ~0,002 por partida no jogo), a reclamação depois do impedimento, do escanteio, do lateral e do tiro de meta, a cera (o jogo
   não tem demora para recomeçar), a simulação e a reclamação do técnico (0,10 por jogo na Premier League 2022/23).
