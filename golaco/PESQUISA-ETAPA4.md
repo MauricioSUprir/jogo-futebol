@@ -1120,7 +1120,9 @@ cópia sem os contatos a ≤ 0,3 m da perna da bola no mesmo instante). Nele o t
   condutor do jogo não pula a perna. A constante responsável, `antes` 0,9, está saturada pelo `fatorForca` (a força desses
   contatos passa de 3 m/s): 0,9 / 0,6 / 0,3 dão C4 35,6 / 35,6 / 34,6% e C6 97,8 / 96,7 / 91,3% — só um valor que reprova o
   C6 e contraria a USSF moveria o C4. Para a FILA (item 80; não são constantes): o condutor pular o carrinho (como no EA FC)
-  e o contato com o homem até 3 ticks antes da bola julgado "bola primeiro" (22 em 1.728).
+  e o contato com o homem até 3 ticks antes da bola julgado "bola primeiro" (22 em 1.728). **Feito no item 80 (o §23, 13/12):
+  a esquiva** — quem viu o aperto da pessoa pula a perna que chega; no canhão de 48 estados o C4 do alcançável foi de 33,7% a
+  25,9% (14,5% com o carrinho a ≥ 3 m da bola) com o C6 igual (97,1% → 97,0%); a janela de 3 ticks mexeria em 3 das 104 faltas.
 
 **Medido no `teste-carrinho`** (as metas que reprovam): o deslize a 4,75 m/s 1,02 s (A1); a pelve ≥ 0,05 m abaixo em 0,1 s em
 todas as entradas com h0 ≥ 0,77 m (A3, pior 0,052 m); da parada até de pé 1,199 s no erro e 0,499 s no acerto (A5); a ajuda
@@ -1130,7 +1132,7 @@ dentro da perna tocada em 876 de 876 e a de fora nunca (B1, B2); o encontro toca
 bola com f ≥ 1,5 m/s falta em 90 de 92, de frente tocando a bola primeiro 2 de 32 (C6). O H1 do `teste-hud-minimo` com o
 botão: 7,90 / 9,80 / 10,98% (844×390, 667×375, 568×320; meta ≤ 11%).
 
-**Limites/pendente** (itens 71–80 da FILA). Ninguém cai: as pernas de quem sofre o carrinho cruzam as do deslizante no
+**Limites/pendente** (itens 71–80 da FILA; o 80, a falta antes da bola acima do real, feito no §23). Ninguém cai: as pernas de quem sofre o carrinho cruzam as do deslizante no
 desenho (item 76). A IA não usa o carrinho (item 75). A mão de apoio do manequim deitado fica 0,073 m acima do chão (no corpo
 novo os dedos seguem o antebraço; baixar a junta os enterra: item 77). Entre o apito e a montagem (~1 s) a bola ainda pode
 rolar por dentro das pernas deitadas (item 79). Na transição (os primeiros 0,4 s) o tornozelo desenhado chega a 11,6 m/s e a
@@ -1576,3 +1578,76 @@ reduzida: derrubar neles muda a partida IA × IA — a 2ª parte, com o painel).
 deslizou nos primeiros ~0,15 s (o contato é a própria entrada da perna no pé; o arco dos pés sobe, mas não desvia da perna). Sem
 "cai cavando" (a simulação de falta) e sem a queda pelo contato do corpo (a carga). Na pública (o manequim), a barriga de bruços fica
 ~6 cm acima do chão (a pele do corpo novo manda na altura).
+
+## 23. A esquiva: quem vê o carrinho chegando pula a perna (item 80 da FILA, categoria F; 13/12)
+O dono aprovou a categoria F inteira em 13/12 ("vai" / "faz o f"). O item 80 não tinha recomendada; as duas saídas eram (a) o
+condutor pular a perna esticada que chega, e a falta só se ele não pula a tempo, e (b) o contato com o homem até 3 ticks (50 ms)
+antes da bola julgado "bola primeiro". Contrato: `CONTRATOS.md` "Carrinho (item 34)", parte "A esquiva"; constantes em `config.js
+DEFESA_HUMANO.carrinho.esquiva`.
+
+**O que estava** (a main `0d25f5e4`). No canhão C do `teste-carrinho` (48 estados × 36), a falta no subconjunto ALCANÇÁVEL era
+33,7% (104 de 309), contra 19,8% da Wyscout contra o condutor; 94 das 104 eram ANTES da bola — a Regra 12 que o C6 cobra (a
+chance `antes` 0,9 saturada pelo `fatorForca`). O condutor do jogo nunca pulava a perna: ele seguia correndo para dentro dela.
+
+**A escolha: (a), o pulo.** A (b) mexe em quase nada: no canhão de 48 estados, os contatos antes da bola com a bola do fantasma
+chegando à perna em até 3 ticks são 6 de 537, com 3 faltas — o C4 do alcançável iria de 33,7% a 32,7% —, e ela torce a Regra 12
+(o contato antes da bola passaria a valer como "bola primeiro"). A (a) não mexe na regra: muda o CONTATO, que não acontece quando o
+condutor pula a tempo. Fica registrada como alternativa.
+
+| Fonte | O que diz | O que foi aproveitado |
+|---|---|---|
+| Wyscout 2017/18, conjunto público (Pappalardo et al. 2019, *Scientific Data* 6:236; o §18) | contra o condutor: sucesso 45,8%, falta 19,8%; o resto (~34%) é o condutor que segue sem a bola tocada | a meta do item (o C4 do alcançável, a Q6 do `teste-carrinho`): o condutor de verdade escapa de um terço dos carrinhos |
+| Andersen, Tenga, Engebretsen & Bahr 2004, "Video analysis of injuries and incidents in Norwegian professional football" (*Br J Sports Med* 38(5):626–631) | "in most cases the exposed player seemed to be unaware of the opponent challenging him for ball possession" | só pula quem VIU o aperto (`visao`): o condutor de costas protegendo a bola e o carrinho por trás continuam com a Regra 12 de sempre |
+| Andersen, Floerenes, Arnason & Bahr 2004, "Video analysis of the mechanisms for ankle injuries in football" (*Am J Sports Med* 32(1 Suppl):69S–79S; o resumo do OSTRC) | das lesões de tornozelo em vídeo, a maioria no carrinho atrasado de lado, que pega o jogador antes de ele pousar o pé | o carrinho em cima da hora (a perna antes da reação dele) continua falta: a esquiva só sai depois da reação e com tempo de os pés subirem |
+| Fuller, Smith, Junge & Dvorak 2004 (*Am J Sports Med* 32(1 Suppl); o §18) | falta no carrinho com contato: por trás 42,5%, de lado 30,5%, de frente 20,2% | a ordem que a visão produz: por trás ninguém pula |
+| `PESQUISA-ETAPA2.md` (a reação do goleiro ao chute, 0,19–0,25 s; `GOLEIRO.reacao`) | o tempo até o corpo começar a responder a um estímulo esperado | `reacao` 0,25 → 0,19 s pela agilidade 40 → 90, contada do aperto (o condutor de frente para o defensor está atento a ele como o goleiro ao chute) |
+| A física do pulo (o voo T = 2·√(2h/g)) e o `CABECEIO` (o `vooMin` 0,37 s, o `peVel` 2,8 m/s) | o quadril sobe h em T/2 | `h` 0,18 m (voo de 0,4 s, o mínimo do `vooMin`); os pés `h + dobra` 0,43 m (os joelhos encolhidos: desenho) |
+| EA SPORTS FC (Pitch Notes do FC 24, 25 e 26; PlayStyles) | a FILA anotou que o EA FC faz o condutor pular o carrinho; nenhuma nota oficial o descreve (procurado nas notas de jogabilidade e nos PlayStyles do FC 24 ao 26) | só a ideia de desenho, sem número: automático, sem botão, para todo condutor (também a pessoa que conduz no online) |
+| IFAB, Regra 12.1 | "trips or attempts to trip" é falta pela imprudência, temeridade ou força | a falta continua só no CONTATO da perna com o homem (a escolha do item 34): o carrinho que ele pula não é apitado |
+
+**O modelo** (`defesa.js quemVeOAperto`/`esquivaCarrinho`, `cabeceio.js planejarEsquiva`). No aperto do carrinho da PESSOA, os
+adversários de linha a ≤ 8 m com quem desliza a ≤ 1,8 rad (103°) do rumo deles VEEM o aperto (`c.veem`). Depois da reação, a cada
+passo, a passagem prevista da perna pelas pernas DESENHADAS dele (a pose de agora levada pela velocidade; a perna pelo quadro, que é
+puro no tempo): ele sai do chão quando o meio da passagem chega ao meio do voo, ou no último tick em que os pés ainda chegam a 0,25 m
+acima do tornozelo de pé antes da perna; mais tarde, não pula. O pulo é o plano do pulo do cabeceio (`j.cab`, a pose, os pés no ar,
+o apito, as cenas e o teleporte já o conhecem) sem a cabeça na bola: o quadril sobe 0,18 m (o voo de 0,4 s), os pés 0,43 m (os
+joelhos encolhidos), com a velocidade e o rumo dele; no ar ele não toca nem domina a bola. A primeira versão, com o pulo pelo centro
+dele (os pés a ≤ 0,4 m), saía ~10 ticks antes da perna chegar: os pés já desciam quando ela passava.
+
+**Medido** (o canhão C do `teste-carrinho`, 48 estados × 36 = 1.728 carrinhos; antes = a main `0d25f5e4` com o mesmo teste, `--js
+<a base>`; "sem a esquiva" = o par de cada caso, a cópia logo depois do aperto sem ninguém que viu):
+
+| medida | antes | depois | sem a esquiva (o par) | referência |
+|---|---|---|---|---|
+| falta no alcançável (C4) | 104/309 (33,7%) | 81/313 (25,9%) | 105/313 (33,5%) | Wyscout contra o condutor: 19,8% |
+| — com o carrinho a ≥ 3 m da bola | 42/139 (30,2%) | 21/145 (14,5%) | 43/145 (29,7%) | |
+| — a 2 m (a perna chega em 0,15–0,25 s, antes da reação) | 62/170 (36,5%) | 60/168 (35,7%) | 62/168 (36,9%) | |
+| faltas do alcançável antes da bola / depois | 94 / 10 | 70 / 11 | — | o C6 |
+| faltas de todo o canhão | 295 (17,1%) | 244 (14,1%) | 295 | |
+| faltas que a esquiva evita / cria, caso a caso (todos; alcançável) | — | 61 / 10; 25 / 1 | — | a prova do sinal (Q6) |
+| C6: antes da bola com f ≥ 1,5 m/s, falta | 270/278 (97,1%) | 224/231 (97,0%) | — | ≥ 85%: a Regra 12 não muda |
+| C6 por chegada, todos os contatos: frente / lado / trás | 51,2 / 58,4 / 58,2% | 45,8 / 57,5 / 55,1% | — | Fuller: 20,2 / 30,5 / 42,5% |
+| a perna toca a bola no alcançável (C2, informativa) | 53,1% | 59,1% | — | Wyscout: 45,8% (sucesso) |
+| a próxima posse (até 4 s) é do time do carrinho, no alcançável (C3) | 17,8% | 20,4% | — | Wyscout: 22,8% |
+| o condutor pula (todos; alcançável) | 0 | 164 (9,5%); 69 (22,0%) | 0 | |
+| pulos de quem não viu o aperto; antes da reação | — | 0; 0 (o 1º no tick 12, 0,20 s) | — | |
+| contato com ele com os pés no alto (do tick 7 ao 17 do voo) | — | 0 de 164 (a menor folga das pernas 0,024 m) | — | |
+| contato com ele no pouso (os pés descendo na perna que ainda passa) | — | 63 de 164 (20 com falta) | — | a Regra 12 de sempre |
+| falta no alcançável com o condutor vendo o aperto / sem ver | — | 22,2% / 40,0% | — | Andersen 2004 |
+
+**Lições.** (1) Prever pelo centro do jogador com uma zona em volta dispara cedo (~10 ticks): a previsão tem de usar o que a física
+confere — as pernas desenhadas, levadas pela velocidade. (2) A trombada dos discos não sabe de altura: quem estava no ar por cima de
+quem desliza era empurrado para trás, os pés iam ao pouso previsto e o quadril desabava 0,5 m num tick; pousando em cima do disco
+de quem está deitado, saía empurrado 0,24 m. (3) O plano criado no fim do passo não pode mandar na pose do próprio tick: a altura
+do quadril que a simulação guardou é de antes dele (o quadril "caía" 10 cm só no desenho). (4) O amortecer do cabeceio com os dois
+pés plantados e o corpo a 5–7 m/s afunda o quadril pelo alcance das pernas e o solta de uma vez no fim: a pose do pulo acaba no
+pouso e a passada, com o teto de subida, assume. (5) Uma taxa de 16 estados não separa a base da mudança (o C4 da base vai de 28% a
+40% entre três grupos de 16): o PAR (cada caso com e sem) separa com 16 estados (16 evitadas × 2 criadas). (6) A régua do salto
+da pelve vem da própria partida, medida: no pulo do cabeceio p99 0,071, p99,9 0,188 m; correndo a > 4 m/s p99,99 0,073, máximo
+0,195 m (a esquiva: máximo 0,073 m, depois do pouso, a passada de sempre); a meta (0,1 m) fica abaixo do p99,9 do cabeceio.
+
+**Limites/pendente.** A 2 m a perna chega antes de qualquer reação humana: essas continuam falta e o C4 do alcançável fica acima do
+real — é a seleção do canhão (metade do alcançável está a 2 m). Quem conduz não pula o carrinho da IA (item 75): isso mudaria a
+partida IA × IA (a demo) e, só para a pessoa que conduz, a partida contra a pessoa. O pouso não desvia da perna que ainda passa. A
+"tentativa de rasteira" sem contato (Regra 12.1) não é apitada (como desde o item 34).
+

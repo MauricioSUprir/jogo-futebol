@@ -95,7 +95,7 @@
 
 ---
 
-## 📱 F. Telas, HUD, câmera e controles — ~22 h a fazer ⚙️ *(escolhida em 13/12)*
+## 📱 F. Telas, HUD, câmera e controles — ~16 h a fazer ⚙️ *(escolhida em 13/12)*
 
 | nº | o que é | horas |
 |---|---|---|
@@ -118,7 +118,7 @@
 | 121 | 🔎 O bote fisicamente mais forte no clássico (chegar mais rápido: mais falta por contato) | 3 |
 | 123 | ✅ O tempo do teste do clássico no CI, pelo log (#674) | 0,2 |
 | 76 | ✅ **Quem sofre o seu carrinho cai e levanta**: tropeça, cai de bruços (ou sentado, se for derrubado para trás), apoia nos braços e levanta em ~2,5 s; a bola do pé dele fica solta (#678) | 8 |
-| 80 | 🔎 Carrinho: menos falta antes da bola (o atacante pular o carrinho, ou o contato colado na bola contar como bola primeiro) | 6 |
+| 80 | ✅ Carrinho: menos falta antes da bola — quem vê o seu carrinho chegando pula a sua perna e segue com a bola; quem está de costas ou é pego em cima da hora ainda leva a falta (#695) | 6 |
 | 79 | ✅ Carrinho: depois do apito, até a cobrança ser montada, a bola não passa mais por dentro de quem está deitado (#678) | 3 |
 | 82 | ✅ O gol e o cartão nos acréscimos com "45+2'" na tarja das cenas e nas faixas do Simular (o resultado no TM não muda) (#674) | 1,5 |
 | 83 | ✅ O espaço da tela medido em 19 celulares, com e sem entalhe e com a letra do aparelho: todos dentro (o mais apertado, 10,95% de 11%); o relógio custa 0,03 ms por quadro (#674) | 2 |
@@ -557,11 +557,19 @@
     - a duração aparece junto do nível no item "Modo de jogo" nos celulares a partir de 720 px de largura (dá para mostrar só o nível, como antes);
     - a tela antes do jogo do celular diz "Dif. Normal" (dá para mostrar o nível só quando não for o Normal);
     - o close do seu jogador atrás da pausa é uma imagem parada (dá para a câmera andar devagar, mas aí a pausa gasta bateria de novo) e não vale no online, onde o jogo continua (nos celulares pequenos ele fica atrás do degradê, como o jogo de antes).
+73. 🦵 O atacante que pula o seu carrinho (#695): feito com as escolhas abaixo (não havia recomendada). Cada uma tem alternativa:
+    - quem conduz pula a perna, em vez de contar como "bola primeiro" o contato que vem até 50 ms antes da bola (essa outra mexeria em só 3 de 104 faltas e julgaria bola primeiro um contato que veio antes dela);
+    - só pula quem VÊ o carrinho chegando (de frente ou de lado, a até 8 m); de costas, protegendo a bola, leva a falta (dá para todos pularem);
+    - o tempo de reação é o do goleiro ao chute, 0,19 a 0,25 s (dá para ser mais lento, com menos pulos);
+    - o pulo é automático, sem botão, também para você quando conduz no online (dá para ter um botão próprio, mas não cabe na tela do celular);
+    - quem leva a perna no pulo cai (dá para só marcar a falta);
+    - vale só contra o SEU carrinho: o carrinho da IA continua como antes, e a partida IA × IA não muda (dá para valer também contra a IA).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🦵 Quando você dá carrinho, o atacante que vê você deslizando na direção dele pula por cima da sua perna e segue com a bola, como um jogador de verdade. Quem está de costas, ou é pego em cima da hora, continua levando a falta. No teste de carrinhos, a falta caiu de 34% para 26% (de 30% para 15% quando você desliza de mais longe) (item 80, #695).
 - ⏸️ Atrás da pausa, um close do seu jogador de corpo inteiro, como a câmera de "bastidores" do FC 24, com a torcida grande e macia ao fundo; ao voltar ao jogo, a câmera normal volta na hora, e no online fica a de sempre (item 95, #694).
 - 👆 Os botões da pausa no celular com 44 px de altura, como pede a Apple, em toda a pausa nos celulares grandes e nas Opções a partir do tamanho de um iPhone comum; nos menores, como estava, para nada rolar (item 99, #694).
 - 🎮 No teclado e no controle, ← e → mudam a duração e a dificuldade na pausa (↑ e ↓ passam de uma para a outra); a duração aparece junto do nível no item "Modo de jogo" onde cabe, e a tela antes do jogo do celular diz "Dif. Normal" (item 117, #694).
