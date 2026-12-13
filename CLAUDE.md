@@ -709,6 +709,18 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   `teste-pausa-tela` (navegador, CI e deploy). Lições: proporção medida só no 16:9 corta
   texto no 4:3/5:4 — medir o PC fora do 16:9 e baixo; o mousedown de compatibilidade de um toque dá o foco ao que ficou sob o
   dedo depois de o nível mudar; `inert` no pai cala o `role="status"` dos filhos para o leitor de tela.
+- **A pausa: alvos de 44 px, setas nos ciclos e bastidores** (itens 99, 117 e 95, categoria F, aval do dono 13/12, PR #694; contrato
+  "A pausa: os alvos de 44 px, as setas nos ciclos e os bastidores", `PESQUISA-ESTADIO.md` §7.4.1; escolhas no "Depende do dono" 74):
+  só DOM, CSS e desenho (fecho 0, hashes IGUAIS). (99) 44 × 44 no celular deitado onde cabe: as Opções de 386 px de altura em diante e
+  todos os níveis de 405 em diante; abaixo, como estava (peça nova no 1º nível ou nas Opções: rever a conta, o P6 cobra). (117) Com o
+  foco na Duração ou na Dificuldade, ← → mudam o valor e ↑ ↓ andam entre as duas (`hud.js navegarPad`/`vizinho`); a duração no item
+  do 1º nível de 720 px de largura em diante (TM: 812); "Dif. Normal" no celular. (95) Com a pausa, a Ajuda ou o editor abertos fora
+  do online, o fundo é um close de lente longa do controlado (`js/render/bastidores.js`, puro, sob demanda com a pausa; plano de
+  cinema que sai por corte; `?bastidores=0`). Testes: `teste-pausa-tela` P3/P3b/P6/P11, `teste-bastidores`, `teste-prepartida(-tela)`,
+  `teste-desempenho-celular`. Lições: medir o custo de dois quadros INTERCALADOS e sem o layout forçado no meio; a lente longa conta
+  como câmera de jogo para as cadeiras 3D (a escolha pelos px pedia os blocos do fundo ampliado); raio contra sólido fino se amostra
+  pelo comprimento (12 cm; a placa tem 14), nunca por um número fixo de pontos; ← → reservados num botão pedem uma regra para os
+  irmãos da mesma linha (↑ ↓ entre eles).
 - **Sistema tipográfico** (item 125, PR #621; contrato "Sistema tipográfico (item 125)", `PESQUISA-ESTADIO.md` §7.6): dois
   papéis no `estilo.css :root` — `--f-disp` = a TM Cond (Barlow Condensed 600 e 800, OFL, a letra da carta do TM;
   `assets/tm/fontes/tmcond-{600,800}-latin(-ext).woff2`, faces e reservas com `size-adjust` no `estilo.css`) nos títulos, itens
