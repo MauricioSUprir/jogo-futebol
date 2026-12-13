@@ -775,3 +775,85 @@ nenhuma escala fora das Batalhas.
 **Ficou de fora (decisão do dono):** a Arena (Relâmpago e Chefão) paga Total Coins, a moeda da conta: com o 3D no Fácil o Chefão fica
 mais fácil de derrubar e paga o mesmo. Escalar os Total Coins pelo nível ou travar a Arena no Normal no 3D mexe na moeda da conta, e
 isso é do dono.
+
+## 13. A distância entre os níveis vizinhos (item 116, 13/12)
+
+O item 116 (aprovado pelo dono com a categoria F; "Depende do dono" 22 dizia "o Difícil e o Lenda quase empatam no placar") pede
+separar o Lenda do Difícil no ATAQUE — chances melhores, não mais chutes — e, se precisar, o Normal do Difícil, medindo pelo
+resultado com 128 partidas por nível em duas amostras, com o Normal igual bit a bit.
+
+**O ponto de partida (a main 0d25f5e4, depois do #670 — a IA que dá carrinho e as faltas novas):** a ordem tinha se perdido também
+entre o Normal e os níveis de cima. `teste-dificuldade --completo`, sementes 1–16 e 17–32 (64 + 64 por nível):
+
+| Medida (128 por nível) | Fácil | Normal | Difícil | Lenda |
+|---|---|---|---|---|
+| xG da IA por partida | 0,52 | 0,86 | 0,74 | 0,82 |
+| gols da IA por partida | 0,56 | 0,98 | 0,94 | 1,04 |
+| saldo da pessoa | −0,08 | −0,79 | −0,64 | −0,81 |
+| pontos da pessoa por partida | 1,19 | 0,70 | 0,80 | 0,66 |
+| botes da IA (razão ao Normal) | 0,51 | 1 | 1,19 | 1,51 |
+
+**De onde vinham as chances** (`origem.mjs`, uma ferramenta da medida, fora do repositório: a posse da IA pelo lugar onde começou e
+o chute dela; 16 partidas por nível): no Normal, por partida, 9,9 posses começam no terço de trás, 16,4 no meio e só 3,4 no último
+terço (estas chutam em 4,8 s, xG/chute 0,16); no Lenda as roubadas a mais (os botes ×1,5) eram NO MEIO (16,4 → 19,6 posses), com
+xG/chute pior (0,155 → 0,122): a IA chutava de onde estava (a vontade de chutar 4,2 contra 3,0 do Normal — no Lenda o chute de fora
+pesava 4,2 × 0,25 = 1,05, contra 0,75 no Normal).
+
+**O que as fontes dizem (e o que aproveitei):**
+- **StatsBomb, "On the anatomy of a counter-attack"** (2017; Opta da Premier League 2016/17): os ataques rápidos que começam fundo são
+  ~23% dos chutes e convertem 10,7%, acima da média, porque chegam a lugares melhores de chute. Aproveitado: a bola recuperada com a
+  defesa desarrumada vale mais que a vontade de chutar.
+- **Opta / The Analyst, "high turnovers"**: a sequência que começa em jogo corrido a até 40 m do gol adversário, e as que terminam
+  em chute ou gol. Aproveitado: a medida da origem (a posse que começa no último terço) e o alvo — recuperar MAIS ALTO, não mais vezes.
+- **Bauer e Anzer (2021), "Data-driven detection of counterpressing in professional football"** (Data Mining and Knowledge Discovery
+  35, 2009–2049; 6 temporadas da Bundesliga): a contrapressão medida pela rapidez com que o time recupera a bola e pelos chutes que
+  cria logo depois. Aproveitado: a contrapressão mais longa e com mais gente no Difícil e no Lenda.
+- **Tenga et al. (2010)**, já no código: o ataque contra a defesa desarrumada tem mais chance de gol (OR 1,64).
+- **EA FC (§1)**: o Lendário e o Ultimate deixam "muito menos tempo para recuperar depois de perder a bola" e marcam a 90–100%.
+
+**A triagem** (só o Lenda, 64 partidas, as sementes 1–16, o Normal reaproveitado; xG da IA e gols por partida; o Lenda da main: 0,89 e
+1,11):
+
+| Variante (só no Lenda) | xG | gols | leitura |
+|---|---|---|---|
+| a vontade de chutar do Normal (`chute` 3,0) | 0,94 | 1,17 | igual ao Normal |
+| contra-ataque mais longo (bônus 1,6, 10 s, 7 atrás) | 0,98 | 1,13 | pouco |
+| o passe do último terço sem desconto (`passeTerco` 1,0) | 0,82 | 0,89 | pior: o condutor que passa no último terço cria menos |
+| o chute de fora mais raro (`chuteLonge` 0,18) | 0,89 | 1,16 | sozinho, nada |
+| finalização de primeira mais cedo (`primeira.xg` 0,07) | 0,91 | 1,08 | nada |
+| o passe que lê menos à frente (`passeAntecipa` 0,5) | 0,91 | 0,95 | nada |
+| a linha de engajamento +16 (85 m) | 1,01 | 1,23 | as posses no último terço 3,5 → 5,5 por partida, mas xG/chute 0,12 |
+| +16 e a contrapressão [0,7,9]/[0,4,4] | 0,97 | 1,34 | |
+| +16, contrapressão e a pressão Alta (`apertaSempre`) | 0,97 | 1,08 | |
+| o mesmo com o `chute` 3,0 | 1,13 | 1,50 | junto: a bola alta + paciência para levar até a área |
+| … e `chuteLonge` 0,18 | 1,17 | 1,23 | |
+| a linha +22 (91 m) | 1,18 | 1,44 | não sobe mais que a +16 |
+
+A lição de sempre: os efeitos pequenos só aparecem somados — a bola recuperada mais alto e a vontade de chutar do Normal (a IA leva a
+bola até a área em vez de chutar de onde roubou). A pressão Alta (`apertaSempre`) subia o xG, mas deixava o jogo aberto: contra o Lenda
+com ela a pessoa fazia 0,36 gol por partida (0,23 na main; o xG dela igual, 0,38 × 0,40: os contra-ataques com a linha alta valem mais
+do que a conta pelo lugar do chute mostra) e somava MAIS pontos que contra o Difícil (0,79 × 0,72). Sem ela, o Lenda fica no lugar dele
+no placar (0,59 ponto por partida). Ficou de fora.
+
+**A tabela final** (`config.js DIFICULDADE`; o Fácil e o Normal sem mudança): Difícil `engaja` +3 → +10, `contrapressao` [0,4,6]/[0,2,3]
+→ [0,5,7]/[0,3,3], `utilidade.chute` 3,6 → o do Normal (3,0); Lenda `engaja` +6 → +16, `contrapressao` [0,5,7]/[0,3,3] → [0,7,9]/
+[0,4,4], `utilidade.chute` 4,2 → o do Normal, `utilidade.chuteLonge` 0,25 → 0,18. O D0 aceita o `engaja` até +16 (era +6).
+
+| Medida (128 por nível: 1–16 · 17–32) | Fácil | Normal | Difícil | Lenda |
+|---|---|---|---|---|
+| xG da IA por partida | 0,52 | 0,86 | 0,74 → **0,85** (0,83 · 0,88) | 0,82 → **1,10** (1,15 · 1,06) |
+| xG por chute da IA | 0,132 | 0,146 | 0,143 → 0,140 | 0,132 → **0,151** |
+| chutes da IA de até 20 m | 2,23 | 4,36 | 3,68 → 4,60 | 4,09 → **6,05** |
+| gols da IA por partida | 0,56 | 0,98 | 0,94 → **1,27** | 1,04 → **1,25** |
+| saldo da pessoa | −0,08 | −0,79 | −0,64 → **−1,00** | −0,81 → **−1,05** |
+| pontos da pessoa por partida | 1,19 | 0,70 | 0,80 → **0,61** | 0,66 → **0,59** |
+| botes da IA (razão ao Normal) | 0,51 | 1 | 1,19 → 1,28 | 1,51 → 1,56 |
+| faltas da IA (razão ao Normal) | — | 1 | 1,17 → 1,12 | 1,38 → 1,47 |
+
+Provado (bootstrap pareado, 128 pares): xG Difícil < Lenda (D7) e Lenda > Normal (1,28 [1,14–1,45]); gols da IA Normal < Difícil
+(0,77 [0,63–0,95]) e Fácil < Lenda; os botes de todos os vizinhos. **Não provado: o xG Normal < Difícil** (1,01 [0,89–1,14]): o D7 do
+`--completo` reprova só nele (nas duas amostras de 64: 1,14 [0,94–1,38] e 0,89 [0,76–1,04]), e o ponto do Difícil no xG (≥ 1,05) fica em
+0,99. Os dois degraus vizinhos no xG provados pedem o Lenda a ~1,7× o Normal; as alavancas de vontade e decisão param em ~1,3× (a
+linha +22 não passou da +16). No placar o Difícil e o Lenda ficam perto (saldo −1,00 × −1,05; pontos 0,61 × 0,59): o Lenda cria
+mais chances (1,10 × 0,85) e o Difícil converte mais nestas amostras (gol por xG 1,49 × 1,14). O CI (`teste-dificuldade`, sementes 1–8 e
+o D5 com 16) PASSA.

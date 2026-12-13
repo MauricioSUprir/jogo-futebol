@@ -6788,16 +6788,16 @@ dificuldade padrão (4 min, Normal) nada muda**: `hash-igual` e `hash-partida` I
 | Chave | Cobre | Ponto | Fácil | Normal | Difícil | Lenda |
 |---|---|---|---|---|---|---|
 | `boteIA.chancePorPasso` / `descanso` | `ACOES.boteIA` (a vontade de tentar o bote com a bola ao alcance; o alcance e a chance de ganhar não mudam) | `sim.js boteIA` | 0,025 / 110 | 0,08 / 45 | 0,12 / 34 | 0,22 / 20 |
-| `engaja` (m) | `IA_PESSOA.engaja` (a linha de engajamento, teto 105) | `ia-tatica.js blocoDoTime` | −8 | 0 | +3 | +6 |
+| `engaja` (m) | `IA_PESSOA.engaja` (a linha de engajamento, teto 105; item 116: a bola recuperada mais alto, a Média a 79 e 85 m) | `ia-tatica.js blocoDoTime` | −8 | 0 | +10 | +16 |
 | `encurta` | `IA_PESSOA.encurta[2]` (quem guarda a zona encurta no gatilho) | `ia-tatica.js` (o ponto da zona) | 0,10 | 0,30 | 0,38 | 0,50 |
 | `contencao` (m) | `IA_DEFESA.contencao` (a distância do 1º homem contendo; nunca abaixo de 1,25) | `ia-tatica.js semBola` (o `conter` do 1º homem) | +1,0 | 0 | −0,4 | −0,6 |
-| `contrapressao` {s, max} | `IA_DEFESA.contrapressao` (quanto tempo e quantos vão no condutor depois da perda) | `ia-tatica.js blocoDoTime` | [0,1,3] / [0,1,2] | [0,3,5] / [0,2,3] | [0,4,6] / [0,2,3] | [0,5,7] / [0,3,3] |
-| `utilidade.chute` / `chuteLonge` | `UTIL_P` (a vontade de chutar e o peso relativo do chute de fora; a execução não muda) | `ia-ataque.js decidir` (`utilDe`) | 2,0 / 0,6 | 3,0 / 0,25 | 3,6 / — | 4,2 / — |
+| `contrapressao` {s, max} | `IA_DEFESA.contrapressao` (quanto tempo e quantos vão no condutor depois da perda) | `ia-tatica.js blocoDoTime` | [0,1,3] / [0,1,2] | [0,3,5] / [0,2,3] | [0,5,7] / [0,3,3] | [0,7,9] / [0,4,4] |
+| `utilidade.chute` / `chuteLonge` | `UTIL_P` (a vontade de chutar e o peso relativo do chute de fora; a execução não muda) | `ia-ataque.js decidir` (`utilDe`) | 2,0 / 0,6 | 3,0 / 0,25 | — / — | — / 0,18 |
 | `utilidade.passeAntecipa` (s) | `IA_PESSOA.utilidade.passeAntecipa` (o passe lê a defesa da pessoa N s à frente) | idem | 0,2 | 0,5 | 0,6 | 0,7 |
 | `le` (s) | `IA_DEFESA.livre.le` (ler o passe da pessoa antes de ir cortar; só mais lento) | `ia-tatica.js cortaPasse` | 0,35 | 0,20 | — | — |
 | `erroChute` | × o erro do CHUTE (só ≥ 1, só no Fácil) | `acoes.js executarAcao` | 1,5 | — | — | — |
 
-Regras da tabela (o D0 do `teste-dificuldade` confere): a vontade de chutar até 4,2; nos níveis de cima o `chuteLonge` (o peso
+Regras da tabela (o D0 do `teste-dificuldade` confere): o `engaja` inteiro em [−10, +16] (era +6; item 116); a vontade de chutar até 4,2; nos níveis de cima o `chuteLonge` (o peso
 RELATIVO do chute de fora) nunca passa o do Normal — subir trocava a chance boa pelo chute de longe: mais chutes e menos gols (revisões
 A4/B2) —; no Fácil ele pode subir (chutar de longe à toa é decidir pior: o Fácil que só chutava de perto convertia mais, revisão B3).
 Saíram na revisão (sem efeito medível, B4): `avaliaTicks`, o `erro` do passe e a `reacaoGoleiro` (o `goleiro.js` saiu do diff do
@@ -6809,6 +6809,18 @@ sementes 1–16 e 17–32; `PESQUISA-DIFICULDADE.md` §11): gols da IA por parti
 IA 0,80 / 1 / 1,24 / 1,46 e 0,63 / 1 / 1,12 / 1,09 do Normal; botes da IA 0,52 / 1 / 1,24 / 1,51 do Normal; chutes da pessoa 1,55–1,77
 / 1 / 0,79–0,86 / 0,73–0,84; faltas da IA no Lenda 1,40–1,50×. Provados nas duas amostras: gols da IA Fácil < Lenda e saldo da pessoa
 Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se separa pelo aperto e pelas faltas).
+
+**A distância entre os níveis vizinhos (item 116, #___; 13/12; `PESQUISA-DIFICULDADE.md` §13):** depois do #670 (a IA que dá carrinho e
+as faltas novas) o Difícil e o Lenda criavam MENOS chances que o Normal (xG da IA 0,52 / 0,86 / 0,74 / 0,82; saldo da pessoa −0,08 /
+−0,79 / −0,64 / −0,81: o Difícil era mais fácil que o Normal). As roubadas a mais eram no meio-campo e a vontade de chutar acima da do
+Normal trocava a chance boa pelo chute de onde a bola estava. Agora o Difícil e o Lenda recuperam a bola mais alto (o `engaja` e a
+`contrapressao` acima) e chutam com a vontade do Normal (o chute de fora do Lenda ainda abaixo: `chuteLonge` 0,18). Medido com 128
+partidas por nível (sementes 1–16 e 17–32; o Fácil e o Normal são os mesmos jogos): xG da IA 0,52 / 0,86 / 0,85 / 1,10 (xG por chute do
+Lenda 0,132 → 0,151; chutes de até 20 m 4,09 → 6,05), gols da IA 0,56 / 0,98 / 1,27 / 1,25, saldo da pessoa −0,08 / −0,79 / −1,00 /
+−1,05, pontos da pessoa por partida 1,19 / 0,70 / 0,61 / 0,59; botes 0,51 / 1 / 1,28 / 1,56; faltas da IA no Lenda 1,47× (≤ 1,8). Provados:
+xG Difícil < Lenda e Lenda > Normal, gols da IA Normal < Difícil, os botes de todos os vizinhos. Não provado: o xG Normal < Difícil
+(1,01 [0,89–1,14]) — o D7 do `--completo` reprova só nele. Testada e fora: a pressão Alta no Lenda (`apertaSempre`): mais xG (1,20), mas a
+pessoa marcava mais contra ele (0,36 gol por partida) e somava mais pontos que contra o Difícil.
 - **Fora da v1:** a "gestão de jogo pelo placar" do Lenda (Competitor Mode); o goleiro da IA que se entrega no pênalti; a
   dificuldade no Livre e nos Pênaltis (Normal); o "2º melhor passe" do Fácil e o `antecipaPressao` (a reserva da especificação; a
   contrapressão por nível entrou na revisão).
@@ -6874,7 +6886,7 @@ dificuldade, como as Squad Battles do FC)". Só o TM muda (`legacy-total-match/j
   dificuldade). O `aplicaResultado` põe `result.dificuldade3d` e `result.minutos3d` (e os APAGA quando o 3D não os traz: o result
   reaproveitado) e a última linha da partida diz "Fim de jogo! (partida jogada em 3D: Difícil, 2 × 6 min)" (sem os dois, a linha de
   antes). Vale em todo modo que passa pelo `aplicaResultado` (também o online de salas e o Online 3D, só com a duração). O Rumo ao
-  Estrelato (`rae.js`, que recebe o r3 direto) mostra "Partida jogada em 3D · Difícil, 2 × 6 min" na súmula.
+  Estrelato (`rae.js`, que recebe o r3 direto) mostra "Difícil, 2 × 6 min" numa linha da súmula, embaixo de "Partida jogada em 3D".
 - **A regra de cada modo** (como as Squad Battles do FC, que pagam pelo nível jogado; `PESQUISA-DIFICULDADE.md` §12):
   - **Ultimate — Rivais e Champions:** jogada em 3D, as moedas DA PARTIDA × `RECOMPENSA_NIVEL` do nível jogado (Fácil ×0,75, Normal ×1,
     Difícil ×1,25, Lenda ×1,5; `fatorRecompensa`); simulada (sem o 3D), ×1 — a simulação do Ultimate não usa a dificuldade. A nota
@@ -6887,7 +6899,8 @@ dificuldade, como as Squad Battles do FC)". Só o TM muda (`legacy-total-match/j
     item 33, não sobe nada). O registro da partida diz o nível que valeu ("2×1 (Amador)").
   - **Ultimate — Draft:** prêmios por vitórias no fim, como antes (o XP da temporada da partida, sim).
   - **Os outros modos** (carreira, Rumo ao Estrelato, Competições, Copa, Seleção, Partida rápida, Arena, Leilão, online): mostram o
-    nível e a duração e não pagam diferente (como o modo Carreira do FC). A Arena paga Total Coins: fica como antes (decisão do dono).
+    nível e a duração e não pagam diferente (como o modo Carreira do FC). A Arena paga Total Coins: fica como antes ("Depende do dono"
+    NN).
   - **A duração** não muda recompensa nenhuma (o FC paga por partida); só aparece.
 - **O que a pessoa vê antes:** a linha das moedas de Rivais ("… Em 3D, × a dificuldade em que você jogar: Fácil ×0,75 · Difícil ×1,25 ·
   Lenda ×1,5.") e a dica da Config "Dificuldade".
@@ -6898,7 +6911,7 @@ dificuldade, como as Squad Battles do FC)". Só o TM muda (`legacy-total-match/j
   de verdade do golaço → `dificuldade3d`/`minutos3d` e a linha; os campos que saem; fora da lista; o fator, o `maisFacil`, as Batalhas e
   o XP; reprova na base) e `legacy-total-match/ferramentas/testar-3d.mjs` seção 6 (a página de ensaio devolve o nível e a duração com
   `ensaio3d:ajustes`: Rivais no Lenda e no Fácil — as moedas × 1,5 e × 0,75, o XP 465 e 233, a linha —, a Batalha Lendário no Lendário e
-  com o 3D devolvendo o Fácil — as moedas 1 280 e 400).
+  com o 3D devolvendo o Fácil — as moedas 1 280 e 400) e a seção 3 (a súmula do Estrelato com "Difícil, 2 × 6 min").
 - Testes: `teste-ponte-tm` P12; `testar-3d` (pro e `--publica`); `testar-online3d` (com e sem `--golaco`).
 
 ### Testes
@@ -6911,8 +6924,8 @@ dificuldade, como as Squad Battles do FC)". Só o TM muda (`legacy-total-match/j
   as provas exigidas são as que passaram nos 4 blocos de 8 sementes de 1 a 32 (botes Fácil < Normal < Lenda, xG da IA Fácil < Lenda,
   chutes da pessoa Fácil > Lenda, faltas do Lenda, nenhum lado errado provado nos gols da IA e no saldo da pessoa). O `--completo` (16
   sementes: os pontos exatos, o D7 com todos os degraus vizinhos provados nos botes e no xG, e o D9 com Fácil < Lenda provado no
-  resultado) é a medida do DONO, fora do CI e não é passo antes do merge: hoje reprova no D7 (xG Normal < Difícil e Difícil < Lenda)
-  e, nas sementes 17–32, também no ponto do Lenda no xG (1,09 < 1,15) — FILA, "Depende do dono" 22.
+  resultado) é a medida do DONO, fora do CI e não é passo antes do merge: desde o item 116 reprova só no xG Normal < Difícil do D7 (e no
+  ponto do Difícil no xG, ≥ 1,05: 0,88 nas sementes 1–16, 1,12 nas 17–32) — FILA, "Depende do dono" NN.
 - **Download inicial sem `?tm`** (`teste-carga`): a folga até os 4 MB foi de 676,5 KB (8871b09d) a 653,1 KB no item 33 (+23,4 KB:
   main, partida, ajustes-partida, config, as IAs, hud e o index; quase tudo comentário) e a 647,4 KB depois da revisão (+5,7 KB:
   a linha travada com o cadeado, o ‹ ›, o estado do item e o nivelDoPasso no hud, no CSS e no ajustes-partida; o config e as IAs
