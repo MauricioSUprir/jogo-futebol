@@ -835,6 +835,10 @@ html.modo-penaltis #menu .ajuda-painel .so-partida-pen { display: none; }
   #menu .ajuda-painel kbd { font-size: 12px; }
 }
 
+/* (item 117) a duração no estado do "Modo de jogo" ("4 min · Normal") onde "10 MIN · DIFÍCIL" cabe com o foco: no celular deitado de
+   720 px de largura em diante (no TM, "Partida e cenas", de 812) */
+@media (max-height: 480px) and (max-width: 719px) { #menu #estado-modo .estado-dur { display: none; } }
+@media (max-height: 480px) and (max-width: 811px) { html.tm #menu #estado-modo .estado-dur { display: none; } }
 /* ---- celular deitado: as margens e as letras pela largura (844 → 16, 667/640 → 14, 568 → 12) */
 @media (max-height: 480px) and (max-width: 760px) { #menu .janela-menu { --pm: 14px; --topo-gap: 8px; } }
 @media (max-height: 480px) and (max-width: 660px) { #menu .janela-menu { --item-f-foco: 19px; } }

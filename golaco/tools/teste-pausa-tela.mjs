@@ -38,6 +38,10 @@
 //       cada toque nos ciclos anda um valor a partir da escolha da página e o rótulo mostra a escolha; o toque no terço da
 //       esquerda (‹) volta um valor (revisão A3); o "Jogar de novo" começa com a escolha (revisão do item 33, A1: lendo a partida
 //       que acabou o ciclo travava)
+//       (item 117) ← → MUDAM a duração e a dificuldade com o foco no botão, pelo teclado e pelo controle (no PC e, pelo controle, na
+//       grade do celular), o foco fica; ↓/↑ andam entre os dois e entram na linha pela Duração (de cima) e pela Dificuldade (de
+//       baixo); travados (ajustesFixos), as setas não mudam nada; o item do 1º nível com a duração também no celular de ≥ 720 px de
+//       largura (no TM ≥ 812): "4 min · Normal", inteiro com o foco. Na base reprova (as setas só moviam o foco; o celular só "Normal")
 //   (item 125, dono 05/11: "fontes tem que ser mais legais, o campinho um pouco maior, tem que ser mais legal")
 //   P4  + o campo MAIOR: a área do campo ≥ 1,30 × a da base no PC (1920×1010, 1280×720, 1024×768) e em 844×390, ≥ 1,15 em 667×375 e
 //       ≥ 1,10 em 568×320 sobre o certo da base (220×173: lá ele vazava); o campo DENTRO do cartão em todas (na base vazava 8 px em
@@ -407,6 +411,8 @@ async function comandoPorTeclas(pg, kb, c, meio) {
         const ra = a.getBoundingClientRect(), rt = t.getBoundingClientRect();
         if (rt.top >= ra.bottom - 1) return { k: 'ArrowDown' };
         if (rt.bottom <= ra.top + 1) return { k: 'ArrowUp' };
+        // (item 117) num ciclo ‹ › ativo (a duração, a dificuldade) ← → mudam o valor: a linha dos ciclos anda por ↓ (o seguinte) e ↑
+        if (a.dataset.ciclo != null && a.getAttribute('aria-disabled') !== 'true') return { k: rt.left > ra.left ? 'ArrowDown' : 'ArrowUp' };
         return { k: rt.left > ra.left ? 'ArrowRight' : 'ArrowLeft' };
       }, sel);
       if (r.sem) return false;
@@ -490,7 +496,7 @@ async function sessaoCelular() {
       }
       await pg.evaluate(() => window.__golaco.secarComandos?.(null));
       await pg.evaluate(() => window.__golaco.fecharMenu());
-      if (modo === 'partida') await partidaCelular(s, pg);
+      if (modo === 'partida') { await setasNosCiclos(pg, pg.keyboard, 'controle', 'celular'); await partidaCelular(s, pg); }
       if (modo === 'fim') await ciclosNoFim(pg);
     }
   } catch (e) { erros.push(`celular: ${e.stack ?? e}`); }
@@ -561,6 +567,63 @@ async function ciclosNoFim(pg) {
   else if (r.min !== e.min || r.dif !== e.dif) P.p11.push(`fim: o "Jogar de novo" começou com ${r.min} min / ${r.dif} (a tela mostrava ${e.rd} / ${e.rf})`);
   console.log(`          (P11 no fim: ${seq.join(' → ')}; Jogar de novo ${r.min} min / ${r.dif})`);
   // de volta ao padrão (os modos seguintes não dependem dele, mas a escolha fica salva no aparelho)
+  await pg.evaluate(() => { const g = window.__golaco; g.ajustes.duracao(4); g.ajustes.dificuldade('normal'); g.fecharMenu(); });
+  await quadros(pg, 2);
+}
+
+/**
+ * P11 (item 117; revisão A3 do item 33): ← → MUDAM a duração e a dificuldade com o foco no botão (como o ‹ › das linhas do "Match
+ * Settings" do FC), pelo teclado (as setas de verdade) e pelo controle (as ações menu-*); o foco fica no botão; ↓ na Duração vai à
+ * Dificuldade e ↑ volta (a linha dos ciclos anda por ↑ ↓, um de cada vez); quem chega à linha por cima cai na Duração e por baixo
+ * na Dificuldade; ↓ na Dificuldade sai da linha. meio = 'teclado' | 'controle'. Na base as setas só moviam o foco (o valor não
+ * mudava): reprova.
+ */
+async function setasNosCiclos(pg, kb, meio, rot) {
+  const tecla = async k => {
+    if (meio === 'teclado') await kb.press(k);
+    else await pg.evaluate(a => window.__golaco.acao(a), { ArrowDown: 'menu-baixo', ArrowUp: 'menu-cima', ArrowLeft: 'menu-esq', ArrowRight: 'menu-dir' }[k]);
+    await quadros(pg, 1);
+  };
+  const est = () => pg.evaluate(() => {
+    const e = window.__golaco.ajustes.estado, a = document.activeElement;
+    return { min: e.minutosPorTempo, dif: e.dificuldade, foco: a?.id || a?.dataset?.cmd || a?.tagName, rd: document.getElementById('estado-duracao')?.textContent, rf: document.getElementById('estado-dificuldade')?.textContent };
+  });
+  // (o submenu pela API: no celular o click programático logo depois de um toque é engolido — toque-botao.js, item 140)
+  await pg.evaluate(() => { const g = window.__golaco; g.ajustes.duracao(4); g.ajustes.dificuldade('normal'); g.fecharMenu(); g.abrirMenu(); g.pausa.sub('modos'); });
+  await quadros(pg, 2);
+  await pg.evaluate(() => document.getElementById('btn-duracao')?.focus());
+  const passos = [
+    ['ArrowRight', { min: 5, foco: 'btn-duracao', rd: '2 × 5 min' }], ['ArrowLeft', { min: 4, foco: 'btn-duracao' }], ['ArrowLeft', { min: 3, foco: 'btn-duracao', rd: '2 × 3 min' }],
+    ['ArrowRight', { min: 4 }], ['ArrowDown', { foco: 'btn-dificuldade', min: 4 }], ['ArrowRight', { dif: 'dificil', foco: 'btn-dificuldade', rf: 'Difícil' }],
+    ['ArrowLeft', { dif: 'normal' }], ['ArrowLeft', { dif: 'facil', rf: 'Fácil' }], ['ArrowRight', { dif: 'normal' }],
+    ['ArrowUp', { foco: 'btn-duracao', dif: 'normal', min: 4 }], ['ArrowDown', { foco: 'btn-dificuldade' }],
+  ];
+  const seq = [], ruins = [];
+  for (const [k, quer] of passos) {
+    await tecla(k);
+    const e = await est();
+    seq.push(`${k.replace('Arrow', '')}→${e.foco}:${e.min}/${e.dif}`);
+    for (const [c, v] of Object.entries(quer)) if (e[c] !== v) ruins.push(`${k} deu ${c}=${e[c]} (esperado ${v})`);
+  }
+  // ↓ na Dificuldade sai da linha (para as cenas); ↑ de lá volta à Dificuldade (a última da linha); ↑ da Duração sai por cima e ↓ de
+  // lá entra na Duração (a 1ª)
+  await tecla('ArrowDown');
+  let e = await est();
+  if (['btn-duracao', 'btn-dificuldade'].includes(e.foco)) ruins.push(`↓ na Dificuldade não saiu da linha (${e.foco})`);
+  await tecla('ArrowUp');
+  e = await est();
+  if (e.foco !== 'btn-dificuldade') ruins.push(`↑ de baixo chegou em ${e.foco} (esperada a Dificuldade)`);
+  await tecla('ArrowUp'); await tecla('ArrowUp');
+  e = await est();
+  if (['btn-duracao', 'btn-dificuldade'].includes(e.foco)) ruins.push(`↑ na Duração não saiu da linha (${e.foco})`);
+  await tecla('ArrowDown');
+  e = await est();
+  if (e.foco !== 'btn-duracao') ruins.push(`↓ de cima chegou em ${e.foco} (esperada a Duração)`);
+  const fim = await est();
+  if (fim.min !== 4 || fim.dif !== 'normal') ruins.push(`o valor andou fora do ← → (${fim.min}/${fim.dif})`);
+  P.p11n++;
+  if (ruins.length) P.p11.push(`${rot} ${meio}: ${ruins.slice(0, 4).join('; ')}`);
+  console.log(`          (P11 ${rot} ${meio}: ${seq.join(' ')})`);
   await pg.evaluate(() => { const g = window.__golaco; g.ajustes.duracao(4); g.ajustes.dificuldade('normal'); g.fecharMenu(); });
   await quadros(pg, 2);
 }
@@ -813,6 +876,8 @@ async function sessaoPC() {
         await pg.waitForTimeout(120);
         await pcTeclado(pg, kb);
         await pcEditor(pg);
+        // (item 117) ← → nos ciclos, pelo teclado e pelo controle
+        for (const meio of ['teclado', 'controle']) await setasNosCiclos(pg, kb, meio, 'PC');
       }
       // P10 pelo teclado e pelo controle
       await pg.evaluate(l => window.__golaco.secarComandos?.(l), SECOS);
@@ -959,6 +1024,23 @@ document.body.appendChild(f);
       if (a?.submenu) conferirAjustes(`${rot} ${W}×${H}`, a, vis, { titulo: 'Partida e cenas', travada: !!ped.partida?.ajustesFixos });
       else if (modo === 'partida') P.p11.push(`${rot} ${W}×${H}: sem o submenu "Partida e cenas"`);
       await pg.evaluate(() => window.__golaco.fecharMenu());
+    }
+    if (opc.trava && ped.partida?.ajustesFixos) {
+      // (item 117) travada (aria-disabled), ← → não mudam a duração nem a dificuldade (as setas movem o foco, como em toda a pausa)
+      const r = await pg.evaluate(async () => {
+        const g = window.__golaco, ant = { ...g.ajustes.estado };
+        g.fecharMenu(); g.abrirMenu(); document.getElementById('btn-modos')?.click();
+        await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+        document.getElementById('btn-duracao')?.focus();
+        for (const a of ['menu-dir', 'menu-esq', 'menu-dir']) g.acao(a);
+        document.getElementById('btn-dificuldade')?.focus();
+        for (const a of ['menu-esq', 'menu-dir']) g.acao(a);
+        const dep = g.ajustes.estado;
+        g.fecharMenu();
+        return { ant: `${ant.minutosPorTempo}/${ant.dificuldade}`, dep: `${dep.minutosPorTempo}/${dep.dificuldade}` };
+      });
+      P.p11n++;
+      if (r.ant !== r.dep) P.p11.push(`${rot}: travada, as setas mudaram ${r.ant} → ${r.dep}`);
     }
     if (opc.trava) {
       await abrirPausa(pg);
