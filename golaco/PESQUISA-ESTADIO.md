@@ -478,7 +478,7 @@ elencos antes do código.
 
 | Fonte | O que mostra | Aproveitado? |
 |---|---|---|
-| FC 24 carreira, a "Central" (https://i.redd.it/5l0kmebxhftb1.jpg, 3840×2160) e o Kick Off, a escolha do tipo de partida (https://fifauteam.com/images/fc24/kickoff/1.webp, na página https://fifauteam.com/fc-26-kick-off/) | O fundo é o estádio 3D vazio e ESCURECIDO; blocos de abas com a selecionada branca e uma linha verde de enfeite; o Kick Off do 26 "quase igual" ao do 25, com as estatísticas do confronto antes de começar | O fundo 3D escurecido (o nosso véu sobre a abertura ou o jogo parado); o estádio por dentro e a vinheta ficaram como escolha (item 102); o H2H não (o jogo não guarda confrontos) |
+| FC 24 carreira, a "Central" (https://i.redd.it/5l0kmebxhftb1.jpg, 3840×2160) e o Kick Off, a escolha do tipo de partida (https://fifauteam.com/images/fc24/kickoff/1.webp, na página https://fifauteam.com/fc-26-kick-off/) | O fundo é o estádio 3D vazio e ESCURECIDO; blocos de abas com a selecionada branca e uma linha verde de enfeite; o Kick Off do 26 "quase igual" ao do 25, com as estatísticas do confronto antes de começar | O fundo 3D escurecido (o nosso véu sobre a abertura ou o jogo parado); o estádio por dentro e a vinheta ficaram como escolha (item 102: a vinheta e o buffer menor entraram, §7.5.1; o estádio por dentro segue como alternativa); o H2H não (o jogo não guarda confrontos) |
 | FIFA 23, a escalação da pré-partida (https://i.redd.it/r4hub527wwca1.jpg, foto) | O "antes" do FC 24: abas Squad/Formations, camisas com a nota e o nome | A nota e o nome em cada ficha; o nome cortado com "…" só sem a fonte |
 | FC 25 carreira: os menus em cartões grandes (r/FifaCareers 1emf5b4; https://i.redd.it/h0z062mji9hd1.jpg) e a escolha de uniforme num estúdio 3D (r/FifaCareers 1hxep2d); FC 25 Rush (https://www.charlieintel.com/ea-sports-fc/ea-fc-25-rush-mode-explained-332932/) | "Tactical Preset", "Team Management" com o mini campo e o fôlego; um jogador 3D de corpo inteiro de cada lado; as cartas na seleção antes da partida | O selo da tática (o "Tactical Preset" pelo que o jogo tem); os jogadores 3D de corpo inteiro ficaram fora (pedem o corpo novo; como o item 95 da pausa) |
 | Reviews do FC 25 — TechRadar (https://www.techradar.com/gaming/ea-sports-fc-25-review) e Operation Sports (https://operationsports.com/ea-sports-fc-25-presentation-breakdown), só pelo resumo da busca | As intros do pré-jogo, tiradas no FC 24, voltaram no FC 25 | A tela vem ANTES do pré-jogo cinematográfico, não no lugar dele (o "Jogar" começa o pré-jogo escolhido) |
@@ -505,7 +505,7 @@ elencos antes do código.
   desenhadas; no toque, sem anel de foco; a aba do foco com um indicador só; a camisa escura aparece no busto e na barra; o
   clássico sem repetir "Clássico"; a letra do resto ≥ 11/12 px também no VOCÊ (que subiu para cima do filete), na ordem dos
   cobradores, nas teclas e na competição. Ficaram (decisão do dono ou maiores; FILA itens 100–107): as fotos nas fichas (feitas
-  no item 31: §10.1), o fundo desfocado e sem o 3D competindo (item 102), o nome embaixo de cada disco (item 103), o selo
+  no item 31: §10.1), o fundo desfocado e sem o 3D competindo (item 102 — feito: §7.5.1), o nome embaixo de cada disco (item 103), o selo
   grande da competição no PC (item 104), a moldura mais fina (gosto: "Depende do dono" 19) e o editor com a cara da tela (item 105).
 - **Antes → depois** (base 30ce999f × o item 64; `teste-prepartida-tela`, `teste-carga`, os hashes; na base o teste novo passa 7
   de 18 medidas e reprova 11):
@@ -534,6 +534,61 @@ elencos antes do código.
   Reddit e o texto inteiro das reviews do FC 25 (só o resumo da busca); nenhuma pré-partida de jogo de celular medida em 568×320
   exatos; nada medido em celular de verdade (só o Chromium sem GPU); o regime mínimo (a barra do navegador antes da tela cheia)
   medido só no Chromium.
+
+### 7.5.1 O fundo escuro e macio (item 102, dono 13/12: "vai" / "faz o f"; `js/render/cena.js`, `js/main.js`, `js/prepartida-tela.js`, `css/prepartida.css`)
+A revisão visual do item 64 (V7/V8) achou o fundo da tela antes do jogo nítido e poluído atrás do campinho: de dia a cidade com as
+janelas, os carros e os torcedores em pontinhos; à noite o fundo do jogo com as placas de LED escritas ("GALERA GOLAÇO", "VERDEX")
+legíveis entre a info e o campinho, o gramado aceso e os jogadores. A opção (a) do "Depende do dono" 19 (a categoria F aprovada
+inteira em 13/12). Contrato "Tela antes do jogo (item 64)", parte "O fundo escuro e macio (item 102)", no `CONTRATOS.md`.
+
+| Fonte | O que diz / o que se mediu | O que foi aproveitado |
+|---|---|---|
+| FC 24, a "Central" da carreira e o Kick Off (as capturas da §7.5) | O fundo das telas é o estádio 3D vazio e ESCURECIDO; nada de texto nem de detalhe atrás dos cartões | O fundo continua 3D (a abertura calada ou o jogo parado), só que escuro e macio; o estádio por dentro numa câmera nova (a (b)) fica como alternativa |
+| MDN, "WebGL best practices" (https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices): "Consider rendering to a smaller back buffer" e, no `ResizeObserver`, "changing the size of a canvas clears it" | O jeito mais barato de trocar qualidade por velocidade é o buffer menor ampliado pelo navegador (`canvas.width`/`height` menores, o tamanho CSS igual); redimensionar o canvas o deixa LIMPO — o redimensionar vem antes do desenho do mesmo quadro | O 3D atrás da tela num buffer de pixel ratio 0,5 (o navegador amplia com o filtro dele: o "desfoque" de graça, sem passada nem render target — o MSAA do celular não aceita render target depois da principal, item 45); a troca SEMPRE antes do desenho do mesmo quadro (`escalaFundo` antes dos 30 qps, `ppDesenho` zerado): o E28b conta os quadros que terminam com o buffer limpo |
+| MDN, `image-rendering` (https://developer.mozilla.org/en-US/docs/Web/CSS/image-rendering) | `auto`: o algoritmo é do navegador (bilinear no Gecko); `smooth` cita a interpolação bilinear | O padrão do canvas fica (`auto`: suave no Chromium e no WebKit); 2 px CSS por px do buffer = um borrão de ~2 px, as janelas e as letras das placas somem, as formas ficam |
+| PlayCanvas, "Runtime Device Pixel Ratio" (https://developer.playcanvas.com/user-manual/optimization/runtime-devicepixelratio/) e o fórum do three.js, "Low fps on iOS mobile with pixel ratio set as window.devicePixelRatio" (https://discourse.threejs.org/t/low-fps-on-ios-mobile-with-pixel-ration-set-as-window-devicepixelratio/4963) | O pixel ratio cheio "comes at a performance cost as now there are more pixels to fill" (o limite de preenchimento do celular); no iPhone/iPad, o pixel ratio do aparelho segurava a cena vazia em ~40 qps (60 sem ele) | O custo da tela vem quase todo do preenchimento: com o teto 0,5 o buffer do celular Média (dpr 2, o pixel ratio 1,5) cai a 11% dos px e o do PC Alta (dpr 1) a 25%; medido no Chromium sem GPU (abaixo). Nada medido num iPhone: fica com o dono (`?perf=1`) |
+| Apple Developer Forums, "Resizing on-screen WebGL canvas in iOS Safari causes memory leak" (https://developer.apple.com/forums/thread/668999; WebKit 219780 → 217212) | Redimensionar o canvas WebGL a cada quadro vazava memória no Safari do iOS até o processo morrer (o autor diz que o iOS 14.3 resolveu); menos redimensionamentos sumiam com o problema | O buffer só muda nas TROCAS (abrir/fechar a tela, a pausa ou o editor por cima, o Jogar): 2 a 6 vezes por partida, nunca por quadro; a chave do tamanho (`cena.js chaveTam`) segura os repetidos |
+| Vinheta: Adobe, "What is vignette in photography" (https://www.adobe.com/uk/creativecloud/photography/discover/what-is-vignette-in-photography.html) e Wikipedia, "Vignetting" (https://en.wikipedia.org/wiki/Vignetting) | As bordas escurecidas levam o olho para o meio do quadro; o efeito é posto de propósito "to draw attention to the center of the frame", sutil o bastante para não parecer artificial | A vinheta do véu ABRAÇA o campinho (a elipse no meio do bloco dele, com a meia base e a meia altura de cada tela): clara dentro, 0,5 na borda do campinho, 0,9 longe — o olho fica no campinho em qualquer proporção (no PC o campinho é estreito: uma elipse fixa deixava os lados dele claros) |
+
+**Decisões** (as alternativas no "Depende do dono" 77):
+- **O teto 0,5** (o limite de baixo da faixa 0,5–0,75 da linha 102): com 0,75 o fundo fica com 27% mais detalhe (1,33 × 1,05) e
+  as letras das placas de LED ainda se adivinham à noite. Mais baixo (0,33: `?fundoPr=0.33`) borra um pouco mais (0,87) e custa
+  menos (57 ms × 74), com os degraus da ampliação bilinear de 3× nas bordas claras (o teto do estádio) — fica com o dono.
+- **Só com a tela À VISTA**: com a pausa, a Ajuda, o editor (o Personalizar) ou um submenu do Livre por cima, o pixel ratio da
+  qualidade volta (como a pausa no jogo, o 3D nítido atrás dela) e a vinheta sai (o véu de antes); de volta à tela, o baixo. O fundo
+  2D da tela cedo também conta (o 3D nasce no buffer menor atrás dele: nenhuma troca quando ele aparece).
+- **A troca do Jogar** é no 1º quadro do pré-jogo (o buffer refeito antes do desenho dele): um custo de uma vez — no Chromium sem
+  GPU o 1º quadro desenhado depois do toque sai em 38–46 ms (a base 22–34 ms; a meta do E8 é ≤ 350 ms); esperando a rasterização
+  (`readPixels` a cada quadro), 319–453 ms contra 223–435 na base (os quadros seguintes, 220–680 ms nos dois: a máquina dividida).
+  Num celular de verdade a realocação de ~0,7 MP com MSAA custa poucos ms; conferir com o `?perf=1` (fica com o dono).
+- **Fora**: a (b), o estádio por dentro, vazio e escuro, numa câmera nova (mais perto do Kick Off do FC 24; o lado de fora montado
+  no ocioso e o risco de tranco no Jogar), e a (c), um fundo 2D (o degradê do TM e o escudo do mandante). Um desfoque de verdade (uma
+  passada de blur ou o `filter: blur()` no canvas) não entrou: a passada pede render target (o MSAA do celular) e o filtro do
+  compositor custa a cada quadro no celular.
+- **Antes → depois** (base 3bf5e668 × o item 102; Chromium sem GPU, a máquina dividida com outros dois processos de medida; os
+  lados do campinho = entre a info e as abas, fora do trapézio; o "detalhe" = a variação total média da luminância por px CSS; nada
+  num celular de verdade):
+
+  | Medida | Base | Item 102 |
+  |---|---|---|
+  | O pixel ratio do 3D com a tela à vista | celular 844×390 Média dpr 2: 1,5 (1266×585, 0,74 MP); PC 1280×720 Alta dpr 1: 1 (0,92 MP) | 0,5: 422×195 (11% dos px); 640×360 (25%) |
+  | Os lados do campinho, mediana /255 · detalhe: celular, a abertura de dia | 27,3–33,9 · 2,85–2,93 | 13,4–14,2 · 0,69–0,80 |
+  | celular, o jogo parado à noite | 44,1 · 0,89 | 20,1 · 0,40 |
+  | PC, a abertura de dia | 59,6 · 2,67 | 16,3 · 0,94 |
+  | PC, o jogo parado à noite (E28d) | 46,9 · 1,27 | 14,7 · 0,80 |
+  | O fundo inteiro só com o véu, mediana · detalhe: celular dia / noite; PC dia / noite | 29,9 · 2,55 / 33,1 · 1,21; 30,9 · 3,03 / 34,3 · 1,40 | 17,2 · 1,05 / 19,2 · 0,49; 12,0 · 0,99 / 12,7 · 0,71 |
+  | E17, o contraste atrás da info e da barra (mediana /255): celular, a abertura de dia; o jogo à noite | 26 · 29; 10–29 (o item 64) | 13 · 13; 8 · 10 |
+  | E15: chamadas · triângulos (844×390 Média) | 40 · 97 mil | 40 · 97 mil (iguais) |
+  | O custo de UM desenho do fundo (a CPU e a rasterização: `readPixels` depois de cada um; a mediana de 24) | celular Média 220 ms; PC Alta 327 ms | 74 ms (−66%); 140 ms (−57%) |
+  | Desenhos 3D por segundo com a tela (o teto é 30; no Chromium sem GPU o limite é a rasterização) | E15 4,1; 13–14 (celular) e 9–10 (PC) em 3 s | E15 9,2; 31–36 e 20–21 |
+  | E28c (o E8 do item 101): o Jogar → o 1º quadro desenhado do pré-jogo, sem esperar a GPU | 22–34 ms (4 rodadas) | 38–46 ms (4 rodadas) |
+  | O 1º quadro do pré-jogo esperando a rasterização (`readPixels` a cada quadro): de dia; à noite | 223–290 ms; 374–435 ms | 319–351 ms; 409–453 ms (os seguintes 220–680 ms nos dois) |
+  | Quadros que terminam com o buffer limpo nas trocas (E28b) | — (o buffer não muda) | 0 (a mutação que redimensiona DEPOIS do desenho: 4) |
+  | E26a, a tela cedo (3 rodadas alternadas): a tela · a cena 3D · o pronto | 0,63–0,67 · 0,67–0,71 · 2,43–2,84 s | 0,42–0,67 · 0,44–0,71 · 2,13–2,78 s (o ruído da máquina) |
+  | E16, o que a tela baixa a mais até +2,5 s | +133,2 KB | +133,7 KB |
+  | A folga do download inicial (`teste-carga`) | 150,3 KB | 147,8 KB (o `main.js` +1,7 KB, o `render/cena.js` +0,8 KB) |
+  | `hash-igual` · `hash-partida` · `fecho-hash --diff` | — | IGUAL · IGUAL (104 hashes) · 0 |
+  | O teto 0,75 / 0,5 / 0,33 (`?fundoPr`): o detalhe do fundo inteiro de dia no celular; o desenho | 2,55 (sem teto); 220 ms | 1,33 / 1,05 / 0,87; 101 / 74 / 57 ms |
 
 ### 7.6 A letra esportiva, o campinho maior e o cartão do autor no canto de baixo (itens 125 e 126, dono 05/11; `css/estilo.css`, `css/tm.css`, `css/pausa.css`, `css/editor.css`, `css/cenas.css`, `css/prepartida.css`, `css/prejogo.css`, `index.html`, `js/main.js`, `js/hud.js`, `js/tm-cara.js`, `js/pausa-tela.js`, `js/editor-time.js`, `js/prepartida-tela.js`, `js/disputa-tela.js`, `assets/tm/fontes/`)
 Pedidos (05/11, com o print da pausa no PC 1917×1010 com `?tm`): "fontes tem que ser mais legais, o campinho um pouco maior,

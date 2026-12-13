@@ -127,7 +127,10 @@ export function criarPrepartida(opc) {
     raiz.dataset.regime = L.regime;
     raiz.dataset.visao = st.visao;
     raiz.dataset.modo = st.modo;
-    let h = '<div class="pp-veu" aria-hidden="true"></div>';
+    // (item 102) a vinheta do véu abraça o campinho: a elipse no meio do bloco dele, com a meia base e a meia altura (o CSS escurece
+    // o que fica fora: o 3D atrás da tela nunca compete com ele, em tela nenhuma)
+    const Cv = L.campo;
+    let h = `<div class="pp-veu" aria-hidden="true" style="--vx:${r1(Cv.cx)}px;--vy:${r1(Cv.top + Cv.h / 2)}px;--vrx:${r1(Cv.B / 2)}px;--vry:${r1(Cv.h / 2)}px"></div>`;
     h += `<h1 id="pp-titulo" class="pp-sr">Antes do jogo: ${esc(T[0].nome)} × ${esc(T[1].nome)}, ${esc(d.hora)}</h1>`;
     // a competição (o chip do clássico no PC; no celular entra no começo da info)
     const comp = d.competicao + (pc && d.classico ? '' : '');

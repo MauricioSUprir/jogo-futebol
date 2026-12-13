@@ -2550,7 +2550,8 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   CALADA (`prejogo.iniciar(modo, {abertura, muda})` → `prejogo-tela.mudo(true)`: os três ouvintes dela — o toque da camada, o
   Enter/Espaço na captura e o Ⓐ — não agem) e o fundo `'abertura'`; o resto (pré-jogo desligado, Livre, Pênaltis) → o JOGO PARADO
   no tick 0 (`'jogo'`). Um véu em degradê por cima (sem `backdrop-filter`); o 3D atrás desenha a 30 qps (`PP_QPS`); em pé (o
-  `#girar` cobre) ou com a aba escondida não desenha. O ramo do laço (`quadroPrepartida`, no TOPO do `quadro()`): `entrada.ler`,
+  `#girar` cobre) ou com a aba escondida não desenha. Desde o item 102 (#697) o 3D atrás da tela À VISTA desenha num buffer de pixel
+  ratio 0,5 e o véu ganha a vinheta que abraça o campinho (parte "O fundo escuro e macio", abaixo). O ramo do laço (`quadroPrepartida`, no TOPO do `quadro()`): `entrada.ler`,
   as ações `menu-*` para a tela, `laco.ultimo = agora` (o tempo não se acumula) e, no online, o pacote. `pausado()` e
   `marcarCondutor` olham a tela; o HUD, os botões de toque, as cenas, o canvas e o `#prejogo` ficam `inert` atrás dela.
 - **O "Jogar partida"** (`jogarPrepartida`): é o GESTO (o `som.js` cria e retoma o contexto no 1º gesto; a tela cheia deitada do
@@ -2652,7 +2653,8 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   substituição). O Sair armado = o da pausa: `PAG_ONLINE.sair()` + `tm3d:sair {abandono}` (derrota; o outro recebe o W.O.).
 - **API de teste** (`__golaco.prepartida`): `ligada`, `carregada`, `aberta`, `estado` (modo, fundo, regime, abas, foco, time,
   visão, armado, aguardando, destaqueCanto), `dados()`, `layout()`, `visao()`, `jogar()`, `personalizar()`, `adversario(t)`,
-  `vista()`, `simular()`, `abrir()`, `carregar()`, `timesAntes`, `desenhos`, `fechadaEm`, `escalar(ed)`; `__golaco.online` ganhou
+  `vista()`, `simular()`, `abrir()`, `carregar()`, `timesAntes`, `desenhos`, `fechadaEm`, `escalar(ed)` e, desde o item 102, `pixel`
+  (o buffer do 3D: {teto, pr, w, h, alvo}); `__golaco.online` ganhou
   `fase`, `faseRemota`, `encerrado` e `aviso`; `sobDemanda.estado.prepartida`. Do item 106 (a tela cedo): `__golaco.carga`,
   `__golaco.soltar3d()`, o `?segurar3d=1` e o `estado.carregando`/`abertaEm` (parte "A tela cedo", abaixo).
 - **Metas** (cobradas pelos testes abaixo; os números do PR no `PESQUISA-ESTADIO.md` §7.5): a simulação no tick 0 com a tela
@@ -2662,7 +2664,9 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   abas ≥ 13 de letra e ≥ 177 × 40 (568) / 200 × 44 (640+); o resto ≥ 11/12; toques até o jogo: a partida com o pré-jogo 2 (Jogar
   + Pular), o pré-jogo desligado e os Pênaltis 1; o som `running` em ≤ 1 s depois do Jogar; o Personalizar com 0
   substituições; ≤ 40 chamadas, ≤ 130 mil triângulos e ≤ 31 desenhos 3D por segundo (844×390 Média); o contraste atrás do texto
-  ≤ 50/255 de dia e de noite; as proporções do FC 24 no PC a ±1,5 ponto; com a tela, ≤ 140 KB TRANSFERIDOS a mais até +2,5 s
+  ≤ 50/255 de dia e de noite; o fundo (item 102): o buffer do 3D com pixel ratio ≤ 0,75 com a tela à vista e o da qualidade com a
+  pausa ou o editor por cima e no Jogar, nenhum quadro com o buffer limpo, os lados do campinho com a mediana ≤ 30/255 e o detalhe
+  ≤ 1,4; as proporções do FC 24 no PC a ±1,5 ponto; com a tela, ≤ 140 KB TRANSFERIDOS a mais até +2,5 s
   (medido +99 KB; crus +160); online: a saída conjunta em ≤ 0,5 s (≤ 1 s com 20% de perda), os hashes iguais em todas as
   conferências até ~1200 passos (≥ 20 em comum).
   Fora do teste por enquanto (item 101): o tempo até a tela e do Jogar ao 1º plano (E8; desde o item 106 o E26a cobra, no
@@ -2688,7 +2692,7 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
 - **Fica** (fora da v1, anotado; FILA itens 100–107 e "Depende do dono" 19): o tempo do `teste-prepartida-tela` no
   `tempos-ci.mjs` (600 s, estimado aqui; item 100); as metas da especificação que não entraram no teste — E8, o E16 com `?tm`, 4
   das 5 mutações, o O5 de 100 s e o destaque do Sair aos 60 s (item 101); o fundo escuro e desfocado como o do FC, com o
-  `pixelRatio` baixo atrás da tela (item 102, decisão do dono); o nome embaixo de cada disco da Visão tática (item 103); o selo
+  `pixelRatio` baixo atrás da tela (item 102 — FEITO no #697: parte "O fundo escuro e macio", abaixo); o nome embaixo de cada disco da Visão tática (item 103); o selo
   grande da competição no alto do PC (item 104); o Editar time com a cara da tela (item 105); a "tela cedo", durante o
   carregamento (item 106 — FEITA no #635: parte "A tela cedo", abaixo); o Personalizar no online (item 107, decisão do
   dono); as FOTOS no lugar do busto
@@ -2802,6 +2806,40 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
     [<] → `tm3d:sair` e a carga para); E26j (sem segurar) o editor que só baixa depois do Jogar não abre por cima do jogo. Na base
     5/13 (só os S1); 11 de 12 mutações reprovam (a 12ª, só a espera das fontes nos 300 ms, passa: pedidas cedo, elas chegam antes
     do módulo). Também `teste-ponte-tm` P14 e o `testar-3d` (contrato "Ponte com o Total Match").
+- **O fundo escuro e macio (item 102; 13/12; PR #697, base 3bf5e668)**: dono (FILA 102, a revisão visual V7/V8 do item 64; a
+  categoria F aprovada inteira em 13/12, "vai" / "faz o f"): o fundo como o do FC, escuro e desfocado, sem nada competindo com o
+  campinho — a opção (a) do "Depende do dono" 19; as escolhas no "Depende do dono" 77. Pesquisa em `PESQUISA-ESTADIO.md` §7.5.1.
+  Só desenho e página: `js/render/cena.js`, `js/main.js`, `js/prepartida-tela.js` e `css/prepartida.css`; `fecho-hash --diff` 0,
+  `hash-igual` e `hash-partida` IGUAIS (o mundo, o laço e o tick 0 não mudam).
+  - **O buffer menor**: com a tela À VISTA (aberta e não coberta: `main.js tetoFundo`), o 3D atrás dela — a abertura calada, o jogo
+    parado e já o que nasce atrás do fundo 2D da tela cedo — desenha num buffer de pixel ratio `PP_PIXEL` = 0,5
+    (`cena3d.definirTetoPixel(v)`: o pixel ratio é o menor entre o da qualidade e o teto, que é estado do `criarCena` e passa pela
+    recriação do renderizador; `cena3d.tetoPixel`); o navegador amplia o canvas com o filtro dele (`image-rendering: auto`, suave):
+    ~2 px CSS por px do buffer, o "desfoque" de graça — nenhuma passada, nenhum render target (o MSAA do celular não aceita render
+    target depois da principal: item 45). 844×390 Média dpr 2: 1266×585 → 422×195 (11% dos px); PC 1280×720 Alta dpr 1: 1280×720 →
+    640×360 (25%). `?fundoPr=<v>` troca o teto (0 desliga).
+  - **As trocas** (`main.js escalaFundo`, a cada quadro: no `quadroPrepartida` depois do `pp.cobrir` e antes dos 30 qps; com a tela
+    fechada e o teto ainda posto, no topo do `quadroCorpo`, antes do pré-jogo e do jogo): com a pausa, a Ajuda, o editor (o
+    Personalizar) ou um submenu do Livre por cima (`pp.coberta`) e depois do Jogar — ou de qualquer saída da tela —, o pixel ratio da
+    qualidade volta; de volta à tela, o baixo. O buffer refeito volta LIMPO (MDN, "WebGL best practices"): a troca vem ANTES do
+    desenho do mesmo quadro (`ppDesenho = -1e9` fura os 30 qps; `redesenharPausa()` pede os quadros da pausa parada do item 96) — e
+    o `redimensionar()` da janela faz o mesmo com a tela aberta (antes, o buffer refeito podia ficar um quadro limpo esperando os 30 qps). A
+    troca de qualidade com a pausa por cima refaz o buffer no pixel ratio dela (a tela coberta). O buffer só muda nessas trocas
+    (2 a 6 vezes por partida), nunca por quadro (o Safari do iOS já vazou memória com o canvas WebGL redimensionado a cada quadro).
+  - **A vinheta** (`css/prepartida.css`, `#prepartida .pp-veu::after`): uma elipse radial que ABRAÇA o campinho — a cada layout o
+    `prepartida-tela.js` põe no `.pp-veu` o meio do bloco dele (`--vx`, `--vy`) e a meia base e a meia altura (`--vrx`, `--vry`;
+    padrões antes do 1º layout) —, transparente até 55% do raio, 0,5 na borda do campinho, 0,78 a 1,4× e 0,9 a 2×; por cima do 3D e
+    por BAIXO de tudo da tela (o campinho, as fichas e o texto não escurecem). Some com a tela coberta (a pausa e o editor ficam com o
+    véu de antes). Vale também sobre o fundo 2D da tela cedo.
+  - **API**: `__golaco.prepartida.pixel` ({teto, pr, w, h, alvo}).
+  - **Medido**: no `PESQUISA-ESTADIO.md` §7.5.1 (a tabela antes → depois).
+  - **Testes**: `teste-prepartida-tela` E28 (`--so fundo`; a sonda conta os desenhos no `#tela`, marca o canvas redimensionado e
+    anota o quadro do navegador que termina com o buffer limpo): E28a* o celular 844×390 Média com a abertura de dia — o pixel ratio
+    ≤ 0,75 e os lados do campinho (entre a info e as abas, fora do trapézio) com a mediana ≤ 30/255 e o detalhe (a variação total
+    média por px CSS) ≤ 1,4; E28b* o pixel ratio da qualidade com a pausa por cima (também trocando a qualidade nela), com o editor
+    do Personalizar e no Jogar (já no 1º quadro do pré-jogo), o baixo de volta à tela e depois do PRONTO, 0 quadros com o buffer
+    limpo (a mutação que redimensiona DEPOIS do desenho dá 4); E28c (o E8 do item 101) o Jogar → o 1º quadro desenhado do pré-jogo ≤
+    350 ms no Chromium sem GPU; E28d* o PC 1280×720 Alta com o jogo parado à noite. Na base E28a/b/d reprovam.
 
 ## Sistema tipográfico — a letra esportiva do 3D (item 125; 05/11; contrato)
 Pedido do dono (05/11, com o print da pausa no PC 1917×1010 com `?tm`, West Ham × Preston): "fontes tem que ser mais legais, o
