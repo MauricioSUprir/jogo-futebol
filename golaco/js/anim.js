@@ -320,14 +320,18 @@ function pesEQuadril(j, m) {
   // cabeceio (cabeceio.js): no pulo, o quadril é o do quadro do pulo (contramovimento, subida, queda), no máximo onde as
   // pernas alcançam os pés (os pés no ar, que a simulação leva com o corpo, também sobem)
   let hyPulo = null;
-  if (j.cab && puloAtivo(j, tick)) {
+  // (a esquiva, item 80: o pulo manda no quadril do 1º tick no ar até o pouso — no tick da decisão, td, e depois do pouso a altura
+  // é a da passada, a mesma que a simulação guarda)
+  if (j.cab && puloAtivo(j, tick) && !(j.cab.esquiva && (tickPulo(j.cab, tick) <= j.cab.td || tickPulo(j.cab, tick) > j.cab.tp))) {
     const q = quadroPulo(j.cab, tickPulo(j.cab, tick), _qpulo);
     let teto = Infinity;
     for (let p = 0; p < 2; p++) {
       const pe = pes[p], lado = p === 0 ? -1 : 1;
       teto = Math.min(teto, alcance(pe.x, pe.y, pe.z, px + qrx * lado * MEIO_QUADRIL, pz + qrz * lado * MEIO_QUADRIL));
     }
-    hyPulo = Math.min(teto, CABECEIO.hyPe + q.off);
+    // (a esquiva, item 80: o quadril sobe a partir do de antes do pulo — `hq`, o do plano —, sem saltar para o de pé; a pose do pulo
+    // acaba no pouso e dali a altura é a de sempre, com o teto de subida)
+    hyPulo = Math.min(teto, (j.cab.esquiva ? j.cab.hq : CABECEIO.hyPe) + q.off);
   }
   return { s, h, fx, fz, rx, rz, af, al, c, pes, px, pz, qrx, qrz, torcao, hy, hyPulo };
 }
