@@ -114,6 +114,35 @@ export function planejarPulo(m, j, tc, bx, by, bz, ux, uz, nx = 0, nz = 0, folga
   return j.cab;
 }
 
+/** Ticks da subida (= os da descida) de um pulo que leva o quadril h m acima: a física (√(2h/g)), o pé subindo no máximo
+ * C.peVel e o voo de pelo menos C.vooMin (a conta do planejarPulo). */
+export function ticksSubida(h) {
+  return Math.max(Math.round(Math.sqrt(2 * h / G) / DT), Math.ceil(h * Math.PI / (2 * C.peVel * DT)), Math.ceil(C.vooMin / (2 * DT)));
+}
+
+/**
+ * A ESQUIVA (item 80; defesa.js esquivaCarrinho; contrato "Carrinho (item 34)", parte "A esquiva"): o pulo por cima da perna
+ * do carrinho que chega. O MESMO plano do pulo (j.cab: a pose, os pés no ar, o pouso, o `congela` do apito, as cenas e o
+ * teleportar já sabem dele), sem a cabeça na bola (`cabeceio` false) e marcado `esquiva`: sai do chão no próximo passo
+ * (td = m.tick), sem contramovimento, com a velocidade que ele tem e o rumo dele (sairDoChao, passoCorpoNoAr); o quadril sobe
+ * h m a partir do de agora (`hq`; anim.js) e os pés h + `dobra` (pesNoAr: os joelhos encolhidos); o tronco não vai a ponto
+ * nenhum (quadroPulo: w e arco 0) e os braços abrem `braco` do do cabeceio, de volta no pouso. A pose do pulo acaba no pouso (sem
+ * o amortecer: anim.js); o plano fica até `folga` s depois dele (tf), só para o corpo dele passar de quem está no chão sem a
+ * trombada (sim.js esquivaSobre). Devolve o plano.
+ */
+export function planejarEsquiva(m, j, h, dobra, braco, folga) {
+  const nr = ticksSubida(h);
+  // (sem o amortecer: o corpo pousa correndo, e a altura do quadril depois do pouso é a da passada — anim.js, com o teto de subida;
+  // o plano fica `folga` s depois do pouso só para o corpo passar de quem está no chão sem trombar: sim.js esquivaSobre)
+  const td = m.tick, tc = td + nr, tp = tc + nr, tf = tp + seg(folga);
+  j.cab = {
+    tA: td, td, tc, tp, tf, h, bx: j.x, by: 0, bz: j.z, cx: j.x, cz: j.z, vx: 0, vz: 0, saiu: false,
+    x0: [0, 0], z0: [0, 0], y0: [0, 0], lx: [0, 0], lz: [0, 0], cabeceio: false,
+    esquiva: true, dobra, braco, hq: j.quadril ?? C.hyPe,
+  };
+  return j.cab;
+}
+
 /** O pulo/cabeceio de j está desenhado no tick t (de tA a tf; com o relógio parado no apito, `congela`)? */
 export function puloAtivo(j, t) {
   const c = j.cab;
@@ -157,6 +186,11 @@ export function quadroPulo(c, t, out) {
   // arqueia na subida (meio do caminho até o contato) e chicoteia para a frente no contato
   out.arco = t < c.tc ? MD.sin(Math.PI * clamp((t - c.tA) / Math.max(1, c.tc - c.tA), 0, 1)) : 0;
   out.braco = c.h > 0 ? (t <= c.tc ? suave((t - c.tA) / Math.max(1, c.tc - c.tA)) : 1 - suave((t - c.tc) / Math.max(1, c.tf - c.tc))) : 0;
+  // a esquiva (item 80): o tronco fica no rumo (sem ir à bola nem arquear) e os braços abrem só `braco` do do cabeceio
+  if (c.esquiva) {
+    out.w = 0; out.arco = 0;
+    out.braco = c.braco * (t <= c.tc ? suave((t - c.tA) / Math.max(1, c.tc - c.tA)) : 1 - suave((t - c.tc) / Math.max(1, c.tp - c.tc)));
+  }
   return out;
 }
 
@@ -167,16 +201,20 @@ export function quadroPulo(c, t, out) {
  */
 export function sairDoChao(m, j) {
   const c = j.cab;
-  if (MD.hypot(j.x - c.cx, j.z - c.cz) > C.longe) { j.cab = null; return false; }
-  // a impulsão escolhe a velocidade da saída: a que leva o corpo ao ponto (cx, cz) no contato, mudando a de agora em no
-  // máximo C.impulso m/s (o último apoio empurra para lá) e no máximo C.vSaida
-  const Tc = Math.max(1, c.tc - c.td) * DT;
-  let ex = (c.cx - j.x) / Tc - j.vx, ez = (c.cz - j.z) / Tc - j.vz;
-  const e = MD.hypot(ex, ez);
-  if (e > C.impulso) { ex *= C.impulso / e; ez *= C.impulso / e; }
-  let vx = j.vx + ex, vz = j.vz + ez;
-  const v = MD.hypot(vx, vz);
-  if (v > C.vSaida) { vx *= C.vSaida / v; vz *= C.vSaida / v; }
+  let vx = j.vx, vz = j.vz;
+  // (a esquiva, item 80: sai com a velocidade que tem — o pulo é por cima da perna, no caminho dele)
+  if (!c.esquiva) {
+    if (MD.hypot(j.x - c.cx, j.z - c.cz) > C.longe) { j.cab = null; return false; }
+    // a impulsão escolhe a velocidade da saída: a que leva o corpo ao ponto (cx, cz) no contato, mudando a de agora em no
+    // máximo C.impulso m/s (o último apoio empurra para lá) e no máximo C.vSaida
+    const Tc = Math.max(1, c.tc - c.td) * DT;
+    let ex = (c.cx - j.x) / Tc - j.vx, ez = (c.cz - j.z) / Tc - j.vz;
+    const e = MD.hypot(ex, ez);
+    if (e > C.impulso) { ex *= C.impulso / e; ez *= C.impulso / e; }
+    vx = j.vx + ex; vz = j.vz + ez;
+    const v = MD.hypot(vx, vz);
+    if (v > C.vSaida) { vx *= C.vSaida / v; vz *= C.vSaida / v; }
+  }
   c.vx = vx; c.vz = vz; c.saiu = true;
   // pouso: o corpo na hora do pouso (no ar ele segue reto) e os pés dos dois lados dele, o da frente um pouco adiante
   const T = (c.tp - c.td) * DT;
@@ -204,7 +242,8 @@ export function passoCorpoNoAr(m, j) {
   const c = j.cab;
   j.vx = c.vx; j.vz = c.vz;
   j.x += j.vx * DT; j.z += j.vz * DT;
-  const alvo = MD.atan2(c.bz - j.z, c.bx - j.x);
+  // (a esquiva, item 80: o corpo segue no rumo dele)
+  const alvo = c.esquiva ? j.rumo : MD.atan2(c.bz - j.z, c.bx - j.x);
   const w = JOGADOR.giroCorpoCorrendo * DT;
   const d = clamp(difAng(j.rumo, alvo), -w, w);
   j.rumo += d; j.giro = d / DT;
@@ -221,7 +260,7 @@ export function passoCorpoNoAr(m, j) {
 export function pesNoAr(m, j) {
   const c = j.cab, t = m.tick + 1;
   const u = clamp((t - c.td) / Math.max(1, c.tp - c.td), 0, 1);
-  const s = MD.sin(Math.PI * u), lift = c.h * s * s;
+  const s = MD.sin(Math.PI * u), lift = (c.esquiva ? c.h + c.dobra : c.h) * s * s;
   const rx = -MD.sin(j.rumo), rz = MD.cos(j.rumo);
   for (let p = 0; p < 2; p++) {
     const pe = j.pes[p], ld = p === 0 ? -1 : 1;

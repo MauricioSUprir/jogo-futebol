@@ -25,6 +25,9 @@ import { estadoIA } from './ia-tatica.js';
 import { contraPessoa, timeDaPessoa } from './tatica.js';
 import { chanceFaltaDividida, montarFalta, registrarFalta, chegada, forcaContato, faltaNoCarrinho, naAreaDe } from './faltas.js';
 import { registrarToque } from './regras-goleiro.js';
+// a esquiva (item 80): o pulo por cima da perna é o plano do pulo do cabeceio (j.cab) sem a cabeça na bola; o pulo da barreira
+import { planejarEsquiva, ticksSubida } from './cabeceio.js';
+import { alturaSalto } from './bolas-paradas.js';
 
 const C = DEFESA_HUMANO.conter, D = DEFESA_HUMANO.dividida, P = DEFESA_HUMANO.pressao, SA = DEFESA_HUMANO.semAtropelar;
 const seg = s => Math.round(s / PASSO);
@@ -377,6 +380,8 @@ export function carrinho(m, j) {
   const plano = montarCarrinho(j, m.tick, { bola: _bolaAgora, prever: preverBolaCarrinho });
   // o carrinho da PESSOA: só ele derruba quem sofre o contato (item 76) e tem o corpo sólido para a bola morta (item 79)
   plano.pessoa = true;
+  // e só dele quem vê o aperto pode pular a perna que chega (item 80: esquivaCarrinho)
+  plano.veem = quemVeOAperto(m, j);
   iniciarCarrinho(m, j, plano);
   m.eventos.push({ tipo: 'carrinho', id: j.id, fase: 'inicio' });
   return true;
@@ -1032,6 +1037,101 @@ function homemDoCarrinho(m, j, c, t) {
   }
 }
 
+// ---------------------------------------------- A ESQUIVA de quem vê o carrinho da pessoa chegando (item 80; CONTRATOS.md
+// "Carrinho", parte "A esquiva"; constantes em config.js DEFESA_HUMANO.carrinho.esquiva; PESQUISA-ETAPA4.md §23). No canhão do
+// teste-carrinho a falta ANTES da bola passava da real (33,7% no alcançável, 48 estados, contra 19,8% da Wyscout): o carrinho
+// forçado e o condutor que nunca pulava a perna. Agora o adversário de linha de pé que VIU o aperto (quemVeOAperto: a ≤ `visao` rad do rumo
+// dele, a ≤ `alcance` m) pula por cima da perna no último momento em que os pés ainda passam (o pulo do cabeceio sem a cabeça na
+// bola: cabeceio.js planejarEsquiva) — depois da reação dele (`reacao`, pela agilidade). Quem não vê (por trás, de costas
+// protegendo a bola) ou não tem tempo leva o contato e a Regra 12 de sempre. Só o carrinho da PESSOA (o plano com `veem`): a
+// partida IA × IA não muda. Nada sorteia.
+const KE = KC.esquiva;
+const COS_VISAO = MD.cos(KE.visao);
+const NR_ESQ = ticksSubida(KE.h), N_PREV_ESQ = seg(KE.prever);
+// o 1º tick do voo com o tornozelo `livre` m acima do de pé (cabeceio.js pesNoAr: (h + dobra)·sen²(πu), u = k / (2·NR))
+const K_LIVRE = (() => {
+  for (let k = 1; k < 2 * NR_ESQ; k++) { const s = MD.sin(Math.PI * k / (2 * NR_ESQ)); if ((KE.h + KE.dobra) * s * s >= KE.livre) return k; }
+  return 2 * NR_ESQ;
+})();
+const _qE = novoQuadroCarrinho();
+
+/** Os adversários de linha que VEEM o aperto do carrinho de j (j a ≤ alcance m e a ≤ visao rad do rumo deles): os ids, na
+ * ordem de m.jogadores. */
+function quemVeOAperto(m, j) {
+  const ids = [];
+  for (const o of m.jogadores) {
+    if (o.time === j.time || o.posicao === 'GOL' || o.papel === 'parado' || o.papel === 'marcador') continue;
+    const dx = j.x - o.x, dz = j.z - o.z, d = MD.hypot(dx, dz);
+    if (d > KE.alcance) continue;
+    if (d > 1e-6 && dx * MD.cos(o.rumo) + dz * MD.sin(o.rumo) < COS_VISAO * d) continue;
+    ids.push(o.id);
+  }
+  return ids;
+}
+
+/** Ticks do aperto ao 1º salto possível de o: a reação pela agilidade 40 → 90. */
+function reacaoEsquiva(o) {
+  return seg(lerp(KE.reacao[0], KE.reacao[1], clamp(((o.par.attr.agilidade ?? 65) - 40) / 50, 0, 1)));
+}
+
+/** o pode pular agora? De linha, de pé (sem carrinho, queda, pulo — nem planejado — ou o pulo da barreira no ar; o `j.salto` fica
+ * no jogador depois dele) e sem ter levado a perna. */
+function podeEsquivar(m, c, o) {
+  if (o.posicao === 'GOL' || o.papel === 'parado' || o.papel === 'marcador' || o.carrinho || alturaSalto(o, m.tick) > 0) return false;
+  if (o.cab && m.tick <= o.cab.tf) return false;
+  return !(c.homem && c.homem.id === o.id);
+}
+
+const _poseE = new Float32Array(NJ * 3), _poseE2 = new Float32Array(NJ * 3);
+const _cE = { g: 0, d: 0, r: 0, ax: 0, az: 0, bx: 0, bz: 0 }, _janE = { n0: -1, n1: -1 };
+
+/**
+ * A passagem prevista da perna do carrinho c pelas pernas de o: a pose dele de agora levada pela velocidade dele (no chão) e as 6
+ * cápsulas do quadro (puro no tempo), com a folga ≤ `zona` m. Em out: n0 e n1, os ticks (de agora) da 1ª e da última; −1 sem
+ * passagem até `prever` s ou até a janela do homem fechar.
+ */
+function passagemPrevista(m, c, o, out) {
+  out.n0 = -1; out.n1 = -1;
+  pose(o, m, _poseE);
+  for (let n = 1; n <= N_PREV_ESQ; n++) {
+    const t = tempoCarrinho(c, m.tick + n);
+    if (!janelaHomem(c, t)) break;
+    const q = quadroCarrinho(c, t, _qE);
+    const dx = o.vx * n * PASSO, dz = o.vz * n * PASSO;
+    for (let i = 0; i < _poseE.length; i += 3) { _poseE2[i] = _poseE[i] + dx; _poseE2[i + 1] = _poseE[i + 1]; _poseE2[i + 2] = _poseE[i + 2] + dz; }
+    if (folgaPernasCorpo(q, _poseE2, SEG_PERNAS, false, _cE) <= KE.zona) { if (out.n0 < 0) out.n0 = n; out.n1 = n; }
+    else if (out.n0 >= 0) break;
+  }
+  return out;
+}
+
+/**
+ * A esquiva neste passo (sim.js, no fim do passo, depois do contatosHomemCarrinho): para cada carrinho da pessoa ainda na janela
+ * do homem, quem viu o aperto e já reagiu pula agora (sai do chão no próximo passo) quando o meio da passagem prevista da perna
+ * pelas pernas dele chega ao meio do voo, ou no último tick em que os pés ainda chegam ao alto antes dela (n0 ≤ K_LIVRE + 1);
+ * com a perna a menos de K_LIVRE ticks é tarde (o contato e a Regra 12). Evento `esquiva {id, de}`. Sem carrinho com `veem`, nada
+ * roda.
+ */
+export function esquivaCarrinho(m) {
+  let algum = false;
+  for (const j of m.jogadores) if (j.carrinho && j.carrinho.veem && j.carrinho.veem.length) { algum = true; break; }
+  if (!algum || !vivaCarrinho(m)) return;
+  for (const j of m.jogadores) {
+    const c = j.carrinho;
+    if (!c || !c.veem || !c.veem.length || !janelaHomem(c, tempoCarrinho(c, m.tick))) continue;
+    for (const id of c.veem) {
+      const o = porId(m, id);
+      if (!o || !podeEsquivar(m, c, o) || m.tick < c.tick0 + reacaoEsquiva(o)) continue;
+      // a perna passa pelos pés dele de n0 a n1: o voo põe os pés no alto (≥ livre) de K_LIVRE a 2·NR − K_LIVRE; sai do chão
+      // quando o meio da passagem chega ao meio do voo, ou no último tick em que ainda dá (n0 = K_LIVRE + 1); com menos, tarde
+      const J = passagemPrevista(m, c, o, _janE), n0 = J.n0;
+      if (n0 < K_LIVRE || (n0 > K_LIVRE + 1 && J.n0 + J.n1 > 2 * NR_ESQ + 1)) continue;
+      planejarEsquiva(m, o, KE.h, KE.dobra, KE.braco, KE.folga);
+      m.eventos.push({ tipo: 'esquiva', id: o.id, de: j.id });
+    }
+  }
+}
+
 // ---------------------------------------------- A QUEDA de quem sofre o carrinho da pessoa (item 76; CONTRATOS.md "Carrinho",
 // parte "A queda"; constantes em config.js DEFESA_HUMANO.carrinho.queda). Nesta 1ª parte só o carrinho da PESSOA derruba (o
 // botão: o plano com `pessoa`); o bote da IA, a DIVIDIDA e o carrinho da IA continuam com a velocidade reduzida, como antes —
@@ -1042,7 +1142,8 @@ const QD = KC.queda;
  * força dos corpos ≥ fMin (abaixo é incidental: FALTAS.forca.min). */
 function podeCair(m, o, f, fal) {
   if (o.posicao === 'GOL' || o.papel === 'parado' || o.papel === 'marcador') return false;
-  if (o.cab && o.cab.saiu && m.tick <= o.cab.tf) return false;
+  // (no pulo do cabeceio ele não cai; na esquiva, item 80, sim: a perna que o pega no voo ou no pouso o derruba)
+  if (o.cab && o.cab.saiu && m.tick <= o.cab.tf && !o.cab.esquiva) return false;
   return !!fal || f >= QD.fMin;
 }
 
@@ -1050,7 +1151,8 @@ function podeCair(m, o, f, fal) {
  * carrinho zera) e a bola no pé dele fica livre — no chão ele não domina (sim.js bolaLivre). Evento `queda {id, de}`. */
 const _poseQ0 = new Float32Array(NJ * 3);
 function derrubar(m, j, o, nx, nz, f) {
-  // (a pose normal do tick, a que o desenho mostra agora: o corpo de cima da queda sai dela — anim.js poseQueda)
+  // (a pose normal do tick, a que o desenho mostra agora: o corpo de cima da queda sai dela — anim.js poseQueda; na esquiva no ar,
+  // item 80, a do pulo, que fica até a queda valer no desenho: o sim.js a tira no passo seguinte)
   iniciarCarrinho(m, o, montarQueda(o, m.tick, { nx, nz, f, de: j.id, pose0: pose(o, m, _poseQ0) }));
   if (m.posse === o.id) {
     if (o.cond) { o.cond.busca = false; o.cond.semDominioAte = m.tick + seg(FALTAS.queda); }

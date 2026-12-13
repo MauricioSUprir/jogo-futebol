@@ -235,6 +235,11 @@ export const ENQUADRAMENTO = {
                              // item 85 — a aproximada, a 18 m do foco, com 150 m/s² ia a 480°/s² no p99,9; a TV, 47–50 m, igual)
   velMax: 36,                // m/s: o foco nunca anda mais que isto (≤ 1,2 m por quadro a 30 qps; o chute mais forte ~35 m/s)
   paradaPerto: 35,           // m da linha atacada: o tiro livre perto (a bola, a área e o gol no quadro, sem espaço à frente)
+  // (item 87) o tiro livre a de–paradaPerto m da linha atacada, com a montagem feita: na TV do celular (42 m vistos no foco) a área
+  // inteira não cabe — a TV ABRE só o necessário (a distância, a altura e a largura vista × k, o ângulo igual: o "afastar" do item
+  // 66), em passos de `passo` até kMax, pelo CORTE da montagem, e volta por corte no chute (Nesky, GDC 2014, #42: a distância, a
+  // altura e o fov que mudam depressa incomodam; Eiserloh, GDC 2016: o corte não). No PC a área cabe: k 1, nada muda
+  abre: { de: 30, kMax: 1.25, passo: 0.005 },
   larguraArea: 30,           // m vistos no foco: abaixo disto (a aproximada, o Livre com a Distância baixa), a área que não cabe
                              // fica só com o gol (item 85); a TV (42 e 47,7 m) cabe sempre — o "meio" do intervalo de antes
   // o controlado TRAVADO (Rumo ao Estrelato no ?tm: só o meu jogador, sem troca — alvo.jCaixa; revisão R2): os pés e a cabeça
@@ -257,6 +262,7 @@ export function criarEnquadramento() {
     rx: 0, rz: 0, rvx: 0, rvz: 0,                     // o alvo da mola e a velocidade dele (filtrada)
     bx0: NaN, bz0: NaN,                               // a bola no quadro anterior (o salto = corte)
     wA: 0, limX: CAMPO.meioX - 14, limZ0: -22, limZ1: 23, parada: false, duro: false,
+    k: 1, kChave: null, kCache: 1, corteAbre: false,   // (item 87) a abertura da TV no tiro livre longe (abrirTV)
   };
 }
 
@@ -269,7 +275,8 @@ function jogadorDe(m, id) {
  * Os campos novos do alvo da câmera (a MESMA no main.js e no teste-camera): a bola desenhada (bx, by, bz) e a velocidade
  * dela (bvx, bvz), a queda do voo em andamento (ax, az) e o tempo até ela (tRest), o condutor (cx, cz: a posição DESENHADA
  * por posDe(id) → {x, z} | null; cvx, cvz) — m.posse sem a bola nas mãos —, dir (±1: o ataque de quem tem a bola, pela
- * posse → voo.time → ultimoToque.time; 0 sem ninguém) e parada ({tipo, x, z, dir} enquanto a bola parada não rolou).
+ * posse → voo.time → ultimoToque.time; 0 sem ninguém) e parada ({tipo, x, z, dir, montada} enquanto a bola parada não rolou;
+ * montada: o cobrador já posto, item 87).
  * jx, jz, jvx, jvz (o controlado) ficam com quem chama.
  */
 export function preencherAlvo(alvo, m, posDe, bola) {
@@ -290,8 +297,9 @@ export function preencherAlvo(alvo, m, posDe, bola) {
   alvo.dir = tm != null && m.ataca ? (m.ataca[tm] || 0) : 0;
   const pr = m.parada;
   if (pr && !pr.rolou && m.partida) {
-    const P = alvo.parada ?? (alvo.parada = { tipo: null, x: 0, z: 0, dir: 0 });
+    const P = alvo.parada ?? (alvo.parada = { tipo: null, x: 0, z: 0, dir: 0, montada: false });
     P.tipo = pr.tipo; P.x = pr.x; P.z = pr.z; P.dir = m.ataca ? (m.ataca[pr.time] || 0) : 0;
+    P.montada = pr.cobrador != null; // (item 87: a montagem feita — o cobrador na bola, a barreira formada)
     alvo.temParada = true;
   } else alvo.temParada = false;
   return alvo;
@@ -479,6 +487,66 @@ export function alvoTV(E, a, g, W, p, dt, corte, out) {
   out.x = clamp(_l.x, -E.limX, E.limX); out.z = clamp(_l.z, E.limZ0 - Q.bolaAlta, E.limZ1);
   E.wA = wA; E.parada = parada;
   return out;
+}
+
+// ------------------------------------------------------------------------------------------------ item 87: a TV que abre no tiro livre longe
+const _pk = {}, _gk = {}, _ok = { x: 0, z: 0 }, _nk = { x: 0, y: 0, c: 0, ok: false }, _bk = { x: 0, y: 0, z: 0 };
+// (o alvo da conta: a bola NO LUGAR da bola parada — no 1º quadro depois da montagem a bola desenhada ainda vem interpolada de onde
+// estava, e a abertura fica guardada pela bola parada inteira)
+const _ak = { bx: 0, by: RAIO_BOLA, bz: 0, bvx: 0, bvy: 0, bvz: 0, ax: NaN, az: NaN, tRest: 0, cx: NaN, cz: NaN, cvx: 0, cvz: 0, jx: NaN, jz: NaN, jCaixa: false, dir: 0, temParada: true, parada: null };
+let _Ek = null;
+/** O tiro livre com a montagem feita a abre.de–paradaPerto m da linha atacada (o que a TV enquadra com a área)? */
+export function tiroLivreLonge(a) {
+  const pr = a.temParada ? a.parada : null;
+  if (!pr || pr.tipo !== 'tiroLivre' || !pr.montada || !pr.dir) return false;
+  const dl = MX - pr.x * pr.dir;
+  return dl >= Q.abre.de && dl <= Q.paradaPerto;
+}
+/** Os 6 pontos da área do lado sg com |NDC| ≤ margem e a bola na caixa Q.bola, com o foco (fx, fz) na geometria g? */
+function areaEBolaCabem(g, fx, fz, sg, b) {
+  const M = Q.area.margem + 1e-9;
+  for (const [u, y, z] of PONTOS_AREA) {
+    projetarTV(g, fx, fz, sg * (MX - u), y, z, _nk);
+    if (!_nk.ok || Math.abs(_nk.x) > M || Math.abs(_nk.y) > M) return false;
+  }
+  projetarTV(g, fx, fz, b.x, b.y, b.z, _nk);
+  return _nk.ok && Math.abs(_nk.x) <= Q.bola.x + 1e-9 && _nk.y >= Q.bola.baixo - 1e-9 && _nk.y <= Q.bola.cima + 1e-9;
+}
+/**
+ * (item 87) Quanto a TV abre no tiro livre longe (tiroLivreLonge): o menor k (1, 1 + passo, … até kMax) com que a área inteira (os 4
+ * cantos e o alto das 2 traves a |NDC| ≤ margem) e a bola parada (na caixa do alvo) cabem com o foco em regime — o mesmo alvoTV, no corte,
+ * com o perfil p × k (perfilAjustado: a distância, a altura e a largura juntas, o ângulo igual). 1 fora do caso, quando cabe sem abrir
+ * ou quando nem kMax põe a área (abrir à toa só encolhe os jogadores).
+ */
+export function aberturaParada(a, p, aspecto, pequena) {
+  if (!tiroLivreLonge(a)) return 1;
+  _Ek ??= criarEnquadramento();
+  const pr = a.parada;
+  _ak.parada = pr; _ak.bx = pr.x; _ak.bz = pr.z; _ak.dir = pr.dir;
+  const b = bolaNasLinhas(_ak, _bk), sg = b.x >= 0 ? 1 : -1, A = Q.abre, n = Math.round((A.kMax - 1) / A.passo);
+  for (let i = 0; i <= n; i++) {
+    const k = Math.round((1 + i * A.passo) * 1e6) / 1e6, pk = i ? perfilAjustado(_pk, p, k, k) : p;
+    const g = geometriaTV(_gk, pk, aspecto, pequena);
+    alvoTV(_Ek, _ak, g, larguraVista(pk, pequena), pk, 0, true, _ok);
+    if (areaEBolaCabem(g, _ok.x, _ok.z, sg, b)) return k;
+  }
+  return 1;
+}
+/**
+ * (item 87) O perfil da TV deste quadro: p (k = 1) ou p aberto pelo tiro livre longe (em `out`). A abertura (E.k) muda de uma vez e
+ * marca E.corteAbre — quem chama CORTA (a montagem abre, o chute fecha: a bola rolou); calculada uma vez por bola parada (a
+ * chave: o lugar dela, a tela e o perfil). pode = a TV de jogo (paisagem, sem a câmera da bola parada da pessoa por cima).
+ */
+export function abrirTV(E, a, p, aspecto, pequena, pode, out) {
+  let k = 1;
+  if (pode && tiroLivreLonge(a)) {
+    const ch = `${a.parada.x},${a.parada.z},${a.parada.dir},${aspecto},${pequena ? 1 : 0},${p.largura},${p.distancia},${p.altura}`;
+    if (E.kChave !== ch) { E.kChave = ch; E.kCache = aberturaParada(a, p, aspecto, pequena); }
+    k = E.kCache;
+  }
+  E.corteAbre = k !== E.k;
+  E.k = k;
+  return k === 1 ? p : perfilAjustado(out, p, k, k);
 }
 
 /**

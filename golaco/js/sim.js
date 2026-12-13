@@ -27,7 +27,7 @@ import { nivelContra, timeDaPessoa, classicoComPessoa } from './tatica.js';
 // CONTER/DIVIDIDA/PRESSÃO apertados (nenhum roteiro do treino aperta).
 import { entradaIATatica, olhaBolaPartida, entradaGoleiroPe, cortandoPasse } from './ia-tatica.js';
 import { trocaAerea, alvoAereo, escolhaManual } from './troca.js';
-import { entradaConter, dividida, pedidoPressao, rumoConter, chanceDividida, pressaoPedida, semAtropelar, chamadoRecente, boteContidoDoChamado, encerrarPressao, entradaPressaoPropria, carrinho, contatosCarrinho, fimDoDeslize, contatosHomemCarrinho, carrinhoIA, iaDaCarrinho, pertoDoCarrinhoIA, corpoNaBolaMorta } from './defesa.js';
+import { entradaConter, dividida, pedidoPressao, rumoConter, chanceDividida, pressaoPedida, semAtropelar, chamadoRecente, boteContidoDoChamado, encerrarPressao, entradaPressaoPropria, carrinho, contatosCarrinho, fimDoDeslize, contatosHomemCarrinho, carrinhoIA, iaDaCarrinho, pertoDoCarrinhoIA, corpoNaBolaMorta, esquivaCarrinho } from './defesa.js';
 // o carrinho (item 34; carrinho.js): o corpo pelo quadro do plano, como o mergulho do goleiro
 import { passoCarrinho, fixarCarrinho, pesCarrinho, segSeg } from './carrinho.js';
 import { misturarTimes } from './escalacao.js';
@@ -192,6 +192,10 @@ function colisaoCorpos(m) {
       const dx = q.x - p.x, dz = q.z - p.z;
       const d = MD.hypot(dx, dz);
       if (d >= r2 || d < 1e-9) continue;
+      // (item 80) quem pula a perna do carrinho (a esquiva) passa por cima de quem está no chão (o carrinho e a queda), no ar e
+      // até `folga` s depois do pouso: sem trombada — empurrado para trás no ar, a perna dele não alcançava os pés que iam ao pouso
+      // e o quadril desabava; pousando em cima do disco de quem está deitado, saía empurrado 0,24 m num tick
+      if ((p.carrinho && esquivaSobre(q, m.tick)) || (q.carrinho && esquivaSobre(p, m.tick))) continue;
       const nx = dx / d, nz = dz / d;
       const fp = p.par.attr.forca, fq = q.par.attr.forca;
       const wp = fq / (fp + fq), wq = fp / (fp + fq); // quem é mais forte se mexe menos
@@ -657,6 +661,8 @@ export function passo(m, entradas) {
     if (j.carrinho || ((j.botoes & BOTAO.CARRINHO) && !(j.botoesAnt & BOTAO.CARRINHO) && ehControlado(m, j) && carrinho(m, j))
       || (m.times && j.posicao !== 'GOL' && pertoDoCarrinhoIA(m, j) && (guiadoPelaIA(m, j) || (m.iaJoga?.[j.time] && ehControlado(m, j)))
         && iaDaCarrinho(m, j.time) && carrinhoIA(m, j))) {
+      // (item 80) quem a perna derrubou no pulo da esquiva: a queda já vale no desenho deste passo em diante — o pulo sai
+      if (j.cab && j.cab.esquiva) j.cab = null;
       passoCarrinho(m, j);
       continue;
     }
@@ -862,6 +868,9 @@ export function passo(m, entradas) {
   // Regra 12 (defesa.js contatosHomemCarrinho, faltas.js faltaNoCarrinho: os únicos sorteios do carrinho; sem carrinho nada
   // roda)
   if (m.partida) contatosHomemCarrinho(m);
+  // (item 80) quem viu o aperto do carrinho da pessoa pula a perna que chega, no último momento em que os pés passam por cima
+  // dela (defesa.js esquivaCarrinho; o pulo sai do chão no próximo passo; sem o carrinho da pessoa nada roda)
+  if (m.partida) esquivaCarrinho(m);
   // (item 28) o segurar e o empurrar no escanteio, com a pose do tick novo (faltas.js faltaNoEscanteio; fora do escanteio nada)
   if (m.partida) faltasNoEscanteio(m);
 }
@@ -1308,6 +1317,13 @@ function tempoCorrida(j, x, z) {
   const s0 = Math.max(0, Math.min(vmax, (j.vx * dx + j.vz * dz) / dist));
   const tAcel = (vmax - s0) / 7, dAcel = (s0 + vmax) / 2 * tAcel;
   return d <= dAcel ? d / Math.max((s0 + vmax) / 2, 1) : tAcel + (d - dAcel) / vmax;
+}
+
+/** j está na esquiva (item 80: o pulo por cima da perna do carrinho), do 1º tick no ar ao fim da folga depois do pouso (tf), no
+ * passo que leva ao estado do tick t + 1? */
+function esquivaSobre(j, t) {
+  const c = j.cab;
+  return !!c && c.esquiva === true && c.saiu && t + 1 > c.td && t + 1 <= c.tf;
 }
 
 /** O corpo de j anda pelo pulo do cabeceio no passo que leva ao estado do tick t (da saída ao pouso, inclusive)? */

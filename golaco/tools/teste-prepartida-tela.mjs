@@ -58,11 +58,16 @@
 //       foto (naturalWidth > 0) no miolo (a caixa da foto = a do miolo ± 1 px), a sem foto com o busto e sem <img>; o outro time
 //       (Q/E) igual; nada encosta (E4) com as fotos; E22b a 1ª foto pedida DEPOIS do pronto; E22c o mesmo pedido PÚBLICO: 0 fotos
 //       nas fichas e 0 pedidos às fotos; E22d as fotos em 404: todas com o busto, nenhuma <img> visível, nenhum erro de página
-//       além dos 404 delas. Na base E22a/b reprovam.
-//   E23 (item 33) a dificuldade na linha de informação: ?dif=dificil → "Difícil" no celular (844×390 e 568×320, com toque) e
+//       além dos 404 delas. Na base E22a/b reprovam. E22e (item 112) as fotos de VERDADE do TM no caminho dele (lib/fotos-quadro.mjs:
+//       "…/assets/jogadores/<liga>-<clube>__<jogador>.jpg", o quadro do rosto no índice assets/tm/fotos-quadro/br.json) em 844×390
+//       com toque: as 10 fotos de cada time ENQUADRADAS (.fq) e, pela régua independente (o quadro decodificado no teste, as caixas
+//       da tela), cada uma cobre o miolo, o queixo a 0,69–0,75 da altura, o rosto a 0,38–0,52 da largura e no meio; nada encosta
+//       (E4); a rota /__fotos/ do E22a (fora do índice) fica com o CSS de antes (0 .fq). Na base reprova (0 .fq).
+//   E23 (item 33) a dificuldade na linha de informação: ?dif=dificil → "Dif. Difícil" no celular (item 117: o nível com o rótulo;
+//       antes só "Difícil"; 844×390 e 568×320, com toque) e
 //       "Dificuldade: Difícil" no PC (1280×720), com a duração, sem a linha passar (o CSS não corta); o Livre e os Pênaltis sem nível
 //       (o online: no E1 online)
-//   E24 (item 33) ≡ → "Modo de jogo" → Duração até 6 e Dificuldade até Lenda → volta: a linha diz "2 × 6 min | … | Lenda"; o Jogar
+//   E24 (item 33) ≡ → "Modo de jogo" → Duração até 6 e Dificuldade até Lenda → volta: a linha diz "2 × 6 min | … | Dif. Lenda"; o Jogar
 //       começa com ticksPorTempo 21 600 e m.dificuldade "lenda"; E24b o mesmo depois de um Personalizar (o mundo recriado leva os
 //       ajustes). Na base reprovam (sem o ciclo nem o nível)
 //   E25 (item 35) o clássico pelo ?classico=1 fora do TM: o selo "Clássico" no PC (1280×720, .pp-classico) e o prefixo
@@ -115,6 +120,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { servidor, abrir, RAIZ as RAIZ_PADRAO } from './lib/navegador.mjs';
 import { PED_A, PED_B, comFotos } from './lib/pedidos-tm.mjs';
+import { fotosReais, reguaQuadro } from './lib/fotos-quadro.mjs';
 
 const args = process.argv.slice(2);
 const arg = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -1040,14 +1046,14 @@ if (faz('ajustes')) {
   {
     const out = [];
     let ok = true;
-    for (const [w, h, toque, quer] of [[844, 390, true, 'Difícil'], [568, 320, true, 'Difícil'], [1280, 720, false, 'Dificuldade: Difícil']]) {
+    for (const [w, h, toque, quer] of [[844, 390, true, 'Dif. Difícil'], [568, 320, true, 'Dif. Difícil'], [1280, 720, false, 'Dificuldade: Difícil']]) {
       const { navegador, pagina: pg } = await abrirPagina({ w, h, toque, q: `${Q}&prepartida=1&semente=3&dif=dificil` });
       try {
         await quadros(pg, 3);
         const r = await info(pg);
         const tudo = r.linhas.join(' / ');
         const partes = tudo.split(/\s*[|/]\s*/);
-        const tem = partes.includes(quer) && (quer !== 'Difícil' || !tudo.includes('Dificuldade'));
+        const tem = partes.includes(quer) && (quer !== 'Dif. Difícil' || !tudo.includes('Dificuldade'));
         const dur = toque ? tudo.includes('2 × 4 min') : tudo.includes('2 tempos de 4 min');
         const mundo = await pg.evaluate(() => window.__golaco.mundo.dificuldade ?? null);
         out.push(`${w}×${h}: "${tudo}"${r.passa ? ' (PASSA)' : ''}; mundo ${mundo}`);
@@ -1064,7 +1070,7 @@ if (faz('ajustes')) {
         if (/Difícil|Normal|Fácil|Lenda|Dificuldade/.test(tudo)) ok = false;
       } finally { await navegador.close(); }
     }
-    meta('E23 a dificuldade na linha de informação (item 33): "Difícil" no celular, "Dificuldade: Difícil" no PC, com a duração e sem passar da linha; o Livre e os Pênaltis sem nível',
+    meta('E23 a dificuldade na linha de informação (item 33): "Dif. Difícil" no celular (item 117), "Dificuldade: Difícil" no PC, com a duração e sem passar da linha; o Livre e os Pênaltis sem nível',
       out.join(' · '), 'o nível certo em cada tela; nenhum nível no Livre e nos Pênaltis', ok);
   }
   // E25 (item 35): o selo do clássico com ?classico=1 (fora do TM); sem o parâmetro, nada
@@ -1174,11 +1180,11 @@ if (faz('ajustes')) {
       await pg.waitForTimeout(800);
       const dep = await pg.evaluate(() => { const g = window.__golaco; g.rodarPassos(60, 'demo'); return { aberta: !!g.prepartida.aberta, ticks: g.mundo.partida.ticksPorTempo, dif: g.mundo.dificuldade ?? null, tick: g.mundo.tick }; });
       txt = `${ciclo.falta ? 'sem a linha' : ciclo.out.join(' → ')}; a info "${tudo}"; antes do Jogar ${JSON.stringify(antes)}; depois ${JSON.stringify(dep)}${erros.length ? `; erros ${erros.slice(0, 2).join(' | ')}` : ''}`;
-      ok = !ciclo.falta && ciclo.out[1] === '2 × 6 min/Lenda' && tudo.split(/\s*[|/]\s*/).includes('2 × 6 min') && tudo.split(/\s*[|/]\s*/).includes('Lenda') && !r.passa
+      ok = !ciclo.falta && ciclo.out[1] === '2 × 6 min/Lenda' && tudo.split(/\s*[|/]\s*/).includes('2 × 6 min') && tudo.split(/\s*[|/]\s*/).includes('Dif. Lenda') && !r.passa
         && antes.ticks === 21600 && antes.dif === 'lenda' && antes.tick === 0 && antes.aberta && (!personalizar || (antes.escalou && antes.em22))
         && !dep.aberta && dep.ticks === 21600 && dep.dif === 'lenda' && dep.tick > 0 && !erros.length;
     } finally { await navegador.close(); }
-    meta(personalizar ? 'E24b depois de um Personalizar (o mundo recriado) a duração e a dificuldade escolhidas pelo ≡ continuam' : 'E24 ≡ → Modo de jogo → Duração 6 e Dificuldade Lenda: a linha diz "2 × 6 min | Lenda" e o Jogar começa com 21 600 ticks e o Lenda',
+    meta(personalizar ? 'E24b depois de um Personalizar (o mundo recriado) a duração e a dificuldade escolhidas pelo ≡ continuam' : 'E24 ≡ → Modo de jogo → Duração 6 e Dificuldade Lenda: a linha diz "2 × 6 min | Dif. Lenda" e o Jogar começa com 21 600 ticks e o Lenda',
       txt, '2 × 6 min/Lenda; a info com os dois; 21600 e lenda antes e depois do Jogar', ok);
   }
 }
@@ -1570,13 +1576,14 @@ if (faz('fotos')) {
   };
   // as fichas do time mostrado: com foto carregada (e a caixa = a do miolo), com <img> sem carregar, só com o busto
   const fichasFoto = pg => pg.evaluate(() => {
-    const out = { n: 0, comFoto: 0, imgs: 0, busto: 0, fora: [], semFotoIds: [] };
+    const out = { n: 0, comFoto: 0, imgs: 0, busto: 0, fora: [], semFotoIds: [], fq: 0 };
     for (const f of document.querySelectorAll('#prepartida .pp-ficha')) {
       const m = f.querySelector('.pp-miolo');
       if (!m) continue;
       out.n++;
       const im = m.querySelector('img.pp-foto');
       if (im) out.imgs++;
+      if (im?.classList.contains('fq')) out.fq++;
       if (m.querySelector('.pp-busto')) out.busto++;
       if (im && im.complete && im.naturalWidth > 0 && im.getClientRects().length) {
         out.comFoto++;
@@ -1603,9 +1610,10 @@ if (faz('fotos')) {
         const semId = t === 0 ? 1004 : 2006;
         const semOk = await pg.evaluate(id => { const m = document.querySelector(`#prepartida .pp-ficha[data-id="${id}"] .pp-miolo`); return !!m && !!m.querySelector('.pp-busto') && !m.querySelector('img'); }, semId);
         const med = await pg.evaluate(MEDIR);
-        const okT = f.n === 11 && f.comFoto === 10 && f.imgs === 10 && f.busto === 11 && f.fora.length === 0 && f.semFotoIds.join() === String(semId) && semOk && med && med.prob.length === 0;
+        // (item 112) a rota /__fotos/ não é do índice dos quadros: o CSS de antes (nenhuma .fq)
+        const okT = f.n === 11 && f.comFoto === 10 && f.imgs === 10 && f.busto === 11 && f.fora.length === 0 && f.fq === 0 && f.semFotoIds.join() === String(semId) && semOk && med && med.prob.length === 0;
         if (!okT) ok = false;
-        linhas.push(`time ${t}: ${f.comFoto}/${f.n} com foto (${f.imgs} <img>), busto ${f.busto}, foto fora do miolo [${f.fora}], sem foto [${f.semFotoIds}] ${semOk ? 'com o busto' : 'ERRADO'}; E4 ${med ? med.prob.length ? med.prob.slice(0, 3).join(', ') : 'nada encosta' : 'sem medida'}`);
+        linhas.push(`time ${t}: ${f.comFoto}/${f.n} com foto (${f.imgs} <img>, ${f.fq} enquadradas), busto ${f.busto}, foto fora do miolo [${f.fora}], sem foto [${f.semFotoIds}] ${semOk ? 'com o busto' : 'ERRADO'}; E4 ${med ? med.prob.length ? med.prob.slice(0, 3).join(', ') : 'nada encosta' : 'sem medida'}`);
       }
       meta(`E22a ${w}×${h}${toque ? ' com toque' : ''}: em ≤ 3 s depois do pronto, 10/11 fichas com a foto no miolo (o sem foto com o busto), os dois times; nada encosta`, `${ate != null ? `${ate.toFixed(2)} s` : 'não chegou em 3 s'}; ${linhas.join(' · ')}`, '≤ 3 s; 10/11 nos dois; nada encosta', ok);
       const ft = await pg.evaluate(() => { const f = window.__golaco.tm?.fotos; return f ? { primeiraEm: f.primeiraEm, prontoEm: f.prontoEm, pedidas: f.pedidas } : null; });
@@ -1620,6 +1628,45 @@ if (faz('fotos')) {
       await ctx.pagina.waitForTimeout(3000);
       const f = await fichasFoto(ctx.pagina);
       meta('E22c o mesmo pedido PÚBLICO: 0 fotos nas fichas, 0 pedidos às fotos (o busto em todas)', `${f.imgs} <img>, ${f.busto}/${f.n} com o busto; pedidos às fotos ${ctx.fotos.pedidos}`, '0; 11/11; 0', f.n === 11 && f.imgs === 0 && f.busto === 11 && ctx.fotos.pedidos === 0);
+    } finally { await ctx.navegador.close(); }
+  }
+  // E22e (item 112) as fotos de verdade do TM no caminho dele: ENQUADRADAS pela caixa do rosto
+  {
+    const FR = fotosReais(ORIGEM);
+    const ped = FR.comFotos({ ...PED_A, id: 'f112pp' }, { sem: SEM });
+    const ctx = await abrir({ largura: 844, altura: 390, toque: true, dpr: 2 });
+    const cont = {};
+    try {
+      await ctx.contexto.addInitScript(([id, json]) => { try { localStorage.setItem('tm3d:pedido:' + id, json); } catch (_) { /* */ } }, [ped.id, JSON.stringify(ped)]);
+      await FR.rota(ctx.contexto, cont);
+      const pg = ctx.pagina;
+      await pg.goto(`${srv.url}?${Q}&prepartida=1&tm=${ped.id}&corpo=manequim&toque=1&entalhe=1`);
+      await pg.waitForFunction(() => window.__golaco && window.__golaco.pronto, null, { timeout: 240000 });
+      if (!(await temTela(pg))) meta('E22e 844×390', 'sem tela', 'a tela', false);
+      else {
+        const linhas = [];
+        let ok = FR.n >= 22;
+        for (const t of [0, 1]) {
+          if (t === 1) { await pg.evaluate(() => window.__golaco.prepartida.adversario(1)); await pg.waitForTimeout(400); }
+          await pg.waitForFunction(() => [...document.querySelectorAll('#prepartida .pp-ficha img.pp-foto')].filter(i => i.complete && i.naturalWidth > 0).length >= 10, null, { timeout: 8000, polling: 50 }).catch(() => {});
+          await pg.waitForTimeout(300);
+          const cx = await pg.evaluate(() => [...document.querySelectorAll('#prepartida .pp-ficha .pp-miolo')].map(m => {
+            const im = m.querySelector('img.pp-foto');
+            if (!im || !im.complete || !im.naturalWidth) return null;
+            const ri = im.getBoundingClientRect(), rm = m.getBoundingClientRect();
+            return { src: im.src, fq: im.classList.contains('fq'), r: { l: (ri.left - rm.left) / rm.width, t: (ri.top - rm.top) / rm.height, lw: ri.width / rm.width, lh: ri.height / rm.height }, px: { w: rm.width, h: rm.height } };
+          }).filter(Boolean));
+          const med = await pg.evaluate(MEDIR);
+          const reg = cx.map(c => ({ c, g: reguaQuadro(c.r, c.px, FR.quadroDe(c.src)) }));
+          const bons = reg.filter(x => x.c.fq && x.g.ok).length, ruins = reg.filter(x => !(x.c.fq && x.g.ok));
+          const qs = reg.map(x => x.g.queixo).filter(Number.isFinite), ls = reg.map(x => x.g.largura).filter(Number.isFinite);
+          const faixa = a => (a.length ? `${Math.min(...a).toFixed(2)}–${Math.max(...a).toFixed(2)}` : '—');
+          if (!(cx.length === 10 && bons === 10 && med && med.prob.length === 0)) ok = false;
+          linhas.push(`time ${t}: ${bons}/${cx.length} enquadradas na régua (queixo ${faixa(qs)}, rosto ${faixa(ls)})${ruins.length ? `; fora: ${ruins.slice(0, 2).map(x => `${x.c.fq ? '' : 'sem .fq '}${x.g.texto}`).join(' | ')}` : ''}; E4 ${med ? med.prob.length ? med.prob.slice(0, 3).join(', ') : 'nada encosta' : 'sem medida'}`);
+        }
+        meta('E22e (item 112) 844×390 com toque, as fotos do TM no caminho dele: 10/10 enquadradas (.fq) em cada time — cobre o miolo, o queixo a 0,69–0,75 da altura, o rosto a 0,38–0,52 da largura, no meio; nada encosta',
+          `${FR.n} fotos típicas no índice; pedidas ${cont.pedidos ?? 0}; ${linhas.join(' · ')}`, '10/10 nos dois; nada encosta', ok);
+      }
     } finally { await ctx.navegador.close(); }
   }
   // E22d as fotos em 404

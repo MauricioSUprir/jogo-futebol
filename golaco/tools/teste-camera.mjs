@@ -147,7 +147,8 @@ async function coletar(modo, sem, rastro = null, telas = TELAS) {
   const cams = [];
   for (const T of telas) for (const tipo of ['nova', 'legado']) {
     cams.push({ T, tipo, est: { x: 0, z: 0, vx: 0, vz: 0 }, E: EQ.criarEnquadramento(), iniciado: false,
-      f: [], ext: null, sent: 0, inv: 0, t: 0, acc: [], passoMax: 0, amostras: [], cortou: false });
+      f: [], ext: null, sent: 0, inv: 0, t: 0, acc: [], passoMax: 0, amostras: [], cortou: false,
+      g: tipo === 'legado' ? T.gA : T.g, pv: T.p, pAb: {}, gAb: {}, aberturas: 0, fechou: 0, semCorte: 0, quadrosAbertos: 0, kMax: 1, abertos: [] });
   }
   const gol = { ativo: false, t: 0 };
   let geral = false, corte = true, quadro = 0;
@@ -186,7 +187,15 @@ async function coletar(modo, sem, rastro = null, telas = TELAS) {
     for (const k of cams) {
       const { T } = k;
       if (k.tipo === 'nova') {
-        k.cortou = EQ.focoTV(k.E, k.est, alvo, T.p, T.g, T.W, dt, corte || !k.iniciado);
+        // (item 87) o tiro livre longe: a TV abre só o necessário, pelo corte (a mesma conta do camera.js: abrirTV)
+        const kAntes = k.E.k ?? 1;
+        k.pv = EQ.abrirTV ? EQ.abrirTV(k.E, alvo, T.p, T.asp, T.pequena, true, k.pAb) : T.p;
+        const corteK = !!(EQ.abrirTV && k.E.corteAbre);
+        k.g = k.pv === T.p ? T.g : EQ.geometriaTV(k.gAb, k.pv, T.asp, T.pequena);
+        if (corteK) { if (k.E.k > 1) k.aberturas++; else k.fechou++; }
+        if ((k.E.k ?? 1) !== kAntes && !corteK) k.semCorte++;
+        if (k.E.k > 1) { k.quadrosAbertos++; k.kMax = Math.max(k.kMax, k.E.k); }
+        k.cortou = EQ.focoTV(k.E, k.est, alvo, k.pv, k.g, EQ.larguraVista(k.pv, T.pequena), dt, corte || corteK || !k.iniciado);
         // CAM_TRACO=<chave>:<de>-<até> (diagnóstico): o foco quadro a quadro da TV nova nessa tela e nesses ticks
         if (process.env.CAM_TRACO) {
           const [ch, fx] = process.env.CAM_TRACO.split(':'), [de, ate] = fx.split('-');
@@ -212,7 +221,7 @@ async function coletar(modo, sem, rastro = null, telas = TELAS) {
       if (k.f.length === 3) {
         const [a0, a1, a2] = k.f;
         const ax = (a2[0] - 2 * a1[0] + a0[0]) / dt / dt, az = (a2[1] - 2 * a1[1] + a0[1]) / dt / dt;
-        const gg = k.tipo === 'nova' ? T.g : T.gA;
+        const gg = k.g;
         k.acc.push(Math.hypot(ax, az) / Math.hypot(gg.D, gg.H) * 180 / Math.PI);
         if (process.env.CAM_ACC && k.tipo === 'nova' && k.acc[k.acc.length - 1] > +process.env.CAM_ACC) console.error(`ACC ${modo}:${sem} ${k.T.chave} tick ${m.tick} ${k.acc[k.acc.length - 1].toFixed(1)}°/s² foco ${a0.map(v => v.toFixed(3))} → ${a1.map(v => v.toFixed(3))} → ${a2.map(v => v.toFixed(3))} v ${k.est.vx.toFixed(2)},${k.est.vz.toFixed(2)} lim x ${k.E.lim?.x0.toFixed(2)}..${k.E.lim?.x1.toFixed(2)} z ${k.E.lim?.z0.toFixed(2)}..${k.E.lim?.z1.toFixed(2)} limX ${k.E.limX.toFixed(2)} limZ ${k.E.limZ0.toFixed(1)}..${k.E.limZ1.toFixed(1)} duro ${k.E.duro} wA ${k.E.wA.toFixed(2)} bola ${b.x.toFixed(2)},${b.y.toFixed(2)},${b.z.toFixed(2)} vb ${m.bola.v.x.toFixed(1)},${m.bola.v.y.toFixed(1)},${m.bola.v.z.toFixed(1)} posse ${m.posse} voo ${!!m.voo} parada ${m.parada?.tipo ?? '-'}/${m.parada?.rolou ?? '-'}`);
       }
@@ -226,7 +235,7 @@ async function coletar(modo, sem, rastro = null, telas = TELAS) {
       for (const k of cams) {
         if (k.tipo !== 'nova') continue;
         const c = marcas[k.T.chave].get(m.tick);
-        if (c) rastroOut.push({ tela: k.T.chave, tick: m.tick, d: Math.hypot(k.est.x - c.x, k.T.p.altura - c.y, k.est.z + k.T.p.distancia - c.z) });
+        if (c) rastroOut.push({ tela: k.T.chave, tick: m.tick, d: Math.hypot(k.est.x - c.x, k.pv.altura - c.y, k.est.z + k.pv.distancia - c.z) });
       }
       if (m.tick >= fimRastro) break;
     }
@@ -243,7 +252,7 @@ async function coletar(modo, sem, rastro = null, telas = TELAS) {
       const noPe = m.posse != null && !m.voo ? 1 : 0;
       const zona = naArea ? 3 : dA <= 35 ? 2 : dA <= 70 ? 1 : 0;
       for (const k of cams) {
-        const { T } = k, g = k.tipo === 'nova' ? T.g : T.gA, fx = k.est.x, fz = k.est.z;
+        const { T } = k, g = k.g, fx = k.est.x, fz = k.est.z;
         EQ.projetarTV(g, fx, fz, b.x, b.y, b.z, _n);
         if (process.env.CAM_FORA && rol && k.tipo === 'nova' && !dentro(_n)) console.error(`FORA ${modo}:${sem} ${T.chave} tick ${m.tick} ndc ${_n.x.toFixed(2)},${_n.y.toFixed(2)} foco ${fx.toFixed(1)},${fz.toFixed(1)} v ${k.est.vx.toFixed(1)},${k.est.vz.toFixed(1)} bola ${b.x.toFixed(1)},${b.y.toFixed(1)},${b.z.toFixed(1)} vb ${m.bola.v.x.toFixed(1)},${m.bola.v.y.toFixed(1)},${m.bola.v.z.toFixed(1)} duro ${k.E.duro} wA ${k.E.wA.toFixed(2)} voo ${!!m.voo}`);
         const s = [rol, _n.ok ? _n.x : NaN, _n.ok ? _n.y : NaN, noPe, zona, naArea, dGol];
@@ -260,6 +269,8 @@ async function coletar(modo, sem, rastro = null, telas = TELAS) {
         // o chão debaixo da bola no quadro e a bola acima da altura que cabe (a TV não inclina: R1 da revisão)
         s.push(dentro(EQ.projetarTV(g, fx, fz, b.x, 0, b.z, _n)) ? 1 : 0, b.y > T.yCabe ? 1 : 0);
         k.amostras.push(s);
+        // (item 87) com a TV aberta: a área inteira do gol atacado, o controlado e a mediana dos jogadores no quadro (px)
+        if (k.tipo === 'nova' && k.E.k > 1 && alvo.parada) k.abertos.push([areaNoQuadro(g, fx, fz, (alvo.parada.x >= 0 ? 1 : -1) * MX).inteira ? 1 : 0, hc, hs.length ? hs[hs.length >> 1] : NaN, k.E.k]);
       }
     }
     if (acabou) break;
@@ -268,7 +279,8 @@ async function coletar(modo, sem, rastro = null, telas = TELAS) {
   const out = { modo, sem, passos: m.tick, cams: {} };
   for (const k of cams) {
     k.acc.sort((a, c) => a - c);
-    out.cams[`${k.T.chave}-${k.tipo}`] = { inv: k.inv, t: k.t, accP999: k.acc[Math.floor(0.999 * (k.acc.length - 1))] ?? NaN, accMax: k.acc[k.acc.length - 1] ?? NaN, passoMax: k.passoMax, amostras: k.amostras };
+    out.cams[`${k.T.chave}-${k.tipo}`] = { inv: k.inv, t: k.t, accP999: k.acc[Math.floor(0.999 * (k.acc.length - 1))] ?? NaN, accMax: k.acc[k.acc.length - 1] ?? NaN, passoMax: k.passoMax, amostras: k.amostras,
+      aberturas: k.aberturas, fechou: k.fechou, semCorte: k.semCorte, quadrosAbertos: k.quadrosAbertos, kMax: k.kMax, abertos: k.abertos };
   }
   return out;
 }
@@ -714,22 +726,32 @@ if (!SO || SO === 'G') {
       if (ar.inteira && bo) ok2++; else d2.push(`${sx > 0 ? '+' : '−'}x ${sz > 0 ? 'cá' : 'lá'}: |NDC| ${f2(ar.pior)}${bo ? '' : ', bola fora'}`);
     }
     reg(`G2 ${T.nome}: escanteio na TV (os 4 cantos): a área inteira, o gol e a bola no quadro`, `${ok2}/4${d2.length ? ` (${d2.join('; ')})` : ''}`, '4/4', ok2 === 4);
-    // G3: o tiro livre na TV, de 18 a 35 m da linha (z ±25): a bola e o gol sempre; a área inteira até onde cabe na
-    // largura do quadro sem abrir o plano (no celular, 42 m no foco: até ~29 m da linha; no PC, a grade toda — de 30 a 35 m
-    // o canto da linha de fundo do lado de cá fica de fora no celular, informativo)
-    const ateArea = T.pequena ? 29 : 35;
-    let n3 = 0, ok3 = 0, n3a = 0, ok3a = 0, n3b = 0, ok3b = 0, pior3 = 0;
+    // G3: o tiro livre na TV (a montagem feita), de 18 a 35 m da linha (z ±25): a bola e o gol sempre e a área inteira — de 30 a
+    // 35 m (item 87) a TV ABERTA só o necessário (enquadramento.js aberturaParada: no celular, 42 m no foco, a área não cabia em
+    // 38% da grade de 30–35 m; a base, sem a abertura, fica com o plano de sempre); com a TV aberta, k ≤ kMax e o jogador de
+    // 1,8 m na bola e na marca do pênalti (px CSS na altura da tela)
+    let n3 = 0, ok3 = 0, n3a = 0, ok3a = 0, n3b = 0, ok3b = 0, pior3 = 0, nAb = 0, kMx = 1;
+    const pxAb = [], pxMarca = [];
     for (const sx of [1, -1]) for (let dl = 18; dl <= 35; dl += 1) for (let z = -25; z <= 25; z += 2.5) {
       const a = alvoVazio(); a.bx = sx * (MX - dl); a.bz = z; a.jx = a.bx - sx * 3; a.jz = z; a.dir = sx;
-      a.temParada = true; a.parada = { tipo: 'tiroLivre', x: a.bx, z, dir: sx };
-      const f = emRegime(T, a), ar = areaNoQuadro(T.g, f.x, f.z, sx * MX), bo = bolaNoLimite(T.g, f.x, f.z, { x: a.bx, y: 0.11, z }, { x: 1, baixo: -1, cima: 1 });
+      a.temParada = true; a.parada = { tipo: 'tiroLivre', x: a.bx, z, dir: sx, montada: true };
+      const k = EQ.aberturaParada ? EQ.aberturaParada(a, T.p, T.asp, T.pequena) : 1;
+      const pk = k === 1 ? T.p : EQ.perfilAjustado({}, T.p, k, k), gk = k === 1 ? T.g : EQ.geometriaTV({}, pk, T.asp, T.pequena);
+      const f = emRegime({ ...T, p: pk, g: gk, W: EQ.larguraVista(pk, T.pequena) }, a), ar = areaNoQuadro(gk, f.x, f.z, sx * MX), bo = bolaNoLimite(gk, f.x, f.z, { x: a.bx, y: 0.11, z }, { x: 1, baixo: -1, cima: 1 });
       n3++; if (bo && ar.traves === 4) ok3++;
-      if (dl <= ateArea) { n3a++; if (ar.inteira && bo) ok3a++; else pior3 = Math.max(pior3, ar.pior); }
+      if (dl < 30) { n3a++; if (ar.inteira && bo) ok3a++; else pior3 = Math.max(pior3, ar.pior); }
       else { n3b++; if (ar.inteira && bo) ok3b++; }
+      if (k > 1) {
+        nAb++; kMx = Math.max(kMx, k);
+        const alt = (x, zz) => { EQ.projetarTV(gk, f.x, f.z, x, 0, zz, _n); EQ.projetarTV(gk, f.x, f.z, x, 1.8, zz, _n2); return Math.abs(_n2.y - _n.y) / 2 * T.h; };
+        pxAb.push(alt(a.bx, z)); pxMarca.push(alt(sx * (MX - C.CAMPO.marcaPenalti), 0));
+      }
     }
     reg(`G3 ${T.nome}: tiro livre na TV a 18–35 m da linha (${n3} pontos): a bola e o gol no quadro`, `${f1(pct(ok3, n3))}%`, '100%', ok3 === n3);
-    reg(`G3 ${T.nome}: … a área inteira, a 18–${ateArea} m (${n3a} pontos)`, `${f1(pct(ok3a, n3a))}%${pior3 ? ` (pior |NDC| ${f2(pior3)})` : ''}`, '≥ 95%', ok3a >= 0.95 * n3a);
-    if (n3b) reg(`G3 ${T.nome}: … a área inteira, a ${ateArea + 1}–35 m (${n3b} pontos)`, `${f1(pct(ok3b, n3b))}%`, '(não cabe sem abrir o plano)', null);
+    reg(`G3 ${T.nome}: … a área inteira, a 18–29 m (${n3a} pontos)`, `${f1(pct(ok3a, n3a))}%${pior3 ? ` (pior |NDC| ${f2(pior3)})` : ''}`, '≥ 95%', ok3a >= 0.95 * n3a);
+    reg(`G3 ${T.nome}: … a área inteira, a 30–35 m (${n3b} pontos; item 87: a TV aberta em ${nAb}, k até ${f2(kMx)})`, `${f1(pct(ok3b, n3b))}%`, `≥ 95%; k ≤ ${f2(Q.abre?.kMax ?? 1)}`, ok3b >= 0.95 * n3b && kMx <= (Q.abre?.kMax ?? 1) + 1e-9);
+    if (nAb) reg(`G3b ${T.nome}: com a TV aberta, o jogador de 1,8 m na bola / na marca do pênalti (px CSS): mínimo e mediana`,
+      `${f1(Math.min(...pxAb))} / ${f1(q(pxAb, 0.5))} px; ${f1(Math.min(...pxMarca))} / ${f1(q(pxMarca, 0.5))} px`, T.pequena ? 'mediana ≥ 30 px' : 'informativo', T.pequena ? q(pxAb, 0.5) >= 30 && q(pxMarca, 0.5) >= 30 : null);
     // G4: a projeção fechada contra a 4×4
     const pose = {}, o = {};
     let pior4 = 0, n4 = 0;
@@ -1009,6 +1031,18 @@ if (!SO || SO === 'P') {
       reg(`M9 ${tag}: atraso no sentido da bola com ela a ≥ 8 m/s (${N.nRap}), p90`, `${ab(o => o.lagP90)} m`, `≤ ${f1(m9)} m`, N.lagP90 <= m9);
       reg(`M10 ${tag}: vai e volta (inversões do foco em x > 1 m)`, `${ab(o => o.inv)}/min`, `≤ o legado + 1 (${f1(L.inv + 1)})`, N.inv <= L.inv + 1);
       reg(`M11 ${tag}: aceleração do olhar fora dos cortes, p99,9 (pior partida); máximo; maior passo do foco`, `${f1(N.accP999)}°/s²; ${f1(N.accMax)}°/s²; ${f2(N.passoMax)} m (legado ${f1(L.accP999)}; ${f1(L.accMax)}; ${f2(L.passoMax)})`, '≤ 200; ≤ 400; ≤ 1,2 m', N.accP999 <= 200 && N.accMax <= 400 && N.passoMax <= 1.2);
+      // (item 87) o tiro livre longe (30–35 m da linha) com a montagem feita: a TV abre só pelo corte, k ≤ kMax; com ela aberta, a
+      // área inteira e os jogadores no quadro (mediana)
+      {
+        const Lc = res.filter(r => r.modo === modo).map(r => r.cams[`${T.chave}-nova`]), ab87 = Lc.flatMap(c => c.abertos ?? []);
+        const nAb = Lc.reduce((a, c) => a + (c.aberturas ?? 0), 0), nFe = Lc.reduce((a, c) => a + (c.fechou ?? 0), 0), sc = Lc.reduce((a, c) => a + (c.semCorte ?? 0), 0);
+        const kM = Math.max(1, ...Lc.map(c => c.kMax ?? 1)), kMaxQ = Q.abre?.kMax ?? 1;
+        const inteira = pct(ab87.filter(a => a[0]).length, ab87.length), hMedA = q(ab87.map(a => a[2]), 0.5), hCtrlA = q(ab87.map(a => a[1]), 0.5);
+        reg(`A87 ${tag}: o tiro livre longe na TV — aberturas e fechamentos (todos pelo corte), k máximo; com ela aberta (${ab87.length} amostras): a área inteira, o controlado e os jogadores (mediana)`,
+          `${nAb} aberturas, ${nFe} fechamentos, ${sc} sem corte; k ${f2(kM)}; ${ab87.length ? `área inteira ${f1(inteira)}%, controlado ${f1(hCtrlA)} px, jogadores ${f1(hMedA)} px` : 'nenhuma amostra aberta'}`,
+          `0 sem corte; k ≤ ${f2(kMaxQ)}${cel ? '; ≥ 95%; o controlado ≥ 30 px (os jogadores, informativo)' : ''}`,
+          sc === 0 && nFe <= nAb && kM <= kMaxQ + 1e-9 && (!cel || !ab87.length || (inteira >= 95 && hCtrlA >= 30)));
+      }
       if (cel) {
         reg(`R1 ${tag}: controlado, mediana (o p10 informativo)`, `${f1(L.hCtrl)} → ${f1(N.hCtrl)} px (p10 ${f1(L.hCtrlP10)} → ${f1(N.hCtrlP10)}; todos ${f1(L.hMed)} → ${f1(N.hMed)})`, '≥ 34 px', N.hCtrl >= 34);
       } else reg(`R1c ${tag}: controlado, mediana`, `${f1(L.hCtrl)} → ${f1(N.hCtrl)} px`, '≥ 43 px', N.hCtrl >= 43);

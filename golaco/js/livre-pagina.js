@@ -55,7 +55,9 @@ html.em-livre #menu .btn-camera-livre {
   white-space: nowrap; outline: 0;
 }
 html.em-livre #menu .btn-camera-livre:focus-visible, html.em-livre #menu .btn-camera-livre.selecionado { outline: 2px solid var(--p-verde-cl); outline-offset: 1px; }
-@media (max-height: 480px) and (max-width: 600px) { html.em-livre #menu .btn-camera-livre { height: 30px; } }`;
+@media (max-height: 480px) and (max-width: 600px) { html.em-livre #menu .btn-camera-livre { height: 30px; } }
+/* (item 99) os alvos com 44 px onde há lugar: as Opções a partir de 386 px de altura (estilo.css, bloco do item 99) */
+@media (max-height: 480px) and (min-height: 386px) { html.em-livre #menu .btn-camera-livre { height: 44px; } }`;
 const CHAVE_CAM = 'cameraLivre', CHAVE_AJUSTE = 'cameraAjuste';
 
 /** Lê a escolha (visão do humano) e a põe nos limites: meu time 1–10 de linha, o adversário 0–10; goleiros booleanos. */

@@ -879,7 +879,7 @@ Constantes em `config.js COMEMORACAO`.
   na TM Cond 800 (o `--f-disp`; cabe inteiro também em 568×320 pro, onde a Inter de antes cortava "Eduardo Pa…"), o número vai
   na pílula depois de um filete (1,3 × a sigla, TM Cond 800 `tabular-nums` — revisão V3) e a coluna fica centrada na altura da
   foto; o pé da foto escurece até a cor do fundo do cartão (42% de baixo: some a maior parte da camisa de outro clube, mas as
-  listras logo abaixo do queixo continuam — revisão V2; o enquadramento foto a foto é o item 112). Sem minuto nem "GOL"; sem
+  listras logo abaixo do queixo continuam — revisão V2; desde o item 112, só 26% de baixo na foto enquadrada, abaixo). Sem minuto nem "GOL"; sem
   foto, só o texto numa linha da ALTURA DO PLACAR (`--placar-h`, agora no pé da tela; as letras 0,6/0,55 × a altura — revisão
   V4) — nada desenhado no lugar. **Medidas** (item 126; as variáveis no PAI, `.comemoracao`, porque o "Pular" também as usa):
   foto `--ag-foto: clamp(56px, 7.2vh, 76px)` e `--ag-pad: clamp(7px, 0.9vh, 9px)` no PC, `clamp(40px, 12vh, 48px)` e 5 px no
@@ -918,6 +918,27 @@ Constantes em `config.js COMEMORACAO`.
   sem, o molde das tarjas (`css/estilo.css`). `hud.autorGol(spec | null)`, `hud.autorGolSai()`, `hud.autorGolEstado` (as
   caixas do LAYOUT, sem o translateX da animação: funciona com `bottom`/`right`). O selo "Conexão instável" do online continua
   escondido na comemoração pela tela limpa da cena (o cartão já não divide o canto de cima com ele).
+- **A foto enquadrada FOTO A FOTO pela caixa do rosto (item 112, revisão V2 do item 31; `PESQUISA-ESTADIO.md` §10.1, parte "Item
+  112")**: fora do jogo, `tools/rostos-reais/quadro_fotos.py` (o YuNet do OpenCV Zoo, MIT; confiança ≥ 0,8; com mais de um rosto, o
+  maior pesado pelo centro) grava a caixa do rosto de cada foto do TM (`legacy-total-match/assets/jogadores`, 5.000 de 5.017) em
+  `assets/tm/fotos-quadro/<liga>.json` = `{"v": 1, "n", "clubes": {"<clube>": {"<jogador>": "xxqqww"}}}` (o centro do rosto em x, o
+  QUEIXO em y — o fundo da caixa do YuNet — e a largura do rosto, 2 dígitos hexadecimais cada, 0–255 = 0–1 do lado da foto, que é
+  quadrada), pela foto `<liga>-<clube>__<jogador>.jpg`; 30 ligas, 1–11 KB crus cada (136 KB no total). Na página (só `?tm` pro, depois
+  do `pronto`; nunca no download inicial nem na pré-carga — `teste-carga`): o `main.js agendarFotosTM` pede, junto com as fotos, o
+  índice só das ligas das fotos do pedido (`tm-fotos.js ligasDasFotos` e `criarQuadros`: uma promessa por liga, nunca rejeitada,
+  prazo de 4 s) e a foto só fica PRONTA com o índice da liga dela resolvido (nunca entra com o quadro de antes e pula depois). `tm-fotos.js` (puro):
+  `chaveDaFoto(u)` (a chave pelo `/assets/jogadores/<chave>.jpg`; data:, outra pasta → null), `quadroDaFoto(u, índice)` → `{x, q, w}`
+  ou null, `enquadrar(qd, aspecto)` → `{l, t, lw, lh}` em % do quadro e `estiloQuadro` (o `left/top/width/height` da `<img>`, a classe
+  `.fq` tira o object-fit e o scale). A conta (`QUADRO`): o rosto a 0,40 da largura (≈ 50% na régua do Haar, ~1,24× a caixa do
+  YuNet), crescendo até 0,52 quando só assim o queixo desce ao alvo (o rosto alto na foto); o queixo a 0,72 da altura; a foto sempre
+  COBRE o quadro (nunca o fundo à vista: o close fica com o rosto maior, o rosto baixo na foto com o queixo mais baixo — não há camisa
+  abaixo dele) e aproxima no máximo 2,4×. O cartão do autor (quadro 1:1: `main.js dadosAutorGol` → `spec.fotoEstilo` → `hud.autorGol`,
+  `.ag-foto.enquadrada` com o degradê só nos 26% de baixo) e as fichas da tela antes do jogo (o miolo `round(r × 0,9) − 3` × `r − 3`:
+  `criarPrepartida({…, estiloFotoDe(id, aspecto)})`, no `htmlFicha` e no `fotoChegou`). Sem o quadro (a importada da carreira
+  própria, as 17 fotos sem rosto confiável, a foto de fora do índice) e sem o índice: o CSS de antes. Testes: `teste-foto-quadro`
+  (Node, padrão), `teste-comemoracao-tela` J1–J2 e H18, `teste-prepartida-tela` E22e (e o E22a sem `.fq` na rota de fora do índice).
+  A API `__golaco.tm.fotos`: `de(id).quadro`, `quadros`, `ligas`; o cartão `comemoracao.cartaoTela.enquadrada`. Refazer o
+  índice quando o TM trocar ou acrescentar fotos (o Q1 cobra ≥ 98% com o quadro).
 - **Fotos da edição pro (item 31)**: `js/tm-fotos.js` (puro, fora do fecho, só por `import()` com `?tm` e `edicao: 'pro'`,
   depois do `pronto`: `main.js agendarFotosTM`, `requestIdleCallback` com 1,5 s de teto) — `fotosDoPedido(pedido, TM.mapa,
   location.origin)` lê o campo `foto` do PRÓPRIO pedido pelo lado + `tmId` (o `tm-times.js` não o vê: hash igual) e
@@ -1814,7 +1835,8 @@ de carrinho"). Da PESSOA pelo botão; desde o item 75 também da IA (a parte "O 
 em `config.js DEFESA_HUMANO.carrinho` (o corpo e o contato) e `FALTAS.carrinho` (a Regra 12). As escolhas de produto com a
 recomendada aplicada: "CARRIN." no toque; quem sofre o carrinho da pessoa cai e levanta (item 76, a parte "A queda" abaixo); sem "levantar rápido"; vale em toda bola baixa (condutor,
 passe, bola livre, chute) e parado (o impulso de 3 m/s); L/X na defesa = carrinho, com a bola alta = lançamento; o vermelho
-direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não tocou a bola quando o outro tocou.
+direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não tocou a bola quando o outro tocou; quem vê o carrinho
+da pessoa chegando pula a perna, e a falta antes da bola só sai quando ele não pula a tempo (item 80, a parte "A esquiva").
 - **O plano e o quadro** (`js/carrinho.js`, puro, folha: só `config.js`, `matdet.js`, `mat.js`; nada sorteia). No aperto,
   `montarCarrinho(j, tick, {bola, prever})` grava o PLANO inteiro em `j.carrinho` (declarado `undefined` na forma única do
   jogador), como o `j.mergulho`: `tick0`; centro, velocidade, rumo e quadril no aperto; a direção travada `ux, uz`;
@@ -1990,6 +2012,40 @@ direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não toc
   empurrão de uma a punha na outra). SEM efeito de jogo: nenhum evento, toque, posse, sorteio, tempo no chão ou marca no plano. O
   corpo de pé e o carrinho da IA continuam sem bater na bola parada (a partida IA × IA não muda). Medida: `teste-queda` M e
   `teste-carrinho` E6.
+- **A esquiva** (item 80 da FILA, categoria F; `PESQUISA-ETAPA4.md` §23; constantes em `config.js DEFESA_HUMANO.carrinho.esquiva`):
+  quem VIU o aperto do carrinho da PESSOA pula a perna que chega. No canhão a falta antes da bola passava da real (a perna forçada num
+  instante fixo e o condutor que nunca pulava); a Regra 12 não muda (o C6): muda o contato, que deixa de acontecer quando ele pula a
+  tempo.
+  - **Quem viu** (`defesa.js quemVeOAperto`, no aperto do `carrinho()` da pessoa): os adversários de linha (fora do goleiro, do
+    parado e do marcador) a ≤ `alcance` 8 m de quem desliza e com ele a ≤ `visao` 1,8 rad (103°) do rumo deles — por trás (o
+    condutor de costas protegendo a bola) não vê. Os ids vão no plano: `c.veem` (declarado `null` no `montarCarrinho` e no
+    `montarQueda`; o carrinho da IA fica `null`: a partida IA × IA não muda).
+  - **Quando pula** (`defesa.js esquivaCarrinho`, no fim do passo depois do `contatosHomemCarrinho`; nada sorteia): para cada
+    carrinho com `veem`, ainda na janela do homem, cada um que viu, de pé (sem carrinho, queda, pulo — nem planejado — nem a
+    barreira) e sem ter levado a perna, depois da reação dele (`reacao` 0,25 → 0,19 s pela agilidade 40 → 90: a do goleiro ao chute).
+    A passagem prevista (`passagemPrevista`): a pose dele de agora levada pela velocidade dele contra as 6 cápsulas do quadro (puro
+    no tempo), a folga ≤ `zona` 0,05 m, de n0 a n1 ticks, até `prever` 0,75 s ou a janela fechar. O voo põe o tornozelo `livre`
+    0,25 m acima do de pé do tick K_LIVRE ao 2·NR − K_LIVRE: ele sai do chão quando o meio da passagem chega ao meio do voo
+    ((n0 + n1) ≤ 2·NR + 1) ou no último tick que ainda dá (n0 ≤ K_LIVRE + 1); com n0 < K_LIVRE é tarde — o contato e a Regra 12.
+    Evento `esquiva {id, de}` (nenhum leitor de hoje o conta).
+  - **O pulo** (`cabeceio.js planejarEsquiva`): o MESMO plano do pulo do cabeceio (`j.cab`), com `cabeceio` false e `esquiva` true —
+    então tudo que o pulo já fazia vale (no ar ele não domina nem toca a bola, o `congela` do apito, o `teleportar`, as cópias das
+    cenas e o assentar, o mocap e o físico); sai do chão no próximo passo (td = m.tick, sem contramovimento), o quadril sobe `h`
+    0,18 m (o voo de 0,4 s, 24 ticks) a partir do de agora (`hq`; `anim.js`), os pés `h + dobra` (0,43 m; `pesNoAr`: os joelhos
+    encolhidos), com a velocidade e o rumo que ele tinha (`sairDoChao` e `passoCorpoNoAr` pulam o ponto, o `longe`, o teto
+    `vSaida` e o giro para a bola); o tronco não vai à bola (`quadroPulo`: `w` e `arco` 0) e os braços abrem `braco` 0,6 do do
+    cabeceio, de volta no pouso. A pose do pulo vale do 1º tick no ar ao POUSO (no tick da decisão, `td`, e depois do pouso a
+    altura do quadril é a da passada, com o teto de subida: sem o amortecer do cabeceio — com os dois pés plantados e o corpo a
+    5–7 m/s ele afundava o quadril e o soltava de uma vez); o plano fica até `folga` 0,3 s depois do pouso (`tf`) só para a
+    trombada (abaixo). A física confere o que se desenha: a perna no homem é a pose (as pernas no alto), como sempre.
+  - **Por cima de quem está no chão** (`sim.js colisaoCorpos`, `esquivaSobre`): na esquiva, do 1º tick no ar ao fim da folga
+    depois do pouso, ele não tromba com quem está no carrinho ou na queda (o disco de quem desliza o empurrava para trás no ar, os
+    pés iam ao pouso previsto e o quadril desabava 0,5 m; pousando em cima do disco de quem está deitado, saía empurrado 0,24 m num
+    tick). Com quem está de pé, a trombada de sempre.
+  - **A perna que o pega no voo ou no pouso o derruba** (item 76): o `podeCair` aceita quem está no ar na esquiva (no pulo do
+    cabeceio, não); a queda sai da pose do pulo (`pose0` e o `h0` são os do pulo) e o plano do pulo fica até o passo seguinte — o
+    `sim.js` o tira quando a queda passa a valer no desenho (no tick do contato o `carrinhoAtivo` ainda é falso).
+  - Só o carrinho da pessoa: o da IA (item 75) não tem `veem` (a pessoa que conduz não pula o carrinho da IA: fica para outra vez).
 - **Online**: o bit 256 vai nos bytes 3–4 da entrada de 9 bytes (`online.js`) sem mudança; a simulação é a mesma nos dois
   aparelhos (só `MD`, sorteios pelo `m.rng`, as guardas do disparo valem sem a fase da página, dois carrinhos sem depender da
   ordem). Junto, a correção de um defeito publicado: `entradaValida` aceita PARADINHA e PULINHO no byte 5 (antes o pacote com
@@ -2012,7 +2068,11 @@ direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não toc
   `teste-dois-humanos` C4, `teste-math-proibido` (o bit na LISTA) e `teste-hud-minimo` H1 (com 2 casas). Desde os itens 76 e 79,
   `teste-queda` (padrão: 0 a estrutura; A a física da queda; P a pose e o corpo novo; C o canhão — quem cai, as travas, as pernas
   cruzadas; M a bola morta no corpo deitado; E1 o carrinho da IA não derruba; G as cenas) e o E6 do `teste-carrinho` (a perna sólida
-  para a bola morta).
+  para a bola morta). Desde o item 80, a parte Q do `teste-carrinho` (no canhão C; na base reprova com "não existe"): Q0 o plano da
+  pessoa traz o `veem`; Q1 o condutor pula (≥ 20 em 16 estados); Q2 só quem viu o aperto (exato); Q3 nunca antes da reação (exato);
+  Q4 com os pés no alto a perna não o pega (≤ 5%, pela prova); Q5 a pelve desenhada de quem pula não salta mais de 0,1 m por tick
+  (o pulo do cabeceio na partida: p99,9 0,188 m; a corrida: p99,99 0,073 m); Q6 PAREADO — cada caso também sem a esquiva (a cópia logo depois do aperto com o `veem` vazio): as
+  faltas evitadas passam das criadas pela prova do sinal; o C4 com e sem ela, informativo contra a Wyscout.
 
 ### Bolas paradas (Regras 13, 15 e 16) e disputa pelo alto
 Pedido do dono (seção 8). Tudo só com `m.partida`: o treino fica bit a bit igual (`hash-igual`).
@@ -2443,11 +2503,13 @@ fica parado como antes (no online o jogo anda, de propósito: a IA joga pelo meu
   a volta de um submenu no celular: a largura do cartão [400, 400, 332…] → [332…] e 2–3 → 0 erros de laço do ResizeObserver.
 - **Fica** (fora da v1, anotado; FILA itens 93–99): o tempo do `teste-pausa-tela` no `tempos-ci.mjs` (330 s, estimado aqui:
   acertar pelo log do CI; item 93); a Ajuda no estilo novo (continua janela e rola no celular como antes; item 94); a câmera de
-  bastidores (o close do controlado, como os "Matchday Menus" do FC 24; render; item 95); desenhar o 3D só na mudança com a
+  bastidores (o close do controlado, como os "Matchday Menus" do FC 24; render; item 95 — FEITO: contrato "A pausa: os alvos de 44
+  px, as setas nos ciclos e os bastidores"); desenhar o 3D só na mudança com a
   pausa aberta (mexe no laço; item 96); o fôlego e o capitão no campinho (o jogo não tem fôlego dinâmico; o capitão só existe na
   fila do pré-jogo, `cortejo.js`; item 97); no online, o contador da pausa combinada dentro da pausa, o "Toque de novo: sair"
   que diz "Toque" também com o mouse e o teclado, e o online nas telas 16:10 e 5:4 do PC no teste (item 98); os alvos de toque
-  de 28–44 px no celular, abaixo dos 44 da Apple (revisão F7: decisão do dono, "Depende do dono" 18; item 99).
+  de 28–44 px no celular, abaixo dos 44 da Apple (revisão F7: decisão do dono, "Depende do dono" 18; item 99 — FEITO com a opção
+  (b), 44 onde há lugar: o mesmo contrato).
 - **Limite**: 568×320 está no limite — 8 linhas de 28,6 px no 1º nível e um cartão de ~236×217 (desde o item 125 sem o
   cabeçalho: o campo 236×200, a letra das fichas 10 px e, com os nomes longos do TM, 3 nomes de 10 letras ainda com "…"). Item
   novo no 1º nível (ou modo novo com mais itens) pede rever a conta, ou entrar num submenu.
@@ -2641,7 +2703,9 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   CIMA do busto (a reserva: sem foto, com erro, no regime de emergência sem rosto), recortada pelo chanfro — a ficha não muda de
   medida (L1 do `teste-prepartida` intocado). As fotos chegam depois do `pronto` e trocam o busto ficha a ficha (fade de 0,2 s),
   sem refazer a tela. As cartas da escalação do pré-jogo (item 29) ficam sem foto (não cabem no celular: item 110); as fichas
-  não têm o degradê do pé da foto do cartão do autor (item 112). Teste: `teste-prepartida-tela` E22 (`--so fotos`).
+  não têm o degradê do pé da foto do cartão do autor. Desde o item 112 a foto com o quadro do rosto vai ENQUADRADA (`.fq`, o
+  `estiloFotoDe(id, aspecto)` da página; contrato "Comemoração do gol", parte "A foto enquadrada FOTO A FOTO"). Teste:
+  `teste-prepartida-tela` E22 e E22e (`--so fotos`).
 - **Item 125 (05/11, PR #621; contrato "Sistema tipográfico")**: a competição, os nomes dos times (CAIXA ALTA, 0,03 em), o
   horário (`tabular-nums`) e as abas/botões de baixo (o texto a 1,12 em do de antes, a caixa da aba igual; caixa normal SEM
   espaçamento extra — com 0,01–0,04 em os pequenos saíam "Per sonalizar", "Simul ar": revisão V-R6) na TM Cond 800; a
@@ -4066,8 +4130,18 @@ acusa o `config.js`, só o `CAMERA`, que a simulação não lê) e todo o resto 
   pelo alto) freava em x dividindo o teto com a bola em z, chegava à borda a 2,4 m/s e a guarda o parava num quadro (431°/s²,
   o teto 184; `teste-camera` P2 M11, com os chutes dos itens 26 e 27). Com a bola a < 5 m de profundidade da lente o limite da bola não vale no quadro.
 - **Bola parada na TV (`alvoTV`, `paradaComArea`).** O escanteio e o tiro livre a ≤ 35 m da linha atacada, sem rolar: P =
-  a bola, sem espaço à frente nem controlado, wA = 1 e o limite de x da área. O tiro livre de 30–35 m no celular (42 m no
-  foco) não cabe inteiro sem abrir o plano (a bola e o gol sim): G3 do teste-camera.
+  a bola, sem espaço à frente nem controlado, wA = 1 e o limite de x da área. **O tiro livre longe abre a TV (item 87;
+  `PESQUISA-ESTADIO.md` §18.2).** Com a montagem feita (`alvo.parada.montada`: o cobrador posto — o `preencherAlvo` lê o
+  `m.parada.cobrador`) e a bola a 30–35 m da linha atacada (`ENQUADRAMENTO.abre.de` a `paradaPerto`; `tiroLivreLonge`), a TV
+  abre SÓ o necessário: `aberturaParada` = o menor k de 1 a `abre.kMax` 1,25 (passos de 0,005) com que a área inteira (os 4
+  cantos e o alto das 2 traves a |NDC| ≤ 0,94) e a bola (na caixa do alvo) cabem com o foco em regime — o MESMO `alvoTV` no
+  corte, com o perfil × k (`perfilAjustado(p, k, k)`: a distância, a altura e a largura vista juntas, o ângulo e o fov iguais,
+  como o "afastar" do item 66); 1 quando já cabe, fora do caso ou quando nem 1,25 põe a área. `abrirTV(E, alvo, p, aspecto,
+  pequena, pode, out)` guarda a abertura em `E.k` (uma conta por bola parada: `E.kChave`) e marca `E.corteAbre` quando ela muda —
+  o `camera.js` CORTA nesse quadro: a montagem abre, o chute (a bola rolou) fecha. `pode` = a TV de jogo deitada (mistura 0,
+  sem o retrato, fora do Livre e sem a câmera da bola parada da pessoa: o tiro livre da pessoa é atrás do cobrador). No celular
+  (42 m no foco) a TV abre em 120 dos 252 pontos da grade de 30–35 m (k até 1,24: 52 m vistos no foco); no PC (47,7 m) em 16 (k
+  até 1,07). Só desenho (hash IGUAL; o `config.js` não muda: as constantes moram no `enquadramento.js`).
 - **O escanteio da pessoa (`CAMERA_ESCANTEIO`).** Atrás do cobrador e ALTO: 13 m atrás, 1,2 m de lado, 8 m de altura, a bola
   em 86% da altura do quadro e o alvo em 30%, fov 26–62°, a até 17 m da bola com a corrida (atrás do cobrador 6,5–13 m);
   a lente ≥ 2 m acima do que houver embaixo (`folgaCabeca`); dentro da caixa da arquibancada de cá ela não bloqueia (sai do
@@ -4084,8 +4158,9 @@ acusa o `config.js`, só o `CAMERA`, que a simulação não lê) e todo o resto 
   a bola saía do quadro de 0,3 a 0,9 s). No Modo Livre, contra o rumo da câmera dele no chão (`est.extra.yaw`: as de lado
   olham como a TV e cortam; Atrás e Jogador, pelo comprimento, misturam; revisão R5 — antes no Livre a volta misturava e a
   bola saía de 0,27 a 0,80 s: teste-camera-tela E8).
-- **API.** `cam.cortou` (o corte de verdade deste quadro: o pedido, o 1º quadro, a bola teletransportada, a volta oposta) e
-  `cam.enquadramento` ({novo, wA, lado, frente, parada, duro, limX}); `__golaco.bolaParadaDeTeste(tipo, {time, lado})`.
+- **API.** `cam.cortou` (o corte de verdade deste quadro: o pedido, o 1º quadro, a bola teletransportada, a volta oposta, a
+  abertura do item 87) e `cam.enquadramento` ({novo, wA, lado, frente, parada, duro, limX, k}); `__golaco.bolaParadaDeTeste(tipo,
+  {time, lado})`; `__golaco.bolaParada.tv` (o `cam.enquadramento` com o `cortou`).
 - **Metas** (as que reprovam; `teste-camera` P nas duas telas, demo 1–6 e 'passivo' 1–4, a TV nova e o legado nas MESMAS
   partidas): M1 a bola no miolo 50% × 50% ≥ 96% (demo) / ≥ 95% ('passivo'); M2 a bola fora do quadro, até a altura que cabe,
   ≤ 0,05%, e M2b o chão debaixo dela fora = 0; M3 |NDC x| p90 ≤ 0,30 / 0,32; M4 no meio-campo com a bola no pé u mediano
@@ -4094,12 +4169,16 @@ acusa o `config.js`, só o `CAMERA`, que a simulação não lê) e todo o resto 
   atraso p90 com a bola a ≥ 8 m/s ≤ 7,0 / 7,5 m; M10 o vai e volta ≤ o legado + 1 por minuto; M11 a aceleração do olhar p99,9
   ≤ 200°/s² e o máximo ≤ 400; R1 o controlado ≥ 34 px no celular 844×390 e ≥ 43 no PC (mediana); T o travado inteiro no quadro
   ≥ o legado − 1 ponto em cada posição; L a bola fora e a bola alta fora ≤ as da TV de antes; G1 e G2 100%, G3 a área inteira
-  ≥ 95% de 18 a 29 m (30–35 m informativo), G5 0 lente em sólido, a faixa da área ≥ 15% em ≥ 95% e o jogador na marca ≥ 18 px
+  ≥ 95% de 18 a 29 m e, com a TV aberta (item 87), de 30 a 35 m (k ≤ 1,25), G3b com ela aberta o jogador na bola e na marca do
+  pênalti ≥ 30 px no celular (mediana), A87 nas partidas a abertura só pelo corte, k ≤ 1,25 e, aberta, a área inteira ≥ 95% e o
+  controlado ≥ 30 px no celular, G5 0 lente em sólido, a faixa da área ≥ 15% em ≥ 95% e o jogador na marca ≥ 18 px
   no Golaço. Na página (`teste-camera-tela`): J1 ≤ 1,5 px da projeção e ≤ 0,2 m do Node, J2 a bola atrás do HUD 0, J3 a
   torcida com ≥ 1% da tela em ≥ 95% dos instantes, J4 ≥ 34 px, J5 ≤ a base + 2 chamadas e ≤ × 1,10 triângulos, A1 12/12, E2 a
-  faixa da área ≥ 18%, E3 os jogadores na área ≥ 18 / 32 px, E7 ≤ 40 chamadas e ≤ 130 mil triângulos, E8 e F1.
-- **Fica** (FILA item 87; as escolhas no "Depende do dono" 16): o tiro livre a 30–35 m no celular sem a área inteira; a TV que
-  gira (D5). Os itens 85 (a mesma TV na aproximada, no retrato e no plano 'fechada') e 86 (o `enquadrar` do Livre com a bola
+  faixa da área ≥ 18%, E3 os jogadores na área ≥ 18 / 32 px, E7 ≤ 40 chamadas e ≤ 130 mil triângulos, E8, F1 e K (item 87: o
+  tiro livre da IA a 33 e 34 m — a TV abre na montagem e volta no chute, os dois por corte; aberta, a área inteira, o gol e a
+  bola no quadro, o cobrador e os jogadores na área ≥ 30 px e a torcida ≥ 1% da tela no celular).
+- **Fica** (as escolhas no "Depende do dono" 16): a TV que gira (D5). O item 87 (o tiro livre a 30–35 m no celular) está FEITO
+  (acima). Os itens 85 (a mesma TV na aproximada, no retrato e no plano 'fechada') e 86 (o `enquadrar` do Livre com a bola
   alta) estão FEITOS (acima e no contrato "Modo Livre").
 - **Testes.** `teste-camera` (Node, padrão; S sintético a 60 e 30 qps — S8 a bola alta: o chão debaixo dela nunca sai do
   quadro —, G geometria — a área, o escanteio e o tiro livre na TV, a projeção, o escanteio da pessoa em 106 estádios —, P 10
@@ -6836,9 +6915,11 @@ Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se sepa
   submenu passa a se chamar "Partida e cenas"), dois botões de ciclo ‹ valor › (`data-ciclo`; `duracao-ciclo`: 3 → 4 → 5 → 6 → 8 →
   10; `dificuldade-ciclo`: Fácil → Normal → Difícil → Lenda; o toque ou o clique no TERÇO DA ESQUERDA volta um valor — v
   'anterior', `duracaoAnterior`/`nivelAnterior` —, o resto do botão, o Enter e o Ⓐ andam; revisão A3: o teclado e o controle só
-  andam, as setas continuam movendo o foco) e os comandos `duracao`/`dificuldade` (v) da API `__golaco.ajustes`. O item do 1º nível
-  mostra o que vale ("Modo de jogo · 4 min · Normal"; no TM "Partida e cenas · 6 min · Difícil"; revisão A2) — com a janela de até
-  480 px de altura (o celular deitado) só o nível ("Normal"): os dois cortavam em 568×320 e 640×360 (`hud.js escreverEstadoModo`).
+  andam, as setas continuam movendo o foco — desde o item 117, ← → MUDAM o valor com o foco no botão: contrato "A pausa: os alvos de
+  44 px, as setas nos ciclos e os bastidores") e os comandos `duracao`/`dificuldade` (v) da API `__golaco.ajustes`. O item do 1º nível
+  mostra o que vale ("Modo de jogo · 4 min · Normal"; no TM "Partida e cenas · 6 min · Difícil"; revisão A2) — no celular deitado
+  estreito só o nível ("Normal"): os dois cortavam em 568×320 e 640×360 (`hud.js escreverEstadoModo`; desde o item 117 a duração mora
+  num `<span class="estado-dur">` que o CSS tira abaixo de 720 px de largura — no TM, de 812).
   Com o pedido travando (`ajustesFixos`) a linha fica À VISTA e travada (`aria-disabled`, apagada, sem as setas, com o cadeado
   depois do valor; revisão A6 — antes sumia e a pessoa não via o nível). Escondida nos treinos, no Livre, nos Pênaltis, no online
   (o "Modo de jogo" some) e no fim do jogo do TM. O modo escolhido (`aria-pressed`) tem o FUNDO verde-escuro e não a borda verde,
@@ -6846,8 +6927,8 @@ Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se sepa
   480 px os 4 botões das duas linhas de pares usam o MESMO padding de 11 px (o "Dificuldade" não cabia com 16; revisão A5: com 8 só
   nela, o texto ficava desalinhado do vizinho). `teste-pausa-tela` P11 (e os 2 ciclos no P10; no fim do jogo, pelo toque, os ciclos
   andam a partir da escolha e o "Jogar de novo" começa com ela).
-- **A tela antes do jogo** (item 64): `prepartida.js dadosDaPartida` devolve `dificuldade: {curta: 'Normal', longa: 'Dificuldade:
-  Normal'}` (`textoDificuldade`; null no online, no Livre e nos Pênaltis); a linha de informação diz "2 × 4 min | Normal" no
+- **A tela antes do jogo** (item 64): `prepartida.js dadosDaPartida` devolve `dificuldade: {curta: 'Dif. Normal', longa: 'Dificuldade:
+  Normal'}` (`textoDificuldade`; null no online, no Livre e nos Pênaltis; a curta era "Normal" até o item 117); a linha de informação diz "2 × 4 min | Dif. Normal" no
   celular e "2 tempos de 4 min | Dificuldade: Normal" no PC; o corte por prioridade ganhou o passo `dificuldadeCurta` (a longa vira
   a curta, logo depois do período; no PC só se a 2ª linha não couber); a duração e a dificuldade nunca saem. O ≡ abre a pausa "antes
   do jogo", onde a linha já está. `teste-prepartida` L3b; `teste-prepartida-tela` E23–E24b.
@@ -6884,8 +6965,8 @@ Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se sepa
   encolheram); acima do mínimo de 120 KB, nada sob demanda mudou (os 37 continuam fora).
 - **Ficam** (FILA): os tempos do `teste-dificuldade` e do `teste-pausa-tela` no `tempos-ci.mjs` (item 114); o que não rodou depois
   da revisão — `testar-online3d`, `testar-3d --publica`, `teste-online-tela`, `testar-penaltis`, `testar-livre`, o Viverde e o
-  celular de verdade (item 115); a distância entre os níveis vizinhos (item 116); o ← → nos ciclos e a duração no item do celular
-  (item 117); o TM usar a `dificuldade` e o `minutosPorTempo` do resultado (item 118).
+  celular de verdade (item 115); a distância entre os níveis vizinhos (item 116); o TM usar a `dificuldade` e o `minutosPorTempo` do
+  resultado (item 118). (O ← → nos ciclos e a duração no item do celular, item 117: FEITO.)
 
 ## Clássico pegado (item 35, #619; 05/11, revisão 06/11; itens 120 e 121, PR #___, 13/12; contrato)
 
@@ -8298,6 +8379,63 @@ Uma liga por PR, na ordem en, es, it, de, fr, pt, ar, nl (a 1ª: a Premier Leagu
 - **O orçamento do HUD do celular (item 83).** O `teste-hud-minimo` H1g (`--so-grade`) mede a régua do H1 em 19 telas deitadas de
   aparelho, com e sem entalhe, em 4 letras (DejaVu, Roboto, a Inter TM no lugar da SF Pro e a cara do TM). Peça nova no topo ou na
   faixa de baixo do celular passa nele e no H1. O `navegador.mjs` serve o CSS do Google Fonts como `text/css`.
+
+## A pausa: os alvos de 44 px, as setas nos ciclos e os bastidores (itens 99, 117 e 95; 13/12; complementa "Pausa (item 58)" e "Tempo de jogo e dificuldade")
+Aprovados pelo dono em 13/12 ("vai"; FILA "Depende do dono" 18 e 22). Pesquisa em `PESQUISA-ESTADIO.md` §7.4.1. **Só DOM, CSS e
+desenho**: `css/estilo.css`, `js/hud.js`, `js/livre-pagina.js`, `index.html` (a Ajuda), `js/prepartida.js` (fora do fecho), `js/main.js`
+e o novo `js/render/bastidores.js` (puro, sob demanda). `fecho-hash --diff` 0; `hash-igual` e `hash-partida` IGUAIS.
+- **Os alvos com 44 px onde há lugar (item 99; a opção (b) da revisão F7 do item 58).** No celular deitado (`max-height: 480px`):
+  de 386 px de altura em diante (844×390 e acima) as Opções com 44 de altura em tudo — cada linha (`.opcao`), cada botão do segmentado,
+  os deslizantes, as chaves, o Voltar dos submenus (em todos) e o botão da câmera do Livre nas Opções (`livre-pagina.js`) —, e nos
+  submenus a lista vai até 4 px da área segura de baixo (8 sem ela: com a linha da queda da qualidade, item 45, as Opções de 844×390
+  rolavam 5 px); de 405 px em diante (932×430, 915×412, 892×412) também o 1º nível: o topo da faixa mais justo (`--topo-y` 9 px,
+  `--topo-h` 22, `--topo-gap` 8: a lista continua a ≥ 8 px do topo, o P1), a lista até 2 px da área segura de baixo (6 px da borda
+  sem ela) e as abas da Ajuda com 44. 8 linhas de 44 + 7 vãos de 2 = 366 px: em 932×430 com os 21 px da área segura sobram 2, em
+  915×412 sem ela, 1. Abaixo de 386/405 px, como estava (28–36 px no 1º nível). Peça nova no 1º nível ou nas Opções: rever a conta
+  (o P6 cobra). A alternativa (c) — 44 em toda tela tirando um item do 1º nível ou o topo da faixa — fica com o dono.
+- **As setas nos ciclos (item 117; revisões A2, A3 e A7 do item 33).** `hud.js navegarPad`: com o foco num ciclo ATIVO
+  (`data-ciclo` sem `aria-disabled`: a Duração e a Dificuldade), ← é o comando com v 'anterior' e → o comando sem v (o mesmo do
+  toque no terço da esquerda e no resto do botão); o foco fica. O teclado (as setas viram `menu-esq/dir`: `entrada.js MENU_TECLA`) e o
+  controle passam pelo mesmo caminho. `vizinho`: num ciclo ativo, ↓ vai ao próximo ciclo da mesma linha e ↑ ao anterior (a linha é
+  horizontal); chegando à linha por cima cai no 1º (a Duração), por baixo no último (a Dificuldade); no resto, a navegação espacial de
+  sempre. Travados (`ajustesFixos`: o pedido do TM), as setas movem o foco. A Ajuda (teclado e controle) diz isso. O item do 1º
+  nível: `escreverEstadoModo` escreve `<span class="estado-dur">4 min · </span>Normal` (o `matchMedia` do PC saiu); o CSS tira o
+  `span` no celular deitado abaixo de 720 px de largura (`html.tm`, "Partida e cenas": abaixo de 812) — onde "10 MIN · DIFÍCIL" (71 px)
+  cabe com o foco. A tela antes do jogo do celular: "2 × 4 min | Dif. Normal" (`prepartida.js textoDificuldade`, a curta).
+- **A câmera de bastidores (item 95).** `js/render/bastidores.js` (PURO: nenhum import; `BASTIDORES`, `distanciaBastidores`,
+  `tapando`, `assuntoBastidores(lista, id, bola)`, `fracaoBastidores(W, faixaDir, fade, cartaoEsq, saR)`, `caixaNaTela(pose, J, W, H,
+  projetar)` e `planoBastidores(suj, outros, {aspecto, sx, solidoEm}, saida)` → `{nome: 'bastidores', de, para, fov, rumo, tapando}`
+  ou null): a lente de 14° (vertical em 16:9; ≈ 98 mm) a 9,77 m dele (o quadro de 2,4 m no plano dele: o corpo inteiro com um palmo
+  de gramado), a 1,25 m de altura, o meio do quadro 0,72 m abaixo da cabeça; o rumo da lente é o 1º de `rumos` (35°, −35°, 55°, …,
+  180° em volta da FRENTE dele) com a lente fora dos sólidos (`solidoEm` com folga 0,4, sem o lado de fora), os raios lente → peito e
+  lente → joelhos sem atravessar nada (amostras a cada 12 cm: a placa tem 14) e ninguém a < 0,55 m do raio no chão; sem um assim, o
+  de menos gente no caminho; sem lugar, null. O ponto olhado gira de lado para ele cair na fração `sx` da largura (a conta do fov
+  fixo de 16:9 da `camera.js`). Chega com o `SOB.pausa` (antes dele, a TV parada; ao chegar com a pausa aberta, `redesenharPausa`).
+  `main.js`: `bastidoresAgora()` — ligado (`?bastidores=0` desliga), o módulo carregado, fora do online, com a pausa, a Ajuda ou o
+  Editar time abertos, fora da tela antes do jogo e do pré-jogo, das cenas (comemoração, substituição, cartão, intervalo/fim), do
+  replay, da disputa, do plano geral, da câmera do gol e do submenu Câmera do Livre —; no `desenharQuadro`, sem o anel do controlado,
+  a seta da troca, a do PRESSÃO e o relógio da mão; `planoDeBastidores(lista)`: o assunto (`assuntoBastidores`: o controlado — o
+  travado do TM —; sem ele, o mais perto da bola) DESENHADO (x, z, rumo, a cabeça da pose) e a fração da largura (`fracaoBastidores`
+  com as caixas da `.pausa-faixa` e do `#pausa-time`: o meio da janela entre a metade do degradê da faixa e o cartão; sem janela, o
+  meio entre o fim da parte cheia da faixa e o cartão); `cam.definirCinema(plano)` depois das câmeras das cenas e antes do
+  `cam.atualizar`; ao sair, `definirCinema(null)` (só sem cena nem disputa: essas se refazem) e `corteCamera` (a TV por corte); com
+  ele, as marcas do gramado, a linha de impedimento, a mira da bola parada e a `telaMira` ficam de fora, como nas cenas, e as cadeiras
+  3D de perto também, como na TV (`campo.atualizar(…, cam.deJogo || bastAtivo)`: a escolha delas pelos px pedia os blocos do fundo
+  que a lente longa amplia). Estático (o
+  mundo está parado): só os quadros da pausa parada do item 96. API: `__golaco.pausa.bastidores` ({ativo, id, rumo, tapando, sx, ms
+  — o tempo do plano —, ligado, carregado}), `pausa.ligarBastidores(v)`, `pausa.bastidoresTela()` (a caixa do assunto projetada).
+  Download inicial: +~7 KB (o `main.js`, o `hud.js`, o CSS e a Ajuda; as contas moram no módulo sob demanda).
+- **Testes**: `teste-pausa-tela` P6 (44 × 44 nas Opções de 844×390 e em todo nível de 932×430 — o entalhe do Pro Max, 59/21 — e
+  915×412 — Android, sem área segura —; as duas telas novas também no P1/P2/S5, no ?tm, na Ajuda e na queda), P11 (as setas pelo
+  teclado e pelo controle no PC, pelo controle na grade do celular, a linha travada; o item com a duração de 720/812 px em diante), P3
+  (refeito: o print é o dos bastidores) e P3b (novo: o close do controlado inteiro, ≥ 45% da altura, o meio dele na janela e o peito
+  fora do cartão onde há janela; a TV de volta por corte; no online, a TV); `teste-prepartida` L3b e `teste-prepartida-tela` E23/E24
+  ("Dif. Difícil", "Dif. Lenda"); `teste-bastidores` (Node, padrão: B1 o enquadramento, B2 o três-quartos da frente, B3 ninguém no
+  caminho, B4 a lente e os raios fora dos sólidos em 8 estádios × o campo inteiro e o goleiro na linha × 8 rumos, B5 a pureza, B6 o
+  assunto, a fração da tela e a caixa); `teste-desempenho-celular`
+  (os 2 quadros da abertura da pausa com e sem o close, intercalados, CPU 4×: 16 pares, a mediana da diferença de cada par: o quadro inteiro e a CPU
+  sem a GPU ≤ os da TV + 3 ms, as chamadas ≤ TV + 3; medido: a CPU +1,9 a +2,2 ms nos dois quadros, o quadro inteiro +1,0 ms, 26 → 23–24
+  chamadas: ~0,5 ms num celular de verdade, uma vez por abertura); `teste-carga` (o módulo no sob demanda).
 
 ## Estádio Total Match (02/12; a "Arena icônica TM"; complementa "Estádio de cada clube no pré-jogo" e "Estádios de forma genérica")
 Pedido do dono (02/12): "o estádio do total match podia ser bem mais legal né" → a "Arena icônica TM" (forma própria: arena
