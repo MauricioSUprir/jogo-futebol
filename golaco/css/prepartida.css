@@ -42,6 +42,17 @@ html.prepartida .hud, html.prepartida .toque, html.prepartida .dica, html.prepar
     radial-gradient(60% 46% at 50% 55%, rgba(34, 197, 94, 0.08), transparent 70%),
     linear-gradient(180deg, rgba(5, 8, 7, 0.86) 0%, rgba(5, 8, 7, 0.82) 22%, rgba(5, 8, 7, 0.64) 36%, rgba(5, 8, 7, 0.64) 72%, rgba(5, 8, 7, 0.88) 80%, rgba(5, 8, 7, 0.9) 100%);
 }
+/* (item 102) a VINHETA: as bordas escuras em volta do campinho, como o estádio escurecido atrás das telas do FC — por cima do 3D (que já
+   vem macio: o buffer de pixel ratio 0,5, main.js escalaFundo) e por baixo de tudo da tela (o campinho, as fichas e o texto não
+   escurecem). A elipse abraça o campinho (prepartida-tela.js: --vx/--vy o meio do bloco dele, --vrx/--vry a meia base e a meia
+   altura; os padrões antes do 1º layout): clara dentro, escura fora, em qualquer tela. Só com a tela à vista: com a pausa, a Ajuda ou
+   o editor por cima fica o véu de antes (e o 3D nítido) */
+#prepartida .pp-veu { --vx: 50%; --vy: 55%; --vrx: 40%; --vry: 24%; }
+#prepartida .pp-veu::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(var(--vrx) var(--vry) at var(--vx) var(--vy), rgba(5, 8, 7, 0) 55%, rgba(5, 8, 7, 0.5) 100%, rgba(5, 8, 7, 0.78) 140%, rgba(5, 8, 7, 0.9) 200%);
+}
+#prepartida.coberta .pp-veu::after { display: none; }
 
 /* ------------------------------------------------------------------ botões (reset) */
 #prepartida .pp-btn {

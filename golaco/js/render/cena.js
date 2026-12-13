@@ -152,6 +152,22 @@ export function criarCena(opc) {
   };
   // a chave do último tamanho do buffer (largura x altura @ pixel ratio): o resize e o visualViewport chamam os dois
   let chaveTam = '';
+  // (item 102) o teto do pixel ratio (o fundo da tela antes do jogo; null = o da qualidade) e a última janela do redimensionar
+  let tetoPr = null, tamTela = null;
+  const prAgora = () => {
+    const pr = Math.min(window.devicePixelRatio || 1, q.pixelRatioMax);
+    return tetoPr ? Math.min(pr, tetoPr) : pr;
+  };
+  /** O buffer para a janela w × h (px CSS) com o pixel ratio de agora; só mexe quando muda. Devolve se mudou. */
+  function redimensionar(w, h) {
+    tamTela = { w, h };
+    const pr = prAgora();
+    const chave = `${w}x${h}@${pr}`;
+    if (chave === chaveTam) return false;
+    chaveTam = chave;
+    renderer.setDrawingBufferSize(w, h, pr);
+    return true;
+  }
   const cena = new THREE.Scene();
   const ceu = criarCeu();
   cena.add(ceu.mesh);
@@ -290,16 +306,18 @@ export function criarCena(opc) {
     /**
      * O buffer do canvas para a janela w × h (px CSS) com o pixel ratio da qualidade. Só mexe quando a largura, a altura ou o
      * pixel ratio mudam (o resize e o visualViewport chamam os dois; cada atribuição a canvas.width/height refaz o provedor do
-     * canvas e, com MSAA, realoca as amostras): um setDrawingBufferSize, 2 atribuições. Devolve se mudou.
+     * canvas e, com MSAA, realoca as amostras): um setDrawingBufferSize, 2 atribuições. Devolve se mudou. Com o teto, o menor.
      */
-    redimensionar(w, h) {
-      const pr = Math.min(window.devicePixelRatio || 1, q.pixelRatioMax);
-      const chave = `${w}x${h}@${pr}`;
-      if (chave === chaveTam) return false;
-      chaveTam = chave;
-      renderer.setDrawingBufferSize(w, h, pr);
-      return true;
+    redimensionar,
+    /** (item 102) O teto do pixel ratio (null: nenhum); refaz o buffer na última janela e devolve se mudou (volta LIMPO: quem chama
+     * desenha no mesmo quadro). */
+    definirTetoPixel(v) {
+      const t = v > 0 ? v : null;
+      if (t === tetoPr) return false;
+      tetoPr = t;
+      return tamTela ? redimensionar(tamTela.w, tamTela.h) : false;
     },
+    get tetoPixel() { return tetoPr; },
     /** Sombra acompanha a jogada, andando de texel em texel. */
     acompanhar(x, z) {
       foco.set(x, 0, z);

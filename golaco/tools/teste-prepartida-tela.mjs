@@ -99,6 +99,17 @@
 //       com ele; E26l* os Pênaltis 3D do TM em pé: sem o tm3d:tela até deitar, o [<] (2 toques) → tm3d:sair e a carga para. E26j* (sem
 //       segurar) o editor que só baixa quando o teste solta: o Personalizar ocupado e, depois do Jogar, o editor não abre por cima do
 //       jogo
+//   E28 (item 102, o fundo como o do FC: escuro e desfocado, sem nada competindo com o campinho; `--so fundo`; a sonda — addInitScript —
+//       conta os desenhos no #tela, marca o canvas redimensionado e anota o quadro do navegador que terminou com o buffer LIMPO):
+//       E28a* o celular 844×390 Média com a abertura de dia: o 3D atrás da tela num buffer de pixel ratio ≤ 0,75 (0,5: 11% dos px da
+//       Média) e os lados do campinho (entre a info e as abas, fora do trapézio) com a mediana ≤ 30/255 e o detalhe (a variação total
+//       média por px CSS) ≤ 1,4; E28b* o pixel ratio da qualidade de volta com a pausa por cima (1,5; trocando a qualidade nela, a
+//       Baixa 1), com o editor do Personalizar (1,5) e no Jogar (1266 px já no 1º quadro desenhado do pré-jogo), o baixo de volta à
+//       tela (também depois do PRONTO) — e 0 quadros com o buffer limpo (o canvas redimensionado desenhado no mesmo quadro: a
+//       mutação que redimensiona DEPOIS do desenho dá 4); E28c (o E8 do item 101) o Jogar → o 1º quadro desenhado do pré-jogo ≤
+//       350 ms no Chromium sem GPU (o maior intervalo entre quadros e as tarefas longas, informativos: a máquina); E28d* o PC
+//       1280×720 Alta com o jogo parado à noite (as placas de LED, o gramado aceso): o buffer ≤ 0,75 e os lados escuros e macios.
+//       Na base E28a/b/d reprovam (pixel ratio 1,5 / 1; os lados de dia com o detalhe 2,9, à noite a mediana 47)
 //   Online (§8.3; duas abas do mesmo Chromium pelo BroadcastChannel, ?online=<sala>&transporte=bc&lado=0|1&ia=1&D=4):
 //   O1* A pronto e B na tela: nenhum passo nos dois, nenhum "A conexão parou" nem W.O.; A diz "Aguardando {B}…" (os avisos do
 //       Pronto de A em diante, com a ligação de volta nos dois lados depois da troca de qualidade do O3 — item 45, C15)
@@ -115,7 +126,7 @@
 //   O8b (a revisão do PR 5 do Leilão) A pronto → A Simular + B Pronto juntos, com 80 ms de latência no que sai de A: o Simular de A
 //       desligado depois do Pronto (aria-disabled, nem arma) e os dois juntos no jogo (antes: A no simulado, B no jogo)
 //   O8c o Simular de A chega a B antes de a tela de B abrir (B entra depois): fica pendente e vale quando a tela abre
-//   node tools/teste-prepartida-tela.mjs [--raiz <pasta golaco>] [--so pc,cel,telas,modos,pad,tm,ajustes,online,fotos,cedo,carga] [--casos a,c,…] [--espera <s>]
+//   node tools/teste-prepartida-tela.mjs [--raiz <pasta golaco>] [--so pc,cel,fundo,telas,modos,pad,tm,ajustes,online,fotos,cedo,carga] [--casos a,c,…] [--espera <s>]
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { servidor, abrir, RAIZ as RAIZ_PADRAO } from './lib/navegador.mjs';
@@ -165,6 +176,7 @@ function hashNode(m, n) {
 async function abrirPagina(o) {
   const ctx = await abrir({ largura: o.w, altura: o.h, toque: !!o.toque, dpr: o.toque ? 2 : 1 });
   if (o.pedido) await ctx.contexto.addInitScript(([id, json]) => { try { localStorage.setItem('tm3d:pedido:' + id, json); } catch (_) { /* */ } }, [o.pedido.id, JSON.stringify(o.pedido)]);
+  if (o.init) await ctx.contexto.addInitScript(o.init);
   if (o.bloquear) await ctx.contexto.route(o.bloquear, r => r.abort());
   if (o.semFontes) await ctx.contexto.route(/\.woff2(\?|$)/, r => r.abort());
   if (o.espiar) await ctx.contexto.addInitScript(() => {
@@ -536,6 +548,167 @@ async function contraste(pg, semQuadros = false) {
     };
     return { info: med(cx.info), barra: med(cx.barra) };
   }, [png.toString('base64'), caixas, dpr]);
+}
+
+// ================================================================================================ fundo (item 102): escuro e macio
+/**
+ * A sonda do fundo (item 102): conta os desenhos no #tela (as chamadas de desenho do contexto dele), marca o canvas redimensionado
+ * (o setter de width/height: o buffer volta LIMPO, MDN "WebGL best practices") e, por quadro do navegador (o tempo do rAF), anota o
+ * quadro que terminou com o canvas limpo — redimensionado sem desenho depois, a tela mostraria o buffer vazio; com `medir`, cada volta
+ * do rAF (a hora, se desenhou, a tela aberta, a largura do buffer).
+ */
+const SONDA_FUNDO = () => {
+  const s = window.__fundo = { draws: 0, pend: false, limpos: [], quadros: [], ultT: null, ultPend: false, medir: false, toque: null };
+  const W2 = window.WebGL2RenderingContext?.prototype;
+  if (W2) for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) {
+    const o = W2[f];
+    W2[f] = function (...a) { if (this.canvas?.id === 'tela') { s.draws++; s.pend = false; } return o.apply(this, a); };
+  }
+  for (const k of ['width', 'height']) {
+    const d = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, k);
+    Object.defineProperty(HTMLCanvasElement.prototype, k, { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { if (this.id === 'tela') s.pend = true; d.set.call(this, v); } });
+  }
+  const raf = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = cb => raf(t => {
+    // (um quadro novo: o anterior terminou — depois de TODAS as voltas dele — com o canvas limpo?)
+    if (t !== s.ultT) { if (s.ultT !== null && s.ultPend) s.limpos.push({ t: s.ultT, w: document.getElementById('tela')?.width }); s.ultT = t; }
+    const g = window.__golaco, d0 = s.draws, t0 = performance.now();
+    cb(t);
+    s.ultPend = s.pend;
+    if (s.medir) s.quadros.push({ t0, t1: performance.now(), desenhou: s.draws > d0, aberta: !!g?.prepartida?.aberta, w: document.getElementById('tela')?.width });
+  });
+  // (a hora do toque no Jogar: o E8 conta dela)
+  document.addEventListener('pointerdown', e => { if (s.toque === null && e.target?.closest?.('#prepartida [data-aba="jogar"]')) s.toque = performance.now(); }, true);
+  try { s.longas = []; new PerformanceObserver(l => { for (const e of l.getEntries()) s.longas.push({ t: e.startTime, ms: e.duration }); }).observe({ type: 'longtask', buffered: true }); } catch (_) { /* */ }
+};
+/** O buffer do 3D: o pixel ratio (a largura do buffer ÷ a da janela; vale também na base, sem a API) e o teto da API. */
+const pixelFundo = pg => pg.evaluate(() => { const c = document.getElementById('tela'); return { pr: +(c.width / innerWidth).toFixed(3), w: c.width, h: c.height, teto: window.__golaco.prepartida?.pixel?.teto ?? null }; });
+/**
+ * Os lados do campinho num print da tela (entre a info e as abas, fora do trapézio do gramado): a mediana da luminância (0–255) e o
+ * DETALHE — a variação total média por px CSS (|ΔL| aos vizinhos de cima e da esquerda, o print reduzido aos px CSS). O que compete
+ * com o campinho (as janelas da cidade, os carros, as placas de LED, os jogadores) é claro E cheio de bordas.
+ */
+async function ladosFundo(pg) {
+  await quadros(pg, 2);
+  const cx = await pg.evaluate(() => {
+    const R = e => e.getBoundingClientRect();
+    const info = R(document.getElementById('pp-info')), abas = R(document.querySelector('#prepartida .pp-abas'));
+    const gr = document.querySelector('#prepartida .pp-gramado'), sv = gr.ownerSVGElement.getBoundingClientRect();
+    const xs = gr.getAttribute('points').trim().split(/\s+/).map(q => +q.split(',')[0] + sv.left);
+    const y0 = info.bottom + 6, y1 = abas.top - 6, gx0 = Math.min(...xs) - 8, gx1 = Math.max(...xs) + 8;
+    return [{ x: 4, y: y0, w: gx0 - 4, h: y1 - y0 }, { x: gx1, y: y0, w: innerWidth - 4 - gx1, h: y1 - y0 }];
+  });
+  const png = await pg.screenshot({ type: 'png' });
+  return pg.evaluate(async ([b64, regs]) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+    const W = innerWidth, H = innerHeight;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, W, H);
+    const d = g.getImageData(0, 0, W, H).data;
+    const L = i => 0.2126 * d[4 * i] + 0.7152 * d[4 * i + 1] + 0.0722 * d[4 * i + 2];
+    const v = []; let tv = 0;
+    for (const r of regs) {
+      const x0 = Math.max(1, Math.round(r.x)), x1 = Math.min(W - 1, Math.round(r.x + r.w)), y0 = Math.max(1, Math.round(r.y)), y1 = Math.min(H - 1, Math.round(r.y + r.h));
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const k = y * W + x, l = L(k); v.push(l); tv += (Math.abs(l - L(k - 1)) + Math.abs(l - L(k - W))) / 2; }
+    }
+    v.sort((a, b) => a - b);
+    return { med: v[Math.floor(v.length / 2)] ?? NaN, p95: v[Math.floor(v.length * 0.95)] ?? NaN, detalhe: v.length ? tv / v.length : NaN, px: v.length };
+  }, [png.toString('base64'), cx]);
+}
+// as metas do fundo (item 102): os lados do campinho escuros (mediana ≤ 30/255) e macios (detalhe ≤ 1,4; na base de dia 2,7–2,9: a
+// cidade e as janelas nítidas; à noite o fundo do jogo com o gramado aceso, mediana 44–47), o buffer com pixel ratio ≤ 0,75
+const FUNDO_MED = 30, FUNDO_DET = 1.4, FUNDO_PR = 0.75;
+if (faz('fundo')) {
+  // A: o celular (844×390, Média, toque, dpr 2), o fundo da abertura de dia — e as trocas: a pausa por cima (com a troca de
+  // qualidade nela), o editor do Personalizar, o PRONTO dele (o mundo do tick 0 recriado) e o Jogar
+  const { navegador, pagina: pg, erros } = await abrirPagina({ w: 844, h: 390, toque: true, init: SONDA_FUNDO, q: `q=media&replay=0&comemoracao=0&replayParada=0&cenas=0&prepartida=1&prejogo=1&semente=3&hora=dia` });
+  try {
+    const tem = await temTela(pg);
+    if (!tem) meta('E28 o fundo (celular)', 'sem tela', 'a tela', false);
+    else {
+      await pg.evaluate(() => document.fonts.ready);
+      await pg.waitForFunction(() => document.getElementById('prepartida')?.dataset.fundo === 'abertura', null, { timeout: 30000 }).catch(() => {});
+      await quadros(pg, 4);
+      const px0 = await pixelFundo(pg);
+      const l0 = await ladosFundo(pg);
+      meta('E28a* (item 102) o fundo escuro e macio (celular 844×390 Média, a abertura de dia): o 3D atrás da tela num buffer de pixel ratio ≤ 0,75; os lados do campinho escuros e sem detalhe',
+        `pixel ratio ${px0.pr} (buffer ${px0.w}×${px0.h}; ${(px0.w * px0.h / (844 * 390 * 1.5 * 1.5) * 100).toFixed(0)}% dos px da Média); os lados: mediana ${l0.med.toFixed(1)}, p95 ${l0.p95.toFixed(1)}, detalhe ${l0.detalhe.toFixed(2)} (${l0.px} px)`,
+        `≤ ${FUNDO_PR}; mediana ≤ ${FUNDO_MED}, detalhe ≤ ${FUNDO_DET}`, px0.pr <= FUNDO_PR && l0.med <= FUNDO_MED && l0.detalhe <= FUNDO_DET);
+      // as trocas (o canvas que volta limpo é desenhado no MESMO quadro): a sonda zera aqui (a carga redimensiona antes do 1º desenho)
+      await pg.evaluate(() => { window.__fundo.limpos = []; });
+      const passos = [];
+      const anota = async nome => { await quadros(pg, 3); const p = await pixelFundo(pg); passos.push([nome, p.pr]); return p.pr; };
+      await anota('a tela');
+      const bm = await pg.evaluate(() => { const r = document.querySelector('#prepartida [data-pp="menu"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      await pg.touchscreen.tap(bm.x, bm.y);
+      await pg.waitForFunction(() => window.__golaco.estado().menuAberto, null, { timeout: 10000 }).catch(() => {});
+      await anota('a pausa por cima');
+      await pg.evaluate(() => window.__golaco.definirQualidade('baixa'));
+      await anota('a pausa, Baixa');
+      await pg.evaluate(() => window.__golaco.definirQualidade('media'));
+      await anota('a pausa, Média');
+      await tecla(pg, 'Escape');
+      await pg.waitForFunction(() => !window.__golaco.estado().menuAberto, null, { timeout: 10000 }).catch(() => {});
+      await anota('a pausa fechada');
+      await pg.evaluate(() => window.__golaco.sobDemanda.ja());
+      await pg.waitForFunction(() => window.__golaco.sobDemanda.estado.editor, null, { timeout: 60000 }).catch(() => {});
+      await pg.evaluate(() => window.__golaco.prepartida.personalizar());
+      await pg.waitForFunction(() => window.__golaco.editor.aberto, null, { timeout: 15000 }).catch(() => {});
+      await anota('o editor (Personalizar)');
+      await pg.evaluate(() => window.__golaco.editor.voltar());
+      await pg.waitForFunction(() => !window.__golaco.editor.aberto, null, { timeout: 15000 }).catch(() => {});
+      await anota('o editor fechado');
+      // o PRONTO do editor (o mesmo caminho do aoPronto: o mundo do tick 0 recriado, a tela de volta)
+      const ESC = await imp('escalacao.js');
+      let rr = ESC.rascunhoDe(structuredClone(criarPartida({ semente: 3 }).times[0]), null, 0);
+      for (const id of [9, 22]) rr = ESC.tocar(rr, id).rasc;
+      await pg.evaluate(ed => window.__golaco.prepartida.escalar(ed), ESC.edicaoDe(rr));
+      await anota('depois do PRONTO');
+      // o Jogar (toque): o pré-jogo com o pixel ratio da qualidade já no 1º quadro desenhado; E8 do item 101 (o Jogar → o 1º quadro)
+      await pg.evaluate(() => { const s = window.__fundo; s.quadros = []; s.longas = []; s.toque = null; s.medir = true; });
+      const bj = await pg.evaluate(() => { const r = document.querySelector('#prepartida [data-aba="jogar"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      await pg.touchscreen.tap(bj.x, bj.y);
+      await pg.waitForFunction(() => !window.__golaco.prepartida.aberta, null, { timeout: 10000 }).catch(() => {});
+      await quadros(pg, 4);
+      await pg.waitForTimeout(1000);
+      const j = await pg.evaluate(() => { const s = window.__fundo; s.medir = false; return { toque: s.toque, q: s.quadros, longas: s.longas ?? [], limpos: s.limpos, pre: window.__golaco.prejogo?.ativo ?? null, tick: window.__golaco.mundo.tick }; });
+      const pj = await pixelFundo(pg);
+      passos.push(['o pré-jogo', pj.pr]);
+      const depois = j.q.filter(q => j.toque != null && q.t0 >= j.toque);
+      const prim = depois.find(q => !q.aberta && q.desenhou);
+      const ms = prim ? prim.t1 - j.toque : null;
+      const ints = []; for (let i = 1; i < depois.length; i++) ints.push(depois[i].t0 - depois[i - 1].t0);
+      const longas = j.longas.filter(l => j.toque != null && l.t >= j.toque - 50 && l.t <= j.toque + 1500).map(l => Math.round(l.ms));
+      const pr = Object.fromEntries(passos);
+      const okTrocas = pr['a tela'] <= FUNDO_PR && pr['a pausa por cima'] === 1.5 && pr['a pausa, Baixa'] === 1 && pr['a pausa, Média'] === 1.5 && pr['a pausa fechada'] <= FUNDO_PR
+        && pr['o editor (Personalizar)'] === 1.5 && pr['o editor fechado'] <= FUNDO_PR && pr['depois do PRONTO'] <= FUNDO_PR && pj.pr === 1.5 && !!prim && prim.w === 1266;
+      meta('E28b* (item 102) o pixel ratio volta ao da qualidade com a pausa por cima (também trocando a qualidade nela), com o editor do Personalizar e no Jogar (já no 1º quadro do pré-jogo); de volta à tela, o baixo — e o canvas redimensionado desenhado no MESMO quadro (nenhum quadro com o buffer limpo)',
+        `${passos.map(([n, v]) => `${n} ${v}`).join(' · ')}; o 1º quadro desenhado depois do Jogar com o buffer ${prim ? prim.w : '—'} px; quadros com o buffer limpo: ${j.limpos.length}${j.limpos.length ? ` (${j.limpos.slice(0, 3).map(l => l.w).join(', ')})` : ''}`,
+        `tela ≤ ${FUNDO_PR}; pausa 1,5 (Baixa 1); editor 1,5; o pré-jogo 1,5 (1266 px); 0 limpos`, okTrocas && j.limpos.length === 0);
+      meta('E28c (item 102; o E8 do item 101) o Jogar → o 1º quadro desenhado do pré-jogo (do toque ao fim da volta do rAF, no Chromium sem GPU); o maior intervalo entre quadros e as tarefas longas no 1,5 s depois (informativos: a máquina)',
+        `${ms != null ? ms.toFixed(0) : '—'} ms (pré-jogo ${j.pre}, tick ${j.tick}); maior intervalo ${ints.length ? Math.max(...ints).toFixed(0) : '—'} ms; tarefas longas ${longas.join(', ') || 'nenhuma'} ms`,
+        '≤ 350 ms', ms != null && ms <= 350 && j.pre === true && j.tick === 0);
+    }
+    meta('S1 0 erros no console (fundo, celular)', erros.length ? erros.slice(0, 3).join(' | ') : '0', '0', erros.length === 0);
+  } finally { await navegador.close(); }
+  // B: o PC (1280×720, Alta), o jogo parado no tick 0 à noite (as placas de LED com texto, o gramado aceso, os jogadores)
+  {
+    const { navegador, pagina: pg, erros } = await abrirPagina({ w: 1280, h: 720, q: `q=alta&replay=0&comemoracao=0&replayParada=0&cenas=0&prepartida=1&prejogo=0&semente=3&hora=noite` });
+    try {
+      if (!(await temTela(pg))) meta('E28d o fundo (PC)', 'sem tela', 'a tela', false);
+      else {
+        await pg.evaluate(() => document.fonts.ready);
+        await quadros(pg, 4);
+        const px = await pixelFundo(pg);
+        const l = await ladosFundo(pg);
+        const fu = await pg.evaluate(() => window.__golaco.prepartida.estado.fundo);
+        meta('E28d* (item 102) o fundo escuro e macio (PC 1280×720 Alta, o jogo parado à noite): o buffer de pixel ratio ≤ 0,75; os lados do campinho escuros e sem detalhe',
+          `fundo ${fu}; pixel ratio ${px.pr} (buffer ${px.w}×${px.h}); os lados: mediana ${l.med.toFixed(1)}, p95 ${l.p95.toFixed(1)}, detalhe ${l.detalhe.toFixed(2)} (${l.px} px)`,
+          `jogo; ≤ ${FUNDO_PR}; mediana ≤ ${FUNDO_MED}, detalhe ≤ ${FUNDO_DET}`, fu === 'jogo' && px.pr <= FUNDO_PR && l.med <= FUNDO_MED && l.detalhe <= FUNDO_DET);
+      }
+      meta('S1 0 erros no console (fundo, PC)', erros.length ? erros.slice(0, 3).join(' | ') : '0', '0', erros.length === 0);
+    } finally { await navegador.close(); }
+  }
 }
 
 // ================================================================================================ telas: sem rolar, nada encosta, letras, alvos
