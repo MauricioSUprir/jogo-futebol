@@ -879,6 +879,22 @@ html.modo-penaltis #menu .ajuda-painel .so-partida-pen { display: none; }
   #menu .opcao { min-height: 32px; }
   #menu .segmentado button { height: 30px; padding: 0 8px; }
 }
+/* ---- (item 99, a opção (b) da F7 do item 58) os alvos com 44 px onde há lugar (a Apple, o WCAG 2.5.5; o teste-pausa-tela P6): as
+   Opções de 386 px de altura em diante (844×390: 6 linhas de 44 nos 287 px que sobram) e, de 405 em diante (932×430, 915×412),
+   também o 1º nível (8 × 44 + 7 × 2 = 366 px: o topo da faixa mais justo e a lista até 2 px da área segura). Abaixo, como estava */
+@media (max-height: 480px) and (min-height: 386px) {
+  #menu .opcao { min-height: 44px; }
+  #menu .segmentado button { height: 44px; }
+  #menu input[type="range"] { height: 44px; }
+  #menu .btn-voltar { height: 44px; min-height: 44px; }
+  /* (nos submenus a lista até 4 px da área segura: com a linha da queda da qualidade, item 45, as Opções rolavam 5 px) */
+  #menu .janela-menu[data-nivel="sub"] .menu-corpo { bottom: max(calc(var(--sa-b) + 4px), 8px); }
+}
+@media (max-height: 480px) and (min-height: 405px) {
+  #menu .janela-menu { --topo-y: 9px; --topo-h: 22px; --topo-gap: 8px; }
+  #menu .menu-corpo { bottom: max(calc(var(--sa-b) + 2px), 6px); }
+  #menu .ajuda-abas [role="tab"] { height: 44px; }
+}
 
 /* ---- PC e tablet: as proporções do FC 24 (1280×720: o texto em x 5,2vw, a marca em y 4,3vh, o 1º item em 19,3vh, o passo
    6,67vh, a letra 2,65vh e 3,6vh no foco, a faixa cheia até 28vw e o degradê até 50vw; a linha dos comandos em 93vh).

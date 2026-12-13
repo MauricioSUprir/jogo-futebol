@@ -19,7 +19,9 @@
 //   P5  teclado: ↓/↑ andam; Esc no submenu volta ao 1º nível com o foco no item que o abriu e Esc de novo fecha; 40 Tabs e 40
 //       Shift+Tabs não saem da pausa; o HUD, os botões de toque e a camada das cenas ficam inert com ela aberta — menos o aviso
 //       (role=status), que fica fora do inert e por cima da pausa (revisão do item 58, F6)
-//   P6  alvos ≥ 44 × 32 px (28 em 568×320; no PC altura ≥ 32)
+//   P6  alvos ≥ 44 × 32 px (28 em 568×320; no PC altura ≥ 32); (item 99) 44 × 44 onde há lugar: as Opções em 844×390 e TODOS os
+//       níveis nas telas altas do celular, 932×430 (o entalhe do Pro Max: 59 dos lados, 21 embaixo; também no ?tm) e 915×412 (Android,
+//       sem área segura) — na base o 1º nível delas tem 40,6/41,0 px e as Opções 32–36
 //   P7  leitor de tela: o diálogo "Pausa: …", os grupos das Opções com nome, o cartão como região com nome e resumo, as
 //       Estatísticas como tabela com legenda
 //   P8  a cara do TM sem ?tm: a Inter TM nos itens (carregada), a barra do foco #22c55e, contraste ≥ 4,5:1 (texto) e ≥ 3:1 (barra)
@@ -96,11 +98,20 @@ const arg = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] :
 const RAIZ = path.resolve(arg('--raiz', RAIZ_PADRAO));
 const SO = arg('--so', null);
 const CEL = [[844, 390], [667, 375], [640, 360], [568, 320]];
+// (item 99) as telas mais altas do celular deitado, onde os alvos têm 44 px: 932×430 (iPhone Pro Max/Plus: o entalhe de 59 px dos
+// lados e 21 embaixo) e 915×412 (Android grande: sem área segura no Chrome)
+const CEL_ALTAS = [[932, 430, 'promax'], [915, 412, 'android']];
+/** (item 99) A área segura simulada da tela: 'android' sem o entalhe; 'promax' com os 59 px dos lados; o resto, o ?entalhe=1. */
+const entalheDaTela = (pg, tipo) => pg.evaluate(t => {
+  const h = document.documentElement;
+  h.classList.toggle('entalhe-simulado', t !== 'android');
+  for (const v of ['--sa-l', '--sa-r']) if (t === 'promax') h.style.setProperty(v, '59px'); else h.style.removeProperty(v);
+}, tipo ?? 'iphone');
 const PC = [1280, 720];
 // o PC fora do 16:9 e baixo (revisão do item 58: F1 4:3, 5:4 e 16:10; F2 a janela do notebook fora da tela cheia; F3 a estreita)
 const PC_MAIS = [[1024, 768], [1280, 1024], [1440, 900], [1280, 800], [800, 600], [1366, 600], [1280, 520], [1000, 520]];
 const Q = 'q=baixa&replay=0&comemoracao=0&semente=5';
-const META_P3 = { 1280: 0.40, 844: 0.25, 667: 0.17, 640: 0.17, 568: 0.14 };
+const META_P3 = { 1280: 0.40, 932: 0.25, 915: 0.25, 844: 0.25, 667: 0.17, 640: 0.17, 568: 0.14 };
 const srv = await servidor(0, RAIZ);
 const res = [];
 const meta = (nome, medido, alvo, ok) => { res.push({ nome, medido, alvo, ok: !!ok }); console.log(`${ok ? 'PASSOU  ' : 'REPROVOU'}  ${nome}\n          ${medido}  (alvo: ${alvo})`); };
@@ -291,8 +302,11 @@ function conferirNivel(rot, m, pc) {
   P.p2n++;
   if (!m.aberta || m.rola > 0) P.p2.push(`${rot}: rola ${m.rola ?? '-'} px`);
   P.p6n++;
-  const hMin = pc ? 32 : m.W < 600 ? 28 : 32;
-  const peq = (m.alvos ?? []).filter(a => a.w < 44 - 0.01 || a.h < hMin - 0.01).map(a => `${a.nome} ${a.w.toFixed(0)}×${a.h.toFixed(0)}`);
+  // (item 99) 44 × 44 onde há lugar: no celular de 405 px de altura em diante (932×430, 915×412) em todo nível e, de 386 em diante
+  // (844×390), nas Opções; no resto, como antes (≥ 32 de altura; 28 abaixo de 600 de largura; no PC ≥ 32)
+  const h44 = !pc && (m.H >= 405 || (m.H >= 386 && m.nivel === 'menu-opcoes'));
+  const hMin = h44 ? 44 : pc ? 32 : m.W < 600 ? 28 : 32;
+  const peq = (m.alvos ?? []).filter(a => a.w < 44 - 0.01 || a.h < hMin - 0.01).map(a => `${a.nome} ${a.w.toFixed(0)}×${a.h.toFixed(1)}${h44 ? ' (44)' : ''}`);
   if (peq.length) P.p6.push(`${rot}: ${peq.slice(0, 4).join(', ')}${peq.length > 4 ? ` (+${peq.length - 4})` : ''}`);
   P.s5n++;
   const fMin = m.fonteMin?.f ?? 99, fCart = m.fonteMinCartao?.f ?? 99, alvoCart = pc || m.W >= 640 ? 11 : 10;
@@ -429,8 +443,9 @@ async function sessaoCelular() {
         if (par.aberta !== 0 || par.fechada !== 10) P.s1.push(`FALHA ${modo}`);
       }
       const comCartao = modo === 'partida' || modo === 'fim' || modo === 'livre';
-      for (const [W, H] of CEL) {
+      for (const [W, H, tipo] of [...CEL, ...CEL_ALTAS]) {
         await pg.setViewportSize({ width: W, height: H });
+        await entalheDaTela(pg, tipo);
         await pg.waitForTimeout(80);
         const r = await medirNiveis(pg);
         P.p1n++;
@@ -462,6 +477,7 @@ async function sessaoCelular() {
         }
       }
       await pg.setViewportSize({ width: 844, height: 390 });
+      await entalheDaTela(pg, 'iphone');
       await pg.waitForTimeout(80);
       // P10 pelo toque, nos comandos deste modo
       await pg.evaluate(l => window.__golaco.secarComandos?.(l), SECOS);
@@ -1182,7 +1198,7 @@ async function sessaoNotas() {
 /** P15: a linha da queda nas Opções (celular com toque e entalhe; o PC na Alta), sem ?q — a Automática —, depois da quedaDeTeste. */
 async function sessaoQueda() {
   const PC_Q = [PC, [1366, 600], [1280, 520], [1000, 520], [800, 600]];
-  for (const [toque, telas] of [[true, CEL], [false, PC_Q]]) {
+  for (const [toque, telas] of [[true, [...CEL, ...CEL_ALTAS]], [false, PC_Q]]) {
     const rot = toque ? 'queda celular' : 'queda PC';
     const s = await abrir({ largura: telas[0][0], altura: telas[0][1], dpr: 1, toque });
     const pg = s.pagina;
@@ -1194,8 +1210,9 @@ async function sessaoQueda() {
       const q = await pg.evaluate(() => (typeof window.__golaco.quedaDeTeste === 'function' ? window.__golaco.quedaDeTeste() : null));
       if (!q) { P.p15.push({ ok: false, medido: `${rot}: sem a __golaco.quedaDeTeste()` }); continue; }
       const esperado = toque ? /^Agora: Baixa \(o aparelho não segurou a Média; escolha Média para tentar de novo\)$/ : /^Agora: Média \(o aparelho não segurou a Alta; escolha Alta para tentar de novo\)$/;
-      for (const [W, H] of telas) {
+      for (const [W, H, tipo] of telas) {
         await pg.setViewportSize({ width: W, height: H });
+        if (toque) await entalheDaTela(pg, tipo);
         await pg.waitForTimeout(80);
         await abrirPausa(pg);
         await pg.evaluate(() => document.getElementById('btn-opcoes')?.click());
@@ -1308,7 +1325,7 @@ const MEDIR_AJUDA = () => {
  */
 async function sessaoAjuda() {
   const PC_A = [PC, [1024, 768], [800, 600], [1366, 600], [1280, 520]];
-  for (const [toque, telas] of [[true, CEL], [false, PC_A]]) {
+  for (const [toque, telas] of [[true, [...CEL, ...CEL_ALTAS]], [false, PC_A]]) {
     const rot = toque ? 'celular' : 'PC';
     const s = await abrir({ largura: telas[0][0], altura: telas[0][1], dpr: 1, toque });
     const pg = s.pagina;
@@ -1322,8 +1339,9 @@ async function sessaoAjuda() {
         await pg.evaluate(() => document.querySelector('#menu-acoes [data-cmd="ajuda"]')?.click());
         await quadros(pg, 2);
       };
-      for (const [W, H] of telas) {
+      for (const [W, H, tipo] of telas) {
         await pg.setViewportSize({ width: W, height: H });
+        if (toque) await entalheDaTela(pg, tipo);
         await pg.waitForTimeout(80);
         await abrirAjudaPeloItem();
         const a = await pg.evaluate(MEDIR_AJUDA);
@@ -1530,7 +1548,7 @@ if (!SO || SO === 'pc') await sessaoPC();
 if (!SO || SO === 'tm') {
   const PED_L = { ...PED_A, id: 'pL', modo: 'livre', livre: { linha: [5, 5], goleiro: [true, true] } };
   const PED_P = { ...PED_A, id: 'pP', modo: 'penaltis' };
-  await sessaoTM(PED_A, 'partida', ORDEM.tmPartida, CEL, { rot: 'partida' });
+  await sessaoTM(PED_A, 'partida', ORDEM.tmPartida, [...CEL, [932, 430]], { rot: 'partida' });
   const PC_TM = [PC, [1024, 768], [1280, 1024], [1440, 900], [1280, 800], [800, 600]];
   await sessaoTM(PED_A, 'partida', ORDEM.tmPartida, PC_TM, { rot: 'partida PC', pc: true });
   await sessaoTM(PED_A, 'partida', ORDEM.tmFim, PC_TM, { rot: 'fim PC', pc: true, fim: true });
@@ -1551,11 +1569,11 @@ console.log('');
 const lista = (l, n = 8) => (l.length ? l.slice(0, n).join(' | ') + (l.length > n ? ` (+${l.length - n})` : '') : 'nenhum');
 if (P.p1n) meta('P1 a lista à esquerda (uma coluna, na ordem do FC 24 por modo) e o cartão do time à direita; folgas ≥ 8 px, ≥ 2 px entre os botões, nada cortado nem fora da área segura',
   `${P.p1n} telas; problemas: ${lista(P.p1, 6)}`, 'nenhum', P.p1.length === 0);
-if (P.p2n) meta('P2 sem rolar em todos os níveis × modos × telas (844, 667, 640, 568 com entalhe; 1280×720)', `${P.p2n} medidas; rolam: ${lista(P.p2)}`, 'nenhuma rola', P.p2.length === 0);
+if (P.p2n) meta('P2 sem rolar em todos os níveis × modos × telas (932, 915, 844, 667, 640, 568 com entalhe; 1280×720)', `${P.p2n} medidas; rolam: ${lista(P.p2)}`, 'nenhuma rola', P.p2.length === 0);
 if (P.p3.length) meta('P3 o jogo à vista pelo print (luminância com a pausa ≥ 60% da sem ela; pixels com ≥ 25/255)', P.p3.map(x => `${x.tela} ${(x.f * 100).toFixed(1)}% (≥ ${Math.round(x.meta * 100)})`).join('; '), '≥ 40% PC, 25% 844, 17% 667/640, 14% 568', P.p3.every(x => x.ok));
 if (P.p4.length) meta('P4 o campinho do meu time (fichas, ordem, nomes, marcas, o editor pelo cartão, por modo)', P.p4.map(x => `${x.ok ? 'ok' : 'FALHA'} ${x.nome}: ${x.medido}`).join(' | '), 'todos ok', P.p4.every(x => x.ok));
 if (P.p5.length) meta('P5 teclado: ↓/↑ andam, Esc volta um nível (o foco no item que abriu) e depois fecha, Tab preso, fundo inert', P.p5.map(x => x.medido).join(' | '), 'tudo certo', P.p5.every(x => x.ok));
-if (P.p6n) meta('P6 alvos ≥ 44 × 32 px no celular (28 em 568×320) e altura ≥ 32 no PC', `${P.p6n} medidas; pequenos: ${lista(P.p6, 6)}`, 'nenhum', P.p6.length === 0);
+if (P.p6n) meta('P6 alvos ≥ 44 × 32 px no celular (28 em 568×320) e altura ≥ 32 no PC; 44 × 44 nas Opções de 844×390 e em todo nível de 932×430 e 915×412 (item 99)', `${P.p6n} medidas; pequenos: ${lista(P.p6, 6)}`, 'nenhum', P.p6.length === 0);
 if (P.p7.length) meta('P7 leitor de tela: "Pausa: …", grupos das Opções com nome, o cartão como região com resumo, Estatísticas em tabela', P.p7.map(x => x.medido).join(' | '), 'tudo certo', P.p7.every(x => x.ok));
 if (P.p8.length) meta('P8 a cara do TM sem ?tm (a TM Cond 600/800 carregada nos itens, barra #22c55e, contraste ≥ 4,5:1 e ≥ 3:1)', P.p8.map(x => x.medido).join(' | '), 'tudo certo', P.p8.every(x => x.ok));
 if (P.p12.length) meta('P12 nomes cortados ("…") no campinho (PC 0; 844 0; 667 ≤ 1; 568 ≤ 5)', P.p12.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'nos limites', P.p12.every(x => x.ok));
