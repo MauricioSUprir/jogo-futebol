@@ -229,7 +229,7 @@ export const TEMPOS_NAVEGADOR = {
   // (31/10, C6: medido aqui com a máquina dividida, carga ~10 em 4 núcleos: 52 s; acertar pelo log do CI)
   'teste-mira-tela.mjs': 60,
   // (item 66: medido aqui com a máquina sozinha, J 75 s + A/E/F/N 130 s; acertar pelo log do CI)
-  'teste-camera-tela.mjs': 210,
+  'teste-camera-tela.mjs': 290, // + o K do item 87 (4 páginas, ~80 s aqui com a carga em 10)
   // (item 65: + a seção 7, a mira pelos pixels em 3 páginas na Média, e o arrasto com toque de verdade; a base com o teste novo
   // 188 s — reprova cedo —, o teste inteiro ~280 s aqui com a máquina dividida; acertar pelo log do CI)
   // (item 92: 286,5 s no log do CI do #613)

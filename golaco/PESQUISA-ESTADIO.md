@@ -1536,6 +1536,44 @@ PC; o controlado fora 18,0 → 15,2% e 16,4 → 12,5%; nas 3 partidas da demo (`
 28,6 → 0,0% no celular e 12,5 → 0,0% no PC; na página (?modo=livre no celular, Altura 20 e Distância 0, sementes 4 e 5) a bola
 alta fora 3,1 → 0,0% e 7,3 → 0,5%.
 
+### 18.2 O tiro livre longe abre a TV pelo corte (item 87, categoria F)
+
+O que ficava do item 66: no celular (42 m vistos no foco) o tiro livre da IA a 30–35 m da linha não punha a área inteira no
+quadro em 38% da grade (a bola e o gol sim; `teste-camera` G3, 61,9%). O tiro livre da pessoa é atrás do cobrador (#490). A
+FILA estimava ~46 m no foco; medido aqui, os centrais a 33–35 m pedem até 52 m. Contrato "Câmera de TV (item 66)", parte "Bola
+parada na TV".
+
+| Fonte | O que diz | O que foi aproveitado |
+|---|---|---|
+| Nesky, GDC 2014, "50 Camera Mistakes" (#42; §18 acima) | A distância, a altura e o fov da câmera mudam juntos e devagar; a lente que "respira" incomoda | A TV abre pela distância, a altura e a largura vista juntas (`perfilAjustado(p, k, k)`: o ângulo e o fov iguais, como o "afastar" × 1,06 do item 66) e nunca de forma contínua |
+| Eiserloh, GDC 2016 (§18 acima); Owens via Chen & Carr 2015, Videomaker 2012 | O corte não enjoa, o travelling rápido sim; o fov da TV é fixo dentro do plano | A abertura só muda no CORTE: no quadro da montagem (o cobrador posto) e no do chute (a bola rolou) |
+| StreamGeeks, cap. 11 (§18.1) | A câmera 1 do futebol é o plano aberto do jogo; o diretor troca de plano por corte | O plano mais aberto só nessa bola parada, e de volta ao de sempre no chute |
+| A régua do item 66 (`teste-camera` G1–G3, R1) | A área com os 4 cantos e o alto das 2 traves a \|NDC\| ≤ 0,94; o controlado ≥ 34 px no 844×390 | O mesmo `alvoTV` no corte decide o menor k que põe a área e a bola (passos de 0,005); os jogadores ≥ 30 px com ela aberta |
+
+**As escolhas medidas** (`teste-camera` G3/G3b, a grade de 252 pontos de 30–35 m, z ±25): com o teto da abertura em 1,15 a área
+inteira em 90,5% (os centrais a 33–35 m pedem 1,155–1,235); 1,20 dá 96,8%; 1,25 dá 100% com o jogador de 1,8 m na bola a 30,9 px
+(mediana; o mínimo, na bola do lado de lá, 25,4) e na marca do pênalti a 32,2 px. Ficou o 1,25 (52 m vistos no foco no pior
+caso). No PC (47,7 m) a área já cabia em 100% de 18 a 35 m na régua do teste; pela régua mais justa da abertura (a bola na caixa
+do alvo) 16 pontos abrem um pouco (k ≤ 1,07; o jogador 42,7 px).
+
+Medido (antes → depois; `teste-camera` G3 na grade e P nas partidas, `teste-camera-tela` K na página com o tiro livre da IA a 33 e
+34 m pelo `faltaDeTeste`):
+
+| | antes | depois | meta |
+|---|---|---|---|
+| a área inteira, tiro livre a 30–35 m (celular · PC; grade de 252) | 61,9 · 96,8% | 100 · 100% | ≥ 95% |
+| o jogador de 1,8 m na bola, com a TV aberta (celular; mediana · mínimo) | — | 30,9 · 25,4 px | mediana ≥ 30 |
+| na página, a falta a 33 m · 34 m (celular): a área | 97,0 · 98,2% | inteira · inteira | inteira |
+| … k; o controlado | 1 · 1; 33,6 · 35,5 px | 1,17 · 1,09; 30,3 · 32,4 px | ≥ 30 px |
+| … os jogadores no quadro (mediana) e o cobrador (informativos) | 33,6 · 32,2; 32,5 · 34,7 px | 29,4 · 29,6; 29,4 · 31,7 px | — |
+| … a torcida em pixels (a régua do `teste-estadio` item 10) | 8,6 · 7,2% | 11,6 · 8,6% | ≥ 1% |
+| … a abertura e a volta | — | 2 mudanças, as duas por corte (na montagem e no chute) | só por corte |
+| partidas (20 da demo · 10 com a pessoa passiva): aberturas no celular; k; a área inteira aberta; o controlado | — | 3 · 0; 1,04–1,06; 100%; 32,8–33,2 px | — |
+
+Nas 30 partidas a TV abriu 3 vezes no celular (0,15 por partida da demo) e nenhuma no PC; fora desses instantes, nada muda (os
+outros M do `teste-camera` P iguais, a câmera da página = a do Node no J1). O preço: com a TV aberta tudo fica ~1/k menor (no pior
+caso da grade, ~20%); os 5 jogadores no quadro da falta a 33 m da página ficam a 29,4 px (mediana).
+
 ## 19. Gráficos do celular (item 45 da FILA; plano em `PLANO-GRAFICOS.md`; `js/render/cena.js`, `render/campo.js`, `render/texturas.js`, `render/gramado.js`, `render/bandeiras.js`, `render/torcida.js`, `render/impostor.js`, `main.js`, `hud.js`, `tools/lib/cor-aces.mjs`)
 Pedido do dono (fila antiga, "Urgente"): "melhora extrema dos gráficos no celular (qualidade baixa/média)"; na FILA (item 45,
 categoria I, aprovada): "AA barato na Média, gramado e cor de dia ... teste-graficos-celular no navegador (serrilhado nas

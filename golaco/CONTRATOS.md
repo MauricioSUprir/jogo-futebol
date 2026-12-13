@@ -4087,8 +4087,18 @@ acusa o `config.js`, só o `CAMERA`, que a simulação não lê) e todo o resto 
   pelo alto) freava em x dividindo o teto com a bola em z, chegava à borda a 2,4 m/s e a guarda o parava num quadro (431°/s²,
   o teto 184; `teste-camera` P2 M11, com os chutes dos itens 26 e 27). Com a bola a < 5 m de profundidade da lente o limite da bola não vale no quadro.
 - **Bola parada na TV (`alvoTV`, `paradaComArea`).** O escanteio e o tiro livre a ≤ 35 m da linha atacada, sem rolar: P =
-  a bola, sem espaço à frente nem controlado, wA = 1 e o limite de x da área. O tiro livre de 30–35 m no celular (42 m no
-  foco) não cabe inteiro sem abrir o plano (a bola e o gol sim): G3 do teste-camera.
+  a bola, sem espaço à frente nem controlado, wA = 1 e o limite de x da área. **O tiro livre longe abre a TV (item 87;
+  `PESQUISA-ESTADIO.md` §18.2).** Com a montagem feita (`alvo.parada.montada`: o cobrador posto — o `preencherAlvo` lê o
+  `m.parada.cobrador`) e a bola a 30–35 m da linha atacada (`ENQUADRAMENTO.abre.de` a `paradaPerto`; `tiroLivreLonge`), a TV
+  abre SÓ o necessário: `aberturaParada` = o menor k de 1 a `abre.kMax` 1,25 (passos de 0,005) com que a área inteira (os 4
+  cantos e o alto das 2 traves a |NDC| ≤ 0,94) e a bola (na caixa do alvo) cabem com o foco em regime — o MESMO `alvoTV` no
+  corte, com o perfil × k (`perfilAjustado(p, k, k)`: a distância, a altura e a largura vista juntas, o ângulo e o fov iguais,
+  como o "afastar" do item 66); 1 quando já cabe, fora do caso ou quando nem 1,25 põe a área. `abrirTV(E, alvo, p, aspecto,
+  pequena, pode, out)` guarda a abertura em `E.k` (uma conta por bola parada: `E.kChave`) e marca `E.corteAbre` quando ela muda —
+  o `camera.js` CORTA nesse quadro: a montagem abre, o chute (a bola rolou) fecha. `pode` = a TV de jogo deitada (mistura 0,
+  sem o retrato, fora do Livre e sem a câmera da bola parada da pessoa: o tiro livre da pessoa é atrás do cobrador). No celular
+  (42 m no foco) a TV abre em 120 dos 252 pontos da grade de 30–35 m (k até 1,24: 52 m vistos no foco); no PC (47,7 m) em 16 (k
+  até 1,07). Só desenho (hash IGUAL; o `config.js` não muda: as constantes moram no `enquadramento.js`).
 - **O escanteio da pessoa (`CAMERA_ESCANTEIO`).** Atrás do cobrador e ALTO: 13 m atrás, 1,2 m de lado, 8 m de altura, a bola
   em 86% da altura do quadro e o alvo em 30%, fov 26–62°, a até 17 m da bola com a corrida (atrás do cobrador 6,5–13 m);
   a lente ≥ 2 m acima do que houver embaixo (`folgaCabeca`); dentro da caixa da arquibancada de cá ela não bloqueia (sai do
@@ -4105,8 +4115,9 @@ acusa o `config.js`, só o `CAMERA`, que a simulação não lê) e todo o resto 
   a bola saía do quadro de 0,3 a 0,9 s). No Modo Livre, contra o rumo da câmera dele no chão (`est.extra.yaw`: as de lado
   olham como a TV e cortam; Atrás e Jogador, pelo comprimento, misturam; revisão R5 — antes no Livre a volta misturava e a
   bola saía de 0,27 a 0,80 s: teste-camera-tela E8).
-- **API.** `cam.cortou` (o corte de verdade deste quadro: o pedido, o 1º quadro, a bola teletransportada, a volta oposta) e
-  `cam.enquadramento` ({novo, wA, lado, frente, parada, duro, limX}); `__golaco.bolaParadaDeTeste(tipo, {time, lado})`.
+- **API.** `cam.cortou` (o corte de verdade deste quadro: o pedido, o 1º quadro, a bola teletransportada, a volta oposta, a
+  abertura do item 87) e `cam.enquadramento` ({novo, wA, lado, frente, parada, duro, limX, k}); `__golaco.bolaParadaDeTeste(tipo,
+  {time, lado})`; `__golaco.bolaParada.tv` (o `cam.enquadramento` com o `cortou`).
 - **Metas** (as que reprovam; `teste-camera` P nas duas telas, demo 1–6 e 'passivo' 1–4, a TV nova e o legado nas MESMAS
   partidas): M1 a bola no miolo 50% × 50% ≥ 96% (demo) / ≥ 95% ('passivo'); M2 a bola fora do quadro, até a altura que cabe,
   ≤ 0,05%, e M2b o chão debaixo dela fora = 0; M3 |NDC x| p90 ≤ 0,30 / 0,32; M4 no meio-campo com a bola no pé u mediano
@@ -4115,12 +4126,16 @@ acusa o `config.js`, só o `CAMERA`, que a simulação não lê) e todo o resto 
   atraso p90 com a bola a ≥ 8 m/s ≤ 7,0 / 7,5 m; M10 o vai e volta ≤ o legado + 1 por minuto; M11 a aceleração do olhar p99,9
   ≤ 200°/s² e o máximo ≤ 400; R1 o controlado ≥ 34 px no celular 844×390 e ≥ 43 no PC (mediana); T o travado inteiro no quadro
   ≥ o legado − 1 ponto em cada posição; L a bola fora e a bola alta fora ≤ as da TV de antes; G1 e G2 100%, G3 a área inteira
-  ≥ 95% de 18 a 29 m (30–35 m informativo), G5 0 lente em sólido, a faixa da área ≥ 15% em ≥ 95% e o jogador na marca ≥ 18 px
+  ≥ 95% de 18 a 29 m e, com a TV aberta (item 87), de 30 a 35 m (k ≤ 1,25), G3b com ela aberta o jogador na bola e na marca do
+  pênalti ≥ 30 px no celular (mediana), A87 nas partidas a abertura só pelo corte, k ≤ 1,25 e, aberta, a área inteira ≥ 95% e o
+  controlado ≥ 30 px no celular, G5 0 lente em sólido, a faixa da área ≥ 15% em ≥ 95% e o jogador na marca ≥ 18 px
   no Golaço. Na página (`teste-camera-tela`): J1 ≤ 1,5 px da projeção e ≤ 0,2 m do Node, J2 a bola atrás do HUD 0, J3 a
   torcida com ≥ 1% da tela em ≥ 95% dos instantes, J4 ≥ 34 px, J5 ≤ a base + 2 chamadas e ≤ × 1,10 triângulos, A1 12/12, E2 a
-  faixa da área ≥ 18%, E3 os jogadores na área ≥ 18 / 32 px, E7 ≤ 40 chamadas e ≤ 130 mil triângulos, E8 e F1.
-- **Fica** (FILA item 87; as escolhas no "Depende do dono" 16): o tiro livre a 30–35 m no celular sem a área inteira; a TV que
-  gira (D5). Os itens 85 (a mesma TV na aproximada, no retrato e no plano 'fechada') e 86 (o `enquadrar` do Livre com a bola
+  faixa da área ≥ 18%, E3 os jogadores na área ≥ 18 / 32 px, E7 ≤ 40 chamadas e ≤ 130 mil triângulos, E8, F1 e K (item 87: o
+  tiro livre da IA a 33 e 34 m — a TV abre na montagem e volta no chute, os dois por corte; aberta, a área inteira, o gol e a
+  bola no quadro, o cobrador e os jogadores na área ≥ 30 px e a torcida ≥ 1% da tela no celular).
+- **Fica** (as escolhas no "Depende do dono" 16): a TV que gira (D5). O item 87 (o tiro livre a 30–35 m no celular) está FEITO
+  (acima). Os itens 85 (a mesma TV na aproximada, no retrato e no plano 'fechada') e 86 (o `enquadrar` do Livre com a bola
   alta) estão FEITOS (acima e no contrato "Modo Livre").
 - **Testes.** `teste-camera` (Node, padrão; S sintético a 60 e 30 qps — S8 a bola alta: o chão debaixo dela nunca sai do
   quadro —, G geometria — a área, o escanteio e o tiro livre na TV, a projeção, o escanteio da pessoa em 106 estádios —, P 10

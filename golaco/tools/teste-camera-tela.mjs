@@ -19,9 +19,15 @@
 //     quadro no celular ≤ 40 chamadas e ≤ 130 mil triângulos; E8 no Modo Livre (TV, celular) o de lá também volta por corte
 //     e a bola fica no quadro ≥ 85% (revisão R5).
 //  F  a TV na bola parada da IA (o escanteio dos 2 lados e a falta a 25 m): F1 a área inteira, o gol e a bola no quadro.
+//  K  (item 87) o tiro livre da IA a 30–35 m da linha (__golaco.faltaDeTeste({doMeu, u, w}): a IA cobra), celular 844×390 e PC,
+//     quadro a quadro da falta ao chute: K1 a TV abre (bolaParada.tv.k > 1 no celular) só no quadro da montagem e volta (k 1) no
+//     do chute, os dois por CORTE (cortou), e k não muda em nenhum outro quadro; K2 com ela aberta, a área inteira, o gol e a bola
+//     no quadro; K3 o controlado ≥ 30 px (celular, a régua do J4; a mediana dos jogadores no quadro e o cobrador, informativos); K4 a
+//     torcida em pixels (a conta do J3) ≥ 1%
+//     da tela. Na base (sem a abertura) reprovam K1 e K2 no celular.
 //  N  de noite, os mesmos ticks: render.camera igual (Δ ≤ 1 mm; as duas páginas com o relógio manual desde a carga, ?prints=1).
 //  Nenhum erro no console.
-//   node tools/teste-camera-tela.mjs [--raiz <pasta golaco>] [--so J|A|E|F|N] [--prints <pasta>]
+//   node tools/teste-camera-tela.mjs [--raiz <pasta golaco>] [--so J|A|E|F|K|N] [--prints <pasta>]
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -406,6 +412,88 @@ try {
         } finally { await navegador.close(); }
       }
       meta(`F1 ${T.nome}: a TV na bola parada da IA (escanteio dos 2 lados, falta a 25 m): a área inteira, o gol e a bola no quadro`, `${n - ruins.length}/${n}${ruins.length ? ` (${ruins.join('; ')})` : ''}`, ruins.length === 0, `${n}/${n}`);
+    }
+  }
+  // ================================================================================================ K: o tiro livre longe (item 87)
+  if (parte('K')) {
+    for (const T of TELAS) {
+      const cel = T.chave === 'cel';
+      for (const caso of [{ u: 33, w: -4 }, { u: 34, w: 6 }]) {
+        const { navegador, pagina, erros } = await abrir({ largura: T.largura, altura: T.altura, dpr: T.dpr, toque: T.toque });
+        try {
+          await pagina.goto(`${srv.url}?q=media&semente=4${T.toque ? '&toque=1' : ''}&hora=dia&replay=0&comemoracao=0&cenas=0&replayParada=0`, { waitUntil: 'load' });
+          await pronta(pagina);
+          const r = await pagina.evaluate(([FS, AX, caso, cel]) => {
+            const formas = eval(FS), X = eval(AX), g = window.__golaco;
+            g.relogio.usarManual(true);
+            for (let i = 0; i < 120; i++) g.relogio.avancar(1000 / 60, { desenhar: false });
+            const f0 = g.faltaDeTeste({ doMeu: true, u: caso.u, w: caso.w });
+            const cv = document.querySelector('canvas');
+            const off = document.createElement('canvas'); off.width = Math.round(innerWidth / 4); off.height = Math.round(innerHeight / 4);
+            const cx = off.getContext('2d', { willReadFrequently: true });
+            const ler = () => { cx.drawImage(cv, 0, 0, off.width, off.height); return cx.getImageData(0, 0, off.width, off.height).data; };
+            const tv = () => g.bolaParada.tv ?? {};
+            // quadro a quadro: a abertura (k), o corte e a lente
+            const quadros = [];
+            // (a câmera anda no passo do relógio, também sem desenhar: o k e o corte lidos logo depois dele — o desenhar() de
+            // novo atualiza a câmera com dt 0 e apaga o corte daquele quadro)
+            const passo = () => { g.relogio.avancar(1000 / 60, { desenhar: false }); const t = tv(), c = g.render.camera; quadros.push({ tick: g.mundo.tick, k: t.k ?? 1, cortou: !!t.cortou, c: [c.x, c.y, c.z], montada: g.mundo.parada?.cobrador != null, rolou: !g.mundo.parada || !!g.mundo.parada.rolou }); };
+            let med = null;
+            for (let i = 0; i < 1500; i++) {
+              passo();
+              const q = quadros[quadros.length - 1], pr = g.mundo.parada;
+              // com a montagem feita e a TV assentada (12 quadros depois), a medida
+              if (!med && q.montada && quadros.filter(x => x.montada).length === 12) {
+                g.desenhar();
+                const m = g.mundo, gx = (m.ataca[pr.time] || 1) * 52.5, fs = cel ? formas() : [];
+                const a = X.area(g, gx, fs), bo = m.bola.p, pb = g.naTela(bo.x, bo.y, bo.z);
+                // os jogadores no quadro (os pés na tela; a mesma régua do J4/R1: 0 → 1,8 m no lugar de cada um)
+                const hs = [];
+                for (const o of m.jogadores) {
+                  const p0 = g.naTela(o.x, 0, o.z), p1 = g.naTela(o.x, 1.8, o.z); if (X.naQ(p0)) hs.push(Math.abs(p0.y - p1.y));
+                }
+                hs.sort((x, y) => x - y);
+                // o controlado (a régua do J4 e do R1 do teste-camera: o da pessoa — na falta contra, o de linha mais perto da bola)
+                const jc = g.render.jogador, q0 = jc ? g.naTela(jc.x, 0, jc.z) : null, q1 = jc ? g.naTela(jc.x, 1.8, jc.z) : null;
+                const cob = m.jogadores.find(o => o.id === pr.cobrador);
+                const c0 = cob ? g.naTela(cob.x, 0, cob.z) : null, c1 = cob ? g.naTela(cob.x, 1.8, cob.z) : null;
+                let torc = NaN;
+                if (cel) {
+                  g.estadio.mostrarTorcida(true); g.desenhar(); const A = ler();
+                  g.estadio.mostrarTorcida(false); g.desenhar(); const B = ler();
+                  g.estadio.mostrarTorcida(true); g.desenhar();
+                  let n = 0;
+                  for (let i2 = 0; i2 < A.length; i2 += 4) if ((Math.abs(A[i2] - B[i2]) + Math.abs(A[i2 + 1] - B[i2 + 1]) + Math.abs(A[i2 + 2] - B[i2 + 2])) / 3 > 24) n++;
+                  torc = n / (A.length / 4);
+                }
+                med = { dl: 52.5 - pr.x * (m.ataca[pr.time] || 1), k: tv().k ?? 1, inteira: a.inteira, quadro: a.quadro, gol: a.pontos.slice(4).every(p => X.naQ(p)), bola: X.naQ(pb),
+                  hMed: hs.length ? hs[hs.length >> 1] : NaN, nJog: hs.length, hCob: c0 && c1 ? Math.abs(c0.y - c1.y) : NaN, hCtrl: q0 && q1 && X.naQ(q0) ? Math.abs(q0.y - q1.y) : NaN, torc };
+              }
+              if (q.rolou && quadros.some(x => x.montada) && quadros.filter(x => x.rolou).length > 8) break;
+            }
+            return { f0, med, quadros };
+          }, [FORMAS, AUX, caso, cel]);
+          const Q = r.quadros, muda = [];
+          for (let i = 1; i < Q.length; i++) if (Math.abs(Q[i].k - Q[i - 1].k) > 1e-9) muda.push({ i, de: Q[i - 1].k, para: Q[i].k, cortou: Q[i].cortou, montada: Q[i].montada, montadaAntes: Q[i - 1].montada, rolou: Q[i].rolou, rolouAntes: Q[i - 1].rolou, salto: Math.hypot(Q[i].c[0] - Q[i - 1].c[0], Q[i].c[1] - Q[i - 1].c[1], Q[i].c[2] - Q[i - 1].c[2]) });
+          const abre = muda.filter(x => x.para > 1), fecha = muda.filter(x => x.para === 1);
+          const kAb = r.med?.k ?? 1;
+          const nome = `${T.nome}, a falta a ${caso.u} m (w ${caso.w})`;
+          // K1: no celular, uma abertura (no quadro em que a montagem aparece) e um fechamento (no do chute), os dois com corte; no PC, k 1 ou o mesmo
+          const okK1 = muda.every(x => x.cortou) && muda.length === (kAb > 1 ? 2 : 0) && (kAb === 1 || (abre.length === 1 && abre[0].montada && !abre[0].montadaAntes && fecha.length === 1 && fecha[0].rolou && !fecha[0].rolouAntes))
+            && (!cel || kAb > 1);
+          meta(`K1 ${nome}: a TV abre na montagem e volta no chute, pelo corte`, `${r.f0?.parada ?? 'sem falta'}; k ${f2(kAb)}; ${muda.map(x => `${f2(x.de)} → ${f2(x.para)} (${x.cortou ? 'corte' : 'SEM CORTE'}, lente ${f1(x.salto)} m, ${x.para > 1 ? (x.montada && !x.montadaAntes ? 'na montagem' : 'FORA da montagem') : (x.rolou && !x.rolouAntes ? 'no chute' : 'FORA do chute')})`).join('; ') || 'nenhuma mudança'}`,
+            okK1, cel ? 'k > 1; 2 mudanças, as duas por corte, na montagem e no chute' : 'só pelo corte');
+          const md = r.med;
+          meta(`K2 ${nome}: com a TV ${kAb > 1 ? 'aberta' : 'de sempre'}, a área inteira, o gol e a bola no quadro`, md ? `área ${md.inteira ? 'inteira' : `${f1(100 * md.quadro)}%`}, gol ${md.gol ? 'no quadro' : 'fora'}, bola ${md.bola ? 'no quadro' : 'fora'} (a ${f1(md.dl)} m da linha)` : 'sem a montagem',
+            !!md && md.inteira && md.gol && md.bola, 'inteira; no quadro');
+          if (cel) {
+            meta(`K3 ${nome}: o controlado (px CSS, a régua do J4; os jogadores no quadro e o cobrador, informativos)`, md ? `${f1(md.hCtrl)} px; os ${md.nJog} no quadro ${f1(md.hMed)} px (mediana); o cobrador ${f1(md.hCob)} px` : '–', !!md && md.hCtrl >= 30, '≥ 30 px');
+            meta(`K4 ${nome}: a torcida em pixels (com × sem ela, a conta do J3)`, md ? `${f1(100 * md.torc)}% da tela` : '–', !!md && md.torc >= 0.01, '≥ 1%');
+          }
+          if (PRINTS) await pagina.screenshot({ path: path.join(PRINTS, `tv-${T.chave}-falta-${caso.u}.png`) });
+          errosTot += erros.length;
+        } finally { await navegador.close(); }
+      }
     }
   }
   // ================================================================================================ N: de noite
