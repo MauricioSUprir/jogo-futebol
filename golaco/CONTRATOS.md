@@ -6889,7 +6889,7 @@ IA 0,80 / 1 / 1,24 / 1,46 e 0,63 / 1 / 1,12 / 1,09 do Normal; botes da IA 0,52 /
 / 1 / 0,79–0,86 / 0,73–0,84; faltas da IA no Lenda 1,40–1,50×. Provados nas duas amostras: gols da IA Fácil < Lenda e saldo da pessoa
 Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se separa pelo aperto e pelas faltas).
 
-**A distância entre os níveis vizinhos (item 116, #___; 13/12; `PESQUISA-DIFICULDADE.md` §13):** depois do #670 (a IA que dá carrinho e
+**A distância entre os níveis vizinhos (item 116, #696; 13/12; `PESQUISA-DIFICULDADE.md` §13):** depois do #670 (a IA que dá carrinho e
 as faltas novas) o Difícil e o Lenda criavam MENOS chances que o Normal (xG da IA 0,52 / 0,86 / 0,74 / 0,82; saldo da pessoa −0,08 /
 −0,79 / −0,64 / −0,81: o Difícil era mais fácil que o Normal). As roubadas a mais eram no meio-campo e a vontade de chutar acima da do
 Normal trocava a chance boa pelo chute de onde a bola estava. Agora o Difícil e o Lenda recuperam a bola mais alto (o `engaja` e a
@@ -6957,7 +6957,7 @@ pessoa marcava mais contra ele (0,36 gol por partida) e somava mais pontos que c
 - O resultado volta com `minutosPorTempo` (a duração no apito) e `dificuldade` (a mais fácil usada), campos opcionais; desde o item
   118 o TM os lê (abaixo).
 
-### O Total Match lê o que o 3D devolve (item 118, #___; 13/12)
+### O Total Match lê o que o 3D devolve (item 118, #696; 13/12)
 
 Pedido (FILA 118, aprovado com a categoria F): "o Total Match usar a dificuldade e a duração que o 3D devolve (pontos e recompensas por
 dificuldade, como as Squad Battles do FC)". Só o TM muda (`legacy-total-match/js/tm3d.js`, `ut-modos.js`, `ut-temporada.js`, `rae.js`,
@@ -6983,7 +6983,7 @@ dificuldade, como as Squad Battles do FC)". Só o TM muda (`legacy-total-match/j
   - **Os outros modos** (carreira, Rumo ao Estrelato, Competições, Copa, Seleção, Partida rápida, Arena, online): mostram o nível e a
     duração e não pagam diferente (como o modo Carreira do FC). O Modo Leilão grava o resultado dele sem os dois (`leilao-camp.js
     resDo3d`; a sala já fixa a duração e a dificuldade). A Arena paga Total Coins: fica como antes ("Depende do dono"
-    NN).
+    76).
   - **A duração** não muda recompensa nenhuma (o FC paga por partida); só aparece.
 - **O que a pessoa vê antes:** a linha das moedas de Rivais ("… Em 3D, × a dificuldade em que você jogar: Fácil ×0,75 · Difícil ×1,25 ·
   Lenda ×1,5.") e a dica da Config "Dificuldade".
@@ -7009,7 +7009,7 @@ dificuldade, como as Squad Battles do FC)". Só o TM muda (`legacy-total-match/j
   chutes da pessoa Fácil > Lenda, faltas do Lenda, nenhum lado errado provado nos gols da IA e no saldo da pessoa). O `--completo` (16
   sementes: os pontos exatos, o D7 com todos os degraus vizinhos provados nos botes e no xG, e o D9 com Fácil < Lenda provado no
   resultado) é a medida do DONO, fora do CI e não é passo antes do merge: desde o item 116 reprova só no xG Normal < Difícil do D7 (e no
-  ponto do Difícil no xG, ≥ 1,05: 0,88 nas sementes 1–16, 1,12 nas 17–32) — FILA, "Depende do dono" NN.
+  ponto do Difícil no xG, ≥ 1,05: 0,88 nas sementes 1–16, 1,12 nas 17–32) — FILA, "Depende do dono" 76.
 - **Download inicial sem `?tm`** (`teste-carga`): a folga até os 4 MB foi de 676,5 KB (8871b09d) a 653,1 KB no item 33 (+23,4 KB:
   main, partida, ajustes-partida, config, as IAs, hud e o index; quase tudo comentário) e a 647,4 KB depois da revisão (+5,7 KB:
   a linha travada com o cadeado, o ‹ ›, o estado do item e o nivelDoPasso no hud, no CSS e no ajustes-partida; o config e as IAs
