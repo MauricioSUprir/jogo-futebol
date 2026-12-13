@@ -1853,16 +1853,17 @@ export const DIFICULDADE = {
 // alta); o volume de pressão, a carga e as regras de responsabilidade do controlado e da IA (desvio) de propósito.
 // Item 121 (dono, 13/12: o bote FISICAMENTE mais forte; PESQUISA-CLASSICO.md §9): chegar mais rápido no bote —
 //   arrancaMenos (a IA × IA) e arrancaMenosPessoa (só o time da IA contra a pessoa): m a menos no IA_DEFESA.apertoArranca (quem
-//   APERTA corre até mais perto do ponto do aperto), nunca abaixo do da pressão Alta; só no aperto de frente (o 1º e o 2º homem),
-//   nunca na contrapressão (quem perdeu a bola chega por trás: os amarelos dobravam) nem nos companheiros da pessoa (a IA chutava
-//   ~25% menos contra ela) — ia-tatica.js arrancaDoAperto ·
+//   APERTA corre até mais perto do ponto do aperto), nunca abaixo do da pressão Alta; só no aperto de frente (o 1º e o 2º homem
+//   chegando ao condutor pela frente ou de lado), nunca na contrapressão nem atrás do condutor (chegando por trás em disparada, a
+//   carga e o bote temerários dobravam os amarelos) nem nos companheiros da pessoa (a IA chutava 20–30% menos contra ela) —
+//   ia-tatica.js arrancaDoAperto ·
 //   chegaMais: m/s a mais no DEFESA_HUMANO.semAtropelar.chega dos companheiros da pessoa (nunca o controlado) — defesa.js
 // O contato chega mais forte e a chance POR CONTATO sem padronizar sobe pela MESMA régua (faltas.js porVel, fatorForca); o árbitro
 // julga o MESMO contato igual (teste-classico C3b e K4). As vontades e os segura caíram para as faltas ficarem na faixa (+20–60%):
-// vontade 2,2 → 1,3, vontadePessoa 1,6 → 1,3, segura 1,5 → 1,3, seguraPessoa 2 → 1,5.
+// vontade 2,2 → 1,6, vontadePessoa 1,6 → 1,4, segura 1,5 (igual), seguraPessoa 2 → 1,7.
 // Item 120 (o cartão sem falta; RECLAMACAO acima): reclama — × a chance de o jogador reclamar depois do apito (o real: +64% no
 //   clássico; com as faltas do clássico +35–45%, × 1,2 por apito) — faltas.js reclamacaoNaParada.
-export const CLASSICO = { vontade: 1.3, vontadePessoa: 1.3, descansoMin: 16, boteTeto: 0.26, segura: 1.3, seguraPessoa: 1.5,
+export const CLASSICO = { vontade: 1.6, vontadePessoa: 1.4, descansoMin: 16, boteTeto: 0.26, segura: 1.5, seguraPessoa: 1.7,
   arrancaMenos: 2.5, arrancaMenosPessoa: 3.5, chegaMais: 0.5, reclama: 1.2 };
 
 // -------------------------------------------------------------- Parte 4: humano na defesa e troca

@@ -40,6 +40,7 @@ import { goleiroNoPe } from './regras-goleiro.js';
 import { apoioTatico, condutorTatico, primeiraIA } from './ia-ataque.js';
 import { faseDoTime, posicaoTatica, contraPessoa, nivelContra, classicoComPessoa, timeDaPessoa } from './tatica.js';
 import { FORMACOES } from './formacoes.js';
+import { chegada } from './faltas.js';
 import { restricaoParada, ganchosLivre } from './partida.js';
 import { alvoBolaParada } from './bolas-paradas.js';
 import { entradaPressao, pressaoPedida, pressionadorDe, entradaVelocidade, passeAdversario, chamadoDaPressao } from './defesa.js';
@@ -1494,6 +1495,13 @@ export function arrancaDoAperto(m, t, p) {
   return timeDaPessoa(m, t) || m.humanos.includes(t) ? IA_DEFESA.apertoArranca[p] : ARRANCA_CP[p];
 }
 
+/** O jogador j está atrás do condutor adversário do bloco (a chegada 'tras' do faltas.js, pela direção do condutor)? */
+function atrasDoCondutor(m, j, B) {
+  if (B.cond < 0) return false;
+  for (const o of m.jogadores) if (o.id === B.cond) return chegada(j, o) === 'tras';
+  return false;
+}
+
 /** Aperta o condutor (1,5 m, e o boteIA tenta tirar). `lado2` = 2º a apertar (fecha por dentro). */
 function apertar(m, j, s, B, meuGol, extra, ramo, lado2 = 0) {
   const b = m.bola.p;
@@ -1514,10 +1522,12 @@ function apertar(m, j, s, B, meuGol, extra, ramo, lado2 = 0) {
   // arranca (CORRER) de longe; na pressão Alta, já de perto (fecha o condutor que trota)
   const d = MD.hypot(_t.x - j.x, _t.z - j.z);
   alvoPressa(m, j, _t);
-  // (o clássico, item 121: o arranque mais perto só no aperto de frente — o 1º e o 2º homem; na contrapressão, quem perdeu a bola
-  // chega por trás do condutor e o arranque a mais virava carga e bote temerário por trás: os amarelos dobravam)
+  // (o clássico, item 121: o arranque mais perto só no aperto de FRENTE — o 1º e o 2º homem chegando ao condutor pela frente ou de
+  // lado; na contrapressão e com ele atrás do condutor, o de sempre: chegando por trás em disparada, o contato vira carga e bote
+  // temerários — Regra 12.1, amarelo — e os amarelos dobravam)
   const p = m.times[j.time].tatica.pressao;
-  return rumoPressa(m, j, irPara(m, j, _t.x, _t.z, 1, d > (ramo === 'contra' ? IA_DEFESA.apertoArranca[p] : arrancaDoAperto(m, j.time, p)), extra, 'pressa'));
+  const arr = ramo === 'contra' || (m.classico && atrasDoCondutor(m, j, B)) ? IA_DEFESA.apertoArranca[p] : arrancaDoAperto(m, j.time, p);
+  return rumoPressa(m, j, irPara(m, j, _t.x, _t.z, 1, d > arr, extra, 'pressa'));
 }
 
 /** Contém: entre a bola e o meu gol a `c` m, de frente para o condutor (sem bote). */
