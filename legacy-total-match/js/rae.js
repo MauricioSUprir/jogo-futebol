@@ -815,7 +815,9 @@
     body.appendChild(el("div", { class: "rae-res " + (out.venceu ? "v" : out.gm === out.gs ? "e" : "d") }, [
       el("div", { class: "rae-res-p", text: placar }),
       el("div", { class: "rae-res-s", text: (out.casa ? c.clubName + " × " + out.adv : out.adv + " × " + c.clubName) }),
-      out.em3d ? el("div", { class: "rae-res-s", text: "Partida jogada em 3D" + (out.ajustes3d ? " · " + out.ajustes3d : "") }) : null
+      out.em3d ? el("div", { class: "rae-res-s", text: "Partida jogada em 3D" }) : null,
+      // (item 118: o nível e a duração numa linha à parte)
+      out.em3d && out.ajustes3d ? el("div", { class: "rae-res-s", text: out.ajustes3d }) : null
     ]));
 
     if (out.esc.joga === "titular" || out.esc.joga === "entra") {

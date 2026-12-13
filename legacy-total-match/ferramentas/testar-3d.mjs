@@ -558,6 +558,8 @@ if (fr) {
   await ate(() => !!document.querySelector(".rae-res"));
   const res = await p.evaluate(() => ({ sub: [...document.querySelectorAll(".rae-res-s")].map(x => x.textContent), nota: (document.querySelector(".rae-minha .tile-val") || {}).textContent }));
   confere("Estrelato: súmula diz 'Partida jogada em 3D' e traz a nota", res.sub.includes("Partida jogada em 3D") && +res.nota >= 3, res);
+  // item 118: o nível e a duração que o 3D devolveu, numa linha à parte (a Config: Difícil, 6 min)
+  confere("item 118 · Estrelato: a súmula mostra o nível e a duração que o 3D devolveu (\"Difícil, 2 × 6 min\")", res.sub.includes("Difícil, 2 × 6 min"), res);
   await print("07-estrelato-resultado");
 }
 
