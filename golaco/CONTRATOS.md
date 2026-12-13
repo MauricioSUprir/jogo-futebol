@@ -2550,7 +2550,7 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   CALADA (`prejogo.iniciar(modo, {abertura, muda})` → `prejogo-tela.mudo(true)`: os três ouvintes dela — o toque da camada, o
   Enter/Espaço na captura e o Ⓐ — não agem) e o fundo `'abertura'`; o resto (pré-jogo desligado, Livre, Pênaltis) → o JOGO PARADO
   no tick 0 (`'jogo'`). Um véu em degradê por cima (sem `backdrop-filter`); o 3D atrás desenha a 30 qps (`PP_QPS`); em pé (o
-  `#girar` cobre) ou com a aba escondida não desenha. Desde o item 102 (#___) o 3D atrás da tela À VISTA desenha num buffer de pixel
+  `#girar` cobre) ou com a aba escondida não desenha. Desde o item 102 (#697) o 3D atrás da tela À VISTA desenha num buffer de pixel
   ratio 0,5 e o véu ganha a vinheta que abraça o campinho (parte "O fundo escuro e macio", abaixo). O ramo do laço (`quadroPrepartida`, no TOPO do `quadro()`): `entrada.ler`,
   as ações `menu-*` para a tela, `laco.ultimo = agora` (o tempo não se acumula) e, no online, o pacote. `pausado()` e
   `marcarCondutor` olham a tela; o HUD, os botões de toque, as cenas, o canvas e o `#prejogo` ficam `inert` atrás dela.
@@ -2692,7 +2692,7 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
 - **Fica** (fora da v1, anotado; FILA itens 100–107 e "Depende do dono" 19): o tempo do `teste-prepartida-tela` no
   `tempos-ci.mjs` (600 s, estimado aqui; item 100); as metas da especificação que não entraram no teste — E8, o E16 com `?tm`, 4
   das 5 mutações, o O5 de 100 s e o destaque do Sair aos 60 s (item 101); o fundo escuro e desfocado como o do FC, com o
-  `pixelRatio` baixo atrás da tela (item 102 — FEITO no #___: parte "O fundo escuro e macio", abaixo); o nome embaixo de cada disco da Visão tática (item 103); o selo
+  `pixelRatio` baixo atrás da tela (item 102 — FEITO no #697: parte "O fundo escuro e macio", abaixo); o nome embaixo de cada disco da Visão tática (item 103); o selo
   grande da competição no alto do PC (item 104); o Editar time com a cara da tela (item 105); a "tela cedo", durante o
   carregamento (item 106 — FEITA no #635: parte "A tela cedo", abaixo); o Personalizar no online (item 107, decisão do
   dono); as FOTOS no lugar do busto
@@ -2806,9 +2806,9 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
     [<] → `tm3d:sair` e a carga para); E26j (sem segurar) o editor que só baixa depois do Jogar não abre por cima do jogo. Na base
     5/13 (só os S1); 11 de 12 mutações reprovam (a 12ª, só a espera das fontes nos 300 ms, passa: pedidas cedo, elas chegam antes
     do módulo). Também `teste-ponte-tm` P14 e o `testar-3d` (contrato "Ponte com o Total Match").
-- **O fundo escuro e macio (item 102; 13/12; PR #___, base 3bf5e668)**: dono (FILA 102, a revisão visual V7/V8 do item 64; a
+- **O fundo escuro e macio (item 102; 13/12; PR #697, base 3bf5e668)**: dono (FILA 102, a revisão visual V7/V8 do item 64; a
   categoria F aprovada inteira em 13/12, "vai" / "faz o f"): o fundo como o do FC, escuro e desfocado, sem nada competindo com o
-  campinho — a opção (a) do "Depende do dono" 19; as escolhas no "Depende do dono" NN. Pesquisa em `PESQUISA-ESTADIO.md` §7.5.1.
+  campinho — a opção (a) do "Depende do dono" 19; as escolhas no "Depende do dono" 77. Pesquisa em `PESQUISA-ESTADIO.md` §7.5.1.
   Só desenho e página: `js/render/cena.js`, `js/main.js`, `js/prepartida-tela.js` e `css/prepartida.css`; `fecho-hash --diff` 0,
   `hash-igual` e `hash-partida` IGUAIS (o mundo, o laço e o tick 0 não mudam).
   - **O buffer menor**: com a tela À VISTA (aberta e não coberta: `main.js tetoFundo`), o 3D atrás dela — a abertura calada, o jogo
