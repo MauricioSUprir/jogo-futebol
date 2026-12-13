@@ -5,7 +5,7 @@
 // Metas:
 //  D0 a tabela (config.js DIFICULDADE): os 4 níveis; o Normal vazio; toda chave de um nível na lista branca, existindo no
 //     objeto que ela cobre com o mesmo significado, e os sentidos permitidos (le ≥ IA_DEFESA.livre.le, erro ≥ 1, reacaoGoleiro
-//     ≥ GOLEIRO.reacao, engaja inteiro em [−10, +6]).
+//     ≥ GOLEIRO.reacao, engaja inteiro em [−10, +16] — item 116: a bola recuperada mais alta no Difícil e no Lenda).
 //  D1 o portão: com {dificuldade: 'lenda'}, nivelContra não-nulo em 0 passos na demo do Node (2 sementes × 2 tempos de 1 min,
 //     com as cobranças), com dois humanos (o criarPartida não escreve o campo) e com o travado do Total Match expulso; contra o
 //     roteiro, nivelContra(m, 0) sempre null e nivelContra(m, 1) não-nulo em ≥ 95% dos passos.
@@ -26,7 +26,8 @@
 //  D6 o inverso na pessoa: os chutes do time da pessoa, Fácil > Lenda PROVADO; no --completo, os vizinhos sem provar o lado
 //     errado (Difícil e Lenda deixam a pessoa chutar o mesmo; com 32 partidas o lado errado sai "provado" por sorteio).
 //  D7 (só --completo, a medida do dono, FORA do CI e não é passo antes do merge: 16 sementes × 4 roteiros = 64 partidas por nível)
-//     TODOS os degraus vizinhos PROVADOS nos botes (D4) e no xG da IA (D5).
+//     TODOS os degraus vizinhos PROVADOS nos botes (D4) e no xG da IA (D5). (Item 116, 13/12: com a tabela nova reprova só no xG
+//     Normal < Difícil — 1,14 [0,94–1,38] nas sementes 1–16 e 0,89 [0,76–1,04] nas 17–32; PESQUISA-DIFICULDADE.md §13.)
 //  D8 guardas: as faltas da IA no Lenda ≤ 1,8× as do Normal (reprova quando PROVA acima); informativos por nível (a tabela):
 //     chutes e chutes de até 20 m da IA, xG da pessoa, V/E/D, pênaltis da IA, posse, o 1º defensor 0,5 s e 1 s depois do domínio
 //     da pessoa e quem contém (ramo 'contem') e o vai e volta do condutor da IA (a definição do lib/corrida-medidas.mjs: a direção
@@ -285,7 +286,8 @@ async function principal() {
           if (k === 'le' && !(v >= C.IA_DEFESA.livre.le)) prob.push(`${n}.le ${v} < ${C.IA_DEFESA.livre.le} (só mais lento)`);
           // (o erro do chute: só ≥ 1 e só no Fácil — a IA nunca mais precisa que a de hoje)
           if (k === 'erroChute' && !(v >= 1 && n === 'facil')) prob.push(`${n}.erroChute ${v}: só ≥ 1 e só no Fácil`);
-          if (k === 'engaja' && !(Number.isInteger(v) && v >= -10 && v <= 6)) prob.push(`${n}.engaja ${v} fora de [−10, +6]`);
+          // (item 116: até +16 — a Média a 85 m do gol, a linha que sai no zagueiro de quem sai jogando; o teto 105 é o da Alta)
+          if (k === 'engaja' && !(Number.isInteger(v) && v >= -10 && v <= 16)) prob.push(`${n}.engaja ${v} fora de [−10, +16]`);
           if (k === 'contencao' && !(typeof v === 'number' && v >= -1 && v <= 1.5)) prob.push(`${n}.contencao ${v} fora de [−1, +1,5] m`);
           // (a vontade de chutar até 4,2 — a reserva A1 da especificação; revisão A4/B2: nos níveis de cima o peso RELATIVO do chute
           // de fora, chuteLonge, nunca passa o do Normal — subir trocava a chance boa pelo chute de longe —; no Fácil ele pode subir:

@@ -261,6 +261,18 @@
     ]);
   }
 
+  /* ================= recompensas por dificuldade (item 118 do GOLAÇO) =================
+     Como as Squad Battles do FC, que pagam pelo nível jogado: jogada em 3D, a partida de Rivais e da Champions paga as moedas × o
+     fator do nível em que a pessoa jogou (TM.tm3d.fatorRecompensa: Fácil ×0,75, Normal ×1, Difícil ×1,25, Lenda ×1,5 — o nível
+     MAIS FÁCIL usado, que o 3D devolve), e o XP da temporada também (ut-temporada.js). Simulada (sem o 3D), ×1: a simulação do
+     Ultimate não usa a dificuldade. As Batalhas pagam pelo nível DELAS (DIFS, travado no 3D); o do 3D só pode baixar (batDifUsada). */
+  function fatorNivel(res) { var t3 = TM.tm3d; return res && res.nivel3d && t3 && t3.fatorRecompensa ? t3.fatorRecompensa(res.nivel3d) : 1; }
+  function nomeNivel(n) { return { facil: "Fácil", normal: "Normal", dificil: "Difícil", lenda: "Lenda" }[n] || ""; }
+  function notaNivel(res) {
+    var f = fatorNivel(res);
+    return res && res.nivel3d ? { ic: "sliders-horizontal", tx: "Jogada em 3D no " + nomeNivel(res.nivel3d) + (f !== 1 ? ": moedas e XP ×" + String(f).replace(".", ",") : ": moedas e XP normais") } : null;
+  }
+
   /* ================= executor de partida ================= */
   function prontoParaJogar(s) {
     var U = I(), m = U.cardMap(s);
@@ -321,9 +333,13 @@
         if ((e.type === "goal" || e.type === "pengoal") && e.team === 0 && e.playerId) golsPor[e.playerId] = (golsPor[e.playerId] || 0) + 1;
       });
       var venceu = gf > ga || (penaltis === 0), perdeu = gf < ga || (penaltis === 1);
+      // (item 118 do GOLAÇO: a dificuldade e a duração que o 3D devolveu — tm3d.js aplicaResultado; simulada, null. O W.O. não
+      // conta como jogada)
+      var em3d = !!result.em3d && !wo;
       var res = {
         s: s, modo: cfg.modo, gf: gf, ga: ga, venceu: venceu, empate: !venceu && !perdeu, perdeu: perdeu, wo: !!wo,
         penaltis: penaltis, golsPor: golsPor, xi: cfg.time ? [] : s.squad.xi.slice(), dif: cfg.dif || null,
+        nivel3d: em3d ? result.dificuldade3d || null : null, min3d: em3d ? result.minutos3d || null : null,
         adv: cfg.adv, notas: [], foram: []
       };
       if (!cfg.time) res.foram = U.gastaJogo(s);      // contrato -1, forma, empréstimo -1
@@ -460,7 +476,7 @@
     var adv = rivAdv(s);
     body.appendChild(el("div", { class: "ut-sec-t", text: "Próximo rival" }));
     body.appendChild(cartaoAdv(adv, { sub: "de " + adv.tag + " · Divisão " + s.riv.div + " · " + temaTexto(adv) }));
-    body.appendChild(el("div", { class: "utm-nota-l", text: "Vitória: " + U.fmtC(info.win) + " moedas · Empate: " + U.fmtC(Math.round(info.win * 0.4)) + " · Derrota: " + U.fmtC(Math.round(info.win * 0.18)) }));
+    body.appendChild(el("div", { class: "utm-nota-l", text: "Vitória: " + U.fmtC(info.win) + " moedas · Empate: " + U.fmtC(Math.round(info.win * 0.4)) + " · Derrota: " + U.fmtC(Math.round(info.win * 0.18)) + ". Em 3D, × a dificuldade em que você jogar: Fácil ×0,75 · Difícil ×1,25 · Lenda ×1,5." }));
     body.appendChild(TM.ui.button("Jogar partida", function () {
       jogar({
         modo: "riv", titulo: "Rivais · Divisão " + s.riv.div, adv: adv, voltar: "ut-rivals",
@@ -475,6 +491,9 @@
     if (res.venceu) { s.riv.w++; s.riv.pts += 3; sem.v++; ganho = info.win; notas.push({ ic: "trending-up", tx: "+3 pontos na Divisão " + s.riv.div }); }
     else if (res.empate) { s.riv.d++; s.riv.pts += 1; ganho = Math.round(info.win * 0.4); notas.push({ ic: "minus", tx: "+1 ponto na Divisão " + s.riv.div }); }
     else { s.riv.l++; ganho = Math.round(info.win * 0.18); }
+    // (item 118: jogada em 3D, × o fator do nível jogado)
+    ganho = Math.round(ganho * fatorNivel(res));
+    var nn = notaNivel(res); if (nn) notas.push(nn);
     U.earn(s, ganho, "Rivais"); notas.unshift({ ic: "tm-moeda", tx: "+" + U.fmtC(ganho) + " moedas" });
     if (res.venceu && RIV_MARCOS.indexOf(sem.v) >= 0) notas.push({ ic: "gift", tx: "Recompensa de " + sem.v + " vitórias liberada: resgate em Rivais", cls: "bom" });
     if (res.venceu && sem.v === 4) notas.push({ ic: "trophy", tx: "Classificado para a Champions desta semana!", cls: "bom" });
@@ -535,6 +554,14 @@
     var dest = elencoCPU(U.hashStr("batd" + dia), U.clamp(base + 3, 64, 90), { tema: tema, entrosado: true, nome: tema === "totw" ? "Seleção da Semana" : tema === "craques" ? "Galácticos TM" : tema === "joias" ? "Joias do Futuro" : null, tag: "Total Match" });
     lista.unshift({ k: "d" + dia, e: dest, destaque: true });
     return lista;
+  }
+  // o nível da Batalha que vale (item 118): o da Batalha, ou o do 3D se ele foi MAIS FÁCIL (o 3D trava o nível dela; um 3D de antes,
+  // sem a trava, ou a pausa mudando o nível não sobem nada)
+  var DIF_DO_3D = { facil: "amador", normal: "pro", dificil: "mundial", lenda: "lenda" };
+  function batDifUsada(dif, nivel3d) {
+    var d3 = DIF_DO_3D[nivel3d], k = DIFS.indexOf(dif), k3 = -1;
+    for (var i = 0; i < DIFS.length; i++) if (DIFS[i].id === d3) k3 = i;
+    return k3 >= 0 && k >= 0 && k3 < k ? DIFS[k3] : dif;
   }
   function batPontos(res, dif, destaque) {
     var base = res.venceu ? 100 : res.empate ? 45 : 15;
@@ -600,6 +627,8 @@
             jogar({
               modo: "batalha", titulo: "Batalhas · " + dif.n, adv: e, voltar: "ut-batalhas", dif: dif.id,
               onFim: function (res) {
+                // (item 118: o nível do 3D — travado no da Batalha — só pode baixar o da Batalha: o mais fácil dos dois)
+                dif = batDifUsada(dif, res.nivel3d);
                 var pts = batPontos(res, dif, o.destaque);
                 b.pts += pts; b.j++;
                 var reg = { r: res.gf + "×" + res.ga + " (" + dif.n + ")", p: pts };
@@ -724,8 +753,10 @@
   function fimChampions(s, res) {
     var U = I(), c = chEstado(s), notas = [], sub = null;
     var marca = { c: res.venceu ? "v" : res.empate ? "e" : "d", p: res.gf + "×" + res.ga };
-    var moedas = res.venceu ? 1500 : res.empate ? 600 : 300;
+    // (item 118: jogada em 3D, × o fator do nível jogado)
+    var moedas = Math.round((res.venceu ? 1500 : res.empate ? 600 : 300) * fatorNivel(res));
     U.earn(s, moedas, "Champions"); notas.push({ ic: "tm-moeda", tx: "+" + U.fmtC(moedas) + " moedas" });
+    var nnc = notaNivel(res); if (nnc) notas.push(nnc);
     if (c.fase === "elim") {
       c.ej.push(marca); if (res.venceu) c.ev++;
       if (c.ev >= CH_ELIM_VAGA) {
@@ -750,6 +781,6 @@
     jogar: jogar, prontoParaJogar: prontoParaJogar, elencoCPU: elencoCPU, timeDe: timeDe, cartaoAdv: cartaoAdv,
     darRecompensa: darRecompensa, recTexto: recTexto, temaTexto: temaTexto,
     rivSemana: rivSemana, batEstado: batEstado, chEstado: chEstado, rankDe: rankDe, chPremio: chPremio,
-    DIFS: DIFS, BAT_RANKS: BAT_RANKS, CH_PREMIOS: CH_PREMIOS
+    DIFS: DIFS, BAT_RANKS: BAT_RANKS, CH_PREMIOS: CH_PREMIOS, batDifUsada: batDifUsada, batPontos: batPontos, fatorNivel: fatorNivel
   };
 })(window);

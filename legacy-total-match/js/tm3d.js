@@ -43,6 +43,16 @@
                  jogador?: { tmId, nota, gols, assist },
                  dificuldade?: a MAIS FÁCIL usada na partida (a pausa do 3D pode mudar no meio), minutosPorTempo?: a duração no apito }
    (o lado do 3D está em golaco/js/ponte-tm.js e golaco/js/ajustes-partida.js)
+   O TM LÊ os dois (item 118 do GOLAÇO; contrato "Tempo de jogo e dificuldade", parte "O Total Match lê o que o 3D devolve"): o
+   aplicaResultado põe no result dificuldade3d (a dos 4 níveis) e minutos3d (a das 6 durações) — sem eles, ou fora da lista, o
+   campo sai — e a última linha da partida diz "(partida jogada em 3D: Difícil, 2 × 6 min)". A regra de cada modo (como as Squad
+   Battles do FC, que pagam pelo nível jogado): no Ultimate (ut-modos.js) as moedas da partida de Rivais e da Champions e o XP da
+   temporada × RECOMPENSA_NIVEL do nível jogado em 3D (Fácil ×0,75, Normal ×1, Difícil ×1,25, Lenda ×1,5; simulada, ×1); as
+   Batalhas pagam pelo nível delas (DIFS, travado no 3D) e o do 3D só pode baixar (o mais fácil dos dois). A duração não muda
+   recompensa nenhuma (o FC paga por partida); os outros modos (carreira, Estrelato, Competições, Partida rápida, Arena, online)
+   mostram o nível e a duração e não pagam diferente (o Modo Leilão grava o resultado dele sem os dois: leilao-camp.js
+   resDo3d). api.ajustesDo3d(r3) → { nivel, minutos } (null o que não vale),
+   api.textoAjustes(nivel, minutos) → "Difícil, 2 × 6 min", api.fatorRecompensa(nivel), api.maisFacil(a, b).
    Se o 3D não abrir (sem WebGL 2, sem internet para o three.js), a partida é simulada.
    Pênaltis 3D (dono, 15/10: "modo de pênaltis 3d igual ao golaço, só que versão de pênaltis"; js/penaltis3d.js): o mesmo
    pedido com modo: "penaltis" abre só a DISPUTA de pênaltis (Regra 10 da IFAB) com os dois times; o usuário bate com os
@@ -438,6 +448,33 @@
   }
   // (a prorrogação do 3D, item 36: os minutos 91–120)
   function minuto(m) { return Math.max(1, Math.min(120, Math.round(m || 1))); }
+  /* O tempo de jogo e a dificuldade que o 3D DEVOLVE (item 118): { nivel, minutos } — nivel = a dificuldade mais fácil em que a
+     pessoa jogou (um dos 4 níveis do TM) e minutos = a duração de cada tempo no apito (uma das 6 da Config "Duração em 3D"); o que
+     faltar ou vier fora da lista é null (o online não traz a dificuldade, nem a partida em que a pessoa não jogou nenhum passo — o
+     "Simular o resto" logo no começo: aí vale o nível do modo; os testes do golaço com ?min trazem outras durações) */
+  var NIVEIS_3D = ["facil", "normal", "dificil", "lenda"], DURACOES_3D = [3, 4, 5, 6, 8, 10];
+  var NOME_NIVEL_3D = { facil: "Fácil", normal: "Normal", dificil: "Difícil", lenda: "Lenda" };
+  // as recompensas por dificuldade do Ultimate (Rivais, Champions e o XP da temporada), como as Squad Battles do FC — que pagam
+  // pelo nível jogado: × o que o modo paga por partida (golaco/PESQUISA-DIFICULDADE.md §12)
+  var RECOMPENSA_NIVEL = { facil: 0.75, normal: 1, dificil: 1.25, lenda: 1.5 };
+  function ajustesDo3d(r3) {
+    var n = r3 && typeof r3.dificuldade === "string" && NIVEIS_3D.indexOf(r3.dificuldade) >= 0 ? r3.dificuldade : null;
+    var m = r3 && typeof r3.minutosPorTempo === "number" && DURACOES_3D.indexOf(r3.minutosPorTempo) >= 0 ? r3.minutosPorTempo : null;
+    return { nivel: n, minutos: m };
+  }
+  function textoAjustes(nivel, minutos) {
+    var p = [];
+    if (NOME_NIVEL_3D[nivel]) p.push(NOME_NIVEL_3D[nivel]);
+    if (DURACOES_3D.indexOf(minutos) >= 0) p.push("2 × " + minutos + " min");
+    return p.join(", ");
+  }
+  function fatorRecompensa(nivel) { return RECOMPENSA_NIVEL[nivel] || 1; }
+  function maisFacil(a, b) {
+    var ka = NIVEIS_3D.indexOf(a), kb = NIVEIS_3D.indexOf(b);
+    if (ka < 0) return kb < 0 ? null : b;
+    if (kb < 0) return a;
+    return ka <= kb ? a : b;
+  }
   function aplicaResultado(result, r3, teamA, teamB) {
     var gols = (r3.gols || []).slice().sort(function (a, b) { return (a.minuto || 0) - (b.minuto || 0); });
     var placar = [0, 0], ev = [], expulsos = [];
@@ -473,7 +510,12 @@
       ev.push({ minute: 105, type: "half", score: placarAte(105), text: "Fim do 1º tempo da prorrogação" });
     }
     ev.sort(function (x, y) { return x.minute - y.minute || (x.type === "half" || x.type === "et" ? 1 : 0) - (y.type === "half" || y.type === "et" ? 1 : 0); });
-    ev.push({ minute: pror ? 120 : 90, type: "full", score: [h, a], text: pror ? "Fim da prorrogação! (partida jogada em 3D)" : "Fim de jogo! (partida jogada em 3D)" });
+    // (item 118: o nível e a duração que o 3D devolveu, na última linha e no result — dificuldade3d e minutos3d)
+    var aj = ajustesDo3d(r3), ajTx = textoAjustes(aj.nivel, aj.minutos);
+    var em3dTx = "(partida jogada em 3D" + (ajTx ? ": " + ajTx : "") + ")";
+    ev.push({ minute: pror ? 120 : 90, type: "full", score: [h, a], text: pror ? "Fim da prorrogação! " + em3dTx : "Fim de jogo! " + em3dTx });
+    if (aj.nivel) result.dificuldade3d = aj.nivel; else delete result.dificuldade3d;
+    if (aj.minutos) result.minutos3d = aj.minutos; else delete result.minutos3d;
     result.score = [h, a];
     // o mata-mata do 3D (itens 36 e 37): o placar dos 90, a prorrogação e a disputa no formato do TM.engine.shootout
     if (pror) { result.prorrogacao = true; result.score90 = placarAte(90); } else { delete result.prorrogacao; delete result.score90; }
@@ -889,6 +931,11 @@
   api.time3d = time3d;
   api.novoPedido = novoPedido;
   api.aplicaResultado = aplicaResultado;
+  api.ajustesDo3d = ajustesDo3d;          // (item 118: o nível e a duração que o 3D devolve; ut-modos.js, rae.js)
+  api.textoAjustes = textoAjustes;
+  api.fatorRecompensa = fatorRecompensa;
+  api.maisFacil = maisFacil;
+  api.RECOMPENSA_NIVEL = RECOMPENSA_NIVEL;
   api.empateContinuaDe = empateContinuaDe;
   api.diferencaDoEmpate = diferencaDoEmpate;   // (testes: golaco/tools/teste-ponte-tm.mjs P18 — o mata-mata no pedido)
   api.formaDoEmpate = formaDoEmpate;
