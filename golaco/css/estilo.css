@@ -835,6 +835,10 @@ html.modo-penaltis #menu .ajuda-painel .so-partida-pen { display: none; }
   #menu .ajuda-painel kbd { font-size: 12px; }
 }
 
+/* (item 117) a duração no estado do "Modo de jogo" ("4 min · Normal") onde "10 MIN · DIFÍCIL" cabe com o foco: no celular deitado de
+   720 px de largura em diante (no TM, "Partida e cenas", de 812) */
+@media (max-height: 480px) and (max-width: 719px) { #menu #estado-modo .estado-dur { display: none; } }
+@media (max-height: 480px) and (max-width: 811px) { html.tm #menu #estado-modo .estado-dur { display: none; } }
 /* ---- celular deitado: as margens e as letras pela largura (844 → 16, 667/640 → 14, 568 → 12) */
 @media (max-height: 480px) and (max-width: 760px) { #menu .janela-menu { --pm: 14px; --topo-gap: 8px; } }
 @media (max-height: 480px) and (max-width: 660px) { #menu .janela-menu { --item-f-foco: 19px; } }
@@ -878,6 +882,22 @@ html.modo-penaltis #menu .ajuda-painel .so-partida-pen { display: none; }
   #menu #linha-ajustes .btn::after { right: 3px; }
   #menu .opcao { min-height: 32px; }
   #menu .segmentado button { height: 30px; padding: 0 8px; }
+}
+/* ---- (item 99, a opção (b) da F7 do item 58) os alvos com 44 px onde há lugar (a Apple, o WCAG 2.5.5; o teste-pausa-tela P6): as
+   Opções de 386 px de altura em diante (844×390: 6 linhas de 44 nos 287 px que sobram) e, de 405 em diante (932×430, 915×412),
+   também o 1º nível (8 × 44 + 7 × 2 = 366 px: o topo da faixa mais justo e a lista até 2 px da área segura). Abaixo, como estava */
+@media (max-height: 480px) and (min-height: 386px) {
+  #menu .opcao { min-height: 44px; }
+  #menu .segmentado button { height: 44px; }
+  #menu input[type="range"] { height: 44px; }
+  #menu .btn-voltar { height: 44px; min-height: 44px; }
+  /* (nos submenus a lista até 4 px da área segura: com a linha da queda da qualidade, item 45, as Opções rolavam 5 px) */
+  #menu .janela-menu[data-nivel="sub"] .menu-corpo { bottom: max(calc(var(--sa-b) + 4px), 8px); }
+}
+@media (max-height: 480px) and (min-height: 405px) {
+  #menu .janela-menu { --topo-y: 9px; --topo-h: 22px; --topo-gap: 8px; }
+  #menu .menu-corpo { bottom: max(calc(var(--sa-b) + 2px), 6px); }
+  #menu .ajuda-abas [role="tab"] { height: 44px; }
 }
 
 /* ---- PC e tablet: as proporções do FC 24 (1280×720: o texto em x 5,2vw, a marca em y 4,3vh, o 1º item em 19,3vh, o passo
@@ -1202,12 +1222,15 @@ html.com-toque .comemoracao { --ag-sobe: calc(var(--pular-vao) + var(--pular-h) 
 .ag-foto[hidden] { display: none; }
 .ag-foto::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
 /* o pé da foto escurece até a cor do fundo do cartão: a camisa (muitas fotos do Commons são de jogos por OUTRO clube, às vezes com o
-   escudo legível) some quase toda sem cortar a cabeça — revisão V2; enquadrar foto a foto pela caixa do rosto fica com o dono */
+   escudo legível) some quase toda sem cortar a cabeça — revisão V2; enquadrar foto a foto: item 112 (.fq, abaixo) */
 .ag-foto::before {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 42%; z-index: 1; pointer-events: none;
   background: linear-gradient(180deg, rgba(var(--ag-fundo), 0) 0%, rgba(var(--ag-fundo), 0.8) 50%, rgba(var(--ag-fundo), 0.97) 100%);
 }
 .ag-foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; transform: scale(1.12); transform-origin: 50% 40%; }
+/* (item 112) a foto ENQUADRADA pela caixa do rosto (js/tm-fotos.js enquadrar): a <img> pelo estilo dela; o degradê só abaixo do queixo */
+.ag-foto img.fq { position: absolute; max-width: none; object-fit: fill; transform: none; }
+.ag-foto.enquadrada::before { height: 26%; }
 .ag-texto { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: clamp(3px, 0.5vh, 5px); min-width: 0; }
 .autor-gol.sem-foto .ag-texto { flex-direction: row; align-items: center; gap: var(--ag-vao); }
 .autor-gol.sem-foto .ag-time { padding-top: 1px; padding-bottom: 1px; }

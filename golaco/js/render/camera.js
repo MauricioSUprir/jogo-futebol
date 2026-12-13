@@ -18,7 +18,7 @@
 import * as THREE from 'three';
 import {
   mola, PERFIS_CAMERA as PERFIS, ASPECTO_TV, perfilCamera, fovPara as fovParaTV, alvoLegado, molaLegada,
-  criarEnquadramento, focoTV, geometriaTV, larguraVista, poseTV, perfilAjustado, CAMERA_GOL, poseCameraGol,
+  criarEnquadramento, focoTV, geometriaTV, larguraVista, poseTV, perfilAjustado, CAMERA_GOL, poseCameraGol, abrirTV,
 } from './enquadramento.js';
 // câmera da bola parada (plano: render/bola-parada.js): entra em `entra` s (no corte, direto) e volta em `sai` s — menos
 // quando ela olha para o lado OPOSTO ao da TV (o escanteio do lado de lá, de trás do cobrador para o lado de cá; item 66):
@@ -86,6 +86,7 @@ export function criarCamera(aspecto) {
   const _foco = { x: 0, z: 0 }, _leg = { x: 0, z: 0 }, _pose = { de: [0, 0, 0], para: [0, 0, 0], fov: 32 };
   const E = criarEnquadramento(), G = {}; // a TV nova (item 66): o estado dela e a geometria do quadro
   const _pAj = {}; // o perfil da TV com a Altura e a Distância do Livre (a geometria que ele desenha)
+  const _pAb = {}; // (item 87) o perfil da TV aberta no tiro livre longe
   const interno = { camera, est, p: _p, fovPara };
   // TV ↔ aproximada pela transição; paisagem ↔ retrato pelo formato da tela (1,25 → 0,75)
   function perfil() { return perfilCamera(_p, est.mistura, est.aspecto, est.pequena); }
@@ -259,13 +260,18 @@ export function criarCamera(aspecto) {
       // (item 85: também na aproximada, no retrato e na transição entre elas — a geometria é a do perfil de agora; o foco de
       // antes fica no efeito do gol do treino e com alvo.legado)
       const novo = !(g.ativo && !g.fechado) && !alvo.legado;
+      // (item 87) o tiro livre longe na TV deitada (sem a câmera da bola parada da pessoa, fora do Livre): abre só o necessário
+      // para a área caber — a montagem abre e o chute fecha, sempre por CORTE (enquadramento.js abrirTV)
+      const pv = novo ? abrirTV(E, alvo, p, est.aspecto, est.pequena, est.mistura === 0 && !(p.retrato > 0) && !est.extra && !est.bp.plano, _pAb) : p;
+      if (novo && E.corteAbre) corte = true;
+      if (!novo) E.k = 1;
       if (novo) {
         // a TV nova (item 66): a bola teletransportada também corta (E.cortou). No Livre, a geometria com a Altura e a
         // Distância dele (a pose que a câmera dele desenha: render/camera-livre.js poseLateral; revisão R3)
-        const aj = est.extra?.fatores, pg = aj && (aj.fa !== 1 || aj.fd !== 1) ? perfilAjustado(_pAj, p, aj.fa, aj.fd) : p;
+        const aj = est.extra?.fatores, pg = aj && (aj.fa !== 1 || aj.fd !== 1) ? perfilAjustado(_pAj, pv, aj.fa, aj.fd) : pv;
         geometriaTV(G, pg, est.aspecto, est.pequena);
         if (est.extra?.segurarTV && est.iniciado && !corte) est.extra.segurarTV(G, est.z);
-        focoTV(E, est, alvo, p, G, larguraVista(pg, est.pequena), dt, corte || !est.iniciado);
+        focoTV(E, est, alvo, pv, G, larguraVista(pg, est.pequena), dt, corte || !est.iniciado);
         est.iniciado = true;
       } else {
         E.ok = false; E.cortou = corte || !est.iniciado;
@@ -273,7 +279,7 @@ export function criarCamera(aspecto) {
           est.x = fx; est.z = fz; est.vx = 0; est.vz = 0; est.iniciado = true;
         } else molaLegada(est, fx, fz, dt);
       }
-      posicionar(p);
+      posicionar(pv);
       if (est.extra && !est.cinema && !(g.ativo && g.fechado) && !est.geral && !est.livre) {
         est.extra.atualizar(dt, alvo, corte, interno);
         // a bola parada do humano também no Livre, misturada por cima da câmera dele (a mesma mola, a mesma entrada e saída)
@@ -318,8 +324,8 @@ export function criarCamera(aspecto) {
     bolaParada(pl) { est.bp.plano = pl || null; },
     /** Este quadro cortou (o corte pedido, o 1º quadro, na TV nova a bola teletransportada, ou a volta da bola parada oposta)? */
     get cortou() { return !!E.cortou || !!est.corteBP; },
-    /** A TV nova agora (testes): o peso da área (wA), o lado do espaço à frente, a bola parada com a área, o limite duro. */
-    get enquadramento() { return { novo: E.ok, wA: E.wA, lado: E.dir, frente: E.frente, parada: E.parada, duro: E.duro, limX: E.limX }; },
+    /** A TV nova agora (testes): o peso da área (wA), o lado do espaço à frente, a bola parada com a área, o limite duro, a abertura (k, item 87). */
+    get enquadramento() { return { novo: E.ok, wA: E.wA, lado: E.dir, frente: E.frente, parada: E.parada, duro: E.duro, limX: E.limX, k: E.k }; },
     get misturaBolaParada() { return est.bp.s; },
     /** Câmera livre para prints de conferência: {de:[x,y,z], para:[x,y,z], fov?} ou null. */
     definirLivre(l) { est.livre = l ? { de: [...l.de], para: [...l.para], fov: l.fov } : null; },

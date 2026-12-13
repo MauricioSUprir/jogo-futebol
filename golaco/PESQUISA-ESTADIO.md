@@ -427,6 +427,32 @@ no quadro de 16:9; as imagens ficaram fora do repositório.
   o "View Player List" do FC 24 abre; se a lista do FC dá a volta no fim (a nossa dá, nas setas e no controle); a pílula do
   placar no FC 24 Kick Off (a captura tem uma marca d'água em cima; vista no FC 25 e cortada no FC 24 UT).
 
+### 7.4.1 A pausa: os alvos de 44 px, as setas nos ciclos e a câmera de bastidores (itens 99, 117 e 95, dono 13/12: "vai"; `css/estilo.css`, `js/hud.js`, `js/livre-pagina.js`, `js/main.js`, `js/render/bastidores.js`, `js/prepartida.js`, `index.html`)
+Os três itens da pausa que esperavam o aval (FILA "Depende do dono" 18, a F7 e o fundo; "Depende do dono" 22, as revisões A2, A3 e
+A7 do item 33). Contrato "A pausa: os alvos de 44 px, as setas nos ciclos e os bastidores (itens 99, 117 e 95)" no `CONTRATOS.md`.
+
+| Fonte | O que diz / o que se mediu | O que foi aproveitado |
+|---|---|---|
+| Apple HIG, acessibilidade (https://developer.apple.com/design/human-interface-guidelines/accessibility) e WCAG 2.2 2.5.5 (https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html) — as mesmas da §7.4 | Alvo de 44 × 44 pt (mínimo 28); 44 × 44 px no nível AAA | Item 99, a opção (b) da F7: 44 × 44 onde a tela comporta — as Opções a partir de 386 px de altura (844×390 e acima) e TODOS os níveis a partir de 405 px (932×430 e 915×412). A conta: 8 linhas de 44 + 7 vãos de 2 = 366 px; em 932×430 com a área segura de baixo (21) sobram 409 px, em 915×412 sem ela, 412 — cabe com o topo da faixa mais justo (9 + 22 + 8 px) e a lista até 2 px da área segura (6 px da borda sem ela). Em 844×390 o 1º nível continua com 35,6 px (299 px para 8 linhas: a conta não fecha sem tirar item ou o topo — a (c), que fica como alternativa) |
+| Medida desta máquina (Chromium, a TM Cond carregada, a pausa aberta com o foco no item e o estado com o valor mais longo) | "10 MIN · DIFÍCIL" mede 71 px; a sobra no item com o foco: "Modo de jogo" 29 px em 844, 10 em 740, −2,8 em 667, −5 em 568; "Partida e cenas" (o TM) 9,4 em 844, 3,7 em 812, −9,3 em 740 | Item 117 (revisão A2): a duração no item do 1º nível ("4 min · Normal") também no celular, de 720 px de largura em diante (no TM, de 812); abaixo, só o nível, como antes. Um `<span>` que o CSS tira (nada medido em JS) |
+| WAI-ARIA APG, o padrão do controle deslizante (https://www.w3.org/WAI/ARIA/apg/patterns/slider/) e o "Match Settings" do EA FC (as linhas ‹ valor ›; FIFPlay, https://www.fifplay.com/fc-24-camera-settings/, citado na §7.4) | Com o foco no controle de valor, ← e → mudam o valor; as linhas de opção do FC mudam pelas setas laterais | Item 117 (revisão A3): ← → MUDAM a duração e a dificuldade com o foco no botão (no teclado e no controle); como a linha dos dois é horizontal, ↑ ↓ passam de um ao outro (e quem chega à linha por cima cai na Duração, por baixo na Dificuldade), como duas linhas do "Match Settings" uma embaixo da outra. Travados pelo pedido do TM (sem as setas ‹ ›), as setas movem o foco como no resto |
+| Revisão A7 do item 33 (o "Normal" sozinho na linha de informação do celular) | "2 × 4 min \| Normal" não diz do que é o "Normal" | Item 117: "Dif. Normal" (a curta; o PC continua "Dificuldade: Normal") |
+| EA FC 24, Matchday Menus (RealSport101 — https://realsport101.com/article/ea-fc-24-matchday-experience-everything-you-need-to-know ; The SixthAxis — https://www.thesixthaxis.com/2023/08/04/deep-dive-trailer-explains-how-ea-sports-fc-24-will-look-better-than-fifa-23/) — as da §7.4 | O fundo da pausa é uma câmera de "bastidores": um close de um jogador com o estádio atrás, sem desfoque de tela inteira | Item 95: com a pausa aberta (fora do online), o fundo é um plano de lente longa no CONTROLADO; ao fechar, a TV de volta por corte |
+| Photography Life, "What is lens compression" (https://photographylife.com/what-is-lens-compression) e Tamron, "compression effect" (https://www.tamron.com/global/consumer/sp/impression/detail/article-compression-effect-telephoto-lens-guide.html) | Com a teleobjetiva e a lente mais longe, o fundo parece maior e mais perto do assunto ("compressão"); para retrato, 85–135 mm equilibram o rosto natural e o fundo comprimido | A lente: 14° na vertical (≈ 98 mm no full frame) a 9,8 m dele, na altura do peito (1,25 m), no três-quartos da frente (35°): o corpo inteiro com um palmo de gramado e a arquibancada de lá enchendo o fundo, grande e macia (os torcedores são impostores ampliados) — o "desfocado pela distância" sem passada a mais (o MSAA do celular não aceita render target depois da principal: item 45) e sem `backdrop-filter`; as cadeiras 3D de perto (item 69) ficam de fora, como na TV (a escolha delas pelos px pedia os blocos do fundo ampliado) |
+| Item 96 (a pausa com o 3D parado) | Com a pausa aberta fora do online o laço só desenha os 2 quadros da abertura e os de cada comando | O close é estático (o mundo está parado): custa só esses quadros; o `teste-desempenho-celular` mede o quadro da abertura com e sem ele |
+
+**Decisões** (as alternativas no "Depende do dono" do PR):
+- **Alvos (99)**: a (b) — 44 onde há lugar; abaixo de 386/405 px de altura, como estava. Alternativa: a (c), 44 em toda tela tirando
+  um item do 1º nível (a Ajuda para dentro das Opções) ou o topo da faixa.
+- **Setas (117)**: ← → nos ciclos e ↑ ↓ entre eles; a duração no item onde cabe; "Dif. Normal". Alternativa: a linha "Duração |
+  Dificuldade" em duas linhas (uma embaixo da outra) também no celular — não cabe em 568×320 sem rolar.
+- **Bastidores (95)**: o controlado (assistindo ou com o travado expulso, o mais perto da bola), a lente no três-quartos da frente
+  (o 1º dos 13 rumos em que a lente e os raios até o peito e os joelhos não atravessam nada e ninguém fica no caminho), o meio dele
+  no meio da janela entre a faixa e o cartão; nas cenas, no replay, na disputa, no plano geral, na câmera do gol, no pré-jogo e na
+  tela antes do jogo fica o plano que já estava (já é cinema); no Livre, no submenu Câmera, a câmera dele (lá se escolhe vendo). De
+  667 px de largura para baixo a faixa encosta no cartão: o close fica atrás do degradê, como o jogo de antes. Alternativas: só onde
+  há janela (a TV parada no resto); um movimento lento da lente (pede desenhar todo quadro: desfaz o item 96).
+
 ### 7.5 A tela antes do jogo no nível do EA FC, com a cara do TM (item 64, dono 23/10; `js/prepartida.js`, `js/prepartida-tela.js`, `css/prepartida.css`, `js/main.js`, `js/hud.js`, `js/prejogo-tela.js`, `js/render/prejogo.js`, `js/editor-time.js`, `js/online-pagina.js`)
 Pedido: "quero que fique NESSE NÍVEL; só altere para o Total Match com cores e etc, mas é do mesmo nível" (com o print de uma
 pré-partida do FC). Contrato "Tela antes do jogo (item 64)" no `CONTRATOS.md`. Pesquisa de 04/11 com 25 capturas medidas
@@ -828,6 +854,29 @@ autor no celular). Desde o item 126: embaixo à direita no PC e no celular (com 
 cartão logo acima dele), a foto 182 → 73 px no PC 1920×1010 e 92 → 47 px no 844×390, a altura 20,6 → 9,0% e 27,2 → 14,6% da
 janela, o nome em caixa alta na TM Cond 800 (inteiro também em 568×320, onde antes saía "Eduardo Pa…"), a entrada de 280 ms
 pela borda da direita. Os tempos (`autor-cartao.js`) não mudaram. Contrato "Comemoração do gol".
+
+**Item 112 (13/12) — a foto enquadrada FOTO A FOTO pela caixa do rosto** (a revisão V2: a camisa de outro clube abaixo do queixo; o
+aproximar único maior, 1,42×, cortava a cabeça de umas fotos e não tirava a camisa de outras). Medido aqui, nas fotos do TM:
+
+| Fonte | O que diz | O que aproveitamos |
+|---|---|---|
+| A FILA (a pesquisa do item 31) e as cartas da EA (o retrato "cabeça e pescoço") | O rosto ~50–55% da largura (a caixa do Haar do OpenCV) e o queixo a ~70% da altura | O alvo, levado à régua do detector usado (abaixo): o rosto a 0,40 da caixa do YuNet (≈ 50% no Haar) e o queixo a 0,72 |
+| Wu, Peng e Yu 2023, "YuNet: A Tiny Millisecond-level Face Detector" (Machine Intelligence Research 20:656) — o `face_detection_yunet_2023mar.onnx` do OpenCV Zoo (MIT) | Detector leve com a caixa e 5 pontos; o mesmo que os rostos reais já usam (`tools/rostos-reais/README.md`) | A caixa de cada foto, fora do jogo: 5.017 fotos em ~12 s; 5.000 com rosto de confiança ≥ 0,8 |
+| MediaPipe Face Landmarker (Apache 2.0; o queixo é o ponto 152) e o Haar `frontalface_default` (Viola e Jones 2001) | Os marcos do rosto e a caixa da régua da FILA | A régua do YuNet medida em 300 fotos: o fundo da caixa fica no queixo do MediaPipe (mediana 1,00 da altura dela; p5–p95 0,94–1,04); a largura é 0,94 da do MediaPipe (as bochechas) e 1/1,24 da do Haar (233 fotos com os dois) |
+| MDN, `object-fit`/`object-position` e `transform` | O recorte de uma imagem num quadro e o aproximar por uma origem | A conta da página põe a `<img>` absoluta pelo `left/top/width/height` em % (o mesmo resultado, exato para o cartão 1:1 e o miolo 0,89 da ficha, sem a origem do aproximar por foto) |
+
+**As escolhas medidas** (folhas de contato de 48 fotos lado a lado; `teste-foto-quadro` nas 5.000): com o rosto a 0,42 e o queixo a
+0,70 o alto do cabelo saía do quadro na maioria; 0,40 / 0,72 deixa a cabeça e tira a camisa (o degradê do pé começa em 0,74, abaixo
+do queixo). A foto sempre COBRE o quadro: no close (o rosto já maior que o alvo) fica a foto inteira; no rosto baixo na foto (no cartão, o queixo
+abaixo de 0,75 em 16,9% das fotos; o close, a foto inteira, em 14,8%) o queixo fica mais baixo — não há camisa abaixo dele para
+tirar —; no rosto alto na foto (9,6%) ele cresce até 0,52 da largura para o queixo descer ao alvo. Abaixo de 0,8 de confiança o YuNet acha nucas, perfis cortados e o rosto de
+outro de costas (13 fotos): ficam com o CSS de antes, como as 4 sem rosto. **Antes → depois** (o CSS de antes medido pela mesma
+régua; o cartão / a ficha): o queixo a 0,72 ± 0,05 em 34,6 / 34,2% → 84,6 / 83,8% das fotos; ≥ 0,40 da altura abaixo do queixo (muita
+camisa) 23,4 / 23,4% → 0,1 / 0,1%; o rosto p50 0,338 / 0,372 → 0,400 / 0,409 da largura. Na tela (`teste-comemoracao-tela` J, a foto
+do autor de 56 px no PC e 47 no 844×390): o queixo 0,738 → 0,720 e o rosto 0,356 → 0,400 na mesma foto; nas fichas (`E22e`, as 20
+fotos dos dois times) o queixo 0,58–0,79 → 0,72–0,75 e o rosto 0,28–0,43 → 0,40–0,46. Custo: os índices só na pro, depois do pronto,
+das ligas das fotos do pedido (1–11 KB crus cada, ~1–6 KB com gzip); 136 KB no repositório; nenhuma foto nova. Ficou de fora: a foto
+nas cartas da escalação do pré-jogo no PC (item 110) segue com o CSS dela.
 
 ### 10.2 Os cortes da torcida e do treinador no gol (item 7 da FILA, categoria A; pedido do dono de 12/10: "quando sai gol, pode ter cenas de torcida e treinador comemorando"; `js/comemoracao.js`, `js/comemoracao-cortes.js`, `main.js`, `autor-cartao.js`)
 
@@ -1512,6 +1561,44 @@ partidas de 3 min, `teste-camera` L2): a bola acima de 3 m fora 4,6 → 0,5% no 
 PC; o controlado fora 18,0 → 15,2% e 16,4 → 12,5%; nas 3 partidas da demo (`teste-camera` L, a mesma Altura e Distância)
 28,6 → 0,0% no celular e 12,5 → 0,0% no PC; na página (?modo=livre no celular, Altura 20 e Distância 0, sementes 4 e 5) a bola
 alta fora 3,1 → 0,0% e 7,3 → 0,5%.
+
+### 18.2 O tiro livre longe abre a TV pelo corte (item 87, categoria F)
+
+O que ficava do item 66: no celular (42 m vistos no foco) o tiro livre da IA a 30–35 m da linha não punha a área inteira no
+quadro em 38% da grade (a bola e o gol sim; `teste-camera` G3, 61,9%). O tiro livre da pessoa é atrás do cobrador (#490). A
+FILA estimava ~46 m no foco; medido aqui, os centrais a 33–35 m pedem até 52 m. Contrato "Câmera de TV (item 66)", parte "Bola
+parada na TV".
+
+| Fonte | O que diz | O que foi aproveitado |
+|---|---|---|
+| Nesky, GDC 2014, "50 Camera Mistakes" (#42; §18 acima) | A distância, a altura e o fov da câmera mudam juntos e devagar; a lente que "respira" incomoda | A TV abre pela distância, a altura e a largura vista juntas (`perfilAjustado(p, k, k)`: o ângulo e o fov iguais, como o "afastar" × 1,06 do item 66) e nunca de forma contínua |
+| Eiserloh, GDC 2016 (§18 acima); Owens via Chen & Carr 2015, Videomaker 2012 | O corte não enjoa, o travelling rápido sim; o fov da TV é fixo dentro do plano | A abertura só muda no CORTE: no quadro da montagem (o cobrador posto) e no do chute (a bola rolou) |
+| StreamGeeks, cap. 11 (§18.1) | A câmera 1 do futebol é o plano aberto do jogo; o diretor troca de plano por corte | O plano mais aberto só nessa bola parada, e de volta ao de sempre no chute |
+| A régua do item 66 (`teste-camera` G1–G3, R1) | A área com os 4 cantos e o alto das 2 traves a \|NDC\| ≤ 0,94; o controlado ≥ 34 px no 844×390 | O mesmo `alvoTV` no corte decide o menor k que põe a área e a bola (passos de 0,005); os jogadores ≥ 30 px com ela aberta |
+
+**As escolhas medidas** (`teste-camera` G3/G3b, a grade de 252 pontos de 30–35 m, z ±25): com o teto da abertura em 1,15 a área
+inteira em 90,5% (os centrais a 33–35 m pedem 1,155–1,235); 1,20 dá 96,8%; 1,25 dá 100% com o jogador de 1,8 m na bola a 30,9 px
+(mediana; o mínimo, na bola do lado de lá, 25,4) e na marca do pênalti a 32,2 px. Ficou o 1,25 (52 m vistos no foco no pior
+caso). No PC (47,7 m) a área já cabia em 100% de 18 a 35 m na régua do teste; pela régua mais justa da abertura (a bola na caixa
+do alvo) 16 pontos abrem um pouco (k ≤ 1,07; o jogador 42,7 px).
+
+Medido (antes → depois; `teste-camera` G3 na grade e P nas partidas, `teste-camera-tela` K na página com o tiro livre da IA a 33 e
+34 m pelo `faltaDeTeste`):
+
+| | antes | depois | meta |
+|---|---|---|---|
+| a área inteira, tiro livre a 30–35 m (celular · PC; grade de 252) | 61,9 · 96,8% | 100 · 100% | ≥ 95% |
+| o jogador de 1,8 m na bola, com a TV aberta (celular; mediana · mínimo) | — | 30,9 · 25,4 px | mediana ≥ 30 |
+| na página, a falta a 33 m · 34 m (celular): a área | 97,0 · 98,2% | inteira · inteira | inteira |
+| … k; o controlado | 1 · 1; 33,6 · 35,5 px | 1,17 · 1,09; 30,3 · 32,4 px | ≥ 30 px |
+| … os jogadores no quadro (mediana) e o cobrador (informativos) | 33,6 · 32,2; 32,5 · 34,7 px | 29,4 · 29,6; 29,4 · 31,7 px | — |
+| … a torcida em pixels (a régua do `teste-estadio` item 10) | 8,6 · 7,2% | 11,6 · 8,6% | ≥ 1% |
+| … a abertura e a volta | — | 2 mudanças, as duas por corte (na montagem e no chute) | só por corte |
+| partidas (20 da demo · 10 com a pessoa passiva): aberturas no celular; k; a área inteira aberta; o controlado | — | 3 · 0; 1,04–1,06; 100%; 32,8–33,2 px | — |
+
+Nas 30 partidas a TV abriu 3 vezes no celular (0,15 por partida da demo) e nenhuma no PC; fora desses instantes, nada muda (os
+outros M do `teste-camera` P iguais, a câmera da página = a do Node no J1). O preço: com a TV aberta tudo fica ~1/k menor (no pior
+caso da grade, ~20%); os 5 jogadores no quadro da falta a 33 m da página ficam a 29,4 px (mediana).
 
 ## 19. Gráficos do celular (item 45 da FILA; plano em `PLANO-GRAFICOS.md`; `js/render/cena.js`, `render/campo.js`, `render/texturas.js`, `render/gramado.js`, `render/bandeiras.js`, `render/torcida.js`, `render/impostor.js`, `main.js`, `hud.js`, `tools/lib/cor-aces.mjs`)
 Pedido do dono (fila antiga, "Urgente"): "melhora extrema dos gráficos no celular (qualidade baixa/média)"; na FILA (item 45,

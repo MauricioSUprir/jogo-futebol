@@ -144,6 +144,9 @@ html.prepartida .hud, html.prepartida .toque, html.prepartida .dica, html.prepar
   position: absolute; inset: 0; width: 100%; height: 100%; display: block;
   object-fit: cover; object-position: 50% 36%; transform: scale(1.1); transform-origin: 50% 38%;
 }
+/* (item 112) ENQUADRADA pela caixa do rosto (js/tm-fotos.js enquadrar, no quadro do miolo): a <img> pelo estilo dela, sem o
+   object-fit nem o aproximar */
+#prepartida .pp-foto.fq { right: auto; bottom: auto; max-width: none; object-fit: fill; transform: none; }
 #prepartida .pp-foto.entra { animation: pp-foto-entra 0.2s ease-out both; }
 @keyframes pp-foto-entra { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #prepartida .pp-foto.entra { animation: none; } }

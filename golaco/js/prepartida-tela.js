@@ -73,7 +73,8 @@ function htmlEscudo(e, sigla) {
  * Cria a tela (escondida). opc = {aoAcao(id, v) — as ações que são da página ('jogar', 'personalizar', 'opcoes', 'simular',
  * 'canto', 'jogadores', 'camera', 'pronto'); ocupado() — a pausa, a Ajuda ou o editor estão por cima (a tela não age);
  * comToque(); meio() — o último meio ('teclado' | 'pad' | 'toque'); fotoDe(id) — a foto já decodificada do jogador `id` (a da edição
- * pro do TM, item 31: main.js fotoPronta) ou null — por cima do busto, que fica como reserva}.
+ * pro do TM, item 31: main.js fotoPronta) ou null — por cima do busto, que fica como reserva; estiloFotoDe(id, aspecto) — item 112:
+ * o estilo da <img> com a foto enquadrada pela caixa do rosto num quadro de largura/altura `aspecto` (main.js estiloFoto) ou null}.
  */
 export function criarPrepartida(opc) {
   const raiz = document.createElement('div');
@@ -352,12 +353,22 @@ export function criarPrepartida(opc) {
     const vagas = itens.map((it, i) => ({ id: `F${i}`, fila: it.fila, col: it.col }));
     return layoutPrepartida(L.W, L.H, L.sa, '4-3-3', st.abas.length, { vagas, canto: !!st.canto });
   }
+  /** (item 112) A largura / a altura do miolo da ficha (a moldura round(rosto × 0,9) × rosto menos o filete de 1,5 px de cada lado). */
+  function aspectoMiolo() {
+    const r = st.L.ficha.rosto;
+    return r > 3 ? (Math.round(r * 0.9) - 3) / (r - 3) : 0.9;
+  }
+  /** A <img> da foto: enquadrada pela caixa do rosto (item 112: opc.estiloFotoDe → a classe .fq) ou com o CSS de antes. */
+  function htmlFoto(id, foto) {
+    const est = opc.estiloFotoDe?.(id, aspectoMiolo()) ?? null;
+    return `<img class="pp-foto${est ? ' fq' : ''}" alt="" decoding="async"${est ? ` style="${esc(est)}"` : ''} src="${esc(foto)}">`;
+  }
   function htmlFicha(f, p, T, i, ordem) {
     const cam = f.gol ? T.camisaGol : T.camisa;
     // a foto da edição pro (item 31; o endereço já passou pelo tm-fotos.js fotoAceita) por cima do busto, sem mudar medida
     const foto = st.L.ficha.semRosto ? null : opc.fotoDe?.(f.id) ?? null;
     return `<div class="pp-ficha r-${f.raridade}${f.voce ? ' voce' : ''}" data-vaga="${esc(f.vaga)}" data-id="${f.id}" style="left:${r1(p.x)}px;top:${r1(p.y)}px;--i:${i}">`
-      + `<div class="pp-cab">${st.L.ficha.semRosto ? '' : `<div class="pp-mold"><div class="pp-miolo">${svgBusto(cam)}${foto ? `<img class="pp-foto" alt="" decoding="async" src="${esc(foto)}">` : ''}</div>${ordem ? `<i class="pp-ordem">${ordem}º</i>` : ''}</div>`}`
+      + `<div class="pp-cab">${st.L.ficha.semRosto ? '' : `<div class="pp-mold"><div class="pp-miolo">${svgBusto(cam)}${foto ? htmlFoto(f.id, foto) : ''}</div>${ordem ? `<i class="pp-ordem">${ordem}º</i>` : ''}</div>`}`
       // (a nota escondida, PR 6: "?" no mesmo lugar — a ficha não muda de medida)
       + `<b class="pp-nota${f.nota == null ? ' oculta' : ''}">${f.nota == null ? '?' : f.nota}</b></div>`
       + `<i class="pp-filete">${f.voce ? '<span>VOCÊ</span>' : ''}</i><span class="pp-nome">${esc(f.nome)}</span></div>`;
@@ -806,6 +817,9 @@ export function criarPrepartida(opc) {
         if (m.querySelector('.pp-foto')) continue;
         const im = document.createElement('img');
         im.className = 'pp-foto entra'; im.alt = ''; im.decoding = 'async';
+        // (item 112) enquadrada pela caixa do rosto
+        const est = opc.estiloFotoDe?.(id, aspectoMiolo()) ?? null;
+        if (est) { im.classList.add('fq'); im.style.cssText = est; }
         im.addEventListener('error', () => im.remove());
         im.src = u;
         m.appendChild(im);

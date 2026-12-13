@@ -124,8 +124,10 @@ export const TEMPOS_NODE = {
   'teste-rosto-vivo.mjs': 15, // Etapa 5.3 (medido: ~13 s aqui sozinho, 29/11; 2 partidas IA × IA no V4 e no V6)
   'teste-patrocinios.mjs': 1,
   'teste-ponte-tm.mjs': 21,
+  'teste-foto-quadro.mjs': 1, // item 112 (medido: ~0,2 s aqui)
   'teste-banco-assistir.mjs': 20,
   'teste-relogio-placar.mjs': 5, // item 32 (medido: ~5 s aqui)
+  'teste-bastidores.mjs': 40, // item 95 (medido: ~30 s aqui com dois testes de navegador junto; o B4 com 8 estádios)
   'teste-disputa.mjs': 16,
   'teste-prorrogacao.mjs': 90, // itens 36 e 37 (medido: ~70 s aqui, 01/12; o P10 com 10 partidas de 2 min)
   'teste-penaltis-jogo.mjs': 40, // item 37 (medido: ~25–31 s aqui, 01/12)
@@ -160,7 +162,7 @@ export const TEMPOS_NAVEGADOR = {
   // máquina ociosa —; e cada página com a tela fica ~1,5 s mais lenta até o pronto no Chromium sem GPU (a tela à vista disputa o
   // processo da GPU com a carga do 3D): 829 s aqui o teste inteiro; acertar pelo log do CI; revisão: + 4 páginas com o 3D segurado
   // (E26i–E26l), ~40 s aqui)
-  'teste-prepartida-tela.mjs': 740,
+  'teste-prepartida-tela.mjs': 780, // (+ o E22e do item 112: 1 página do celular, ~40 s)
   'teste-som-jogo.mjs': 105,
   'teste-rede-tela.mjs': 53,
   // (itens 59 e 60: + o H12 nas 3 telas com e sem entalhe e 4 tamanhos, o H13 numa página a mais e a de ?prints=1; item 32: o
@@ -181,7 +183,7 @@ export const TEMPOS_NAVEGADOR = {
   // (item 31: + o H, 4 páginas novas — 844×390 ?tm pro, 568×320 ?tm pública, a cena curta e o pular no PC, 1366×600 com as fotos
   // em 404 — e 6 gols; 291 s aqui o teste inteiro com outra página junto; estimado ~+70 s no CI; acertar pelo log do CI)
   // (item 126: + 2 páginas com as fotos — 1920×1010 e 568×320 ?tm pro — e 2 gols; ~+30 s estimado; acertar pelo log do CI)
-  'teste-comemoracao-tela.mjs': 170, // (+55 s com a seção I, os cortes do gol: medido aqui com a máquina dividida)
+  'teste-comemoracao-tela.mjs': 230, // (+55 s com a seção I, os cortes do gol: medido aqui com a máquina dividida; + o J do item 112: 2 páginas, ~60 s)
   'teste-tecnicos-tela.mjs': 155,
   'teste-substituicao-tela.mjs': 164,
   // medido aqui (23/10, PR 4, máquina livre: 839 s — cartão 201 s, intervalo 68, pós-jogo 569) + o C12d, o I8b, o I13 e o I14
@@ -200,7 +202,7 @@ export const TEMPOS_NAVEGADOR = {
   // online 174 s aqui com a carga ~15; ~+40 s estimado)
   // (itens 94 e 96: + o P17, 9 telas e os 3 meios, e o P16, os quadros contados, 2 páginas: ~+120 s; 582 s inteiro aqui com a
   // carga 15–19, 02/12) — a base 300 + 40 + 120; (item 140: + o P19, uma página, ~10 s)
-  'teste-pausa-tela.mjs': 470, // a mediana do C15 acima (~295 s); antes 260,8 s no log do CI do 38d6b243 (item 45, run 43187534503) e 249,5 no 1º CI do #618 (item 114)
+  'teste-pausa-tela.mjs': 560, // itens 99/117/95: + as telas 932×430 e 915×412 (no celular, no ?tm, na Ajuda e na queda), as setas nos ciclos e o P3b — ~+30%, estimado (429 s aqui com a máquina a carga 13); antes 470, a mediana do C15 acima (~295 s); 260,8 s no log do CI do 38d6b243 (item 45, run 43187534503) e 249,5 no 1º CI do #618 (item 114)
   // (item 30: + o P8, dois pares de abas a 568×320 com a cena de substituição — 96 s aqui com a máquina livre; 442 s o teste
   // inteiro dividindo a máquina com outro teste de navegador; estimado ~+120 s no CI sobre os 160; acertar pelo log do CI;
   // da revisão, o P8f–P8i na 1ª sessão — o menu de A, B em pé por 6 s e a espera mais longa de A —: o P8 147 s aqui com outro
@@ -228,7 +230,7 @@ export const TEMPOS_NAVEGADOR = {
   // (31/10, C6: medido aqui com a máquina dividida, carga ~10 em 4 núcleos: 52 s; acertar pelo log do CI)
   'teste-mira-tela.mjs': 60,
   // (item 66: medido aqui com a máquina sozinha, J 75 s + A/E/F/N 130 s; acertar pelo log do CI)
-  'teste-camera-tela.mjs': 210,
+  'teste-camera-tela.mjs': 290, // + o K do item 87 (4 páginas, ~80 s aqui com a carga em 10)
   // (item 65: + a seção 7, a mira pelos pixels em 3 páginas na Média, e o arrasto com toque de verdade; a base com o teste novo
   // 188 s — reprova cedo —, o teste inteiro ~280 s aqui com a máquina dividida; acertar pelo log do CI)
   // (item 92: 286,5 s no log do CI do #613)

@@ -146,9 +146,6 @@ export function criarHud(opc) {
   let timerFaixa = null;
   let modoAtual = null, fimDeJogo = false, ajustesFixos = false, ajDur = null, ajDif = null;
   let bancoMin = null; // (item 38: o minuto em que o Rumo ao Estrelato entra do banco; null sem banco ou depois de entrar)
-  // (o PC e a janela alta: o estado do "Modo de jogo" com a duração — escreverEstadoModo; muda com a janela)
-  const pcAlto = typeof matchMedia === 'function' ? matchMedia('(min-height: 481px)') : null;
-  pcAlto?.addEventListener?.('change', () => escreverEstadoModo());
   let ajudaDaPausa = false; // a Ajuda foi aberta pela pausa: fechar volta para ela
   const NOME_MODO = { partida: 'partida', ataque: 'treino de ataque', conducao: 'treino de condução', penaltis: 'pênaltis', livre: 'modo livre' };
   /** Sigla, escudo e nome (só para leitores de tela: nenhum texto novo na tela) de cada time no placar. */
@@ -471,14 +468,18 @@ export function criarHud(opc) {
   });
   /** Itens do menu pelo modo (partida × treinos) e pelo fim de jogo. */
   /**
-   * O estado à direita do "Modo de jogo" (no TM, "Partida e cenas") no 1º nível: na partida, a dificuldade e, no PC, a duração
-   * ("4 min · Normal"; no celular deitado só "Normal": a faixa de 202 px em 568×320 não comporta os dois sem cortar) — a pessoa vê
-   * o que vale sem abrir o submenu (revisão A2); nos treinos, no Livre e nos Pênaltis, o modo.
+   * O estado à direita do "Modo de jogo" (no TM, "Partida e cenas") no 1º nível: na partida, a duração e a dificuldade ("4 min ·
+   * Normal"; revisão A2); nos treinos, no Livre e nos Pênaltis, o modo. A duração num <span class="estado-dur"> que o CSS tira onde
+   * os dois não cabem com o foco (item 117: o celular deitado estreito).
    */
   function escreverEstadoModo() {
     if (!el.estadoModo) return;
-    const t = modoAtual === 'partida' && ajDif ? (pcAlto?.matches && ajDur ? `${ajDur.replace(/^2 × /, '')} · ${ajDif}` : ajDif) : NOME_MODO[modoAtual] ?? '';
-    if (el.estadoModo.textContent !== t) el.estadoModo.textContent = t;
+    const dur = modoAtual === 'partida' && ajDif && ajDur ? `${ajDur.replace(/^2 × /, '')} · ` : '';
+    const niv = modoAtual === 'partida' && ajDif ? ajDif : NOME_MODO[modoAtual] ?? '';
+    if (el.estadoModo.textContent === dur + niv && el.estadoModo.firstElementChild?.textContent === (dur || undefined)) return;
+    el.estadoModo.textContent = '';
+    if (dur) { const sp = document.createElement('span'); sp.className = 'estado-dur'; sp.textContent = dur; el.estadoModo.append(sp); }
+    el.estadoModo.append(niv);
   }
   function aplicarModoNoMenu() {
     // a disputa de pênaltis (modo Pênaltis) é um jogo como a partida: o topo e a pausa dela (data-so "partida penaltis":
@@ -636,6 +637,12 @@ export function criarHud(opc) {
     let melhor = null, m1 = Infinity, m2 = Infinity;
     if (acao === 'cima' || acao === 'baixo') {
       const desce = acao === 'baixo';
+      // (item 117) nos ciclos ‹ › ← → mudam o valor: a linha deles anda por ↑ ↓, um de cada vez (como as linhas do FC)
+      if (cicloAtivo(at)) {
+        const irmaos = lista.filter(b => b.parentElement === at.parentElement && cicloAtivo(b)), k = irmaos.indexOf(at);
+        const prox = irmaos[k + (desce ? 1 : -1)];
+        if (prox) return prox;
+      }
       for (const b of lista) {
         if (b === at) continue;
         const r = b.getBoundingClientRect();
@@ -644,7 +651,13 @@ export function criarHud(opc) {
         const dx = Math.abs((r.left + r.right) / 2 - cx0);
         if (dy < m1 - 0.5 || (Math.abs(dy - m1) <= 0.5 && dx < m2)) { melhor = b; m1 = dy; m2 = dx; }
       }
-      return melhor ?? (desce ? lista[0] : lista[lista.length - 1]);
+      melhor ??= desce ? lista[0] : lista[lista.length - 1];
+      // entrando na linha dos ciclos por cima, o 1º; por baixo, o último (a mesma ordem nos dois sentidos)
+      if (cicloAtivo(melhor) && melhor.parentElement !== at.parentElement) {
+        const irmaos = lista.filter(b => b.parentElement === melhor.parentElement && cicloAtivo(b));
+        melhor = (desce ? irmaos[0] : irmaos[irmaos.length - 1]) ?? melhor;
+      }
+      return melhor;
     }
     const dir = acao === 'dir';
     for (const b of lista) {
@@ -657,6 +670,8 @@ export function criarHud(opc) {
     }
     return melhor;
   }
+  /** (item 117) Um ciclo ‹ › que muda pelas setas (a duração e a dificuldade; travado pelo pedido do TM, não: aria-disabled). */
+  const cicloAtivo = b => !!b && b.dataset?.ciclo != null && b.getAttribute('aria-disabled') !== 'true';
   /** Volta um nível (o B do controle e o Esc): a Ajuda fecha (volta à pausa se veio dela), o submenu volta ao 1º nível, o 1º fecha. */
   function voltarNivel() {
     if (el.menu.hidden) return;
@@ -1113,6 +1128,11 @@ export function criarHud(opc) {
         at.dispatchEvent(new Event('input', { bubbles: true }));
         return;
       }
+      // (item 117) nos ciclos ‹ › (a duração, a dificuldade) ← volta e → anda o valor, como o FC; o foco fica (travados, movem o foco)
+      if ((acao === 'esq' || acao === 'dir') && i >= 0 && cicloAtivo(at)) {
+        cmd(at.dataset.cmd, acao === 'esq' ? 'anterior' : undefined);
+        return;
+      }
       if (i < 0) { focar(lista[0]); return; }
       const alvo = vizinho(lista, at, acao);
       if (alvo) focar(alvo);
@@ -1552,7 +1572,8 @@ export function criarHud(opc) {
      * escrita à "sem narração" (como o selo IMPEDIMENTO/POSIÇÃO LEGAL, a faixa ENTRA/SAI e as tarjas das cenas): só dentro da
      * cena, nunca com a bola rolando; sem minuto nem "GOL". Não pega toque (o toque na camada pula a cena). spec.fotoEl: a
      * MESMA <img> já decodificada da pré-carga (main.js FOTOS) — entra no cartão no lugar da de antes e pinta no 1º quadro;
-     * sem ela, o endereço (spec.foto) numa <img> do cartão.
+     * sem ela, o endereço (spec.foto) numa <img> do cartão. spec.fotoEstilo (item 112): a foto enquadrada pela caixa do rosto
+     * (tm-fotos.js estiloQuadro; a classe .fq) ou null.
      */
     autorGol(spec) {
       const e = el.autorGol;
@@ -1580,6 +1601,10 @@ export function criarHud(opc) {
         if (ag.img.getAttribute('src') !== foto) ag.img.src = foto;
       } else if (!foto && ag.img.getAttribute('src') && ag.img.dataset.cartao === '1') ag.img.removeAttribute('src');
       ag.foto.hidden = !foto;
+      const est = foto && typeof spec.fotoEstilo === 'string' && spec.fotoEstilo ? spec.fotoEstilo : null;
+      ag.img.classList.toggle('fq', !!est);
+      if (est) ag.img.style.cssText = est; else ag.img.removeAttribute('style');
+      ag.foto.classList.toggle('enquadrada', !!est);
       e.classList.toggle('com-foto', !!foto);
       e.classList.toggle('sem-foto', !foto);
       e.classList.remove('visivel', 'saindo');
@@ -1589,7 +1614,7 @@ export function criarHud(opc) {
     },
     /** O cartão do autor começa a sair (a animação de 0,2 s; quem o tira é autorGol(null), pelo relógio da cena). */
     autorGolSai() { if (el.autorGol && !el.autorGol.hidden) el.autorGol.classList.add('saindo'); },
-    /** O cartão do autor na tela (testes): {visivel, saindo, foto, fotoSrc, num, nome, cortado, caixa, fotoCaixa, textoCaixa, letras}. */
+    /** O cartão do autor na tela (testes): {visivel, saindo, foto, fotoSrc, num, nome, cortado, caixa, fotoCaixa, textoCaixa, letras, enquadrada}. */
     get autorGolEstado() {
       const e = el.autorGol;
       if (!e || !ag) return null;
@@ -1610,6 +1635,7 @@ export function criarHud(opc) {
         caixa: vis ? cx(e) : null, fotoCaixa: fotoVis ? cx(ag.foto) : null, textoCaixa: vis ? cx(ag.texto) : null,
         letraNum: parseFloat(getComputedStyle(ag.num).fontSize), letraNome: nomeEl ? parseFloat(getComputedStyle(nomeEl).fontSize) : 0,
         sr: ag.sr.textContent,
+        enquadrada: ag.img.classList.contains('fq'),
       };
     },
     /** Tira o "GOL!" já (saída de bola, recomeço do treino, mundo novo). */
