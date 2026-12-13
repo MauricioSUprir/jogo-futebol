@@ -1175,6 +1175,19 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   quando a janela do homem fecha); as informativas contra o real no subconjunto COMPARÁVEL e pela MESMA medida da fonte (a
   foto aos 2 s contava o passe no ar como "sem dono": 8,7% no alcançável; a próxima posse em 4 s, como a Wyscout, dá 19,2%
   contra 22,8%); o processo filho do teste com a serialização 'advanced' (o JSON troca Infinity por null).
+- **A esquiva (item 80, categoria F)** (o dono aprovou a F em 13/12; PR #695; contrato "Carrinho (item 34)", parte "A esquiva",
+  `PESQUISA-ETAPA4.md` §23; as escolhas no "Depende do dono" 75): quem VIU o aperto do carrinho da PESSOA (`defesa.js
+  quemVeOAperto`, `c.veem`: a ≤ 103° do rumo, a ≤ 8 m) pula a perna depois da reação (0,25 → 0,19 s, a do goleiro ao chute) —
+  `esquivaCarrinho` no fim do passo, pela passagem prevista da perna (o quadro) pelas pernas DESENHADAS dele (a pose levada pela
+  velocidade), com o meio do voo no meio da passagem; o pulo é o `j.cab` do cabeceio sem a cabeça na bola (`cabeceio.js
+  planejarEsquiva`, `esquiva: true`: a velocidade e o rumo dele, a pose até o pouso, sem amortecer, e 0,3 s sem trombar com quem
+  está no chão — `sim.js esquivaSobre`); a perna que o pega no pulo o derruba. Só o carrinho da pessoa: `hash-partida` e
+  `hash-igual` IGUAIS. Canhão de 48: C4 do alcançável 33,7 → 25,9%, 61 evitadas × 10 criadas, C6 igual. Teste: `teste-carrinho`
+  Q (o Q6 PAREADO: cada caso também sem a esquiva). Lições:
+  - prever pelo que a física confere (as pernas desenhadas), não pelo centro: o pulo saía ~10 ticks cedo;
+  - a trombada dos discos não sabe de altura: quem estava no ar por cima de quem desliza era empurrado e o quadril desabava 0,5 m;
+  - o plano criado no fim do passo não manda na pose do próprio tick;
+  - uma taxa de 16 estados não separa a base da mudança (o C4 da base vai de 28 a 40% entre grupos de 16); o par separa (16 × 2).
 - **A queda de quem sofre o carrinho e a bola morta (itens 76 e 79, categoria F)** (contrato "Carrinho (item 34)", partes "A queda" e
   "A bola morta"; `PESQUISA-ETAPA4.md` §22; PR #678; as escolhas no "Depende do dono" 58): o contato da perna do carrinho da PESSOA (o
   plano com `pessoa`, gravado só pelo `defesa.js carrinho` do botão) num jogador de linha de pé, com falta ou com a força dos corpos ≥ 1 m/s,
