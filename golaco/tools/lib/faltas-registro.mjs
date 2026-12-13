@@ -82,11 +82,12 @@ function foto(m, st) {
 }
 
 /** Força do contato de d em c (objetos da foto): min(vEntra, vFecha), ≥ 0. */
+const PASSO_REG = 1 / 60;
 function forcaFoto(d, c) {
   const lx = c.x - d.x, lz = c.z - d.z, l = Math.hypot(lx, lz) || 1;
   const vEntra = (d.vx * lx + d.vz * lz) / l;
   const vFecha = ((d.vx - c.vx) * lx + (d.vz - c.vz) * lz) / l;
-  return { vEntra, forca: Math.max(0, Math.min(vEntra, vFecha)) };
+  return { vEntra, vFecha, forca: Math.max(0, Math.min(vEntra, vFecha)) };
 }
 
 function contexto(L, m, f0, e, sem, modelo, anel) {
@@ -127,10 +128,15 @@ function contexto(L, m, f0, e, sem, modelo, anel) {
   for (const g of anel) {
     const dd = g.js.get(e.def), cc = g.js.get(e.id);
     if (!dd || !cc) continue;
-    const f = forcaFoto(dd, cc).forca;
+    const fo = forcaFoto(dd, cc), f = fo.forca;
     fi = Math.max(fi, f);
-    // encostando (corpos a ≤ 2 raios + 0,15 m: o passo do choque ou o anterior a ele)
-    if (Math.hypot(cc.x - dd.x, cc.z - dd.z) <= 0.75) fc = Math.max(fc, f);
+    // encostando (corpos a ≤ 2 raios + 0,15 m: o passo do choque ou o anterior a ele). (13/12, item 121: o passo anterior ao
+    // choque conta também quando ele estava mais longe que isso e fechando — a ≤ 0,75 m depois de andar um passo: chegando a
+    // 6–8 m/s o corpo anda 0,10–0,13 m por passo e o choque saía da foto a 0,76–0,85 m, com a força dele zerada pela colisão no
+    // passo seguinte; o árbitro do jogo guarda essa força — faltas.js guardarChoque —, o do teste a perdia: no clássico, 2 faltas
+    // de bote com choques de 7,8–7,9 m/s contavam como "contato a < 1 m/s" no B1)
+    const dd0 = Math.hypot(cc.x - dd.x, cc.z - dd.z);
+    if (dd0 <= 0.75 || dd0 - Math.max(0, fo.vFecha ?? 0) * PASSO_REG <= 0.75) fc = Math.max(fc, f);
   }
   r.forcaImpacto = fi;
   // a força do CONTATO (o árbitro independente do teste): a de agora ou a de quando os corpos encostaram nos últimos

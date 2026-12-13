@@ -1240,6 +1240,20 @@ export const FALTAS = {
   escanteio: { dist: 1.2, empurra: 0.00007, segura: 0.012 },
 };
 
+// A RECLAMAÇÃO depois do apito (item 120; faltas.js reclamacaoNaParada; contrato "Cartão sem falta: a reclamação (item 120)";
+// PESQUISA-CLASSICO.md §10). O cartão é a Regra 12.3 do IFAB (amarelo por "dissent by word or action" e pela conduta
+// antidesportiva: sempre, com o critério de sempre); o que sorteia é a DECISÃO do jogador de reclamar com o árbitro. Na falta
+// apitada contra o time dele (o tiro livre direto e o pênalti), `atraso` s depois do apito (a bola morta, antes da montagem, que
+// sai em PARTIDA.foraEspera), o jogador do time que fez a falta mais perto do lugar dela (a ≤ `dist` m; guiado pela IA — nunca o
+// controlado de uma pessoa: ela não tem o botão de reclamar) reclama com a chance `chance` por apito (× CLASSICO.reclama no
+// clássico): o amarelo pela reclamação ('reclamacao') ou, na fração `conduta` delas, pela conduta antidesportiva ('conduta': o
+// empurrão, a bola chutada para longe). O sorteio é SEM estado (rng.js hash01 da semente do mundo, do tick e do id): o m.rng não
+// anda — a partida em que ninguém reclama fica bit a bit a de antes. Dados reais: StatsBomb Europa 2015/16 (1 517 partidas,
+// medição própria) 0,88 cartão sem falta por partida para 28,4 faltas (3,1% por falta); Brasileirão 2026 (até 11/11) 217
+// cartões por reclamação e 68 por conduta em 1 517 (14,3% + 4,5%); Premier League 87 por reclamação (2022/23, 0,23 por jogo) e
+// 216 (2023/24, 0,57: 13,5% dos amarelos)
+export const RECLAMACAO = { chance: 0.034, atraso: 0.5, dist: 12, conduta: 0.24 };
+
 export const IMPEDIMENTO = {
   tolerancia: 0.1,            // m — "na mesma linha": até isto além da linha ainda vale (o benefício da dúvida)
   // (item 57) a faixa em que a PARTE que conta (impedimento.js: cabeça, tronco, ombros, pernas e pés, a superfície da junta da
@@ -1836,8 +1850,20 @@ export const DIFICULDADE = {
 // 0,185/21 < Lenda+C 0,26/16) e as faltas vêm mais do segurar; na IA × IA, 2,2 e o segura 1,5 (com 2,6/2 os botes iam a +62% e
 // as faltas a +74% em outras sementes). Ficaram fora (a triagem, §6): o 1º homem contendo e apertando mais perto (menos botes e a
 // chance por contato +16%) e a bola encostada disputada com mais diferença de velocidade (+2% de botes, a chance por contato mais
-// alta); o volume de pressão, a carga e as regras de responsabilidade (desvio, semAtropelar) de propósito.
-export const CLASSICO = { vontade: 2.2, vontadePessoa: 1.6, descansoMin: 16, boteTeto: 0.26, segura: 1.5, seguraPessoa: 2 };
+// alta); o volume de pressão, a carga e as regras de responsabilidade do controlado e da IA (desvio) de propósito.
+// Item 121 (dono, 13/12: o bote FISICAMENTE mais forte; PESQUISA-CLASSICO.md §9): chegar mais rápido no bote —
+//   arrancaMenos (a IA × IA) e arrancaMenosPessoa (só o time da IA contra a pessoa): m a menos no IA_DEFESA.apertoArranca (quem
+//   APERTA corre até mais perto do ponto do aperto), nunca abaixo do da pressão Alta; só no aperto de frente (o 1º e o 2º homem),
+//   nunca na contrapressão (quem perdeu a bola chega por trás: os amarelos dobravam) nem nos companheiros da pessoa (a IA chutava
+//   ~25% menos contra ela) — ia-tatica.js arrancaDoAperto ·
+//   chegaMais: m/s a mais no DEFESA_HUMANO.semAtropelar.chega dos companheiros da pessoa (nunca o controlado) — defesa.js
+// O contato chega mais forte e a chance POR CONTATO sem padronizar sobe pela MESMA régua (faltas.js porVel, fatorForca); o árbitro
+// julga o MESMO contato igual (teste-classico C3b e K4). As vontades e os segura caíram para as faltas ficarem na faixa (+20–60%):
+// vontade 2,2 → 1,3, vontadePessoa 1,6 → 1,3, segura 1,5 → 1,3, seguraPessoa 2 → 1,5.
+// Item 120 (o cartão sem falta; RECLAMACAO acima): reclama — × a chance de o jogador reclamar depois do apito (o real: +64% no
+//   clássico; com as faltas do clássico +35–45%, × 1,2 por apito) — faltas.js reclamacaoNaParada.
+export const CLASSICO = { vontade: 1.3, vontadePessoa: 1.3, descansoMin: 16, boteTeto: 0.26, segura: 1.3, seguraPessoa: 1.5,
+  arrancaMenos: 2.5, arrancaMenosPessoa: 3.5, chegaMais: 0.5, reclama: 1.2 };
 
 // -------------------------------------------------------------- Parte 4: humano na defesa e troca
 // Botões de defesa do humano (plano 2.8; defesa.js): CONTER, DIVIDIDA, PRESSÃO e CARRINHO (item 34 da FILA: o bloco

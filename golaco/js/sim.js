@@ -21,7 +21,7 @@ import { iniciarReposicao, reposicaoAtiva, bolaReposicao, chutaDaMao } from './r
 import { lerChute, aplicarDefesa, movimentoGoleiro, bolaNaMao, soltarDaMao, linhaDoGol, mergulhoAtivo, passoMergulho, fixarMergulho, pesMergulho, maoNaBola, abafar, goleiroSaiNoAlto, atualizarBaseGoleiro } from './goleiro.js';
 import { entradaIA } from './ia.js';
 import { ACOES, DIFICULDADE, CLASSICO } from './config.js';
-import { nivelContra, timeDaPessoa } from './tatica.js';
+import { nivelContra, timeDaPessoa, classicoComPessoa } from './tatica.js';
 // Etapa 3 (partida 11×11): tudo isto só liga com m.times — o treino continua bit a bit igual
 // (tools/hash-igual.mjs). Exceção: os botões de defesa do humano (defesa.js), que só agem com
 // CONTER/DIVIDIDA/PRESSÃO apertados (nenhum roteiro do treino aperta).
@@ -470,10 +470,7 @@ function boteClassico(b, vontade) {
 }
 const BOTE_C = boteClassico(ACOES.boteIA, CLASSICO.vontade), BOTE_CP = boteClassico(ACOES.boteIA, CLASSICO.vontadePessoa), BOTE_DC = {};
 for (const n of DIFICULDADE.niveis) BOTE_DC[n] = BOTE_D[n] ? boteClassico(BOTE_D[n], CLASSICO.vontadePessoa) : BOTE_CP;
-/** O clássico com uma pessoa jogando de verdade num dos times (tatica.js timeDaPessoa: também o online, as duas)? Senão, IA × IA. */
-function classicoComPessoa(m) {
-  return timeDaPessoa(m, 0) || timeDaPessoa(m, 1);
-}
+// (o clássico com uma pessoa jogando de verdade num dos times — também o online, as duas — ou IA × IA: tatica.js classicoComPessoa)
 /**
  * A tabela do bote da IA do time t: a dificuldade contra a pessoa (tatica.js nivelContra) e o clássico (m.classico, os DOIS
  * times: a vontade da IA × IA ou a do jogo com a pessoa); sem nada, o ACOES.boteIA de sempre (o mesmo objeto). Exportada para

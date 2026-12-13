@@ -178,6 +178,15 @@ export function timeDaPessoa(m, t) {
 }
 
 /**
+ * O clássico (item 35; config.js CLASSICO) com uma pessoa jogando de verdade num dos times (também o online, as duas)? Senão,
+ * IA × IA (a demo, o Simular o resto). Escolhe as alavancas do clássico por contexto (a vontade e o arranque do aperto: o
+ * sim.js cfgBote, o ia-tatica.js apertar). Só tem sentido com m.classico.
+ */
+export function classicoComPessoa(m) {
+  return pessoaJoga(m, 0) || pessoaJoga(m, 1);
+}
+
+/**
  * Uma pessoa joga de verdade pelo time t: t está em m.humanos, a entrada dele no último passo não trouxe marca da IA
  * (m.iaNaEntrada do sim.js: `ia` ou `iaCobra` — a cobrança da IA pelo controlado; o m.iaJoga, só com `ia`, segue para o
  * resto da simulação) e o travado do "só o meu jogador" (m.trava, Total Match) não foi expulso — expulso, o controle não
