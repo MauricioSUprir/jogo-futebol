@@ -122,16 +122,19 @@ export function textoDuracao(min) { return `2 × ${num(min)} min`; }
 export function textoNivel(n) { return NOME_NIVEL[n] ?? NOME_NIVEL.normal; }
 
 /**
- * O resultado ao Total Match com os 2 campos do item 33 (opcionais; o TM decide depois o que faz com eles): `dificuldade` = a
- * MAIS FÁCIL em que a pessoa JOGOU pelo menos um passo (a.maisFacil, nivelDoPasso; sem nenhum passo jogado — o Simular o resto
- * desde o começo, a IA × IA, onde a dificuldade não age —, o Normal) e `minutosPorTempo` = a duração no apito (pelo mundo). Só na
- * partida (não no Livre nem nos Pênaltis) e nunca no online (sem dificuldade). Devolve um objeto novo (r fica como está).
+ * O resultado ao Total Match com os 2 campos do item 33 (opcionais; o TM lê os dois desde o item 118): `dificuldade` = a MAIS
+ * FÁCIL em que a pessoa JOGOU pelo menos um passo (a.maisFacil, nivelDoPasso) e `minutosPorTempo` = a duração no apito (pelo
+ * mundo). Sem nenhum passo jogado pela pessoa (o Simular o resto desde o começo: a IA × IA, onde a dificuldade não age) o campo
+ * `dificuldade` NÃO vai — o TM fica com o nível do modo (a Batalha paga o dela; o Rivais e a Champions, ×1). Até o item 118 ia
+ * 'normal', e a Batalha Craque Mundial ou Lendário pagava o Profissional. Só na partida (não no Livre nem nos Pênaltis) e nunca
+ * no online (sem dificuldade). Devolve um objeto novo (r fica como está).
  */
 export function resultadoComAjustes(r, a, m) {
   if (!r || typeof r !== 'object' || !m?.partida || m.modo !== 'partida') return r;
   const o = { ...r };
   const min = m.partida.ticksPorTempo * PASSO / 60;
   o.minutosPorTempo = Math.round(min * 1000) / 1000;
-  if (!m.online && m.humanos?.length === 1) o.dificuldade = nivelValido(a?.maisFacil) ?? 'normal';
+  const nv = nivelValido(a?.maisFacil);
+  if (!m.online && m.humanos?.length === 1 && nv) o.dificuldade = nv;
   return o;
 }

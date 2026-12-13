@@ -6840,8 +6840,9 @@ pessoa marcava mais contra ele (0,36 gol por partida) e somava mais pontos que c
   página, não do mundo que acabou (`partidaViva`; revisão A1 — lendo o mundo, o ciclo travava num valor e o rótulo mostrava o da
   partida jogada). `maisFacil`: a dificuldade mais fácil em que a pessoa JOGOU pelo menos um passo (`ajustes-partida.js
   nivelDoPasso` depois de cada `rodarPasso`: só a partida, com uma pessoa jogando contra a IA — a demo, o Simular o resto e o online
-  não contam); zera na partida nova; um nível só atravessado no ciclo da pausa não conta (revisão A3); sem nenhum passo jogado, o
-  resultado diz 'normal' (a IA × IA, onde a dificuldade não age).
+  não contam); zera na partida nova; um nível só atravessado no ciclo da pausa não conta (revisão A3); sem nenhum passo jogado
+  pela pessoa (o Simular o resto logo no começo: a IA × IA, onde a dificuldade não age), o resultado vai SEM a `dificuldade` (item
+  118; até ali ia 'normal', e a Batalha Craque Mundial ou Lendário do TM pagava o Profissional) — o TM fica com o nível do modo.
 - **A pausa** (`index.html #linha-ajustes`, `data-so="partida"`): a linha "Duração | Dificuldade" no "Modo de jogo" (no TM o
   submenu passa a se chamar "Partida e cenas"), dois botões de ciclo ‹ valor › (`data-ciclo`; `duracao-ciclo`: 3 → 4 → 5 → 6 → 8 →
   10; `dificuldade-ciclo`: Fácil → Normal → Difícil → Lenda; o toque ou o clique no TERÇO DA ESQUERDA volta um valor — v
@@ -6905,12 +6906,13 @@ dificuldade, como as Squad Battles do FC)". Só o TM muda (`legacy-total-match/j
   - **A duração** não muda recompensa nenhuma (o FC paga por partida); só aparece.
 - **O que a pessoa vê antes:** a linha das moedas de Rivais ("… Em 3D, × a dificuldade em que você jogar: Fácil ×0,75 · Difícil ×1,25 ·
   Lenda ×1,5.") e a dica da Config "Dificuldade".
-- **Caso de borda (anotado):** o golaço devolve 'normal' quando a pessoa NÃO jogou nenhum passo (o "Simular o resto" logo no começo):
-  numa Batalha Craque Mundial ou Lendário isso baixa o nível para o Profissional — a recompensa usa a mais fácil em que a pessoa jogou,
-  e ali ela não jogou contra a IA do nível. O "Simular partida" da tela antes do jogo (o TM simula, sem o 3D) paga o nível da Batalha.
+- **Sem nenhum passo jogado pela pessoa** (o "Simular o resto" logo no começo): o golaço NÃO manda a `dificuldade`
+  (`ajustes-partida.js resultadoComAjustes`; até aqui ia 'normal' e a Batalha Craque Mundial ou Lendário pagava o Profissional — um
+  defeito). O TM fica com o nível do modo: a Batalha paga o dela; o Rivais e a Champions, ×1. A duração vai sempre.
 - Testes: `golaco/tools/teste-ponte-tm.mjs` P19 (o `tm3d.js`, o `ut-modos.js` e o `ut-temporada.js` num vm: o resultado de uma partida
-  de verdade do golaço → `dificuldade3d`/`minutos3d` e a linha; os campos que saem; fora da lista; o fator, o `maisFacil`, as Batalhas e
-  o XP; reprova na base) e `legacy-total-match/ferramentas/testar-3d.mjs` seção 6 (a página de ensaio devolve o nível e a duração com
+  de verdade do golaço → `dificuldade3d`/`minutos3d` e a linha; os campos que saem; fora da lista; sem passo jogado, sem a dificuldade
+  e a Batalha Lendário pagando o Lendário; o fator, o `maisFacil`, as Batalhas e o XP; reprova na base; e o P12, com o resultado sem
+  passo jogado sem o campo) e `legacy-total-match/ferramentas/testar-3d.mjs` seção 6 (a página de ensaio devolve o nível e a duração com
   `ensaio3d:ajustes`: Rivais no Lenda e no Fácil — as moedas × 1,5 e × 0,75, o XP 465 e 233, a linha —, a Batalha Lendário no Lendário e
   com o 3D devolvendo o Fácil — as moedas 1 280 e 400) e a seção 3 (a súmula do Estrelato com "Difícil, 2 × 6 min").
 - Testes: `teste-ponte-tm` P12; `testar-3d` (pro e `--publica`); `testar-online3d` (com e sem `--golaco`).

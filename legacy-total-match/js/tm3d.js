@@ -450,7 +450,8 @@
   function minuto(m) { return Math.max(1, Math.min(120, Math.round(m || 1))); }
   /* O tempo de jogo e a dificuldade que o 3D DEVOLVE (item 118): { nivel, minutos } — nivel = a dificuldade mais fácil em que a
      pessoa jogou (um dos 4 níveis do TM) e minutos = a duração de cada tempo no apito (uma das 6 da Config "Duração em 3D"); o que
-     faltar ou vier fora da lista é null (o online não traz a dificuldade; os testes do golaço com ?min trazem outras durações) */
+     faltar ou vier fora da lista é null (o online não traz a dificuldade, nem a partida em que a pessoa não jogou nenhum passo — o
+     "Simular o resto" logo no começo: aí vale o nível do modo; os testes do golaço com ?min trazem outras durações) */
   var NIVEIS_3D = ["facil", "normal", "dificil", "lenda"], DURACOES_3D = [3, 4, 5, 6, 8, 10];
   var NOME_NIVEL_3D = { facil: "Fácil", normal: "Normal", dificil: "Difícil", lenda: "Lenda" };
   // as recompensas por dificuldade do Ultimate (Rivais, Champions e o XP da temporada), como as Squad Battles do FC — que pagam
