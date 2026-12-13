@@ -69,7 +69,7 @@ export const TEMPOS_NODE = {
   'teste-faltas.mjs': 400, // (31/10: a parte D com 48 partidas, eram 36)
   'teste-faltas-sentido.mjs': 500, // itens 28 e 75: + C (≈ 73 mil cenas do alto e do escanteio) e D (8 partidas IA × IA); 88 → 134 s aqui (× 1,5)
   'teste-congela-apito.mjs': 6, // item 72 (medido: ~5 s aqui)
-  'teste-carrinho.mjs': 130, // item 34 (medido: 86–113 s aqui com 2 processos e a máquina dividida, carga 4–7; ocupa 2 vagas); item 75: o D8, o G8 e o G9 procuram até a condição do caso (113 → 146 s aqui)
+  'teste-carrinho.mjs': 150, // item 34 (medido: 86–113 s aqui com 2 processos e a máquina dividida, carga 4–7; ocupa 2 vagas); item 75: o D8, o G8 e o G9 procuram até a condição do caso (113 → 146 s aqui); item 80: o par sem a esquiva em cada caso do canhão C (um mundo a mais por até 2 s: ~+15%)
   'teste-carrinho-ia.mjs': 150, // item 75 (24 + 8 partidas em 2 processos; ocupa 2 vagas)
   'teste-queda.mjs': 50, // itens 76 e 79 (medido: 29–42 s aqui com a máquina dividida; o canhão de 8 estados e as quedas da partida 3002)
   'teste-parado.mjs': 7,

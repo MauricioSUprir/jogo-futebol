@@ -1833,7 +1833,8 @@ de carrinho"). Da PESSOA pelo botão; desde o item 75 também da IA (a parte "O 
 em `config.js DEFESA_HUMANO.carrinho` (o corpo e o contato) e `FALTAS.carrinho` (a Regra 12). As escolhas de produto com a
 recomendada aplicada: "CARRIN." no toque; quem sofre o carrinho da pessoa cai e levanta (item 76, a parte "A queda" abaixo); sem "levantar rápido"; vale em toda bola baixa (condutor,
 passe, bola livre, chute) e parado (o impulso de 3 m/s); L/X na defesa = carrinho, com a bola alta = lançamento; o vermelho
-direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não tocou a bola quando o outro tocou.
+direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não tocou a bola quando o outro tocou; quem vê o carrinho
+da pessoa chegando pula a perna, e a falta antes da bola só sai quando ele não pula a tempo (item 80, a parte "A esquiva").
 - **O plano e o quadro** (`js/carrinho.js`, puro, folha: só `config.js`, `matdet.js`, `mat.js`; nada sorteia). No aperto,
   `montarCarrinho(j, tick, {bola, prever})` grava o PLANO inteiro em `j.carrinho` (declarado `undefined` na forma única do
   jogador), como o `j.mergulho`: `tick0`; centro, velocidade, rumo e quadril no aperto; a direção travada `ux, uz`;
@@ -2009,6 +2010,40 @@ direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não toc
   empurrão de uma a punha na outra). SEM efeito de jogo: nenhum evento, toque, posse, sorteio, tempo no chão ou marca no plano. O
   corpo de pé e o carrinho da IA continuam sem bater na bola parada (a partida IA × IA não muda). Medida: `teste-queda` M e
   `teste-carrinho` E6.
+- **A esquiva** (item 80 da FILA, categoria F; `PESQUISA-ETAPA4.md` §23; constantes em `config.js DEFESA_HUMANO.carrinho.esquiva`):
+  quem VIU o aperto do carrinho da PESSOA pula a perna que chega. No canhão a falta antes da bola passava da real (a perna forçada num
+  instante fixo e o condutor que nunca pulava); a Regra 12 não muda (o C6): muda o contato, que deixa de acontecer quando ele pula a
+  tempo.
+  - **Quem viu** (`defesa.js quemVeOAperto`, no aperto do `carrinho()` da pessoa): os adversários de linha (fora do goleiro, do
+    parado e do marcador) a ≤ `alcance` 8 m de quem desliza e com ele a ≤ `visao` 1,8 rad (103°) do rumo deles — por trás (o
+    condutor de costas protegendo a bola) não vê. Os ids vão no plano: `c.veem` (declarado `null` no `montarCarrinho` e no
+    `montarQueda`; o carrinho da IA fica `null`: a partida IA × IA não muda).
+  - **Quando pula** (`defesa.js esquivaCarrinho`, no fim do passo depois do `contatosHomemCarrinho`; nada sorteia): para cada
+    carrinho com `veem`, ainda na janela do homem, cada um que viu, de pé (sem carrinho, queda, pulo — nem planejado — nem a
+    barreira) e sem ter levado a perna, depois da reação dele (`reacao` 0,25 → 0,19 s pela agilidade 40 → 90: a do goleiro ao chute).
+    A passagem prevista (`passagemPrevista`): a pose dele de agora levada pela velocidade dele contra as 6 cápsulas do quadro (puro
+    no tempo), a folga ≤ `zona` 0,05 m, de n0 a n1 ticks, até `prever` 0,75 s ou a janela fechar. O voo põe o tornozelo `livre`
+    0,25 m acima do de pé do tick K_LIVRE ao 2·NR − K_LIVRE: ele sai do chão quando o meio da passagem chega ao meio do voo
+    ((n0 + n1) ≤ 2·NR + 1) ou no último tick que ainda dá (n0 ≤ K_LIVRE + 1); com n0 < K_LIVRE é tarde — o contato e a Regra 12.
+    Evento `esquiva {id, de}` (nenhum leitor de hoje o conta).
+  - **O pulo** (`cabeceio.js planejarEsquiva`): o MESMO plano do pulo do cabeceio (`j.cab`), com `cabeceio` false e `esquiva` true —
+    então tudo que o pulo já fazia vale (no ar ele não domina nem toca a bola, o `congela` do apito, o `teleportar`, as cópias das
+    cenas e o assentar, o mocap e o físico); sai do chão no próximo passo (td = m.tick, sem contramovimento), o quadril sobe `h`
+    0,18 m (o voo de 0,4 s, 24 ticks) a partir do de agora (`hq`; `anim.js`), os pés `h + dobra` (0,43 m; `pesNoAr`: os joelhos
+    encolhidos), com a velocidade e o rumo que ele tinha (`sairDoChao` e `passoCorpoNoAr` pulam o ponto, o `longe`, o teto
+    `vSaida` e o giro para a bola); o tronco não vai à bola (`quadroPulo`: `w` e `arco` 0) e os braços abrem `braco` 0,6 do do
+    cabeceio, de volta no pouso. A pose do pulo vale do 1º tick no ar ao POUSO (no tick da decisão, `td`, e depois do pouso a
+    altura do quadril é a da passada, com o teto de subida: sem o amortecer do cabeceio — com os dois pés plantados e o corpo a
+    5–7 m/s ele afundava o quadril e o soltava de uma vez); o plano fica até `folga` 0,3 s depois do pouso (`tf`) só para a
+    trombada (abaixo). A física confere o que se desenha: a perna no homem é a pose (as pernas no alto), como sempre.
+  - **Por cima de quem está no chão** (`sim.js colisaoCorpos`, `esquivaSobre`): na esquiva, do 1º tick no ar ao fim da folga
+    depois do pouso, ele não tromba com quem está no carrinho ou na queda (o disco de quem desliza o empurrava para trás no ar, os
+    pés iam ao pouso previsto e o quadril desabava 0,5 m; pousando em cima do disco de quem está deitado, saía empurrado 0,24 m num
+    tick). Com quem está de pé, a trombada de sempre.
+  - **A perna que o pega no voo ou no pouso o derruba** (item 76): o `podeCair` aceita quem está no ar na esquiva (no pulo do
+    cabeceio, não); a queda sai da pose do pulo (`pose0` e o `h0` são os do pulo) e o plano do pulo fica até o passo seguinte — o
+    `sim.js` o tira quando a queda passa a valer no desenho (no tick do contato o `carrinhoAtivo` ainda é falso).
+  - Só o carrinho da pessoa: o da IA (item 75) não tem `veem` (a pessoa que conduz não pula o carrinho da IA: fica para outra vez).
 - **Online**: o bit 256 vai nos bytes 3–4 da entrada de 9 bytes (`online.js`) sem mudança; a simulação é a mesma nos dois
   aparelhos (só `MD`, sorteios pelo `m.rng`, as guardas do disparo valem sem a fase da página, dois carrinhos sem depender da
   ordem). Junto, a correção de um defeito publicado: `entradaValida` aceita PARADINHA e PULINHO no byte 5 (antes o pacote com
@@ -2031,7 +2066,11 @@ direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não toc
   `teste-dois-humanos` C4, `teste-math-proibido` (o bit na LISTA) e `teste-hud-minimo` H1 (com 2 casas). Desde os itens 76 e 79,
   `teste-queda` (padrão: 0 a estrutura; A a física da queda; P a pose e o corpo novo; C o canhão — quem cai, as travas, as pernas
   cruzadas; M a bola morta no corpo deitado; E1 o carrinho da IA não derruba; G as cenas) e o E6 do `teste-carrinho` (a perna sólida
-  para a bola morta).
+  para a bola morta). Desde o item 80, a parte Q do `teste-carrinho` (no canhão C; na base reprova com "não existe"): Q0 o plano da
+  pessoa traz o `veem`; Q1 o condutor pula (≥ 20 em 16 estados); Q2 só quem viu o aperto (exato); Q3 nunca antes da reação (exato);
+  Q4 com os pés no alto a perna não o pega (≤ 5%, pela prova); Q5 a pelve desenhada de quem pula não salta mais de 0,1 m por tick
+  (o pulo do cabeceio na partida: p99,9 0,188 m; a corrida: p99,99 0,073 m); Q6 PAREADO — cada caso também sem a esquiva (a cópia logo depois do aperto com o `veem` vazio): as
+  faltas evitadas passam das criadas pela prova do sinal; o C4 com e sem ela, informativo contra a Wyscout.
 
 ### Bolas paradas (Regras 13, 15 e 16) e disputa pelo alto
 Pedido do dono (seção 8). Tudo só com `m.partida`: o treino fica bit a bit igual (`hash-igual`).
@@ -6866,16 +6905,16 @@ dificuldade padrão (4 min, Normal) nada muda**: `hash-igual` e `hash-partida` I
 | Chave | Cobre | Ponto | Fácil | Normal | Difícil | Lenda |
 |---|---|---|---|---|---|---|
 | `boteIA.chancePorPasso` / `descanso` | `ACOES.boteIA` (a vontade de tentar o bote com a bola ao alcance; o alcance e a chance de ganhar não mudam) | `sim.js boteIA` | 0,025 / 110 | 0,08 / 45 | 0,12 / 34 | 0,22 / 20 |
-| `engaja` (m) | `IA_PESSOA.engaja` (a linha de engajamento, teto 105) | `ia-tatica.js blocoDoTime` | −8 | 0 | +3 | +6 |
+| `engaja` (m) | `IA_PESSOA.engaja` (a linha de engajamento, teto 105; item 116: a bola recuperada mais alto, a Média a 79 e 85 m) | `ia-tatica.js blocoDoTime` | −8 | 0 | +10 | +16 |
 | `encurta` | `IA_PESSOA.encurta[2]` (quem guarda a zona encurta no gatilho) | `ia-tatica.js` (o ponto da zona) | 0,10 | 0,30 | 0,38 | 0,50 |
 | `contencao` (m) | `IA_DEFESA.contencao` (a distância do 1º homem contendo; nunca abaixo de 1,25) | `ia-tatica.js semBola` (o `conter` do 1º homem) | +1,0 | 0 | −0,4 | −0,6 |
-| `contrapressao` {s, max} | `IA_DEFESA.contrapressao` (quanto tempo e quantos vão no condutor depois da perda) | `ia-tatica.js blocoDoTime` | [0,1,3] / [0,1,2] | [0,3,5] / [0,2,3] | [0,4,6] / [0,2,3] | [0,5,7] / [0,3,3] |
-| `utilidade.chute` / `chuteLonge` | `UTIL_P` (a vontade de chutar e o peso relativo do chute de fora; a execução não muda) | `ia-ataque.js decidir` (`utilDe`) | 2,0 / 0,6 | 3,0 / 0,25 | 3,6 / — | 4,2 / — |
+| `contrapressao` {s, max} | `IA_DEFESA.contrapressao` (quanto tempo e quantos vão no condutor depois da perda) | `ia-tatica.js blocoDoTime` | [0,1,3] / [0,1,2] | [0,3,5] / [0,2,3] | [0,5,7] / [0,3,3] | [0,7,9] / [0,4,4] |
+| `utilidade.chute` / `chuteLonge` | `UTIL_P` (a vontade de chutar e o peso relativo do chute de fora; a execução não muda) | `ia-ataque.js decidir` (`utilDe`) | 2,0 / 0,6 | 3,0 / 0,25 | — / — | — / 0,18 |
 | `utilidade.passeAntecipa` (s) | `IA_PESSOA.utilidade.passeAntecipa` (o passe lê a defesa da pessoa N s à frente) | idem | 0,2 | 0,5 | 0,6 | 0,7 |
 | `le` (s) | `IA_DEFESA.livre.le` (ler o passe da pessoa antes de ir cortar; só mais lento) | `ia-tatica.js cortaPasse` | 0,35 | 0,20 | — | — |
 | `erroChute` | × o erro do CHUTE (só ≥ 1, só no Fácil) | `acoes.js executarAcao` | 1,5 | — | — | — |
 
-Regras da tabela (o D0 do `teste-dificuldade` confere): a vontade de chutar até 4,2; nos níveis de cima o `chuteLonge` (o peso
+Regras da tabela (o D0 do `teste-dificuldade` confere): o `engaja` inteiro em [−10, +16] (era +6; item 116); a vontade de chutar até 4,2; nos níveis de cima o `chuteLonge` (o peso
 RELATIVO do chute de fora) nunca passa o do Normal — subir trocava a chance boa pelo chute de longe: mais chutes e menos gols (revisões
 A4/B2) —; no Fácil ele pode subir (chutar de longe à toa é decidir pior: o Fácil que só chutava de perto convertia mais, revisão B3).
 Saíram na revisão (sem efeito medível, B4): `avaliaTicks`, o `erro` do passe e a `reacaoGoleiro` (o `goleiro.js` saiu do diff do
@@ -6887,6 +6926,18 @@ sementes 1–16 e 17–32; `PESQUISA-DIFICULDADE.md` §11): gols da IA por parti
 IA 0,80 / 1 / 1,24 / 1,46 e 0,63 / 1 / 1,12 / 1,09 do Normal; botes da IA 0,52 / 1 / 1,24 / 1,51 do Normal; chutes da pessoa 1,55–1,77
 / 1 / 0,79–0,86 / 0,73–0,84; faltas da IA no Lenda 1,40–1,50×. Provados nas duas amostras: gols da IA Fácil < Lenda e saldo da pessoa
 Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se separa pelo aperto e pelas faltas).
+
+**A distância entre os níveis vizinhos (item 116, #696; 13/12; `PESQUISA-DIFICULDADE.md` §13):** depois do #670 (a IA que dá carrinho e
+as faltas novas) o Difícil e o Lenda criavam MENOS chances que o Normal (xG da IA 0,52 / 0,86 / 0,74 / 0,82; saldo da pessoa −0,08 /
+−0,79 / −0,64 / −0,81: o Difícil era mais fácil que o Normal). As roubadas a mais eram no meio-campo e a vontade de chutar acima da do
+Normal trocava a chance boa pelo chute de onde a bola estava. Agora o Difícil e o Lenda recuperam a bola mais alto (o `engaja` e a
+`contrapressao` acima) e chutam com a vontade do Normal (o chute de fora do Lenda ainda abaixo: `chuteLonge` 0,18). Medido com 128
+partidas por nível (sementes 1–16 e 17–32; o Fácil e o Normal são os mesmos jogos): xG da IA 0,52 / 0,86 / 0,85 / 1,10 (xG por chute do
+Lenda 0,132 → 0,151; chutes de até 20 m 4,09 → 6,05), gols da IA 0,56 / 0,98 / 1,27 / 1,25, saldo da pessoa −0,08 / −0,79 / −1,00 /
+−1,05, pontos da pessoa por partida 1,19 / 0,70 / 0,61 / 0,59; botes 0,51 / 1 / 1,28 / 1,56; faltas da IA no Lenda 1,47× (≤ 1,8). Provados:
+xG Difícil < Lenda e Lenda > Normal, gols da IA Normal < Difícil, os botes de todos os vizinhos. Não provado: o xG Normal < Difícil
+(1,01 [0,89–1,14]) — o D7 do `--completo` reprova só nele. Testada e fora: a pressão Alta no Lenda (`apertaSempre`): mais xG (1,20), mas a
+pessoa marcava mais contra ele (0,36 gol por partida) e somava mais pontos que contra o Difícil.
 - **Fora da v1:** a "gestão de jogo pelo placar" do Lenda (Competitor Mode); o goleiro da IA que se entrega no pênalti; a
   dificuldade no Livre e nos Pênaltis (Normal); o "2º melhor passe" do Fácil e o `antecipaPressao` (a reserva da especificação; a
   contrapressão por nível entrou na revisão).
@@ -6906,8 +6957,9 @@ Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se sepa
   página, não do mundo que acabou (`partidaViva`; revisão A1 — lendo o mundo, o ciclo travava num valor e o rótulo mostrava o da
   partida jogada). `maisFacil`: a dificuldade mais fácil em que a pessoa JOGOU pelo menos um passo (`ajustes-partida.js
   nivelDoPasso` depois de cada `rodarPasso`: só a partida, com uma pessoa jogando contra a IA — a demo, o Simular o resto e o online
-  não contam); zera na partida nova; um nível só atravessado no ciclo da pausa não conta (revisão A3); sem nenhum passo jogado, o
-  resultado diz 'normal' (a IA × IA, onde a dificuldade não age).
+  não contam); zera na partida nova; um nível só atravessado no ciclo da pausa não conta (revisão A3); sem nenhum passo jogado
+  pela pessoa (o Simular o resto logo no começo: a IA × IA, onde a dificuldade não age), o resultado vai SEM a `dificuldade` (item
+  118; até ali ia 'normal', e a Batalha Craque Mundial ou Lendário do TM pagava o Profissional) — o TM fica com o nível do modo.
 - **A pausa** (`index.html #linha-ajustes`, `data-so="partida"`): a linha "Duração | Dificuldade" no "Modo de jogo" (no TM o
   submenu passa a se chamar "Partida e cenas"), dois botões de ciclo ‹ valor › (`data-ciclo`; `duracao-ciclo`: 3 → 4 → 5 → 6 → 8 →
   10; `dificuldade-ciclo`: Fácil → Normal → Difícil → Lenda; o toque ou o clique no TERÇO DA ESQUERDA volta um valor — v
@@ -6940,8 +6992,48 @@ Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se sepa
   Craque Mundial/Lendário" vira Fácil/Normal/Difícil/Lenda, travada — escolher o Lendário pelos pontos e jogar no Fácil seria uma
   brecha). O online leva a duração do anfitrião e nunca a dificuldade (`online3d.js montaPedido`). O golaço ignora os dois nos
   Pênaltis e no Livre.
-- O resultado volta com `minutosPorTempo` (a duração no apito) e `dificuldade` (a mais fácil usada), campos opcionais: o TM ainda não
-  os usa (pontos e recompensas por dificuldade, decisão do dono).
+- O resultado volta com `minutosPorTempo` (a duração no apito) e `dificuldade` (a mais fácil usada), campos opcionais; desde o item
+  118 o TM os lê (abaixo).
+
+### O Total Match lê o que o 3D devolve (item 118, #696; 13/12)
+
+Pedido (FILA 118, aprovado com a categoria F): "o Total Match usar a dificuldade e a duração que o 3D devolve (pontos e recompensas por
+dificuldade, como as Squad Battles do FC)". Só o TM muda (`legacy-total-match/js/tm3d.js`, `ut-modos.js`, `ut-temporada.js`, `rae.js`,
+`settings.js`); o golaço não muda nada nesta parte.
+
+- **A leitura** (`tm3d.js`): `ajustesDo3d(r3)` → `{nivel, minutos}` — o `dificuldade` só se for um dos 4 níveis e o `minutosPorTempo` só
+  se for uma das 6 durações (o `?min` dos testes do golaço e qualquer outro valor ficam de fora); `null` o que faltar (o online não traz a
+  dificuldade). O `aplicaResultado` põe `result.dificuldade3d` e `result.minutos3d` (e os APAGA quando o 3D não os traz: o result
+  reaproveitado) e a última linha da partida diz "Fim de jogo! (partida jogada em 3D: Difícil, 2 × 6 min)" (sem os dois, a linha de
+  antes). Vale em todo modo que passa pelo `aplicaResultado` (também o online de salas e o Online 3D, só com a duração). O Rumo ao
+  Estrelato (`rae.js`, que recebe o r3 direto) mostra "Difícil, 2 × 6 min" numa linha da súmula, embaixo de "Partida jogada em 3D".
+- **A regra de cada modo** (como as Squad Battles do FC, que pagam pelo nível jogado; `PESQUISA-DIFICULDADE.md` §12):
+  - **Ultimate — Rivais e Champions:** jogada em 3D, as moedas DA PARTIDA × `RECOMPENSA_NIVEL` do nível jogado (Fácil ×0,75, Normal ×1,
+    Difícil ×1,25, Lenda ×1,5; `fatorRecompensa`); simulada (sem o 3D), ×1 — a simulação do Ultimate não usa a dificuldade. A nota
+    "Jogada em 3D no Lenda: moedas e XP ×1,5" no resultado. Os pontos de divisão, as recompensas da semana (por vitórias) e os prêmios
+    da Champions (por vitórias) não mudam.
+  - **Ultimate — XP da temporada** (`ut-temporada.js xpDaPartida`, toda partida do Ultimate): × o mesmo fator do nível jogado em 3D (o
+    W.O. fica 30).
+  - **Ultimate — Batalhas de Elenco:** os pontos e as moedas pelo nível DA BATALHA (`DIFS`: ×1,0 / 1,6 / 2,3 / 3,2), travado no 3D
+    (`ajustesFixos`); o nível do 3D só pode BAIXAR o da Batalha (`batDifUsada`: o mais fácil dos dois — um 3D sem a trava, de antes do
+    item 33, não sobe nada). O registro da partida diz o nível que valeu ("2×1 (Amador)").
+  - **Ultimate — Draft:** prêmios por vitórias no fim, como antes (o XP da temporada da partida, sim).
+  - **Os outros modos** (carreira, Rumo ao Estrelato, Competições, Copa, Seleção, Partida rápida, Arena, online): mostram o nível e a
+    duração e não pagam diferente (como o modo Carreira do FC). O Modo Leilão grava o resultado dele sem os dois (`leilao-camp.js
+    resDo3d`; a sala já fixa a duração e a dificuldade). A Arena paga Total Coins: fica como antes ("Depende do dono"
+    76).
+  - **A duração** não muda recompensa nenhuma (o FC paga por partida); só aparece.
+- **O que a pessoa vê antes:** a linha das moedas de Rivais ("… Em 3D, × a dificuldade em que você jogar: Fácil ×0,75 · Difícil ×1,25 ·
+  Lenda ×1,5.") e a dica da Config "Dificuldade".
+- **Sem nenhum passo jogado pela pessoa** (o "Simular o resto" logo no começo): o golaço NÃO manda a `dificuldade`
+  (`ajustes-partida.js resultadoComAjustes`; até aqui ia 'normal' e a Batalha Craque Mundial ou Lendário pagava o Profissional — um
+  defeito). O TM fica com o nível do modo: a Batalha paga o dela; o Rivais e a Champions, ×1. A duração vai sempre.
+- Testes: `golaco/tools/teste-ponte-tm.mjs` P19 (o `tm3d.js`, o `ut-modos.js` e o `ut-temporada.js` num vm: o resultado de uma partida
+  de verdade do golaço → `dificuldade3d`/`minutos3d` e a linha; os campos que saem; fora da lista; sem passo jogado, sem a dificuldade
+  e a Batalha Lendário pagando o Lendário; o fator, o `maisFacil`, as Batalhas e o XP; reprova na base; e o P12, com o resultado sem
+  passo jogado sem o campo) e `legacy-total-match/ferramentas/testar-3d.mjs` seção 6 (a página de ensaio devolve o nível e a duração com
+  `ensaio3d:ajustes`: Rivais no Lenda e no Fácil — as moedas × 1,5 e × 0,75, o XP 465 e 233, a linha —, a Batalha Lendário no Lendário e
+  com o 3D devolvendo o Fácil — as moedas 1 280 e 400) e a seção 3 (a súmula do Estrelato com "Difícil, 2 × 6 min").
 - Testes: `teste-ponte-tm` P12; `testar-3d` (pro e `--publica`); `testar-online3d` (com e sem `--golaco`).
 
 ### Testes
@@ -6954,8 +7046,8 @@ Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se sepa
   as provas exigidas são as que passaram nos 4 blocos de 8 sementes de 1 a 32 (botes Fácil < Normal < Lenda, xG da IA Fácil < Lenda,
   chutes da pessoa Fácil > Lenda, faltas do Lenda, nenhum lado errado provado nos gols da IA e no saldo da pessoa). O `--completo` (16
   sementes: os pontos exatos, o D7 com todos os degraus vizinhos provados nos botes e no xG, e o D9 com Fácil < Lenda provado no
-  resultado) é a medida do DONO, fora do CI e não é passo antes do merge: hoje reprova no D7 (xG Normal < Difícil e Difícil < Lenda)
-  e, nas sementes 17–32, também no ponto do Lenda no xG (1,09 < 1,15) — FILA, "Depende do dono" 22.
+  resultado) é a medida do DONO, fora do CI e não é passo antes do merge: desde o item 116 reprova só no xG Normal < Difícil do D7 (e no
+  ponto do Difícil no xG, ≥ 1,05: 0,88 nas sementes 1–16, 1,12 nas 17–32) — FILA, "Depende do dono" 76.
 - **Download inicial sem `?tm`** (`teste-carga`): a folga até os 4 MB foi de 676,5 KB (8871b09d) a 653,1 KB no item 33 (+23,4 KB:
   main, partida, ajustes-partida, config, as IAs, hud e o index; quase tudo comentário) e a 647,4 KB depois da revisão (+5,7 KB:
   a linha travada com o cadeado, o ‹ ›, o estado do item e o nivelDoPasso no hud, no CSS e no ajustes-partida; o config e as IAs

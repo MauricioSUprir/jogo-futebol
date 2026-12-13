@@ -95,7 +95,7 @@
 
 ---
 
-## 📱 F. Telas, HUD, câmera e controles — ~22 h a fazer ⚙️ *(escolhida em 13/12)*
+## 📱 F. Telas, HUD, câmera e controles — ~10 h a fazer ⚙️ *(escolhida em 13/12)*
 
 | nº | o que é | horas |
 |---|---|---|
@@ -118,7 +118,7 @@
 | 121 | 🔎 O bote fisicamente mais forte no clássico (chegar mais rápido: mais falta por contato) | 3 |
 | 123 | ✅ O tempo do teste do clássico no CI, pelo log (#674) | 0,2 |
 | 76 | ✅ **Quem sofre o seu carrinho cai e levanta**: tropeça, cai de bruços (ou sentado, se for derrubado para trás), apoia nos braços e levanta em ~2,5 s; a bola do pé dele fica solta (#678) | 8 |
-| 80 | 🔎 Carrinho: menos falta antes da bola (o atacante pular o carrinho, ou o contato colado na bola contar como bola primeiro) | 6 |
+| 80 | ✅ Carrinho: menos falta antes da bola — quem vê o seu carrinho chegando pula a sua perna e segue com a bola; quem está de costas ou é pego em cima da hora ainda leva a falta (#695) | 6 |
 | 79 | ✅ Carrinho: depois do apito, até a cobrança ser montada, a bola não passa mais por dentro de quem está deitado (#678) | 3 |
 | 82 | ✅ O gol e o cartão nos acréscimos com "45+2'" na tarja das cenas e nas faixas do Simular (o resultado no TM não muda) (#674) | 1,5 |
 | 83 | ✅ O espaço da tela medido em 19 celulares, com e sem entalhe e com a letra do aparelho: todos dentro (o mais apertado, 10,95% de 11%); o relógio custa 0,03 ms por quadro (#674) | 2 |
@@ -141,9 +141,9 @@
 | 106 | ✅ **A tela antes do jogo aparece enquanto o estádio 3D carrega**: ~0,3 s depois de a página do 3D abrir (antes, 3–4 s no navegador dos testes, só com o estádio pronto), com um fundo escuro e o Simular partida, a Visão tática e o Personalizar já valendo; o Jogar e o ≡ mostram uma barrinha de carga dentro do botão e voltam sozinhos quando o estádio fica pronto; no TM o X e o "Abrindo o estádio 3D…" saem assim que a tela aparece e, no Simular, o 3D some na hora (antes ficava ~2,4 s à vista) (#635) | 4 |
 | 110 | ✅ A foto da edição pro nas cartas da escalação do pré-jogo, no PC (no celular não cabe) (#674) | 2 |
 | 112 | ✅ A foto do autor do gol e as fotos das fichas da tela antes do jogo enquadradas uma a uma pelo rosto: a cabeça e o pescoço, como nas cartas da EA, e a camisa de outro clube quase some (antes, uma em cada quatro fotos mostrava muita camisa; agora quase nenhuma) (#693) | 4 |
-| 116 | 🔎 Separar mais o Lenda do Difícil: no placar os dois quase empatam (1,07 × 1,2 gol da IA por partida); o Lenda aperta mais, mas não cria chances melhores | 3 |
+| 116 | ✅ **Separar o Lenda do Difícil**: o Difícil e o Lenda voltam a ser mais difíceis que o Normal. Eles roubam a bola mais perto do seu gol e levam a bola até a área em vez de chutar de longe, e o Lenda cria bem mais chances que o Difícil. No placar, o Normal sofre 1 gol por partida e o Difícil e o Lenda, 1,25. (#696) | 4 |
 | 117 | ✅ **Na pausa, ← e → mudam a duração e a dificuldade** também no teclado e no controle (↑ e ↓ passam de uma para a outra), a duração aparece ao lado do nível no item "Modo de jogo" nos celulares onde cabe ("4 MIN · NORMAL") e a tela antes do jogo do celular diz "Dif. Normal" (#694) | 2,5 |
-| 118 | 🔎 O TM usar a dificuldade e a duração da partida 3D (pontos e recompensas por dificuldade; hoje o resultado já traz as duas e o TM não usa) | 3 |
+| 118 | ✅ **O TM usa a dificuldade e a duração da partida 3D**: no Ultimate, jogar em 3D num nível mais difícil paga mais moedas em Rivais e na Champions e mais XP da temporada (Fácil ×0,75, Difícil ×1,25, Lenda ×1,5). As Batalhas pagam pelo nível delas. O fim da partida e o Rumo ao Estrelato mostram o nível e a duração. (#696) | 2 |
 | 125 | ✅ **Fontes mais legais, o campinho da pausa maior e as telas do 3D mais caprichadas**: a letra da carta do TM (condensada, esportiva) nos títulos, menus, números e nomes e a Inter no texto, em todas as telas do 3D (pausa, submenus, Editar time, tela antes do jogo, escalação, cenas, faixas, "GOL!", replay, placar do TM); na pausa a lista com o destaque animado e o campinho do seu time ~1,5× maior no PC e ~1,3× no celular, com a formação grande dentro do campo, os nomes em maiúsculas e "você" em destaque; o Editar time maior no PC e nenhuma letra abaixo de 11 px; sem crescer o download do começo (#621) | 12 |
 | 126 | ✅ **Cartão do autor do gol menor e no canto de baixo**: embaixo à direita (no celular, logo acima do "Pular", que fica no mesmo lugar do replay), ~4× menor no PC e ~2× no celular, o nome em maiúsculas e inteiro também no celular pequeno; nunca em cima do autor nem dos outros jogadores (#621) | 3 |
 | 129 | ✅ **O menu aberto no online não pula mais o replay nem a comemoração** (dono, 06/11: "corrige"): como na cena de substituição, a cena segue andando com o menu, a Ajuda ou o Editar time abertos e as teclas e botões são do menu — P/Start e Esc fecham, H abre a Ajuda, Enter e o A do controle apertam o botão em foco; depois de fechar, um aperto novo pula como antes (antes o P, o H, o Enter, o J e o A pulavam a cena e às vezes deixavam o menu aberto); fora do online nada muda (#630) | 0,5 |
@@ -557,11 +557,28 @@
     - a duração aparece junto do nível no item "Modo de jogo" nos celulares a partir de 720 px de largura (dá para mostrar só o nível, como antes);
     - a tela antes do jogo do celular diz "Dif. Normal" (dá para mostrar o nível só quando não for o Normal);
     - o close do seu jogador atrás da pausa é uma imagem parada (dá para a câmera andar devagar, mas aí a pausa gasta bateria de novo) e não vale no online, onde o jogo continua (nos celulares pequenos ele fica atrás do degradê, como o jogo de antes).
+73. 🦵 O atacante que pula o seu carrinho (#695): feito com as escolhas abaixo (não havia recomendada). Cada uma tem alternativa:
+    - quem conduz pula a perna, em vez de contar como "bola primeiro" o contato que vem até 50 ms antes da bola (essa outra mexeria em só 3 de 104 faltas e julgaria bola primeiro um contato que veio antes dela);
+    - só pula quem VÊ o carrinho chegando (de frente ou de lado, a até 8 m); de costas, protegendo a bola, leva a falta (dá para todos pularem);
+    - o tempo de reação é o do goleiro ao chute, 0,19 a 0,25 s (dá para ser mais lento, com menos pulos);
+    - o pulo é automático, sem botão, também para você quando conduz no online (dá para ter um botão próprio, mas não cabe na tela do celular);
+    - quem leva a perna no pulo cai (dá para só marcar a falta);
+    - vale só contra o SEU carrinho: o carrinho da IA continua como antes, e a partida IA × IA não muda (dá para valer também contra a IA).
+74. 🎮 O Lenda separado do Difícil e o TM pagando pelo nível do 3D (#696): feito com as escolhas abaixo. Cada uma tem alternativa:
+    - o Difícil e o Lenda roubam a bola mais perto do seu gol e chutam com a calma do Normal (dá para usar a pressão alta no Lenda: ele cria ainda mais chances, mas abre o jogo e você marca mais nele que no Difícil);
+    - o Normal e o Difícil ainda empatam nas chances criadas pela IA (o Difícil já faz mais gols); separar também isso pede mexer no que a IA faz com a bola roubada perto da área (~4 h, um item novo);
+    - no Ultimate, a partida em 3D paga as moedas de Rivais e da Champions e o XP da temporada pelo nível: Fácil ×0,75, Difícil ×1,25, Lenda ×1,5 (dá para usar a escala do FC 25, mais forte, ou não escalar fora das Batalhas);
+    - as Batalhas pagam pelo nível delas, e o do 3D só pode baixar o pagamento;
+    - a duração da partida não muda a recompensa (dá para pagar mais na partida mais longa);
+    - os outros modos só mostram o nível e a duração; a Arena, que paga Total Coins, ficou como estava (dá para escalar os Total Coins ou travar a Arena no Normal).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🎮 O Difícil e o Lenda ficaram mais difíceis de verdade. A IA rouba a bola mais perto do seu gol e leva a jogada até a área em vez de chutar de qualquer lugar, e o Lenda cria bem mais chances que o Difícil. Antes, os dois quase empatavam com o Normal (item 116, #696).
+- 🪙 No Ultimate, a partida jogada em 3D paga pelo nível em que você jogou: no Lenda, 1,5× as moedas de Rivais e da Champions e o XP da temporada; no Fácil, 0,75×. O fim de cada partida em 3D mostra o nível e a duração (item 118, #696).
+- 🦵 Quando você dá carrinho, o atacante que vê você deslizando na direção dele pula por cima da sua perna e segue com a bola, como um jogador de verdade. Quem está de costas, ou é pego em cima da hora, continua levando a falta. No teste de carrinhos, a falta caiu de 34% para 26% (de 30% para 15% quando você desliza de mais longe) (item 80, #695).
 - ⏸️ Atrás da pausa, um close do seu jogador de corpo inteiro, como a câmera de "bastidores" do FC 24, com a torcida grande e macia ao fundo; ao voltar ao jogo, a câmera normal volta na hora, e no online fica a de sempre (item 95, #694).
 - 👆 Os botões da pausa no celular com 44 px de altura, como pede a Apple, em toda a pausa nos celulares grandes e nas Opções a partir do tamanho de um iPhone comum; nos menores, como estava, para nada rolar (item 99, #694).
 - 🎮 No teclado e no controle, ← e → mudam a duração e a dificuldade na pausa (↑ e ↓ passam de uma para a outra); a duração aparece junto do nível no item "Modo de jogo" onde cabe, e a tela antes do jogo do celular diz "Dif. Normal" (item 117, #694).

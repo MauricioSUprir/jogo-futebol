@@ -185,10 +185,12 @@
       else { try { TM.ui.toast(tx + " · " + M().recTexto(f.o.r), "ok"); } catch (e) {} }
     });
   }
-  // XP de cada partida (qualquer modo) — vale também o Draft
+  // XP de cada partida (qualquer modo) — vale também o Draft. Jogada em 3D (item 118 do GOLAÇO), × o fator do nível em que a pessoa
+  // jogou (TM.tm3d.fatorRecompensa: Fácil ×0,75 … Lenda ×1,5; d.nivel3d, do ut-modos.js); simulada, ×1
   function xpDaPartida(d) {
     if (d.wo) return 30;
-    return (d.venceu ? 250 : d.empate ? 150 : 100) + Math.min(4, d.gf || 0) * 30;
+    var f = d.nivel3d && TM.tm3d && TM.tm3d.fatorRecompensa ? TM.tm3d.fatorRecompensa(d.nivel3d) : 1;
+    return Math.round(((d.venceu ? 250 : d.empate ? 150 : 100) + Math.min(4, d.gf || 0) * 30) * f);
   }
   function liga() {
     var U = I();
@@ -298,6 +300,7 @@
   liga();
   TM.utTemp = {
     estado: estado, ganhaXp: ganhaXp, nivelDe: nivelDe, pendentes: pendentes, recNivel: recNivel, tempNome: tempNome,
-    diasRestantes: diasRestantes, grupos: grupos, objEstado: objEstado, XP_NIVEL: XP_NIVEL, NIVEIS: NIVEIS
+    diasRestantes: diasRestantes, grupos: grupos, objEstado: objEstado, XP_NIVEL: XP_NIVEL, NIVEIS: NIVEIS,
+    xpDaPartida: xpDaPartida   // (golaco/tools/teste-ponte-tm.mjs P19: o XP pela dificuldade jogada em 3D, item 118)
   };
 })(window);

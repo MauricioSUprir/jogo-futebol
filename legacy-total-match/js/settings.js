@@ -72,7 +72,7 @@
         { label: "Fácil", value: "facil" }, { label: "Normal", value: "normal" },
         { label: "Difícil", value: "dificil" }, { label: "Lenda", value: "lenda" }
       ]),
-      el("div", { class: "setting-hint", text: "Em 3D, a dificuldade muda só a IA adversária (marcação, botes, vontade de chutar e tempo de reação). Na simulação, muda a força do seu time." }),
+      el("div", { class: "setting-hint", text: "Em 3D, a dificuldade muda só a IA adversária (marcação, botes, vontade de chutar e tempo de reação). Na simulação, muda a força do seu time. No Ultimate, a partida jogada em 3D paga as moedas de Rivais e da Champions e o XP da temporada pela dificuldade mais fácil em que você jogou: Fácil ×0,75, Normal ×1, Difícil ×1,25, Lenda ×1,5 (as Batalhas, pela delas)." }),
       slider("Realismo", "realism", 1, 5, ["Arcade", "Casual", "Equilibrado", "Realista", "Simulação"]),
       segmented("Partidas do seu time", "partidasTela", [
         { label: "Tela antes do jogo", value: "tela" }, { label: "Sempre simular", value: "simular" }

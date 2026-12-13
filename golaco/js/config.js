@@ -1806,15 +1806,21 @@ export const IA_PESSOA = {
 // vontade de chutar não passa de 4,2 e nos níveis de cima o peso relativo do chute de fora (chuteLonge) nunca passa o do Normal
 // (subir os dois trocava a chance boa pelo chute de longe: mais chutes, menos gols); no Fácil a IA perde a vontade de chutar de
 // DENTRO, chuta mais de longe, erra mais o chute e quase não faz contrapressão.
+// Item 116 (a distância entre os níveis vizinhos; PESQUISA-DIFICULDADE.md §13): depois do #670 o Difícil e o Lenda criavam MENOS
+// chances que o Normal (xG da IA 0,86 / 0,74 / 0,82 em 128 partidas) — a bola roubada a mais era no meio-campo e a vontade de
+// chutar acima da do Normal trocava a chance boa pelo chute de onde a bola estava. Agora o Difícil e o Lenda recuperam a bola MAIS
+// ALTO (engaja +10 e +16: a Média a 79 e 85 m do gol, a linha que sai no zagueiro de quem sai jogando; a contrapressão mais longa e
+// com mais gente) e chutam com a vontade do Normal (o chute de fora do Lenda ainda abaixo dela: chuteLonge 0,18): xG 0,86 / 0,85 /
+// 1,10, gols da IA 0,98 / 1,27 / 1,25 e saldo da pessoa −0,79 / −1,00 / −1,05 (antes −0,79 / −0,64 / −0,81).
 export const DIFICULDADE = {
   niveis: ['facil', 'normal', 'dificil', 'lenda'],
   facil: { boteIA: { chancePorPasso: 0.025, descanso: 110 }, engaja: -8, encurta: 0.10, contencao: 1.0,
     contrapressao: { s: [0, 1, 3], max: [0, 1, 2] }, utilidade: { chute: 2.0, chuteLonge: 0.6, passeAntecipa: 0.2 }, le: 0.35, erroChute: 1.5 },
   normal: {},
-  dificil: { boteIA: { chancePorPasso: 0.12, descanso: 34 }, engaja: 3, encurta: 0.38, contencao: -0.4,
-    contrapressao: { s: [0, 4, 6], max: [0, 2, 3] }, utilidade: { chute: 3.6, passeAntecipa: 0.6 } },
-  lenda: { boteIA: { chancePorPasso: 0.22, descanso: 20 }, engaja: 6, encurta: 0.50, contencao: -0.6,
-    contrapressao: { s: [0, 5, 7], max: [0, 3, 3] }, utilidade: { chute: 4.2, passeAntecipa: 0.7 } },
+  dificil: { boteIA: { chancePorPasso: 0.12, descanso: 34 }, engaja: 10, encurta: 0.38, contencao: -0.4,
+    contrapressao: { s: [0, 5, 7], max: [0, 3, 3] }, utilidade: { passeAntecipa: 0.6 } },
+  lenda: { boteIA: { chancePorPasso: 0.22, descanso: 20 }, engaja: 16, encurta: 0.50, contencao: -0.6,
+    contrapressao: { s: [0, 7, 9], max: [0, 4, 4] }, utilidade: { chuteLonge: 0.18, passeAntecipa: 0.7 } },
 };
 
 // O clássico (item 35; dono, 17/10: "clássico mais PEGADO: mais faltas pela AGRESSIVIDADE dos jogadores (bote mais forte, mais
@@ -1953,6 +1959,31 @@ export const DEFESA_HUMANO = {
       avancoFrente: 0.35, avancoCostas: 0.45, // m — de pé no fim: o centro à frente da pelve deitada (sobre os pés) — desenho
       cotovelo: 0.05,         // m — a altura do cotovelo apoiado (o antebraço deitado no chão: raio 0,04) — desenho
       misturaIni: 0.2,        // s — o corpo de cima sai da pose normal do contato (as mãos e a cabeça sem salto) — desenho
+    },
+    // A ESQUIVA de quem vê o carrinho da PESSOA chegando (item 80; defesa.js esquivaCarrinho, cabeceio.js planejarEsquiva;
+    // contrato "Carrinho (item 34)", parte "A esquiva"; PESQUISA-ETAPA4.md §23): o adversário de linha de pé que VIU o aperto (a
+    // quem desliza a ≤ `visao` rad do rumo dele e a ≤ `alcance` m: por trás ele não vê — Andersen et al. 2004, BJSM 38:626, "the
+    // exposed player seemed to be unaware of the opponent"; Fuller et al. 2004: por trás é onde mais sai falta) pula a perna
+    // que chega, no último momento em que os pés ainda passam por cima dela: o pulo do cabeceio (j.cab) sem a cabeça na bola,
+    // com o quadril subindo `h` m e os pés `dobra` m além dele (os joelhos encolhidos), com a velocidade que ele tinha. Só depois
+    // da reação (`reacao` s do aperto, pela agilidade 40 → 90: a do goleiro ao chute, 0,19–0,25 s, PESQUISA-ETAPA2) e só se o pé chega a
+    // `livre` m acima do tornozelo de pé antes da perna; a perna prevista pelo quadro (puro no tempo) e as pernas dele pela pose
+    // de agora levada pela velocidade, até `prever` s, a ≤ `zona` m; o meio do voo no meio da passagem. A falta continua pela
+    // Regra 12 quando ele não pula a tempo (o C6). Sem sorteio. Wyscout 2017/18 (o canhão C do teste-carrinho): falta em 19,8%
+    // dos carrinhos contra o condutor — o resto é o condutor que escapa sem a bola tocada. Calibração: `h`, `dobra`, `livre`,
+    // `zona`; desenho: o tronco sem ir à bola. Na triagem (24 estados do canhão) a altura quase não mexe (h 0,18 / 0,22 / 0,25 m:
+    // faltas do condutor 116 / 113 / 117, a base 132): o que sobra é quem não tem tempo de reagir
+    esquiva: {
+      visao: 1.8,             // rad — meio campo de visão a partir do rumo (103°: a frente e o lado; por trás, não) — estimativa
+      alcance: 8,             // m — quem desliza mais longe que isto no aperto não entra na conta dele — calibração
+      reacao: [0.25, 0.19],   // s — do aperto ao 1º salto possível, pela agilidade 40 → 90 (ruim → bom): a do goleiro ao chute (GOLEIRO.reacao)
+      h: 0.18,                // m — o quadril sobe isto (voo de 0,4 s: 2·√(2h/g) ≥ CABECEIO.vooMin) — calibração
+      dobra: 0.25,            // m — os pés sobem isto a mais que o quadril no meio do voo (os joelhos encolhidos) — desenho
+      livre: 0.25,            // m — o tornozelo tem de estar isto acima do de pé quando a perna chega — calibração
+      zona: 0.05,             // m — a perna prevista a até isto das pernas DESENHADAS dele (a pose de agora levada pela velocidade) — calibração
+      prever: 0.75,           // s — até quando a perna é prevista
+      braco: 0.6,             // os braços abrem isto do do pulo do cabeceio (o equilíbrio no ar) — desenho
+      folga: 0.3,             // s — depois do pouso, o corpo dele ainda passa de quem está no chão sem a trombada dos discos — desenho
     },
   },
   // PRESSÃO (segurar): grava m.pedidoPressao[time] = tick (contrato da Parte 0); o pedido vale até `validade` s depois do

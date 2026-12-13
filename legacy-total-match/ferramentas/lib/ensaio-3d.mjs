@@ -12,7 +12,11 @@
      fim         'tm3d:pronto' e, 250 ms depois, 'tm3d:fim' com o resultado montado do pedido: o placar de
                  localStorage["ensaio3d:placar"] ("2-1" se não houver; "casa-fora"), os gols da casa pelos jogadores 11, 10, …
                  do pedido (o tmId), os de fora pelos 11, 10, … do outro lado (o 1º de pênalti), um amarelo para o 6º de fora e as
-                 estatísticas. O mesmo resultado fica em localStorage["ensaio3d:resultado"] (o teste confere contra o gravado)
+                 estatísticas. O mesmo resultado fica em localStorage["ensaio3d:resultado"] (o teste confere contra o gravado).
+                 Com localStorage["ensaio3d:ajustes"] (item 118 do GOLAÇO), o resultado leva também a dificuldade e a duração:
+                 "pedido" = as do pedido (partida.dificuldade e partida.minutosPorTempo, como o golaco quando a pessoa joga o jogo
+                 inteiro no nível do pedido) ou um JSON { dificuldade, minutosPorTempo } (um 3D que devolvesse outro); sem a chave,
+                 nenhum dos dois (como antes)
      apito       'tm3d:pronto' e, 250 ms depois, o resultado do 'fim' gravado em localStorage["tm3d:resultado:<id>"] (como o golaco no
                  apito final) SEM o 'tm3d:fim': o 3D fica aberto na cena do pós-jogo (a pessoa ainda não tocou em "Voltar ao TM")
      tardio      nada até localStorage["ensaio3d:solta"] = "1" (o teste solta); aí só o 'tm3d:tela' (o 3D que abre DEPOIS de a
@@ -69,8 +73,12 @@ export const ENSAIO_3D = `<!doctype html><meta charset="utf-8"><title>ensaio</ti
     for (i = 0; i < pl[0]; i++) { var a = ps(0)[10 - i] || {}; gols.push({ lado: 0, tmId: a.tmId, nome: a.name, minuto: 12 + i * 31 }); }
     for (i = 0; i < pl[1]; i++) { var b = ps(1)[10 - i] || {}; gols.push({ lado: 1, tmId: b.tmId, nome: b.name, minuto: 27 + i * 23, penalti: i === 0 }); }
     var c = ps(1)[5] || {};
-    return { homeGoals: pl[0], awayGoals: pl[1], gols: gols, cartoes: [{ lado: 1, tmId: c.tmId, nome: c.name, minuto: 55, cor: "yellow" }],
+    var r = { homeGoals: pl[0], awayGoals: pl[1], gols: gols, cartoes: [{ lado: 1, tmId: c.tmId, nome: c.name, minuto: 55, cor: "yellow" }],
       stats: { possession: [54, 46], shots: [pl[0] + 6, pl[1] + 4], onTarget: [pl[0] + 2, pl[1] + 1] } };
+    var aj = localStorage.getItem("ensaio3d:ajustes"), o = null;
+    try { o = aj === "pedido" ? { dificuldade: pa && pa.dificuldade, minutosPorTempo: pa && pa.minutosPorTempo } : aj ? JSON.parse(aj) : null; } catch (e) { o = null; }
+    if (o) { if (o.dificuldade != null) r.dificuldade = o.dificuldade; if (o.minutosPorTempo != null) r.minutosPorTempo = o.minutosPorTempo; }
+    return r;
   }
   setTimeout(function () {
     if (modo === "fim" || modo === "apito") {
