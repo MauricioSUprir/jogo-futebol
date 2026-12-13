@@ -1812,7 +1812,8 @@ de carrinho"). Da PESSOA pelo botão; desde o item 75 também da IA (a parte "O 
 em `config.js DEFESA_HUMANO.carrinho` (o corpo e o contato) e `FALTAS.carrinho` (a Regra 12). As escolhas de produto com a
 recomendada aplicada: "CARRIN." no toque; quem sofre o carrinho da pessoa cai e levanta (item 76, a parte "A queda" abaixo); sem "levantar rápido"; vale em toda bola baixa (condutor,
 passe, bola livre, chute) e parado (o impulso de 3 m/s); L/X na defesa = carrinho, com a bola alta = lançamento; o vermelho
-direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não tocou a bola quando o outro tocou.
+direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não tocou a bola quando o outro tocou; quem vê o carrinho
+da pessoa chegando pula a perna, e a falta antes da bola só sai quando ele não pula a tempo (item 80, a parte "A esquiva").
 - **O plano e o quadro** (`js/carrinho.js`, puro, folha: só `config.js`, `matdet.js`, `mat.js`; nada sorteia). No aperto,
   `montarCarrinho(j, tick, {bola, prever})` grava o PLANO inteiro em `j.carrinho` (declarado `undefined` na forma única do
   jogador), como o `j.mergulho`: `tick0`; centro, velocidade, rumo e quadril no aperto; a direção travada `ux, uz`;
@@ -1988,6 +1989,40 @@ direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não toc
   empurrão de uma a punha na outra). SEM efeito de jogo: nenhum evento, toque, posse, sorteio, tempo no chão ou marca no plano. O
   corpo de pé e o carrinho da IA continuam sem bater na bola parada (a partida IA × IA não muda). Medida: `teste-queda` M e
   `teste-carrinho` E6.
+- **A esquiva** (item 80 da FILA, categoria F; `PESQUISA-ETAPA4.md` §23; constantes em `config.js DEFESA_HUMANO.carrinho.esquiva`):
+  quem VIU o aperto do carrinho da PESSOA pula a perna que chega. No canhão a falta antes da bola passava da real (a perna forçada num
+  instante fixo e o condutor que nunca pulava); a Regra 12 não muda (o C6): muda o contato, que deixa de acontecer quando ele pula a
+  tempo.
+  - **Quem viu** (`defesa.js quemVeOAperto`, no aperto do `carrinho()` da pessoa): os adversários de linha (fora do goleiro, do
+    parado e do marcador) a ≤ `alcance` 8 m de quem desliza e com ele a ≤ `visao` 1,8 rad (103°) do rumo deles — por trás (o
+    condutor de costas protegendo a bola) não vê. Os ids vão no plano: `c.veem` (declarado `null` no `montarCarrinho` e no
+    `montarQueda`; o carrinho da IA fica `null`: a partida IA × IA não muda).
+  - **Quando pula** (`defesa.js esquivaCarrinho`, no fim do passo depois do `contatosHomemCarrinho`; nada sorteia): para cada
+    carrinho com `veem`, ainda na janela do homem, cada um que viu, de pé (sem carrinho, queda, pulo — nem planejado — nem a
+    barreira) e sem ter levado a perna, depois da reação dele (`reacao` 0,25 → 0,19 s pela agilidade 40 → 90: a do goleiro ao chute).
+    A passagem prevista (`passagemPrevista`): a pose dele de agora levada pela velocidade dele contra as 6 cápsulas do quadro (puro
+    no tempo), a folga ≤ `zona` 0,05 m, de n0 a n1 ticks, até `prever` 0,75 s ou a janela fechar. O voo põe o tornozelo `livre`
+    0,25 m acima do de pé do tick K_LIVRE ao 2·NR − K_LIVRE: ele sai do chão quando o meio da passagem chega ao meio do voo
+    ((n0 + n1) ≤ 2·NR + 1) ou no último tick que ainda dá (n0 ≤ K_LIVRE + 1); com n0 < K_LIVRE é tarde — o contato e a Regra 12.
+    Evento `esquiva {id, de}` (nenhum leitor de hoje o conta).
+  - **O pulo** (`cabeceio.js planejarEsquiva`): o MESMO plano do pulo do cabeceio (`j.cab`), com `cabeceio` false e `esquiva` true —
+    então tudo que o pulo já fazia vale (no ar ele não domina nem toca a bola, o `congela` do apito, o `teleportar`, as cópias das
+    cenas e o assentar, o mocap e o físico); sai do chão no próximo passo (td = m.tick, sem contramovimento), o quadril sobe `h`
+    0,18 m (o voo de 0,4 s, 24 ticks) a partir do de agora (`hq`; `anim.js`), os pés `h + dobra` (0,43 m; `pesNoAr`: os joelhos
+    encolhidos), com a velocidade e o rumo que ele tinha (`sairDoChao` e `passoCorpoNoAr` pulam o ponto, o `longe`, o teto
+    `vSaida` e o giro para a bola); o tronco não vai à bola (`quadroPulo`: `w` e `arco` 0) e os braços abrem `braco` 0,6 do do
+    cabeceio, de volta no pouso. A pose do pulo vale do 1º tick no ar ao POUSO (no tick da decisão, `td`, e depois do pouso a
+    altura do quadril é a da passada, com o teto de subida: sem o amortecer do cabeceio — com os dois pés plantados e o corpo a
+    5–7 m/s ele afundava o quadril e o soltava de uma vez); o plano fica até `folga` 0,3 s depois do pouso (`tf`) só para a
+    trombada (abaixo). A física confere o que se desenha: a perna no homem é a pose (as pernas no alto), como sempre.
+  - **Por cima de quem está no chão** (`sim.js colisaoCorpos`, `esquivaSobre`): na esquiva, do 1º tick no ar ao fim da folga
+    depois do pouso, ele não tromba com quem está no carrinho ou na queda (o disco de quem desliza o empurrava para trás no ar, os
+    pés iam ao pouso previsto e o quadril desabava 0,5 m; pousando em cima do disco de quem está deitado, saía empurrado 0,24 m num
+    tick). Com quem está de pé, a trombada de sempre.
+  - **A perna que o pega no voo ou no pouso o derruba** (item 76): o `podeCair` aceita quem está no ar na esquiva (no pulo do
+    cabeceio, não); a queda sai da pose do pulo (`pose0` e o `h0` são os do pulo) e o plano do pulo fica até o passo seguinte — o
+    `sim.js` o tira quando a queda passa a valer no desenho (no tick do contato o `carrinhoAtivo` ainda é falso).
+  - Só o carrinho da pessoa: o da IA (item 75) não tem `veem` (a pessoa que conduz não pula o carrinho da IA: fica para outra vez).
 - **Online**: o bit 256 vai nos bytes 3–4 da entrada de 9 bytes (`online.js`) sem mudança; a simulação é a mesma nos dois
   aparelhos (só `MD`, sorteios pelo `m.rng`, as guardas do disparo valem sem a fase da página, dois carrinhos sem depender da
   ordem). Junto, a correção de um defeito publicado: `entradaValida` aceita PARADINHA e PULINHO no byte 5 (antes o pacote com
@@ -2010,7 +2045,11 @@ direto de qualquer lado; dois carrinhos que se tocam: falta só de quem não toc
   `teste-dois-humanos` C4, `teste-math-proibido` (o bit na LISTA) e `teste-hud-minimo` H1 (com 2 casas). Desde os itens 76 e 79,
   `teste-queda` (padrão: 0 a estrutura; A a física da queda; P a pose e o corpo novo; C o canhão — quem cai, as travas, as pernas
   cruzadas; M a bola morta no corpo deitado; E1 o carrinho da IA não derruba; G as cenas) e o E6 do `teste-carrinho` (a perna sólida
-  para a bola morta).
+  para a bola morta). Desde o item 80, a parte Q do `teste-carrinho` (no canhão C; na base reprova com "não existe"): Q0 o plano da
+  pessoa traz o `veem`; Q1 o condutor pula (≥ 20 em 16 estados); Q2 só quem viu o aperto (exato); Q3 nunca antes da reação (exato);
+  Q4 com os pés no alto a perna não o pega (≤ 5%, pela prova); Q5 a pelve desenhada de quem pula não salta mais de 0,1 m por tick
+  (o pulo do cabeceio na partida: p99,9 0,188 m; a corrida: p99,99 0,073 m); Q6 PAREADO — cada caso também sem a esquiva (a cópia logo depois do aperto com o `veem` vazio): as
+  faltas evitadas passam das criadas pela prova do sinal; o C4 com e sem ela, informativo contra a Wyscout.
 
 ### Bolas paradas (Regras 13, 15 e 16) e disputa pelo alto
 Pedido do dono (seção 8). Tudo só com `m.partida`: o treino fica bit a bit igual (`hash-igual`).
