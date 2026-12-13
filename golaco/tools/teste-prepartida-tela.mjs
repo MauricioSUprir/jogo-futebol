@@ -63,10 +63,11 @@
 //       com toque: as 10 fotos de cada time ENQUADRADAS (.fq) e, pela régua independente (o quadro decodificado no teste, as caixas
 //       da tela), cada uma cobre o miolo, o queixo a 0,69–0,75 da altura, o rosto a 0,38–0,52 da largura e no meio; nada encosta
 //       (E4); a rota /__fotos/ do E22a (fora do índice) fica com o CSS de antes (0 .fq). Na base reprova (0 .fq).
-//   E23 (item 33) a dificuldade na linha de informação: ?dif=dificil → "Difícil" no celular (844×390 e 568×320, com toque) e
+//   E23 (item 33) a dificuldade na linha de informação: ?dif=dificil → "Dif. Difícil" no celular (item 117: o nível com o rótulo;
+//       antes só "Difícil"; 844×390 e 568×320, com toque) e
 //       "Dificuldade: Difícil" no PC (1280×720), com a duração, sem a linha passar (o CSS não corta); o Livre e os Pênaltis sem nível
 //       (o online: no E1 online)
-//   E24 (item 33) ≡ → "Modo de jogo" → Duração até 6 e Dificuldade até Lenda → volta: a linha diz "2 × 6 min | … | Lenda"; o Jogar
+//   E24 (item 33) ≡ → "Modo de jogo" → Duração até 6 e Dificuldade até Lenda → volta: a linha diz "2 × 6 min | … | Dif. Lenda"; o Jogar
 //       começa com ticksPorTempo 21 600 e m.dificuldade "lenda"; E24b o mesmo depois de um Personalizar (o mundo recriado leva os
 //       ajustes). Na base reprovam (sem o ciclo nem o nível)
 //   E25 (item 35) o clássico pelo ?classico=1 fora do TM: o selo "Clássico" no PC (1280×720, .pp-classico) e o prefixo
@@ -1045,14 +1046,14 @@ if (faz('ajustes')) {
   {
     const out = [];
     let ok = true;
-    for (const [w, h, toque, quer] of [[844, 390, true, 'Difícil'], [568, 320, true, 'Difícil'], [1280, 720, false, 'Dificuldade: Difícil']]) {
+    for (const [w, h, toque, quer] of [[844, 390, true, 'Dif. Difícil'], [568, 320, true, 'Dif. Difícil'], [1280, 720, false, 'Dificuldade: Difícil']]) {
       const { navegador, pagina: pg } = await abrirPagina({ w, h, toque, q: `${Q}&prepartida=1&semente=3&dif=dificil` });
       try {
         await quadros(pg, 3);
         const r = await info(pg);
         const tudo = r.linhas.join(' / ');
         const partes = tudo.split(/\s*[|/]\s*/);
-        const tem = partes.includes(quer) && (quer !== 'Difícil' || !tudo.includes('Dificuldade'));
+        const tem = partes.includes(quer) && (quer !== 'Dif. Difícil' || !tudo.includes('Dificuldade'));
         const dur = toque ? tudo.includes('2 × 4 min') : tudo.includes('2 tempos de 4 min');
         const mundo = await pg.evaluate(() => window.__golaco.mundo.dificuldade ?? null);
         out.push(`${w}×${h}: "${tudo}"${r.passa ? ' (PASSA)' : ''}; mundo ${mundo}`);
@@ -1069,7 +1070,7 @@ if (faz('ajustes')) {
         if (/Difícil|Normal|Fácil|Lenda|Dificuldade/.test(tudo)) ok = false;
       } finally { await navegador.close(); }
     }
-    meta('E23 a dificuldade na linha de informação (item 33): "Difícil" no celular, "Dificuldade: Difícil" no PC, com a duração e sem passar da linha; o Livre e os Pênaltis sem nível',
+    meta('E23 a dificuldade na linha de informação (item 33): "Dif. Difícil" no celular (item 117), "Dificuldade: Difícil" no PC, com a duração e sem passar da linha; o Livre e os Pênaltis sem nível',
       out.join(' · '), 'o nível certo em cada tela; nenhum nível no Livre e nos Pênaltis', ok);
   }
   // E25 (item 35): o selo do clássico com ?classico=1 (fora do TM); sem o parâmetro, nada
@@ -1179,11 +1180,11 @@ if (faz('ajustes')) {
       await pg.waitForTimeout(800);
       const dep = await pg.evaluate(() => { const g = window.__golaco; g.rodarPassos(60, 'demo'); return { aberta: !!g.prepartida.aberta, ticks: g.mundo.partida.ticksPorTempo, dif: g.mundo.dificuldade ?? null, tick: g.mundo.tick }; });
       txt = `${ciclo.falta ? 'sem a linha' : ciclo.out.join(' → ')}; a info "${tudo}"; antes do Jogar ${JSON.stringify(antes)}; depois ${JSON.stringify(dep)}${erros.length ? `; erros ${erros.slice(0, 2).join(' | ')}` : ''}`;
-      ok = !ciclo.falta && ciclo.out[1] === '2 × 6 min/Lenda' && tudo.split(/\s*[|/]\s*/).includes('2 × 6 min') && tudo.split(/\s*[|/]\s*/).includes('Lenda') && !r.passa
+      ok = !ciclo.falta && ciclo.out[1] === '2 × 6 min/Lenda' && tudo.split(/\s*[|/]\s*/).includes('2 × 6 min') && tudo.split(/\s*[|/]\s*/).includes('Dif. Lenda') && !r.passa
         && antes.ticks === 21600 && antes.dif === 'lenda' && antes.tick === 0 && antes.aberta && (!personalizar || (antes.escalou && antes.em22))
         && !dep.aberta && dep.ticks === 21600 && dep.dif === 'lenda' && dep.tick > 0 && !erros.length;
     } finally { await navegador.close(); }
-    meta(personalizar ? 'E24b depois de um Personalizar (o mundo recriado) a duração e a dificuldade escolhidas pelo ≡ continuam' : 'E24 ≡ → Modo de jogo → Duração 6 e Dificuldade Lenda: a linha diz "2 × 6 min | Lenda" e o Jogar começa com 21 600 ticks e o Lenda',
+    meta(personalizar ? 'E24b depois de um Personalizar (o mundo recriado) a duração e a dificuldade escolhidas pelo ≡ continuam' : 'E24 ≡ → Modo de jogo → Duração 6 e Dificuldade Lenda: a linha diz "2 × 6 min | Dif. Lenda" e o Jogar começa com 21 600 ticks e o Lenda',
       txt, '2 × 6 min/Lenda; a info com os dois; 21600 e lenda antes e depois do Jogar', ok);
   }
 }

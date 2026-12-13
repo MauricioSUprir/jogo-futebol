@@ -127,6 +127,7 @@ export const TEMPOS_NODE = {
   'teste-foto-quadro.mjs': 1, // item 112 (medido: ~0,2 s aqui)
   'teste-banco-assistir.mjs': 20,
   'teste-relogio-placar.mjs': 5, // item 32 (medido: ~5 s aqui)
+  'teste-bastidores.mjs': 40, // item 95 (medido: ~30 s aqui com dois testes de navegador junto; o B4 com 8 estádios)
   'teste-disputa.mjs': 16,
   'teste-prorrogacao.mjs': 90, // itens 36 e 37 (medido: ~70 s aqui, 01/12; o P10 com 10 partidas de 2 min)
   'teste-penaltis-jogo.mjs': 40, // item 37 (medido: ~25–31 s aqui, 01/12)
@@ -201,7 +202,7 @@ export const TEMPOS_NAVEGADOR = {
   // online 174 s aqui com a carga ~15; ~+40 s estimado)
   // (itens 94 e 96: + o P17, 9 telas e os 3 meios, e o P16, os quadros contados, 2 páginas: ~+120 s; 582 s inteiro aqui com a
   // carga 15–19, 02/12) — a base 300 + 40 + 120; (item 140: + o P19, uma página, ~10 s)
-  'teste-pausa-tela.mjs': 470, // a mediana do C15 acima (~295 s); antes 260,8 s no log do CI do 38d6b243 (item 45, run 43187534503) e 249,5 no 1º CI do #618 (item 114)
+  'teste-pausa-tela.mjs': 560, // itens 99/117/95: + as telas 932×430 e 915×412 (no celular, no ?tm, na Ajuda e na queda), as setas nos ciclos e o P3b — ~+30%, estimado (429 s aqui com a máquina a carga 13); antes 470, a mediana do C15 acima (~295 s); 260,8 s no log do CI do 38d6b243 (item 45, run 43187534503) e 249,5 no 1º CI do #618 (item 114)
   // (item 30: + o P8, dois pares de abas a 568×320 com a cena de substituição — 96 s aqui com a máquina livre; 442 s o teste
   // inteiro dividindo a máquina com outro teste de navegador; estimado ~+120 s no CI sobre os 160; acertar pelo log do CI;
   // da revisão, o P8f–P8i na 1ª sessão — o menu de A, B em pé por 6 s e a espera mais longa de A —: o P8 147 s aqui com outro

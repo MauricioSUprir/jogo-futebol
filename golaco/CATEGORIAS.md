@@ -95,7 +95,7 @@
 
 ---
 
-## 📱 F. Telas, HUD, câmera e controles — ~29 h a fazer ⚙️ *(escolhida em 13/12)*
+## 📱 F. Telas, HUD, câmera e controles — ~22 h a fazer ⚙️ *(escolhida em 13/12)*
 
 | nº | o que é | horas |
 |---|---|---|
@@ -130,10 +130,10 @@
 | 90 | ✅ Na montagem da sua falta ou escanteio, o botão grande já é o CHUTE desde o apito (#674) | 1,5 |
 | 91 | ✅ As marcas no gramado (onde a bola alta cai e as opções do lateral) com a cara da mira: verde do TM, contorno, nada amarelo (#674) | 2 |
 | 94 | ✅ A "Ajuda e controles" dentro da pausa, com as abas Teclado · Controle · Toque (abre na do aparelho em uso); só a lista rola (#674) | 3 |
-| 95 | 🔎 Atrás da pausa, um close do seu jogador (a câmera de "bastidores" do FC 24) no lugar do jogo parado na TV — opcional | 4 |
+| 95 | ✅ **Atrás da pausa, um close do seu jogador**, como a câmera de "bastidores" do FC 24: de perto, de corpo inteiro, de frente, com a torcida grande e macia ao fundo (no lugar do jogo parado na TV); ao voltar ao jogo, a câmera normal volta na hora. No online, onde o jogo continua andando, fica a câmera normal (#694) | 7 |
 | 96 | ✅ Com a pausa aberta o jogo parado não é mais redesenhado a cada quadro (economiza bateria) (#674) | 2 |
 | 97 | ✅ O "C" do capitão nas fichas do campinho da pausa, o mesmo da fila do pré-jogo (o fôlego fica para quando houver cansaço) (#674) | 1,5 |
-| 99 | 🔎 Os botões da pausa no celular com 44 px de altura onde couber (hoje de 28 a 44; o padrão da Apple é 44) | 1,5 |
+| 99 | ✅ **Os botões da pausa no celular com 44 px de altura** (o padrão da Apple) onde couber: nos celulares maiores (iPhone Pro Max/Plus, Androids grandes) em toda a pausa, e nas Opções a partir do tamanho de um iPhone comum; nos celulares menores a lista continua como estava, para caber sem rolar (#694) | 2,5 |
 | 102 | 🔎 O fundo da tela antes do jogo escuro e desfocado como o do FC (hoje a cidade ou o estádio aparecem nítidos atrás do campinho) | 3 |
 | 103 | ✅ O nome de cada jogador junto do disco na Visão tática, sem encostar (no PC e nos celulares maiores) (#674) | 2 |
 | 104 | ✅ O selo grande da competição no alto da tela antes do jogo no PC (#674) | 2 |
@@ -142,7 +142,7 @@
 | 110 | ✅ A foto da edição pro nas cartas da escalação do pré-jogo, no PC (no celular não cabe) (#674) | 2 |
 | 112 | ✅ A foto do autor do gol e as fotos das fichas da tela antes do jogo enquadradas uma a uma pelo rosto: a cabeça e o pescoço, como nas cartas da EA, e a camisa de outro clube quase some (antes, uma em cada quatro fotos mostrava muita camisa; agora quase nenhuma) (#693) | 4 |
 | 116 | 🔎 Separar mais o Lenda do Difícil: no placar os dois quase empatam (1,07 × 1,2 gol da IA por partida); o Lenda aperta mais, mas não cria chances melhores | 3 |
-| 117 | 🔎 Na pausa, ← e → mudando a duração e a dificuldade também no teclado e no controle (hoje voltar um valor é só tocar no lado esquerdo do botão), a duração à vista no celular e "Dif. Normal" na tela antes do jogo do celular | 1,5 |
+| 117 | ✅ **Na pausa, ← e → mudam a duração e a dificuldade** também no teclado e no controle (↑ e ↓ passam de uma para a outra), a duração aparece ao lado do nível no item "Modo de jogo" nos celulares onde cabe ("4 MIN · NORMAL") e a tela antes do jogo do celular diz "Dif. Normal" (#694) | 2,5 |
 | 118 | 🔎 O TM usar a dificuldade e a duração da partida 3D (pontos e recompensas por dificuldade; hoje o resultado já traz as duas e o TM não usa) | 3 |
 | 125 | ✅ **Fontes mais legais, o campinho da pausa maior e as telas do 3D mais caprichadas**: a letra da carta do TM (condensada, esportiva) nos títulos, menus, números e nomes e a Inter no texto, em todas as telas do 3D (pausa, submenus, Editar time, tela antes do jogo, escalação, cenas, faixas, "GOL!", replay, placar do TM); na pausa a lista com o destaque animado e o campinho do seu time ~1,5× maior no PC e ~1,3× no celular, com a formação grande dentro do campo, os nomes em maiúsculas e "você" em destaque; o Editar time maior no PC e nenhuma letra abaixo de 11 px; sem crescer o download do começo (#621) | 12 |
 | 126 | ✅ **Cartão do autor do gol menor e no canto de baixo**: embaixo à direita (no celular, logo acima do "Pular", que fica no mesmo lugar do replay), ~4× menor no PC e ~2× no celular, o nome em maiúsculas e inteiro também no celular pequeno; nunca em cima do autor nem dos outros jogadores (#621) | 3 |
@@ -551,11 +551,20 @@
     - as cartas da escalação do pré-jogo no PC ficaram como estão (dá para enquadrar também, ~1 h);
     - na falta de 30 a 35 m a câmera se afasta até 1,25 vez, e os jogadores ficam um pouco menores só nessa hora (dá para limitar a 1,15, mas as faltas centrais de 33 a 35 m ficam sem a área inteira; ou não afastar);
     - vale também no PC quando a área não cabe, o que é raro (dá para deixar só no celular).
+72. ⏸️ A pausa com os botões de 44 px, as setas e o close do seu jogador (#694): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - os botões com 44 px só onde cabem (em toda a pausa nos celulares grandes e nas Opções a partir do tamanho de um iPhone comum; nos menores, como estava) — dá para ter 44 px em todo celular tirando um item do 1º nível (por exemplo a Ajuda para dentro das Opções);
+    - no teclado e no controle, ← e → mudam a duração e a dificuldade e ↑ e ↓ passam de uma para a outra (dá para pôr as duas em linhas separadas, mas no celular pequeno o "Modo de jogo" rolaria);
+    - a duração aparece junto do nível no item "Modo de jogo" nos celulares a partir de 720 px de largura (dá para mostrar só o nível, como antes);
+    - a tela antes do jogo do celular diz "Dif. Normal" (dá para mostrar o nível só quando não for o Normal);
+    - o close do seu jogador atrás da pausa é uma imagem parada (dá para a câmera andar devagar, mas aí a pausa gasta bateria de novo) e não vale no online, onde o jogo continua (nos celulares pequenos ele fica atrás do degradê, como o jogo de antes).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- ⏸️ Atrás da pausa, um close do seu jogador de corpo inteiro, como a câmera de "bastidores" do FC 24, com a torcida grande e macia ao fundo; ao voltar ao jogo, a câmera normal volta na hora, e no online fica a de sempre (item 95, #694).
+- 👆 Os botões da pausa no celular com 44 px de altura, como pede a Apple, em toda a pausa nos celulares grandes e nas Opções a partir do tamanho de um iPhone comum; nos menores, como estava, para nada rolar (item 99, #694).
+- 🎮 No teclado e no controle, ← e → mudam a duração e a dificuldade na pausa (↑ e ↓ passam de uma para a outra); a duração aparece junto do nível no item "Modo de jogo" onde cabe, e a tela antes do jogo do celular diz "Dif. Normal" (item 117, #694).
 - 📸 A foto do jogador no gol e nas fichas antes do jogo (a versão de teste) agora é enquadrada pelo rosto de cada foto: a cabeça e o pescoço no mesmo lugar em todas, como nas cartas da EA, e a camisa de outro clube que aparecia em muitas fotos quase sumiu (antes, uma em cada quatro mostrava muita camisa; agora, quase nenhuma) (item 112, #693).
 - 🎥 Na falta da IA de longe (30 a 35 m do gol), no celular, a câmera mostra a área inteira: ela se afasta só o necessário com um corte quando a falta é armada e volta com outro corte no chute (item 87, #693).
 - 🙂 Os rostos reais da Eredivisie (a versão de teste): 14 jogadores ganharam o rosto e o formato da cabeça tirados de fotos livres, entre eles Dušan Tadić, Marc-André ter Stegen, Daley Blind, Sergiño Dest, Viktor Tsyhankov, Tjaronn Chery, Mika Mármol e Casper Widell. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, também dentro do jogo, e o cabelo dos 188 jogadores foi conferido olhando a foto de cada um (os castanhos que saíam pretos ficaram castanhos). A Eredivisie tem poucas fotos livres de frente e com boa luz: quem não tem uma foto de frente, nítida e com o tom certo segue com a cabeça de sempre. Também saiu do Total Match a foto do Jerry St. Juste, que era de um jogador do Salzburg; ele mostra a silhueta até ganhar a foto certa (item 54, #692).

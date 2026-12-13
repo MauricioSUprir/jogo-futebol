@@ -11,7 +11,13 @@
 //       também no PC baixo (1366×600, 1280×520, 1000×520: as Opções rolavam com a barra escondida — F2) e nada saindo das
 //       pílulas do Modo de jogo na janela estreita (800×600 — F3)
 //   P3  o jogo à vista (pelo print: a luminância com a pausa ≥ 60% da sem ela): ≥ 40% no PC, 25% em 844×390, 17% em 667 e 640,
-//       14% em 568×320
+//       14% em 568×320 (desde o item 95 o print é o dos bastidores: o close do controlado no lugar do quadro parado da TV)
+//   P3b (item 95) a câmera de "bastidores" do FC 24 no fundo da pausa: com ela aberta (fora do online) o quadro desenhado é o close
+//       de lente longa do CONTROLADO (o id, o fov 14°), o corpo dele inteiro na tela (a cabeça e os pés), com ≥ 45% da altura da
+//       tela, o meio dele na janela entre a faixa da lista e o cartão do time (±6% da largura) e o peito fora do cartão (onde há
+//       janela: o PC, 844, 915 e 932; de 667 px para baixo a faixa encosta no cartão e o close fica atrás do degradê); ao fechar, a
+//       TV de volta por CORTE (o 1º quadro já na pose de antes, a ≤ 0,3 m; a lente dos bastidores a ≥ 3 m dela); no online, nada (o
+//       jogo anda: a TV). No PC 1280×720 e no celular (as 6 telas). Na base reprova (sem a câmera: o quadro parado da TV)
 //   P4  o campinho: 11 fichas na ordem da formação, número e nome de camisa, a formação do rascunho (o Editar time com 4-4-2 →
 //       PRONTO: "4-4-2" antes de o jogo voltar), sem encostar, letras ≥ 10/11 px, o amarelo, o expulso como vaga vazia, o ↑ de
 //       quem entra, o anel de "você"; tocar no cartão abre o editor (e não abre na trava); treinos e disputa sem ele; no Livre só
@@ -19,7 +25,9 @@
 //   P5  teclado: ↓/↑ andam; Esc no submenu volta ao 1º nível com o foco no item que o abriu e Esc de novo fecha; 40 Tabs e 40
 //       Shift+Tabs não saem da pausa; o HUD, os botões de toque e a camada das cenas ficam inert com ela aberta — menos o aviso
 //       (role=status), que fica fora do inert e por cima da pausa (revisão do item 58, F6)
-//   P6  alvos ≥ 44 × 32 px (28 em 568×320; no PC altura ≥ 32)
+//   P6  alvos ≥ 44 × 32 px (28 em 568×320; no PC altura ≥ 32); (item 99) 44 × 44 onde há lugar: as Opções em 844×390 e TODOS os
+//       níveis nas telas altas do celular, 932×430 (o entalhe do Pro Max: 59 dos lados, 21 embaixo; também no ?tm) e 915×412 (Android,
+//       sem área segura) — na base o 1º nível delas tem 40,6/41,0 px e as Opções 32–36
 //   P7  leitor de tela: o diálogo "Pausa: …", os grupos das Opções com nome, o cartão como região com nome e resumo, as
 //       Estatísticas como tabela com legenda
 //   P8  a cara do TM sem ?tm: a Inter TM nos itens (carregada), a barra do foco #22c55e, contraste ≥ 4,5:1 (texto) e ≥ 3:1 (barra)
@@ -36,6 +44,10 @@
 //       cada toque nos ciclos anda um valor a partir da escolha da página e o rótulo mostra a escolha; o toque no terço da
 //       esquerda (‹) volta um valor (revisão A3); o "Jogar de novo" começa com a escolha (revisão do item 33, A1: lendo a partida
 //       que acabou o ciclo travava)
+//       (item 117) ← → MUDAM a duração e a dificuldade com o foco no botão, pelo teclado e pelo controle (no PC e, pelo controle, na
+//       grade do celular), o foco fica; ↓/↑ andam entre os dois e entram na linha pela Duração (de cima) e pela Dificuldade (de
+//       baixo); travados (ajustesFixos), as setas não mudam nada; o item do 1º nível com a duração também no celular de ≥ 720 px de
+//       largura (no TM ≥ 812): "4 min · Normal", inteiro com o foco. Na base reprova (as setas só moviam o foco; o celular só "Normal")
 //   (item 125, dono 05/11: "fontes tem que ser mais legais, o campinho um pouco maior, tem que ser mais legal")
 //   P4  + o campo MAIOR: a área do campo ≥ 1,30 × a da base no PC (1920×1010, 1280×720, 1024×768) e em 844×390, ≥ 1,15 em 667×375 e
 //       ≥ 1,10 em 568×320 sobre o certo da base (220×173: lá ele vazava); o campo DENTRO do cartão em todas (na base vazava 8 px em
@@ -96,17 +108,26 @@ const arg = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] :
 const RAIZ = path.resolve(arg('--raiz', RAIZ_PADRAO));
 const SO = arg('--so', null);
 const CEL = [[844, 390], [667, 375], [640, 360], [568, 320]];
+// (item 99) as telas mais altas do celular deitado, onde os alvos têm 44 px: 932×430 (iPhone Pro Max/Plus: o entalhe de 59 px dos
+// lados e 21 embaixo) e 915×412 (Android grande: sem área segura no Chrome)
+const CEL_ALTAS = [[932, 430, 'promax'], [915, 412, 'android']];
+/** (item 99) A área segura simulada da tela: 'android' sem o entalhe; 'promax' com os 59 px dos lados; o resto, o ?entalhe=1. */
+const entalheDaTela = (pg, tipo) => pg.evaluate(t => {
+  const h = document.documentElement;
+  h.classList.toggle('entalhe-simulado', t !== 'android');
+  for (const v of ['--sa-l', '--sa-r']) if (t === 'promax') h.style.setProperty(v, '59px'); else h.style.removeProperty(v);
+}, tipo ?? 'iphone');
 const PC = [1280, 720];
 // o PC fora do 16:9 e baixo (revisão do item 58: F1 4:3, 5:4 e 16:10; F2 a janela do notebook fora da tela cheia; F3 a estreita)
 const PC_MAIS = [[1024, 768], [1280, 1024], [1440, 900], [1280, 800], [800, 600], [1366, 600], [1280, 520], [1000, 520]];
 const Q = 'q=baixa&replay=0&comemoracao=0&semente=5';
-const META_P3 = { 1280: 0.40, 844: 0.25, 667: 0.17, 640: 0.17, 568: 0.14 };
+const META_P3 = { 1280: 0.40, 932: 0.25, 915: 0.25, 844: 0.25, 667: 0.17, 640: 0.17, 568: 0.14 };
 const srv = await servidor(0, RAIZ);
 const res = [];
 const meta = (nome, medido, alvo, ok) => { res.push({ nome, medido, alvo, ok: !!ok }); console.log(`${ok ? 'PASSOU  ' : 'REPROVOU'}  ${nome}\n          ${medido}  (alvo: ${alvo})`); };
 const erros = [];
 // as coletas das metas (cada sessão soma aqui; as metas saem no fim)
-const P = { p1: [], p1n: 0, p2: [], p2n: 0, p6: [], p6n: 0, s5: [], s5n: 0, p3: [], p4: [], p5: [], p7: [], p8: [], p9: [], p10: [], p10custo: [], s1: [], p11: [], p11n: 0, p12: [], p13: [], p15: [], p16: [], p17: [], p18: [], p18f: [], p19: [] };
+const P = { p1: [], p1n: 0, p2: [], p2n: 0, p6: [], p6n: 0, s5: [], s5n: 0, p3: [], p3b: [], p4: [], p5: [], p7: [], p8: [], p9: [], p10: [], p10custo: [], s1: [], p11: [], p11n: 0, p12: [], p13: [], p15: [], p16: [], p17: [], p18: [], p18f: [], p19: [] };
 // (item 125) a área do campo da BASE (29d67bad; o mapa do item 125, a mesma pausa, com o entalhe no celular) e a meta de cada tela
 const CAMPO_BASE = { '1920x1010': [554, 444, 1.30], '1280x720': [362, 290, 1.30], '1024x768': [285, 228, 1.30], '844x390': [282, 226, 1.30], '667x375': [282, 226, 1.15], '568x320': [220, 173, 1.10] };
 const CORTADOS_MAX = { '1920x1010': 0, '1280x720': 0, '1024x768': 0, '844x390': 0, '667x375': 1, '568x320': 5 };
@@ -291,8 +312,11 @@ function conferirNivel(rot, m, pc) {
   P.p2n++;
   if (!m.aberta || m.rola > 0) P.p2.push(`${rot}: rola ${m.rola ?? '-'} px`);
   P.p6n++;
-  const hMin = pc ? 32 : m.W < 600 ? 28 : 32;
-  const peq = (m.alvos ?? []).filter(a => a.w < 44 - 0.01 || a.h < hMin - 0.01).map(a => `${a.nome} ${a.w.toFixed(0)}×${a.h.toFixed(0)}`);
+  // (item 99) 44 × 44 onde há lugar: no celular de 405 px de altura em diante (932×430, 915×412) em todo nível e, de 386 em diante
+  // (844×390), nas Opções; no resto, como antes (≥ 32 de altura; 28 abaixo de 600 de largura; no PC ≥ 32)
+  const h44 = !pc && (m.H >= 405 || (m.H >= 386 && m.nivel === 'menu-opcoes'));
+  const hMin = h44 ? 44 : pc ? 32 : m.W < 600 ? 28 : 32;
+  const peq = (m.alvos ?? []).filter(a => a.w < 44 - 0.01 || a.h < hMin - 0.01).map(a => `${a.nome} ${a.w.toFixed(0)}×${a.h.toFixed(1)}${h44 ? ' (44)' : ''}`);
   if (peq.length) P.p6.push(`${rot}: ${peq.slice(0, 4).join(', ')}${peq.length > 4 ? ` (+${peq.length - 4})` : ''}`);
   P.s5n++;
   const fMin = m.fonteMin?.f ?? 99, fCart = m.fonteMinCartao?.f ?? 99, alvoCart = pc || m.W >= 640 ? 11 : 10;
@@ -315,6 +339,53 @@ async function mundoParado(pg) {
     const t2 = g.estado().tick;
     return { aberta: t1 - t0, fechada: t2 - t1 };
   });
+}
+/**
+ * P3b (item 95): o quadro dos bastidores com a pausa aberta (desenhado pelo relógio manual) — a câmera, o assunto projetado e a
+ * janela livre da página (da metade do degradê da faixa à borda do cartão) — e a volta da TV ao fechar. Devolve a medida e os
+ * problemas.
+ */
+async function bastidoresNaTela(pg, rot) {
+  const r = await pg.evaluate(() => {
+    const g = window.__golaco, av = d => g.relogio.avancar(1000 / 60, { desenhar: d });
+    g.relogio.usarManual(true);
+    g.fecharMenu(); av(true);
+    const tv = { ...g.render.camera };
+    g.abrirMenu(); av(true); av(true);
+    const b = g.pausa.bastidores ?? null, tela = g.pausa.bastidoresTela?.() ?? null, lente = { ...g.render.camera };
+    const id = g.estado().controlado ?? null;
+    const fx = document.querySelector('#menu .pausa-faixa')?.getBoundingClientRect(), ct = document.getElementById('pausa-time');
+    const ctR = ct && !ct.hidden && ct.getClientRects().length ? ct.getBoundingClientRect() : null;
+    const W = innerWidth, H = innerHeight, fade = (H <= 480 ? 0.12 : 0.18) * W;
+    const janela = fx ? { a: fx.right + fade / 2, b: ctR ? ctR.left - 8 : W - 16 } : null;
+    g.fecharMenu(); av(true);
+    const volta = { ...g.render.camera };
+    return { b, tela, id, tv, lente, volta, janela, cartao: ctR ? { x: ctR.left, y: ctR.top, b: ctR.bottom } : null, W, H, plano: g.planoCamera ?? null };
+  });
+  const p = [];
+  const d = (u, v) => Math.hypot(u.x - v.x, u.y - v.y, u.z - v.z);
+  if (!r.b) p.push('sem a câmera de bastidores (__golaco.pausa.bastidores)');
+  else {
+    if (!r.b.ativo) p.push('com a pausa aberta o quadro não é o dos bastidores');
+    if (r.id != null && r.b.id !== r.id) p.push(`o assunto é o ${r.b.id}, não o controlado ${r.id}`);
+    const t = r.tela;
+    if (!t) p.push('sem a caixa do assunto');
+    else {
+      const h = (t.y1 - t.y0) / r.H, cx = (t.x0 + t.x1) / 2;
+      if (t.y0 < 0 || t.y1 > r.H || !t.frente) p.push(`o corpo sai da tela (y ${t.y0.toFixed(0)}–${t.y1.toFixed(0)} de ${r.H})`);
+      if (h < 0.45) p.push(`o assunto com ${(h * 100).toFixed(0)}% da altura (< 45%)`);
+      // (com JANELA — ≥ 40 px entre a metade do degradê e o cartão: o PC, 844, 915 e 932 —: o meio dele nela e o peito fora do cartão;
+      // de 667 px para baixo a faixa encosta no cartão e o close fica atrás do degradê, como o jogo de antes)
+      const temJanela = r.janela && r.janela.b - r.janela.a > 40;
+      if (temJanela && (cx < r.janela.a - 0.06 * r.W || cx > r.janela.b + 0.06 * r.W)) p.push(`o meio dele em x ${cx.toFixed(0)}, fora da janela ${r.janela.a.toFixed(0)}–${r.janela.b.toFixed(0)}`);
+      if (temJanela && r.cartao && t.peito[0] > r.cartao.x && t.peito[1] > r.cartao.y && t.peito[1] < r.cartao.b) p.push('o peito dele atrás do cartão do time');
+    }
+    if (d(r.lente, r.tv) < 3) p.push(`a lente a ${d(r.lente, r.tv).toFixed(1)} m da TV (não mudou de câmera)`);
+    if (d(r.volta, r.tv) > 0.3) p.push(`ao fechar, a câmera a ${d(r.volta, r.tv).toFixed(2)} m da TV de antes (sem o corte)`);
+  }
+  const t = r.tela;
+  const medido = `${rot}: ${r.b?.ativo ? 'bastidores' : 'TV'}${t ? `, o assunto ${((t.y1 - t.y0) / r.H * 100).toFixed(0)}% da altura em x ${((t.x0 + t.x1) / 2).toFixed(0)} (janela ${r.janela?.a.toFixed(0)}–${r.janela?.b.toFixed(0)}), rumo ${r.b.rumo}°, tapando ${r.b.tapando}` : ''}; a volta a ${d(r.volta, r.tv).toFixed(2)} m da TV`;
+  P.p3b.push({ ok: !p.length, medido: p.length ? `${medido} — ${p.join('; ')}` : medido });
 }
 /** P3: a fração da tela com o jogo à vista (o print com a pausa × o print com o #menu escondido, no mesmo quadro). */
 async function jogoAVista(pg, pagina) {
@@ -393,6 +464,8 @@ async function comandoPorTeclas(pg, kb, c, meio) {
         const ra = a.getBoundingClientRect(), rt = t.getBoundingClientRect();
         if (rt.top >= ra.bottom - 1) return { k: 'ArrowDown' };
         if (rt.bottom <= ra.top + 1) return { k: 'ArrowUp' };
+        // (item 117) num ciclo ‹ › ativo (a duração, a dificuldade) ← → mudam o valor: a linha dos ciclos anda por ↓ (o seguinte) e ↑
+        if (a.dataset.ciclo != null && a.getAttribute('aria-disabled') !== 'true') return { k: rt.left > ra.left ? 'ArrowDown' : 'ArrowUp' };
         return { k: rt.left > ra.left ? 'ArrowRight' : 'ArrowLeft' };
       }, sel);
       if (r.sem) return false;
@@ -429,8 +502,9 @@ async function sessaoCelular() {
         if (par.aberta !== 0 || par.fechada !== 10) P.s1.push(`FALHA ${modo}`);
       }
       const comCartao = modo === 'partida' || modo === 'fim' || modo === 'livre';
-      for (const [W, H] of CEL) {
+      for (const [W, H, tipo] of [...CEL, ...CEL_ALTAS]) {
         await pg.setViewportSize({ width: W, height: H });
+        await entalheDaTela(pg, tipo);
         await pg.waitForTimeout(80);
         const r = await medirNiveis(pg);
         P.p1n++;
@@ -448,6 +522,7 @@ async function sessaoCelular() {
           await abrirPausa(pg);
           const f = await jogoAVista(pg, pg).catch(() => 0);
           P.p3.push({ tela: `${W}×${H}`, f, meta: META_P3[W], ok: f >= META_P3[W] });
+          await bastidoresNaTela(pg, `celular ${W}×${H}`).catch(e => P.p3b.push({ ok: false, medido: `celular ${W}×${H}: ${e.message}` }));
         }
         if (modo === 'livre' && W === 844) {
           await abrirPausa(pg);
@@ -462,6 +537,7 @@ async function sessaoCelular() {
         }
       }
       await pg.setViewportSize({ width: 844, height: 390 });
+      await entalheDaTela(pg, 'iphone');
       await pg.waitForTimeout(80);
       // P10 pelo toque, nos comandos deste modo
       await pg.evaluate(l => window.__golaco.secarComandos?.(l), SECOS);
@@ -474,7 +550,7 @@ async function sessaoCelular() {
       }
       await pg.evaluate(() => window.__golaco.secarComandos?.(null));
       await pg.evaluate(() => window.__golaco.fecharMenu());
-      if (modo === 'partida') await partidaCelular(s, pg);
+      if (modo === 'partida') { await setasNosCiclos(pg, pg.keyboard, 'controle', 'celular'); await partidaCelular(s, pg); }
       if (modo === 'fim') await ciclosNoFim(pg);
     }
   } catch (e) { erros.push(`celular: ${e.stack ?? e}`); }
@@ -545,6 +621,63 @@ async function ciclosNoFim(pg) {
   else if (r.min !== e.min || r.dif !== e.dif) P.p11.push(`fim: o "Jogar de novo" começou com ${r.min} min / ${r.dif} (a tela mostrava ${e.rd} / ${e.rf})`);
   console.log(`          (P11 no fim: ${seq.join(' → ')}; Jogar de novo ${r.min} min / ${r.dif})`);
   // de volta ao padrão (os modos seguintes não dependem dele, mas a escolha fica salva no aparelho)
+  await pg.evaluate(() => { const g = window.__golaco; g.ajustes.duracao(4); g.ajustes.dificuldade('normal'); g.fecharMenu(); });
+  await quadros(pg, 2);
+}
+
+/**
+ * P11 (item 117; revisão A3 do item 33): ← → MUDAM a duração e a dificuldade com o foco no botão (como o ‹ › das linhas do "Match
+ * Settings" do FC), pelo teclado (as setas de verdade) e pelo controle (as ações menu-*); o foco fica no botão; ↓ na Duração vai à
+ * Dificuldade e ↑ volta (a linha dos ciclos anda por ↑ ↓, um de cada vez); quem chega à linha por cima cai na Duração e por baixo
+ * na Dificuldade; ↓ na Dificuldade sai da linha. meio = 'teclado' | 'controle'. Na base as setas só moviam o foco (o valor não
+ * mudava): reprova.
+ */
+async function setasNosCiclos(pg, kb, meio, rot) {
+  const tecla = async k => {
+    if (meio === 'teclado') await kb.press(k);
+    else await pg.evaluate(a => window.__golaco.acao(a), { ArrowDown: 'menu-baixo', ArrowUp: 'menu-cima', ArrowLeft: 'menu-esq', ArrowRight: 'menu-dir' }[k]);
+    await quadros(pg, 1);
+  };
+  const est = () => pg.evaluate(() => {
+    const e = window.__golaco.ajustes.estado, a = document.activeElement;
+    return { min: e.minutosPorTempo, dif: e.dificuldade, foco: a?.id || a?.dataset?.cmd || a?.tagName, rd: document.getElementById('estado-duracao')?.textContent, rf: document.getElementById('estado-dificuldade')?.textContent };
+  });
+  // (o submenu pela API: no celular o click programático logo depois de um toque é engolido — toque-botao.js, item 140)
+  await pg.evaluate(() => { const g = window.__golaco; g.ajustes.duracao(4); g.ajustes.dificuldade('normal'); g.fecharMenu(); g.abrirMenu(); g.pausa.sub('modos'); });
+  await quadros(pg, 2);
+  await pg.evaluate(() => document.getElementById('btn-duracao')?.focus());
+  const passos = [
+    ['ArrowRight', { min: 5, foco: 'btn-duracao', rd: '2 × 5 min' }], ['ArrowLeft', { min: 4, foco: 'btn-duracao' }], ['ArrowLeft', { min: 3, foco: 'btn-duracao', rd: '2 × 3 min' }],
+    ['ArrowRight', { min: 4 }], ['ArrowDown', { foco: 'btn-dificuldade', min: 4 }], ['ArrowRight', { dif: 'dificil', foco: 'btn-dificuldade', rf: 'Difícil' }],
+    ['ArrowLeft', { dif: 'normal' }], ['ArrowLeft', { dif: 'facil', rf: 'Fácil' }], ['ArrowRight', { dif: 'normal' }],
+    ['ArrowUp', { foco: 'btn-duracao', dif: 'normal', min: 4 }], ['ArrowDown', { foco: 'btn-dificuldade' }],
+  ];
+  const seq = [], ruins = [];
+  for (const [k, quer] of passos) {
+    await tecla(k);
+    const e = await est();
+    seq.push(`${k.replace('Arrow', '')}→${e.foco}:${e.min}/${e.dif}`);
+    for (const [c, v] of Object.entries(quer)) if (e[c] !== v) ruins.push(`${k} deu ${c}=${e[c]} (esperado ${v})`);
+  }
+  // ↓ na Dificuldade sai da linha (para as cenas); ↑ de lá volta à Dificuldade (a última da linha); ↑ da Duração sai por cima e ↓ de
+  // lá entra na Duração (a 1ª)
+  await tecla('ArrowDown');
+  let e = await est();
+  if (['btn-duracao', 'btn-dificuldade'].includes(e.foco)) ruins.push(`↓ na Dificuldade não saiu da linha (${e.foco})`);
+  await tecla('ArrowUp');
+  e = await est();
+  if (e.foco !== 'btn-dificuldade') ruins.push(`↑ de baixo chegou em ${e.foco} (esperada a Dificuldade)`);
+  await tecla('ArrowUp'); await tecla('ArrowUp');
+  e = await est();
+  if (['btn-duracao', 'btn-dificuldade'].includes(e.foco)) ruins.push(`↑ na Duração não saiu da linha (${e.foco})`);
+  await tecla('ArrowDown');
+  e = await est();
+  if (e.foco !== 'btn-duracao') ruins.push(`↓ de cima chegou em ${e.foco} (esperada a Duração)`);
+  const fim = await est();
+  if (fim.min !== 4 || fim.dif !== 'normal') ruins.push(`o valor andou fora do ← → (${fim.min}/${fim.dif})`);
+  P.p11n++;
+  if (ruins.length) P.p11.push(`${rot} ${meio}: ${ruins.slice(0, 4).join('; ')}`);
+  console.log(`          (P11 ${rot} ${meio}: ${seq.join(' ')})`);
   await pg.evaluate(() => { const g = window.__golaco; g.ajustes.duracao(4); g.ajustes.dificuldade('normal'); g.fecharMenu(); });
   await quadros(pg, 2);
 }
@@ -785,6 +918,7 @@ async function sessaoPC() {
         await abrirPausa(pg);
         const f = await jogoAVista(pg, pg).catch(() => 0);
         P.p3.push({ tela: `${PC[0]}×${PC[1]}`, f, meta: META_P3[PC[0]], ok: f >= META_P3[PC[0]] });
+        await bastidoresNaTela(pg, `PC ${PC[0]}×${PC[1]}`).catch(e => P.p3b.push({ ok: false, medido: `PC: ${e.message}` }));
         // (item 125) o campinho maior no PC (P4, P12) e as letras dos submenus no PC grande (P13)
         for (const [W, H] of [[1280, 720], [1920, 1010], [1024, 768]]) {
           await pg.setViewportSize({ width: W, height: H });
@@ -797,6 +931,8 @@ async function sessaoPC() {
         await pg.waitForTimeout(120);
         await pcTeclado(pg, kb);
         await pcEditor(pg);
+        // (item 117) ← → nos ciclos, pelo teclado e pelo controle
+        for (const meio of ['teclado', 'controle']) await setasNosCiclos(pg, kb, meio, 'PC');
       }
       // P10 pelo teclado e pelo controle
       await pg.evaluate(l => window.__golaco.secarComandos?.(l), SECOS);
@@ -943,6 +1079,23 @@ document.body.appendChild(f);
       if (a?.submenu) conferirAjustes(`${rot} ${W}×${H}`, a, vis, { titulo: 'Partida e cenas', travada: !!ped.partida?.ajustesFixos });
       else if (modo === 'partida') P.p11.push(`${rot} ${W}×${H}: sem o submenu "Partida e cenas"`);
       await pg.evaluate(() => window.__golaco.fecharMenu());
+    }
+    if (opc.trava && ped.partida?.ajustesFixos) {
+      // (item 117) travada (aria-disabled), ← → não mudam a duração nem a dificuldade (as setas movem o foco, como em toda a pausa)
+      const r = await pg.evaluate(async () => {
+        const g = window.__golaco, ant = { ...g.ajustes.estado };
+        g.fecharMenu(); g.abrirMenu(); document.getElementById('btn-modos')?.click();
+        await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+        document.getElementById('btn-duracao')?.focus();
+        for (const a of ['menu-dir', 'menu-esq', 'menu-dir']) g.acao(a);
+        document.getElementById('btn-dificuldade')?.focus();
+        for (const a of ['menu-esq', 'menu-dir']) g.acao(a);
+        const dep = g.ajustes.estado;
+        g.fecharMenu();
+        return { ant: `${ant.minutosPorTempo}/${ant.dificuldade}`, dep: `${dep.minutosPorTempo}/${dep.dificuldade}` };
+      });
+      P.p11n++;
+      if (r.ant !== r.dep) P.p11.push(`${rot}: travada, as setas mudaram ${r.ant} → ${r.dep}`);
     }
     if (opc.trava) {
       await abrirPausa(pg);
@@ -1122,6 +1275,8 @@ async function sessaoOnline() {
       await B.evaluate(() => window.__golaco.abrirMenu());
       await B.waitForTimeout(3000);
       const a1 = await lerS1();
+      // (item 95) no online o jogo anda com a pausa aberta: o fundo é a TV, nunca os bastidores
+      if (k === 0) { const bo = await B.evaluate(() => window.__golaco.pausa.bastidores ?? null); P.p3b.push({ ok: !!bo && !bo.ativo, medido: `online: ${bo ? (bo.ativo ? 'BASTIDORES' : 'a TV') : 'sem a API'}` }); }
       await B.evaluate(() => window.__golaco.fecharMenu());
       const fechada = { p: f1.n - f0.n, q: f1.q - f0.q }, aberta = { p: a1.n - f1.n, q: a1.q - f1.q };
       medidas.push(`${aberta.p}/${fechada.p} (${porQuadro(aberta).toFixed(1)}/${porQuadro(fechada).toFixed(1)} por quadro, em ${aberta.q}/${fechada.q} quadros)`);
@@ -1182,7 +1337,7 @@ async function sessaoNotas() {
 /** P15: a linha da queda nas Opções (celular com toque e entalhe; o PC na Alta), sem ?q — a Automática —, depois da quedaDeTeste. */
 async function sessaoQueda() {
   const PC_Q = [PC, [1366, 600], [1280, 520], [1000, 520], [800, 600]];
-  for (const [toque, telas] of [[true, CEL], [false, PC_Q]]) {
+  for (const [toque, telas] of [[true, [...CEL, ...CEL_ALTAS]], [false, PC_Q]]) {
     const rot = toque ? 'queda celular' : 'queda PC';
     const s = await abrir({ largura: telas[0][0], altura: telas[0][1], dpr: 1, toque });
     const pg = s.pagina;
@@ -1194,8 +1349,9 @@ async function sessaoQueda() {
       const q = await pg.evaluate(() => (typeof window.__golaco.quedaDeTeste === 'function' ? window.__golaco.quedaDeTeste() : null));
       if (!q) { P.p15.push({ ok: false, medido: `${rot}: sem a __golaco.quedaDeTeste()` }); continue; }
       const esperado = toque ? /^Agora: Baixa \(o aparelho não segurou a Média; escolha Média para tentar de novo\)$/ : /^Agora: Média \(o aparelho não segurou a Alta; escolha Alta para tentar de novo\)$/;
-      for (const [W, H] of telas) {
+      for (const [W, H, tipo] of telas) {
         await pg.setViewportSize({ width: W, height: H });
+        if (toque) await entalheDaTela(pg, tipo);
         await pg.waitForTimeout(80);
         await abrirPausa(pg);
         await pg.evaluate(() => document.getElementById('btn-opcoes')?.click());
@@ -1308,7 +1464,7 @@ const MEDIR_AJUDA = () => {
  */
 async function sessaoAjuda() {
   const PC_A = [PC, [1024, 768], [800, 600], [1366, 600], [1280, 520]];
-  for (const [toque, telas] of [[true, CEL], [false, PC_A]]) {
+  for (const [toque, telas] of [[true, [...CEL, ...CEL_ALTAS]], [false, PC_A]]) {
     const rot = toque ? 'celular' : 'PC';
     const s = await abrir({ largura: telas[0][0], altura: telas[0][1], dpr: 1, toque });
     const pg = s.pagina;
@@ -1322,8 +1478,9 @@ async function sessaoAjuda() {
         await pg.evaluate(() => document.querySelector('#menu-acoes [data-cmd="ajuda"]')?.click());
         await quadros(pg, 2);
       };
-      for (const [W, H] of telas) {
+      for (const [W, H, tipo] of telas) {
         await pg.setViewportSize({ width: W, height: H });
+        if (toque) await entalheDaTela(pg, tipo);
         await pg.waitForTimeout(80);
         await abrirAjudaPeloItem();
         const a = await pg.evaluate(MEDIR_AJUDA);
@@ -1530,7 +1687,7 @@ if (!SO || SO === 'pc') await sessaoPC();
 if (!SO || SO === 'tm') {
   const PED_L = { ...PED_A, id: 'pL', modo: 'livre', livre: { linha: [5, 5], goleiro: [true, true] } };
   const PED_P = { ...PED_A, id: 'pP', modo: 'penaltis' };
-  await sessaoTM(PED_A, 'partida', ORDEM.tmPartida, CEL, { rot: 'partida' });
+  await sessaoTM(PED_A, 'partida', ORDEM.tmPartida, [...CEL, [932, 430]], { rot: 'partida' });
   const PC_TM = [PC, [1024, 768], [1280, 1024], [1440, 900], [1280, 800], [800, 600]];
   await sessaoTM(PED_A, 'partida', ORDEM.tmPartida, PC_TM, { rot: 'partida PC', pc: true });
   await sessaoTM(PED_A, 'partida', ORDEM.tmFim, PC_TM, { rot: 'fim PC', pc: true, fim: true });
@@ -1551,11 +1708,13 @@ console.log('');
 const lista = (l, n = 8) => (l.length ? l.slice(0, n).join(' | ') + (l.length > n ? ` (+${l.length - n})` : '') : 'nenhum');
 if (P.p1n) meta('P1 a lista à esquerda (uma coluna, na ordem do FC 24 por modo) e o cartão do time à direita; folgas ≥ 8 px, ≥ 2 px entre os botões, nada cortado nem fora da área segura',
   `${P.p1n} telas; problemas: ${lista(P.p1, 6)}`, 'nenhum', P.p1.length === 0);
-if (P.p2n) meta('P2 sem rolar em todos os níveis × modos × telas (844, 667, 640, 568 com entalhe; 1280×720)', `${P.p2n} medidas; rolam: ${lista(P.p2)}`, 'nenhuma rola', P.p2.length === 0);
+if (P.p2n) meta('P2 sem rolar em todos os níveis × modos × telas (932, 915, 844, 667, 640, 568 com entalhe; 1280×720)', `${P.p2n} medidas; rolam: ${lista(P.p2)}`, 'nenhuma rola', P.p2.length === 0);
 if (P.p3.length) meta('P3 o jogo à vista pelo print (luminância com a pausa ≥ 60% da sem ela; pixels com ≥ 25/255)', P.p3.map(x => `${x.tela} ${(x.f * 100).toFixed(1)}% (≥ ${Math.round(x.meta * 100)})`).join('; '), '≥ 40% PC, 25% 844, 17% 667/640, 14% 568', P.p3.every(x => x.ok));
+if (P.p3b.length) meta('P3b (item 95) a câmera de bastidores no fundo da pausa: o close do controlado inteiro na tela (≥ 45% da altura), na janela entre a lista e o cartão; ao fechar, a TV por corte; no online, a TV',
+  P.p3b.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'todas', P.p3b.every(x => x.ok));
 if (P.p4.length) meta('P4 o campinho do meu time (fichas, ordem, nomes, marcas, o editor pelo cartão, por modo)', P.p4.map(x => `${x.ok ? 'ok' : 'FALHA'} ${x.nome}: ${x.medido}`).join(' | '), 'todos ok', P.p4.every(x => x.ok));
 if (P.p5.length) meta('P5 teclado: ↓/↑ andam, Esc volta um nível (o foco no item que abriu) e depois fecha, Tab preso, fundo inert', P.p5.map(x => x.medido).join(' | '), 'tudo certo', P.p5.every(x => x.ok));
-if (P.p6n) meta('P6 alvos ≥ 44 × 32 px no celular (28 em 568×320) e altura ≥ 32 no PC', `${P.p6n} medidas; pequenos: ${lista(P.p6, 6)}`, 'nenhum', P.p6.length === 0);
+if (P.p6n) meta('P6 alvos ≥ 44 × 32 px no celular (28 em 568×320) e altura ≥ 32 no PC; 44 × 44 nas Opções de 844×390 e em todo nível de 932×430 e 915×412 (item 99)', `${P.p6n} medidas; pequenos: ${lista(P.p6, 6)}`, 'nenhum', P.p6.length === 0);
 if (P.p7.length) meta('P7 leitor de tela: "Pausa: …", grupos das Opções com nome, o cartão como região com resumo, Estatísticas em tabela', P.p7.map(x => x.medido).join(' | '), 'tudo certo', P.p7.every(x => x.ok));
 if (P.p8.length) meta('P8 a cara do TM sem ?tm (a TM Cond 600/800 carregada nos itens, barra #22c55e, contraste ≥ 4,5:1 e ≥ 3:1)', P.p8.map(x => x.medido).join(' | '), 'tudo certo', P.p8.every(x => x.ok));
 if (P.p12.length) meta('P12 nomes cortados ("…") no campinho (PC 0; 844 0; 667 ≤ 1; 568 ≤ 5)', P.p12.map(x => `${x.ok ? '' : 'FALHA '}${x.medido}`).join(' | '), 'nos limites', P.p12.every(x => x.ok));

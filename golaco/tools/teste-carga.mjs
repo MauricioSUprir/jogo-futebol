@@ -39,8 +39,9 @@ const SOB_DEMANDA_ARQ = ['js/render/replay.js', 'js/render/replay-roteiro.js', '
   'js/render/cadeiras3d.js', 'js/render/torcedor3d.js', 'js/render/torcedor-dados.js',
   // o impostor octaédrico da torcida (item 69, PR 3): chega com as cadeiras 3D e assa quando o modelo do torcedor chega
   'js/render/impostor.js', 'js/render/impostor-dados.js',
-  // a pausa do item 58: o cartão do meu time e as Estatísticas (a lista da pausa é do 1º quadro: abre no 1º Esc)
-  'js/pausa-tela.js', 'css/pausa.css',
+  // a pausa do item 58: o cartão do meu time e as Estatísticas (a lista da pausa é do 1º quadro: abre no 1º Esc); a câmera de
+  // bastidores dela (item 95: até chegar, a TV parada)
+  'js/pausa-tela.js', 'css/pausa.css', 'js/render/bastidores.js',
   // o mocap da locomoção (Etapa 5.3: a camada e os ciclos capturados; até chegarem, a pose do jogo), os clipes das cenas (5.3c:
   // chegam juntos) e as contas da pose estendida (5.3d: com o mocap e o corpo humano; as constantes, js/pose-estendida.js, são do
   // 1º quadro — o main.js aloca as poses com elas)

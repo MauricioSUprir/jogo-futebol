@@ -2462,11 +2462,13 @@ fica parado como antes (no online o jogo anda, de propósito: a IA joga pelo meu
   a volta de um submenu no celular: a largura do cartão [400, 400, 332…] → [332…] e 2–3 → 0 erros de laço do ResizeObserver.
 - **Fica** (fora da v1, anotado; FILA itens 93–99): o tempo do `teste-pausa-tela` no `tempos-ci.mjs` (330 s, estimado aqui:
   acertar pelo log do CI; item 93); a Ajuda no estilo novo (continua janela e rola no celular como antes; item 94); a câmera de
-  bastidores (o close do controlado, como os "Matchday Menus" do FC 24; render; item 95); desenhar o 3D só na mudança com a
+  bastidores (o close do controlado, como os "Matchday Menus" do FC 24; render; item 95 — FEITO: contrato "A pausa: os alvos de 44
+  px, as setas nos ciclos e os bastidores"); desenhar o 3D só na mudança com a
   pausa aberta (mexe no laço; item 96); o fôlego e o capitão no campinho (o jogo não tem fôlego dinâmico; o capitão só existe na
   fila do pré-jogo, `cortejo.js`; item 97); no online, o contador da pausa combinada dentro da pausa, o "Toque de novo: sair"
   que diz "Toque" também com o mouse e o teclado, e o online nas telas 16:10 e 5:4 do PC no teste (item 98); os alvos de toque
-  de 28–44 px no celular, abaixo dos 44 da Apple (revisão F7: decisão do dono, "Depende do dono" 18; item 99).
+  de 28–44 px no celular, abaixo dos 44 da Apple (revisão F7: decisão do dono, "Depende do dono" 18; item 99 — FEITO com a opção
+  (b), 44 onde há lugar: o mesmo contrato).
 - **Limite**: 568×320 está no limite — 8 linhas de 28,6 px no 1º nível e um cartão de ~236×217 (desde o item 125 sem o
   cabeçalho: o campo 236×200, a letra das fichas 10 px e, com os nomes longos do TM, 3 nomes de 10 letras ainda com "…"). Item
   novo no 1º nível (ou modo novo com mais itens) pede rever a conta, ou entrar num submenu.
@@ -6872,9 +6874,11 @@ Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se sepa
   submenu passa a se chamar "Partida e cenas"), dois botões de ciclo ‹ valor › (`data-ciclo`; `duracao-ciclo`: 3 → 4 → 5 → 6 → 8 →
   10; `dificuldade-ciclo`: Fácil → Normal → Difícil → Lenda; o toque ou o clique no TERÇO DA ESQUERDA volta um valor — v
   'anterior', `duracaoAnterior`/`nivelAnterior` —, o resto do botão, o Enter e o Ⓐ andam; revisão A3: o teclado e o controle só
-  andam, as setas continuam movendo o foco) e os comandos `duracao`/`dificuldade` (v) da API `__golaco.ajustes`. O item do 1º nível
-  mostra o que vale ("Modo de jogo · 4 min · Normal"; no TM "Partida e cenas · 6 min · Difícil"; revisão A2) — com a janela de até
-  480 px de altura (o celular deitado) só o nível ("Normal"): os dois cortavam em 568×320 e 640×360 (`hud.js escreverEstadoModo`).
+  andam, as setas continuam movendo o foco — desde o item 117, ← → MUDAM o valor com o foco no botão: contrato "A pausa: os alvos de
+  44 px, as setas nos ciclos e os bastidores") e os comandos `duracao`/`dificuldade` (v) da API `__golaco.ajustes`. O item do 1º nível
+  mostra o que vale ("Modo de jogo · 4 min · Normal"; no TM "Partida e cenas · 6 min · Difícil"; revisão A2) — no celular deitado
+  estreito só o nível ("Normal"): os dois cortavam em 568×320 e 640×360 (`hud.js escreverEstadoModo`; desde o item 117 a duração mora
+  num `<span class="estado-dur">` que o CSS tira abaixo de 720 px de largura — no TM, de 812).
   Com o pedido travando (`ajustesFixos`) a linha fica À VISTA e travada (`aria-disabled`, apagada, sem as setas, com o cadeado
   depois do valor; revisão A6 — antes sumia e a pessoa não via o nível). Escondida nos treinos, no Livre, nos Pênaltis, no online
   (o "Modo de jogo" some) e no fim do jogo do TM. O modo escolhido (`aria-pressed`) tem o FUNDO verde-escuro e não a borda verde,
@@ -6882,8 +6886,8 @@ Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se sepa
   480 px os 4 botões das duas linhas de pares usam o MESMO padding de 11 px (o "Dificuldade" não cabia com 16; revisão A5: com 8 só
   nela, o texto ficava desalinhado do vizinho). `teste-pausa-tela` P11 (e os 2 ciclos no P10; no fim do jogo, pelo toque, os ciclos
   andam a partir da escolha e o "Jogar de novo" começa com ela).
-- **A tela antes do jogo** (item 64): `prepartida.js dadosDaPartida` devolve `dificuldade: {curta: 'Normal', longa: 'Dificuldade:
-  Normal'}` (`textoDificuldade`; null no online, no Livre e nos Pênaltis); a linha de informação diz "2 × 4 min | Normal" no
+- **A tela antes do jogo** (item 64): `prepartida.js dadosDaPartida` devolve `dificuldade: {curta: 'Dif. Normal', longa: 'Dificuldade:
+  Normal'}` (`textoDificuldade`; null no online, no Livre e nos Pênaltis; a curta era "Normal" até o item 117); a linha de informação diz "2 × 4 min | Dif. Normal" no
   celular e "2 tempos de 4 min | Dificuldade: Normal" no PC; o corte por prioridade ganhou o passo `dificuldadeCurta` (a longa vira
   a curta, logo depois do período; no PC só se a 2ª linha não couber); a duração e a dificuldade nunca saem. O ≡ abre a pausa "antes
   do jogo", onde a linha já está. `teste-prepartida` L3b; `teste-prepartida-tela` E23–E24b.
@@ -6920,8 +6924,8 @@ Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se sepa
   encolheram); acima do mínimo de 120 KB, nada sob demanda mudou (os 37 continuam fora).
 - **Ficam** (FILA): os tempos do `teste-dificuldade` e do `teste-pausa-tela` no `tempos-ci.mjs` (item 114); o que não rodou depois
   da revisão — `testar-online3d`, `testar-3d --publica`, `teste-online-tela`, `testar-penaltis`, `testar-livre`, o Viverde e o
-  celular de verdade (item 115); a distância entre os níveis vizinhos (item 116); o ← → nos ciclos e a duração no item do celular
-  (item 117); o TM usar a `dificuldade` e o `minutosPorTempo` do resultado (item 118).
+  celular de verdade (item 115); a distância entre os níveis vizinhos (item 116); o TM usar a `dificuldade` e o `minutosPorTempo` do
+  resultado (item 118). (O ← → nos ciclos e a duração no item do celular, item 117: FEITO.)
 
 ## Clássico pegado (item 35, #619; 05/11, revisão 06/11; contrato)
 
@@ -8252,6 +8256,63 @@ Uma liga por PR, na ordem en, es, it, de, fr, pt, ar, nl (a 1ª: a Premier Leagu
 - **O orçamento do HUD do celular (item 83).** O `teste-hud-minimo` H1g (`--so-grade`) mede a régua do H1 em 19 telas deitadas de
   aparelho, com e sem entalhe, em 4 letras (DejaVu, Roboto, a Inter TM no lugar da SF Pro e a cara do TM). Peça nova no topo ou na
   faixa de baixo do celular passa nele e no H1. O `navegador.mjs` serve o CSS do Google Fonts como `text/css`.
+
+## A pausa: os alvos de 44 px, as setas nos ciclos e os bastidores (itens 99, 117 e 95; 13/12; complementa "Pausa (item 58)" e "Tempo de jogo e dificuldade")
+Aprovados pelo dono em 13/12 ("vai"; FILA "Depende do dono" 18 e 22). Pesquisa em `PESQUISA-ESTADIO.md` §7.4.1. **Só DOM, CSS e
+desenho**: `css/estilo.css`, `js/hud.js`, `js/livre-pagina.js`, `index.html` (a Ajuda), `js/prepartida.js` (fora do fecho), `js/main.js`
+e o novo `js/render/bastidores.js` (puro, sob demanda). `fecho-hash --diff` 0; `hash-igual` e `hash-partida` IGUAIS.
+- **Os alvos com 44 px onde há lugar (item 99; a opção (b) da revisão F7 do item 58).** No celular deitado (`max-height: 480px`):
+  de 386 px de altura em diante (844×390 e acima) as Opções com 44 de altura em tudo — cada linha (`.opcao`), cada botão do segmentado,
+  os deslizantes, as chaves, o Voltar dos submenus (em todos) e o botão da câmera do Livre nas Opções (`livre-pagina.js`) —, e nos
+  submenus a lista vai até 4 px da área segura de baixo (8 sem ela: com a linha da queda da qualidade, item 45, as Opções de 844×390
+  rolavam 5 px); de 405 px em diante (932×430, 915×412, 892×412) também o 1º nível: o topo da faixa mais justo (`--topo-y` 9 px,
+  `--topo-h` 22, `--topo-gap` 8: a lista continua a ≥ 8 px do topo, o P1), a lista até 2 px da área segura de baixo (6 px da borda
+  sem ela) e as abas da Ajuda com 44. 8 linhas de 44 + 7 vãos de 2 = 366 px: em 932×430 com os 21 px da área segura sobram 2, em
+  915×412 sem ela, 1. Abaixo de 386/405 px, como estava (28–36 px no 1º nível). Peça nova no 1º nível ou nas Opções: rever a conta
+  (o P6 cobra). A alternativa (c) — 44 em toda tela tirando um item do 1º nível ou o topo da faixa — fica com o dono.
+- **As setas nos ciclos (item 117; revisões A2, A3 e A7 do item 33).** `hud.js navegarPad`: com o foco num ciclo ATIVO
+  (`data-ciclo` sem `aria-disabled`: a Duração e a Dificuldade), ← é o comando com v 'anterior' e → o comando sem v (o mesmo do
+  toque no terço da esquerda e no resto do botão); o foco fica. O teclado (as setas viram `menu-esq/dir`: `entrada.js MENU_TECLA`) e o
+  controle passam pelo mesmo caminho. `vizinho`: num ciclo ativo, ↓ vai ao próximo ciclo da mesma linha e ↑ ao anterior (a linha é
+  horizontal); chegando à linha por cima cai no 1º (a Duração), por baixo no último (a Dificuldade); no resto, a navegação espacial de
+  sempre. Travados (`ajustesFixos`: o pedido do TM), as setas movem o foco. A Ajuda (teclado e controle) diz isso. O item do 1º
+  nível: `escreverEstadoModo` escreve `<span class="estado-dur">4 min · </span>Normal` (o `matchMedia` do PC saiu); o CSS tira o
+  `span` no celular deitado abaixo de 720 px de largura (`html.tm`, "Partida e cenas": abaixo de 812) — onde "10 MIN · DIFÍCIL" (71 px)
+  cabe com o foco. A tela antes do jogo do celular: "2 × 4 min | Dif. Normal" (`prepartida.js textoDificuldade`, a curta).
+- **A câmera de bastidores (item 95).** `js/render/bastidores.js` (PURO: nenhum import; `BASTIDORES`, `distanciaBastidores`,
+  `tapando`, `assuntoBastidores(lista, id, bola)`, `fracaoBastidores(W, faixaDir, fade, cartaoEsq, saR)`, `caixaNaTela(pose, J, W, H,
+  projetar)` e `planoBastidores(suj, outros, {aspecto, sx, solidoEm}, saida)` → `{nome: 'bastidores', de, para, fov, rumo, tapando}`
+  ou null): a lente de 14° (vertical em 16:9; ≈ 98 mm) a 9,77 m dele (o quadro de 2,4 m no plano dele: o corpo inteiro com um palmo
+  de gramado), a 1,25 m de altura, o meio do quadro 0,72 m abaixo da cabeça; o rumo da lente é o 1º de `rumos` (35°, −35°, 55°, …,
+  180° em volta da FRENTE dele) com a lente fora dos sólidos (`solidoEm` com folga 0,4, sem o lado de fora), os raios lente → peito e
+  lente → joelhos sem atravessar nada (amostras a cada 12 cm: a placa tem 14) e ninguém a < 0,55 m do raio no chão; sem um assim, o
+  de menos gente no caminho; sem lugar, null. O ponto olhado gira de lado para ele cair na fração `sx` da largura (a conta do fov
+  fixo de 16:9 da `camera.js`). Chega com o `SOB.pausa` (antes dele, a TV parada; ao chegar com a pausa aberta, `redesenharPausa`).
+  `main.js`: `bastidoresAgora()` — ligado (`?bastidores=0` desliga), o módulo carregado, fora do online, com a pausa, a Ajuda ou o
+  Editar time abertos, fora da tela antes do jogo e do pré-jogo, das cenas (comemoração, substituição, cartão, intervalo/fim), do
+  replay, da disputa, do plano geral, da câmera do gol e do submenu Câmera do Livre —; no `desenharQuadro`, sem o anel do controlado,
+  a seta da troca, a do PRESSÃO e o relógio da mão; `planoDeBastidores(lista)`: o assunto (`assuntoBastidores`: o controlado — o
+  travado do TM —; sem ele, o mais perto da bola) DESENHADO (x, z, rumo, a cabeça da pose) e a fração da largura (`fracaoBastidores`
+  com as caixas da `.pausa-faixa` e do `#pausa-time`: o meio da janela entre a metade do degradê da faixa e o cartão; sem janela, o
+  meio entre o fim da parte cheia da faixa e o cartão); `cam.definirCinema(plano)` depois das câmeras das cenas e antes do
+  `cam.atualizar`; ao sair, `definirCinema(null)` (só sem cena nem disputa: essas se refazem) e `corteCamera` (a TV por corte); com
+  ele, as marcas do gramado, a linha de impedimento, a mira da bola parada e a `telaMira` ficam de fora, como nas cenas, e as cadeiras
+  3D de perto também, como na TV (`campo.atualizar(…, cam.deJogo || bastAtivo)`: a escolha delas pelos px pedia os blocos do fundo
+  que a lente longa amplia). Estático (o
+  mundo está parado): só os quadros da pausa parada do item 96. API: `__golaco.pausa.bastidores` ({ativo, id, rumo, tapando, sx, ms
+  — o tempo do plano —, ligado, carregado}), `pausa.ligarBastidores(v)`, `pausa.bastidoresTela()` (a caixa do assunto projetada).
+  Download inicial: +~7 KB (o `main.js`, o `hud.js`, o CSS e a Ajuda; as contas moram no módulo sob demanda).
+- **Testes**: `teste-pausa-tela` P6 (44 × 44 nas Opções de 844×390 e em todo nível de 932×430 — o entalhe do Pro Max, 59/21 — e
+  915×412 — Android, sem área segura —; as duas telas novas também no P1/P2/S5, no ?tm, na Ajuda e na queda), P11 (as setas pelo
+  teclado e pelo controle no PC, pelo controle na grade do celular, a linha travada; o item com a duração de 720/812 px em diante), P3
+  (refeito: o print é o dos bastidores) e P3b (novo: o close do controlado inteiro, ≥ 45% da altura, o meio dele na janela e o peito
+  fora do cartão onde há janela; a TV de volta por corte; no online, a TV); `teste-prepartida` L3b e `teste-prepartida-tela` E23/E24
+  ("Dif. Difícil", "Dif. Lenda"); `teste-bastidores` (Node, padrão: B1 o enquadramento, B2 o três-quartos da frente, B3 ninguém no
+  caminho, B4 a lente e os raios fora dos sólidos em 8 estádios × o campo inteiro e o goleiro na linha × 8 rumos, B5 a pureza, B6 o
+  assunto, a fração da tela e a caixa); `teste-desempenho-celular`
+  (os 2 quadros da abertura da pausa com e sem o close, intercalados, CPU 4×: 16 pares, a mediana da diferença de cada par: o quadro inteiro e a CPU
+  sem a GPU ≤ os da TV + 3 ms, as chamadas ≤ TV + 3; medido: a CPU +1,9 a +2,2 ms nos dois quadros, o quadro inteiro +1,0 ms, 26 → 23–24
+  chamadas: ~0,5 ms num celular de verdade, uma vez por abertura); `teste-carga` (o módulo no sob demanda).
 
 ## Estádio Total Match (02/12; a "Arena icônica TM"; complementa "Estádio de cada clube no pré-jogo" e "Estádios de forma genérica")
 Pedido do dono (02/12): "o estádio do total match podia ser bem mais legal né" → a "Arena icônica TM" (forma própria: arena
