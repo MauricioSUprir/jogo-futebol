@@ -9,7 +9,9 @@
 // CPU por quadro da análise semiautomática do impedimento no replay (12/10) e (item 128) a da comemoração por fase — os quadros
 // com a simulação ainda andando (até o gol + 149: o mundo, a pose dos 22 com o mocap e o anel do replay, mais a cena) × os da
 // cena sozinha: o excesso da comemoração mora nos primeiros (aqui, carga ~13: andando méd 7,6 ms, segurada 3,3, jogo 4,4); (item 96) o
-// quadro inteiro com a pausa fechada × aberta (o 3D parado com ela aberta); (item 83) o relógio do placar por quadro.
+// quadro inteiro com a pausa fechada × aberta (o 3D parado com ela aberta); (item 83) o relógio do placar por quadro; (item 95, meta) os
+// 2 quadros da abertura da pausa com a câmera de bastidores × com a TV parada (a CPU sem a GPU e as chamadas de desenho; o desenho do
+// SwiftShader, informativo).
 //   node tools/teste-desempenho-celular.mjs [--raiz <pasta do jogo>] [--segundos 30] [--cpu 4]
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
@@ -192,6 +194,59 @@ try {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     meta(`INFO (item 96) a pausa aberta (CPU ${CPU}×): o quadro inteiro com o desenho, fechada × aberta`,
       `fechada méd ${f2(pz.fechada.media)} · p95 ${f2(pz.fechada.p95)} ms → aberta méd ${f2(pz.aberta.media)} · p95 ${f2(pz.aberta.p95)} ms`, 'informativo (a aberta ~0: só o som)', true);
+  }
+  // (item 95) a câmera de bastidores da pausa: os 2 quadros que a pausa desenha ao abrir (depois, o 3D parado do item 96) com o close
+  // do controlado × com a TV parada (a de antes; ?bastidores=0), CPU 4×, 16 aberturas de cada, intercaladas: a CPU sem o desenho da GPU (a mesma
+  // régua do 1º item: medirQuadro — a pose, a câmera, o plano dos bastidores, os jogadores, a torcida, as marcas) e, à parte, o desenho
+  // (renderer.render: aqui o SwiftShader, CPU pura — cresce com os pixels pintados, não diz o custo numa GPU de verdade) e as chamadas
+  // e os triângulos do quadro. Meta (16 pares; a mediana das diferenças de cada par): o quadro inteiro dos bastidores (a CPU + o desenho)
+  // ≤ o da TV + 3 ms, a CPU sem a GPU ≤ a da TV + 3 ms (a CPU 4×: ~0,5 ms num celular de verdade, só nos 2 quadros de cada abertura) e as chamadas ≤ as da TV + 3. Medido
+  // no PR (a máquina com outros testes), duas rodadas: a CPU 3,45 → 4,65 e 3,10 → 4,80 ms (o plano dos bastidores, 0,10–0,20 ms; o
+  // resto é o assunto de perto e a torcida pela lente nova) e o desenho 8,80 → 6,50 e 4,40 → 3,95 ms: o quadro inteiro 12,25 → 11,15
+  // e 7,50 → 8,75 ms (por isso a meta em ms: a proporção deu 0,91 e 1,17 ×)
+  {
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+    const bt = await pg.evaluate(() => {
+      const g = window.__golaco;
+      if (!g.pausa?.ligarBastidores) return null;
+      g.reiniciar({ modo: 'partida', semente: 4 });
+      for (let i = 0; i < 120; i++) g.relogio.avancar(1000 / 60, { desenhar: i % 20 === 19 });
+      // (as aberturas INTERCALADAS — TV, close, TV, close… —: a carga da máquina, que muda no meio da medida, pesa igual nos dois; a
+      // meta é pela mediana das diferenças de cada PAR — o close menos a TV logo antes dele —, que tira a carga que anda devagar)
+      const N = 32, M = [false, true].map(() => ({ cpu: [], des: [], plano: [], cham: 0, tri: 0, ativo: 0 }));
+      for (let k = 0; k < N; k++) {
+        const liga = k % 2 === 1, x = M[liga ? 1 : 0];
+        g.pausa.ligarBastidores(liga);
+        g.fecharMenu(); g.relogio.avancar(1000 / 60, { desenhar: true });
+        g.abrirMenu();
+        // (o layout da pausa que acabou de abrir fora da conta, nos dois: com a TV o navegador o faz depois do quadro; com o close a
+        // página lê as caixas da faixa e do cartão — o lugar dele na tela — e o faria dentro dela)
+        void document.body.offsetHeight;
+        g.medirQuadro({ zerar: true });
+        g.relogio.avancar(1000 / 60, { desenhar: true }); g.relogio.avancar(1000 / 60, { desenhar: true });
+        const r = g.medirQuadro({ zerar: true }), b = g.pausa.bastidores;
+        x.cpu.push(r.cpu.media); x.des.push(r.desenho.media); if (liga) x.plano.push(b?.ms ?? 0);
+        const e = g.estado(); x.cham = e.desenhoChamadas; x.tri = e.desenhoTriangulos; x.ativo += b?.ativo ? 1 : 0;
+      }
+      g.fecharMenu();
+      g.pausa.ligarBastidores(true);
+      const res = v => { const b = v.slice().sort((a, c) => a - c); return b.length ? { media: b.reduce((a, c) => a + c, 0) / b.length, mediana: b[Math.floor(b.length / 2)], p95: b[Math.floor(b.length * 0.95)] } : null; };
+      const fim = x => ({ cpu: res(x.cpu), des: res(x.des), plano: res(x.plano), cham: x.cham, tri: x.tri, ativo: x.ativo });
+      const dif = (a, b) => res(a.map((v, i) => v - b[i]));
+      const tot = x => x.cpu.map((v, i) => v + x.des[i]);
+      return { n: N / 2, tv: fim(M[0]), ba: fim(M[1]), dCpu: dif(M[1].cpu, M[0].cpu), dTot: dif(tot(M[1]), tot(M[0])) };
+    });
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    const tx = x => `CPU méd ${f2(x.cpu.media)} · mediana ${f2(x.cpu.mediana)} · p95 ${f2(x.cpu.p95)} ms${x.plano ? ` (o plano dos bastidores: mediana ${f2(x.plano.mediana)} ms)` : ''}, desenho (SwiftShader) mediana ${f2(x.des.mediana)} ms, ${x.cham} chamadas, ${(x.tri / 1000).toFixed(1)} mil triângulos`;
+    if (!bt) meta('(item 95) a câmera de bastidores na pausa (CPU 4×)', 'sem a câmera (__golaco.pausa.ligarBastidores)', 'existe', false);
+    else meta(`(item 95) a câmera de bastidores na pausa (CPU ${CPU}×): os 2 quadros da abertura com o close × com a TV parada`,
+      `TV: ${tx(bt.tv)} → bastidores (${bt.ba.ativo}/${bt.n} aberturas, intercaladas com as da TV): ${tx(bt.ba)}; por par (o close − a TV): a CPU mediana ${f2(bt.dCpu.mediana)} ms, o quadro inteiro (CPU + desenho) mediana ${f2(bt.dTot.mediana)} ms`,
+      `por par, as medianas: o quadro inteiro e a CPU ≤ + 3 ms; chamadas ≤ TV + 3; o close em ${bt.n}/${bt.n}`,
+      // (em ms e por PAR, não a proporção das medianas: o desenho do SwiftShader muda de uma rodada para outra — 8,8 e 4,4 ms na TV
+      // — e, com a máquina carregada, a CPU da TV ia de 2,4 a 3,5 ms entre rodadas; a proporção do quadro inteiro deu 0,91 e 1,17 ×.
+      // Por par, a CPU do close fica +1,9 a +2,2 ms nos DOIS quadros — não é o corte —: o plano 0,2, os jogadores +0,1 a +0,4, o resto
+      // a câmera e a torcida pela lente nova; ~0,5 ms num celular de verdade, uma vez por abertura: a meta deixa 1 ms de folga)
+      bt.ba.ativo === bt.n && bt.ba.cham <= bt.tv.cham + 3 && bt.dCpu.mediana <= 3 && bt.dTot.mediana <= 3);
   }
   // INFORMATIVO (item 83): o custo do relógio do placar no celular (CPU 4×) — o hud.relogio a cada quadro, com o segundo andando
   // 11,25 por segundo real (a escrita no DOM ~11 vezes por segundo) e o layout que ela pede (forçado no mesmo quadro: o pior caso)

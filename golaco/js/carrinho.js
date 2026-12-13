@@ -295,6 +295,8 @@ export function montarCarrinho(j, tick, opc = {}) {
     // o carrinho da PESSOA (o botão: defesa.js carrinho grava true): só ele derruba quem sofre o contato (item 76) e tem a perna
     // sólida para a bola morta (item 79); o da IA (item 75) fica como antes — a partida IA × IA não muda
     pessoa: false,
+    // quem viu o aperto do carrinho da pessoa (os ids; defesa.js carrinho grava, esquivaCarrinho lê: item 80); null no da IA
+    veem: null,
   };
   // 1) a direção pedida (opc.dir: a da IA, defesa.js carrinhoIA — no lugar do analógico)
   let ux, uz;
@@ -709,7 +711,7 @@ export function montarQueda(j, tick, opc) {
     // pose da queda sai dela em `misturaIni` s (anim.js poseQueda), sem salto das mãos e da cabeça; sem ela, nada
     sup0: null,
     // (os campos do deslize, neutros: defesa.js pula a queda na perna na bola, no homem e no 'fora')
-    frente: 1, bola: -1, homem: null, desarmou: -1, tChao: 0, mirou: false, pessoa: false,
+    frente: 1, bola: -1, homem: null, desarmou: -1, tChao: 0, mirou: false, pessoa: false, veem: null,
   };
   const p0 = opc.pose0;
   if (p0) {

@@ -2,7 +2,7 @@
 
 > Resumo da `golaco/FILA.md` (lá estão o status, a evidência e o plano de cada item).
 > **Como funciona:** o dono escolhe a categoria; nada começa sem o aval dele. Cada item vira um PR.
-> Atualizado em 12/12. Ordem do dono (01/12): **"B e E, depois G, e o resto"**.
+> Atualizado em 13/12. Ordem do dono (01/12): **"B e E, depois G, e o resto"**; em 13/12 ele aprovou a F inteira (**"faz o f"**).
 
 **Legenda:** 🆕 pedido novo (23/10 ou 29/10) · 🔎 achado na entrega do carrinho, da faixa de baixo, do placar, da câmera, da mira (02/11) ou da pausa e da tela antes do jogo (04/11) ou da escalação em pé, da foto do autor e do tempo de jogo e da dificuldade (05/11) ou do clássico e do CI do #621 (06/11) · ⏳ espera o seu aval para começar · ⭐ prioridade pedida pelo dono · ⚙️ muda as partidas (os lances do jogo) · ✅ entregue
 
@@ -95,7 +95,7 @@
 
 ---
 
-## 📱 F. Telas, HUD, câmera e controles — ~35 h a fazer (~27 h esperam o seu aval ⏳)
+## 📱 F. Telas, HUD, câmera e controles — ~16 h a fazer ⚙️ *(escolhida em 13/12)*
 
 | nº | o que é | horas |
 |---|---|---|
@@ -114,36 +114,36 @@
 | 124 | ✅ **A tela antes do jogo no lugar da janela "Jogar em 3D / Simular"**, em todos os modos do TM: o "Jogar" abre o estádio 3D direto na tela antes do jogo (também a Partida de Base, com 11 ou mais); "Simular partida" fecha o 3D e o TM simula lance a lance, como sempre, com a escalação que a tela mostrou (o Personalizar vale); em pé, a tela "Gire o celular" também tem o "Simular partida"; na Config, "Tela antes do jogo" ou "Sempre simular" (a escolha antiga virou a tela uma vez); sem WebGL 2 simula, com um aviso; o "Simular direto" da Partida rápida simula sem o 3D (até o item 130: saiu, o "Jogar" abre a tela); o X do carregamento agora funciona; o "Simular o resto" da pausa continua no 3D (#620) | 8 |
 | 35 | ✅ **Clássico mais pegado**: no clássico (o TM manda quem é rival de quem) os jogadores da IA dos DOIS times entram mais no bote e o batido segura mais quem escapa; o árbitro é o mesmo. Contra você: a IA faz +23–31% de faltas e leva +32% de amarelos, entra +12% no bote e você chuta ~12% menos (a versão anterior tirava 34% dos seus chutes); seus companheiros entram mais no bote, mas não seguram (o cartão seria seu); na IA × IA (o Simular o resto): botes +47%, faltas +34–38%; gols e chutes do jogo iguais; o seu jogador não muda (o bote dele é o botão) (#619) | 9 |
 | 119 | ✅ O teste da pressão também com o clássico, pareado e informativo (#674) | 1 |
-| 120 | 🔎 ⏳ Cartão sem falta no clássico (reclamação, conduta): seria do árbitro | 4 |
-| 121 | 🔎 ⏳ O bote fisicamente mais forte no clássico (chegar mais rápido: mais falta por contato) | 3 |
+| 120 | 🔎 Cartão sem falta no clássico (reclamação, conduta): seria do árbitro | 4 |
+| 121 | 🔎 O bote fisicamente mais forte no clássico (chegar mais rápido: mais falta por contato) | 3 |
 | 123 | ✅ O tempo do teste do clássico no CI, pelo log (#674) | 0,2 |
 | 76 | ✅ **Quem sofre o seu carrinho cai e levanta**: tropeça, cai de bruços (ou sentado, se for derrubado para trás), apoia nos braços e levanta em ~2,5 s; a bola do pé dele fica solta (#678) | 8 |
-| 80 | 🔎 ⏳ Carrinho: menos falta antes da bola (o atacante pular o carrinho, ou o contato colado na bola contar como bola primeiro) | 6 |
+| 80 | ✅ Carrinho: menos falta antes da bola — quem vê o seu carrinho chegando pula a sua perna e segue com a bola; quem está de costas ou é pego em cima da hora ainda leva a falta (#695) | 6 |
 | 79 | ✅ Carrinho: depois do apito, até a cobrança ser montada, a bola não passa mais por dentro de quem está deitado (#678) | 3 |
 | 82 | ✅ O gol e o cartão nos acréscimos com "45+2'" na tarja das cenas e nas faixas do Simular (o resultado no TM não muda) (#674) | 1,5 |
 | 83 | ✅ O espaço da tela medido em 19 celulares, com e sem entalhe e com a letra do aparelho: todos dentro (o mais apertado, 10,95% de 11%); o relógio custa 0,03 ms por quadro (#674) | 2 |
 | 85 | ✅ A câmera nova também na câmera aproximada, na janela em pé do PC e no replay fechado: a bola quase nunca sai do quadro (9% → 0,3%) e o gol aparece com a bola na área (#674) | 4 |
 | 86 | ✅ Modo Livre com a câmera alta e perto: a bola alta não sai mais do quadro (4,6% → 0,5%) (#674) | 2 |
-| 87 | 🔎 ⏳ Falta da IA de 30 a 35 m do gol no celular: a área não cabe inteira (a bola e o gol, sim) — abrir o plano só nessa cobrança, ou deixar | 2 |
+| 87 | ✅ A falta da IA de 30 a 35 m do gol no celular agora mostra a área inteira: a câmera se afasta só o necessário, com um corte, quando a falta é montada, e volta com outro corte no chute (os jogadores ficam um pouco menores só nessa hora) (#693) | 3 |
 | 88 | ✅ Tiro de meta nas telas baixas: a bola fica fora dos botões (#674) | 2 |
 | 89 | ✅ A bandeira colada na câmera do escanteio de lá já estava resolvida; conferida também no Modo Livre (#674) | 2 |
 | 90 | ✅ Na montagem da sua falta ou escanteio, o botão grande já é o CHUTE desde o apito (#674) | 1,5 |
 | 91 | ✅ As marcas no gramado (onde a bola alta cai e as opções do lateral) com a cara da mira: verde do TM, contorno, nada amarelo (#674) | 2 |
 | 94 | ✅ A "Ajuda e controles" dentro da pausa, com as abas Teclado · Controle · Toque (abre na do aparelho em uso); só a lista rola (#674) | 3 |
-| 95 | 🔎 ⏳ Atrás da pausa, um close do seu jogador (a câmera de "bastidores" do FC 24) no lugar do jogo parado na TV — opcional | 4 |
+| 95 | ✅ **Atrás da pausa, um close do seu jogador**, como a câmera de "bastidores" do FC 24: de perto, de corpo inteiro, de frente, com a torcida grande e macia ao fundo (no lugar do jogo parado na TV); ao voltar ao jogo, a câmera normal volta na hora. No online, onde o jogo continua andando, fica a câmera normal (#694) | 7 |
 | 96 | ✅ Com a pausa aberta o jogo parado não é mais redesenhado a cada quadro (economiza bateria) (#674) | 2 |
 | 97 | ✅ O "C" do capitão nas fichas do campinho da pausa, o mesmo da fila do pré-jogo (o fôlego fica para quando houver cansaço) (#674) | 1,5 |
-| 99 | 🔎 ⏳ Os botões da pausa no celular com 44 px de altura onde couber (hoje de 28 a 44; o padrão da Apple é 44) | 1,5 |
-| 102 | 🔎 ⏳ O fundo da tela antes do jogo escuro e desfocado como o do FC (hoje a cidade ou o estádio aparecem nítidos atrás do campinho) | 3 |
+| 99 | ✅ **Os botões da pausa no celular com 44 px de altura** (o padrão da Apple) onde couber: nos celulares maiores (iPhone Pro Max/Plus, Androids grandes) em toda a pausa, e nas Opções a partir do tamanho de um iPhone comum; nos celulares menores a lista continua como estava, para caber sem rolar (#694) | 2,5 |
+| 102 | 🔎 O fundo da tela antes do jogo escuro e desfocado como o do FC (hoje a cidade ou o estádio aparecem nítidos atrás do campinho) | 3 |
 | 103 | ✅ O nome de cada jogador junto do disco na Visão tática, sem encostar (no PC e nos celulares maiores) (#674) | 2 |
 | 104 | ✅ O selo grande da competição no alto da tela antes do jogo no PC (#674) | 2 |
 | 105 | ✅ O Editar time com a cara da tela antes do jogo: as cartas com a moldura e a cor da raridade, a nota, o busto na camisa do time (no PC) e a letra do TM (#674) | 5 |
 | 106 | ✅ **A tela antes do jogo aparece enquanto o estádio 3D carrega**: ~0,3 s depois de a página do 3D abrir (antes, 3–4 s no navegador dos testes, só com o estádio pronto), com um fundo escuro e o Simular partida, a Visão tática e o Personalizar já valendo; o Jogar e o ≡ mostram uma barrinha de carga dentro do botão e voltam sozinhos quando o estádio fica pronto; no TM o X e o "Abrindo o estádio 3D…" saem assim que a tela aparece e, no Simular, o 3D some na hora (antes ficava ~2,4 s à vista) (#635) | 4 |
 | 110 | ✅ A foto da edição pro nas cartas da escalação do pré-jogo, no PC (no celular não cabe) (#674) | 2 |
-| 112 | 🔎 ⏳ A foto enquadrada uma a uma pelo rosto, para a camisa de outro clube não aparecer (hoje o pé da foto escurece, mas as listras logo abaixo do queixo ainda aparecem) | 3 |
-| 116 | 🔎 ⏳ Separar mais o Lenda do Difícil: no placar os dois quase empatam (1,07 × 1,2 gol da IA por partida); o Lenda aperta mais, mas não cria chances melhores | 3 |
-| 117 | 🔎 ⏳ Na pausa, ← e → mudando a duração e a dificuldade também no teclado e no controle (hoje voltar um valor é só tocar no lado esquerdo do botão), a duração à vista no celular e "Dif. Normal" na tela antes do jogo do celular | 1,5 |
-| 118 | 🔎 ⏳ O TM usar a dificuldade e a duração da partida 3D (pontos e recompensas por dificuldade; hoje o resultado já traz as duas e o TM não usa) | 3 |
+| 112 | ✅ A foto do autor do gol e as fotos das fichas da tela antes do jogo enquadradas uma a uma pelo rosto: a cabeça e o pescoço, como nas cartas da EA, e a camisa de outro clube quase some (antes, uma em cada quatro fotos mostrava muita camisa; agora quase nenhuma) (#693) | 4 |
+| 116 | 🔎 Separar mais o Lenda do Difícil: no placar os dois quase empatam (1,07 × 1,2 gol da IA por partida); o Lenda aperta mais, mas não cria chances melhores | 3 |
+| 117 | ✅ **Na pausa, ← e → mudam a duração e a dificuldade** também no teclado e no controle (↑ e ↓ passam de uma para a outra), a duração aparece ao lado do nível no item "Modo de jogo" nos celulares onde cabe ("4 MIN · NORMAL") e a tela antes do jogo do celular diz "Dif. Normal" (#694) | 2,5 |
+| 118 | 🔎 O TM usar a dificuldade e a duração da partida 3D (pontos e recompensas por dificuldade; hoje o resultado já traz as duas e o TM não usa) | 3 |
 | 125 | ✅ **Fontes mais legais, o campinho da pausa maior e as telas do 3D mais caprichadas**: a letra da carta do TM (condensada, esportiva) nos títulos, menus, números e nomes e a Inter no texto, em todas as telas do 3D (pausa, submenus, Editar time, tela antes do jogo, escalação, cenas, faixas, "GOL!", replay, placar do TM); na pausa a lista com o destaque animado e o campinho do seu time ~1,5× maior no PC e ~1,3× no celular, com a formação grande dentro do campo, os nomes em maiúsculas e "você" em destaque; o Editar time maior no PC e nenhuma letra abaixo de 11 px; sem crescer o download do começo (#621) | 12 |
 | 126 | ✅ **Cartão do autor do gol menor e no canto de baixo**: embaixo à direita (no celular, logo acima do "Pular", que fica no mesmo lugar do replay), ~4× menor no PC e ~2× no celular, o nome em maiúsculas e inteiro também no celular pequeno; nunca em cima do autor nem dos outros jogadores (#621) | 3 |
 | 129 | ✅ **O menu aberto no online não pula mais o replay nem a comemoração** (dono, 06/11: "corrige"): como na cena de substituição, a cena segue andando com o menu, a Ajuda ou o Editar time abertos e as teclas e botões são do menu — P/Start e Esc fecham, H abre a Ajuda, Enter e o A do controle apertam o botão em foco; depois de fechar, um aperto novo pula como antes (antes o P, o H, o Enter, o J e o A pulavam a cena e às vezes deixavam o menu aberto); fora do online nada muda (#630) | 0,5 |
@@ -544,11 +544,37 @@
     - a foto do Jerry St. Juste era de um jogador do Salzburg e saiu do TM; ele mostra a silhueta (dá para pôr a foto certa dele);
     - a foto repetida do Mees Hilgers e 5 fotos do Twente de jogadores que não estão no elenco ficaram no TM, sem rosto (dá para tirar);
     - o cabelo dos 188 pela foto, conferido olhando, com os castanhos que saíam pretos clareados (dá para usar o visual do TM).
+71. 📸 A foto enquadrada pelo rosto e a falta de longe na TV (#693): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - o rosto ocupa 0,40 da largura da foto e o queixo fica a 0,72 da altura (dá para pôr o rosto um pouco maior, mas o alto do cabelo saía do quadro na maioria das fotos);
+    - a foto sempre cobre o quadro inteiro, mesmo quando o queixo fica mais baixo (dá para deixar o fundo do cartão aparecer embaixo);
+    - 17 fotos sem um rosto confiável ficam como antes (dá para aceitar 13 delas, quase todas nucas, perfis ou o rosto de outro jogador);
+    - as cartas da escalação do pré-jogo no PC ficaram como estão (dá para enquadrar também, ~1 h);
+    - na falta de 30 a 35 m a câmera se afasta até 1,25 vez, e os jogadores ficam um pouco menores só nessa hora (dá para limitar a 1,15, mas as faltas centrais de 33 a 35 m ficam sem a área inteira; ou não afastar);
+    - vale também no PC quando a área não cabe, o que é raro (dá para deixar só no celular).
+72. ⏸️ A pausa com os botões de 44 px, as setas e o close do seu jogador (#694): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - os botões com 44 px só onde cabem (em toda a pausa nos celulares grandes e nas Opções a partir do tamanho de um iPhone comum; nos menores, como estava) — dá para ter 44 px em todo celular tirando um item do 1º nível (por exemplo a Ajuda para dentro das Opções);
+    - no teclado e no controle, ← e → mudam a duração e a dificuldade e ↑ e ↓ passam de uma para a outra (dá para pôr as duas em linhas separadas, mas no celular pequeno o "Modo de jogo" rolaria);
+    - a duração aparece junto do nível no item "Modo de jogo" nos celulares a partir de 720 px de largura (dá para mostrar só o nível, como antes);
+    - a tela antes do jogo do celular diz "Dif. Normal" (dá para mostrar o nível só quando não for o Normal);
+    - o close do seu jogador atrás da pausa é uma imagem parada (dá para a câmera andar devagar, mas aí a pausa gasta bateria de novo) e não vale no online, onde o jogo continua (nos celulares pequenos ele fica atrás do degradê, como o jogo de antes).
+73. 🦵 O atacante que pula o seu carrinho (#695): feito com as escolhas abaixo (não havia recomendada). Cada uma tem alternativa:
+    - quem conduz pula a perna, em vez de contar como "bola primeiro" o contato que vem até 50 ms antes da bola (essa outra mexeria em só 3 de 104 faltas e julgaria bola primeiro um contato que veio antes dela);
+    - só pula quem VÊ o carrinho chegando (de frente ou de lado, a até 8 m); de costas, protegendo a bola, leva a falta (dá para todos pularem);
+    - o tempo de reação é o do goleiro ao chute, 0,19 a 0,25 s (dá para ser mais lento, com menos pulos);
+    - o pulo é automático, sem botão, também para você quando conduz no online (dá para ter um botão próprio, mas não cabe na tela do celular);
+    - quem leva a perna no pulo cai (dá para só marcar a falta);
+    - vale só contra o SEU carrinho: o carrinho da IA continua como antes, e a partida IA × IA não muda (dá para valer também contra a IA).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🦵 Quando você dá carrinho, o atacante que vê você deslizando na direção dele pula por cima da sua perna e segue com a bola, como um jogador de verdade. Quem está de costas, ou é pego em cima da hora, continua levando a falta. No teste de carrinhos, a falta caiu de 34% para 26% (de 30% para 15% quando você desliza de mais longe) (item 80, #695).
+- ⏸️ Atrás da pausa, um close do seu jogador de corpo inteiro, como a câmera de "bastidores" do FC 24, com a torcida grande e macia ao fundo; ao voltar ao jogo, a câmera normal volta na hora, e no online fica a de sempre (item 95, #694).
+- 👆 Os botões da pausa no celular com 44 px de altura, como pede a Apple, em toda a pausa nos celulares grandes e nas Opções a partir do tamanho de um iPhone comum; nos menores, como estava, para nada rolar (item 99, #694).
+- 🎮 No teclado e no controle, ← e → mudam a duração e a dificuldade na pausa (↑ e ↓ passam de uma para a outra); a duração aparece junto do nível no item "Modo de jogo" onde cabe, e a tela antes do jogo do celular diz "Dif. Normal" (item 117, #694).
+- 📸 A foto do jogador no gol e nas fichas antes do jogo (a versão de teste) agora é enquadrada pelo rosto de cada foto: a cabeça e o pescoço no mesmo lugar em todas, como nas cartas da EA, e a camisa de outro clube que aparecia em muitas fotos quase sumiu (antes, uma em cada quatro mostrava muita camisa; agora, quase nenhuma) (item 112, #693).
+- 🎥 Na falta da IA de longe (30 a 35 m do gol), no celular, a câmera mostra a área inteira: ela se afasta só o necessário com um corte quando a falta é armada e volta com outro corte no chute (item 87, #693).
 - 🙂 Os rostos reais da Eredivisie (a versão de teste): 14 jogadores ganharam o rosto e o formato da cabeça tirados de fotos livres, entre eles Dušan Tadić, Marc-André ter Stegen, Daley Blind, Sergiño Dest, Viktor Tsyhankov, Tjaronn Chery, Mika Mármol e Casper Widell. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, também dentro do jogo, e o cabelo dos 188 jogadores foi conferido olhando a foto de cada um (os castanhos que saíam pretos ficaram castanhos). A Eredivisie tem poucas fotos livres de frente e com boa luz: quem não tem uma foto de frente, nítida e com o tom certo segue com a cabeça de sempre. Também saiu do Total Match a foto do Jerry St. Juste, que era de um jogador do Salzburg; ele mostra a silhueta até ganhar a foto certa (item 54, #692).
 - 🙂 Os rostos reais da Liga Argentina (a versão de teste): 17 jogadores ganharam o rosto e o formato da cabeça tirados de fotos livres, entre eles Leandro Paredes, Marcos Rojo, Sebastián Driussi, Enner Valencia, Iván Marcone, Marco Ruben, José Sosa, Franco Vázquez, Hernán Galíndez e Emanuel Mammana. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, e o cabelo dos 119 jogadores foi conferido olhando a foto de cada um. Quem não tem uma foto livre de frente, nítida e com o tom certo segue com a cabeça de sempre (entre eles Otamendi, Di María e Muslera). Também saíram do Total Match 9 fotos da liga argentina que eram de outras pessoas: um jogador de rúgbi, um de beisebol, um senhor de terno, duas fotos antigas (de 1954 e de 1972) e quatro homônimos, entre eles o goleiro chileno Claudio Bravo e o Santiago Solari que jogou no Real Madrid; esses jogadores mostram a silhueta até ganharem a foto certa (item 54, #691).
 - 🙂 Os rostos reais da Ligue 1 (a versão de teste): 24 jogadores ganharam o rosto e o formato da cabeça tirados de fotos livres, entre eles Kvaratskhelia, Vitinha, Safonov, Eric Dier, Morgan Sanson, Elye Wahi, Jonathan Clauss, Moïse Bombito, Yvon Mvogo e Musa Al-Taamari. Cada rosto se parece mais com o próprio jogador do que com qualquer outro da liga, e o cabelo dos 245 jogadores foi conferido olhando a foto de cada um. A Ligue 1 tem muitas fotos de lado, de cima ou com outra luz: quem não tem uma foto de frente, nítida e com o tom certo segue com a cabeça de sempre. Também saíram do Total Match 8 fotos da Ligue 1 que eram de outras pessoas: um jogador de beisebol, um senhor de beca numa universidade, três homônimos (um deles do Levante, de 2013) e três recortes que mostravam outro jogador; esses jogadores mostram a silhueta até ganharem a foto certa. E saiu a foto do Ethan Mbappé, que foi apagada do site de fotos livres e não tem mais a licença conferida (item 54, #690).

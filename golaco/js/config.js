@@ -1960,6 +1960,31 @@ export const DEFESA_HUMANO = {
       cotovelo: 0.05,         // m — a altura do cotovelo apoiado (o antebraço deitado no chão: raio 0,04) — desenho
       misturaIni: 0.2,        // s — o corpo de cima sai da pose normal do contato (as mãos e a cabeça sem salto) — desenho
     },
+    // A ESQUIVA de quem vê o carrinho da PESSOA chegando (item 80; defesa.js esquivaCarrinho, cabeceio.js planejarEsquiva;
+    // contrato "Carrinho (item 34)", parte "A esquiva"; PESQUISA-ETAPA4.md §23): o adversário de linha de pé que VIU o aperto (a
+    // quem desliza a ≤ `visao` rad do rumo dele e a ≤ `alcance` m: por trás ele não vê — Andersen et al. 2004, BJSM 38:626, "the
+    // exposed player seemed to be unaware of the opponent"; Fuller et al. 2004: por trás é onde mais sai falta) pula a perna
+    // que chega, no último momento em que os pés ainda passam por cima dela: o pulo do cabeceio (j.cab) sem a cabeça na bola,
+    // com o quadril subindo `h` m e os pés `dobra` m além dele (os joelhos encolhidos), com a velocidade que ele tinha. Só depois
+    // da reação (`reacao` s do aperto, pela agilidade 40 → 90: a do goleiro ao chute, 0,19–0,25 s, PESQUISA-ETAPA2) e só se o pé chega a
+    // `livre` m acima do tornozelo de pé antes da perna; a perna prevista pelo quadro (puro no tempo) e as pernas dele pela pose
+    // de agora levada pela velocidade, até `prever` s, a ≤ `zona` m; o meio do voo no meio da passagem. A falta continua pela
+    // Regra 12 quando ele não pula a tempo (o C6). Sem sorteio. Wyscout 2017/18 (o canhão C do teste-carrinho): falta em 19,8%
+    // dos carrinhos contra o condutor — o resto é o condutor que escapa sem a bola tocada. Calibração: `h`, `dobra`, `livre`,
+    // `zona`; desenho: o tronco sem ir à bola. Na triagem (24 estados do canhão) a altura quase não mexe (h 0,18 / 0,22 / 0,25 m:
+    // faltas do condutor 116 / 113 / 117, a base 132): o que sobra é quem não tem tempo de reagir
+    esquiva: {
+      visao: 1.8,             // rad — meio campo de visão a partir do rumo (103°: a frente e o lado; por trás, não) — estimativa
+      alcance: 8,             // m — quem desliza mais longe que isto no aperto não entra na conta dele — calibração
+      reacao: [0.25, 0.19],   // s — do aperto ao 1º salto possível, pela agilidade 40 → 90 (ruim → bom): a do goleiro ao chute (GOLEIRO.reacao)
+      h: 0.18,                // m — o quadril sobe isto (voo de 0,4 s: 2·√(2h/g) ≥ CABECEIO.vooMin) — calibração
+      dobra: 0.25,            // m — os pés sobem isto a mais que o quadril no meio do voo (os joelhos encolhidos) — desenho
+      livre: 0.25,            // m — o tornozelo tem de estar isto acima do de pé quando a perna chega — calibração
+      zona: 0.05,             // m — a perna prevista a até isto das pernas DESENHADAS dele (a pose de agora levada pela velocidade) — calibração
+      prever: 0.75,           // s — até quando a perna é prevista
+      braco: 0.6,             // os braços abrem isto do do pulo do cabeceio (o equilíbrio no ar) — desenho
+      folga: 0.3,             // s — depois do pouso, o corpo dele ainda passa de quem está no chão sem a trombada dos discos — desenho
+    },
   },
   // PRESSÃO (segurar): grava m.pedidoPressao[time] = tick (contrato da Parte 0); o pedido vale até `validade` s depois do
   // último passo com o botão, só com o time defendendo (a retomada o encerra: defesa.js pressaoPedida/encerrarPressao).

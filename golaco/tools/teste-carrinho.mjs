@@ -100,6 +100,13 @@
 //     não calibram a física nem a Regra 12 (a mistura do canhão é arbitrária). C6 (reprova): antes da bola com f ≥ 1,5 m/s
 //     falta ≥ 85% (chance 0,95); de frente tocando a bola primeiro ≤ 15%; sem contato no homem 0 (exato); por chegada
 //     informativo (Fuller 2004: frente / lado / trás). C7: nenhum NaN; o Modo Livre (3 estados × 36): nenhuma falta.
+//  Q. a ESQUIVA (item 80; no canhão C; na base reprova com "não existe"): quem viu o aperto do carrinho da pessoa pula a perna que
+//     chega. Q0 o plano da pessoa traz o `veem`; Q1 o condutor pula (≥ 20 em 16 estados); Q2 só quem viu o aperto (exato); Q3
+//     nunca antes da reação (exato); Q4 com os pés no alto (do tick K ao 2·NR − K do voo) a perna não o pega (≤ 5%, pela prova; o
+//     contato no pouso, informativo); Q5 a pelve desenhada de quem pula não salta mais de 0,1 m por tick (o pulo do cabeceio na
+//     partida: p99,9 0,188 m); Q6 PAREADO — cada caso roda também sem a esquiva (a cópia logo depois do aperto com o `veem`
+//     vazio): as faltas do carrinho que ela evita passam das que ela cria pela prova do sinal (p < 5%); o C4 com e sem ela e pela
+//     visão do condutor, informativos contra a Wyscout.
 //  D. a Regra 12 em contatos MONTADOS (a partida em jogo com os outros longe; o carrinho em andamento e o adversário sobre a
 //     perna da bola; o contato do fim do passo chamado direto, com o gerador numa semente achada): D1 chanceFaltaCarrinho =
 //     a tabela C.1 (exato); D2 DOGSO fora da área vermelho, na área tentando a bola pênalti + amarelo, sem intenção pênalti +
@@ -147,6 +154,7 @@
 //   node tools/teste-carrinho.mjs --detalhe    (a tabela por entrada, cada caso do A9 e os encontros do C1 sem toque)
 //   node tools/teste-carrinho.mjs --estados N  (os estados do canhão C; padrão 16 — com poucos, C1/C6 não têm amostra)
 //   node tools/teste-carrinho.mjs --par 1      (sem o processo filho do canhão)
+//   node tools/teste-carrinho.mjs --json-c <arquivo> (grava os casos do canhão C, para medir fora do teste)
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -254,6 +262,24 @@ function dPernaBola(q, k, p) {
   }
   return d;
 }
+// (item 80) as pernas DESENHADAS de quem pula × as do quadro do carrinho: a menor folga (as cápsulas do SEGMENTOS, o maior raio)
+const SEG_PERNAS_C = A.SEGMENTOS.map(sg => [sg[0], sg[1], Math.max(sg[2], sg[3])])
+  .filter(sg => [A.J.joelhoE, A.J.tornozeloE, A.J.pontaE, A.J.joelhoD, A.J.tornozeloD, A.J.pontaD].includes(sg[1]));
+const _poseEsq = new Float32Array(A.NJ * 3), _ssEsq = {}, PELVE_C = A.J.pelve * 3;
+/** A pose de o no mundo w (em _poseEsq) e a menor folga das pernas dela às do quadro q. */
+function folgaEsquiva(w, o, q) {
+  const Pp = A.pose(o, w, _poseEsq);
+  let g = Infinity;
+  for (let k = 0; k < 2; k++) for (let i = 0; i < 3; i++) {
+    const a = K.juntaPerna(q, k, i, false), b = K.juntaPerna(q, k, i, true), r = K.RAIOS_PERNA[i];
+    for (const sg of SEG_PERNAS_C) {
+      const a3 = sg[0] * 3, b3 = sg[1] * 3;
+      K.segSeg(a.x, a.y, a.z, b.x, b.y, b.z, Pp[a3], Pp[a3 + 1], Pp[a3 + 2], Pp[b3], Pp[b3 + 1], Pp[b3 + 2], _ssEsq);
+      g = Math.min(g, Math.sqrt(_ssEsq.d2) - r - sg[2]);
+    }
+  }
+  return g;
+}
 /** A bola do mundo w pode ser tocada pela perna do carrinho c (do time 0) no instante t? (viva, baixa, fora do meu time) */
 function tocavel(w, c, t) {
   if (!(t <= c.tS + 1e-9) || !K.vivaCarrinho(w) || w.naMao != null || w.bola.p.y > CC.altoBola) return false;
@@ -327,8 +353,17 @@ function canhaoC(k0, k1, { livre = false, f2 = false } = {}) {
       const contato1 = c.bola >= 0 || !!c.homem;
       const Bg = SIM.copiarMundo(A), cg = porIdC(Bg, id).carrinho;
       cg.bola = 1e9; cg.homem = { id: -1, fantasma: true };
+      // (item 80) o PAR sem a esquiva: a mesma cópia logo depois do aperto, sem ninguém que viu o aperto (veem vazio: ninguém pula;
+      // o pulo só sai depois da reação, nunca no passo do aperto) — o Q6 compara a falta do carrinho nos dois, caso a caso
+      const Ns = SIM.copiarMundo(A), cNs = porIdC(Ns, id).carrinho;
+      if (cNs && Array.isArray(cNs.veem)) cNs.veem = [];
+      let falNs = false;
       const cnt = f2 && !contato1 ? contarSorteios(A) : null;
       let dG = Infinity, nG = -1, dD = Infinity, hT = contato1 && c.homem ? 1 : -1, ganhou = false, fal = null, naMaoH = false, outraFalta = false, div = -1;
+      // (item 80) a esquiva: o 1º pulo do condutor por cima da perna (o tick) e quantos pularam; quem pulou sem estar em c.veem; o
+      // corpo dele no pulo — o salto da pelve desenhada além do centro (m/tick) e a menor folga das pernas desenhadas dele às do
+      // quadro no voo, antes de qualquer contato
+      let esqT = -1, esqN = 0, esqSemVer = 0, esqPelve = 0, esqFolga = Infinity, esqPel = null;
       // C3: a PRÓXIMA POSSE depois do lance (a régua da Wyscout: o próximo lance com a bola em até 4 s) — a partir do 1º de: o
       // toque na bola, o contato no homem, a parada do deslize; o 1º dono (pé ou mão) desde ali, ou a bola morta antes dele
       // ('falta' do carrinho, 'parada' por outro motivo). A foto aos 2 s não serve: o passe no ar não tem dono (no canhão, 203
@@ -345,6 +380,7 @@ function canhaoC(k0, k1, { livre = false, f2 = false } = {}) {
         for (const e of ev) {
           if (e.tipo === 'dividida' && e.id === id && e.ganhou) ganhou = true;
           if (e.tipo === 'falta' && e.def === id && !fal) fal = { grau: e.grau, cartao: e.cartao, motivo: e.motivo, origem: e.origem, area: e.area };
+          if (e.tipo === 'esquiva' && e.de === id) { esqN++; if (e.id === c0.id && esqT < 0) esqT = n; if (!(c.veem ?? []).includes(e.id)) esqSemVer++; }
         }
         if (c.homem && hT < 0) {
           hT = n; naMaoH = A.naMao === c.homem.id;
@@ -356,23 +392,39 @@ function canhaoC(k0, k1, { livre = false, f2 = false } = {}) {
       anota(ev1, 1);
       // (o contato já no passo do aperto: o fantasma já sai depois dele — a bola tocada ali é o encontro)
       if (contato1 && c.bola >= 0) { dG = -1; nG = 1; }
+      if (ev1.some(e => e.tipo === 'falta' && e.def === id)) falNs = true;
       for (let n = 1; n <= 120; n++) {
         const t = n * PASSO;
         if (n > 1) {
           anota(janelaF3(() => passoC(A)), n);
           janelaF3(() => passoC(Bg));
+          if (!falNs) { passoC(Ns); for (const e of Ns.eventos) if (e.tipo === 'falta' && e.def === id) falNs = true; }
         }
         passoC(Bd);
         if (div < 0 && (A.bola.p.x !== Bg.bola.p.x || A.bola.p.z !== Bg.bola.p.z || A.bola.p.y !== Bg.bola.p.y)) div = n;
         if (!contato1 && tocavel(Bg, c, t)) { K.quadroCarrinho(c, t, _qC); const d = dPernaBola(_qC, c.frente, Bg.bola.p); if (d < dG) dG = d; if (nG < 0 && d <= RB_C) nG = n; }
         if (tocavel(Bd, c, t)) { K.quadroCarrinho(c, t, _qC); const d = dPernaBola(_qC, c.frente, Bd.bola.p); if (d < dD) dD = d; }
+        if (esqT > 0) {
+          const cd = porIdC(A, c0.id), cb = cd.cab;
+          if (cb && cb.esquiva && A.tick <= cb.tf + 1) {
+            K.quadroCarrinho(c, K.tempoCarrinho(c, A.tick), _qC);
+            const g = folgaEsquiva(A, cd, _qC), Pp = _poseEsq, i = PELVE_C;
+            const kV = A.tick - cb.td;
+            if (kV > Q_K && kV < 2 * Q_NR - Q_K && !c.homem && K.vivaCarrinho(A) && K.tempoCarrinho(c, A.tick) <= c.tS + c.tChao - CC.levantar && g < esqFolga) esqFolga = g;
+            if (esqPel) esqPelve = Math.max(esqPelve, Math.hypot(Pp[i] - esqPel[0] - (cd.x - esqPel[3]), Pp[i + 1] - esqPel[1], Pp[i + 2] - esqPel[2] - (cd.z - esqPel[4])));
+            esqPel = [Pp[i], Pp[i + 1], Pp[i + 2], cd.x, cd.z];
+          } else esqPel = null;
+        }
         for (const o of A.jogadores) if (!Number.isFinite(o.x + o.z + o.vx + o.vz + (o.quadril ?? 0))) nan++;
         if (!Number.isFinite(A.bola.p.x + A.bola.p.y + A.bola.p.z)) nan++;
       }
       const h = c.homem;
+      // (o condutor no aperto: o ângulo entre o rumo dele e a direção de quem desliza — o que ele vê)
+      const cA = porIdC(A0, c0.id), angV = Math.abs(angDif(cA.rumo, Math.atan2(j.z - cA.z, j.x - cA.x)));
       const caso = {
         k, d: dist, l: lado, v: vel, saiu: true, toca: c.bola >= 0, tb: c.bola >= 0 ? c.bola - c.tick0 : -1, div, ganhou, dG, nG, dD, hT, contato1,
-        h: h ? { depois: h.depois, f: h.f, fExc: h.fExc, ch: h.ch, falta: h.falta, naMao: naMaoH } : null, fal,
+        h: h ? { depois: h.depois, f: h.f, fExc: h.fExc, ch: h.ch, falta: h.falta, naMao: naMaoH, id: h.id, cond: h.id === c0.id } : null, fal,
+        angV, vCond: Math.hypot(cA.vx, cA.vz), esqT, esqN, esqSemVer, esqPelve, esqFolga, veem: Array.isArray(c.veem), falNs,
       };
       if (cnt) {
         cnt.devolver();
@@ -387,6 +439,15 @@ function canhaoC(k0, k1, { livre = false, f2 = false } = {}) {
   return { casos: out, nan, f3: chamadasF3 };
 }
 const B_C = CFG.BOTAO;
+// as metas da esquiva (Q; item 80): pulos do condutor em 16 estados, o contato com ele com os pés no alto, o salto da pelve
+// (Q5: o salto da pelve desenhada por tick, além do centro, na partida IA × IA da main (2 partidas, sementes 3002–3003): no pulo do
+// cabeceio p99 0,071, p99,9 0,188, máx 0,242 m; correndo a > 4 m/s p99,9 0,047, p99,99 0,073, máx 0,195 m. A meta, 0,1 m: abaixo do
+// p99,9 do pulo do cabeceio; antes das correções da esquiva o máximo foi 0,566 (a trombada no ar) e 0,111 m (o amortecer))
+const Q_MIN_ESQ = 20, Q_NO_VOO = 0.05, Q_PELVE = 0.1;
+const Q_NR = (() => { const C = CFG.CABECEIO, h = CC.esquiva?.h ?? 0.18; return Math.max(Math.round(Math.sqrt(2 * h / CFG.G) / PASSO), Math.ceil(h * Math.PI / (2 * C.peVel * PASSO)), Math.ceil(C.vooMin / (2 * PASSO))); })();
+// o 1º tick do voo com o tornozelo `livre` acima do de pé ((h + dobra)·sen²(πk / 2NR), a conta do defesa.js) — os pés no alto de Q_K
+// a 2·Q_NR − Q_K
+const Q_K = (() => { const E = CC.esquiva; if (!E) return 0; for (let k = 1; k < 2 * Q_NR; k++) { const sn = Math.sin(Math.PI * k / (2 * Q_NR)); if ((E.h + E.dobra) * sn * sn >= E.livre) return k; } return 2 * Q_NR; })();
 let LV_C = null;
 try { LV_C = await imp('livre.js'); } catch { LV_C = null; }
 if (args.includes('--filho-c')) {
@@ -2970,6 +3031,8 @@ if (TEM_HOMEM) {
   const resto = MEIO_C > 1 ? canhaoC(1, MEIO_C) : { casos: [], nan: 0, f3: 0 };
   const deles = filhoC ? await filhoC : { casos: [], nan: 0, f3: 0 };
   const todos = [...meu.casos, ...resto.casos, ...deles.casos];
+  // (--json-c <arquivo>: os casos do canhão para medir fora do teste)
+  if (arg('--json-c')) fs.writeFileSync(arg('--json-c'), JSON.stringify(todos.map(x => ({ ...x, dG: Number.isFinite(x.dG) ? x.dG : null, dD: Number.isFinite(x.dD) ? x.dD : null }))));
   const semEstado = todos.filter(x => x.sem).length, s = todos.filter(x => x.saiu);
   const naoSaiu = todos.filter(x => !x.sem && !x.saiu).length;
   info('C canhão: estados × casos (o carrinho saiu)', `${K_C - semEstado} estados, ${s.length} carrinhos (não saiu ${naoSaiu})`, '16 × 36 = 576');
@@ -3031,6 +3094,39 @@ if (TEM_HOMEM) {
   // F2 no canhão (o estado 0): os sorteios do carrinho na partida = os esperados pelo contato
   const f2c = meu.casos.filter(x => x.f2), f2ruins = f2c.filter(x => x.f2.obs !== x.f2.esp);
   reg('F2 na partida (o estado 0 do canhão): os sorteios do carrinho = os esperados pelo contato', `${f2c.length - f2ruins.length}/${f2c.length} casos (${f2c.reduce((a, x) => a + x.f2.obs, 0)} sorteios)${f2ruins.length ? '; ' + f2ruins.slice(0, 3).map(x => `${x.d}/${x.l}/${x.v}: ${x.f2.obs}×${x.f2.esp}`).join(', ') : ''}`, 'todos (≥ 20 casos)', f2c.length >= 20 && f2ruins.length === 0);
+  // ---- Q: a ESQUIVA (item 80; defesa.js esquivaCarrinho, cabeceio.js planejarEsquiva): quem viu o aperto do carrinho da pessoa
+  // pula a perna que chega, depois da reação, no último momento em que os pés passam por cima. No canhão (o condutor do time 1)
+  const ESQ = CC.esquiva;
+  const TEM_ESQ = !!ESQ && typeof DF.esquivaCarrinho === 'function';
+  if (!TEM_ESQ) reg('Q a esquiva existe (defesa.js esquivaCarrinho, DEFESA_HUMANO.carrinho.esquiva)', 'não existe nesta lógica', 'existe', false);
+  else {
+    const esq = s.filter(x => x.esqT > 0), esqA = alc.filter(x => x.esqT > 0);
+    const reacMin = Math.round(Math.min(...ESQ.reacao) / PASSO);
+    reg('Q0 o plano do carrinho da pessoa traz quem viu o aperto (`veem`)', `${s.filter(x => x.veem).length}/${s.length}`, 'todos', s.every(x => x.veem));
+    reg('Q1 o condutor pula a perna no canhão', `${pctC(esq.length, s.length)}; no alcançável ${pctC(esqA.length, alc.length)}`, `≥ ${Math.round(Q_MIN_ESQ * K_C / 16)} pulos (${K_C} estados)`, esq.length >= Math.round(Q_MIN_ESQ * K_C / 16));
+    reg('Q2 só pula quem viu o aperto (o id no `veem` do plano: a ≤ visao rad do rumo, a ≤ alcance m)', `${s.reduce((a, x) => a + x.esqSemVer, 0)} sem ver`, '0', s.every(x => x.esqSemVer === 0));
+    const cedo = esq.filter(x => x.esqT < reacMin).length;
+    reg('Q3 nunca antes da reação (a agilidade 90: ' + Math.min(...ESQ.reacao) + ' s)', `${cedo} antes; o 1º pulo no tick ${Math.min(...esq.map(x => x.esqT))} do aperto`, `0 (≥ ${reacMin})`, cedo === 0 && esq.length > 0);
+    // com os pés no alto (do tick Q_K ao 2·NR − Q_K do voo) as pernas dele passam por cima das do quadro: o contato com ele aí é o
+    // pulo que não deu; o do pouso (os pés descendo na perna que ainda passa) é a Regra 12 de sempre
+    const kC = x => x.hT - x.esqT, comEle = esq.filter(x => x.h && x.h.cond && x.hT > x.esqT);
+    const noAlto = comEle.filter(x => kC(x) > Q_K && kC(x) < 2 * Q_NR - Q_K), noPouso = comEle.filter(x => kC(x) >= 2 * Q_NR - Q_K);
+    const folgas = esq.map(x => x.esqFolga).filter(Number.isFinite);
+    reg('Q4 com os pés no alto, a perna não o pega (o contato com ele nesse trecho do voo)', `${pctC(noAlto.length, esq.length)}; a menor folga das pernas nesse trecho sem contato ${folgas.length ? f3(Math.min(...folgas)) : '—'} m`, `≤ ${100 * Q_NO_VOO}% (pela prova)`, esq.length >= 10 && !BIN.provaFora(noAlto.length, esq.length, null, Q_NO_VOO));
+    info('Q o contato com ele no pouso (os pés descendo na perna que ainda passa) / com falta', `${pctC(noPouso.length, esq.length)} / ${noPouso.filter(x => x.h.falta).length}`, 'a Regra 12 de sempre');
+    let pel = 0;
+    for (const x of esq) if (x.esqPelve > pel) pel = x.esqPelve;
+    reg('Q5 a pelve desenhada de quem pula não salta (além do centro, por tick, do plano ao fim da folga depois do pouso)', `${f3(pel)} m`, `≤ ${Q_PELVE} m (o pulo do cabeceio na partida: p99,9 0,188; a corrida: p99,99 0,073)`, pel <= Q_PELVE);
+    // Q6, a meta do item, PAREADA (cada caso com e sem a esquiva, o mesmo mundo logo depois do aperto): a falta do carrinho que a
+    // esquiva evita × a que ela cria (o pouso na perna), pela prova do sinal; o C6 (acima) segue igual — a Regra 12 não muda
+    const evitou = s.filter(x => x.falNs && !x.fal).length, criou = s.filter(x => !x.falNs && x.fal).length;
+    reg('Q6 a esquiva evita faltas do carrinho (o mesmo caso sem ela): evitadas / criadas', `${evitou} / ${criou}; com ela ${s.filter(x => x.fal).length}, sem ela ${s.filter(x => x.falNs).length} faltas`, 'evitadas > criadas (prova do sinal, p < 5%)', evitou + criou >= 5 && BIN.provaFora(evitou, evitou + criou, null, 0.5));
+    const falA2 = alc.filter(x => x.fal).length, falA2s = alc.filter(x => x.falNs).length;
+    info('Q falta no alcançável (C4): com a esquiva / sem ela (o par)', `${pctC(falA2, alc.length)} / ${pctC(falA2s, alc.length)}`, 'Wyscout contra o condutor: 19,8%');
+    const vis = x => x.angV <= ESQ.visao;
+    info('Q falta no alcançável: com o condutor vendo o aperto / sem ver (de costas)', `${pctC(alc.filter(x => vis(x) && x.fal).length, alc.filter(vis).length)} / ${pctC(alc.filter(x => !vis(x) && x.fal).length, alc.filter(x => !vis(x)).length)}`, 'Andersen 2004: quem leva a falta não viu');
+    info('Q depois do pulo: o condutor fica com a bola (a próxima posse dele) / a perna tocou a bola / falta', `${pctC(esq.filter(x => x.prox === 'deles').length, esq.length)} / ${pctC(esq.filter(x => x.toca).length, esq.length)} / ${pctC(esq.filter(x => x.fal).length, esq.length)}`, '—');
+  }
   // F3: o caminho do carrinho sem Math não exato (o passo do mundo em todos os casos do canhão, nos dois processos)
   const f3n = chamadasF3 + deles.f3;
   reg('F3 o passo com o carrinho não chama Math não exato (sin, cos, atan2, hypot, exp…)', `${f3n} chamadas${ondeF3.size ? ': ' + [...ondeF3.keys()].slice(0, 3).join('; ') : ''}`, '0', f3n === 0);

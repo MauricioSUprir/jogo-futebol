@@ -379,7 +379,7 @@ export function etiquetasVisao(L, V, nomes, medir = larguraCondInteira) {
 export const SEP_INFO = ' | ';
 /**
  * A linha (ou as 2 linhas do PC) de informação com o corte por PRIORIDADE (sai inteiro, nunca pela metade): (1) o período, (2)
- * a dificuldade longa ("Dificuldade: Normal", a do PC) vira a curta ("Normal"; item 33), (3) "Árbitro: Nome Sobrenome" vira
+ * a dificuldade longa ("Dificuldade: Normal", a do PC) vira a curta ("Dif. Normal"; item 33 e 117), (3) "Árbitro: Nome Sobrenome" vira
  * "Árb. N. Sobrenome", (4) o árbitro, (5) a data, (6) o estádio ganha "…" até 40% da linha. A duração e a dificuldade nunca
  * saem. campos = {estadio, data, arbitro, duracao, periodo, dificuldade, dificuldadeCurta}; medir(texto) → px; larguraSep = a largura
  * do separador COMO ELE É DESENHADO (a tela: a barra com 0,45 em de margem de cada lado; sem ela, medir(SEP_INFO) — a conta com
@@ -505,7 +505,7 @@ export function textoTatica(t) {
  * (Date | 'AAAA-MM-DD' | null), trava (o id do travado do Rumo ao Estrelato), times: [{escudo, camisa, camisaGol, cor, pessoa}],
  * dificuldade ('facil' | 'normal' | 'dificil' | 'lenda' | null: a da IA contra a pessoa, item 33), notasOcultas (o Modo Leilão do
  * TM com o Overall escondido, PR 6: as fichas com nota null e a raridade neutra 'n', o time sem o geral nem as estrelas)}. A
- * dificuldade vira {curta: 'Normal', longa: 'Dificuldade: Normal'}; null no online (duas pessoas), no Livre e nos Pênaltis.
+ * dificuldade vira {curta: 'Dif. Normal', longa: 'Dificuldade: Normal'}; null no online (duas pessoas), no Livre e nos Pênaltis.
  */
 export function dadosDaPartida(m, ctx = {}) {
   const humanos = ctx.humanos ?? [ctx.humano ?? 0];
@@ -572,10 +572,14 @@ export function dadosDaPartida(m, ctx = {}) {
 }
 
 const NOME_DIF = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil', lenda: 'Lenda' };
-/** A dificuldade na linha de informação (item 33): {curta, longa} ou null (sem nível, no online, no Livre e nos Pênaltis). */
+/**
+ * A dificuldade na linha de informação (item 33): {curta, longa} ou null (sem nível, no online, no Livre e nos Pênaltis). A curta
+ * (o celular; no PC, quando a 2ª linha não cabe) é "Dif. Normal" desde o item 117 — sozinho, "Normal" ao lado da duração não dizia
+ * do que era (revisão A7 do item 33).
+ */
 export function textoDificuldade(n, semNivel = false) {
   if (semNivel || !NOME_DIF[n]) return null;
-  return { curta: NOME_DIF[n], longa: `Dificuldade: ${NOME_DIF[n]}` };
+  return { curta: `Dif. ${NOME_DIF[n]}`, longa: `Dificuldade: ${NOME_DIF[n]}` };
 }
 
 /** A edição do Editar time (escalacao.js edicaoDe) vira a ESCALAÇÃO do time antes do jogo (criarPartida {times}). */

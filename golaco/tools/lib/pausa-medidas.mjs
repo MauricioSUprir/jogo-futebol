@@ -83,7 +83,9 @@ export const LINHA_AJUSTES = () => {
   // (o estado do item no 1º nível: na partida, a duração e a dificuldade — revisão A2; corta?)
   const em = document.getElementById('estado-modo');
   const emVis = !!em && !em.hidden && em.getClientRects().length > 0 && getComputedStyle(em).display !== 'none';
-  const estadoItem = emVis ? { texto: em.textContent, corta: em.scrollWidth > em.clientWidth + 0.5 } : null;
+  // (item 117: a duração mora num <span class="estado-dur"> que o CSS tira onde não cabe — o texto À VISTA, sem a caixa alta do CSS)
+  const textoVisto = e => [...e.childNodes].filter(n => n.nodeType === 3 || getComputedStyle(n).display !== 'none').map(n => n.textContent).join('');
+  const estadoItem = emVis ? { texto: textoVisto(em), corta: em.scrollWidth > em.clientWidth + 0.5 } : null;
   bm.click();
   const linha = document.getElementById('linha-ajustes');
   const vis = e => !!e && !e.hidden && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden';
@@ -103,7 +105,9 @@ export const LINHA_AJUSTES = () => {
   linha.style.display = '';
   return { submenu: true, visivel: true, btns, h: +com.toFixed(1), hSem: +sem.toFixed(1), titulo: document.getElementById('titulo-modos')?.textContent ?? null,
     travada: linha.classList.contains('travada') && [...linha.querySelectorAll('.btn')].every(b => b.getAttribute('aria-disabled') === 'true'),
-    estadoItem, esperadoItem: matchMedia('(min-height: 481px)').matches
+    // (o PC sempre com a duração; o celular deitado — item 117 — a partir de 720 px de largura, no TM de 812: onde "10 min · Difícil"
+    // cabe com o foco; antes só o nível no celular inteiro)
+    estadoItem, esperadoItem: matchMedia('(min-height: 481px)').matches || innerWidth >= (document.documentElement.classList.contains('tm') ? 812 : 720)
       ? `${(document.getElementById('estado-duracao')?.textContent ?? '').replace(/^2 × /, '')} · ${document.getElementById('estado-dificuldade')?.textContent ?? ''}`
       : document.getElementById('estado-dificuldade')?.textContent ?? '' };
 };

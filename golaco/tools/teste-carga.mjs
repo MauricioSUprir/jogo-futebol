@@ -39,8 +39,9 @@ const SOB_DEMANDA_ARQ = ['js/render/replay.js', 'js/render/replay-roteiro.js', '
   'js/render/cadeiras3d.js', 'js/render/torcedor3d.js', 'js/render/torcedor-dados.js',
   // o impostor octaédrico da torcida (item 69, PR 3): chega com as cadeiras 3D e assa quando o modelo do torcedor chega
   'js/render/impostor.js', 'js/render/impostor-dados.js',
-  // a pausa do item 58: o cartão do meu time e as Estatísticas (a lista da pausa é do 1º quadro: abre no 1º Esc)
-  'js/pausa-tela.js', 'css/pausa.css',
+  // a pausa do item 58: o cartão do meu time e as Estatísticas (a lista da pausa é do 1º quadro: abre no 1º Esc); a câmera de
+  // bastidores dela (item 95: até chegar, a TV parada)
+  'js/pausa-tela.js', 'css/pausa.css', 'js/render/bastidores.js',
   // o mocap da locomoção (Etapa 5.3: a camada e os ciclos capturados; até chegarem, a pose do jogo), os clipes das cenas (5.3c:
   // chegam juntos) e as contas da pose estendida (5.3d: com o mocap e o corpo humano; as constantes, js/pose-estendida.js, são do
   // 1º quadro — o main.js aloca as poses com elas)
@@ -453,8 +454,9 @@ try {
   const painelBaixou = SO_COM_PAINEL.filter(a => pedidos.includes(a));
   meta('Sem o painel (F3, ?qps, ?perf): o medidor dele nunca baixado, nem na pré-carga', painelBaixou.length ? `baixados: ${painelBaixou.join(', ')}` : `nenhum dos ${SO_COM_PAINEL.length}`, 'nenhum', painelBaixou.length === 0);
   // (item 31) as fotos do TM: só com ?tm na edição pro — sem ?tm nunca (nem na pré-carga), e nenhuma foto pedida
-  const tmBaixou = [...SO_TM_ARQ, ...SO_TM_PRO_ARQ].filter(a => pedidos.includes(a)), fotosPedidas = pedidos.filter(a => /assets\/jogadores\/|__fotos\//.test(a));
-  meta('Sem ?tm: o que é só do TM (as fotos da edição pro, o estádio real) nunca baixado, nem na pré-carga; nenhuma foto de jogador', tmBaixou.length || fotosPedidas.length ? `baixados: ${[...tmBaixou, ...fotosPedidas].join(', ')}` : `nenhum dos ${SO_TM_ARQ.length + SO_TM_PRO_ARQ.length}; 0 fotos`, 'nenhum', !tmBaixou.length && !fotosPedidas.length);
+  // (item 112) os índices dos quadros das fotos (assets/tm/fotos-quadro/<liga>.json) também só com ?tm na pro
+  const tmBaixou = [...SO_TM_ARQ, ...SO_TM_PRO_ARQ].filter(a => pedidos.includes(a)), fotosPedidas = pedidos.filter(a => /assets\/jogadores\/|__fotos\/|assets\/tm\/fotos-quadro\//.test(a));
+  meta('Sem ?tm: o que é só do TM (as fotos da edição pro e os quadros delas, o estádio real) nunca baixado, nem na pré-carga; nenhuma foto de jogador', tmBaixou.length || fotosPedidas.length ? `baixados: ${[...tmBaixou, ...fotosPedidas].join(', ')}` : `nenhum dos ${SO_TM_ARQ.length + SO_TM_PRO_ARQ.length}; 0 fotos`, 'nenhum', !tmBaixou.length && !fotosPedidas.length);
 
   // a página continua viva depois de tudo
   await pagina.waitForTimeout(500);
