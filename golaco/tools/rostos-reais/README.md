@@ -410,6 +410,11 @@ pública e sem o TM nada disso é baixado (`main.js ligarRostosReais`). Uma liga
      inteira ("Steindy (talk) 13:00, 6 September 2018 (UTC)", o Nicolas Binder). Os dois corrigidos à mão no índice e nos créditos.
 5. **`avaliar_sface.py`: a medida.** O SFace entre o render de frente da cabeça com o rosto (e a forma) e a foto do TM; a
    confusão contra a galeria de todas as fotos do TM da liga. `--sem-forma` mede a cabeça única.
+6. **`quadro_fotos.py`: o quadro do rosto das fotos do TM (item 112; fora dos rostos reais).** A caixa do rosto de CADA foto de
+   `legacy-total-match/assets/jogadores` pelo YuNet (confiança ≥ 0,8; com mais de um rosto, o maior pesado pelo centro) em
+   `golaco/assets/tm/fotos-quadro/<liga>.json` ("xxqqww": o centro do rosto em x, o queixo em y e a largura, 0–255 do lado da foto);
+   o 3D enquadra a foto do cartão do autor e das fichas da tela antes do jogo por ele (`js/tm-fotos.js enquadrar`). ~12 s as 5.017
+   fotos. Refazer quando o TM trocar ou acrescentar fotos (o `teste-foto-quadro` Q1 cobra ≥ 98% com o quadro).
 
 ## Como refazer uma liga
 
@@ -440,6 +445,9 @@ ROSTO_FOTOS_TM=$(pwd)/$TM/jogadores $P -I $H/processar_liga.py $R/manifesto-v3.j
 # a medida e os testes
 $P -I $H/avaliar_sface.py golaco golaco/assets/rostos-reais $M $E/sface.json
 node golaco/tools/teste-rostos-reais.mjs --liga br
+# (item 112) o quadro do rosto de todas as fotos do TM, para o cartão do autor e as fichas (só o YuNet)
+$P -I $H/quadro_fotos.py $TM/jogadores $M/face_detection_yunet_2023mar.onnx golaco/assets/tm/fotos-quadro
+node golaco/tools/teste-foto-quadro.mjs
 ```
 
 As fotos melhores (4d; a busca retoma do cache; 6 respostas 429 seguidas param — rodar de novo depois):

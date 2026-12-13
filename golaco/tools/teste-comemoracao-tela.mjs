@@ -67,16 +67,22 @@
 //      só no plano dele, no lugar do vivo; I3 ele inteiro no quadro com ≥ 40% da altura (no celular, sem o "Pular" em cima); I4 o
 //      cartão do autor nunca nos cortes; I5 a saída no gol + 150 e o mesmo hash que sem a comemoração; I6 (PC) a torcida enche
 //      ≥ 45% do quadro no corte dela; I7 a CPU do quadro na cena com × sem os cortes ≤ + 1 ms. Na versão sem os cortes reprova.
+//   J) (item 112) a foto ENQUADRADA foto a foto: o pedido pro com as fotos de VERDADE do TM no caminho dele (lib/fotos-quadro.mjs; o
+//      quadro do rosto no índice assets/tm/fotos-quadro/br.json), no PC 1280×720 e no celular 844×390 com toque e entalhe: J1 o cartão
+//      com a foto .fq e, pela régua independente (o quadro decodificado no teste, as caixas da tela), a foto cobre o quadro, o queixo a
+//      0,69–0,75 da altura, o rosto a 0,38–0,52 da largura e no meio; J2 o degradê do pé só abaixo do queixo (≤ 0,28 da altura, era
+//      0,42). H18 (no H3) a foto FORA do índice (a rota /__fotos/) fica com o CSS de antes (sem .fq). Na base do item 112 reprovam J1–J2.
 // Na versão sem a cena (--raiz <cópia da main>) reprova: A2 (o autor fica fora do quadro) e o resto que pede a cena. Na versão
 // sem o cartão (a base do item 31) reprovam H1–H7 e H9–H12; antes das correções da revisão (b719f4ed) reprovam H9–H12. Na base do
 // item 126 (29d67bad, o cartão em cima, grande) reprovam H3, H10 (568 pro), H12, H13, H14, H15 (no celular) e H16.
-//   node tools/teste-comemoracao-tela.mjs [--raiz <pasta do jogo>] [--so A,B,C,D,E,F,H,I]
+//   node tools/teste-comemoracao-tela.mjs [--raiz <pasta do jogo>] [--so A,B,C,D,E,F,H,I,J]
 import path from 'node:path';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
 import fs from 'node:fs';
 import { golRoteirizado } from './lib/gol-roteirizado.mjs';
 import { acharGol } from './lib/acha-gol.mjs';
 import { PED_A, comFotos, urlFoto } from './lib/pedidos-tm.mjs';
+import { fotosReais, reguaQuadro } from './lib/fotos-quadro.mjs';
 import { medirTipografia, resumoTipografia, FAMILIAS_SISTEMA } from './lib/tipografia.mjs';
 
 const args = process.argv.slice(2);
@@ -104,6 +110,8 @@ async function pagina(url, opc = {}) {
     return r.fulfill({ status: 200, contentType: 'image/jpeg', headers: { 'cache-control': 'max-age=600' }, body: jpgDe(new URL(r.request().url()).pathname) });
   });
   nav.pagina.on('console', m => { if (m.type() === 'error' && /\/__fotos\//.test(m.location()?.url ?? '')) fotos.consoles404++; });
+  // (item 112) as fotos de verdade do TM no caminho dele (lib/fotos-quadro.mjs)
+  if (opc.rota) await opc.rota(nav.contexto);
   await nav.pagina.goto(srv.url + url, { waitUntil: 'load' });
   await nav.pagina.waitForFunction(() => window.__golaco && window.__golaco.pronto && (window.__golaco.sobDemanda?.ja() ?? true), null, { timeout: 180000 });
   await nav.pagina.evaluate(() => window.__golaco.relogio.usarManual(true));
@@ -736,6 +744,8 @@ if (faz('H')) {
       const e = encostos(r, c);
       meta('H2 celular 844×390 com o entalhe (?tm pro): sem encostar no placar nem no "Pular", na área segura; não cobre o autor', `${e.texto}; cobre o autor em ${c.cobre}/${c.n} quadros`, 'sem encostar; 0', e.ok && c.n > 0 && c.cobre === 0);
       metasCanto(r, c, '844×390 (?tm pro, com foto, entalhe)', { cel: true, foto: true, limiteArea: 0.45 });
+      // (item 112) a rota /__fotos/ não é do índice dos quadros: o enquadramento de antes
+      meta('H18 a foto FORA do índice dos quadros (a rota /__fotos/): o CSS de antes (sem .fq)', a?.visivel ? `enquadrada ${!!a.enquadrada}` : 'nenhum cartão', 'false', !!a?.visivel && a.foto && !a.enquadrada);
       const fi = await fichaNaPagina(pg, gol.autor);
       meta('H10 celular 844×390 (com foto): o nome COMPLETO da ficha, sem cortar (não o da camisa, cortado em 10 letras)', a?.visivel ? `"${a.nome}"${a.cortado ? ' CORTADO' : ''} (ficha "${fi?.nome}", camisa "${fi?.camisa}")` : 'nenhum cartão',
         'o completo; sem reticências', !!a?.visivel && !!fi && a.nome === fi.nome && fi.nome !== fi.camisa && !a.cortado);
@@ -871,6 +881,36 @@ if (faz('H')) {
           'o completo; sem reticências', !!c.a && !!fi && c.a.nome === fi.nome && !c.a.cortado);
       } finally { await P.fechar(); }
     } catch (e) { meta(`H13 ${T.W}×${T.H} execução`, e.message.split('\n')[0], 'sem exceção', false); }
+  }
+}
+
+// ------------------------------------------------------------------------------------------------ J (item 112: a foto enquadrada)
+if (faz('J')) {
+  const FR = fotosReais(ORIGEM);
+  for (const T of [{ W: 1280, H: 720, cel: false }, { W: 844, H: 390, cel: true }]) {
+    try {
+      const ped = FR.comFotos({ ...PED_A, id: `f112c${T.W}` });
+      const P = await pagina(`?q=baixa&hora=noite&tm=${ped.id}&corpo=manequim${T.cel ? '&toque=1&entalhe=1' : ''}`, { largura: T.W, altura: T.H, dpr: 1, toque: T.cel, pedido: ped, rota: ctx => FR.rota(ctx) });
+      try {
+        const pg = P.pagina;
+        const fo = await esperarFotos(pg);
+        const gol = await golRoteirizado(pg, { semente: 5, time: 0 });
+        await pg.evaluate(() => { const g = window.__golaco; let n = 0; while (n < 400 && g.comemoracao.ativa && !g.comemoracao.cartaoTela?.visivel) { g.relogio.avancar(1000 / 60, { desenhar: false }); n++; } });
+        const a = await pg.evaluate(() => window.__golaco.comemoracao.cartaoTela);
+        const tela = `${T.W}×${T.H}${T.cel ? ' com toque' : ''}`;
+        const px = a?.fotoCaixa ? { w: a.fotoCaixa.x1 - a.fotoCaixa.x0, h: a.fotoCaixa.y1 - a.fotoCaixa.y0 } : null;
+        const qd = a?.fotoSrc ? FR.quadroDe(new URL(a.fotoSrc, ORIGEM).href) : null;
+        // (as caixas da TELA, medidas aqui: com a transformação do CSS de antes também — na base, o scale(1,12))
+        const r = await pg.evaluate(() => { const f = document.querySelector('#autor-gol .ag-foto'), im = f?.querySelector('img'); if (!im) return null; const ri = im.getBoundingClientRect(), rf = f.getBoundingClientRect(); return { l: (ri.left - rf.left) / rf.width, t: (ri.top - rf.top) / rf.height, lw: ri.width / rf.width, lh: ri.height / rf.height }; });
+        const g = px ? reguaQuadro(r, px, qd) : { ok: false, texto: 'sem a foto' };
+        meta(`J1 ${tela} (item 112): o cartão com a foto ENQUADRADA pela caixa do rosto (.fq) — cobre o quadro, o queixo a 0,69–0,75 da altura, o rosto a 0,38–0,52 da largura, no meio`,
+          a?.visivel ? `fotos ${JSON.stringify(fo)}; foto ${a.foto} ${Math.round(px?.w ?? 0)} px, .fq ${!!a.enquadrada}, quadro ${qd ? 'no índice' : 'FORA do índice'}; ${g.texto}` : `nenhum cartão (fotos ${JSON.stringify(fo)})`,
+          '.fq; na régua', !!a?.visivel && a.foto && a.enquadrada === true && !!qd && g.ok);
+        const dg = await pg.evaluate(() => { const f = document.querySelector('#autor-gol .ag-foto'); if (!f) return null; const h = parseFloat(getComputedStyle(f, '::before').height); return h / f.getBoundingClientRect().height; });
+        meta(`J2 ${tela}: o degradê do pé da foto só abaixo do queixo (≤ 0,28 da altura; o queixo a ${g.queixo?.toFixed(2) ?? '—'})`, dg != null ? `${dg.toFixed(3)} da altura (começa em ${(1 - dg).toFixed(3)})` : 'sem a foto',
+          '≤ 0,28 e abaixo do queixo', dg != null && dg <= 0.28 && Number.isFinite(g.queixo) && 1 - dg >= g.queixo - 0.005);
+      } finally { await P.fechar(); }
+    } catch (e) { meta(`J ${T.W}×${T.H} execução`, e.message.split('\n')[0], 'sem exceção', false); }
   }
 }
 

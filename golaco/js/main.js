@@ -1960,6 +1960,7 @@ function dadosAutorGol(id, t) {
     num: f.num ?? '', nome: f.nome ?? String(id), foto: fotoPronta(id),
     // a mesma <img> já decodificada da pré-carga: pinta no 1º quadro do cartão
     fotoEl: FOTOS.ok.has(id) ? FOTOS.im.get(id) ?? null : null,
+    fotoEstilo: estiloFoto(id, 1), // (item 112; o quadro do cartão é quadrado)
   };
 }
 
@@ -4172,6 +4173,7 @@ function abrirPrepartida(cedo = false) {
     meio: () => entrada?.ultimoMeio ?? 'teclado',
     // a foto da edição pro do TM no lugar do busto (item 31): só a já decodificada; a que chegar depois entra pelo fotoChegou
     fotoDe: id => fotoPronta(id),
+    estiloFotoDe: (id, aspecto) => estiloFoto(id, aspecto), // (item 112)
   });
   FOTOS.aoChegar = (id, u) => pp?.fotoChegou?.(id, u);
   // o fundo: com o pré-jogo (a partida), a abertura de hoje CALADA (o aéreo de fora, o som abafado); senão o jogo parado; antes do 3D
@@ -5057,12 +5059,17 @@ function ligarRostosReais() {
 // js/tm-fotos.js por import dinâmico (nunca no download inicial). id → endereço; pré-carga OCIOSA depois do pronto dos que estão
 // em campo, a de quem entra (substituição) e a do autor no gol; o cartão e as fichas só usam a foto já DECODIFICADA (img.decode) —
 // nada espera a rede. Image e DOM só: nada toca no mundo, no rng nem no laço (hash igual)
-const FOTOS = { url: null, im: new Map(), ok: new Set(), erro: new Set(), pedidas: 0, primeiraEm: null, prontoEm: null, aoChegar: null };
+// (item 112) e enquadradas pela caixa do rosto (tm-fotos.js criarQuadros: os índices das ligas das fotos do pedido; a foto só fica
+// pronta com o quadro dela resolvido)
+const FOTOS = { url: null, im: new Map(), ok: new Set(), erro: new Set(), pedidas: 0, primeiraEm: null, prontoEm: null, aoChegar: null, M: null, Q: null, quadros: new Map() };
 function agendarFotosTM() {
   if (!TM || PEDIDO_TM?.edicao !== 'pro' || FOTOS.url) return;
   FOTOS.prontoEm = performance.now();
   const vai = () => import('./tm-fotos.js').then(M => {
+    FOTOS.M = M;
+    FOTOS.Q = M.criarQuadros(new URL('../assets/tm/fotos-quadro/', import.meta.url));
     FOTOS.url = M.fotosDoPedido(PEDIDO_TM, TM.mapa, location.origin);
+    for (const l of M.ligasDasFotos(FOTOS.url)) FOTOS.Q.indice(l);
     for (const j of mundo.jogadores) garantirFoto(j.id);
   }).catch(() => { FOTOS.url = new Map(); });
   if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(vai, { timeout: 1500 }); else setTimeout(vai, 0);
@@ -5078,7 +5085,14 @@ function garantirFoto(id) {
   FOTOS.im.set(id, im);
   FOTOS.pedidas++;
   FOTOS.primeiraEm ??= performance.now();
-  im.decode().then(() => { FOTOS.ok.add(id); FOTOS.aoChegar?.(id, u); }, () => { FOTOS.erro.add(id); FOTOS.im.delete(id); });
+  im.decode().then(() => FOTOS.Q.quadro(u).then(q => {
+    if (q) FOTOS.quadros.set(id, q);
+    FOTOS.ok.add(id); FOTOS.aoChegar?.(id, u);
+  }), () => { FOTOS.erro.add(id); FOTOS.im.delete(id); });
+}
+/** (item 112) O estilo da <img> da foto pronta de `id` num quadro de largura/altura `aspecto`, ou null. */
+function estiloFoto(id, aspecto) {
+  return FOTOS.M && FOTOS.ok.has(id) ? FOTOS.M.estiloQuadro(FOTOS.quadros.get(id) ?? null, aspecto) : null;
 }
 /** O endereço da foto de `id` só se ela já chegou e foi decodificada; senão pede (garantirFoto) e devolve null. */
 function fotoPronta(id) {
@@ -5555,12 +5569,14 @@ const api = {
     simularResto() { return simularResto(); },
     /**
      * As fotos da edição pro (item 31; testes): n (endereços aceitos no pedido), pedidas, prontas (decodificadas), erros, os
-     * instantes (performance.now) do pronto e da 1ª pedida, e de(id) → {url, estado: 'pronta' | 'carregando' | 'erro' | null}.
+     * instantes (performance.now) do pronto e da 1ª pedida, de(id) → {url, estado: 'pronta' | 'carregando' | 'erro' | null, quadro}
+     * e (item 112) quadros e ligas.
      */
     get fotos() {
       return {
         n: FOTOS.url?.size ?? 0, pedidas: FOTOS.pedidas, prontas: FOTOS.ok.size, erros: FOTOS.erro.size, primeiraEm: FOTOS.primeiraEm, prontoEm: FOTOS.prontoEm,
-        de(id) { const u = FOTOS.url?.get(id) ?? null; return { url: u, estado: FOTOS.ok.has(id) ? 'pronta' : FOTOS.erro.has(id) ? 'erro' : FOTOS.im.has(id) ? 'carregando' : null }; },
+        de(id) { const u = FOTOS.url?.get(id) ?? null; return { url: u, estado: FOTOS.ok.has(id) ? 'pronta' : FOTOS.erro.has(id) ? 'erro' : FOTOS.im.has(id) ? 'carregando' : null, quadro: FOTOS.quadros.get(id) ?? null }; },
+        quadros: FOTOS.quadros.size, ligas: FOTOS.Q?.ligas() ?? [],
       };
     },
     resultadoGravado() { try { return JSON.parse(localStorage.getItem('tm3d:resultado:' + ID_TM) || 'null'); } catch (_) { return null; } },
@@ -5574,7 +5590,7 @@ const api = {
   get planoCamera() { return cam ? cam.cinema : null; },
   // bola parada (testes): o módulo sob demanda, o estado, a linha só no desenho, os pontos da linha
   // (item 65: arrasto = o arrasto da curva no toque agora, entrada.js arrastoCurva — {ativo, nivel, alvo, enviados} ou null)
-  bolaParada: { carregar: carregarBP, get estado() { return bp.tela?.estado(mundo, cam, bp.plano) ?? null; }, linha(v) { bp.linha = !!v; }, pontos: () => bp.tela?.pontos(mundo) ?? [], get arrasto() { return entrada?.arrastoCurva ?? null; } },
+  bolaParada: { carregar: carregarBP, get estado() { return bp.tela?.estado(mundo, cam, bp.plano) ?? null; }, get tv() { return cam ? { ...cam.enquadramento, cortou: cam.cortou } : null; }, linha(v) { bp.linha = !!v; }, pontos: () => bp.tela?.pontos(mundo) ?? [], get arrasto() { return entrada?.arrastoCurva ?? null; } },
   /** Modo Livre: escolha(), ajustar({linha, goleiro}), recomecar('meio' | 'pe'), naFila (livre-pagina.js api; null fora). */
   get livre() { return PAG_LIVRE ? PAG_LIVRE.api : { escolha: () => null, ajustar: () => null, recomecar: () => null, naFila: null }; },
   /** Online 1×1 (testes): o estado da sessão — passo, atraso, RTT, paradas, os hashes guardados ([n, h]) e o placar. */

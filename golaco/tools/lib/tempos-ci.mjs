@@ -124,6 +124,7 @@ export const TEMPOS_NODE = {
   'teste-rosto-vivo.mjs': 15, // Etapa 5.3 (medido: ~13 s aqui sozinho, 29/11; 2 partidas IA × IA no V4 e no V6)
   'teste-patrocinios.mjs': 1,
   'teste-ponte-tm.mjs': 21,
+  'teste-foto-quadro.mjs': 1, // item 112 (medido: ~0,2 s aqui)
   'teste-banco-assistir.mjs': 20,
   'teste-relogio-placar.mjs': 5, // item 32 (medido: ~5 s aqui)
   'teste-disputa.mjs': 16,
@@ -160,7 +161,7 @@ export const TEMPOS_NAVEGADOR = {
   // máquina ociosa —; e cada página com a tela fica ~1,5 s mais lenta até o pronto no Chromium sem GPU (a tela à vista disputa o
   // processo da GPU com a carga do 3D): 829 s aqui o teste inteiro; acertar pelo log do CI; revisão: + 4 páginas com o 3D segurado
   // (E26i–E26l), ~40 s aqui)
-  'teste-prepartida-tela.mjs': 740,
+  'teste-prepartida-tela.mjs': 780, // (+ o E22e do item 112: 1 página do celular, ~40 s)
   'teste-som-jogo.mjs': 105,
   'teste-rede-tela.mjs': 53,
   // (itens 59 e 60: + o H12 nas 3 telas com e sem entalhe e 4 tamanhos, o H13 numa página a mais e a de ?prints=1; item 32: o
@@ -181,7 +182,7 @@ export const TEMPOS_NAVEGADOR = {
   // (item 31: + o H, 4 páginas novas — 844×390 ?tm pro, 568×320 ?tm pública, a cena curta e o pular no PC, 1366×600 com as fotos
   // em 404 — e 6 gols; 291 s aqui o teste inteiro com outra página junto; estimado ~+70 s no CI; acertar pelo log do CI)
   // (item 126: + 2 páginas com as fotos — 1920×1010 e 568×320 ?tm pro — e 2 gols; ~+30 s estimado; acertar pelo log do CI)
-  'teste-comemoracao-tela.mjs': 170, // (+55 s com a seção I, os cortes do gol: medido aqui com a máquina dividida)
+  'teste-comemoracao-tela.mjs': 230, // (+55 s com a seção I, os cortes do gol: medido aqui com a máquina dividida; + o J do item 112: 2 páginas, ~60 s)
   'teste-tecnicos-tela.mjs': 155,
   'teste-substituicao-tela.mjs': 164,
   // medido aqui (23/10, PR 4, máquina livre: 839 s — cartão 201 s, intervalo 68, pós-jogo 569) + o C12d, o I8b, o I13 e o I14
@@ -228,7 +229,7 @@ export const TEMPOS_NAVEGADOR = {
   // (31/10, C6: medido aqui com a máquina dividida, carga ~10 em 4 núcleos: 52 s; acertar pelo log do CI)
   'teste-mira-tela.mjs': 60,
   // (item 66: medido aqui com a máquina sozinha, J 75 s + A/E/F/N 130 s; acertar pelo log do CI)
-  'teste-camera-tela.mjs': 210,
+  'teste-camera-tela.mjs': 290, // + o K do item 87 (4 páginas, ~80 s aqui com a carga em 10)
   // (item 65: + a seção 7, a mira pelos pixels em 3 páginas na Média, e o arrasto com toque de verdade; a base com o teste novo
   // 188 s — reprova cedo —, o teste inteiro ~280 s aqui com a máquina dividida; acertar pelo log do CI)
   // (item 92: 286,5 s no log do CI do #613)

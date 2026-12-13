@@ -1552,7 +1552,8 @@ export function criarHud(opc) {
      * escrita à "sem narração" (como o selo IMPEDIMENTO/POSIÇÃO LEGAL, a faixa ENTRA/SAI e as tarjas das cenas): só dentro da
      * cena, nunca com a bola rolando; sem minuto nem "GOL". Não pega toque (o toque na camada pula a cena). spec.fotoEl: a
      * MESMA <img> já decodificada da pré-carga (main.js FOTOS) — entra no cartão no lugar da de antes e pinta no 1º quadro;
-     * sem ela, o endereço (spec.foto) numa <img> do cartão.
+     * sem ela, o endereço (spec.foto) numa <img> do cartão. spec.fotoEstilo (item 112): a foto enquadrada pela caixa do rosto
+     * (tm-fotos.js estiloQuadro; a classe .fq) ou null.
      */
     autorGol(spec) {
       const e = el.autorGol;
@@ -1580,6 +1581,10 @@ export function criarHud(opc) {
         if (ag.img.getAttribute('src') !== foto) ag.img.src = foto;
       } else if (!foto && ag.img.getAttribute('src') && ag.img.dataset.cartao === '1') ag.img.removeAttribute('src');
       ag.foto.hidden = !foto;
+      const est = foto && typeof spec.fotoEstilo === 'string' && spec.fotoEstilo ? spec.fotoEstilo : null;
+      ag.img.classList.toggle('fq', !!est);
+      if (est) ag.img.style.cssText = est; else ag.img.removeAttribute('style');
+      ag.foto.classList.toggle('enquadrada', !!est);
       e.classList.toggle('com-foto', !!foto);
       e.classList.toggle('sem-foto', !foto);
       e.classList.remove('visivel', 'saindo');
@@ -1589,7 +1594,7 @@ export function criarHud(opc) {
     },
     /** O cartão do autor começa a sair (a animação de 0,2 s; quem o tira é autorGol(null), pelo relógio da cena). */
     autorGolSai() { if (el.autorGol && !el.autorGol.hidden) el.autorGol.classList.add('saindo'); },
-    /** O cartão do autor na tela (testes): {visivel, saindo, foto, fotoSrc, num, nome, cortado, caixa, fotoCaixa, textoCaixa, letras}. */
+    /** O cartão do autor na tela (testes): {visivel, saindo, foto, fotoSrc, num, nome, cortado, caixa, fotoCaixa, textoCaixa, letras, enquadrada}. */
     get autorGolEstado() {
       const e = el.autorGol;
       if (!e || !ag) return null;
@@ -1610,6 +1615,7 @@ export function criarHud(opc) {
         caixa: vis ? cx(e) : null, fotoCaixa: fotoVis ? cx(ag.foto) : null, textoCaixa: vis ? cx(ag.texto) : null,
         letraNum: parseFloat(getComputedStyle(ag.num).fontSize), letraNome: nomeEl ? parseFloat(getComputedStyle(nomeEl).fontSize) : 0,
         sr: ag.sr.textContent,
+        enquadrada: ag.img.classList.contains('fq'),
       };
     },
     /** Tira o "GOL!" já (saída de bola, recomeço do treino, mundo novo). */

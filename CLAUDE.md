@@ -95,6 +95,8 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   direção do analógico: −2,0 a −2,2 ± 0,5 pontos de gol somando 15 direções (o meio 0, o canto −3,0). O `teste-chutes`
   compara cada chute fora do canto com a referência GRAVADA da main (`tools/dados/chutes-ref.json`): mudança DE PROPÓSITO
   no chute fora do canto = regravar com `--gravar-referencia <pasta js>` e dizer no PR.
+  **Dono, 13/12: "faz o f"** — a categoria F inteira aprovada (itens 80, 87, 95, 99, 102, 112, 116, 117, 118, 120 e 121; o 136
+  da B e o 107 da H continuam esperando o aval dele).
   **Dono, 23/10: a fila por CATEGORIAS** (A–I da FILA.md; a D FEITA em 26/10, #524–#550): ele diz qual categoria fazer e nada começa sem o aval dele
   ("tem algumas coisas a mais que vou te sinalizar, que vc só cmc dps do meu aval"). Os pedidos de 23/10 são os itens 57–66:
   impedimento pelas partes do corpo (B), pausa igual à do FIFA (58 FEITO, #602), minimapa embaixo e nome do condutor nos cantos (59 e 60 FEITOS, #598), a tela antes do jogo no nível do EA FC com a cara do TM (64), a mira das bolas paradas minimalista com uma curva boa (65), a câmera que acompanha a bola e mostra a área (66 FEITO, #600) (F),
@@ -516,6 +518,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   piso; misturar 180° na volta de uma câmera que olha para o outro lado tira a bola do quadro — corte; no modo sem troca a TV
   que segue a bola perde o travado; antecipar pela bola no pé amplifica o vai e volta (o corpo do condutor, não a bola);
   quem copia a pose da TV num teste importa o módulo; comparar a página com o Node emulando o meio-passo do desenho (alfa 0,5).
+- **A foto enquadrada pelo rosto e o tiro livre longe na TV** (itens 112 e 87, categoria F, PR #693; contratos "Comemoração do gol", parte "A foto enquadrada FOTO A FOTO", e "Câmera de TV (item 66)", parte "Bola parada na TV"; as escolhas no "Depende do dono" 73): (112) a caixa do rosto de cada foto do TM sai fora do jogo pelo YuNet (`tools/rostos-reais/quadro_fotos.py` → `assets/tm/fotos-quadro/<liga>.json`, "xxqqww"; refazer quando o TM mudar fotos: o `teste-foto-quadro` Q1 cobra ≥ 98%); na pro a página pede só as ligas das fotos do pedido e o cartão do autor e as fichas põem o rosto a 0,40 da largura e o queixo a 0,72 da altura, sempre cobrindo o quadro (`tm-fotos.js enquadrar`; sem o quadro, o CSS de antes). (87) Com a montagem feita e a bola a 30–35 m, a TV deitada abre só o necessário para a área caber (`enquadramento.js aberturaParada`, k ≤ 1,25: a distância, a altura e a largura juntas) e muda só por CORTE — a montagem abre, o chute fecha (`abrirTV` → `camera.js`). Só desenho/página: fecho 0, hashes IGUAIS; o TM não mudou. Testes: `teste-foto-quadro`, `teste-comemoracao-tela` J, `teste-prepartida-tela` E22e, `teste-camera` G3/G3b/A87 e `teste-camera-tela` K.
 - **Estádio cheio e som da torcida no jogo** (pedido de 11/10; `PESQUISA-ESTADIO.md` §6, contrato em `CONTRATOS.md`):
   som nivelado por LUFS (`render/mixagem.js`, alvo −16) com limitador no fim (pico ≤ −1 dBFS), agenda de cantos/batucada/
   vaia/incentivo/festa em `render/festa.js` (pura, relógio do estádio), cantos decodificados sob demanda (≤ 2 na memória),
