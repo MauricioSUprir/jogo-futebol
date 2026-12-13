@@ -6898,8 +6898,9 @@ dificuldade, como as Squad Battles do FC)". Só o TM muda (`legacy-total-match/j
     (`ajustesFixos`); o nível do 3D só pode BAIXAR o da Batalha (`batDifUsada`: o mais fácil dos dois — um 3D sem a trava, de antes do
     item 33, não sobe nada). O registro da partida diz o nível que valeu ("2×1 (Amador)").
   - **Ultimate — Draft:** prêmios por vitórias no fim, como antes (o XP da temporada da partida, sim).
-  - **Os outros modos** (carreira, Rumo ao Estrelato, Competições, Copa, Seleção, Partida rápida, Arena, Leilão, online): mostram o
-    nível e a duração e não pagam diferente (como o modo Carreira do FC). A Arena paga Total Coins: fica como antes ("Depende do dono"
+  - **Os outros modos** (carreira, Rumo ao Estrelato, Competições, Copa, Seleção, Partida rápida, Arena, online): mostram o nível e a
+    duração e não pagam diferente (como o modo Carreira do FC). O Modo Leilão grava o resultado dele sem os dois (`leilao-camp.js
+    resDo3d`; a sala já fixa a duração e a dificuldade). A Arena paga Total Coins: fica como antes ("Depende do dono"
     NN).
   - **A duração** não muda recompensa nenhuma (o FC paga por partida); só aparece.
 - **O que a pessoa vê antes:** a linha das moedas de Rivais ("… Em 3D, × a dificuldade em que você jogar: Fácil ×0,75 · Difícil ×1,25 ·

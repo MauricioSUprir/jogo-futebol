@@ -49,8 +49,9 @@
    Battles do FC, que pagam pelo nível jogado): no Ultimate (ut-modos.js) as moedas da partida de Rivais e da Champions e o XP da
    temporada × RECOMPENSA_NIVEL do nível jogado em 3D (Fácil ×0,75, Normal ×1, Difícil ×1,25, Lenda ×1,5; simulada, ×1); as
    Batalhas pagam pelo nível delas (DIFS, travado no 3D) e o do 3D só pode baixar (o mais fácil dos dois). A duração não muda
-   recompensa nenhuma (o FC paga por partida); os outros modos (carreira, Estrelato, Competições, Partida rápida, Arena, Leilão,
-   online) mostram o nível e a duração e não pagam diferente. api.ajustesDo3d(r3) → { nivel, minutos } (null o que não vale),
+   recompensa nenhuma (o FC paga por partida); os outros modos (carreira, Estrelato, Competições, Partida rápida, Arena, online)
+   mostram o nível e a duração e não pagam diferente (o Modo Leilão grava o resultado dele sem os dois: leilao-camp.js
+   resDo3d). api.ajustesDo3d(r3) → { nivel, minutos } (null o que não vale),
    api.textoAjustes(nivel, minutos) → "Difícil, 2 × 6 min", api.fatorRecompensa(nivel), api.maisFacil(a, b).
    Se o 3D não abrir (sem WebGL 2, sem internet para o three.js), a partida é simulada.
    Pênaltis 3D (dono, 15/10: "modo de pênaltis 3d igual ao golaço, só que versão de pênaltis"; js/penaltis3d.js): o mesmo
