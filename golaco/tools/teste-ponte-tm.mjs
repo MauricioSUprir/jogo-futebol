@@ -95,6 +95,14 @@
 //      o 'full' aos 120, score90, shootout no formato do TM.engine.shootout) e sem eles o de antes; uma partida de verdade do pedido (os times iguais com e sem o
 //      campo; o resultado com penaltis coerente com o mundo) levada pelo aplicaResultado. Na base REPROVA.
 //
+//  P19 (item 118: o TM lê a dificuldade e a duração que o 3D devolve) o tm3d.js, o ut-modos.js e o ut-temporada.js do TM num vm:
+//      o resultado do GOLAÇO (ajustes-partida.js resultadoComAjustes de uma partida de 6 min no Difícil) → o aplicaResultado põe
+//      result.dificuldade3d 'dificil' e minutos3d 6 e a última linha "Fim de jogo! (partida jogada em 3D: Difícil, 2 × 6 min)";
+//      sem os campos (o result reaproveitado) eles saem e a linha é a de antes; fora da lista (0,4 min, 'extremo', 'LENDA', '6')
+//      não entram; o online só com a duração. As recompensas: fatorRecompensa 0,75 / 1 / 1,25 / 1,5 (nulo = 1), o maisFacil, as
+//      Batalhas pelo nível delas que o 3D só baixa (batDifUsada; os pontos pelo DIFS do nível usado), o fatorNivel das moedas de
+//      Rivais e da Champions e o XP da temporada (310 → 233 no Fácil, 465 no Lenda; o W.O. 30). Na base REPROVA.
+//
 //   node tools/teste-ponte-tm.mjs [--js <pasta>] [--tm <pasta do TM>] [--min 0.5] [--base <pasta js>]   (minutos por tempo: P3 com --min, P4 com
 //      2×, P5-A com 4×)
 import path from 'node:path';
@@ -1205,6 +1213,76 @@ if (typeof SU.melhorEmCampo === 'function') {
     }
   }
   reg('P18 o mata-mata no mesmo jogo (itens 36 e 37): mataMataDoPedido; o tm3d.js põe o campo pela forma do empate (d = 0, o agregado, o gol fora como um placar só; nem dois placares soltos nem o nunca); o aplicaResultado com a prorrogação e os pênaltis (e sem eles o de antes); a partida de verdade do pedido',
+    ruins.join('; ') || 'tudo certo', 'tudo certo', ruins.length === 0);
+}
+
+// ------------------------------------------------------------------ P19 o TM lê a dificuldade e a duração do 3D (item 118)
+{
+  const vm = await import('node:vm');
+  const fs = await import('node:fs');
+  const TMD = path.join(path.resolve(arg('--tm', path.join(JS, '../../legacy-total-match'))), 'js');
+  // o tm3d.js, o ut-modos.js e o ut-temporada.js num vm (o DOM e o resto do Ultimate de mentira: só as contas puras)
+  let T3 = null, UM = null, UT = null, erroVm = '';
+  try {
+    const ctx = { TM: { ui: { el() { return null; }, register() {} }, storage: { settings: () => ({}) }, ut: { _i: { on() {} } }, ic() { return null; } }, console };
+    ctx.window = ctx;
+    vm.createContext(ctx);
+    for (const f of ['tm3d.js', 'ut-modos.js', 'ut-temporada.js']) vm.runInContext(fs.readFileSync(path.join(TMD, f), 'utf8'), ctx, { filename: f });
+    T3 = ctx.TM.tm3d; UM = ctx.TM.utModos; UT = ctx.TM.utTemp;
+  } catch (e) { erroVm = String(e.message || e).slice(0, 80); }
+  const ruins = [];
+  let AJ = null;
+  try { AJ = await imp('ajustes-partida.js'); } catch (_) { AJ = null; }
+  if (!T3 || typeof T3.ajustesDo3d !== 'function' || typeof T3.fatorRecompensa !== 'function' || typeof T3.maisFacil !== 'function')
+    ruins.push(`o tm3d.js sem ajustesDo3d/fatorRecompensa/maisFacil (a versão de antes: o TM não lê os dois campos)${erroVm ? ' · ' + erroVm : ''}`);
+  else {
+    const tA = { name: 'Azul', players: [{ id: 'azu1', name: 'Ana Azul' }] }, tB = { name: 'Verde', players: [{ id: 'ver1', name: 'Caio Verde' }] };
+    const base = { homeGoals: 1, awayGoals: 0, gols: [{ lado: 0, tmId: 'azu1', minuto: 30 }], cartoes: [], stats: { possession: [50, 50], shots: [5, 3], onTarget: [2, 1] } };
+    const fimTx = res => (res.events.find(e => e.type === 'full') || {}).text || '';
+    // o resultado do GOLAÇO de verdade (o ajustes-partida.js resultadoComAjustes, o lado do 3D): 6 min e Difícil voltam ao TM
+    let r3 = { ...base, dificuldade: 'dificil', minutosPorTempo: 6 };
+    if (AJ && typeof AJ.resultadoComAjustes === 'function') {
+      const m = P.criarPartida({ semente: 5, minutosPorTempo: 6, dificuldade: 'dificil' });
+      r3 = AJ.resultadoComAjustes(base, { maisFacil: 'dificil' }, m);
+    }
+    const res = {};
+    T3.aplicaResultado(res, r3, tA, tB);
+    if (res.dificuldade3d !== 'dificil' || res.minutos3d !== 6) ruins.push(`o resultado do 3D (${r3.dificuldade}, ${r3.minutosPorTempo}) → dificuldade3d ${res.dificuldade3d}, minutos3d ${res.minutos3d}`);
+    if (fimTx(res) !== 'Fim de jogo! (partida jogada em 3D: Difícil, 2 × 6 min)') ruins.push(`a última linha "${fimTx(res)}"`);
+    // o mesmo result reaproveitado sem os campos (o 3D de antes, o motor antigo): os campos saem e a linha é a de antes
+    T3.aplicaResultado(res, base, tA, tB);
+    if ('dificuldade3d' in res || 'minutos3d' in res || fimTx(res) !== 'Fim de jogo! (partida jogada em 3D)') ruins.push(`sem os campos: ${JSON.stringify({ d: res.dificuldade3d, m: res.minutos3d, t: fimTx(res) })}`);
+    // fora da lista (o ?min dos testes do golaço, um nível que não existe) e o online (só a duração)
+    const cs = [[{ dificuldade: 'extremo', minutosPorTempo: 0.4 }, null, null], [{ dificuldade: 'LENDA', minutosPorTempo: '6' }, null, null],
+      [{ minutosPorTempo: 4 }, null, 4], [{ dificuldade: 'facil', minutosPorTempo: 10 }, 'facil', 10], [{ dificuldade: 'lenda' }, 'lenda', null]];
+    for (const [x, n, mm] of cs) {
+      const o = {};
+      T3.aplicaResultado(o, { ...base, ...x }, tA, tB);
+      if ((o.dificuldade3d ?? null) !== n || (o.minutos3d ?? null) !== mm) ruins.push(`${JSON.stringify(x)} → ${o.dificuldade3d}, ${o.minutos3d}`);
+    }
+    // as recompensas (Squad Battles: mais difícil paga mais) e o mais fácil dos dois
+    const fs4 = ['facil', 'normal', 'dificil', 'lenda'].map(T3.fatorRecompensa);
+    if (fs4.join() !== '0.75,1,1.25,1.5' || T3.fatorRecompensa(null) !== 1 || T3.fatorRecompensa('x') !== 1) ruins.push(`fatorRecompensa ${fs4.join()}`);
+    if (T3.maisFacil('lenda', 'facil') !== 'facil' || T3.maisFacil('dificil', null) !== 'dificil' || T3.maisFacil(null, 'normal') !== 'normal' || T3.maisFacil(null, null) !== null) ruins.push('maisFacil');
+    // o Ultimate: as Batalhas pelo nível delas, o do 3D só baixa; o fator nas moedas de Rivais e da Champions (fatorNivel) e no XP
+    if (!UM || typeof UM.batDifUsada !== 'function' || typeof UM.fatorNivel !== 'function') ruins.push('o ut-modos.js sem batDifUsada/fatorNivel');
+    else {
+      const D = id => UM.DIFS.find(d => d.id === id);
+      const bat = [['lenda', 'lenda', 'lenda'], ['lenda', 'facil', 'amador'], ['mundial', 'normal', 'pro'], ['amador', 'lenda', 'amador'], ['pro', null, 'pro'], ['mundial', 'dificil', 'mundial']];
+      for (const [d, n3, quer] of bat) { const u = UM.batDifUsada(D(d), n3); if (!u || u.id !== quer) ruins.push(`Batalha ${d} com o 3D ${n3} → ${u && u.id}`); }
+      const vit = { venceu: true, empate: false, gf: 2, ga: 0, wo: false };
+      const pts = UM.batPontos(vit, UM.batDifUsada(D('lenda'), 'facil'), false), ptsL = UM.batPontos(vit, UM.batDifUsada(D('lenda'), 'lenda'), false);
+      if (pts !== Math.round(140 * D('amador').mult) || ptsL !== Math.round(140 * D('lenda').mult)) ruins.push(`pontos da Batalha ${pts} / ${ptsL}`);
+      const fn = ['facil', 'normal', 'dificil', 'lenda', null].map(n => UM.fatorNivel({ nivel3d: n }));
+      if (fn.join() !== '0.75,1,1.25,1.5,1') ruins.push(`fatorNivel ${fn.join()}`);
+    }
+    if (!UT || typeof UT.xpDaPartida !== 'function') ruins.push('o ut-temporada.js sem xpDaPartida');
+    else {
+      const xp = ['facil', null, 'lenda'].map(n => UT.xpDaPartida({ venceu: true, gf: 2, nivel3d: n })), wo = UT.xpDaPartida({ wo: true, nivel3d: 'lenda' });
+      if (xp.join() !== '233,310,465' || wo !== 30) ruins.push(`XP ${xp.join()} · W.O. ${wo}`);
+    }
+  }
+  reg('P19 o TM lê a dificuldade e a duração do 3D (item 118): o aplicaResultado põe dificuldade3d e minutos3d (só os da lista; sem eles, saem) e a última linha diz o nível e a duração; as recompensas do Ultimate pelo nível jogado (Fácil ×0,75 … Lenda ×1,5) e as Batalhas pelo nível delas, que o 3D só baixa',
     ruins.join('; ') || 'tudo certo', 'tudo certo', ruins.length === 0);
 }
 

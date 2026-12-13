@@ -744,3 +744,34 @@ Difícil < Lenda 0,85 [0,68–1,05]).
 **Desvio da especificação registrado** (revisão B3 da duração): com a duração de destino abaixo de 0,75 min (T' < 2700 ticks, só pelo
 `?min` e pela API; o ciclo da pausa nunca vai abaixo de 3 min) o `mudarDuracao` mantém o MINUTO e o segundo mostrado pode voltar
 alguns segundos (o T2 do `teste-partida` conta 592 casos, informativo); com as 6 opções o segundo fica IGUAL em todos os casos.
+
+## 12. O Total Match lê o nível e a duração (item 118, 13/12)
+
+O resultado do 3D traz desde o item 33 a `dificuldade` (a mais fácil em que a pessoa jogou pelo menos um passo) e o
+`minutosPorTempo` (a duração no apito). O item 118 (aprovado pelo dono com a categoria F) pede que o TM use os dois "com a regra de
+cada modo (pontos e recompensas por dificuldade, como as Squad Battles)".
+
+**O que as fontes dizem (e o que aproveitei):**
+- **Squad Battles do FC 25** (fifauteam, "FC 25 Squad Battle Points"): os pontos = o coeficiente do nível × (a nota do time + o
+  resultado + o bônus de desempenho) + o bônus por gol; o coeficiente da vitória por nível é Iniciante 0,5, Amador 0,6, Semi-Pro 0,7,
+  Profissional 1,0, Classe Mundial 1,6, Lendário 2,1 e Ultimate 2,6 (na derrota 0,2 a 0,7); o bônus por gol de 20 a 160. Aproveitado:
+  o nível JOGADO multiplica a recompensa da partida, e a derrota no nível alto ainda paga algo. As partidas em destaque do FC 26 pagam
+  1.500 a 2.000 (§1.6).
+- **As Batalhas do TM** (`ut-modos.js DIFS`) já seguem a mesma ideia, com ×1,0 / 1,6 / 2,3 / 3,2 (Amador → Lendário), e o 3D trava o
+  nível delas (`ajustesFixos`). Aproveitado: o nível do 3D só pode BAIXAR o da Batalha (o mais fácil dos dois, §1.6: "a recompensa tem
+  de usar a MAIS FÁCIL usada").
+- **O Modo Carreira do FC** não paga diferente pela dificuldade (o nível muda o jogo, não o que se ganha); a duração (Half Length) também
+  não — nas Squad Battles e no Rivals ela é fixa. Aproveitado: os modos de carreira do TM (técnico, Estrelato, Competições, Copa,
+  Seleção) só mostram o nível e a duração; a duração não muda recompensa nenhuma em modo nenhum.
+
+**A régua escolhida** (`tm3d.js RECOMPENSA_NIVEL`, para o Ultimate fora das Batalhas): Fácil ×0,75, Normal ×1, Difícil ×1,25, Lenda
+×1,5 — o meio do caminho entre o FC (relativo ao Normal do TM, ≈ Profissional–Classe Mundial, ~1,3: Fácil ≈ Amador–Semi-Pro 0,5,
+Difícil ≈ Lendário 1,6, Lenda ≈ Ultimate 2,0) e nenhuma escala, porque o Rivais é a maior fonte de moedas do Ultimate do TM e o FC não
+tem dificuldade no Rivals (lá é contra pessoas): dobrar as moedas no Lenda mexeria na economia do modo inteiro. Vale nas moedas da
+partida de Rivais e da Champions e no XP da temporada; os pontos de divisão e os prêmios por vitórias não mudam.
+Alternativas para o dono: a escala do FC (0,5 / 1 / 1,6 / 2,0); a das Batalhas relativa ao Profissional (0,625 / 1 / 1,44 / 2,0);
+nenhuma escala fora das Batalhas.
+
+**Ficou de fora (decisão do dono):** a Arena (Relâmpago e Chefão) paga Total Coins, a moeda da conta: com o 3D no Fácil o Chefão fica
+mais fácil de derrubar e paga o mesmo. Escalar os Total Coins pelo nível ou travar a Arena no Normal no 3D mexe na moeda da conta, e
+isso é do dono.

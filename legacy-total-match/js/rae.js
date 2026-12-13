@@ -368,6 +368,8 @@
     var venceu = gm > gs;
 
     var out = { esc: esc, adv: adv.name, casa: casa, gm: gm, gs: gs, venceu: venceu, gols: 0, assist: 0, nota: 0, vermelho: false, em3d: !!r3 };
+    // (item 118 do GOLAÇO: o nível e a duração que o 3D devolveu, na súmula — o Estrelato não paga diferente por eles)
+    if (r3 && TM.tm3d && TM.tm3d.ajustesDo3d) { var aj3 = TM.tm3d.ajustesDo3d(r3); out.ajustes3d = TM.tm3d.textoAjustes(aj3.nivel, aj3.minutos); }
 
     // do banco em 3D sem entrar (o apito final antes de uma bola parada depois do minuto do roteiro; item 38): você não jogou
     if (r3 && esc.joga === "entra" && !r3.jogador) {
@@ -813,7 +815,7 @@
     body.appendChild(el("div", { class: "rae-res " + (out.venceu ? "v" : out.gm === out.gs ? "e" : "d") }, [
       el("div", { class: "rae-res-p", text: placar }),
       el("div", { class: "rae-res-s", text: (out.casa ? c.clubName + " × " + out.adv : out.adv + " × " + c.clubName) }),
-      out.em3d ? el("div", { class: "rae-res-s", text: "Partida jogada em 3D" }) : null
+      out.em3d ? el("div", { class: "rae-res-s", text: "Partida jogada em 3D" + (out.ajustes3d ? " · " + out.ajustes3d : "") }) : null
     ]));
 
     if (out.esc.joga === "titular" || out.esc.joga === "entra") {

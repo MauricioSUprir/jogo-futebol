@@ -785,6 +785,53 @@ if (fr) {
   confere("revisão A8: a confirmação fora do 3D em 960×540 — o fundo na largura toda e a folha no meio (± 2 px)", !!cf && cf.fundo[0] === 0 && cf.fundo[1] === cf.w
     && Math.abs(cf.folha[0] + cf.folha[2] / 2 - cf.w / 2) <= 2 && Math.abs(cf.folha[1] + cf.folha[3] / 2 - cf.h / 2) <= 2, cf);
 
+  // item 118 do GOLAÇO: o TM lê a dificuldade e a duração que o 3D devolve. A página de ensaio termina com o resultado ('fim', 2 × 1
+  // para a casa) e, com localStorage["ensaio3d:ajustes"], devolve o nível e a duração: "pedido" = os do pedido (como o golaco quando a
+  // pessoa joga o jogo inteiro no nível dele) ou um objeto (um 3D que devolvesse outro). Rivais com a Config no Lenda (5 min) e no
+  // Fácil (3 min): as moedas da partida × 1,5 e × 0,75 e o XP da temporada também (310 → 465 e 233), o result com dificuldade3d e
+  // minutos3d e a última linha da partida com o nível e a duração. A Batalha Lendário: com o 3D no Lendário, as moedas dele (400 ×
+  // 3,2); com o 3D devolvendo o Fácil (um 3D sem a trava), as do Amador (400 × 1,0). Na base as moedas e o XP não mudam e a linha não
+  // diz o nível
+  {
+    const notasUt = () => p.evaluate(() => [...document.querySelectorAll(".utm-nota")].map(x => x.textContent.trim()));
+    const num = t => { const m = /\+([\d.]+)/.exec(t || ""); return m ? +m[1].replace(/\./g, "") : null; };
+    const doResult = () => p.evaluate(() => { const c = (window.__cfgs[window.__cfgs.length - 1] || {}).cfg || {}, r = c.result || {}; return { d: r.dificuldade3d || null, m: r.minutos3d || null, fim: ((r.events || []).find(x => x.type === "full") || {}).text || "" }; });
+    const cfg3d = (dif, min, aj) => p.evaluate(([d, mm, a]) => { const s = TM.storage.settings(); s.difficulty = d; s.tempo3d = mm; TM.storage.saveSettings(s); localStorage.setItem("ensaio3d:ajustes", a); localStorage.setItem("ensaio3d:placar", "2-1"); }, [dif, min, aj]);
+    const rivais = async (dif, min) => {
+      await cfg3d(dif, min, "pedido");
+      const win = await p.evaluate(() => TM.ut._i.divInfo(TM.ut.state().riv.div).win);
+      const e = await modoEnsaio("Ultimate · Rivais (" + dif + ")", { modo: "fim", clica: "^(Ver resultado|Pular|Avançar)",
+        inicia: () => { TM.ui.go("ut-rivals"); setTimeout(() => { const b = [...document.querySelectorAll("button")].find(x => /^Jogar partida$/.test(x.textContent)); if (b) b.click(); }, 400); },
+        final: () => !!document.querySelector(".utm-res") });
+      const ns = await notasUt(), u = await doResult();
+      return { chegou: e.chegou, em3d: e.em3d, msgs: e.msgs, win, ns, u, moedas: num(ns.find(t => / moedas$/.test(t))), xp: num(ns.find(t => /XP da temporada/.test(t))) };
+    };
+    const rL = await rivais("lenda", 5);
+    confere("item 118 · Rivais jogada em 3D no Lenda (5 min): o result com dificuldade3d \"lenda\" e minutos3d 5, a última linha \"(partida jogada em 3D: Lenda, 2 × 5 min)\", as moedas da partida × 1,5 e o XP da temporada × 1,5 (465)",
+      rL.chegou && rL.em3d && rL.u.d === "lenda" && rL.u.m === 5 && /\(partida jogada em 3D: Lenda, 2 × 5 min\)$/.test(rL.u.fim) && rL.moedas === Math.round(rL.win * 1.5) && rL.xp === 465
+        && rL.ns.some(t => /Jogada em 3D no Lenda/.test(t)), rL);
+    const rF = await rivais("facil", 3);
+    confere("item 118 · Rivais jogada em 3D no Fácil (3 min): as moedas × 0,75 e o XP × 0,75 (233), o result com \"facil\" e 3",
+      rF.chegou && rF.em3d && rF.u.d === "facil" && rF.u.m === 3 && rF.moedas === Math.round(rF.win * 0.75) && rF.xp === 233, rF);
+    const batalha = async (aj) => {
+      await cfg3d("normal", 4, aj);
+      await p.evaluate(() => { const s = TM.ut.state(); s.batDif = "lenda"; TM.ut.save(); });
+      const e = await modoEnsaio("Ultimate · Batalha (Lendário)", { modo: "fim", clica: "^(Ver resultado|Pular|Avançar)",
+        inicia: () => { TM.ui.go("ut-batalhas"); setTimeout(() => { const b = [...document.querySelectorAll("button")].find(x => /^Jogar$/.test(x.textContent.trim())); if (b) b.click(); }, 400); },
+        final: () => !!document.querySelector(".utm-res") });
+      const ns = await notasUt(), u = await doResult();
+      const ped = await p.evaluate(() => JSON.parse(localStorage.getItem("ensaio3d:ultimo") || "null"));
+      return { chegou: e.chegou, em3d: e.em3d, ns, u, moedas: num(ns.find(t => / moedas$/.test(t))), pts: ns.find(t => /pontos nas Batalhas/.test(t)) || null, pedido: ped && ped.partida };
+    };
+    const bL = await batalha("pedido");
+    confere("item 118 · Batalha Lendário jogada em 3D no Lendário (o pedido travado no Lenda): as moedas do Lendário (400 × 3,2 = 1 280)",
+      bL.chegou && bL.em3d && !!bL.pedido && bL.pedido.dificuldade === "lenda" && bL.pedido.ajustesFixos && bL.u.d === "lenda" && bL.moedas === 1280, bL);
+    const bF = await batalha(JSON.stringify({ dificuldade: "facil", minutosPorTempo: 4 }));
+    confere("item 118 · Batalha Lendário com o 3D devolvendo o Fácil (um 3D sem a trava): os pontos e as moedas pelo Amador (400 × 1,0), o registro \"(Amador)\"",
+      bF.chegou && bF.em3d && bF.u.d === "facil" && bF.moedas === 400 && !!bF.pts && await p.evaluate(() => { const b = TM.ut.state().bat; return Object.values(b.feitos).concat(Object.values(b.dia)).some(x => /\(Amador\)/.test(x.r)); }), bF);
+    await p.evaluate(() => { const s = TM.storage.settings(); s.difficulty = "normal"; s.tempo3d = 4; TM.storage.saveSettings(s); localStorage.removeItem("ensaio3d:ajustes"); localStorage.removeItem("ensaio3d:placar"); });
+  }
+
   await limpa();
   await p.evaluate((v) => { TM.tm3d.PASTA = v; localStorage.removeItem("ensaio3d:modo"); localStorage.removeItem("ensaio3d:ultimo"); }, pastaReal);
   await cx.unroute(ROTA_ENSAIO);

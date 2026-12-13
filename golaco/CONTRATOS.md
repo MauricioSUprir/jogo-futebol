@@ -6860,8 +6860,45 @@ Fácil > Lenda; o Difícil e o Lenda quase empatam no resultado (o Lenda se sepa
   Craque Mundial/Lendário" vira Fácil/Normal/Difícil/Lenda, travada — escolher o Lendário pelos pontos e jogar no Fácil seria uma
   brecha). O online leva a duração do anfitrião e nunca a dificuldade (`online3d.js montaPedido`). O golaço ignora os dois nos
   Pênaltis e no Livre.
-- O resultado volta com `minutosPorTempo` (a duração no apito) e `dificuldade` (a mais fácil usada), campos opcionais: o TM ainda não
-  os usa (pontos e recompensas por dificuldade, decisão do dono).
+- O resultado volta com `minutosPorTempo` (a duração no apito) e `dificuldade` (a mais fácil usada), campos opcionais; desde o item
+  118 o TM os lê (abaixo).
+
+### O Total Match lê o que o 3D devolve (item 118, #___; 13/12)
+
+Pedido (FILA 118, aprovado com a categoria F): "o Total Match usar a dificuldade e a duração que o 3D devolve (pontos e recompensas por
+dificuldade, como as Squad Battles do FC)". Só o TM muda (`legacy-total-match/js/tm3d.js`, `ut-modos.js`, `ut-temporada.js`, `rae.js`,
+`settings.js`); o golaço não muda nada nesta parte.
+
+- **A leitura** (`tm3d.js`): `ajustesDo3d(r3)` → `{nivel, minutos}` — o `dificuldade` só se for um dos 4 níveis e o `minutosPorTempo` só
+  se for uma das 6 durações (o `?min` dos testes do golaço e qualquer outro valor ficam de fora); `null` o que faltar (o online não traz a
+  dificuldade). O `aplicaResultado` põe `result.dificuldade3d` e `result.minutos3d` (e os APAGA quando o 3D não os traz: o result
+  reaproveitado) e a última linha da partida diz "Fim de jogo! (partida jogada em 3D: Difícil, 2 × 6 min)" (sem os dois, a linha de
+  antes). Vale em todo modo que passa pelo `aplicaResultado` (também o online de salas e o Online 3D, só com a duração). O Rumo ao
+  Estrelato (`rae.js`, que recebe o r3 direto) mostra "Partida jogada em 3D · Difícil, 2 × 6 min" na súmula.
+- **A regra de cada modo** (como as Squad Battles do FC, que pagam pelo nível jogado; `PESQUISA-DIFICULDADE.md` §12):
+  - **Ultimate — Rivais e Champions:** jogada em 3D, as moedas DA PARTIDA × `RECOMPENSA_NIVEL` do nível jogado (Fácil ×0,75, Normal ×1,
+    Difícil ×1,25, Lenda ×1,5; `fatorRecompensa`); simulada (sem o 3D), ×1 — a simulação do Ultimate não usa a dificuldade. A nota
+    "Jogada em 3D no Lenda: moedas e XP ×1,5" no resultado. Os pontos de divisão, as recompensas da semana (por vitórias) e os prêmios
+    da Champions (por vitórias) não mudam.
+  - **Ultimate — XP da temporada** (`ut-temporada.js xpDaPartida`, toda partida do Ultimate): × o mesmo fator do nível jogado em 3D (o
+    W.O. fica 30).
+  - **Ultimate — Batalhas de Elenco:** os pontos e as moedas pelo nível DA BATALHA (`DIFS`: ×1,0 / 1,6 / 2,3 / 3,2), travado no 3D
+    (`ajustesFixos`); o nível do 3D só pode BAIXAR o da Batalha (`batDifUsada`: o mais fácil dos dois — um 3D sem a trava, de antes do
+    item 33, não sobe nada). O registro da partida diz o nível que valeu ("2×1 (Amador)").
+  - **Ultimate — Draft:** prêmios por vitórias no fim, como antes (o XP da temporada da partida, sim).
+  - **Os outros modos** (carreira, Rumo ao Estrelato, Competições, Copa, Seleção, Partida rápida, Arena, Leilão, online): mostram o
+    nível e a duração e não pagam diferente (como o modo Carreira do FC). A Arena paga Total Coins: fica como antes (decisão do dono).
+  - **A duração** não muda recompensa nenhuma (o FC paga por partida); só aparece.
+- **O que a pessoa vê antes:** a linha das moedas de Rivais ("… Em 3D, × a dificuldade em que você jogar: Fácil ×0,75 · Difícil ×1,25 ·
+  Lenda ×1,5.") e a dica da Config "Dificuldade".
+- **Caso de borda (anotado):** o golaço devolve 'normal' quando a pessoa NÃO jogou nenhum passo (o "Simular o resto" logo no começo):
+  numa Batalha Craque Mundial ou Lendário isso baixa o nível para o Profissional — a recompensa usa a mais fácil em que a pessoa jogou,
+  e ali ela não jogou contra a IA do nível. O "Simular partida" da tela antes do jogo (o TM simula, sem o 3D) paga o nível da Batalha.
+- Testes: `golaco/tools/teste-ponte-tm.mjs` P19 (o `tm3d.js`, o `ut-modos.js` e o `ut-temporada.js` num vm: o resultado de uma partida
+  de verdade do golaço → `dificuldade3d`/`minutos3d` e a linha; os campos que saem; fora da lista; o fator, o `maisFacil`, as Batalhas e
+  o XP; reprova na base) e `legacy-total-match/ferramentas/testar-3d.mjs` seção 6 (a página de ensaio devolve o nível e a duração com
+  `ensaio3d:ajustes`: Rivais no Lenda e no Fácil — as moedas × 1,5 e × 0,75, o XP 465 e 233, a linha —, a Batalha Lendário no Lendário e
+  com o 3D devolvendo o Fácil — as moedas 1 280 e 400).
 - Testes: `teste-ponte-tm` P12; `testar-3d` (pro e `--publica`); `testar-online3d` (com e sem `--golaco`).
 
 ### Testes
