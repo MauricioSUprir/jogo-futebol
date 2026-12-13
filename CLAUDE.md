@@ -1255,6 +1255,26 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   Lições: dificuldade se calibra pelo RESULTADO (gols, xG, saldo), não pelos substitutos — subir a vontade de chutar de longe
   dava mais chutes e menos gols; meta de ponto calibrada nas sementes do CI reprova em outras sementes: a meta só reprova quando
   a amostra PROVA (p5/p95).
+- **A distância entre os níveis vizinhos (item 116) e o TM lendo o nível e a duração do 3D (item 118)** (categoria F, PR #696, TM v410;
+  contrato "Tempo de jogo e dificuldade", partes "A distância entre os níveis vizinhos" e "O Total Match lê o que o 3D devolve";
+  `PESQUISA-DIFICULDADE.md` §12–§13; as escolhas no "Depende do dono" 76).
+  - **116, a tabela**: o Difícil e o Lenda recuperam a bola mais alto (`engaja` +10 e +16; a contrapressão [0,5,7]/[0,3,3] e
+    [0,7,9]/[0,4,4]) e chutam com a vontade do Normal (o Lenda com o `chuteLonge` 0,18).
+  - **116, o resultado** (128 por nível): xG da IA 0,52 / 0,86 / 0,85 / 1,10; gols 0,56 / 0,98 / 1,27 / 1,25; saldo da pessoa −0,08 /
+    −0,79 / −1,00 / −1,05. O D7 do `--completo` reprova só no xG Normal < Difícil. O Normal fica bit a bit igual (hashes IGUAIS).
+  - **118**: o `tm3d.js` põe `dificuldade3d` e `minutos3d` no result. No Ultimate, as moedas de Rivais e da Champions e o XP da
+    temporada são multiplicados pelo fator do nível jogado em 3D (0,75 / 1 / 1,25 / 1,5); as Batalhas pagam pelo delas e o 3D só
+    baixa. A duração não paga; a Arena (Total Coins) fica de fora. Sem nenhum passo jogado pela pessoa (o "Simular o resto" logo no
+    começo), o resultado vai SEM a `dificuldade` (até aqui ia 'normal', e a Batalha Lendário pagava o Profissional). Testes:
+    `teste-ponte-tm` P12 e P19, `testar-3d` seções 3 e 6.
+  - **Lições**:
+    - Recuperar a bola mais vezes não vira chance se for no meio-campo: o que vale é recuperar MAIS ALTO (medir a origem da posse:
+      Opta, "high turnovers").
+    - A vontade de chutar acima da do Normal estraga a bola alta: a IA chuta de onde roubou. Os efeitos só apareceram somados
+      (`engaja` +16 sozinho deu 1,01; com o `chute` 3,0, 1,13–1,17).
+    - A pressão Alta sobe o xG, mas abre o jogo: a pessoa marca mais em contra-ataques que o xG pelo lugar do chute não vê. Olhar
+      também os pontos da pessoa, não só o saldo.
+    - Na triagem, uma variante por vez com 64 partidas e o Normal reaproveitado (`--de`; o Normal não muda) custa ~5 min.
 - **Clássico pegado (item 35)** (dono, 17/10: "clássico mais PEGADO: mais faltas pela AGRESSIVIDADE dos jogadores ... não pelo
   árbitro"; contrato "Clássico pegado (item 35)", `PESQUISA-CLASSICO.md`): `m.classico` só com `criarPartida({classico: true})`
   (AUSENTE no resto, fora do hash; o pedido do TM `partida.classico` pelo `ajustes-partida.js classicoDoPedido` — no online, o do
