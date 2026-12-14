@@ -64,7 +64,7 @@ import { estadoInicialTime, vestirVaga, aplicarEdicao, aplicarPendentes } from '
 import { entradaIATatica } from './ia-tatica.js';
 import { assumirControle, atualizarBotoesAcao, executarAcao, riscoLinha, ataca, arremessoLateral } from './acoes.js';
 import { regraImpedimento, linhaImpedimento, emPosicaoDeImpedimento } from './impedimento.js';
-import { naAreaDe } from './faltas.js';
+import { naAreaDe, reclamacaoNaParada } from './faltas.js';
 import { limparRegraMao, segundosNaMao, pontoTiroLivreMao } from './regras-goleiro.js';
 import { segurarLateral, opcoesLateral, opcaoMirada, alvoLongoNaArea, vMaxArremesso } from './lateral.js';
 import { alvoBolaParada, papeisEscanteio, pontoEscanteio, pontoMarcador, bolaParadaAtiva, barreiraDoTiroLivre, barreiraNaLinha, pontoNaLinha } from './bolas-paradas.js';
@@ -2126,6 +2126,10 @@ export function passoPartida(m, entrada, acoes) {
     if (evCobranca.length) m.eventos = evCobranca.concat(m.eventos);
   }
   regrasPartida(m);
+  // a reclamação depois do apito (item 120; faltas.js reclamacaoNaParada: a decisão do jogador, sorteada sem estado; o amarelo
+  // é a Regra 12.3, pelo aplicarCartao de sempre — o 2º amarelo expulsa)
+  const rc = reclamacaoNaParada(m);
+  if (rc) aplicarCartao(m, rc.id, 'amarelo', rc.motivo);
   // substituições do tempo (contam nos acréscimos; as do intervalo não)
   if (m.partida.estado !== 'intervalo') for (const e of m.eventos) if (e.tipo === 'substituicao') m.partida.contagem.subs++;
   for (const e of depois) m.eventos.push(e);

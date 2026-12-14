@@ -59,6 +59,7 @@ export const AMARELOS = ['abertos', 'cabeca', 'aceita'];
 export const VERMELHOS = ['cabisbaixo', 'segurado', 'rosto'];
 const COM_APOIO = { abertos: true, cabeca: true, cabisbaixo: true, segurado: true };
 const IFAB = { abertos: true, segurado: true };
+const PROTESTO = { reclamacao: true, conduta: true };
 const A3_DESCULPA = 0.5;   // s depois do cartão no alto: a desculpa do A3 (a única reação que começa antes do plano 'reacao')
 
 // ------------------------------------------------------------------------------------------------ plano
@@ -218,8 +219,12 @@ export function planejarCartao(m, cartao, opc = {}) {
   const lista = vermelho ? VERMELHOS : AMARELOS;
   const disponiveis = lista.filter(v => temApoio || !COM_APOIO[v]);
   const excluidas = lista.filter(v => !disponiveis.includes(v));
+  // (o cartão da reclamação — item 120, faltas.js reclamacaoNaParada: 'reclamacao' ou 'conduta', também o 2º amarelo por ela —
+  // é a reação de quem reclama: A1 'abertos' no amarelo e V2 'segurado' no vermelho, quando há o companheiro perto)
+  const protesto = PROTESTO[cartao.motivo] ? (vermelho ? 'segurado' : 'abertos') : null;
   const variante = opc.variante && disponiveis.includes(opc.variante)
-    ? opc.variante : escolherVariante(m.tick, j.id, vermelho ? (opc.ultimaVermelho ?? null) : (opc.ultimaAmarelo ?? null), disponiveis);
+    ? opc.variante : protesto && disponiveis.includes(protesto) ? protesto
+      : escolherVariante(m.tick, j.id, vermelho ? (opc.ultimaVermelho ?? null) : (opc.ultimaAmarelo ?? null), disponiveis);
   const forte = cartao.motivo === 'forcaExcessiva' || cartao.motivo === 'dogso';
   // o árbitro: chega do lado da bola (ou do centro), de preferência do lado de lá do punido (a câmera do plano 'arbitro'
   // fica do lado da TV, sobre o ombro dele: ninguém atravessa a linha dos 180°); para a dPara m dele, dentro do campo

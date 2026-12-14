@@ -92,6 +92,7 @@ export const TEMPOS_NODE = {
   // deploy da main: 313,5 / 314,2 / 321,2 / 327,2 s (5016ddb2, ba57c550, 2a4bc9db, a25c2233) e 563,2 / 563,5 / 571,1 s com o runner
   // LENTO (929e1bd4, 61c25be8, b22c69f9: os outros testes do mesmo job ~1,6–1,8× também). Era 600, estimado
   'teste-classico.mjs': 320,
+  'teste-reclamacao.mjs': 120, // item 120 (13/12): ~2 min aqui com a máquina carregada
   'teste-goleiro-regras.mjs': 160, // (item 11: o G5e, 8 cenas do indireto perto do gol)
   'teste-reposicao.mjs': 150, // C5: 12 partidas da demo (31/10: eram 6; o canhão de ~200 reposições) + 4 cenas do gesto; estimado
   'teste-goleiro-realista.mjs': 150, // (estimado: 8 sementes do canhão do goleiro em 4 processos, ~100 s na máquina de dev)

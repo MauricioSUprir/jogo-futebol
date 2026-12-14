@@ -30,7 +30,7 @@
 // Com a bola (Parte 3: ia-ataque.js): o condutor e os apoios; null = condutor da IA clássica e,
 // para os apoios, a referência tática com a bola (posicaoTatica 'com').
 
-import { BOTAO, CAMPO, PASSO, IA, IA_DEFESA, IA_ATAQUE, IA_PESSOA, TATICA, ACOES, ENTRADA, GOLEIRO, DIFICULDADE } from './config.js';
+import { BOTAO, CAMPO, PASSO, IA, IA_DEFESA, IA_ATAQUE, IA_PESSOA, TATICA, ACOES, ENTRADA, GOLEIRO, DIFICULDADE, CLASSICO } from './config.js';
 import { MD } from './matdet.js';
 import { difAng, clamp, lerp } from './mat.js';
 import { entradaIA, para, pontoInterceptacao, acaoIA } from './ia.js';
@@ -38,8 +38,9 @@ import { preverBolaCorte } from './conducao.js';
 import { riscoLinha } from './acoes.js';
 import { goleiroNoPe } from './regras-goleiro.js';
 import { apoioTatico, condutorTatico, primeiraIA } from './ia-ataque.js';
-import { faseDoTime, posicaoTatica, contraPessoa, nivelContra } from './tatica.js';
+import { faseDoTime, posicaoTatica, contraPessoa, nivelContra, classicoComPessoa, timeDaPessoa } from './tatica.js';
 import { FORMACOES } from './formacoes.js';
+import { chegada } from './faltas.js';
 import { restricaoParada, ganchosLivre } from './partida.js';
 import { alvoBolaParada } from './bolas-paradas.js';
 import { entradaPressao, pressaoPedida, pressionadorDe, entradaVelocidade, passeAdversario, chamadoDaPressao } from './defesa.js';
@@ -1475,6 +1476,32 @@ function atacaBola(m, j, s) {
   return s.ataca;
 }
 
+// o clássico (item 121; config.js CLASSICO): o bote fisicamente mais forte — quem aperta corre (CORRER) até mais perto do ponto do
+// aperto (IA_DEFESA.apertoArranca − arrancaMenos, nunca abaixo do da pressão Alta) e chega ao condutor mais rápido; a régua do
+// árbitro é a mesma (faltas.js porVel, fatorForca: o MESMO contato dá a mesma chance; o contato é que fica mais forte). Juntado
+// uma vez na carga, por contexto: os dois times da IA × IA (arrancaMenos) e, no jogo com uma pessoa, só o time da IA contra ela
+// (arrancaMenosPessoa) — os companheiros dela chegam mais fortes pelo defesa.js semAtropelar (CLASSICO.chegaMais): com o arranque
+// neles a IA chutava 20–30% menos contra a pessoa (PESQUISA-CLASSICO.md §9.2). Sem m.classico, o IA_DEFESA.apertoArranca
+const PISO_ARRANCA = IA_DEFESA.apertoArranca[IA_DEFESA.apertoArranca.length - 1];
+const ARRANCA_C = IA_DEFESA.apertoArranca.map(a => Math.max(Math.min(a, PISO_ARRANCA), a - CLASSICO.arrancaMenos));
+const ARRANCA_CP = IA_DEFESA.apertoArranca.map(a => Math.max(Math.min(a, PISO_ARRANCA), a - CLASSICO.arrancaMenosPessoa));
+/**
+ * A distância do ponto do aperto além da qual quem aperta corre (CORRER), pelo time t e o nível de pressão p (o clássico:
+ * ARRANCA_C na IA × IA; ARRANCA_CP no time da IA contra a pessoa; o time da pessoa e o online, o de sempre).
+ */
+export function arrancaDoAperto(m, t, p) {
+  if (!m.classico) return IA_DEFESA.apertoArranca[p];
+  if (!classicoComPessoa(m)) return ARRANCA_C[p];
+  return timeDaPessoa(m, t) || m.humanos.includes(t) ? IA_DEFESA.apertoArranca[p] : ARRANCA_CP[p];
+}
+
+/** O jogador j está atrás do condutor adversário do bloco (a chegada 'tras' do faltas.js, pela direção do condutor)? */
+function atrasDoCondutor(m, j, B) {
+  if (B.cond < 0) return false;
+  for (const o of m.jogadores) if (o.id === B.cond) return chegada(j, o) === 'tras';
+  return false;
+}
+
 /** Aperta o condutor (1,5 m, e o boteIA tenta tirar). `lado2` = 2º a apertar (fecha por dentro). */
 function apertar(m, j, s, B, meuGol, extra, ramo, lado2 = 0) {
   const b = m.bola.p;
@@ -1495,7 +1522,12 @@ function apertar(m, j, s, B, meuGol, extra, ramo, lado2 = 0) {
   // arranca (CORRER) de longe; na pressão Alta, já de perto (fecha o condutor que trota)
   const d = MD.hypot(_t.x - j.x, _t.z - j.z);
   alvoPressa(m, j, _t);
-  return rumoPressa(m, j, irPara(m, j, _t.x, _t.z, 1, d > IA_DEFESA.apertoArranca[m.times[j.time].tatica.pressao], extra, 'pressa'));
+  // (o clássico, item 121: o arranque mais perto só no aperto de FRENTE — o 1º e o 2º homem chegando ao condutor pela frente ou de
+  // lado; na contrapressão e com ele atrás do condutor, o de sempre: chegando por trás em disparada, o contato vira carga e bote
+  // temerários — Regra 12.1, amarelo — e os amarelos dobravam)
+  const p = m.times[j.time].tatica.pressao;
+  const arr = ramo === 'contra' || (m.classico && atrasDoCondutor(m, j, B)) ? IA_DEFESA.apertoArranca[p] : arrancaDoAperto(m, j.time, p);
+  return rumoPressa(m, j, irPara(m, j, _t.x, _t.z, 1, d > arr, extra, 'pressa'));
 }
 
 /** Contém: entre a bola e o meu gol a `c` m, de frente para o condutor (sem bote). */

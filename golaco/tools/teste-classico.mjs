@@ -3,12 +3,19 @@
 // PESQUISA-CLASSICO.md). Com m.classico (o pedido do TM, partida.classico; ?classico=1) a VONTADE dos jogadores guiados pela IA
 // dos DOIS times sobe (config.js CLASSICO); o árbitro é o mesmo código e as mesmas constantes; sem a opção, o jogo de hoje bit a bit.
 //
+// Item 121 (dono, 13/12: o bote fisicamente mais forte): quem aperta corre até mais perto do condutor (arrancaMenos: o 1º homem
+// chega mais rápido; no jogo com a pessoa, só o time da IA) e os companheiros da pessoa encostam mais fortes (chegaMais) — o
+// contato fica mais forte e a chance POR CONTATO sem padronizar sobe pela mesma régua (C3d); o árbitro continua o mesmo para o
+// MESMO contato (C3b padronizado e o K4). Item 120: o jogador reclama mais no clássico (CLASSICO.reclama; teste-reclamacao).
+//
 // Estruturais (reprovam na base: a lógica não existe):
 //  K0 a tabela CLASSICO: só as chaves da lista, nos sentidos permitidos, nenhuma com o nome da constante que cobre; cfgBote({}, t)
 //     é o MESMO objeto ACOES.boteIA; com m.classico cada nível (a vontade do jogo com a pessoa), os companheiros dela (idem) e a
 //     IA × IA (a vontade própria) têm todas as chaves iguais (===) às do de origem menos chancePorPasso e descanso, que batem com
 //     a fórmula; a ordem ESTRITA Fácil+C < Normal+C < Difícil+C < Lenda+C, cada nível+C acima do nível sem (o clássico mexe
-//     também no Lenda), Fácil+C abaixo do Normal sem; o seguraClassico (1 sem a marca; o da IA × IA e o do jogo com a pessoa).
+//     também no Lenda), Fácil+C abaixo do Normal sem; o seguraClassico (1 sem a marca; o da IA × IA e o do jogo com a pessoa);
+//     o ia-tatica.js arrancaDoAperto (sem a marca o IA_DEFESA.apertoArranca; com ela a − arrancaMenos na IA × IA e a −
+//     arrancaMenosPessoa no time da IA contra a pessoa, nunca abaixo do da pressão Alta; o time da pessoa, o de sempre).
 //  K1 a marca: {classico: true} → m.classico === true; sem o campo, false, 'sim', 1, 'true' → o campo AUSENTE; dois humanos →
 //     true; o Livre e os Pênaltis nunca o recebem.
 //  K2 o hash: sem × {classico: false} × {classico: 'sim'} → o MESMO hash a cada 300 passos (demo + 4 roteiros, 1 semente × 2
@@ -19,7 +26,11 @@
 //  K4 o árbitro igual: uma grade de cenas montadas (chegada × velocidades × desarme × área × chance clara, os dois sentidos) em
 //     que toda função do árbitro (faltas.js chanceFaltaBote, fatorForca/forcaContato, chanceFaltaDividida, chanceClara,
 //     ataquePromissor, faltaNoBote, faltaNaCarga, faltaTatica (também com o mesmo segura), faltaNoCarrinho, montarFalta; partida.js regrasPartida com a falta
-//     pendente; defesa.js chanceDividida e semAtropelar) dá o MESMO resultado e o MESMO estado do m.rng com e sem m.classico.
+//     pendente; defesa.js chanceDividida) dá o MESMO resultado e o MESMO estado do m.rng com e sem m.classico. (O semAtropelar
+//     saiu do K4 no item 121: ele não é o árbitro, é a responsabilidade de quem chega — o K6.)
+//  K6 a chegada dos companheiros da pessoa (item 121; defesa.js semAtropelar): nas cenas do K4 com o defensor do time da pessoa,
+//     o CONTROLADO com o MESMO resultado com e sem m.classico; o companheiro nunca mais freado com o clássico e mais solto em
+//     alguma cena (a chegada mais forte, CLASSICO.chegaMais); o m.rng nunca anda.
 //  K5 o segura não vale na PRÓPRIA área: numa cena montada com o batido colado atrás do condutor num ataque promissor,
 //     faltaTatica com segura 2 e com 1 em 2000 estados do sorteio — dentro da área NENHUMA falta tática com os dois (item 127:
 //     lá ela seria pênalti; antes, o mesmo resultado com faltas) e fora dela mais faltas com o segura 2.
@@ -32,8 +43,15 @@
 //  C2 faltas da IA (não o controlado), POR MODO: as ESPERADAS pelo árbitro — Σ p·cuidado de cada bote avaliado + Σ p de cada
 //     carga + Σ p de cada passo do batido que segura —; no --completo também as MARCADAS. +25–50% (reprova se provar < +20% ou >
 //     +60%), nos dois modos.
-//  C3b a chance por contato (Σ p ÷ N do árbitro nos botes e cargas avaliados): razão em [0,90; 1,10] (reprova se provar fora).
-//  C3c a mesma só no bote (a carga junto diluía a alta do bote): em [0,90; 1,10] (reprova se provar fora).
+//  C3b o árbitro igual para o MESMO contato (item 121; antes do item 121 era a chance por contato sem padronizar, ±10%): a chance
+//     do árbitro por bote PADRONIZADA pelo contato — os estratos de classico-medidas.mjs estratoContato (chegada × velocidade de
+//     quem chega × força com que ele entra × condutor lento × desarme), pesados pelos botes do braço sem o clássico —, razão em
+//     [0,94; 1,06] (reprova se provar fora; medida 0,97–1,02 em toda amostra). A mutação "árbitro × 1,3 no p do bote no clássico"
+//     reprova (1,15 [1,09–1,20]: o teto 0,95 do p dilui); o contato mais forte não.
+//  C3c o contato mais forte (item 121): a velocidade com que quem APERTA (o 1º e o 2º homem da IA, o ramo 'aperta' — onde o
+//     arranque age) FECHA no condutor no tick em que chega a 2 m dele, com ÷ sem: reprova se a subida não for PROVADA nos dois
+//     modos juntos; nos botes (de quem aperta e de todos) a velocidade e a força com que entram no condutor, informativas.
+//  C3d a chance por contato SEM padronizar (bote + carga; só o bote): informativa — sobe com o contato mais forte (o C3b de antes).
 //  C4 amarelos da IA: CI reprova se provar > +100% ou < 0%; --completo +20–60% (reprova se provar < +10% ou > +80%) e o amarelo
 //     por falta sem provar acima de +40%.
 //  C5 vermelhos da IA ≤ 0,2 por partida com o clássico (Normal+C e Lenda+C; Poisson: reprova se a contagem provar acima).
@@ -51,6 +69,8 @@
 //     parâmetros); o Lenda+C sem MENOS botes PROVADOS que o Lenda sem; faltas da
 //     IA Lenda+C ≤ 1,8 × Normal+C (reprova quando prova acima); vermelhos pelo C5 (Normal+C, Difícil+C e Lenda+C).
 //  C11 os companheiros da pessoa (informativo): tentativas e faltas sem × com.
+//  C13 os cartões sem falta da IA (a reclamação e a conduta depois do apito, item 120; informativo: ~0,1 por partida — a decisão
+//     e a chance × CLASSICO.reclama são conferidas no teste-reclamacao).
 // Partidas de 2 × --min (4) min: 'demo' (IA × IA; a IA pelo controlado do time 0) e os 4 roteiros (tools/lib/humano-roteiro.mjs;
 // o time 0 é a pessoa, o time 1 a IA). Lógica INSTRUMENTADA (tools/lib/classico-medidas.mjs: ganchos que só leem).
 //
@@ -198,8 +218,14 @@ async function principal() {
     const K = C.CLASSICO;
     // (a contenção e o aperto do 1º homem mais perto e a bola encostada — contencaoMenos/apertoMenos/encostadaVrelMais da
     // especificação — saíram na triagem, PESQUISA-CLASSICO.md §6; voltando, entram aqui com as faixas e os pisos conferidos)
-    const FAIXA = { vontade: [1, 3], vontadePessoa: [1, 3], descansoMin: [12, 45], boteTeto: [0.22, 0.30], segura: [1, 2], seguraPessoa: [1, 2] };
-    const COBERTAS = ['chancePorPasso', 'descanso', 'contencao', 'aperto', 'encostadaVrel', 'encostada', 'alcance', 'colada', 'vParado', 'boteIA', 'engaja', 'encurta', 'tatica', 'semSPA'];
+    // (item 121: o arranque do aperto mais perto — arrancaMenos/arrancaMenosPessoa, m a menos no IA_DEFESA.apertoArranca, nunca
+    // abaixo do da pressão Alta — e a chegada dos companheiros da pessoa — chegaMais, m/s a mais no semAtropelar.chega)
+    const FAIXA = { vontade: [1, 3], vontadePessoa: [1, 3], descansoMin: [12, 45], boteTeto: [0.22, 0.30], segura: [1, 2], seguraPessoa: [1, 2],
+      arrancaMenos: [0, 3.5], arrancaMenosPessoa: [0, 3.5], chegaMais: [0, 1.5],
+      // (item 120: o jogador reclama mais no clássico — × a chance de reclamar depois do apito, config.js RECLAMACAO.chance)
+      reclama: [1, 2] };
+    const COBERTAS = ['chancePorPasso', 'descanso', 'contencao', 'aperto', 'encostadaVrel', 'encostada', 'alcance', 'colada', 'vParado', 'boteIA', 'engaja', 'encurta', 'tatica', 'semSPA',
+      'apertoArranca', 'pressaoArranca', 'chega', 'semAtropelar'];
     if (!K) prob.push('sem config.js CLASSICO');
     else {
       for (const [k, v] of Object.entries(K)) {
@@ -209,7 +235,7 @@ async function principal() {
         if (!(typeof v === 'number' && v >= a && v <= b)) prob.push(`${k} ${v} fora de [${a}; ${b}]`);
         if (k === 'descansoMin' && !Number.isInteger(v)) prob.push('descansoMin não é inteiro');
       }
-      for (const k of ['vontade', 'vontadePessoa', 'descansoMin', 'boteTeto', 'segura', 'seguraPessoa']) if (!(k in K)) prob.push(`sem ${k}`);
+      for (const k of Object.keys(FAIXA)) if (!(k in K)) prob.push(`sem ${k}`);
     }
     if (typeof S.cfgBote !== 'function' || !K) prob.push('sem sim.js cfgBote');
     else {
@@ -256,6 +282,21 @@ async function principal() {
         const esp = [1, K.seguraPessoa, 1, K.segura, K.segura];
         if (sg.some((v, i) => v !== esp[i])) prob.push(`seguraClassico ${sg.join(' · ')} (esperado ${esp.join(' · ')})`);
       }
+      // o arranque do aperto (item 121; ia-tatica.js arrancaDoAperto): sem a marca o IA_DEFESA.apertoArranca de sempre; com ela,
+      // por contexto, a − arrancaMenos(Pessoa), nunca abaixo do da pressão Alta (o último) nem acima do de sempre
+      if (typeof L.IT.arrancaDoAperto !== 'function') prob.push('sem ia-tatica.js arrancaDoAperto');
+      else {
+        const AA = C.IA_DEFESA.apertoArranca, piso = AA[AA.length - 1];
+        // (no jogo com a pessoa só o time da IA contra ela — o 1; o time dela, o 0, com o de sempre: os companheiros chegam mais
+        // fortes pelo semAtropelar, o K6; na IA × IA os dois times)
+        AA.forEach((a, p) => {
+          const espP = Math.max(Math.min(a, piso), a - K.arrancaMenosPessoa), espIA = Math.max(Math.min(a, piso), a - K.arrancaMenos);
+          const casos = [['sem a marca, time 0', fake('normal', false), 0, a], ['sem a marca, time 1', fake('normal', false), 1, a],
+            ['contra a pessoa (a IA)', fake('normal', true), 1, espP], ['companheiros da pessoa', fake('normal', true), 0, a],
+            ['IA × IA time 0', fake('normal', true, true), 0, espIA], ['IA × IA time 1', fake('normal', true, true), 1, espIA]];
+          for (const [nome, mm, t, e] of casos) { const v = L.IT.arrancaDoAperto(mm, t, p); if (v !== e) prob.push(`arrancaDoAperto ${nome} [${p}] ${v} ≠ ${e}`); }
+        });
+      }
     }
     reg('K0. a tabela CLASSICO: chaves e sentidos; cfgBote sem a marca = ACOES.boteIA; com ela só a chance e o descanso mudam, pela fórmula; ordem dos níveis',
       prob.length ? prob.slice(0, 5).join('; ') : `ok (${Object.entries(C.CLASSICO).map(([k, v]) => `${k} ${v}`).join(', ')})`, 'ok', !prob.length);
@@ -282,7 +323,7 @@ async function principal() {
 
   // ----------------------------------------------------------------------------------------------- K4 o árbitro igual
   const k4 = arbitroIgual(L);
-  reg('K4. o árbitro igual: a grade de cenas com o MESMO resultado e o MESMO m.rng com e sem m.classico (faltas.js, regrasPartida, chanceDividida, semAtropelar)',
+  reg('K4. o árbitro igual: a grade de cenas com o MESMO resultado e o MESMO m.rng com e sem m.classico (faltas.js, regrasPartida, chanceDividida)',
     k4.dif.length ? `DIFERENTE em ${k4.dif.length} de ${k4.n} chamadas: ${k4.dif.slice(0, 3).join('; ')}` : `iguais em ${k4.n} chamadas (${k4.cenas} cenas; ${k4.faltas} faltas, ${k4.rngGasto} com sorteio)`,
     'iguais', !k4.dif.length && k4.faltas > 0);
 
@@ -292,6 +333,14 @@ async function principal() {
     reg('K5. o segura do clássico não vale na própria área: nenhuma falta tática dentro dela com segura 1 e 2 (2000 sorteios; item 127); fora dela, mais faltas',
       `dentro: ${k5.area.dif} diferentes (${k5.area.f1} → ${k5.area.f2} faltas); fora: ${k5.fora.dif} diferentes (${k5.fora.f1} → ${k5.fora.f2})`,
       'dentro 0 faltas; fora > 0 diferentes', k5.area.dif === 0 && k5.area.f1 === 0 && k5.area.f2 === 0 && k5.fora.dif > 0 && k5.fora.f2 > k5.fora.f1);
+  }
+
+  // ----------------------------------------------------------------------------------------------- K6 a chegada dos companheiros
+  {
+    const k6 = chegadaCompanheiros(L);
+    reg('K6. a chegada dos companheiros da pessoa (semAtropelar, item 121): o controlado IGUAL com e sem m.classico; o companheiro nunca mais freado e mais solto em alguma cena; o m.rng parado',
+      `controlado: ${k6.ctrlDif} diferentes em ${k6.n}; companheiro: ${k6.maisFreado} mais freados, ${k6.maisSolto} mais soltos (até +${k6.maxGanho.toFixed(2).replace('.', ',')} m/s); m.rng ${k6.rng ? 'ANDOU' : 'parado'}`,
+      'controlado 0; mais freados 0; mais soltos > 0', k6.ctrlDif === 0 && k6.maisFreado === 0 && k6.maisSolto > 0 && !k6.rng);
   }
 
   // ----------------------------------------------------------------------------------------------- tarefas
@@ -389,6 +438,16 @@ async function principal() {
     faltas: Ls => somaIA(Ls, t => t.faltas) / Ls.length,
     chance: Ls => somaIA(Ls, t => t.bSomaP + t.cSomaP) / Math.max(1e-9, somaIA(Ls, t => t.bAval + t.cAval)),
     chanceBote: Ls => somaIA(Ls, t => t.bSomaP) / Math.max(1e-9, somaIA(Ls, t => t.bAval)),
+    // (item 121) o contato do bote: a força média com que o defensor entra no condutor e a velocidade dele
+    forcaBote: Ls => somaIA(Ls, t => t.bForca) / Math.max(1e-9, somaIA(Ls, t => t.bAval)),
+    velBote: Ls => somaIA(Ls, t => t.bVel) / Math.max(1e-9, somaIA(Ls, t => t.bAval)),
+    // (só os botes de quem aperta — o 1º e o 2º homem, o ramo 'aperta': onde o arranque do clássico age)
+    velAperta: Ls => somaIA(Ls, t => t.bVelAp ?? 0) / Math.max(1e-9, somaIA(Ls, t => t.bAvalAp ?? 0)),
+    forcaAperta: Ls => somaIA(Ls, t => t.bForcaAp ?? 0) / Math.max(1e-9, somaIA(Ls, t => t.bAvalAp ?? 0)),
+    // (a CHEGADA de quem aperta: a velocidade com que ele fecha no condutor no tick em que passa para dentro de 2 m dele)
+    chegaFecha: Ls => somaIA(Ls, t => t.chF ?? 0) / Math.max(1e-9, somaIA(Ls, t => t.ch ?? 0)),
+    chegaVel: Ls => somaIA(Ls, t => t.chV ?? 0) / Math.max(1e-9, somaIA(Ls, t => t.ch ?? 0)),
+    chegadas: Ls => somaIA(Ls, t => t.ch ?? 0) / Ls.length,
     amarelos: Ls => somaIA(Ls, t => t.amarelos) / Ls.length,
     amPorFalta: Ls => somaIA(Ls, t => t.amarelos) / Math.max(1e-9, somaIA(Ls, t => t.faltas)),
     vermelhos: Ls => somaIA(Ls, t => t.vermelhos) / Ls.length,
@@ -434,6 +493,19 @@ async function principal() {
     return { r, p5: rs[Math.floor(0.05 * BOOT)], p95: rs[Math.floor(0.95 * BOOT) - 1], n: lA.length };
   }
   const razao = (med, A, B) => boot(A, B, (a, b) => MED[med](a) / MED[med](b));
+  /**
+   * A chance do árbitro por bote PADRONIZADA pelo contato (item 121): Σ_k n_k^sem · p̄_k^com ÷ Σ_k n_k^sem · p̄_k^sem nos estratos
+   * do contato (classico-medidas.mjs estratoContato: chegada × velocidade × força × lento × desarme) que existem nos dois braços —
+   * o MESMO contato julgado nos dois; o contato mais forte (mais botes nos estratos de força alta) não entra.
+   */
+  const juntaEstr = Ls => { const o = {}; for (const r of Ls) for (const t of timesIA(r)) for (const [k, [n, sp]] of Object.entries(r.t[t].estr ?? {})) { const e = o[k] ??= [0, 0]; e[0] += n; e[1] += sp; } return o; };
+  const padr = (A, B) => {
+    const a = juntaEstr(A), b = juntaEstr(B);
+    let num = 0, den = 0;
+    for (const [k, [nb, sb]] of Object.entries(b)) { const e = a[k]; if (!e || !e[0] || !nb) continue; num += nb * (e[1] / e[0]); den += sb; }
+    return den > 0 ? num / den : NaN;
+  };
+  const razaoPadr = (A, B) => boot(A, B, padr);
   const fr = x => (x ? `${f2(x.r)} [${f2(x.p5)}–${f2(x.p95)}]` : '—');
   const so = (Ls, md) => Ls.filter(r => (md === 'rot' ? r.modo !== 'demo' : r.modo === md));
   const temMed = COM.length && SEM.length;
@@ -472,14 +544,26 @@ async function principal() {
     porModo('C1. botes da IA (tentativas; demo os dois times, roteiros o time da IA), com ÷ sem', 'botes', META_C1, (lo, hi) => (lo >= 1.2 ? '+25–50%' : '+15–50%'));
     porModo('C2. faltas ESPERADAS da IA (Σ p do árbitro: bote · cuidado, carga, batido que segura), com ÷ sem', 'faltasEsp', META_C2, () => '+25–50%');
     porModo('C2m. faltas MARCADAS da IA, com ÷ sem', 'faltas', META_C2, () => '+25–50%', !COMPLETO);
-    // C3b (também só o bote: a carga junto diluía a alta do bote — revisão do item 35)
+    // C3b–C3d (item 121, dono 13/12: o bote fisicamente mais forte): o ÁRBITRO é o mesmo para o MESMO contato (C3b, a chance
+    // padronizada pelo contato; e o K4, determinístico); o CONTATO é que fica mais forte (C3c, a força e a velocidade de quem
+    // chega); a chance por contato SEM padronizar sobe por isso (C3d: antes do item 121 era a régua do "árbitro igual", ±10%)
     {
-      const x = razao('chance', COM, SEM), a = faixa(x, 0.90, 1.10);
-      const b = faixa(razao('chanceBote', COM, SEM), 0.90, 1.10);
-      reg('C3b. a chance de falta por contato (Σ p ÷ N do árbitro nos botes e cargas avaliados), com ÷ sem', `${a.txt} (${f3(MED.chance(SEM))} → ${f3(MED.chance(COM))})`,
-        'em [0,90; 1,10] (reprova se provar fora)', a.ok);
-      reg('C3c. a chance de falta por contato SÓ no bote, com ÷ sem', `${b.txt} (${f3(MED.chanceBote(SEM))} → ${f3(MED.chanceBote(COM))}; demo ${fr(razao('chanceBote', so(COM, 'demo'), so(SEM, 'demo')))} · roteiros ${fr(razao('chanceBote', so(COM, 'rot'), so(SEM, 'rot')))})`,
-        'em [0,90; 1,10] (reprova se provar fora)', b.ok);
+      // ([0,94; 1,06]: o teto 0,95 da chance dilui um árbitro mudado — a mutação × 1,3 no p do bote dá ~1,15 —; a padronizada
+      // ficou em 0,97–1,02 em toda amostra medida)
+      const x = razaoPadr(COM, SEM), a = faixa(x, 0.94, 1.06);
+      reg('C3b. o árbitro igual para o MESMO contato: a chance do árbitro por bote PADRONIZADA pelo contato (chegada × velocidade × força × lento × desarme), com ÷ sem',
+        `${a.txt} (demo ${fr(razaoPadr(so(COM, 'demo'), so(SEM, 'demo')))} · roteiros ${fr(razaoPadr(so(COM, 'rot'), so(SEM, 'rot')))})`, 'em [0,94; 1,06] (reprova se provar fora)', a.ok);
+      const fd = razao('forcaBote', so(COM, 'demo'), so(SEM, 'demo')), fo = razao('forcaBote', so(COM, 'rot'), so(SEM, 'rot'));
+      const vd = razao('velBote', so(COM, 'demo'), so(SEM, 'demo')), vo = razao('velBote', so(COM, 'rot'), so(SEM, 'rot'));
+      const cj = razao('chegaFecha', COM, SEM), ok = !!cj && cj.p5 > 1;
+      const va = razao('velAperta', COM, SEM), fa = razao('forcaAperta', COM, SEM);
+      reg('C3c. o contato mais forte: a velocidade com que quem APERTA (o 1º e o 2º homem da IA) fecha no condutor ao chegar a 2 m dele, com ÷ sem; e os botes',
+        `a chegada: os dois modos ${fr(cj)}${ok ? '' : ' — a subida NÃO provada'} (${f2(MED.chegaFecha(SEM))} → ${f2(MED.chegaFecha(COM))} m/s; demo ${fr(razao('chegaFecha', so(COM, 'demo'), so(SEM, 'demo')))} · roteiros ${fr(razao('chegaFecha', so(COM, 'rot'), so(SEM, 'rot')))}; a velocidade dele ${fr(razao('chegaVel', COM, SEM))}; chegadas por partida ${f2(MED.chegadas(SEM))} → ${f2(MED.chegadas(COM))}); nos botes de quem aperta: velocidade ${fr(va)}, força ${fr(fa)}; todos os botes: velocidade demo ${fr(vd)} · roteiros ${fr(vo)}, força demo ${fr(fd)} (${f2(MED.forcaBote(so(SEM, 'demo')))} → ${f2(MED.forcaBote(so(COM, 'demo')))} m/s) · roteiros ${fr(fo)} (${f2(MED.forcaBote(so(SEM, 'rot')))} → ${f2(MED.forcaBote(so(COM, 'rot')))})`,
+        'quem aperta chega fechando mais rápido PROVADO (p5 > 1, os dois modos juntos); o resto informativo', ok);
+      const r = razao('chance', COM, SEM), b = razao('chanceBote', COM, SEM);
+      reg('C3d. a chance de falta por contato SEM padronizar (Σ p ÷ N do árbitro nos botes e cargas avaliados; só o bote), com ÷ sem',
+        `${fr(r)} (${f3(MED.chance(SEM))} → ${f3(MED.chance(COM))}); só o bote ${fr(b)} (demo ${fr(razao('chanceBote', so(COM, 'demo'), so(SEM, 'demo')))} · roteiros ${fr(razao('chanceBote', so(COM, 'rot'), so(SEM, 'rot')))})`,
+        'informativo', true, true);
     }
     // C4
     {
@@ -570,6 +654,13 @@ async function principal() {
         COMPLETO ? 'Fácil+C < Normal+C, Difícil+C < Lenda+C e Fácil+C < Normal sem provados; Normal+C × Difícil+C sem o lado errado provado; Lenda+C não abaixo do Lenda; faltas Lenda+C ≤ 1,8× (p5)'
           : 'Fácil+C < Normal+C provado; os outros degraus sem o lado errado provado; Lenda+C não abaixo do Lenda; faltas Lenda+C ≤ 1,8× (p5)', !fal.length);
     }
+    // C13 (item 120): os cartões sem falta — a reclamação e a conduta depois do apito (faltas.js reclamacaoNaParada) — dos guiados
+    // pela IA, por partida e por falta marcada; raros (~0,1 por partida): informativo (a decisão é conferida no teste-reclamacao)
+    {
+      const recl = Ls => somaIA(Ls, t => (t.motivos.reclamacao ?? 0) + (t.motivos.conduta ?? 0));
+      const parte = md => { const A = so(COM, md), B = so(SEM, md); if (!A.length) return null; return `${md === 'demo' ? 'IA × IA' : 'contra a pessoa'} ${recl(B)} em ${B.length} → ${recl(A)} em ${A.length} (por falta ${f3(recl(B) / Math.max(1, somaIA(B, t => t.faltas)))} → ${f3(recl(A) / Math.max(1, somaIA(A, t => t.faltas)))})`; };
+      reg('C13. cartões sem falta da IA (reclamação e conduta depois do apito, item 120), sem → com', ['demo', 'rot'].map(parte).filter(Boolean).join(' · '), '—', true, true);
+    }
     // C11
     {
       const a = razao('botesComp', so(COM, 'rot'), so(SEM, 'rot')), b = razao('faltasComp', so(COM, 'rot'), so(SEM, 'rot'));
@@ -647,6 +738,53 @@ function seguraNaArea(L) {
   return out;
 }
 
+// ------------------------------------------------------------------------------------------- K6 a chegada dos companheiros
+/**
+ * O semAtropelar (defesa.js; o time jogado por uma pessoa não atropela o condutor adversário) com e sem m.classico: o condutor
+ * A (time 1) com a bola e o defensor D do time 0 (o da pessoa) chegando de frente, de lado ou por trás, de 0,9 a 6 m, com
+ * velocidades. O controlado (m.controlado[0] = D): o MESMO resultado. O companheiro (outro controlado): a velocidade para dentro
+ * do condutor com o clássico nunca abaixo da de sem ele, e acima em alguma cena (CLASSICO.chegaMais).
+ */
+function chegadaCompanheiros(L) {
+  const { P, DF } = L;
+  const out = { n: 0, ctrlDif: 0, maisFreado: 0, maisSolto: 0, maxGanho: 0, rng: false };
+  const mb = P.criarPartida({ semente: 5 });
+  mb.partida.estado = 'jogo'; mb.parada = null; mb.golTick = null; mb.foraDesde = null; mb.voo = null; mb.naMao = null;
+  for (const cheg of ['frente', 'lado', 'tras']) for (const dist of [0.9, 1.5, 2.5, 4, 6]) for (const vd of [2, 4, 6, 8]) for (const vc of [0, 2, 4, 6]) {
+    const montar = (cl, ctrl) => {
+      const m = structuredClone(mb);
+      if (cl) m.classico = true;
+      const s = m.ataca[1];
+      const A = m.jogadores.find(j => j.time === 1 && j.posicao === 'ATA') ?? m.jogadores.find(j => j.time === 1 && j.posicao !== 'GOL');
+      const D = m.jogadores.find(j => j.time === 0 && j.posicao === 'ZAG');
+      const O = m.jogadores.find(j => j.time === 0 && j !== D && j.posicao !== 'GOL');
+      m.controlado[0] = ctrl ? D.id : O.id;
+      for (const j of m.jogadores) if (j !== A && j !== D) P.teleportar(j, -s * (30 + (j.vagaIdx ?? 0)), ((j.vagaIdx ?? 0) - 5) * 3, 0);
+      const ax = s * 10, az = 0;
+      P.teleportar(A, ax, az, s > 0 ? 0 : Math.PI); A.vx = s * vc; A.vz = 0;
+      const off = cheg === 'frente' ? [s * dist, 0] : cheg === 'tras' ? [-s * dist, 0] : [0, dist];
+      P.teleportar(D, ax + off[0], az + off[1], 0);
+      m.bola.p.x = ax + s * 0.35; m.bola.p.z = az; m.bola.p.y = 0.11; m.posse = A.id; m.eventos = [];
+      return { m, A, D };
+    };
+    for (const ctrl of [true, false]) {
+      out.n++;
+      const W0 = montar(false, ctrl), W1 = montar(true, ctrl);
+      const nx = (W0.A.x - W0.D.x) / Math.hypot(W0.A.x - W0.D.x, W0.A.z - W0.D.z), nz = (W0.A.z - W0.D.z) / Math.hypot(W0.A.x - W0.D.x, W0.A.z - W0.D.z);
+      const mv = { dx: nx, dz: nz, vel: vd, x: 0, z: 0, botoes: 0 };
+      const g0 = JSON.stringify(W0.m.rng), g1 = JSON.stringify(W1.m.rng);
+      const r0 = DF.semAtropelar(W0.m, W0.D, { ...mv }), r1 = DF.semAtropelar(W1.m, W1.D, { ...mv });
+      if (JSON.stringify(W0.m.rng) !== g0 || JSON.stringify(W1.m.rng) !== g1) out.rng = true;
+      const entra = r => r.vel * (r.dx * nx + r.dz * nz);
+      if (ctrl) { if (JSON.stringify(r0) !== JSON.stringify(r1)) out.ctrlDif++; continue; }
+      const e0 = entra(r0), e1 = entra(r1);
+      if (e1 < e0 - 1e-9) out.maisFreado++;
+      if (e1 > e0 + 1e-6) { out.maisSolto++; out.maxGanho = Math.max(out.maxGanho, e1 - e0); }
+    }
+  }
+  return out;
+}
+
 // ------------------------------------------------------------------------------------------- K4 o árbitro igual
 /**
  * A grade de cenas montadas: o condutor A (time 0, atacando +x) com a bola e o defensor D (time 1) chegando de frente, de lado
@@ -712,7 +850,6 @@ function arbitroIgual(L) {
           ['montarFalta bote', w => F.montarFalta(w.m, w.D, w.A, 'bote', true)],
           ['montarFalta carga', w => F.montarFalta(w.m, w.D, w.A, 'carga', false)],
           ['chanceDividida', w => L.DF.chanceDividida(w.D, w.A, w.m.bola.p.x, w.m.bola.p.z)],
-          ['semAtropelar', w => L.DF.semAtropelar(w.m, w.D, { dx: Math.sign(w.A.x - w.D.x) || 1, dz: 0, vel: vd, x: 0, z: 0, botoes: 0 })],
           ['regrasPartida (falta pendente)', w => { w.m.eventos = []; w.m.faltaPendente = F.montarFalta(w.m, w.D, w.A, 'bote', true); P.regrasPartida(w.m); return { ev: w.m.eventos, pr: w.m.parada, v: w.m.partida.vantagem, c: w.m.partida.cartoesPendentes }; }],
         ];
         for (const [nome, fn] of chamadas) {

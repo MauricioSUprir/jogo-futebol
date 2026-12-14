@@ -1814,6 +1814,8 @@ cruzamento) tem o contrato próprio: "Goleiro realista (16/10)", no fim deste ar
   penalty kick for an offence which was an attempt to play the ball or for a challenge for the ball"): pênalti SEM cartão no
   bote da IA, na DIVIDIDA e no carrinho (`montarFalta`: `ataquePromissor && !(area && tentouBola)`); sem tentar a bola (a
   carga, a falta tática) e fora da área, amarelo 'spa'. Até o item 74, só no carrinho.
+- **O cartão sem falta** (item 120; `faltas.js reclamacaoNaParada`, chamada no `partida.js passoPartida`): a reclamação e a
+  conduta antidesportiva depois do apito de uma falta (Regra 12.3: amarelo). A parte "Cartão sem falta: a reclamação (item 120)".
 - **O descanso da DIVIDIDA errada** (item 73; `defesa.js resolverBote`): pelo TICK, `j.semBoteAte = m.tick + semReacao`
   (lido no topo do `sim.js boteIA`, depois do contador da IA), como o `semReacaoAte` do `defH` — antes era o contador
   `descansoBote`, que só desce no `boteIA` (que não roda com a pessoa no controle): guardado, ele tirava o bote da IA desse
@@ -7057,12 +7059,15 @@ dificuldade, como as Squad Battles do FC)". Só o TM muda (`legacy-total-match/j
   celular de verdade (item 115); a distância entre os níveis vizinhos (item 116); o TM usar a `dificuldade` e o `minutosPorTempo` do
   resultado (item 118). (O ← → nos ciclos e a duração no item do celular, item 117: FEITO.)
 
-## Clássico pegado (item 35, #619; 05/11, revisão 06/11; contrato)
+## Clássico pegado (item 35, #619; 05/11, revisão 06/11; itens 120 e 121, PR #698, 13/12; contrato)
 
 Pedido do dono (17/10): "clássico mais PEGADO: mais faltas pela AGRESSIVIDADE dos jogadores (bote mais forte, mais contato), não
 pelo árbitro (o pedido do TM já traz `partida.classico`)". Pesquisa e calibração em `PESQUISA-CLASSICO.md` (226 clássicos reais:
 faltas +11% [+8; +14], os quentes +25–50%; dois terços de MAIS DISPUTAS; a falta por disputa +4%; a pressão por minuto igual).
-**Sem o clássico nada muda**: `hash-igual` e `hash-partida` IGUAIS; o campo `m.classico` nem existe.
+Itens 120 e 121 (dono, 13/12: "vai"; `PESQUISA-CLASSICO.md` §9–§10): o bote FISICAMENTE mais forte (o contato mais forte, a mesma
+régua do árbitro) e o jogador que reclama mais (o cartão sem falta, a parte "Cartão sem falta: a reclamação (item 120)").
+**Sem o clássico nada muda** (menos a reclamação, que vale em toda partida: o item 120): `hash-igual` IGUAL e `hash-partida`
+IGUAL nas partidas sem reclamação; o campo `m.classico` nem existe.
 
 ### A marca
 
@@ -7085,9 +7090,12 @@ faltas +11% [+8; +14], os quentes +25–50%; dois terços de MAIS DISPUTAS; a fa
 
 | Chave | Cobre | Valor | Onde |
 |---|---|---|---|
-| `vontade` (IA × IA) / `vontadePessoa` (o jogo COM uma pessoa) | `ACOES.boteIA.chancePorPasso` como TAXA: `p' = max(p, min(boteTeto, 1 − (1 − p)^v))`; e o `descanso` ÷ v: `d' = min(d, max(descansoMin, round(d / v)))` | **2,2** (0,08/45 → 0,168/20) / **1,6** (Normal 0,08/45 → 0,125/28) | `sim.js boteClassico` (na carga, `MD.pow`: `BOTE_C`, `BOTE_CP`, `BOTE_DC[nível]`), `cfgBote` |
+| `vontade` (IA × IA) / `vontadePessoa` (o jogo COM uma pessoa) | `ACOES.boteIA.chancePorPasso` como TAXA: `p' = max(p, min(boteTeto, 1 − (1 − p)^v))`; e o `descanso` ÷ v: `d' = min(d, max(descansoMin, round(d / v)))` | **1,6** (0,08/45 → 0,125/28) / **1,4** (Normal 0,08/45 → 0,110/32); até o item 121, 2,2 e 1,6 — o bote mais forte dá parte das faltas que a vontade alta dava | `sim.js boteClassico` (na carga, `MD.pow`: `BOTE_C`, `BOTE_CP`, `BOTE_DC[nível]`), `cfgBote` |
 | `boteTeto` / `descansoMin` | o envelope já jogado no item 33 (a rodada 7 da dificuldade) | 0,26 / 16 | idem |
-| `segura` | × a DECISÃO do batido colado atrás do condutor de segurar (`FALTAS.tatica.chancePorPasso` no ataque promissor, `semSPA` fora dele), FORA da própria área (dentro dela a falta tática com SPA é pênalti: o `segura` não a dobra — `teste-classico` K5; a falta em si, da base, é o item 127 da FILA) | `segura` **1,5** (os dois times da IA × IA) / `seguraPessoa` **2** (só a IA contra a pessoa; os companheiros dela 1) | `faltas.js faltaTatica(m, d, c, segura = 1)`, passado pelo `sim.js boteIA` pelo `seguraClassico(m, t)` (1 sem `m.classico`) |
+| `segura` | × a DECISÃO do batido colado atrás do condutor de segurar (`FALTAS.tatica.chancePorPasso` no ataque promissor, `semSPA` fora dele), FORA da própria área (dentro dela a falta tática com SPA é pênalti: o `segura` não a dobra — `teste-classico` K5; a falta em si, da base, é o item 127 da FILA) | `segura` **1,5** (os dois times da IA × IA) / `seguraPessoa` **1,7** (só a IA contra a pessoa; os companheiros dela 1; até o item 121, 2) | `faltas.js faltaTatica(m, d, c, segura = 1)`, passado pelo `sim.js boteIA` pelo `seguraClassico(m, t)` (1 sem `m.classico`) |
+| `arrancaMenos` (IA × IA) / `arrancaMenosPessoa` (só o time da IA contra a pessoa) — item 121 | m a menos no `IA_DEFESA.apertoArranca[pressão]` (quem APERTA o condutor corre — CORRER — com o ponto do aperto além disto), nunca abaixo do da pressão Alta (2,5): chega ao condutor mais rápido | **2,5** (Baixa e Média 6 → 3,5 m) / **3,5** (6 → 2,5 m); só no aperto de FRENTE (o 1º e o 2º homem, o ramo 'aperta', chegando ao condutor pela frente ou de lado: `faltas.js chegada` ≠ 'tras'), nunca na contrapressão nem atrás do condutor (chegando por trás em disparada, a carga e o bote temerários — Regra 12.1, amarelo — dobravam os amarelos) nem nos companheiros da pessoa (a IA chutava 20–30% menos contra ela) | `ia-tatica.js arrancaDoAperto(m, t, p)` (na carga: `ARRANCA_C`, `ARRANCA_CP`), no `apertar` |
+| `chegaMais` — item 121 | m/s a mais no `DEFESA_HUMANO.semAtropelar.chega` dos companheiros da pessoa (nunca o controlado): a curva de freada que encosta no condutor adversário encosta mais forte | **0,5** (1,0 → 1,5 m/s) | `defesa.js semAtropelar` (`CHEGA_C`) |
+| `reclama` — item 120 | × a chance de o jogador reclamar depois do apito (`RECLAMACAO.chance`; o cartão é a Regra 12.3, igual) | **1,2** | `faltas.js reclamacaoNaParada` |
 
 - **Os dois times, nunca o controlado:** o `boteIA` só roda para `guiadoPelaIA` (a IA × IA, o Simular o resto, a IA contra a
   pessoa e os companheiros dela, inclusive o chamado da PRESSÃO); o controlado tem o botão (DIVIDIDA, CARRINHO, CONTER) e ele NÃO
@@ -7107,11 +7115,16 @@ faltas +11% [+8; +14], os quentes +25–50%; dois terços de MAIS DISPUTAS; a fa
 - **Por que o `segura`:** a vontade satura (o bote mais cedo fecha a janela: as oportunidades caem ~45%) e SUBSTITUI a falta do
   batido (que não fica mais colado atrás do condutor): só com a vontade, botes +25% e faltas +3–6%. A decisão de segurar é do
   jogador; o apito (sempre falta) e o cartão (SPA → amarelo, segurar → sem) são os do árbitro de sempre.
-- **Ficaram fora (a triagem, `PESQUISA-CLASSICO.md` §6):** o 1º homem contendo/apertando mais perto (botes +4% e a chance por
-  contato +16%), a bola encostada com mais diferença de velocidade (+2–7% de botes, a chance por contato mais alta). **Ficam
-  iguais de propósito:** a carga e as regras de RESPONSABILIDADE (`IA_DEFESA.desvio`, `semAtropelar.chega`, o batido que passa
-  adiante, a trava do chamado `boteContidoDoChamado` — mexer nelas cria a falta "de quem só corria", `teste-faltas-sentido` B2), o
-  `apertoArranca` (chegar mais rápido sobe a chance POR CONTATO pela régua), a DIVIDIDA e o carrinho da pessoa, a disputa pelo
+- **O bote fisicamente mais forte (item 121; `PESQUISA-CLASSICO.md` §9):** o arranque do aperto mais perto (`arrancaMenos`) e a
+  chegada dos companheiros da pessoa (`chegaMais`) — o contato chega mais forte e a chance POR CONTATO sem padronizar sobe pela
+  MESMA régua (`porVel`, `fatorForca`): o árbitro julga o MESMO contato igual (o C3b padronizado e o K4); o controlado nunca. O
+  arranque só com quem chega pela frente ou de lado (atrás do condutor, o de sempre). As vontades caíram para as faltas ficarem na
+  faixa (2,2 → 1,6 e 1,6 → 1,4; o `seguraPessoa` 2 → 1,7).
+- **Ficaram fora (a triagem, `PESQUISA-CLASSICO.md` §6 e §9):** o 1º homem contendo/apertando mais perto (botes +4% e a chance por
+  contato +16%), a bola encostada com mais diferença de velocidade (+2–7% de botes, a chance por contato mais alta), o arranque na
+  contrapressão, atrás do condutor e nos companheiros da pessoa (§9.2). **Ficam iguais de propósito:** a carga e as regras de RESPONSABILIDADE do
+  controlado e da IA (`IA_DEFESA.desvio`, o batido que passa adiante, a trava do chamado `boteContidoDoChamado` — mexer nelas cria a
+  falta "de quem só corria", `teste-faltas-sentido` B2), a DIVIDIDA e o carrinho da pessoa, a disputa pelo
   alto (nenhuma falta nasce no alto: item 28), o volume de pressão (engaja, encurta, contrapressão, recomposição, bola livre,
   condutor lento: no real a pressão por minuto não sobe; o jogo já corre acima do real, D8), a física e o alcance do bote, e o
   ÁRBITRO inteiro (`faltas.js` e `FALTAS.*`, `partida.js decidirFalta/aplicarCartao`).
@@ -7121,8 +7134,9 @@ faltas +11% [+8; +14], os quentes +25–50%; dois terços de MAIS DISPUTAS; a fa
 A `DIFICULDADE` vale só no time da IA contra a pessoa (`nivelContra`); o clássico em todo `guiadoPelaIA`. No time da IA contra a
 pessoa os dois entram na MESMA conta, o clássico (a `vontadePessoa`) por cima do valor do nível; nos companheiros da pessoa e no
 online, por cima do Normal com a `vontadePessoa`; na IA × IA e no Simular o resto, por cima do Normal com a `vontade`. Bote no jogo
-com a pessoa (chance por passo / descanso): Fácil 0,025/110 → 0,040/69; Normal 0,08/45 → 0,125/28; Difícil 0,12/34 → 0,185/21;
-Lenda 0,22/20 → 0,26/16 (teto/piso). A ordem ESTRITA (K0: Fácil+C < Normal+C < Difícil+C < Lenda+C, cada nível+C acima do nível
+com a pessoa (chance por passo / descanso; desde o item 121, com a `vontadePessoa` 1,4): Fácil 0,025/110 → 0,035/79; Normal 0,08/45
+→ 0,110/32; Difícil 0,12/34 → 0,164/24; Lenda 0,22/20 → 0,26/16 (teto/piso; até o item 121, 0,040/69, 0,125/28, 0,185/21 e
+0,26/16). O arranque do aperto (item 121) vale por cima de todo nível no time da IA contra a pessoa. A ordem ESTRITA (K0: Fácil+C < Normal+C < Difícil+C < Lenda+C, cada nível+C acima do nível
 sem, o Fácil+C abaixo do Normal sem) — na versão anterior (vontade 2,6) o Difícil+C e o Lenda+C batiam os dois em 0,26/16 e o
 clássico chegava a tirar botes do Lenda. Medido (`teste-classico` C10, `--completo`, 32 por nível, botes da IA por minuto de posse
 da pessoa): Fácil+C/Normal+C 0,47 [0,43–0,52]; Difícil+C/Lenda+C 0,81 [0,73–0,89]; Lenda sem/Lenda+C 0,87 [0,78–0,97] (o Lenda+C
@@ -7136,33 +7150,70 @@ o teste reprova só com o lado errado provado ("Depende do dono" 23); faltas da 
 1. **A régua idêntica** (`teste-classico` K4, determinística): 1 440 cenas montadas (chegada × velocidades do defensor e do
    condutor × desarme × fora/dentro da área × chance clara, nos dois sentidos) em que `chanceFaltaBote`, `fatorForca(forcaContato)`,
    `chanceFaltaDividida`, `chanceClara`, `ataquePromissor`, `faltaNoBote`, `faltaNaCarga`, `faltaTatica` (também com o mesmo
-   `segura`), `faltaNoCarrinho`, `montarFalta`, o `regrasPartida` com a falta pendente, a `chanceDividida` e o `semAtropelar` dão o
-   MESMO resultado e o MESMO `m.rng` com e sem `m.classico` (25 920 chamadas).
-2. **A chance média por contato** (C3b): Σ p ÷ N do árbitro nos botes e cargas avaliados, clássico ÷ sem — reprova se PROVAR fora
-   de [0,90; 1,10]; e o mesmo SÓ no bote (C3c, revisão: a carga junto diluía a alta do bote). Com a configuração da revisão
-   (amostras juntas): bote + carga 1,00 [0,90–1,12] na IA × IA e 1,01 [0,93–1,10] contra a pessoa; só o bote 1,08 [0,95–1,23] e
-   1,07 [0,98–1,17] (o real, falta ÷ disputa +4% [+2; +6]). Na versão anterior (2,6) o só o bote ia a 1,15–1,30 conforme a amostra:
-   o bote sai no começo da janela, com o defensor ainda chegando (a MESMA régua: `porVel`, `fatorForca`).
+   `segura`), `faltaNoCarrinho`, `montarFalta`, o `regrasPartida` com a falta pendente e a `chanceDividida` dão o MESMO resultado e
+   o MESMO `m.rng` com e sem `m.classico` (24 480 chamadas). O `semAtropelar` saiu do K4 no item 121 (não é o árbitro: é a
+   responsabilidade de quem chega) e tem o K6: o controlado IGUAL com e sem a marca, o companheiro nunca mais freado e mais solto
+   em 115 de 240 cenas (até +0,29 m/s).
+2. **O MESMO contato, a MESMA chance** (C3b, desde o item 121): a chance do árbitro por bote PADRONIZADA pelo contato — os
+   estratos de `tools/lib/classico-medidas.mjs estratoContato` (chegada × velocidade de quem chega × força com que ele entra ×
+   condutor lento × desarme, medidos no corpo, nunca pelas funções do árbitro), pesados pelos botes do braço sem o clássico —,
+   reprova se PROVAR fora de [0,94; 1,06]. Medido (as três amostras juntas, 176 pares): 0,99 [0,98–1,00] (IA × IA 0,99, contra a
+   pessoa 1,00; 0,97–1,02 em cada amostra de todas as variações medidas); a mutação "árbitro × 1,3 no p do bote no clássico" dá
+   1,15 [1,09–1,20] (o teto 0,95 do p dilui: por isso a faixa de ±6%, não ±10%) e reprova, como o K4.
+3. **O contato mais forte** (C3c, item 121): a velocidade com que quem APERTA (o 1º e o 2º homem da IA, o ramo 'aperta') fecha no
+   condutor no tick em que passa para dentro de 2 m dele, com ÷ sem — reprova se a subida não for PROVADA nos dois modos juntos.
+   Medido: 1,11 [1,09–1,13] nas três amostras juntas (4,09 → 4,54 m/s; IA × IA 1,10, contra a pessoa 1,13; 1,11 em cada uma);
+   sem o arranque e sem a chegada (as mesmas vontades), 0,99 [0,97–1,01] e reprova. A força com que os botes entram no condutor (informativa):
+   0,63 → 0,79 m/s, 1,25 [1,16–1,34].
+4. **A chance por contato SEM padronizar sobe** (C3d, informativo; até o item 121 era o C3b, ±10%): bote + carga 1,21 [1,10–1,31]
+   (IA × IA 1,05, contra a pessoa 1,26), só o bote 1,31 [1,18–1,44] — o contato mais forte julgado pela MESMA régua (`porVel`,
+   `fatorForca`). O real (falta por disputa) +4% [+2; +6] na média dos clássicos; o "terço ambíguo" do §1.5 da pesquisa.
 
-### O que muda para quem joga (2 × 4 min; a configuração da revisão, as amostras juntas: 128 pares IA × IA — sementes 1–32, 1001, 7001 e 9001 — e 192 contra os roteiros — 4 roteiros × 1–16 e 2001–2032)
+### O que muda para quem joga (2 × 4 min; os itens 120 e 121, as amostras juntas: 80 pares IA × IA — sementes 1–16, 1001–1032 e 3001–3032 — e 96 contra os roteiros — 4 roteiros × 1–8, 1001–1008 e 3001–3008)
 
 | | sem → com (IA × IA) | razão | sem → com (contra a pessoa, a IA) | razão |
 |---|---|---|---|---|
-| botes (tentativas) | 5,50 → 8,11 | 1,47 [1,37–1,59] | 18,20 → 20,34 | 1,12 [1,07–1,17] |
-| faltas marcadas | 1,73 → 2,38 | 1,38 [1,20–1,59] | 2,39 → 3,14 | 1,31 [1,20–1,44] |
-| faltas esperadas (Σ p) | 1,72 → 2,31 | 1,34 [1,22–1,49] | 2,43 → 2,99 | 1,23 [1,14–1,33] |
-| amarelos | 0,48 → 0,55 | 1,15 [0,89–1,49] | 0,49 → 0,65 | 1,32 [1,06–1,67] |
-| gols (os dois times) | 1,79 → 1,84 | 1,03 [0,91–1,16] | 1,27 → 1,45 | 1,14 [1,01–1,30] |
-| chutes (os dois times) | 8,55 → 8,26 | 0,97 [0,90–1,03] | 8,29 → 8,05 | 0,97 [0,92–1,03] |
-| chutes / gols do time da pessoa | — | — | 3,20 → 2,82 / 0,28 → 0,33 | 0,88 [0,80–0,97] / 1,19 [0,92–1,59] |
-| cartões: time da pessoa × IA | — | — | 10 → 16 × 108 → 141 | sem subida provada do lado da pessoa |
+| botes (tentativas) | 6,11 → 9,04 | 1,48 [1,34–1,63] | 17,71 → 20,31 | 1,15 [1,09–1,20] |
+| faltas marcadas | 2,45 → 3,63 | 1,48 [1,26–1,70] | 2,45 → 3,28 | 1,34 [1,18–1,52] |
+| faltas esperadas (Σ p) | 2,18 → 3,25 | 1,49 [1,32–1,68] | 2,21 → 3,21 | 1,45 [1,32–1,62] |
+| a chegada de quem aperta (fecha no condutor a 2 m) | 4,06 → 4,45 m/s | 1,10 [1,07–1,12] | 4,15 → 4,70 m/s | 1,13 [1,10–1,17] |
+| a força com que o bote entra no condutor | 0,98 → 1,16 m/s | 1,18 [1,04–1,34] | 0,53 → 0,65 m/s | 1,23 [1,13–1,35] |
+| a chance por contato sem padronizar · padronizada | | 1,05 · 0,99 | | 1,26 · 1,00 |
+| amarelos (com a reclamação) | 0,78 → 1,06 | 1,37 [1,06–1,78] | 0,55 → 0,67 | 1,21 [0,89–1,65] |
+| amarelo por falta | | 0,93 [0,74–1,18] | | 0,90 [0,69–1,20] |
+| vermelhos | 0,07 → 0,15 | | 0,08 → 0,05 | |
+| cartões sem falta (reclamação, conduta) | 0,05 → 0,17 | | 0,09 → 0,10 | |
+| gols (os dois times) | 1,93 → 1,74 | 0,90 [0,76–1,08] | 1,22 → 1,11 | 0,91 [0,74–1,15] |
+| chutes (os dois times) | 12,04 → 11,00 | 0,91 [0,84–1,00] | 9,00 → 8,07 | 0,90 [0,82–0,98] |
+| chutes / gols do time da pessoa | — | — | 2,88 → 2,84 / 0,28 → 0,28 | 0,99 [0,84–1,17] / 1,00 [0,59–1,75] |
+| cartões: time da pessoa × IA | — | — | 16 → 19 × 61 → 69 | sem subida provada do lado da pessoa |
 
-Os companheiros da pessoa: tentativas 0,96 → 1,29 por partida, faltas 0,18 → 0,22. Bola rolando, volume, disparada e presença:
-iguais ou −1–4% (`teste-classico` C8/C9). Na página: ~0,6–0,7 falta a mais por partida e mais replays de falta perto da área
-(classe B, o teto de 3 por tempo).
+Os companheiros da pessoa: tentativas 1,04 → 1,30 por partida, faltas 0,29 → 0,29. Bola rolando e volume: iguais (0,99–1,00; `teste-classico`
+C8/C9). Contra a pessoa a IA chuta 15% menos (0,85 [0,76–0,96]: os companheiros dela chegam mais fortes); os chutes e os gols
+dela, iguais. `painel-equilibrio --classico` (48 partidas IA × IA, sementes 1001–1048, a base sem o clássico na main): faltas 2,8
+→ 4,3, amarelos 0,73 → 1,08 (o amarelo por falta 26,3 → 25,5%), vermelhos 0,06 → 0,15, gols 1,94 → 1,73, chutes 12,4 → 10,6,
+roubadas no bote 3,65 → 5,58 (a main com o clássico, nas mesmas sementes: faltas 3,0, amarelos 0,79, gols 1,92, chutes 12,0). Na
+página: ~1 falta a mais por partida, ~0,3 amarelo a mais e um cartão de reclamação a cada ~6–10 partidas no clássico. (A
+configuração da revisão de 06/11, a mesma régua em 128 + 192 pares: IA × IA botes 1,47, faltas 1,38, amarelos 1,15; contra a
+pessoa botes 1,12, faltas 1,31, amarelos 1,32 — `PESQUISA-CLASSICO.md` §7.3.)
 
 ### Testes
 
+- **Os itens 120 e 121 (13/12) no `teste-classico`:** o K0 com as chaves novas (`arrancaMenos`, `arrancaMenosPessoa`,
+  `chegaMais`, `reclama`; o `arrancaDoAperto` por contexto e por time), o K4 sem o `semAtropelar` (não é o árbitro) e o K6 (o
+  `semAtropelar` com e sem a marca: o controlado igual, o companheiro nunca mais freado), o C3b a chance PADRONIZADA pelo contato
+  ([0,94; 1,06]), o C3c a chegada de quem aperta (provada acima de 1) e o C3d a chance sem padronizar (informativo; era o C3b),
+  o C13 os cartões sem falta (informativo). A medida (`tools/lib/classico-medidas.mjs`) ganhou o estrato do contato de cada bote
+  (`estratoContato`), a força e a velocidade dele e a CHEGADA de quem aperta (o tick em que ele passa para dentro de 2 m do
+  condutor). O CI (160 partidas) PASSOU: C3b 1,00 [0,99–1,02], C3c 1,11 [1,08–1,14], C1 1,32 / 1,23, C2 1,67 / 1,50, amarelos
+  1,55 [1,14–2,10] (o amarelo por falta 0,96), o C10 com Normal+C/Difícil+C 0,90 [0,81–1,01] e Difícil+C/Lenda+C 0,76. Na main
+  reprova o K0 e o K6; mutações: sem o arranque e sem a chegada → C3c (0,99 [0,97–1,01]) e K6; o árbitro × 1,3 no p do bote no
+  clássico → K4 e C3b (1,15 [1,09–1,20]). O
+  `teste-faltas-sentido --classico` passa desde a correção do árbitro do teste (`tools/lib/faltas-registro.mjs`: o passo antes
+  do choque conta também a mais de 0,75 m quando o corpo chega a ≤ 0,75 m andando um passo — chegando a 6–8 m/s o choque saía da
+  foto e dois botes com choques de 7,8–7,9 m/s contavam como "contato a < 1 m/s" no B1) e com a faixa do clássico no D1 (0,36–0,64
+  por minuto; a main com o clássico dava 0,64 e reprovava na faixa comum): B1 0,00 · B2 0,19 · B3 4,00 faltas fortes, 0 vermelho e 0
+  pênalti da IA no 'dribla' · B4 0,00 · D1 0,46. Sem o clássico o `teste-faltas-sentido` continua igual (B1 0,00, D1 0,39).
 - **`teste-classico`** (CI, padrão, 3 processos; 160 partidas + 21 cenas, 463 s aqui com 2 e a máquina livre): K0 a tabela, K1 a marca, K2 o hash (sem × `false` × `'sim'`
   IGUAIS; `true` DIFERENTE na demo e nos 4 roteiros), K3 os dois times e nunca o controlado (o cfg de cada tentativa =
   `cfgBote`), K4 o árbitro igual, K5 o `segura` fora da própria área (2000 sorteios numa cena montada: dentro da área segura 2 =
@@ -7202,6 +7253,39 @@ iguais ou −1–4% (`teste-classico` C8/C9). Na página: ~0,6–0,7 falta a mai
   `teste-ponte-tm`, o `teste-prepartida-tela`, o `teste-tm-tela` e o `testar-3d` não (a revisão não mexe na página nem na ponte,
   e sem o clássico o hash é igual). Não rodaram: o caso do Viverde (senha), o online com `?classico=1` nas duas abas e o celular
   de verdade.
+
+## Cartão sem falta: a reclamação (item 120, PR #698; 13/12; contrato)
+
+Item 120 da FILA (dono, 13/12: "vai", depois da lista dos itens que esperavam o aval): o cartão sem falta — a reclamação
+("dissent by word or action") e a conduta antidesportiva, as duas amarelo pela Regra 12.3 do IFAB —, com o clássico (item 35) mais
+reclamado. Pesquisa e calibração em `PESQUISA-CLASSICO.md` §10. **Vale em toda partida** (o real tem esses cartões em todo jogo:
+StatsBomb Europa 2015/16, 0,88 cartão sem falta por partida para 28,4 faltas; Brasileirão 2026, 14,3% dos cartões por reclamação e
+4,5% por conduta; Premier League 2022/23, 0,23 por reclamação por jogo) e no clássico × `CLASSICO.reclama` (o real: +64%).
+
+- **A decisão é do JOGADOR, o cartão é a regra** (`faltas.js reclamacaoNaParada(m)`, pura; chamada no `partida.js passoPartida`
+  depois do `regrasPartida`): na bola morta de uma falta APITADA — o tiro livre direto (`m.parada.direto`) e o pênalti —, no tick
+  do apito + `RECLAMACAO.atraso` s (0,5: antes da montagem, que sai em `PARTIDA.foraEspera`), o jogador do time que fez a falta mais
+  perto do lugar dela (`m.partida.ultimaFalta`; a ≤ `RECLAMACAO.dist` m) reclama com a chance `RECLAMACAO.chance` (0,034 por apito;
+  × `CLASSICO.reclama` 1,2 com `m.classico`). O amarelo sai pelo `aplicarCartao` de sempre (evento `cartao` com `motivo:
+  'reclamacao'` ou, na fração `RECLAMACAO.conduta` 0,24 delas, `'conduta'`; o 2º amarelo expulsa; conta nos acréscimos). Nada
+  na vantagem que valeu, no impedimento, no tiro livre indireto, nas outras paradas, no Modo Livre e na disputa de pênaltis.
+- **Quem nunca reclama:** o controlado de uma PESSOA (`tatica.js timeDaPessoa` do time; ela não tem o botão de reclamar — com ele
+  o mais perto, reclama o 2º mais perto); com a IA jogando pelo time (a demo, o Simular o resto, o bit IA do online), ele também.
+  Os companheiros da pessoa reclamam (o real; os cartões do time dela no clássico: o C12 do `teste-classico`).
+- **O sorteio sem estado** (`rng.js hash01` da semente do mundo com um sal, do tick e do id de quem reclama): o `m.rng` não anda.
+  A partida em que ninguém reclama fica BIT A BIT a de antes (o `teste-reclamacao` R6 compara a lógica com a chance 0,5 e com 0:
+  os hashes iguais até a 1ª reclamação); a que tem reclamação muda a partir dela. O online calcula o mesmo nos dois aparelhos.
+- **O caminho de hoje:** a cena do cartão (`cena-cartao.js planejarCartao`: na reclamação a reação de quem reclama — A1
+  "abertos" no amarelo, V2 "segurado" no 2º amarelo — quando há o companheiro perto; a variante pedida por cima; as faltas comuns
+  com o sorteio de sempre), o ícone do cartão, a súmula (`sumula.js`: o cartão conta como os outros) e o resultado ao TM (os
+  `cartoes`; o TM não mudou). A súmula e o TM não leem o motivo.
+- **Mexe no hash:** só nas partidas com reclamação (~5% das partidas IA × IA de 2 × 4 min sem o clássico; `hash-partida --ref`
+  mostra quais).
+- Testes: `teste-reclamacao` (Node, padrão; R1 as constantes, R2 a decisão numa cena montada em 20 000 sementes — a fração = a
+  chance, × reclama no clássico, a conduta, o m.rng parado —, R3 quem não reclama, R4 o cartão no passo da partida e o 2º amarelo,
+  R5 a súmula, o TM e a cena, R6 a pureza; reprova na base: R1) e o `teste-classico` C13 (informativo).
+- Fica de fora (anotado em `PESQUISA-CLASSICO.md` §10): o vermelho direto por ofensa (2,8% das reclamações no Brasileirão 2026),
+  a reclamação depois do impedimento, do escanteio e do lateral, a cera (o jogo não tem demora para recomeçar) e a simulação.
 
 ## A IA contra a pessoa — categoria D (24/10; contrato)
 

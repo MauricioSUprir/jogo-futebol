@@ -44,8 +44,8 @@
 //     dada): C1 o duelo a passo e C2 com os corpos afastados, 0; C3 (de verdade) pulando nas costas a 3 m/s, ≥ 20%, de quem
 //     entrou; C4 o escanteio a passo e C5 afastados, 0; C6 (de verdade) o atacante que empurra o marcador; C7 (de verdade, rara)
 //     o marcador que segura quem escapa — o pênalti.
-//  D. (item 28) a partida IA × IA: D1 as faltas por minuto de bola rolando em 0,30–0,40 (Poisson) e nenhuma falta nova com o
-//     contato a passo.
+//  D. (item 28) a partida IA × IA: D1 as faltas por minuto de bola rolando em 0,30–0,40 (Poisson; com --classico, a faixa do
+//     clássico, 0,36–0,64) e nenhuma falta nova com o contato a passo.
 // Informativos: a tabela por categoria (quem fez, origem, chegada, força) e as faltas por minuto (real: Premier League
 // 2024/25, ~22,8 faltas e ~57 min de bola rolando ≈ 0,40 por minuto; PESQUISA-ETAPA4.md §3b).
 //
@@ -284,10 +284,13 @@ reg('B2 carga por trás de quem só corria atrás (controlado da pessoa ou chama
   // m/s; no carrinho, a do corpo de quem desliza: ele entra a ≥ 3 m/s)
   res.demo = await registrarFaltas(JS, { sementes: Array.from({ length: 2 * NP }, (_, i) => 8501 + i), modelos: ['demo'], classico: CLASSICO });
   const r = res.demo, nd = r.partidas.length, min = r.partidas.reduce((a, p) => a + p.ticksJogo, 0) / 3600, k = r.faltas.length;
-  const fora = poissonAbaixo(k, 0.30 * min) < 0.05 || 1 - poissonAbaixo(k - 1, 0.40 * min) < 0.05;
+  // (com --classico a faixa do clássico — as faltas +20% a +60% da partida comum, o item 35: 0,36–0,64; a faixa comum reprovava
+  // também a main com o clássico, 0,64)
+  const [fLo, fHi] = CLASSICO ? [0.30 * 1.2, 0.40 * 1.6] : [0.30, 0.40];
+  const fora = poissonAbaixo(k, fLo * min) < 0.05 || 1 - poissonAbaixo(k - 1, fHi * min) < 0.05;
   const novas = r.faltas.filter(f => ['alto', 'empurra', 'segura'].includes(f.origem)), fracas = novas.filter(f => f.forcaContato < 1);
   reg("D1 IA × IA ('demo'): faltas por minuto de bola rolando · as novas (alto, empurra, segura) com o contato a < 1 m/s",
-    `${f2(k / min)} (${k} em ${f2(min)} min, ${nd} partidas) · ${fracas.length} de ${novas.length}`, '0,30–0,40 (Poisson: fora só com p < 0,05) · 0',
+    `${f2(k / min)} (${k} em ${f2(min)} min, ${nd} partidas) · ${fracas.length} de ${novas.length}`, `${f2(fLo)}–${f2(fHi)}${CLASSICO ? ' (o clássico)' : ''} (Poisson: fora só com p < 0,05) · 0`,
     !fora && fracas.length === 0);
 }
 // informativos: por modelo e categoria

@@ -7,7 +7,7 @@
 // j.defH = null | {bote: null | {tick0, contato, cond, longe, pe, bx, bz}, semReacaoAte, tick}; j.conter (filtro e
 // histerese do CORRER). iaClassica (o "antes" dos testes): nada disto age. Contrato: CONTRATOS.md.
 
-import { BOTAO, CAMPO, PASSO, ENTRADA, DEFESA_HUMANO, FALTAS, JOGADOR, IA_PESSOA, IA_DEFESA, ACOES, SUBPASSOS_BOLA, BOLA } from './config.js';
+import { BOTAO, CAMPO, PASSO, ENTRADA, DEFESA_HUMANO, FALTAS, JOGADOR, IA_PESSOA, IA_DEFESA, ACOES, SUBPASSOS_BOLA, BOLA, CLASSICO } from './config.js';
 import { MD } from './matdet.js';
 import { clamp, lerp } from './mat.js';
 import { uniforme } from './rng.js';
@@ -1368,6 +1368,9 @@ function chegaFreando(j, o, vx, vz) {
 }
 const _vf = { x: 0, z: 0 };
 
+// a chegada dos companheiros da pessoa no clássico (item 121; config.js CLASSICO.chegaMais)
+const CHEGA_C = SA.chega + CLASSICO.chegaMais;
+
 /**
  * Sem atropelar (sim.js, só na partida, o time jogado por uma pessoa): a velocidade pedida para dentro do condutor
  * adversário (ou do recebedor do passe) fica na curva de freada que encosta a ~SA.chega m/s (conta no CONTRATOS.md,
@@ -1390,7 +1393,10 @@ export function semAtropelar(m, j, mv) {
   // (D4: os companheiros da pessoa contra a IA — não o controlado — chegam numa curva de freada mais forte:
   // IA_PESSOA.companheiros.freio; o controlado segue a de sempre, a carga por trás do teste-faltas-sentido B2)
   const fr = m.controlado?.[j.time] !== j.id && contraPessoa(m, 1 - j.time) ? IA_PESSOA.companheiros.freio : SA.freio;
-  const max = vAfasta + Math.sqrt(SA.chega * SA.chega + 2 * fr * folga);
+  // (o clássico, item 121: os companheiros da pessoa — não o controlado — encostam no condutor mais fortes, CLASSICO.chegaMais;
+  // a régua do árbitro é a mesma: o contato é que chega mais forte)
+  const ch = m.classico && m.controlado?.[j.time] !== j.id ? CHEGA_C : SA.chega;
+  const max = vAfasta + Math.sqrt(ch * ch + 2 * fr * folga);
   if (entra <= max) return mv;
   vx -= (entra - max) * nx; vz -= (entra - max) * nz;
   const v = MD.hypot(vx, vz);

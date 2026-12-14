@@ -95,8 +95,8 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   direção do analógico: −2,0 a −2,2 ± 0,5 pontos de gol somando 15 direções (o meio 0, o canto −3,0). O `teste-chutes`
   compara cada chute fora do canto com a referência GRAVADA da main (`tools/dados/chutes-ref.json`): mudança DE PROPÓSITO
   no chute fora do canto = regravar com `--gravar-referencia <pasta js>` e dizer no PR.
-  **Dono, 13/12: "faz o f"** — a categoria F inteira aprovada (itens 80, 87, 95, 99, 102, 112, 116, 117, 118, 120 e 121; o 136
-  da B e o 107 da H continuam esperando o aval dele).
+  **Dono, 13/12: "faz o f"** — a categoria F inteira aprovada (itens 80, 87, 95, 99, 102, 112, 116, 117, 118, 120 e 121) e FEITA
+  no mesmo dia (#693–#698); o 136 da B e o 107 da H continuam esperando o aval dele.
   **Dono, 23/10: a fila por CATEGORIAS** (A–I da FILA.md; a D FEITA em 26/10, #524–#550): ele diz qual categoria fazer e nada começa sem o aval dele
   ("tem algumas coisas a mais que vou te sinalizar, que vc só cmc dps do meu aval"). Os pedidos de 23/10 são os itens 57–66:
   impedimento pelas partes do corpo (B), pausa igual à do FIFA (58 FEITO, #602), minimapa embaixo e nome do condutor nos cantos (59 e 60 FEITOS, #598), a tela antes do jogo no nível do EA FC com a cara do TM (64), a mira das bolas paradas minimalista com uma curva boa (65), a câmera que acompanha a bola e mostra a área (66 FEITO, #600) (F),
@@ -1281,7 +1281,8 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   (AUSENTE no resto, fora do hash; o pedido do TM `partida.classico` pelo `ajustes-partida.js classicoDoPedido` — no online, o do
   anfitrião —, `?classico=1|0`; nunca no Livre nem nos Pênaltis; o TM não mudou). `config.js CLASSICO` {vontade 2,2 (IA × IA),
   vontadePessoa 1,6 (o jogo com uma pessoa: a IA contra ela, com o nível por baixo, e os companheiros), descansoMin 16, boteTeto
-  0,26, segura 1,5 (IA × IA), seguraPessoa 2 (só a IA contra a pessoa)}: a vontade do bote como TAXA por cima do nível da
+  0,26, segura 1,5 (IA × IA), seguraPessoa 2 (só a IA contra a pessoa)} (desde o item 121, #698: vontade 1,6, vontadePessoa 1,4,
+  seguraPessoa 1,7, arrancaMenos 2,5, arrancaMenosPessoa 3,5, chegaMais 0,5, reclama 1,2): a vontade do bote como TAXA por cima do nível da
   dificuldade (`sim.js cfgBote`, objetos novos na carga) e o batido que segura mais fora da própria área (`faltas.js
   faltaTatica(…, segura)` pelo `sim.js seguraClassico(m, t)`, a decisão do jogador) — os DOIS times (todo `guiadoPelaIA`; os
   companheiros da pessoa sem o segura), nunca o controlado; o árbitro IGUAL. IA × IA: botes +47%, faltas +34–38%; contra a pessoa:
@@ -1292,6 +1293,21 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   mais perto deu MENOS botes e mais falta por contato; a demo e os roteiros respondem diferente à mesma alavanca (medir POR MODO:
   juntos, um escondia o outro) e no jogo com a pessoa olhar o lado DELA (chutes, gols, cartões) — a 1ª versão virava a
   dificuldade de cima; a demo de 32 partidas varia ±0,2 entre conjuntos de sementes (decidir com 3–4 conjuntos).
+- **O bote mais forte e o cartão sem falta no clássico** (itens 121 e 120, PR #698; dono, 13/12: "vai"; contratos "Clássico pegado
+  (item 35)" e "Cartão sem falta: a reclamação (item 120)", `PESQUISA-CLASSICO.md` §9 e §10; "Depende do dono" 78). (121) Só com
+  `m.classico`: quem APERTA o condutor corre até mais perto do ponto do aperto (`CLASSICO.arrancaMenos` 2,5, `arrancaMenosPessoa` 3,5
+  no time da IA contra a pessoa; `ia-tatica.js arrancaDoAperto`), só pela frente ou de lado (`atrasDoCondutor`), e os companheiros da
+  pessoa encostam a 1,5 m/s (`chegaMais`, `defesa.js semAtropelar`; nunca o controlado); o árbitro igual (a vontade 1,6/1,4, o
+  `seguraPessoa` 1,7). Chegada 1,10–1,13×, faltas +34–48%, a chance por contato PADRONIZADA 0,99–1,00. (120) Em todo jogo: na falta
+  apitada (direto e pênalti), 0,5 s depois, o mais perto do time que fez a falta (nunca o controlado da pessoa) reclama com 0,034 por
+  apito (× 1,2 no clássico; 24% conduta) e leva amarelo (Regra 12.3) pelo `aplicarCartao` (`faltas.js reclamacaoNaParada`,
+  `config.js RECLAMACAO`); o sorteio por `hash01`, sem o `m.rng`: a partida sem reclamação fica bit a bit igual. Testes:
+  `teste-classico` (C3b padronizada ±6%, C3c a chegada a 2 m, K6, C13) e `teste-reclamacao` (novo). Lições: arranque por trás do
+  condutor ou na contrapressão vira carga e bote temerários (os amarelos dobravam) e nos companheiros da pessoa tira o ataque da IA;
+  "chegar mais rápido" se mede na chegada a 2 m, não no tick do bote (ele sai com o defensor já freando); a régua do "árbitro igual"
+  com o contato mudando é a chance PADRONIZADA pelo contato, e o teto 0,95 do p dilui um árbitro mudado (±10% deixava passar ×1,3:
+  ±6%); o árbitro do `teste-faltas-sentido` perdia o choque a 6–8 m/s (a foto a 0,75 m saía em um passo); um sorteio novo que só às
+  vezes acontece vai por `hash01` (sem estado) para não mexer nas outras partidas.
 - **Regras da categoria B** (itens 57, 11, 74, 127, 73 e 78; PR #670; contratos "Impedimento", "Faltas", "Barreira" e
   "Carrinho (item 34)"; `PESQUISA-ETAPA4.md` §2.1 e §4.1): o **impedimento pela parte do corpo** (`impedimento.js`): a parte
   mais adiantada entre cabeça, pescoço, tronco, ombros, quadris, joelhos, tornozelos e pontas dos pés (braços e mãos não), na

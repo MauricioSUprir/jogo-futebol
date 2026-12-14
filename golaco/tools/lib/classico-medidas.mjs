@@ -79,6 +79,14 @@ const novoTime = () => ({
   oport: 0, tenta: 0, tentaLento: 0, tentaEnc: 0, cheg: { frente: 0, lado: 0, tras: 0 },
   cfgOk: 0, cfgErr: 0, cfgErrEx: null,
   bAval: 0, bSomaP: 0, bEsp: 0, bCheg: { frente: [0, 0], lado: [0, 0], tras: [0, 0] }, bLento: [0, 0],
+  // (item 121) o contato de cada bote avaliado: a força com que o defensor entra no condutor (forcaContato) e a velocidade dele;
+  // e a chance do árbitro por ESTRATO do contato (estratoContato: chegada × velocidade × força × lento × desarme), {chave: [n, Σp]}
+  bForca: 0, bVel: 0, estr: {},
+  // (o mesmo só nos botes de quem APERTA — o ramo 'aperta' da IA, o 1º e o 2º homem: onde o arranque do clássico age)
+  bAvalAp: 0, bVelAp: 0, bForcaAp: 0,
+  // (item 121) a CHEGADA de quem aperta: cada vez que um jogador da IA no ramo 'aperta' (o 1º e o 2º homem) passa para dentro de
+  // CHEGA_M m do condutor adversário com a bola rolando — a velocidade dele e a com que ele fecha no condutor nesse tick
+  ch: 0, chV: 0, chF: 0,
   rFalta: 0, rEvitado: 0, rSemGanhar: 0, rLimpo: 0,
   cAval: 0, cSomaP: 0, tAval: 0, tSomaP: 0, dAval: 0, dSomaP: 0,
   faltas: 0, origem: {}, amarelos: 0, vermelhos: 0, motivos: {}, penaltis: 0, gols: 0, chutes: 0, roubadas: 0, boteErrado: 0,
@@ -91,6 +99,20 @@ const novoTime = () => ({
 
 const estadoRot = sem => ({ s: (sem * 2654435761) >>> 0 || 1, carga: null, id: -1, desde: 0, espera: 0 });
 const V_DISP = 7;
+const CHEGA_M = 2.0;
+
+/**
+ * O estrato do CONTATO de um bote (item 121: o árbitro igual para o MESMO contato), só pelo que se mede no corpo — nunca pelas
+ * funções do árbitro (um árbitro mudado no clássico mudaria junto a régua que o julga): a chegada (frente/lado/trás), a
+ * velocidade de quem chega (até 4 m/s uma faixa só; acima, de 0,5 em 0,5), a força com que ele entra no condutor (abaixo de 1
+ * m/s uma faixa; de 1 a 1,5, de 0,1 em 0,1; acima, de 0,5 em 0,5 até 3), o condutor lento e o desarme (de 10 em 10).
+ */
+export function estratoContato(ch, v, f, lento, des) {
+  const kv = v < 4 ? 0 : Math.min(10, 1 + Math.floor((v - 4) / 0.5));
+  const kf = f < 1 ? 0 : f < 1.5 ? 1 + Math.floor((f - 1) / 0.1) : Math.min(9, 6 + Math.floor((f - 1.5) / 0.5));
+  const kd = Math.max(0, Math.min(5, Math.floor((des - 40) / 10)));
+  return `${ch[0]}${kv}.${kf}.${lento ? 1 : 0}.${kd}`;
+}
 
 /**
  * Uma partida medida. `L` = carregarLogica da cópia INSTRUMENTADA. modo 'demo' (IA × IA: a IA pelo controlado do time 0,
@@ -112,6 +134,7 @@ export function jogarMedida(L, { sem, modo, classico = false, dificuldade = 'nor
   const temCfg = typeof S.cfgBote === 'function';
   const timeDe = id => { for (const o of m.jogadores) if (o.id === id) return o; for (const o of m.expulsos ?? []) if (o.id === id) return o; return null; };
   let prev = new Set(), cur = new Set();
+  let dAntes = new Map(), condAntes = -1;
   globalThis.__CL = {
     contato(mm, p, q) { const k = p.id < q.id ? p.id * 10000 + q.id : q.id * 10000 + p.id; cur.add(k); if (!prev.has(k)) R.contatos++; },
     oport(mm, j) { const r = R.t[j.time]; if (ctrl(j)) r.oportCtrl++; else r.oport++; },
@@ -134,7 +157,13 @@ export function jogarMedida(L, { sem, modo, classico = false, dificuldade = 'nor
       const r = R.t[d.time];
       r.bAval++; r.bSomaP += p; r.bEsp += p * cuidado;
       const ch = F.chegada(d, c); r.bCheg[ch][0]++; r.bCheg[ch][1] += p;
-      if (Math.hypot(c.vx, c.vz) < C.ACOES.boteIA.vParado) { r.bLento[0]++; r.bLento[1] += p; }
+      const lento = Math.hypot(c.vx, c.vz) < C.ACOES.boteIA.vParado;
+      if (lento) { r.bLento[0]++; r.bLento[1] += p; }
+      const f = F.forcaContato(mm, d, c), v = Math.hypot(d.vx, d.vz);
+      r.bForca += f; r.bVel += v;
+      if (d.ia?.ramo === 'aperta') { r.bAvalAp++; r.bVelAp += v; r.bForcaAp += f; }
+      const k = estratoContato(ch, v, f, lento, d.par?.attr?.desarme ?? 65), e = r.estr[k] ??= [0, 0];
+      e[0]++; e[1] += p;
     },
     pCarga(mm, d, c, p) { if (ctrl(d)) return; const r = R.t[d.time]; r.cAval++; r.cSomaP += p; },
     pTatica(mm, d, c, p) { if (ctrl(d)) return; const r = R.t[d.time]; r.tAval++; r.tSomaP += p; },
@@ -174,7 +203,7 @@ export function jogarMedida(L, { sem, modo, classico = false, dificuldade = 'nor
       if (cada && m.tick % cada === 0) R.h.push(S.hashMundo(m));
       if (m.partida.estado === 'fim') { R.fim = true; break; }
       const rolando = m.partida.estado === 'jogo' && !(m.parada && !m.parada.rolou) && m.foraDesde == null && m.golTick == null;
-      if (!rolando) continue;
+      if (!rolando) { dAntes = new Map(); continue; }
       R.rolTk++;
       const cid = m.naMao == null ? m.posse : null;
       let cond = null;
@@ -189,6 +218,19 @@ export function jogarMedida(L, { sem, modo, classico = false, dificuldade = 'nor
         if (cond && o.time !== cond.time && Math.hypot(o.x - cond.x, o.z - cond.z) <= 5) perto[o.time] = true;
       }
       if (cond) { const td = 1 - cond.time; R.t[td].presN++; if (perto[td]) R.t[td].pres++; }
+      // a chegada de quem aperta (item 121): o tick em que ele passa para dentro de CHEGA_M m do condutor
+      const dAgora = new Map();
+      if (cond) for (const o of m.jogadores) {
+        if (o.time === cond.time || o.posicao === 'GOL' || ctrl(o)) continue;
+        const rx = cond.x - o.x, rz = cond.z - o.z, d = Math.hypot(rx, rz);
+        dAgora.set(o.id, d);
+        const ant = dAntes.get(o.id);
+        if (d < CHEGA_M && ant != null && ant >= CHEGA_M && condAntes === cond.id && o.ia?.ramo === 'aperta') {
+          const r = R.t[o.time];
+          r.ch++; r.chV += Math.hypot(o.vx, o.vz); r.chF += Math.max(0, ((o.vx - cond.vx) * rx + (o.vz - cond.vz) * rz) / (d || 1));
+        }
+      }
+      dAntes = dAgora; condAntes = cond ? cond.id : -1;
     }
   } finally {
     globalThis.__CL = null;

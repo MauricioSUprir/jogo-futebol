@@ -51,6 +51,13 @@ não ficam no repositório (baixáveis: StatsBomb Open Data no GitHub e a API p�
    +25–50%, faltas +25–50% (o "clássico quente" real; a média real, +11%, não se percebe numa partida de 8 min),
    chance de falta por contato ±10%, amarelos +20–60%, vermelhos ≤ 0,2/partida, gols e chutes sem queda provada além
    de −25%/−15%, bola rolando −2% a −8%, intensidade (m/min, PPDA) sem subir além de +5%.
+8. **Itens 120 e 121 (13/12, §9–§10):** o bote FISICAMENTE mais forte — quem aperta corre até mais perto do condutor
+   (`arrancaMenos` 2,5 na IA × IA e `arrancaMenosPessoa` 3,5 no time da IA contra a pessoa, só no aperto de frente e com quem chega
+   pela frente ou de lado) e os companheiros da pessoa encostam mais fortes (`chegaMais` 0,5) —, com as vontades mais baixas
+   (1,6/1,4; o `seguraPessoa` 1,7) para as faltas ficarem na faixa: a chegada de quem aperta +10–13%, a força do bote +18–23%, a
+   chance por contato sem padronizar +5% (IA × IA) e +26% (contra a pessoa), a PADRONIZADA 0,99–1,00 (o árbitro igual para o mesmo
+   contato), faltas +48% / +34%, amarelos +37% / +21% (o amarelo por falta igual); e o cartão sem falta (a reclamação e a conduta
+   depois do apito, Regra 12.3) em toda partida (0,034 por apito, a taxa real) e × 1,2 no clássico.
 7. **O que entrou (§6–§7):** só a VONTADE do bote (taxa por cima do nível, com o teto 0,26 e o piso 16 do item 33) e o batido
    que SEGURA mais quem escapa, fora da própria área — por contexto: na IA × IA vontade 2,2 e segura 1,5; no jogo com a pessoa
    vontade 1,6, o segura 2 só na IA contra ela (os companheiros dela sem). A contenção, o aperto e a bola encostada saíram (menos
@@ -692,3 +699,174 @@ As amostras da demo de 32 partidas variam ±0,2 entre conjuntos de sementes (a b
 | EA SPORTS FC 26 ("Tackle Aggression – CPU" × "Referee Strictness"); FIFA 13–17 ("Aggression" × "Pressure"); Football Manager ("Aggression" × "Dirtiness", "Get Stuck In") | A separação que o dono pediu: a vontade de entrar no bote (`vontade`, como o "Tackle Aggression"/"Aggression") separada do árbitro e separada de ONDE se aperta (o "Pressure": o volume de pressão não muda); o "Dirtiness" do FM — a disposição de fazer a falta, à parte da vontade de disputar — é o `segura` (o batido que segura quem escapa) |
 | Total Match 2D (`legacy-total-match/js/engine.js`) | NÃO copiado: os cartões ×1,6 e as chances ×1,06 da simulação contrariam os dados (chutes iguais ou −4%; +60% de cartões no teto). Informativo; o TM não mudou |
 | Netflu (Bolavip) | Não usado (sem método nem período) |
+| (item 121) a falta por pressão +15% e a falta por disputa +4% [+2; +6] com o árbitro controlado (§1.1, §1.5; Kilduff 2016, Kruse & Maennig 2019) | O "terço ambíguo" é disputa mais dura do JOGADOR: o bote fisicamente mais forte (`arrancaMenos`, `chegaMais`), a régua do árbitro igual para o mesmo contato (C3b padronizado) |
+| (item 121) EA FC "Tackle Aggression – CPU" ("how hard the CPU tackles"), FIFA 13–17 "Aggression" ("how hard the team will tackle") | A força da entrada separada do rigor do árbitro e de onde se aperta: o arranque só no aperto de frente, o volume de pressão igual (C9) |
+| (item 120) IFAB Regra 12.3/12.4; StatsBomb 2015/16 (medição própria: 0,88 × 1,44 cartão sem falta por partida); Brasileirão 2026 (Diário do Pará: 217 por reclamação e 68 por conduta em 1 517); The Analyst (Premier League 2022/23 e 2023/24) | A chance por apito (`RECLAMACAO.chance` 0,034 ≈ 3,1–3,6% por falta), a fração da conduta (0,24), o clássico × 1,2 (a contagem +64%), o amarelo sempre (a regra) e a decisão do jogador (sorteio sem estado) |
+
+
+---
+
+## 9. O bote fisicamente mais forte (item 121, 13/12)
+
+Pedido (o "Depende do dono" 23, escolha 2, aprovada em 13/12: "vai"): o "bote mais forte" do pedido de 17/10 ("mais faltas pela
+AGRESSIVIDADE dos jogadores (bote mais forte, mais contato), não pelo árbitro") como CONTATO mais forte, não só a vontade de dar o
+bote (§6–§7): chegar mais rápido no bote — o arranque do aperto mais perto (`IA_DEFESA.apertoArranca`) e a chegada dos companheiros
+da pessoa (`DEFESA_HUMANO.semAtropelar.chega`). Isso sobe a chance POR CONTATO pela mesma régua do árbitro (`porVel` e `fatorForca`
+no `faltas.js`): o C3b de antes (a chance por contato ±10%) deixa de ser a régua do "árbitro igual" — ela passa a ser a chance
+PADRONIZADA pelo contato (o MESMO contato julgado igual) e o K4 (determinístico).
+
+### 9.1 O que os dados e os jogos dizem
+
+- **O terço "ambíguo" do §1.5:** a falta por disputa sobe +4% [+2; +6] nos 226 clássicos e o amarelo por falta +15% [+10; +21]; com
+  o rigor do árbitro controlado (Kilduff et al. 2016; Kruse & Maennig 2019) o efeito fica — é disputa MAIS DURA, do jogador. A
+  medida do StatsBomb (§1.1) dá também a falta por PRESSÃO +15% [+5; +26] com a pressão por minuto igual: cada aproximação termina
+  mais vezes em contato forte. É o que o bote fisicamente mais forte reproduz.
+- **Os jogos:** o "Tackle Aggression" do EA FC ("how hard the CPU tackles"; alto = "more fouls") e o "Aggression" do FIFA 13–17 ("how
+  hard the team will tackle") são a força da entrada, separada do rigor do árbitro e de onde se aperta (§2) — a mesma separação.
+- **Onde age no jogo** (a exploração, 8 partidas por modo, no clássico do item 35): no bote da IA × IA, 43% saem do ramo 'aperta'
+  (o 1º e o 2º homem; 3,6 m/s), 32% do 'ataca' (já em disparada na bola), 15% da contrapressão; contra a pessoa, 18–19% do 'aperta',
+  38–53% do 'ataca'. O `apertoArranca` (o 1º homem corre — CORRER — com o ponto do aperto além de 6 m) é o que muda a chegada de quem
+  aperta; o 'ataca' já chega em disparada.
+
+### 9.2 A triagem (sementes 1001: a demo 32 + os 4 roteiros × 8 por braço; razão com ÷ sem [p5–p95])
+
+As variações com o arranque também nos companheiros da pessoa e na contrapressão, depois sem eles (as duas causas que a triagem
+achou), e a vontade e o `segura` recalibrados para as faltas voltarem à faixa do item 35 (+20–60%, centro ~+35–45%):
+
+| variação | IA × IA: botes · faltas esp. · marcadas | contra a pessoa: botes · faltas esp. · marcadas | força no bote (demo · roteiros) | chance por contato sem padronizar | amarelos | chutes (os dois) |
+|---|---|---|---|---|---|---|
+| o clássico do item 35 (vontade 2,2/1,6, segura 1,5/2) | 1,50 · 1,29 · 1,05 | 1,11 · 1,50 · 1,43 | 1,07 · 1,15 | 1,11 | 1,10 | 0,91 |
+| + arranque 1,5 m (os dois times, também os companheiros e a contrapressão) e chegada +0,5 m/s | 1,65 · 1,35 · 1,22 | 1,10 · 1,71 · 1,41 | 1,07 · 1,25 | 1,17 | 1,20 | 0,90 |
+| + arranque 3,5 m e chegada +1,0 m/s | **2,17 · 1,94 · 1,88** | 1,19 · 1,57 · 1,53 | 1,20 · 1,20 | 1,25 | **2,15** | 0,86 |
+| arranque 3,5 m, vontade 1,4 (IA × IA) / 1,3 (pessoa) | 1,76 · 1,63 · 1,63 | 1,12 · **2,06** · 1,65 | 0,95 · 1,46 | 1,35 | **2,30** | 0,85 |
+| contra a pessoa, arranque 2,0–3,5, vontade 1,1–1,3, segura 1,0–1,5 (o arranque também nos companheiros) | — | 1,02–1,13 · 1,43–1,65 · 1,16–1,47 | — · 0,99–1,28 | 1,32–1,53 | 1,36–1,93 | 0,79–0,86; **gols 0,62–0,72** |
+| **sem o arranque nos companheiros** (arranque 3,5 · vontade 1,2 · segura 1,3) | — | 1,03 · 1,69 · 1,47 | — · 1,33 | 1,66 | 2,14 | 0,98 (gols 1,05) |
+| idem, arranque 3,0 · vontade 1,2 · segura 1,3 | — | 1,09 · 1,68 · 1,37 | — · 1,32 | 1,24 | 1,68 | 0,91 |
+| sem o arranque na contrapressão (IA × IA 2,5 · 1,6 · 1,3; pessoa 3,0 · 1,15 · 1,1) | 1,51 · 1,39 · 1,58 | 1,00 · 1,21 · 1,04 | 1,14 · 1,12 | 1,18 | 1,60 | 0,89 |
+| IA × IA 2,5 · 1,3 · 1,3; pessoa 3,5 · 1,3 · 1,5; chegada +0,5 | 1,33 · 1,22 · 1,38 | 1,06 · 1,40 · 1,37 | 1,02 · 1,27 | 1,16 | 1,60 | 0,91 |
+| idem, OUTRAS sementes (3001) | 1,55 · 1,47 · 1,32 | 1,15 · 1,52 · 1,17 | 1,08 · 1,34 | 1,23 | 1,45 | 0,96 |
+| idem, o painel de 48 (1001–1048; a base: a main sem o clássico) | faltas 2,8 → 3,9, **amarelos 0,73 → 1,40** (o amarelo por falta 26 → 36%; os de carga 17 → 31) | — | — | — | — | 12,4 → 11,8 |
+| **sem o arranque atrás do condutor** (o mesmo, o 1º e o 2º homem só pela frente ou de lado) | 1,41 · 1,10 · 1,17 | 1,06 · 1,47 · 1,20 | — | 1,14 | **1,10** (por falta 0,92) | 0,89 |
+| **a escolhida** (sem o arranque atrás; IA × IA 2,5 · 1,6 · 1,5; pessoa 3,5 · 1,4 · 1,7; chegada +0,5) | 1,48 · 1,43 · 1,49 | 1,05 · 1,44 · 1,23 | 1,10 · 1,13 (a chegada) | 1,26 | 1,29 (por falta 0,94) | 0,86 |
+
+Leituras:
+- **O arranque nos companheiros da pessoa tirava o ataque da IA contra ela:** os companheiros em disparada no condutor da IA (botes
+  ×1,4–2,0) e a IA chutava 20–30% menos, os gols dos dois times 0,62–0,72. Sem ele (o arranque só no time da IA contra a pessoa;
+  os companheiros chegam mais fortes só pelo `semAtropelar`, `chegaMais`), os gols e os chutes voltam (1,05 e 0,98).
+- **O arranque na contrapressão dobrava os amarelos:** quem acabou de perder a bola chega POR TRÁS do condutor — a carga e o bote
+  temerários por trás (Regra 12.1: os dois são amarelo pela velocidade) iam de 0,72 a 1,13–1,22 por partida na IA × IA, os amarelos
+  ×1,7–2,6 e o amarelo por falta +27–65% (o real: +15%). Sem ele (o arranque só no aperto de FRENTE, o 1º e o 2º homem), os
+  temerários 0,72 → 1,00 e o amarelo por falta +16–17%.
+- **O arranque atrás do condutor também virava amarelo:** sem a contrapressão, o 1º homem que o condutor já tinha passado ainda
+  corria nas costas dele (o ponto do aperto fica à frente do condutor): no painel de 48 os amarelos iam de 0,73 a 1,40, os de carga
+  de 17 a 31. Com o arranque só para quem chega pela frente ou de lado (`faltas.js chegada` ≠ 'tras'), os amarelos +10% e o amarelo
+  por falta 0,92 — e as faltas caíram junto (IA × IA +17%): a vontade voltou a subir.
+- **A vontade cai para o total ficar na faixa:** com o arranque, o bote mais forte dá parte das faltas que a vontade alta dava (a
+  vontade da IA × IA 2,2 → 1,6, a do jogo com a pessoa 1,6 → 1,4; o `segura` da IA × IA 1,5 igual e o da IA contra a pessoa 2 →
+  1,7).
+- **A chance por contato sem padronizar sobe** (+13–25%: o bote chega mais forte — a mesma régua do árbitro) e **a padronizada fica
+  em 0,97–1,02** em toda variação: o árbitro julga o MESMO contato igual (a mutação "árbitro × 1,3 no p do bote" dá 1,15).
+- **Medir a "chegada mais rápida" no bote engana:** a velocidade do defensor no tick do bote subiu 1,11–1,29 em umas amostras e 0,93–
+  1,03 em outras (o bote sai quando ele já freou). A régua é a CHEGADA: a velocidade com que quem aperta fecha no condutor no tick
+  em que passa para dentro de 2 m dele (o C3c).
+
+### 9.3 O que entrou e a conferência
+
+**O que entrou** (`config.js CLASSICO`; contrato "Clássico pegado (item 35)"): `arrancaMenos` 2,5 (IA × IA: quem aperta corre até
+3,5 m do ponto do aperto em vez de 6) e `arrancaMenosPessoa` 3,5 (o time da IA contra a pessoa: até 2,5 m, o da pressão Alta),
+os dois só no aperto de FRENTE e com quem chega ao condutor pela frente ou de lado (`ia-tatica.js arrancaDoAperto` e
+`atrasDoCondutor`, no `apertar`; nunca na contrapressão, atrás do condutor nem nos companheiros da pessoa); `chegaMais` 0,5 (os
+companheiros da pessoa encostam a 1,5 m/s em vez de 1,0: `defesa.js semAtropelar`, nunca o controlado); e as vontades e o
+`seguraPessoa` recalibrados — `vontade` 2,2 → 1,6, `vontadePessoa` 1,6 → 1,4, `segura` 1,5 (igual), `seguraPessoa` 2 → 1,7. O
+árbitro (`faltas.js`, `FALTAS.*`) não mudou.
+
+**A conferência** (a configuração final; três amostras juntas: as sementes do CI — a demo 1–16 e os 4 roteiros × 1–8 —, 1001 e
+3001 — a demo 32 e os roteiros × 8 cada —: 80 pares IA × IA e 96 contra a pessoa; razão com ÷ sem [p5–p95]):
+
+| | IA × IA | contra a pessoa |
+|---|---|---|
+| botes (tentativas) | 6,11 → 9,04: 1,48 [1,34–1,63] | 17,71 → 20,31: 1,15 [1,09–1,20] |
+| faltas marcadas | 2,45 → 3,63: 1,48 [1,26–1,70] | 2,45 → 3,28: 1,34 [1,18–1,52] |
+| faltas esperadas (Σ p) | 1,49 [1,32–1,68] | 1,45 [1,32–1,62] |
+| a chegada de quem aperta (C3c) | 4,06 → 4,45 m/s: 1,10 [1,07–1,12] | 4,15 → 4,70 m/s: 1,13 [1,10–1,17] |
+| a força com que o bote entra no condutor | 0,98 → 1,16 m/s: 1,18 [1,04–1,34] | 0,53 → 0,65 m/s: 1,23 [1,13–1,35] |
+| a chance por contato sem padronizar (C3d) · padronizada (C3b) | 1,05 · 0,99 [0,98–1,00] | 1,26 · 1,00 [0,98–1,01] |
+| amarelos (com a reclamação do item 120) | 0,78 → 1,06: 1,37 [1,06–1,78] | 0,55 → 0,67: 1,21 [0,89–1,65] |
+| amarelo por falta | 0,93 [0,74–1,18] | 0,90 [0,69–1,20] |
+| vermelhos por partida | 0,07 → 0,15 | 0,08 → 0,05 |
+| gols (os dois times) | 0,90 [0,76–1,08] | 0,91 [0,74–1,15] |
+| chutes (os dois times) | 0,91 [0,84–1,00] | 0,90 [0,82–0,98] (a IA 0,85 [0,76–0,96]) |
+| chutes · gols do time da pessoa | — | 0,99 [0,84–1,17] · 1,00 [0,59–1,75] |
+| cartões do time da pessoa × da IA | — | 16 → 19 × 61 → 69 |
+| bola rolando · volume | 0,99 · 1,00 | 0,99 · 1,00 |
+
+- O `teste-classico` do CI (160 partidas: 48 por braço + Fácil+C, Difícil+C, Lenda+C e Lenda sem × 4 × 4) PASSOU: C3b 1,00
+  [0,99–1,02], C3c 1,11 [1,08–1,14], C1 1,32 / 1,23, C2 1,67 / 1,50, amarelos 1,55 [1,14–2,10] (por falta 0,96), vermelhos Normal+C
+  4 em 48, Lenda+C 3 em 16, o C10 (Fácil+C/Normal+C 0,50, Normal+C/Difícil+C 0,90 [0,81–1,01], Difícil+C/Lenda+C 0,76 [0,68–0,84],
+  Lenda sem/Lenda+C 0,88 [0,79–0,98]).
+- `painel-equilibrio --classico` (48 partidas IA × IA, sementes 1001–1048; a base: a main sem o clássico): faltas 2,8 → 4,3,
+  amarelos 0,73 → 1,08 (por falta 26,3 → 25,5%), vermelhos 0,06 → 0,15, gols 1,94 → 1,73, chutes 12,4 → 10,6, roubadas no bote 3,65
+  → 5,58, o goleiro 70,1 → 65,7% (informativo: as metas do painel são do jogo sem o clássico). A main com o clássico nas mesmas
+  sementes: faltas 3,0, amarelos 0,79, gols 1,92, chutes 12,0 (nessa amostra a vontade do item 35 dava só +7% de faltas).
+- Mutações: sem o arranque e sem a chegada (as vontades finais) → o C3c 0,99 [0,97–1,01] e o K6 reprovam (as faltas da IA × IA +5%, o C2 no
+  pé da faixa; com as vontades 1,3/1,3 de uma calibração intermediária, o C2 da IA × IA 0,87 reprovava também); o árbitro × 1,3 no p
+  do bote no clássico → o K4 (160 de 24 480 chamadas
+  diferentes) e o C3b (1,15 [1,09–1,20]: o teto 0,95 do p dilui a mutação; por isso a faixa do C3b é ±6%, não os ±10% de antes)
+  reprovam.
+- **O que fica** (o "Depende do dono" 78): as faltas da IA × IA na metade de cima da faixa (+48%; no painel +54%) e os chutes −9%
+  (o real −4,6%): a vontade 1,5 deixaria a IA × IA mais perto do centro (a medir); contra a pessoa a IA chuta 15% menos (os
+  companheiros dela chegam mais fortes; os chutes e os gols dela, iguais).
+
+---
+
+## 10. O cartão sem falta: a reclamação (item 120, 13/12)
+
+Pedido (o "Depende do dono" 23, escolha 7, aprovada em 13/12: "vai"): o cartão sem falta — a reclamação e a conduta antidesportiva —,
+que no real sobe +64% no clássico (§1.1) e que o jogo não tinha. Contrato: "Cartão sem falta: a reclamação (item 120)" no
+`CONTRATOS.md`. Teste: `tools/teste-reclamacao.mjs`.
+
+### 10.1 Os dados reais
+
+| Fonte | Dado | O que se aproveitou |
+|---|---|---|
+| IFAB, *Laws of the Game* 2025/26, Regra 12.3 ("Cautions … a player is cautioned if guilty of: … dissent by word or action … unsporting behaviour …") e 12.4 (ofensa, insulto ou gesto abusivo = expulsão) | A reclamação ostensiva e a conduta antidesportiva são AMARELO, sempre; a ofensa é vermelho | O cartão é a regra (o mesmo para toda reclamação); o que o jogo sorteia é a DECISÃO do jogador de reclamar |
+| Medição própria, StatsBomb Open Data 2015/16 (§1.1; os eventos "Bad Behaviour" com cartão) | Cartões sem falta (reclamação, conduta, cera e o 2º amarelo deles) **0,88 por partida** nos jogos comuns (28,4 faltas: **3,1% por falta**) e **1,44 nos 45 clássicos** (31,8 faltas: 4,5% por falta): **+64% [+28; +110]** (Poisson; o estilo dos times não ajustado) — por falta, +46% | A chance por apito (`RECLAMACAO.chance` 0,034 ≈ 3,1% por falta ÷ ~0,92 das faltas apitadas) e o clássico |
+| Diário do Pará, "Veja os números da arbitragem: VAR já anulou 47 gols na Série A" (14/11/2026), <https://diariodopara.com.br/bola/veja-os-numeros-da-arbitragem-var-ja-anulou-47-gols-na-serie-a/> | Brasileirão 2026 até 11/11: 1 517 cartões; **217 por reclamação (14,3%: 211 amarelos e 6 vermelhos)**, **68 por conduta antidesportiva (4,5%)**, 63 por cera, 877 por faltas, 55 por jogo brusco | A fração da conduta entre os dois (68 ÷ 285 = **0,24**: `RECLAMACAO.conduta`); com ~5,3 cartões por jogo (ESPN 2023–25, §1.2), ~290 jogos: ~0,75 reclamação e ~0,24 conduta por jogo, **~3,6% por falta** (27,1 faltas) — perto dos 3,1% da StatsBomb; o vermelho por reclamação (2,8%) fica de fora |
+| The Analyst (Opta), "Yellow cards for time-wasting and dissent will help the biggest Premier League teams" (ago/2023), <https://theanalyst.com/articles/yellow-cards-time-wasting-dissent-will-help-biggest-premier-league-teams/>, e "New Premier League records on the cards" (fev/2024), <https://theanalyst.com/articles/new-premier-league-records-on-the-cards> | Premier League 2022/23: **87 amarelos por reclamação (0,23 por jogo)** e 92 por cera (0,24); 2023/24, com a campanha da PGMOL contra a reclamação: **216 (0,57 por jogo; 13,5% dos 1 602 amarelos)** | A faixa real por jogo (0,2–0,8 conforme a liga e o critério da temporada): a chance do jogo fica no meio (3,1–3,6% por falta) |
+| Kilduff, Galinsky, Gallo & Reade (2016), *Academy of Management Journal* 59(5) (§1.4) | A rivalidade aumenta o comportamento antidesportivo do JOGADOR (cartões +42–50% com o rigor do árbitro controlado) | O clássico na decisão do jogador (`CLASSICO.reclama`), nunca no critério do árbitro |
+
+### 10.2 O desenho
+
+- **Quando:** na bola morta de uma falta apitada contra o time — o tiro livre direto e o pênalti —, `RECLAMACAO.atraso` 0,5 s
+  depois do apito (o tempo de ir ao árbitro), antes da montagem da cobrança (`PARTIDA.foraEspera` 1 s). A reclamação no real vem
+  quase toda de uma decisão do árbitro; a falta apitada é a decisão mais comum do jogo (o impedimento, o escanteio e o lateral ficam
+  de fora: a chance por apito de falta cobre a média).
+- **Quem:** o jogador do time que fez a falta mais perto do lugar dela (o árbitro vai até ali; no jogo não há árbitro simulado), a
+  ≤ 12 m. Guiado pela IA dos dois times — os companheiros da pessoa também; **nunca o controlado de uma pessoa** (ela não tem o
+  botão de reclamar; com ele o mais perto, reclama o 2º).
+- **A decisão é do jogador, o cartão é a regra:** a chance por apito (0,034; × 1,2 no clássico) sorteada SEM estado (`rng.js
+  hash01` da semente do mundo, do tick e do id): o `m.rng` não anda, a partida em que ninguém reclama fica bit a bit a de antes e o
+  online calcula o mesmo nos dois aparelhos. O amarelo pela Regra 12.3, pelo `aplicarCartao` de sempre (o 2º amarelo expulsa).
+- **O clássico, +64% no real:** com as faltas do clássico do jogo já em +35–45% (o "clássico quente" do item 35), a chance por apito
+  × 1,2 leva a contagem a ~+60–75% — o real. Alternativa: × 1,46, a razão POR FALTA do real (a contagem iria a ~+95%).
+- **Vale fora do clássico** (a recomendada: o real tem esses cartões em todo jogo). Alternativa: só no clássico (com a chance
+  × 1,64 lá e nada fora), o que deixa a partida sem o clássico bit a bit igual.
+- **Na cena:** a cena do cartão de hoje com a reação de quem reclama (A1 "abertos": braços abertos e dois passos para o árbitro,
+  balançando a cabeça; no 2º amarelo, V2 "segurado": o capitão o segura), quando há o companheiro perto.
+
+### 10.3 Medido
+
+- **A decisão** (`teste-reclamacao` R2, uma falta apitada no meio-campo, 20 000 sementes do mundo): 3,4% dos apitos com reclamação
+  sem o clássico (a chance 0,034) e 4,2% com ele (0,041 = 0,034 × 1,2); a conduta em 25% delas (0,24); só no tick do apito + 30
+  passos; o `m.rng` parado. No passo da partida (R4, 600 sementes do mesmo lance): 18 cartões (3,0%), cada um o da decisão; com um
+  amarelo antes, o 2º e a expulsão.
+- **Nas partidas** (as amostras finais do `teste-classico`, 2 × 4 min, 176 pares): sem o clássico, 0,05 cartão sem falta por
+  partida na IA × IA (os dois times; 2,0% das faltas) e 0,09 da IA contra a pessoa (3,8%); com o clássico, 0,17 e 0,10. Juntas,
+  13 → 24 cartões: 0,07 → 0,14 por partida (×1,85 [1,00–3,75]: as faltas do clássico +34–48% × a chance 1,2; o real +64%). Os
+  amarelos sem o clássico sobem ~0,04 por partida (o painel de 48: 0,73 → 0,77, o resto igual; o `teste-faltas` D: 27,8% das
+  faltas com amarelo, na faixa de 10–30%).
+- **A pureza** (R6, a lógica com a chance 0,5 × com 0, 6 partidas IA × IA de 2 × 2 min): os hashes iguais até a 1ª reclamação em
+  todas; diferentes depois dela. Sem reclamação a partida é bit a bit a de antes.
+- **O que fica de fora** (anotado; o "Depende do dono" 78): o vermelho direto por ofensa (6 das 217 reclamações do Brasileirão 2026,
+  2,8%: ~0,002 por partida no jogo), a reclamação depois do impedimento, do escanteio, do lateral e do tiro de meta, a cera (o jogo
+  não tem demora para recomeçar), a simulação e a reclamação do técnico (0,10 por jogo na Premier League 2022/23).

@@ -5,12 +5,14 @@
 // (carga, guardarChoque), defesa.js contatosHomemCarrinho (o CARRINHO: faltaNoCarrinho; item 34). A falta vira
 // m.faltaPendente e o evento 'falta'; partida.js decide vantagem, tiro livre ou
 // pênalti e o cartão (Regra 12.1: imprudente, temerária = amarelo, força excessiva = vermelho; 12.3: SPA amarelo, DOGSO
-// vermelho — na própria área tentando a bola, amarelo e pênalti). Contrato: CONTRATOS.md.
+// vermelho — na própria área tentando a bola, amarelo e pênalti). E o cartão SEM falta (item 120): a reclamação e a conduta
+// antidesportiva depois do apito (reclamacaoNaParada, chamada no partida.js passoPartida). Contrato: CONTRATOS.md.
 
-import { FALTAS, CAMPO, ACOES, PASSO } from './config.js';
+import { FALTAS, CAMPO, ACOES, PASSO, RECLAMACAO, CLASSICO } from './config.js';
 import { MD } from './matdet.js';
 import { clamp, lerp } from './mat.js';
-import { uniforme } from './rng.js';
+import { uniforme, hash01 } from './rng.js';
+import { timeDaPessoa } from './tatica.js';
 
 const MX = CAMPO.meioX, AREA_U = CAMPO.meioX - CAMPO.area.profundidade, AREA_W = CAMPO.area.largura / 2;
 const COS_DOGSO = MD.cos(FALTAS.dogso.angulo);
@@ -343,6 +345,43 @@ export function faltaNaCarga(m, a, b, rv) {
   const p = FALTAS.carga.chance * (chanceClara(m, c, d) ? FALTAS.carga.naChanceClara : 1);
   if (uniforme(m.rng) >= p) return null;
   return montarFalta(m, d, c, 'carga', false);
+}
+
+// ------------------------------------------------------------------------------------ A RECLAMAÇÃO (item 120)
+// O cartão sem falta (IFAB Regra 12.3: "dissent by word or action" e a conduta antidesportiva são amarelo — sempre, com o
+// critério de sempre). O que sorteia é a DECISÃO do jogador de reclamar: config.js RECLAMACAO; contrato "Cartão sem falta: a
+// reclamação (item 120)"; PESQUISA-CLASSICO.md §10.
+const ATRASO_RECLAMA = Math.round(RECLAMACAO.atraso / PASSO);
+// (o sal do sorteio sem estado: separa este dos outros hash01 da partida)
+const SAL_RECLAMA = 0x7ec1a120;
+
+/**
+ * A reclamação depois do apito (partida.js passoPartida, depois das regras do passo): na bola morta de uma falta apitada (o
+ * tiro livre direto e o pênalti, antes da montagem), RECLAMACAO.atraso s depois do apito, o jogador do time que fez a falta mais
+ * perto do lugar dela (a ≤ RECLAMACAO.dist m; nunca o controlado de uma pessoa — ela não tem o botão de reclamar; nem o expulso,
+ * que já saiu) decide reclamar com a chance RECLAMACAO.chance (× CLASSICO.reclama com m.classico: o clássico é dos jogadores,
+ * não do árbitro). O sorteio é SEM estado (hash01 da semente, do tick e do id): o m.rng não anda e a partida em que ninguém
+ * reclama não muda. Devolve {id, time, motivo: 'reclamacao' | 'conduta'} (o amarelo da Regra 12.3) ou null. Pura: não escreve.
+ */
+export function reclamacaoNaParada(m) {
+  const p = m.partida, pr = m.parada;
+  if (!p || m.livre || p.estado !== 'parada' || !pr || pr.rolou || pr.cobrador != null) return null;
+  if (m.tick - pr.inicio !== ATRASO_RECLAMA) return null;
+  if (!(pr.tipo === 'penalti' || (pr.tipo === 'tiroLivre' && pr.direto))) return null;
+  const tf = 1 - pr.time; // o time que fez a falta (o tiro livre e o pênalti são de quem sofreu)
+  const f = p.ultimaFalta && p.ultimaFalta.time === pr.time ? p.ultimaFalta : pr;
+  const ctrl = timeDaPessoa(m, tf) ? m.controlado?.[tf] : null;
+  let q = null, dq = RECLAMACAO.dist;
+  for (const j of m.jogadores) {
+    if (j.time !== tf || j.id === ctrl) continue;
+    const d = MD.hypot(j.x - f.x, j.z - f.z);
+    if (d <= dq) { dq = d; q = j; }
+  }
+  if (!q) return null;
+  const c = RECLAMACAO.chance * (m.classico ? CLASSICO.reclama : 1);
+  const u = hash01((m.semente ?? 1) ^ SAL_RECLAMA, m.tick, q.id);
+  if (u >= c) return null;
+  return { id: q.id, time: q.time, motivo: u < c * RECLAMACAO.conduta ? 'conduta' : 'reclamacao' };
 }
 
 export { porId };
