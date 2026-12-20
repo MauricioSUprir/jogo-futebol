@@ -4246,7 +4246,13 @@
       }, "btn primary next-step");
       nextBtn.style.display = "none";
 
-      function lockControls() { offerBtn.disabled = true; slider.disabled = true; acceptBtn.style.display = "none"; quick.querySelectorAll("button").forEach(function (b) { b.disabled = true; }); }
+      function lockControls() {
+        offerBtn.disabled = true; slider.disabled = true; acceptBtn.style.display = "none"; quick.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+        // os termos ficam como o clube aceitou (ou como estavam no fim da conversa): os adoçantes, as parcelas e a troca
+        // não mudam mais depois do "Fechado" — antes dava para trocar à vista por 3x sem o clube concordar
+        panel.querySelectorAll(".sweet-chip, .sweet-parts .seg-btn").forEach(function (b) { b.disabled = true; });
+        swapSel.disabled = true;
+      }
       // cobre = o concorrente cuja proposta você está cobrindo (pelo botão "Cobrir"), ou null
       function doOffer(cobre) {
         if (st.agreed || offerBtn.disabled) return;

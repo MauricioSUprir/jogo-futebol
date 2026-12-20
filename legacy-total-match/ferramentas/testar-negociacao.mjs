@@ -26,7 +26,8 @@
         e o botão "Cobrir" mostra um valor acima do dela
      T2 cobrir até o teto dela (o dado trocado): cada "Cubro…" com o valor do botão, nenhum "Fechado" depois de um "cobriu",
         o fim com você acima e a paciência cheia
-     T3 o noAuction pela tela: o aviso uma vez, "Cubra e o jogador é seu", cobrir fecha
+     T3 o noAuction pela tela: o aviso uma vez, "Cubra e o jogador é seu", cobrir fecha; T3b depois do "Fechado" os
+        adoçantes, as parcelas e a troca travados
      T4 o "Igualar pedido": o pedido (com os adoçantes) e, com um concorrente acima dele, o valor que passa a proposta dele
      T5 o layout: o "Tipo de negócio" como linha do painel (uma opção = texto, alinhado com os outros rótulos), o pagamento numa
         linha, a fala do clube sem itálico e com o clube falando, nada em itálico, o contraste ≥ 4,5:1 nos dois temas
@@ -444,6 +445,13 @@ if (quer("T3")) {
     a.some(x => x[1] === "Coritiba avisou que não entra em leilão: a oferta final é de € 700 mil.") && a.some(x => x[1] === "O Coritiba fez uma oferta final de € 700 mil. Cubra e o jogador é seu.") &&
       btn === "Cobrir: € 710 mil" && avisos === 1 && b.some(x => x[1] === "Cubro a oferta final do Coritiba: € 710 mil.") && b[b.length - 1][1].startsWith("Fechado! " + info.nome + " é seu por € 710 mil"),
     { antes: a, botao: btn, depois: b.slice(a.length) });
+  // T3b depois do "Fechado", os termos ficam travados (os adoçantes, as parcelas e a troca): antes dava para trocar à vista
+  // por 3x, ligar o bônus ou incluir um jogador depois de o clube aceitar, e o negócio seguia com os termos novos
+  const travas = await p.evaluate(() => {
+    const ctl = [...document.querySelectorAll(".nego-panel .sweet-chip, .nego-panel .sweet-parts .seg-btn, .nego-panel select")];
+    return { n: ctl.length, soltos: ctl.filter(x => !x.disabled).map(x => x.textContent.trim().slice(0, 20) || x.tagName) };
+  });
+  confere("T3b", "depois do \"Fechado\" os adoçantes, as parcelas e a troca ficam travados", travas.n >= 6 && travas.soltos.length === 0, travas);
   await cx.close();
 }
 
