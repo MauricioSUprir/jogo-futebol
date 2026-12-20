@@ -699,9 +699,17 @@ cartão acima dele), o `teste-comemoracao-tela` H15 dá 0 quadros sobre os outro
 - **Igual na tela** (`teste-marca-tm`): o arquivo decodificado pelo Chromium ±2/255 com o alfa igual; o CSS (o carregamento, o "Gire
   o celular", a abertura do pré-jogo, o placar, o rótulo da escalação) em DPR 1, 2 e 3 ±2/255 (0 pixel acima de 3; o mesmo tamanho
   em px, a mesma nitidez: em DPR 3 o carregamento continua ampliando o logo 1,44×, como antes); o atlas do Estádio TM ±3 no que vai à
-  GPU (0 de 428 mil texels acima de 3; o atlas da CARGA de cada versão — redesenhado na hora do teste, no Chromium 141 do CI a
-  imagem da página saiu ±75 nas bordas reamostradas, com o arquivo, a tela e o quadro iguais: não é régua); o quadro com o telão e o anel do teto e o aéreo, de dia e de noite, 0–22 pixels acima de
+  GPU (0 de 428 mil texels acima de 3; o atlas da CARGA de cada versão); o quadro com o telão e o anel do teto e o aéreo, de dia e de noite, 0–22 pixels acima de
   3/255 (0–0,16% dos pixels da marca; a luz do LED à noite multiplica a cor: máx ±5).
+- **O filtro de redução abaixo de 0,5× (os dois CIs do #699)**: no Chromium 141 do CI, a WebP da página, minutos depois da carga,
+  saiu ±75/255 do PNG novo quando redesenhada no atlas (só a faixa, o anel e o telão: a marca a 0,28–0,48×; o teto a 0,88× não) e
+  ±36 em 254 px no CSS em DPR 1 (o carregamento a 0,48×; num dos dois CIs). Uma WebP nova deu ±2, o atlas da carga também. O código do
+  Chromium 141 (`third_party/blink/renderer/platform/image-decoders`): só o JPEG sobrescreve `GetSupportedDecodeSizes` — o WebP não é
+  decodificado em escala; a cópia reduzida é o nível de mipmap do cache de decodificação para a imagem "preguiçosa". Aqui (Chromium
+  143) o MESMO PNG desenhado como `createImageBitmap` (um bitmap já decodificado, sem o mipmap) dá ±83 nas mesmas regiões e 0 a ≥ 0,5×:
+  é o estado da imagem que escolhe o filtro (mipmap × bilinear direta), não o arquivo. Medido (o teste-marca-tm, INFO do M3): a
+  redução por metades a partir de uma cópia 1:1 (determinística) ficaria ±56–62 da do navegador — mudaria a marca de hoje no atlas;
+  como o atlas é desenhado uma vez, na carga (o M7 guarda), ela não entrou.
 - **O download com `?tm` até o 3D pronto** (o `teste-prepartida-tela`, crus, nosso servidor + o CDN, como o `teste-carga`):
 
   | | #670 (01/12, quando o dono escolheu) | b3d79faf (antes) | PR |

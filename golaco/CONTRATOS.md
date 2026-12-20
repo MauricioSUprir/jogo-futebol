@@ -3927,10 +3927,17 @@ Pedido do dono: "deixa os botões, menu, tudo com a cara do total match". Só DO
   sobrou, ≥ 300 ms). Atenção: o `url()` de uma variável é resolvido a partir da folha que USA o `var()` (o `css/`): quem troca a
   variável fora do `tm.css` usa o endereço absoluto. Mudou o PNG? Rodar o script de novo. Testes: `teste-marca-tm` (navegador, CI:
   M1 o arquivo, M2 a tela em DPR 1, 2 e 3, M3 o atlas e M4 o quadro do Estádio TM de dia e de noite pelos pixels, M5 a reserva;
-  reprova na base). O M3 compara o atlas que cada página desenhou na CARGA (a do WebP × a do PNG de reserva, a do M5): redesenhar a
-  marca na hora do teste não é régua — no Chromium 141 do CI o atlas redesenhado minutos depois da carga com a imagem da página saiu
-  ±75/255 nas bordas reamostradas (3.969 texels) do desenhado com um PNG novo, com o arquivo a 1:1, a tela e o quadro 3D iguais no
-  mesmo job (no Chromium 143 daqui, ±2); os redesenhos ficam num INFO com as regiões do atlas, para separar a causa e o `teste-prepartida-tela` E16b–E16d (abaixo, "Tela antes do jogo"); `teste-carga` (`SO_TM_ARQ`).
+  reprova na base). **O filtro de redução abaixo de 0,5×** (o CI do #699): o Chromium reduz uma imagem desenhada a menos da metade
+  pelo nível de mipmap quando a decodificação dela é a "preguiçosa" e pela amostra bilinear direta quando ele já a guarda como bitmap —
+  ±75–83/255 nas bordas, conforme o ESTADO da imagem, não o arquivo (a imagem da página redesenhada minutos depois da carga no
+  Chromium 141 = o mesmo PNG como `createImageBitmap` aqui: a faixa, o anel e o telão, abaixo de 0,5×; o teto, a 0,88×, nunca). O
+  decodificador de WebP do Blink não decodifica em escala (no 141 só o JPEG tem `GetSupportedDecodeSizes`): a cópia reduzida é o
+  nível de mipmap do cache de decodificação. Por isso: o M3 compara o atlas que cada página desenhou na CARGA (a do WebP × a do PNG de
+  reserva, a do M5; os redesenhos num INFO com as regiões do atlas); o M2 compara os ARQUIVOS com as duas decodificações novas (≤ 3/255
+  em DPR 1, 2 e 3) e a PÁGINA com ≤ 3/255 em DPR 2 e 3 e, em DPR 1, ≤ 3% dos pixels da marca acima de 3 com a nitidez (a energia das
+  bordas) ≥ 95% da do PNG (no 2º CI, ±36 em 254 px; no 1º, ±2); e o M7 guarda o 3D: a marca só é desenhada abaixo de 0,5× na carga (o
+  atlas é feito uma vez — a troca de qualidade não o refaz, o contexto restaurado sobe o mesmo canvas —; depois do pronto só a placa
+  do lado de fora do pré-jogo, com o símbolo a 0,7×). Desenho novo da marca a menos de 0,5× depois da carga reprova no M7 e o `teste-prepartida-tela` E16b–E16d (abaixo, "Tela antes do jogo"); `teste-carga` (`SO_TM_ARQ`).
 - **`js/tm-cara.js`** (página): título, `theme-color`, ícone, "Total Match" na marca do carregamento (o texto fica para o
   leitor de tela; na tela a logo), o texto do `#girar`; pede os 5 pesos da Inter e (item 125) os 2 da TM Cond, 600 e 800, e,
   quando chegam (ou falham), põe
