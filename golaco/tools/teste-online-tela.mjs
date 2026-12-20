@@ -801,7 +801,8 @@ async function secaoVolta() {
   try {
     const sala = 'volta' + Date.now();
     // (2 × 24 s de jogo: ~2900 passos; B recarrega no ~900, no 1º tempo, e A no ~2100, no 2º)
-    const url = lado => `${srv.url}index.html?online=${sala}&transporte=bc&lado=${lado}&ia=1&semente=7&min=0.4&q=baixa&replay=0&comemoracao=0&prejogo=0&D=4`;
+    // (item 107: com a tela antes do jogo — &prepartida=1 — e as duas escalações mudadas nela, R0; quem volta abre sem a tela)
+    const url = lado => `${srv.url}index.html?online=${sala}&transporte=bc&lado=${lado}&ia=1&semente=7&min=0.4&q=baixa&replay=0&comemoracao=0&prejogo=0&D=4&prepartida=1`;
     const A = s.pagina, B = await s.contexto.newPage();
     for (const [p, nome] of [[A, 'A'], [B, 'B']]) {
       p.on('pageerror', e => erros.push(`${nome}: ${e.message}`));
@@ -811,6 +812,28 @@ async function secaoVolta() {
     const pronto = p => p.waitForFunction(() => window.__golaco && window.__golaco.pronto && window.__golaco.online, null, { timeout: 180000 });
     await Promise.all([pronto(A), pronto(B)]);
     const ler = p => p.evaluate(() => { const o = window.__golaco.online; return { n: o.n, D: o.D, hashes: o.hashes, placar: o.placar, estado: o.estado, dessinc: o.dessinc, volta: o.volta, pausasRestam: o.pausasRestam, pausado: o.pausado }; });
+    // R0 (item 107): as duas escalações mudadas na tela antes do jogo (o PRONTO do editor pela API — as do E13 —) e o "Pronto" dos dois;
+    // o log da volta as leva: sem elas, o mundo de quem volta nasce com as do pedido e o R3 acusa a dessincronia já no passo 0
+    const ESC = await import(new URL('../js/escalacao.js', import.meta.url).href);
+    const PT = await import(new URL('../js/partida.js', import.meta.url).href);
+    const m0 = PT.criarPartida({ semente: 7, minutosPorTempo: 0.4, humanos: [0, 1], humano: 0 });
+    const edita = (t, toques, forma, chave, nivel) => {
+      let r = ESC.rascunhoDe(structuredClone(m0.times[t]), null, t);
+      for (const id of toques) r = ESC.tocar(r, id).rasc;
+      r = ESC.mudarTatica(ESC.mudarFormacao(r, forma), chave, nivel);
+      return ESC.edicaoDe(r);
+    };
+    const formas = p => p.evaluate(() => { const g = window.__golaco; return [g.estadoTime(0).formacao, g.estadoTime(1).formacao].join('/'); });
+    await Promise.all([A, B].map(p => p.waitForFunction(() => window.__golaco.prepartida?.aberta, null, { timeout: 60000 }).catch(() => {})));
+    await A.evaluate(ed => window.__golaco.prepartida.escalar(ed), edita(0, [9, 22, 1, 12], '4-4-2', 'mentalidade', 1));
+    await B.evaluate(ed => window.__golaco.prepartida.escalar(ed), edita(1, [109, 120], '3-5-2', 'linha', 2));
+    await Promise.all([A, B].map(p => p.waitForFunction(() => { const g = window.__golaco; return g.estadoTime(0).formacao === '4-4-2' && g.estadoTime(1).formacao === '3-5-2'; }, null, { timeout: 30000 }).catch(() => {})));
+    for (const p of [A, B]) await p.evaluate(() => document.querySelector('#prepartida [data-pp="aba"][data-aba="pronto"]')?.click());
+    await Promise.all([A, B].map(p => p.waitForFunction(() => !window.__golaco.prepartida?.aberta, null, { timeout: 60000 }).catch(() => {})));
+    const ac0 = await Promise.all([A, B].map(p => p.evaluate(() => window.__golaco.online.acordo?.tick0 ?? null)));
+    const f0 = await Promise.all([formas(A), formas(B)]);
+    meta('R0 (item 107) as duas escalações mudadas na tela antes do jogo (4-4-2 com o 22 e o 12; 3-5-2 com o 120) nos dois mundos e o hash do tick 0 igual',
+      `formações A ${f0[0]} · B ${f0[1]}; tick 0 ${ac0.join('/')}`, f0.every(x => x === '4-4-2/3-5-2') && ac0.every(x => x === 'igual'));
     const ate = (p, n, ms = 240000) => p.waitForFunction(k => (window.__golaco.online?.n ?? 0) >= k, n, { timeout: ms }).then(() => true, () => false);
     // a pausa combinada de B (para ver as que restam voltarem com o log): pausa e continua já
     await Promise.all([ate(A, 300), ate(B, 300)]);
@@ -892,9 +915,11 @@ async function secaoVolta() {
     const [a1, b1] = await Promise.all([ler(A), ler(B)]);
     const c1 = comparar(a1, b1);
     const refeitosComuns = b1.hashes.filter(([n]) => n < b0.n).length;
-    meta('R3 depois da volta, o MESMO passo e o MESMO hash nas duas abas (também os passos refeitos por B)',
-      `passos A ${a1.n} · B ${b1.n} (D ${a1.D}/${b1.D}); ${c1.difs} diferentes de ${c1.comuns} hashes em comum (${refeitosComuns} de passos refeitos); dessincronia ${a1.dessinc ? 'SIM' : 'não'}/${b1.dessinc ? 'SIM' : 'não'}`,
-      Math.abs(a1.n - b1.n) <= Math.max(a1.D, b1.D) + 10 && c1.comuns >= 10 && c1.difs === 0 && !a1.dessinc && !b1.dessinc);
+    // (item 107) quem voltou refez o mundo do tick 0 com as escalações do log
+    const fB1 = await formas(B);
+    meta('R3 depois da volta, o MESMO passo e o MESMO hash nas duas abas (também os passos refeitos por B, com as escalações mudadas: o log as leva)',
+      `passos A ${a1.n} · B ${b1.n} (D ${a1.D}/${b1.D}); ${c1.difs} diferentes de ${c1.comuns} hashes em comum (${refeitosComuns} de passos refeitos); dessincronia ${a1.dessinc ? 'SIM' : 'não'}/${b1.dessinc ? 'SIM' : 'não'}; formações de B depois da volta ${fB1}`,
+      Math.abs(a1.n - b1.n) <= Math.max(a1.D, b1.D) + 10 && c1.comuns >= 10 && c1.difs === 0 && !a1.dessinc && !b1.dessinc && fB1 === '4-4-2/3-5-2');
     // R4: A (o anfitrião) recarrega
     await Promise.all([ate(A, 2100), ate(B, 2100)]);
     const a2antes = await ler(A);

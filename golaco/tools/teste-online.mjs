@@ -42,6 +42,12 @@
 //  O19 (item 98) a pausa do online (online-pagina.js meioDoSair, TEXTO_SAIR e relogioPausa, puras): o Sair armado pelo meio que
 //      armou — o toque ("Toque de novo: sair"), o clique do mouse (detail ≥ 1: "Clique…"), o teclado (detail 0: "Enter…") e o
 //      controle (o #menu[data-entrada] 'pad': "Ⓐ de novo: sair") —; o m:ss da pausa combinada (para cima, nunca negativo)
+//  O20 (item 107) o acordo do tick 0 — o Personalizar no online (online-pagina.js escalacaoNormal, mesmaEscalacao, conferirTick0 e
+//      outroSemAcordo, puras): a) a escalação normal (a de cada time do mundo e a de uma edição pelas regras do editor valem; 12
+//      ruins — o elenco do outro, repetido, vaga a menos/a mais, tática fora/não inteira, formação inexistente/herdada, id em texto,
+//      sem vagas, texto, elenco inexistente — dão null; igual depois do JSON), o hash do tick 0 e a página de antes (5 s); b) os dois
+//      aparelhos (humano 0 e 1) com as DUAS escalações: o mesmo hash do tick 0 e a mesma partida até o passo 1200 com as mesmas
+//      entradas; a escalação do outro diferente num lado só (a tática) = outro hash do tick 0. Na base, sem as funções: reprova
 //   node tools/teste-online.mjs [--passos 3600]
 import { tabelaTexto } from './lib/medidas.mjs';
 import { criarRede } from './lib/rede-memoria.mjs';
@@ -800,6 +806,73 @@ async function blocoVolta() {
   }
   linha('O19 a pausa do online: o Sair armado pelo meio (toque, clique, Enter, Ⓐ do controle) e o m:ss da pausa combinada',
     tem ? (erros.length ? erros.slice(0, 4).join('; ') : '10 casos do meio, os 4 textos e 7 relógios certos') : 'sem meioDoSair/TEXTO_SAIR/relogioPausa', '0 errados', tem && !erros.length);
+}
+
+// O20 (item 107): o acordo do tick 0 (o Personalizar no online) — as regras puras e os dois mundos
+{
+  const tem = typeof OPG.escalacaoNormal === 'function' && typeof OPG.mesmaEscalacao === 'function' && typeof OPG.conferirTick0 === 'function' && typeof OPG.outroSemAcordo === 'function';
+  const erros = [];
+  let medidoB = 'sem as funções do acordo (online-pagina.js)', okB = false;
+  if (tem) {
+    const ESC = await imp('escalacao.js');
+    const m0 = P.criarPartida({ semente: 7, humanos: [0, 1], humano: 0 });
+    const el = [m0.times[0].elenco, m0.times[1].elenco];
+    // a) a escalação normal: a de cada time do mundo vale e é ela mesma; uma edição pelas regras do editor (dois toques com reservas,
+    // outra formação, outra tática) vale; as que não valem dão null
+    const edita = (t, toques, forma, mentalidade) => {
+      let r = ESC.rascunhoDe(structuredClone(m0.times[t]), null, t);
+      for (const id of toques) r = ESC.tocar(r, id).rasc;
+      if (forma) r = ESC.mudarFormacao(r, forma);
+      if (mentalidade != null) r = ESC.mudarTatica(r, 'mentalidade', mentalidade);
+      const ed = ESC.edicaoDe(r);
+      return { formacao: ed.formacao, vagas: { ...ed.vagas }, tatica: { ...ed.tatica } };
+    };
+    const eA = OPG.escalacaoNormal(edita(0, [9, 22, 1, 12], '4-4-2', 1), el[0]);
+    const eB = OPG.escalacaoNormal(edita(1, [109, 120], '3-5-2', -1), el[1]);
+    for (const t of [0, 1]) {
+      const n = OPG.escalacaoNormal(m0.times[t], el[t]);
+      if (!n || n.formacao !== m0.times[t].formacao || Object.keys(n.vagas).length !== 11) erros.push(`o time ${t} do mundo não vale`);
+    }
+    if (!eA || eA.formacao !== '4-4-2' || eA.vagas.GOL !== 12 || !Object.values(eA.vagas).includes(22) || eA.tatica.mentalidade !== 1) erros.push(`a edição de A: ${JSON.stringify(eA)}`);
+    if (!eB || eB.formacao !== '3-5-2' || !Object.values(eB.vagas).includes(120) || eB.tatica.mentalidade !== -1) erros.push(`a edição de B: ${JSON.stringify(eB)}`);
+    if (eA && !OPG.mesmaEscalacao(eA, JSON.parse(JSON.stringify(eA)))) erros.push('a de A muda pelo JSON');
+    if (eA && OPG.mesmaEscalacao(eA, OPG.escalacaoNormal(m0.times[0], el[0]))) erros.push('a de A igual à do pedido');
+    if (!OPG.mesmaEscalacao(null, null) || OPG.mesmaEscalacao(null, eA)) erros.push('mesmaEscalacao com null');
+    const vagaUm = eA ? Object.keys(eA.vagas)[1] : 'x';
+    const ruins = eA ? [
+      ['o elenco do outro', eA, el[1]], ['jogador repetido', { ...eA, vagas: { ...eA.vagas, [vagaUm]: eA.vagas.GOL } }, el[0]],
+      ['uma vaga a menos', { ...eA, vagas: Object.fromEntries(Object.entries(eA.vagas).slice(1)) }, el[0]], ['uma vaga a mais', { ...eA, vagas: { ...eA.vagas, XX: 23 } }, el[0]],
+      ['tática fora da faixa', { ...eA, tatica: { ...eA.tatica, pressao: 3 } }, el[0]], ['tática não inteira', { ...eA, tatica: { ...eA.tatica, linha: 1.5 } }, el[0]],
+      ['formação inexistente', { ...eA, formacao: '1-1-8' }, el[0]], ['formação herdada', { ...eA, formacao: 'constructor' }, el[0]], ['id em texto', { ...eA, vagas: { ...eA.vagas, GOL: '12' } }, el[0]],
+      ['sem vagas', { formacao: eA.formacao, tatica: eA.tatica }, el[0]], ['texto', 'oi', el[0]], ['elenco inexistente', eA, 'nenhum'],
+    ] : [];
+    for (const [nome, e, eid] of ruins) if (OPG.escalacaoNormal(e, eid) !== null) erros.push(`${nome} valeu`);
+    // c) o hash do tick 0 e a página de antes
+    for (const [a, b, esp] of [[null, 1, 'espera'], [1, null, 'espera'], [5, 5, 'igual'], [0xffffffff, -1, 'igual'], [5, 6, 'diferente']]) if (OPG.conferirTick0(a, b) !== esp) erros.push(`tick0 ${a}/${b}`);
+    for (const [v, d, ag, esp] of [[false, null, 9e9, false], [false, 1000, 1000 + OPG.ACORDO_ANTIGO_MS - 1, false], [false, 1000, 1000 + OPG.ACORDO_ANTIGO_MS, true], [true, 1000, 9e9, false]]) if (OPG.outroSemAcordo(v, d, ag) !== esp) erros.push(`antigo ${v}/${d}/${ag}`);
+    // b) os dois aparelhos com as DUAS escalações (o anfitrião é o humano 0, o convidado o 1): o mesmo hash do tick 0 e a mesma partida
+    // em 1200 passos com as mesmas entradas; um lado com a escalação do outro diferente (só a tática) dá outro hash do tick 0
+    if (eA && eB) {
+      const cria = (h, tB = eB) => P.criarPartida({ semente: 7, humanos: [0, 1], humano: h, times: { 0: eA, 1: tB } });
+      const A = cria(0), B = cria(1), C = cria(1, { ...eB, tatica: { ...eB.tatica, linha: (eB.tatica.linha + 1) % 3 } });
+      const h0 = [S.hashMundo(A), S.hashMundo(B), S.hashMundo(C), S.hashMundo(m0)];
+      const r = gerador(107);
+      let difs = 0, conf = 0;
+      for (let n = 0; n < 1200; n++) {
+        const e = {};
+        for (const t of [0, 1]) e[t] = O.quantizada({ x: r() * 2 - 1, z: r() * 2 - 1, botoes: r() < 0.08 ? BOTAO.PASSE : r() < 0.03 ? BOTAO.CHUTE : r() < 0.2 ? BOTAO.CORRER : 0 });
+        O.passoOnline(A, e, null, FNS); O.passoOnline(B, { 0: { ...e[0] }, 1: { ...e[1] } }, null, FNS);
+        if (n % O.HASH_CADA === 0) { conf++; if (S.hashMundo(A) !== S.hashMundo(B)) difs++; }
+      }
+      const emCampo = [22, 12].every(id => A.jogadores.some(j => j.id === id)) && B.jogadores.some(j => j.id === 120) && A.times[1].formacao === '3-5-2';
+      medidoB = `tick 0: A ${(h0[0] >>> 0).toString(16)} × B ${(h0[1] >>> 0).toString(16)} (conferir: ${OPG.conferirTick0(h0[0], h0[1])}); B com a tática do outro mudada ${OPG.conferirTick0(h0[0], h0[2])}; o do pedido ${h0[3] === h0[0] ? 'igual (!)' : 'outro'}; ${difs} diferentes de ${conf} até o passo 1200; reservas e formação em campo ${emCampo}`;
+      okB = OPG.conferirTick0(h0[0], h0[1]) === 'igual' && OPG.conferirTick0(h0[0], h0[2]) === 'diferente' && h0[3] !== h0[0] && difs === 0 && conf === 20 && emCampo;
+    }
+  }
+  linha('O20a o acordo do tick 0 (item 107): a escalação normal (a do mundo e a do editor valem; 12 ruins dão null; igual pelo JSON), o hash do tick 0 e a página de antes (5 s)',
+    tem ? (erros.length ? erros.slice(0, 4).join('; ') : 'os 2 times do mundo, as 2 edições, 12 ruins, 5 conferências e 4 casos da página de antes certos') : 'sem as funções do acordo (online-pagina.js)', '0 errados', tem && !erros.length);
+  linha('O20b os dois aparelhos com as duas escalações do Personalizar: o mesmo hash do tick 0 e a mesma partida até o passo 1200; a escalação do outro diferente num lado só = outro hash do tick 0',
+    medidoB, 'igual; diferente; 0 de 20', okB);
 }
 
 console.log(tabelaTexto([['item', 'medido', 'meta', 'resultado'], ...linhas]));

@@ -590,6 +590,37 @@ inteira em 13/12). Contrato "Tela antes do jogo (item 64)", parte "O fundo escur
   | `hash-igual` · `hash-partida` · `fecho-hash --diff` | — | IGUAL · IGUAL (104 hashes) · 0 |
   | O teto 0,75 / 0,5 / 0,33 (`?fundoPr`): o detalhe do fundo inteiro de dia no celular; o desenho | 2,55 (sem teto); 220 ms | 1,33 / 1,05 / 0,87; 101 / 74 / 57 ms |
 
+### 7.5.2 O Personalizar no online (item 107, dono 20/12: "faz cara, vai fazendo"; `js/online-pagina.js`, `js/main.js`, `js/prepartida-tela.js`, `css/prepartida.css`)
+Na v1 da tela antes do jogo (item 64) o online não tinha o Personalizar: a escalação vinha do pedido do TM e a edição no passo ≥ D
+viraria substituição. O plano da FILA (linha 107): a edição do MEU time pelo canal confiável junto do Pronto, os dois recriam o mundo
+do tick 0 com as duas escalações e conferem o hash dele antes do 1º passo. Contrato "Online 1×1", parte "O Personalizar no online".
+
+| Fonte | O que diz | O que foi aproveitado |
+|---|---|---|
+| Terrano e Bettner, "1500 Archers on a 28.8: Network Programming in Age of Empires and Beyond" (GDC 2001; https://www.gamedeveloper.com/programming/1500-archers-on-a-28-8-network-programming-in-age-of-empires-and-beyond) | No lockstep só os comandos viajam; "any simulation that ran differently was tagged as 'out of sync' and the game stopped"; o defeito mais teimoso foi um cervo "slightly out of alignment when the random map was created" — a diferença no ESTADO INICIAL só aparecia minutos depois | O mundo do tick 0 é conferido ANTES do 1º passo (o hash dele nos dois, `hash0`): uma escalação diferente para na tela, não no meio do jogo; o mundo continua nascendo da MESMA conta (`criarPartida({times})`), nunca de um retrato copiado |
+| GameDev Superpowers, "Deterministic simulation" (https://gamedevsuperpowers.com/lessons/simulation-determinism/), com Fiedler, "Floating Point Determinism" (https://gafferongames.com/post/floating_point_determinism/) | "Identical initial state and tick inputs produce identical future state"; o hash do estado em ordem estável aponta o 1º passo em que dois discordam; quatro bytes por conferência bastam | O `hashMundo` de sempre (as vagas na ordem da formação, a tática pelas 4 chaves) no tick 0, mandado uma vez (4 bytes no JSON do controle); a escalação vai NORMAL (a mesma ordem e as mesmas chaves nos dois lados) |
+| Factorio, Friday Facts #340, "Deep Desyncs" (https://factorio.com/blog/post/fff-340) | Um valor guardado em cache e não salvo quebrou o determinismo: o jogo carregado não batia com os outros | A volta depois de recarregar (item 44) refaz o mundo do pedido: as escalações do acordo vão no LOG da volta (sem elas, quem recarrega nasce com as do pedido e se separa no passo 0) |
+| O FC 24/25, a escalação antes da partida online | Não achei fonte que diga se o adversário vê a escalação mudada antes do apito nem se o "pronto" volta atrás (as buscas só trouxeram vídeos de como jogar online) | Nada copiado: a escolha (o outro vê a minha mudança na hora, o Pronto é final) segue a v1 da tela (o Pronto final do item 64) e fica com o dono |
+
+**Decisões** (as alternativas no "Depende do dono" NN):
+- **Só na sala do Online 3D**: no par do Modo Leilão a escalação é a que o técnico salvou na sala (a mesma do "Simular partida" e do
+  2D; a sala tem a tela de escalação dela) — o Personalizar ali faria o 3D jogar com um time e a sala mostrar outro.
+- **O outro vê a minha mudança na hora** (a escalação provisória a cada PRONTO do editor): a Visão tática e as fichas do time dele
+  na tela, e um aviso de 2,5 s; a final vai no "Pronto".
+- **O Pronto é final**: mudar depois dele não vale (o Personalizar desligado). Tirar o Pronto pediria a fase do pacote descendo (hoje
+  só sobe: um pacote velho não desfaz nada) e uma confirmação a mais (o outro pode já ter saído quando o meu "não estou mais pronto"
+  chega).
+- **A saída espera o hash do outro**: um ida e volta a mais do canal de controle — no BroadcastChannel dos testes, 63–72 ms do 2º
+  Pronto até as duas telas fecharem (antes 12–19 ms); com o WebRTC do TM, ~1 RTT a mais (20–150 ms no lobby). A meta de 0,5 s fica.
+- **A página de antes do outro** (o cache do navegador logo depois de um deploy): 5 s sem mensagem do acordo depois de ele estar
+  pronto = sem acordo; nada trava, e a escalação mudada vira a dessincronia do passo 0 (o O9f: a saída 5,07–5,12 s depois).
+
+**Medido** (Chromium sem GPU, duas abas pelo BroadcastChannel, `teste-prepartida-tela --so personalizar`; na base b3d79faf o O9a–O9f
+reprovam: o online não tinha o Personalizar e a escalação não ia ao outro): o hash do tick 0 com as duas escalações igual nos dois e
+ao do Node (5c794723, o do pedido 208d5a5e); 0 de 21 hashes diferentes até o passo 1200; a escalação de B alterada no caminho (só a
+tática) acusada nos DOIS ainda na tela, 0 passos; a página de antes: a saída de A 5,1 s depois do Pronto de B e a dessincronia no
+passo 0. `teste-online` O20b: os dois aparelhos (humano 0 e 1) com as duas escalações, 0 de 20 até o passo 1200.
+
 ### 7.6 A letra esportiva, o campinho maior e o cartão do autor no canto de baixo (itens 125 e 126, dono 05/11; `css/estilo.css`, `css/tm.css`, `css/pausa.css`, `css/editor.css`, `css/cenas.css`, `css/prepartida.css`, `css/prejogo.css`, `index.html`, `js/main.js`, `js/hud.js`, `js/tm-cara.js`, `js/pausa-tela.js`, `js/editor-time.js`, `js/prepartida-tela.js`, `js/disputa-tela.js`, `assets/tm/fontes/`)
 Pedidos (05/11, com o print da pausa no PC 1917×1010 com `?tm`): "fontes tem que ser mais legais, o campinho um pouco maior,
 tem que ser mais legal, e não é só aí" (item 125) e "a foto com o nome tem que ser mais embaixo e menor, tem que ser no canto

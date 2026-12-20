@@ -166,6 +166,9 @@ export const TEMPOS_NAVEGADOR = {
   // (item 102: + o E28, o fundo — 2 páginas, a do celular com as trocas da pausa, do editor e do Jogar —: 49–54 s aqui com a máquina
   // dividida)
   'teste-prepartida-tela.mjs': 830, // (+ o E22e do item 112: 1 página do celular, ~40 s)
+  // (item 107: o Personalizar no online, 3 pares de abas — um até 1200 passos —: 88 s aqui com outro teste de navegador junto; o
+  // runner do CI é ~2× mais lento nos pares de abas; acertar pelo log do CI)
+  'teste-prepartida-tela.mjs --so personalizar': 180,
   'teste-som-jogo.mjs': 105,
   'teste-rede-tela.mjs': 53,
   // (itens 59 e 60: + o H12 nas 3 telas com e sem entalhe e 4 tamanhos, o H13 numa página a mais e a de ?prints=1; item 32: o

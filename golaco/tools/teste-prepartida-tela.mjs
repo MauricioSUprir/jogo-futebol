@@ -117,7 +117,8 @@
 //   O3  antes do Pronto, A troca o time mostrado, a vista e as Opções (qualidade, horário): hashes iguais, nenhum "Pausado por"
 //   O4  A pula o pré-jogo e B assiste: A parado em n = D com "{B} ainda está no pré-jogo"
 //   O5  B na tela enquanto A espera (padrão 10 s; --espera 100 = os 100 s da especificação): nenhum W.O. oferecido
-//   O6  sem Personalizar no online (nem o Y, nem o toque no campinho); "Sair da partida" só no 2º toque → o outro recebe o abandono
+//   O6  o Personalizar no online (item 107: o toque no campinho abre o editor e o Voltar volta à tela, nenhum passo; antes do item
+//       107, nada abria); "Sair da partida" só no 2º toque → o outro recebe o abandono
 //   O7  20% dos pacotes do jogo descartados de propósito: a saída conjunta em ≤ 1 s
 //   O8  (o par do Modo Leilão: &simular=1, o pedido com online.simular) as abas [pronto, simular, visao]; o Simular só no 2º toque;
 //       A escolhe Simular e B sai também SÓ pelo bit E_SIMULAR do pacote (a mensagem de controle {tipo:'simular'} descartada de
@@ -126,7 +127,16 @@
 //   O8b (a revisão do PR 5 do Leilão) A pronto → A Simular + B Pronto juntos, com 80 ms de latência no que sai de A: o Simular de A
 //       desligado depois do Pronto (aria-disabled, nem arma) e os dois juntos no jogo (antes: A no simulado, B no jogo)
 //   O8c o Simular de A chega a B antes de a tela de B abrir (B entra depois): fica pendente e vale quando a tela abre
-//   node tools/teste-prepartida-tela.mjs [--raiz <pasta golaco>] [--so pc,cel,fundo,telas,modos,pad,tm,ajustes,online,fotos,cedo,carga] [--casos a,c,…] [--espera <s>]
+//   O9 (item 107, o Personalizar no online; SÓ com `--so personalizar`, a parte dele no CI) as duas escalações feitas no Node pelas
+//       regras do editor e entregues pelo PRONTO do editor (prepartida.escalar): O9a* B muda o time e A vê na hora (o time 1 do mundo do
+//       tick 0, as fichas, a Visão tática do time dele) com o aviso "Lado 1 mudou o time."; O9b* A muda, B vê; depois do Pronto de A
+//       mudar de novo não vale (a aba aria-disabled, o campinho sem o toque, o editor não abre; o mundo e o que B vê iguais); O9c* B
+//       pronto: os dois saem juntos (≤ 0,5 s) com o hash do tick 0 igual nos dois e = o Node criarPartida({times}) com as duas; O9d* os
+//       hashes iguais até ~1200 passos e os reservas em campo; O9e* a escalação de B alterada no caminho até A (a tática): a
+//       dessincronia nos DOIS antes do 1º passo, ainda na tela; O9f* B numa página de antes do item 107 (&personalizar=0) e A com o
+//       time mudado: nada trava (A sai 5–9 s depois do Pronto de B) e a diferença é acusada no passo 0. Na base b3d79faf os 6 reprovam
+//       (o online não tinha o Personalizar nem o acordo)
+//   node tools/teste-prepartida-tela.mjs [--raiz <pasta golaco>] [--so pc,cel,fundo,telas,modos,pad,tm,ajustes,online,personalizar,fotos,cedo,carga] [--casos a,c,…] [--espera <s>]
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { servidor, abrir, RAIZ as RAIZ_PADRAO } from './lib/navegador.mjs';
@@ -1362,7 +1372,8 @@ if (faz('ajustes')) {
   }
 }
 
-if (faz('online')) {
+// (--so personalizar: só os pares do item 107; --so online: todos)
+if (faz('online') || faz('personalizar')) {
   const ESPERA = Math.max(10, +arg('--espera', 10));
   const t0on = Date.now();
   const passo = t => { if (args.includes('--log')) console.error(`  [online ${((Date.now() - t0on) / 1000).toFixed(1)} s] ${t}`); };
@@ -1446,14 +1457,16 @@ if (faz('online')) {
   }
   const textoSaida = x => x.ms == null ? 'não saíram em 15 s' : `${x.ms} ms (A ${x.a} ms, B ${x.b} ms; o quadro de A antes: ${x.quadroA == null ? '—' : x.quadroA.toFixed(0)} ms)`;
 
+  if (faz('online')) {
   // ---- par 1: O3, O1, O5, O2, O4 e os hashes (com o pré-jogo curto)
   {
     const { ctx, A, B, erros } = await abrirPar('&prejogo=curto');
     try {
       let a = await on(A), b = await on(B);
       const telas = !!(a?.aberta && b?.aberta);
-      meta('E1 online: a tela nos dois lados (Pronto e Visão tática; sem o Personalizar)', `A ${a?.aberta} ${JSON.stringify(a?.pp?.abas ?? null)} · B ${b?.aberta} ${JSON.stringify(b?.pp?.abas ?? null)}`, 'as duas abertas, [pronto, visao]',
-        telas && a.pp.abas.join() === 'pronto,visao' && b.pp.abas.join() === 'pronto,visao' && a.pp.modo === 'online');
+      // (item 107: o Personalizar também no online da sala — antes do item 107, [pronto, visao])
+      meta('E1 online: a tela nos dois lados (Pronto, Visão tática e Personalizar)', `A ${a?.aberta} ${JSON.stringify(a?.pp?.abas ?? null)} · B ${b?.aberta} ${JSON.stringify(b?.pp?.abas ?? null)}`, 'as duas abertas, [pronto, visao, personalizar]',
+        telas && a.pp.abas.join() === 'pronto,visao,personalizar' && b.pp.abas.join() === 'pronto,visao,personalizar' && a.pp.modo === 'online');
       // E23 (item 33) no online: a linha de informação sem o nível (duas pessoas: não há dificuldade)
       const infoOn = await A.evaluate(() => [...document.querySelectorAll('#prepartida .pp-info-l')].map(l => l.textContent.replace(/\s+/g, ' ').trim()).join(' / ')).catch(() => '');
       meta('E23 online: a linha de informação sem a dificuldade (item 33)', `"${infoOn}"`, 'sem Fácil/Normal/Difícil/Lenda', !!infoOn && !/Difícil|Normal|Fácil|Lenda|Dificuldade/.test(infoOn));
@@ -1561,11 +1574,14 @@ if (faz('online')) {
       let a = await on(A), b = await on(B);
       if (a?.aberta && b?.aberta) {
         await A.bringToFront();
-        await tecla(A, 'KeyY');
+        // (item 107) o toque no campinho abre o Personalizar (o meu time) e o Voltar do editor volta à tela; antes do item 107, nada abria
         await A.mouse.click(480, 270);
+        const abriu = await A.waitForFunction(() => window.__golaco.editor.aberto, null, { timeout: 15000 }).then(() => true, () => false);
+        await A.evaluate(() => window.__golaco.editor.voltar());
+        await A.waitForFunction(() => !window.__golaco.editor.aberto && window.__golaco.prepartida.aberta, null, { timeout: 15000 }).catch(() => {});
         await quadros(A, 3);
         a = await on(A);
-        const semEditor = !a.editor && a.aberta && !a.pp.abas.includes('personalizar');
+        const comEditor = abriu && !a.editor && a.aberta && a.pp.abas.includes('personalizar') && a.n === 0;
         await A.click('#prepartida [data-pp="canto"]');
         await quadros(A, 2);
         const um = await on(A), umB = await on(B);
@@ -1595,11 +1611,11 @@ if (faz('online')) {
         }
         const recebeu = await B.waitForFunction(() => window.__golaco.online.encerrado, null, { timeout: 10000 }).then(() => Date.now() - t0, () => null);
         a = await on(A); b = await on(B);
-        meta('O6 sem Personalizar no online (Y e o toque no campinho não abrem o editor); "Sair da partida" só no 2º toque (3 s); o outro recebe o abandono',
-          `editor ${!semEditor ? 'abriu' : 'não'}; 1º toque: A ${um.encerrado ? 'saiu' : `armado ${um.pp.armado}`}, B ${umB.encerrado ? 'recebeu' : 'nada'}; passados 3,5 s, outro toque: ${dois.encerrado ? 'saiu' : `armado ${dois.pp.armado}`}; 2º toque (${intervalo} ms depois, ${tentativas} tentativa${tentativas > 1 ? 's' : ''}): A ${a.encerrado ? 'saiu' : 'não'}, B ${recebeu == null ? 'não recebeu' : `recebeu em ${recebeu} ms`}`,
-          'não abre; armado, nada; armado de novo; saiu e o outro recebe',
-          semEditor && !um.encerrado && um.pp.armado === 'canto' && !umB.encerrado && !dois.encerrado && dois.pp.armado === 'canto' && a.encerrado && recebeu != null);
-      } else meta('O6 sem Personalizar no online; o Sair só no 2º toque', 'sem a tela', 'a tela nos dois lados', false);
+        meta('O6 o Personalizar no online (item 107: o toque no campinho abre o editor e o Voltar volta à tela, nenhum passo); "Sair da partida" só no 2º toque (3 s); o outro recebe o abandono',
+          `editor ${abriu ? 'abriu' : 'não abriu'} e ${comEditor ? 'voltou à tela' : 'não voltou'}; 1º toque: A ${um.encerrado ? 'saiu' : `armado ${um.pp.armado}`}, B ${umB.encerrado ? 'recebeu' : 'nada'}; passados 3,5 s, outro toque: ${dois.encerrado ? 'saiu' : `armado ${dois.pp.armado}`}; 2º toque (${intervalo} ms depois, ${tentativas} tentativa${tentativas > 1 ? 's' : ''}): A ${a.encerrado ? 'saiu' : 'não'}, B ${recebeu == null ? 'não recebeu' : `recebeu em ${recebeu} ms`}`,
+          'abre e volta; armado, nada; armado de novo; saiu e o outro recebe',
+          comEditor && !um.encerrado && um.pp.armado === 'canto' && !umB.encerrado && !dois.encerrado && dois.pp.armado === 'canto' && a.encerrado && recebeu != null);
+      } else meta('O6 o Personalizar no online; o Sair só no 2º toque', 'sem a tela', 'a tela nos dois lados', false);
       meta('S6 0 erros no console (online, par 2)', erros.length ? erros.slice(0, 3).join(' | ') : '0', '0', erros.length === 0);
     } finally { await ctx.navegador.close(); }
   }
@@ -1723,6 +1739,173 @@ if (faz('online')) {
         'B outro; 0 passos', sa && saiuB && fb.simular === 'outro' && fb.remoto === true && fb.n === 0);
       meta('S8c 0 erros no console (online, par 6)', erros.length ? erros.slice(0, 3).join(' | ') : '0', '0', erros.length === 0);
     } finally { await ctx.navegador.close(); }
+  }
+  }
+
+  // ---- (item 107) o Personalizar no online: as escalações dos dois feitas no Node pelas regras do editor (as do E13), entregues pelo
+  // mesmo caminho do PRONTO do editor (prepartida.escalar); o hash do tick 0 esperado = o Node criarPartida({times}) com as duas.
+  // SÓ com --so personalizar (a parte dele no CI: rodar-navegador.mjs; sem --so, o resto do teste, como antes)
+  if (SO?.includes('personalizar')) {
+    const ESC = await imp('escalacao.js');
+    const OPG = await imp('online-pagina.js');
+    const MIN = 0.25;
+    const m0 = criarPartida({ semente: 7, minutosPorTempo: MIN, humanos: [0, 1], humano: 0 });
+    const edita = (t, toques, forma, chave, nivel) => {
+      let r = ESC.rascunhoDe(structuredClone(m0.times[t]), null, t);
+      for (const id of toques) r = ESC.tocar(r, id).rasc;
+      if (forma) r = ESC.mudarFormacao(r, forma);
+      if (chave) r = ESC.mudarTatica(r, chave, nivel);
+      return ESC.edicaoDe(r);
+    };
+    const edA = edita(0, [9, 22, 1, 12], '4-4-2', 'mentalidade', 1), edA2 = edita(0, [9, 22, 1, 12], '4-4-2', 'mentalidade', 2);
+    const edB = edita(1, [109, 120], '3-5-2', 'linha', 2);
+    const paraTimes = ed => ({ formacao: ed.formacao, vagas: { ...ed.vagas }, tatica: { ...ed.tatica } });
+    // (a base, sem o acordo, não tem a escalacaoNormal: a escalação como o editor a dá — o criarPartida põe na mesma ordem)
+    const normal = OPG.escalacaoNormal ?? (e => e);
+    const nA = normal(paraTimes(edA), m0.times[0].elenco), nB = normal(paraTimes(edB), m0.times[1].elenco);
+    const h0Node = hashMundo(criarPartida({ semente: 7, minutosPorTempo: MIN, humanos: [0, 1], humano: 0, times: { 0: nA, 1: nB } })) >>> 0;
+    const h0Pedido = hashMundo(m0) >>> 0;
+    const ac = p => p.evaluate(() => { const g = window.__golaco, o = g.online, a = o?.acordo; return a ? { ...a, n: o.n, dessinc: o.dessinc, enc: o.encerrado, aviso: o.aviso, aberta: !!g.prepartida?.aberta,
+      f0: g.estadoTime(0).formacao, f1: g.estadoTime(1).formacao, v0: Object.values(g.estadoTime(0).vagas), v1: Object.values(g.estadoTime(1).vagas), m0: g.estadoTime(0).tatica.mentalidade, l1: g.estadoTime(1).tatica.linha,
+      tick: g.mundo.tick, hash: g.hash() >>> 0 } : null; });
+    const avisoTela = p => p.evaluate(() => document.querySelector('#prepartida #pp-aviso')?.textContent ?? '');
+    const escalar = (p, ed) => p.evaluate(ed => window.__golaco.prepartida.escalar(ed), ed);
+
+    // ---- par 7: O9 as duas escalações mudadas, a do outro na tela, o Pronto final e os hashes iguais até ~1200 passos
+    {
+      const { ctx, A, B, erros } = await abrirPar('&prejogo=0');
+      try {
+        let a = await on(A), b = await on(B);
+        if (a?.aberta && b?.aberta) {
+          // O9a: B muda o time (o PRONTO do editor): A vê a escalação de B na tela (as fichas, o time 1 do mundo do tick 0, a Visão tática
+          // do time dele) e o aviso; nada anda
+          await A.evaluate(() => window.__golaco.prepartida.adversario(1));
+          await A.evaluate(() => { window.__golaco.prepartida.vista(); });
+          await quadros(A, 2);
+          const janela0 = await A.evaluate(() => window.__golaco.prepartida.visao()?.janela ?? null);
+          // (a mensagem do aviso some em 2,5 s: um observador anota tudo o que ele mostrou)
+          // (na tela inteira: o pp.dados refaz o #pp-aviso)
+          await A.evaluate(() => { const r = document.getElementById('prepartida'); window.__avisosPP = []; new MutationObserver(() => { const e = r.querySelector('#pp-aviso'); if (e && !e.hidden && e.textContent && !window.__avisosPP.includes(e.textContent)) window.__avisosPP.push(e.textContent); }).observe(r, { attributes: true, childList: true, characterData: true, subtree: true }); });
+          const okB = await escalar(B, edB);
+          await A.waitForFunction(() => window.__golaco.estadoTime(1).formacao === '3-5-2', null, { timeout: 20000 }).catch(() => {});
+          await quadros(A, 2);
+          const viuA = await ac(A);
+          const fichaDom = await A.evaluate(() => !!document.querySelector('#prepartida .pp-ficha[data-id="120"]') || [...document.querySelectorAll('#prepartida .pp-disco')].length === 11);
+          const janela1 = await A.evaluate(() => window.__golaco.prepartida.visao()?.janela ?? null);
+          const fichas1 = await A.evaluate(() => window.__golaco.prepartida.dados().times[1].fichas.map(f => f.id));
+          const avisosA = await A.evaluate(() => window.__avisosPP ?? []);
+          await A.evaluate(() => { const g = window.__golaco.prepartida; g.vista(); g.vista(); g.adversario(0); });
+          meta('O9a* B muda o time antes do Pronto (o PRONTO do editor): A vê na hora a escalação nova de B — as fichas, o time 1 do mundo do tick 0, a Visão tática do time dele — e o aviso "{B} mudou o time."; nenhum passo',
+            `escalar em B ${okB}; A: time 1 ${viuA?.f1} com o 120 ${viuA?.v1?.includes(120)}, linha ${viuA?.l1}; fichas de B na tela com o 120 ${fichas1.includes(120)}; a janela da Visão tática ${JSON.stringify(janela0)} → ${JSON.stringify(janela1)}; avisos ${JSON.stringify(avisosA)}; a escalação dele na sessão seq ${viuA?.dele?.seq} final ${viuA?.dele?.final}; passos ${viuA?.n}`,
+            '3-5-2 com o 120, linha 2; na tela; a janela muda; "Lado 1 mudou o time."; seq ≥ 1, provisória; 0',
+            okB && viuA?.f1 === '3-5-2' && viuA.v1.includes(120) && viuA.l1 === 2 && fichas1.includes(120) && fichaDom && JSON.stringify(janela0) !== JSON.stringify(janela1)
+            && avisosA.some(t => /Lado 1 mudou o time/.test(t)) && viuA.dele?.seq >= 1 && viuA.dele.final === false && viuA.n === 0);
+          // O9b: A muda o dele; B vê. Depois A dá Pronto (a final) e tenta mudar de novo: nada muda em A nem em B (o Pronto é final)
+          const okA = await escalar(A, edA);
+          await B.waitForFunction(() => window.__golaco.estadoTime(0).formacao === '4-4-2', null, { timeout: 20000 }).catch(() => {});
+          const viuB = await ac(B);
+          await A.evaluate(() => document.querySelector('#prepartida [data-pp="aba"][data-aba="pronto"]').click());
+          await B.waitForFunction(() => window.__golaco.online.acordo.dele?.final === true, null, { timeout: 20000 }).catch(() => {});
+          const antesDepois = await ac(A);
+          const depoisPronto = await escalar(A, edA2);
+          await A.evaluate(() => window.__golaco.prepartida.personalizar());
+          await quadros(A, 3);
+          await espera(1500);
+          const a2 = await ac(A), b2 = await ac(B);
+          const desligado = await A.evaluate(() => document.querySelector('#prepartida [data-pp="aba"][data-aba="personalizar"]')?.getAttribute('aria-disabled') ?? null);
+          const editavel = await A.evaluate(() => document.querySelector('#prepartida .pp-campo')?.classList.contains('editavel') ?? null);
+          const edAberto = await A.evaluate(() => window.__golaco.editor.aberto);
+          meta('O9b* A muda o time e B vê; depois do Pronto de A (a escalação final) mudar de novo não vale: o Personalizar desligado (aria-disabled, o campinho sem o toque, nem o editor abre), o mundo de A e o que B vê de A iguais (o Pronto é final)',
+            `escalar em A ${okA}; B vê o time 0 ${viuB?.f0} com o 22 e o 12 ${[22, 12].every(id => viuB?.v0?.includes(id))}, mentalidade ${viuB?.m0}; depois do Pronto: a minha final ${antesDepois?.minha?.final} (seq ${antesDepois?.minha?.seq}), B com ela ${b2?.dele?.final}; o 2º escalar ${depoisPronto} (o PRONTO do editor) → mentalidade de A ${a2?.m0}, seq ${a2?.minha?.seq}, B vê ${b2?.m0} (seq ${b2?.dele?.seq}); aba ${desligado}, campinho editável ${editavel}, editor ${edAberto}`,
+            '4-4-2, sim, 1; true, true; mentalidade 1 nos dois, o mesmo seq; true, false, false',
+            okA && viuB?.f0 === '4-4-2' && [22, 12].every(id => viuB.v0.includes(id)) && viuB.m0 === 1 && antesDepois?.minha?.final === true && b2?.dele?.final === true
+            && a2?.m0 === 1 && b2?.m0 === 1 && a2.minha.seq === antesDepois.minha.seq && b2.dele.seq === antesDepois.minha.seq && desligado === 'true' && editavel === false && !edAberto);
+          // O9c: B pronto → os dois saem juntos, com o hash do tick 0 = o do Node com as duas escalações, conferido antes do 1º passo
+          const sai = await saidaConjunta(A, B);
+          a = await on(A); b = await on(B);
+          const ha = await ac(A), hb = await ac(B);
+          meta('O9c* B pronto: os dois saem juntos com o acordo do tick 0 — o mundo com as DUAS escalações nos dois, o hash dele igual nos dois e ao do Node criarPartida({times}) (≠ o do pedido), conferido antes do 1º passo',
+            `${textoSaida(sai)}; tick 0: A ${hexa(ha?.h0?.meu ?? 0)}/${hexa(ha?.h0?.dele ?? 0)} (${ha?.tick0}), B ${hexa(hb?.h0?.meu ?? 0)}/${hexa(hb?.h0?.dele ?? 0)} (${hb?.tick0}); Node ${hexa(h0Node)}, o do pedido ${hexa(h0Pedido)}; A e B: times ${ha?.f0}/${ha?.f1} e ${hb?.f0}/${hb?.f1}`,
+            '≤ 500 ms; igual nos dois = Node; 4-4-2/3-5-2 nos dois',
+            sai.ms != null && sai.ms <= 500 && ha?.tick0 === 'igual' && hb?.tick0 === 'igual' && ha.h0.meu === h0Node && hb.h0.meu === h0Node && h0Node !== h0Pedido
+            && ha.f0 === '4-4-2' && ha.f1 === '3-5-2' && hb.f0 === '4-4-2' && hb.f1 === '3-5-2');
+          const chegou = (await Promise.all([ateAndando(A, 1210), ateAndando(B, 1210)])).every(Boolean);
+          a = await on(A); b = await on(B);
+          const c = comparar(a, b);
+          const fa = await ac(A), fb = await ac(B);
+          const emCampo = await Promise.all([A, B].map(p => p.evaluate(() => { const g = window.__golaco; const fora = [0, 1].flatMap(t => [...(g.estadoTime(t).saiu ?? []), ...(g.estadoTime(t).expulsos ?? [])]); return [22, 12, 120].every(id => g.mundo.jogadores.some(j => j.id === id) || fora.includes(id)); })));
+          meta('O9d* as duas escalações mudadas: os hashes iguais em todos os HASH_CADA até ~1200 passos, nenhuma dessincronia; os reservas escalados jogam (22, 12 e 120) e ninguém conta como substituição no começo',
+            `${chegou ? '' : 'não chegaram a 1200 · '}${c.difs} diferentes de ${c.comuns} em comum (até o passo ${c.ate}); dessincronia ${JSON.stringify(fa?.dessinc)} / ${JSON.stringify(fb?.dessinc)}; os reservas em campo ${emCampo.join('/')}`,
+            '0 diferentes, ≥ 20 em comum até ≥ 1140; nenhuma; sim nos dois',
+            chegou && c.difs === 0 && c.comuns >= 20 && c.ate >= 1140 && !fa?.dessinc && !fb?.dessinc && emCampo.every(Boolean));
+        } else meta('O9 o Personalizar no online', 'sem a tela', 'a tela nos dois lados', false);
+        meta('S9 0 erros no console (online, par 7)', erros.length ? erros.slice(0, 3).join(' | ') : '0', '0', erros.length === 0);
+      } finally { await ctx.navegador.close(); }
+    }
+
+    // ---- par 8: O9e a escalação de B ALTERADA no caminho até A (a linha da tática): o hash do tick 0 diferente acusa a dessincronia nos
+    // dois, ainda na tela, sem nenhum passo
+    {
+      const ctx = await abrir({ largura: 960, altura: 540, dpr: 1 });
+      try {
+        await ctx.contexto.addInitScript(() => {
+          if (!/[?&]lado=1(&|$)/.test(location.search)) return;
+          const orig = BroadcastChannel.prototype.postMessage;
+          BroadcastChannel.prototype.postMessage = function (m) {
+            if (m && m.t === 'c' && m.m && m.m.tipo === 'escalacao' && m.m.esc && m.m.esc.tatica) {
+              window.__escAlterada = (window.__escAlterada || 0) + 1;
+              return orig.call(this, { ...m, m: { ...m.m, esc: { ...m.m.esc, tatica: { ...m.m.esc.tatica, linha: (m.m.esc.tatica.linha + 1) % 3 } } } });
+            }
+            return orig.call(this, m);
+          };
+        });
+        const sala = `pp${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+        const url = lado => `${srv.url}index.html?online=${sala}&transporte=bc&lado=${lado}&ia=1&semente=7&min=${MIN}&${Q}&D=4&prepartida=1&prejogo=0`;
+        const A = ctx.pagina, B = await ctx.contexto.newPage(), erros = [];
+        for (const [p, nome] of [[A, 'A'], [B, 'B']]) { p.setDefaultTimeout(20000); p.on('pageerror', e => erros.push(`${nome}: ${e.message}`)); }
+        await Promise.all([A.goto(url(0), { waitUntil: 'load' }), B.goto(url(1), { waitUntil: 'load' })]);
+        await Promise.all([A, B].map(p => p.waitForFunction(() => window.__golaco?.pronto && window.__golaco.online && window.__golaco.prepartida?.aberta, null, { timeout: 240000 })));
+        await escalar(B, edB);
+        await A.waitForFunction(() => window.__golaco.estadoTime(1).formacao === '3-5-2', null, { timeout: 20000 }).catch(() => {});
+        for (const p of [A, B]) await p.evaluate(() => document.querySelector('#prepartida [data-pp="aba"][data-aba="pronto"]').click());
+        const acusou = await Promise.all([A, B].map(p => p.waitForFunction(() => !!window.__golaco.online.dessinc, null, { timeout: 20000 }).then(() => true, () => false)));
+        await espera(2000);
+        const ha = await ac(A), hb = await ac(B), alt = await B.evaluate(() => window.__escAlterada || 0);
+        meta('O9e* a escalação de B alterada no caminho até A (só a tática): o hash do tick 0 diferente acusa a dessincronia nos DOIS antes do 1º passo, ainda na tela (o aviso "ficaram diferentes"), sem saída nem passo',
+          `alteradas ${alt}; acusou A ${acusou[0]} (${JSON.stringify(ha?.dessinc)}), B ${acusou[1]} (${JSON.stringify(hb?.dessinc)}); a linha de B: em A ${ha?.l1}, em B ${hb?.l1}; passos ${ha?.n}/${hb?.n}; telas ${ha?.aberta}/${hb?.aberta}; avisos "${(ha?.aviso ?? '').slice(0, 50)}" / "${(hb?.aviso ?? '').slice(0, 50)}"`,
+          '≥ 1; os dois com n -1 (tick 0); 0 e 0; as telas abertas; "ficaram diferentes" nos dois',
+          alt >= 1 && acusou.every(Boolean) && ha.dessinc?.n === -1 && hb.dessinc?.n === -1 && ha.l1 !== hb.l1 && ha.n === 0 && hb.n === 0 && ha.aberta && hb.aberta
+          && /ficaram diferentes/.test(ha.aviso) && /ficaram diferentes/.test(hb.aviso));
+        meta('S9e 0 erros no console (online, par 8)', erros.length ? erros.slice(0, 3).join(' | ') : '0', '0', erros.length === 0);
+      } finally { await ctx.navegador.close(); }
+    }
+
+    // ---- par 9: O9f B numa página de ANTES do item 107 (&personalizar=0: nem manda nem lê o acordo) e A com o time mudado: nada trava — A sai
+    // ACORDO_ANTIGO_MS depois do Pronto de B — e a diferença das escalações é acusada no 1º marco do lockstep (o passo 0)
+    {
+      const ctx = await abrir({ largura: 960, altura: 540, dpr: 1 });
+      try {
+        const sala = `pp${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+        const url = lado => `${srv.url}index.html?online=${sala}&transporte=bc&lado=${lado}&ia=1&semente=7&min=${MIN}&${Q}&D=4&prepartida=1&prejogo=0${lado === 1 ? '&personalizar=0' : ''}`;
+        const A = ctx.pagina, B = await ctx.contexto.newPage(), erros = [];
+        for (const [p, nome] of [[A, 'A'], [B, 'B']]) { p.setDefaultTimeout(20000); p.on('pageerror', e => erros.push(`${nome}: ${e.message}`)); }
+        await Promise.all([A.goto(url(0), { waitUntil: 'load' }), B.goto(url(1), { waitUntil: 'load' })]);
+        await Promise.all([A, B].map(p => p.waitForFunction(() => window.__golaco?.pronto && window.__golaco.online && window.__golaco.prepartida?.aberta, null, { timeout: 240000 })));
+        const abasB = (await on(B))?.pp?.abas?.join() ?? '';
+        await escalar(A, edA);
+        await A.evaluate(() => document.querySelector('#prepartida [data-pp="aba"][data-aba="pronto"]').click());
+        const t0 = await B.evaluate(() => { const t = Date.now(); document.querySelector('#prepartida [data-pp="aba"][data-aba="pronto"]').click(); return t; });
+        const saiuA = await A.waitForFunction(() => !window.__golaco.prepartida.aberta && window.__golaco.prepartida.fechadaEm, null, { timeout: 30000 }).then(h => h.jsonValue(), () => null);
+        const acusou = await Promise.all([A, B].map(p => p.waitForFunction(() => !!window.__golaco.online.dessinc, null, { timeout: 90000 }).then(() => true, () => false)));
+        const ha = await ac(A), hb = await ac(B);
+        const msA = saiuA == null ? null : saiuA - t0;
+        meta('O9f* B numa página de antes do item 107 (sem o acordo) e A com o time mudado: nada trava — A sai entre 5 e 9 s depois do Pronto de B (ACORDO_ANTIGO_MS) — e a diferença é acusada nos dois no passo 0 do lockstep',
+          `abas de B ${abasB}; A saiu ${msA == null ? 'não (travou)' : `${msA} ms`} depois do Pronto de B (a página de antes: ${ha?.antigo}); dessincronia A ${acusou[0]} (${JSON.stringify(ha?.dessinc)}), B ${acusou[1]} (${JSON.stringify(hb?.dessinc)})`,
+          'pronto,visao; 5000–9000 ms, true; os dois no passo 0',
+          abasB === 'pronto,visao' && msA != null && msA >= 4800 && msA <= 9000 && ha?.antigo === true && acusou.every(Boolean) && ha.dessinc?.n === 0 && hb.dessinc?.n === 0);
+        meta('S9f 0 erros no console (online, par 9)', erros.length ? erros.slice(0, 3).join(' | ') : '0', '0', erros.length === 0);
+      } finally { await ctx.navegador.close(); }
+    }
   }
 }
 
