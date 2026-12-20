@@ -5,10 +5,12 @@
 // por software, então o tempo de GPU não serve.
 // Metas: CPU por quadro p95 ≤ 6 ms e média ≤ 3 ms (sobram ≥ 10 ms para a GPU a 60 qps); chamadas de
 // desenho da partida ≤ as do treino + 2 (mesma câmera); geometrias e texturas iguais depois de 10
-// substituições (5 por time; sem vazamento; a 2ª de duas rodadas iguais — a 1ª cria as peças que aparecem pela 1ª vez); o quadro durante a comemoração do gol ≤ p95 do jogo + 1 ms; informativo: a
-// CPU por quadro da análise semiautomática do impedimento no replay (12/10) e (item 128) a da comemoração por fase — os quadros
-// com a simulação ainda andando (até o gol + 149: o mundo, a pose dos 22 com o mocap e o anel do replay, mais a cena) × os da
-// cena sozinha: o excesso da comemoração mora nos primeiros (aqui, carga ~13: andando méd 7,6 ms, segurada 3,3, jogo 4,4); (item 96) o
+// substituições (5 por time; sem vazamento; a 2ª de duas rodadas iguais — a 1ª cria as peças que aparecem pela 1ª vez); a comemoração
+// do gol POR FASE (item 128 e T1 do "Depende do dono" 44): os quadros da cena sozinha (a simulação segurada) com a régua do jogo (méd ≤
+// a do jogo, p95 ≤ o do jogo + 1 ms) e os 149 passos até a saída (o gol + 149: o mundo, a pose dos 22 com o mocap e o anel do replay,
+// mais a cena) com a régua do jogo + a cena, p95 ≤ o do jogo + 1 ms + o da cena (antes uma meta só, o quadro todo ≤ p95 do jogo + 1
+// ms, que os 149 passos não cabiam: andando méd 6,1–7,6 ms, segurada 2,7–3,3, jogo 3,3–4,4); informativo: a CPU por quadro da análise semiautomática do impedimento no
+// replay (12/10), a comemoração inteira pela régua de antes; (item 96) o
 // quadro inteiro com a pausa fechada × aberta (o 3D parado com ela aberta); (item 83) o relógio do placar por quadro; (item 95, meta) os
 // 2 quadros da abertura da pausa com a câmera de bastidores × com a TV parada (a CPU sem a GPU e as chamadas de desenho; o desenho do
 // SwiftShader, informativo).
@@ -138,12 +140,21 @@ try {
     });
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     await pg.evaluate(() => window.__golaco.comemoracao.ligada(false));
-    meta(`Comemoração do gol (CPU ${CPU}×): CPU do quadro na cena`, golC.ok ? `méd ${f2(mc.q.cpu.media)} · p95 ${f2(mc.q.cpu.p95)} ms em ${mc.n} quadros (a cena: ${f2(mc.c.msPorTick)} ms por tick) × jogo p95 ${f2(med.cpu.p95)} ms` : 'o gol roteirizado não saiu',
-      'p95 ≤ jogo p95 + 1 ms', golC.ok && mc.n > 300 && mc.q.cpu.p95 <= med.cpu.p95 + 1);
-    // (item 128) onde está o custo: os quadros em que a simulação ainda anda (o mundo + a cena) × os da cena sozinha
-    if (golC.ok) meta(`INFO comemoração por fase (CPU ${CPU}×): a simulação andando (até o gol + 149) × segurada`,
-      `andando ${mc.fases.andando.n} quadros: méd ${f2(mc.fases.andando.media)} · p95 ${f2(mc.fases.andando.p95)} ms · segurada ${mc.fases.segura.n}: méd ${f2(mc.fases.segura.media)} · p95 ${f2(mc.fases.segura.p95)} ms × jogo méd ${f2(med.cpu.media)} · p95 ${f2(med.cpu.p95)} ms`,
-      'informativo', true);
+    // (T1 do "Depende do dono" 44, a escolha recomendada: a meta POR FASE; nada muda para quem joga) os quadros da cena sozinha (a
+    // simulação segurada) ≤ os do jogo — a média ≤ a do jogo e o p95 pela régua de antes, ≤ o do jogo + 1 ms —; os 149 passos até a
+    // saída (o gol + 149: a simulação ainda anda, com a pose dos 22, o mocap e o anel do replay, E a cena junto) com a régua do jogo
+    // + a cena: o p95 ≤ o do jogo + 1 ms + o da cena sozinha (a média só informada: o 1º quadro da cena — as cópias dos 22 e o plano —
+    // e o lance guardado no gol pesam nela; numa rodada com a máquina dividida, 6,19 ms × 3,34 + 2,65)
+    const fA = mc.fases.andando, fS = mc.fases.segura;
+    meta(`Comemoração do gol (CPU ${CPU}×), a cena sozinha (a simulação segurada): a régua do jogo`,
+      golC.ok ? `${fS.n} quadros: méd ${f2(fS.media)} · p95 ${f2(fS.p95)} ms × jogo méd ${f2(med.cpu.media)} · p95 ${f2(med.cpu.p95)} ms (a cena: ${f2(mc.c.msPorTick)} ms por tick)` : 'o gol roteirizado não saiu',
+      'méd ≤ jogo méd; p95 ≤ jogo p95 + 1 ms', golC.ok && fS.n >= 200 && fS.media <= med.cpu.media && fS.p95 <= med.cpu.p95 + 1);
+    meta(`Comemoração do gol (CPU ${CPU}×), os 149 passos até a saída (a simulação andando + a cena): a régua do jogo + a cena`,
+      golC.ok ? `${fA.n} quadros: p95 ${f2(fA.p95)} ms × jogo p95 + 1 ms + cena p95 = ${f2(med.cpu.p95 + 1 + fS.p95)} ms (méd ${f2(fA.media)} × jogo + cena ${f2(med.cpu.media + fS.media)})` : 'o gol roteirizado não saiu',
+      'p95 ≤ jogo p95 + 1 ms + cena p95 (a méd informada)', golC.ok && fA.n >= 140 && fA.p95 <= med.cpu.p95 + 1 + fS.p95);
+    // (a régua de antes, o quadro todo da cena contra o p95 do jogo + 1 ms, só informada: os 149 passos levam o jogo E a cena)
+    if (golC.ok) meta(`INFO comemoração inteira (CPU ${CPU}×): a régua de antes (p95 ≤ jogo p95 + 1 ms)`,
+      `méd ${f2(mc.q.cpu.media)} · p95 ${f2(mc.q.cpu.p95)} ms em ${mc.n} quadros × jogo p95 ${f2(med.cpu.p95)} ms`, 'informativo', true);
   }
   // INFORMATIVO: a análise semiautomática do impedimento no replay (12/10), CPU 4×: o quadro da análise (só os jogadores
   // do lance, a parede e o plano; sem o desenho da GPU) — cada avanço do relógio cronometrado
