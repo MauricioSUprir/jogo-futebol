@@ -38,6 +38,19 @@ function carregar(url, ms) {
   });
 }
 
+// (item 136) a marca do TM (o logo e o símbolo) em WebP onde o css/tm.css também o usa (o MESMO teste do @supports de lá: o 3D e a
+// tela pedem a mesma imagem, baixada uma vez); sem o image-set com type() (Safari 16.x), o PNG, como o CSS
+const MARCA_WEBP = (() => {
+  try { return typeof CSS !== 'undefined' && CSS.supports('background-image', "image-set(url('x.webp') type('image/webp'))"); } catch (_) { return false; }
+})();
+
+/** A marca do TM: o WebP e, se ele não carregar, o PNG de reserva no tempo que sobrou (≥ 300 ms, como o escudo de reserva). */
+async function carregarMarca(nome, ms) {
+  if (!MARCA_WEBP) return carregar(urlTm(nome + '.png'), ms);
+  const t0 = performance.now();
+  return (await carregar(urlTm(nome + '.webp'), ms)) ?? carregar(urlTm(nome + '.png'), Math.max(300, ms - (performance.now() - t0)));
+}
+
 /** A base dos estádios (só na pro sem jogo neutro); null se falhar ou passar do tempo (o formato: identidade.js). */
 function carregarBase(p) {
   if (!p || p.edicao !== 'pro' || p.partida?.neutro) return null;
@@ -73,7 +86,7 @@ export async function identidadeDaPagina(pedido = PEDIDO_TM) {
   // estádio real: o desenho dele (falhou = o Estádio Golaço nas cores dele); senão o símbolo do TM na placa
   const est = ident.estadio.real
     ? import('./fachada-estilos.js').then(m => { ident.estilos = m; ident.arquibancada.corCadeira = m.corCadeiraReal; }, e => console.warn('estádio:', e))
-    : carregar(urlTm('simbolo.png'), ESPERA_ESCUDO_MS).then(img => { ident.estadio.simboloImg = img; });
+    : carregarMarca('simbolo', ESPERA_ESCUDO_MS).then(img => { ident.estadio.simboloImg = img; });
   // a forma própria do estádio (só aqui): o Maracanã pela planta dele (estadio-planta.js + render/estadio-real.js); os
   // outros pela planta genérica das famílias (estadio-generico.js + render/estadio-generico.js)
   const fb = ident.estadio.real ? ident.estadio.dados?.forma : null;
@@ -92,7 +105,7 @@ export async function identidadeDaPagina(pedido = PEDIDO_TM) {
   // o Estádio Total Match (02/12: a "Arena icônica TM", forma própria: estadio-tm.js + render/estadio-tm.js) e a marca dele;
   // ?estadioTM=0 volta ao Estádio Golaço com o nome do TM
   const formaTM = !ident.estadio.real && TM_LIGADO
-    ? Promise.all([import('../estadio-tm.js'), import('./estadio-tm.js'), carregar(urlTm('logo.png'), ESPERA_ESCUDO_MS)]).then(([P, real, logo]) => {
+    ? Promise.all([import('../estadio-tm.js'), import('./estadio-tm.js'), carregarMarca('logo', ESPERA_ESCUDO_MS)]).then(([P, real, logo]) => {
       ident.estadio.logoImg = logo;
       const planta = P.criarPlantaTM(ident.torcida);
       if (planta) { ident.forma3d = { planta, real }; ident.estadio.tm = true; real.ligarForma(planta); }

@@ -40,6 +40,7 @@ html.tm {
   --tm-ativo: linear-gradient(120deg, #4ade80, #22c55e);
   --tm-cartao: linear-gradient(160deg, rgba(15, 22, 18, 0.97), rgba(11, 17, 14, 0.98));
   --tm-tinta: #04130a;  /* letra sobre o verde */
+  /* a marca do TM: o PNG é a RESERVA (o navegador sem o image-set com type(); o @supports logo abaixo troca pelo WebP) */
   --tm-simbolo: url('../assets/tm/simbolo.png');
   --tm-logo: url('../assets/tm/logo.png');
   /* os nomes do GOLAÇO apontando para o TM: tudo o que já usa var(...) troca junto */
@@ -58,6 +59,16 @@ html.tm {
   /* a lista escrita por inteiro (sem var): entrada.js lê o --fonte do <html> para medir os nomes dos botões */
   --fonte: 'Inter TM', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+/* (item 136) a marca em WebP: logo 114 → 32 KB e símbolo 21 → 7 KB, o mesmo tamanho em px e ≤ 2/255 de diferença na tela, alfa igual
+   (tools/marca-tm-webp.py; tools/teste-marca-tm.mjs). O image-set com type() escolhe o WebP e deixa o PNG para quem não o decodifica;
+   o navegador que não entende o type() (Safari 16.x) nem entra aqui e fica com o PNG de cima — o render/identidade-pagina.js pede ao
+   3D a mesma imagem que o CSS (CSS.supports): uma marca baixada só uma vez em todo navegador */
+@supports (background-image: image-set(url('../assets/tm/logo.webp') type('image/webp'))) {
+  html.tm {
+    --tm-simbolo: image-set(url('../assets/tm/simbolo.webp') type('image/webp'), url('../assets/tm/simbolo.png') type('image/png'));
+    --tm-logo: image-set(url('../assets/tm/logo.webp') type('image/webp'), url('../assets/tm/logo.png') type('image/png'));
+  }
 }
 html.tm, html.tm body { background: var(--tm-preto); }
 html.tm kbd { background: var(--tm-painel); border-color: var(--tm-linha2); }
