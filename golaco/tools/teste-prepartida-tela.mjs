@@ -44,11 +44,11 @@
 //   E15 desenho (celular Média): ≤ 40 chamadas e ≤ 130 mil triângulos com a tela; ≤ 31 desenhos 3D por segundo
 //   E16 download: os bytes até +2,5 s com a tela ≤ os sem ela + 140 KB; a TM Cond só com a tela; com ?tm e a tela, até o 3D PRONTO
 //       (nosso servidor + o CDN, crus, como o teste-carga), na edição pública e na pro (o PED_A) — item 136, "Depende do dono" 44 T2
-//       e NN: E16b a marca do TM (o logo e o símbolo) em WebP: os PNGs nunca pedidos e a marca ≤ 45 KB (os PNGs: 136 KB; reprova na
+//       e 79: E16b a marca do TM (o logo e o símbolo) em WebP: os PNGs nunca pedidos e a marca ≤ 45 KB (os PNGs: 136 KB; reprova na
 //       base); E16c o que o ?tm da pública baixa A MAIS que a página sem ?tm (a mesma tela e a mesma régua: o 'com' do E16, até o
 //       pronto) ≤ 0,5 MB — a cara do TM (~0,2 MB) e o Estádio TM (~0,25 MB); o download comum é do teste-carga (reprova na base:
 //       0,54 MB); E16d INFO a pública contra os 4,0 MB que o dono escolheu (01/12, com a pública a 4,14 MB; depois do Estádio
-//       TM de 02/12, 4,54 MB com a marca em WebP e a página sem ?tm já 4,09: não cabe, "Depende do dono" NN) e a pro (a versão de
+//       TM de 02/12, 4,54 MB com a marca em WebP e a página sem ?tm já 4,09: não cabe, "Depende do dono" 79) e a pro (a versão de
 //       teste, informativa)
 //   E17 contraste: a luminância (mediana) atrás da info e da barra ≤ 50/255, de dia e de noite, nos dois fundos
 //   E18 em pé: o #girar cobre, o fundo para; deitado de novo, o mesmo foco
@@ -2356,7 +2356,7 @@ if (faz('carga')) {
   const marcaOk = r => r.marca.has('assets/tm/logo.webp') && ![...r.marca.keys()].some(k => k.endsWith('.png')) && somaMarca(r) <= MARCA_MAX;
   meta('E16b a marca do TM (o logo e o símbolo) em WebP até o 3D pronto, na pública e na pro: os PNGs nunca pedidos e a marca ≤ 45 KB (os PNGs: 136 KB)',
     `${txtMarca('pública', tmPub)} · ${txtMarca('pro', tmPro)}`, 'logo.webp pedido, 0 PNG da marca, ≤ 45 KB nas duas', marcaOk(tmPub) && marcaOk(tmPro));
-  // E16c (item 136, provisório: "Depende do dono" NN) o custo do TM na pública: o que o ?tm baixa a mais que a página sem ?tm (o 'com'
+  // E16c (item 136, provisório: "Depende do dono" 79) o custo do TM na pública: o que o ?tm baixa a mais que a página sem ?tm (o 'com'
   // do E16: a mesma tela, o mesmo tamanho, até o pronto) ≤ 0,5 MB — a cara do TM (o tm.css, as fontes Inter, a identidade, a marca:
   // ~0,2 MB) e o Estádio TM (as plantas e os desenhos dele: ~0,25 MB); o que é de todos os modos fica com o teste-carga (≤ 4 MB)
   const CUSTO_TM_MAX = 0.5;

@@ -2,7 +2,7 @@
 
 > Resumo da `golaco/FILA.md` (lá estão o status, a evidência e o plano de cada item).
 > **Como funciona:** o dono escolhe a categoria; nada começa sem o aval dele. Cada item vira um PR.
-> Atualizado em 13/12. Ordem do dono (01/12): **"B e E, depois G, e o resto"**; em 13/12 ele aprovou a F inteira (**"faz o f"**), FEITA no mesmo dia (#693–#698).
+> Atualizado em 20/12. Ordem do dono (01/12): **"B e E, depois G, e o resto"**; em 13/12 ele aprovou a F inteira (**"faz o f"**), FEITA no mesmo dia (#693–#698); em 20/12, o 136 e o 107 (**"faz cara, vai fazendo"**).
 
 **Legenda:** 🆕 pedido novo (23/10 ou 29/10) · 🔎 achado na entrega do carrinho, da faixa de baixo, do placar, da câmera, da mira (02/11) ou da pausa e da tela antes do jogo (04/11) ou da escalação em pé, da foto do autor e do tempo de jogo e da dificuldade (05/11) ou do clássico e do CI do #621 (06/11) · ⏳ espera o seu aval para começar · ⭐ prioridade pedida pelo dono · ⚙️ muda as partidas (os lances do jogo) · ✅ entregue
 
@@ -16,7 +16,7 @@
 
 ---
 
-## 🛠️ B. Correções e regras — ~1 h a fazer (o item 136 espera o seu aval) ⚙️ *(escolhida em 01/12)*
+## 🛠️ B. Correções e regras — ✅ FEITA (20/12) ⚙️ *(escolhida em 01/12)*
 
 | nº | o que é | horas |
 |---|---|---|
@@ -44,7 +44,7 @@
 | 115 | ✅ O tempo de jogo e a dificuldade conferidos no online do TM, na pública, nos Pênaltis e no Livre (todos passam); ficam o Viverde e o celular (#670) | 1,5 |
 | 127 | ✅ Nenhuma falta tática dentro da própria área (#670) | 1 |
 | 128 | ✅ O vazamento do teste do celular já estava resolvido; a CPU da comemoração medida por fase (a meta vai a você) (#670) | 2 |
-| 136 | 🔎 O download com o TM até o 3D pronto: 4,14 MB na pública e 4,96 na pro (a meta da tela antes do jogo era 3,85); o logo do TM sozinho tem 114 KB | 1 |
+| 136 | ✅ O logo e o símbolo do TM em WebP: 114 → 32 KB e 21 → 7 KB, iguais na tela (conferido pixel a pixel no celular e no PC, de dia e de noite); o download com o TM até o 3D pronto caiu de 4,63 para 4,54 MB na pública. Os 4,0 MB que você escolheu não cabem mais desde o Estádio TM: a meta nova espera você (#699) | 3 |
 | 137 | ✅ O teste do estádio espera a torcida carregar antes de medir a troca de qualidade (#674) | 1 |
 | 143 | ✅ O tiro de meta curto da IA jogando por você sai de perto da bola: a corrida do goleiro caiu de 1,7 para 1,2 s; e seis réguas de teste que dependiam do sorteio das sementes ficaram firmes (#684) | 1 |
 | 144 | ✅ As 28 fotos do TM sem crédito: 26 ganharam o crédito certo e 2, que eram de outras pessoas, saíram (#681) | 2 |
@@ -351,6 +351,7 @@
     - o download do 3D pelo TM (4,14 MB na pública; a meta era 3,85): recomendo deixar o logo do TM mais leve e a meta da pública
       em 4,0 MB;
     - e tirar do CLAUDE.md a linha antiga "PRIMEIRA COISA: gerar os rostos pelo ChatGPT" (é do GOLAÇO antigo).
+    - FEITO em 20/12 (#699): a CPU por fase, o logo mais leve e a linha fora do CLAUDE.md; a dificuldade você decidiu em 10/12; os 4,0 MB não cabem mais (a decisão 77).
 43. 🔁 Mais partidas em 3D (#671): feito com as escolhas recomendadas. Cada uma tem alternativa:
     - no Rumo ao Estrelato no banco, você entra na 1ª parada depois do minuto do técnico (dá para parar o jogo no minuto exato), e
       sem parada até o apito você não entra (dá para montar a troca antes, para sempre entrar);
@@ -584,11 +585,16 @@
     - uns 3% das faltas viram reclamação, 4% no clássico (dá para ser só a reclamação "pura", ~2%, ou mais no clássico);
     - os seus companheiros também reclamam; o jogador que você controla, nunca (dá para só a IA reclamar);
     - o vermelho por ofensa, a reclamação no impedimento e no escanteio e a cera ficaram de fora.
+77. 🪶 O download do 3D pelo TM (#699): o logo do TM ficou 3 vezes mais leve, mas os 4,0 MB que você escolheu em 01/12 não cabem mais — o Estádio TM (02/12) e o código novo de todos os modos somaram quase meio MB; a versão pública baixa 4,54 MB (antes 4,63). Apliquei uma meta provisória: o teste reprova se o que é só do TM crescer mais de 0,5 MB além da página sem o TM (hoje 0,45 MB). Cada caminho tem alternativa:
+    - manter essa meta provisória (recomendado);
+    - medir pelo que o navegador baixa de fato (os textos comprimidos): a pública fica em ~1,6 MB, bem dentro dos 4,0;
+    - voltar aos 4,0 MB cortando ~0,55 MB do download de todos os modos (deixar as cenas para depois do 1º quadro; ~8–12 h).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🪶 O logo e o símbolo do Total Match ficaram 3 vezes mais leves (WebP), sem mudar nada na tela, e o teste do celular passou a medir a comemoração do gol por fase; a meta do download do 3D no TM precisa de uma escolha sua, porque os 4,0 MB não cabem mais depois do Estádio TM (item 136, #699).
 - ⚔️ No clássico, o bote chega mais forte: quem aperta o jogador com a bola corre até mais perto dele antes de entrar (só de frente ou de lado, nunca por trás) e os seus companheiros encostam mais firmes. O árbitro continua o mesmo — a mesma entrada dá a mesma falta —, mas as entradas ficam mais duras: no clássico a IA chega ~10% mais rápido no bote e faz ~35–50% mais faltas que num jogo comum (item 121, #698).
 - 🟨 Agora existe o cartão sem falta: depois de uma falta apitada, o jogador mais perto do time que fez a falta às vezes reclama com o árbitro (ou faz uma conduta antidesportiva) e leva amarelo, como no jogo de verdade — uns 3% das faltas, um pouco mais no clássico; o jogador que você controla nunca reclama (item 120, #698).
 - 🌫️ O fundo da tela antes do jogo ficou escuro e macio como o do FC: a cidade, as placas e os jogadores atrás do campinho aparecem desfocados e com as bordas escurecidas, e o 3D volta nítido ao tocar em Jogar, na pausa e no Personalizar; o fundo também ficou 2 a 3 vezes mais leve de desenhar (item 102, #697).

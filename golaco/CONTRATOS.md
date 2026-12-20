@@ -2677,12 +2677,12 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   conferências até ~1200 passos (≥ 20 em comum).
   Fora do teste por enquanto (item 101): o tempo até a tela e do Jogar ao 1º plano (E8; desde o item 106 o E26a cobra, no
   Chromium sem GPU, a tela ≤ 1,5 s depois da navegação e pintada antes de a cena 3D nascer — o celular de verdade continua de
-  fora) e 4 das 5 mutações da especificação. **O download com `?tm` até o 3D pronto (item 136; "Depende do dono" 44 T2 e NN)**: a
+  fora) e 4 das 5 mutações da especificação. **O download com `?tm` até o 3D pronto (item 136; "Depende do dono" 44 T2 e 79)**: a
   meta da especificação (≤ 3,85 MB) e a que o dono escolheu em 01/12 (a pública ≤ 4,0 MB, com ela a 4,14) não cabem desde o Estádio
   TM (02/12: +0,28 MB só nele; a página sem `?tm` com a tela já está em 4,09 MB). O `teste-prepartida-tela` cobra (crus, nosso
   servidor + o CDN, como o `teste-carga`): E16b a marca do TM em WebP — nenhum PNG dela e ≤ 45 KB, na pública e na pro —; E16c o
   CUSTO DO TM na pública — o que o `?tm` baixa a mais que a página sem ele (o 'com' do E16, a mesma tela) ≤ 0,5 MB, a cara do TM
-  e o Estádio TM; o download comum fica com o `teste-carga` (provisório: "Depende do dono" NN) —; E16d INFO a pública contra os
+  e o Estádio TM; o download comum fica com o `teste-carga` (provisório: "Depende do dono" 79) —; E16d INFO a pública contra os
   4,0 MB e a pro (a versão de teste). Medido (b3d79faf → PR): pública 4,632 → 4,540 MB, o custo do TM 0,541 → 0,448 MB, a pro
   6,32 → 6,23 MB, a marca 135,6 → 39,1 KB.
 - **Testes**: `teste-prepartida` (Node, padrão: L1 o layout da maquete medida em 11 telas × 6 formações, L2 a Visão tática sem
@@ -3916,7 +3916,7 @@ Pedido do dono: "deixa os botões, menu, tudo com a cara do total match". Só DO
   O que o jogo MEDE fica igual: peso/espaçamento dos nomes dos botões de toque,
   alturas de 48 px. Celular deitado (360–480 px de altura): a faixa do intervalo/fim desce para baixo do lugar do aviso
   (ancorada pelo topo; com a linha ENTRA/SAI no topo, mais 42 px).
-- **A marca do TM em WebP (item 136, "Depende do dono" 44 T2 e NN; `PESQUISA-ESTADIO.md` §7.8)**: o logo e o símbolo em
+- **A marca do TM em WebP (item 136, "Depende do dono" 44 T2 e 79; `PESQUISA-ESTADIO.md` §7.8)**: o logo e o símbolo em
   `assets/tm/logo.webp` (32 KB; o PNG 114) e `simbolo.webp` (7 KB; o PNG 21), feitos por `tools/marca-tm-webp.py` a partir dos PNGs:
   o MESMO tamanho em px (a nitidez igual em toda densidade), WebP sem perda com o ruído de ±1–2 do branco e do verde OPACOS tirado —
   o alfa e as bordas suavizadas bit a bit iguais, ≤ 2/255 na tela. Os PNGs ficam de RESERVA: no `css/tm.css` as variáveis

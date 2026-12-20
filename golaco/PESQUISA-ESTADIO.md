@@ -716,7 +716,7 @@ cartão acima dele), o `teste-comemoracao-tela` H15 dá 0 quadros sobre os outro
   todos os modos (~0,20 MB: `main.js` +39 KB, `defesa.js` +23, `config.js` +20, `carrinho.js` +18…). Os 4,0 MB da escolha de 01/12
   não cabem mais: nem a página sem `?tm` com a tela (4,09 MB) cabe neles. O E16c cobra o que é só do TM (≤ 0,5 MB: a cara ~0,2 e o
   Estádio TM ~0,25); o download comum é do `teste-carga` (≤ 4 MB sem a tela; folga 124 KB). A escolha volta ao dono ("Depende do
-  dono" NN).
+  dono" 79).
 - **A CPU da comemoração no celular (T1)** — a meta POR FASE (a escolha recomendada; nada muda para quem joga; contrato do
   `teste-desempenho-celular`): a cena sozinha (a simulação segurada) com média ≤ a do jogo e p95 ≤ o do jogo + 1 ms; os 149 passos
   até a saída com p95 ≤ o do jogo + 1 ms + o da cena sozinha (a média informada: numa rodada ela passou 0,2 ms da soma — o 1º quadro
