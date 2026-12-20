@@ -42,10 +42,14 @@
 //       quadro preso 3,6 s (na base ele armava de novo); R4* a reserva (o módulo da tela bloqueado: a abertura de texto) tem o
 //       "Simular partida" no canto de baixo, sem encostar no texto da abertura → tm3d:sair 'simular', tick 0. Na base reprovam
 //   E15 desenho (celular Média): ≤ 40 chamadas e ≤ 130 mil triângulos com a tela; ≤ 31 desenhos 3D por segundo
-//   E16 download: os bytes até +2,5 s com a tela ≤ os sem ela + 140 KB; a TM Cond só com a tela; E16b (item 101: a meta da
-//       especificação do item 64 que ficou fora) com ?tm e a tela, o download até o 3D PRONTO (nosso servidor + o CDN, crus, como o
-//       teste-carga), na edição pública e na pro (o PED_A) — INFORMATIVO: a meta da especificação (≤ 3,85 MB) já não cabe nem sem
-//       ?tm (3,85 MB em 01/12; pública 4,14, pro 4,96: a decisão vai ao dono)
+//   E16 download: os bytes até +2,5 s com a tela ≤ os sem ela + 140 KB; a TM Cond só com a tela; com ?tm e a tela, até o 3D PRONTO
+//       (nosso servidor + o CDN, crus, como o teste-carga), na edição pública e na pro (o PED_A) — item 136, "Depende do dono" 44 T2
+//       e NN: E16b a marca do TM (o logo e o símbolo) em WebP: os PNGs nunca pedidos e a marca ≤ 45 KB (os PNGs: 136 KB; reprova na
+//       base); E16c o que o ?tm da pública baixa A MAIS que a página sem ?tm (a mesma tela e a mesma régua: o 'com' do E16, até o
+//       pronto) ≤ 0,5 MB — a cara do TM (~0,2 MB) e o Estádio TM (~0,25 MB); o download comum é do teste-carga (reprova na base:
+//       0,54 MB); E16d INFO a pública contra os 4,0 MB que o dono escolheu (01/12, com a pública a 4,14 MB; depois do Estádio
+//       TM de 02/12, 4,54 MB com a marca em WebP e a página sem ?tm já 4,09: não cabe, "Depende do dono" NN) e a pro (a versão de
+//       teste, informativa)
 //   E17 contraste: a luminância (mediana) atrás da info e da barra ≤ 50/255, de dia e de noite, nos dois fundos
 //   E18 em pé: o #girar cobre, o fundo para; deitado de novo, o mesmo foco
 //   E19 voltas: "Jogar de novo" mostra a tela; "Reiniciar partida" no meio não; a troca de modo mostra a do modo novo; E19b o
@@ -2301,12 +2305,14 @@ if (faz('carga')) {
   // o que a página pediu ao nosso servidor (o caminho → o tamanho no disco e o comprimido: o GitHub Pages serve js/css/svg com gzip)
   const medir = async q => {
     const s = await servidor(0, RAIZ);
-    const { navegador, pagina: pg } = await abrir({ largura: 1280, altura: 720 });
+    const { navegador, pagina: pg, cdnBytes } = await abrir({ largura: 1280, altura: 720 });
     const ped = new Map();
     pg.on('request', r => { const u = r.url(); if (u.startsWith(s.url)) { const k = u.slice(s.url.length).split('?')[0]; try { const b = fs.readFileSync(path.join(RAIZ, k)); ped.set(k, { cru: b.length, gz: /\.(js|css|svg|json|html)$/.test(k) ? zlib.gzipSync(b, { level: 6 }).length : b.length }); } catch (_) { /* fora da pasta */ } } });
     try {
       await pg.goto(s.url + '?' + q);
       await pg.waitForFunction(() => window.__golaco?.pronto, null, { timeout: 240000 });
+      // (item 136) o download até o 3D pronto, na régua do E16c (a do ateOPronto): a referência sem ?tm
+      ped.mbPronto = (s.bytes() + cdnBytes()) / 1048576;
       await pg.waitForTimeout(2500);
       return ped;
     } finally { await navegador.close(); await s.fechar(); }
@@ -2318,23 +2324,50 @@ if (faz('carga')) {
   meta('E16 download: o que a tela baixa a mais até +2,5 s ≤ 140 KB transferidos (js/css/svg com gzip, como o GitHub Pages; as fontes woff2 cruas); a TM Cond só com a tela',
     `+${gz.toFixed(1)} KB transferidos (+${cru.toFixed(1)} KB crus): ${extra.map(([k, v]) => `${k.split('/').pop()} ${(v.gz / 1024).toFixed(1)}`).join(', ')}; TM Cond sem a tela: ${condSem.join(', ') || '—'}`,
     '≤ 140 KB; a TM Cond só com a tela', gz <= 140 && cond.length >= 1 && condSem.length === 0);
-  // E16b (item 101) com ?tm: o download até o 3D pronto (o __golaco.pronto), como o teste-carga conta (crus: nosso servidor + CDN)
+  // E16b–E16d (itens 101 e 136) com ?tm: o download até o 3D pronto (o __golaco.pronto), como o teste-carga conta (crus: nosso
+  // servidor + CDN), e a marca do TM pedida (o logo e o símbolo, PNG ou WebP: o tamanho no disco)
+  const MARCA = /^assets\/tm\/(logo|simbolo)\.(png|webp)$/;
   const ateOPronto = async ped => {
     const s = await servidor(0, RAIZ);
     const { navegador, contexto, pagina: pg, cdnBytes } = await abrir({ largura: 1280, altura: 720 });
     await contexto.addInitScript(([id, json]) => { try { localStorage.setItem('tm3d:pedido:' + id, json); } catch (_) { /* */ } }, [ped.id, JSON.stringify(ped)]);
+    const marca = new Map();
+    pg.on('request', r => {
+      const u = r.url();
+      if (!u.startsWith(s.url)) return;
+      const k = u.slice(s.url.length).split('?')[0];
+      if (MARCA.test(k)) { try { marca.set(k, fs.statSync(path.join(RAIZ, k)).size); } catch (_) { marca.set(k, 0); } }
+    });
     try {
       await pg.goto(`${s.url}?tm=${ped.id}&${Q}&prepartida=1`);
       await pg.waitForFunction(() => window.__golaco?.pronto, null, { timeout: 240000 });
-      const aberta = await pg.evaluate(() => !!window.__golaco.prepartida?.aberta);
-      return { mb: (s.bytes() + cdnBytes()) / 1048576, srv: s.bytes() / 1024, cdn: cdnBytes() / 1024, aberta };
+      const r = { mb: (s.bytes() + cdnBytes()) / 1048576, srv: s.bytes() / 1024, cdn: cdnBytes() / 1024, marca: new Map(marca) };
+      r.aberta = await pg.evaluate(() => !!window.__golaco.prepartida?.aberta);
+      return r;
     } finally { await navegador.close(); await s.fechar(); }
   };
   const tmPub = await ateOPronto({ ...PED_A, id: 'tCargaPub' }), tmPro = await ateOPronto({ ...PED_A, id: 'tCargaPro', edicao: 'pro' });
   const txt = (n, r) => `${n} ${r.mb.toFixed(2)} MB (nosso ${r.srv.toFixed(0)} KB + CDN ${r.cdn.toFixed(0)} KB; a tela ${r.aberta ? 'aberta' : 'FECHADA'})`;
-  // (informativo: a meta da especificação do item 64, ≤ 3,85 MB, já não cabe nem sem ?tm — 3,85 MB em 01/12 —; a tela aberta vale)
-  meta('E16b INFO download com ?tm e a tela até o 3D pronto (pública e pro; a especificação pedia ≤ 3,85 MB)', `${txt('pública', tmPub)} · ${txt('pro', tmPro)}`, 'informativo; a tela aberta nas duas',
-    tmPub.aberta && tmPro.aberta);
+  // E16b (item 136) a marca do TM em WebP (tools/marca-tm-webp.py: o mesmo tamanho em px, ≤ 2/255 na tela; o PNG fica de reserva só
+  // para o navegador sem o image-set com type() — o Chromium daqui tem): nenhum PNG dela e ≤ 45 KB (um terço dos 136 KB dos PNGs)
+  const MARCA_MAX = 45 * 1024;
+  const somaMarca = r => [...r.marca.values()].reduce((a, v) => a + v, 0);
+  const txtMarca = (n, r) => `${n}: ${[...r.marca].map(([k, v]) => `${k.split('/').pop()} ${(v / 1024).toFixed(1)}`).join(' + ') || 'nenhuma'} = ${(somaMarca(r) / 1024).toFixed(1)} KB`;
+  const marcaOk = r => r.marca.has('assets/tm/logo.webp') && ![...r.marca.keys()].some(k => k.endsWith('.png')) && somaMarca(r) <= MARCA_MAX;
+  meta('E16b a marca do TM (o logo e o símbolo) em WebP até o 3D pronto, na pública e na pro: os PNGs nunca pedidos e a marca ≤ 45 KB (os PNGs: 136 KB)',
+    `${txtMarca('pública', tmPub)} · ${txtMarca('pro', tmPro)}`, 'logo.webp pedido, 0 PNG da marca, ≤ 45 KB nas duas', marcaOk(tmPub) && marcaOk(tmPro));
+  // E16c (item 136, provisório: "Depende do dono" NN) o custo do TM na pública: o que o ?tm baixa a mais que a página sem ?tm (o 'com'
+  // do E16: a mesma tela, o mesmo tamanho, até o pronto) ≤ 0,5 MB — a cara do TM (o tm.css, as fontes Inter, a identidade, a marca:
+  // ~0,2 MB) e o Estádio TM (as plantas e os desenhos dele: ~0,25 MB); o que é de todos os modos fica com o teste-carga (≤ 4 MB)
+  const CUSTO_TM_MAX = 0.5;
+  const custo = tmPub.mb - com.mbPronto;
+  meta('E16c o custo do TM na pública até o 3D pronto: o que o ?tm baixa a mais que a página sem ?tm (a mesma tela) ≤ 0,5 MB',
+    `pública ${tmPub.mb.toFixed(3)} − sem ?tm ${com.mbPronto.toFixed(3)} = ${custo.toFixed(3)} MB`, `≤ ${CUSTO_TM_MAX} MB`, custo <= CUSTO_TM_MAX);
+  // E16d INFO: a meta que o dono escolheu em 01/12 (a pública ≤ 4,0 MB, com ela a 4,14) não cabe desde o Estádio TM (02/12) — nem a
+  // página sem ?tm cabe nela; a pro (a versão de teste) informativa; a tela aberta nas duas vale
+  meta('E16d INFO download com ?tm e a tela até o 3D pronto (a pública contra os 4,0 MB do "Depende do dono" 44; a pro, a versão de teste)',
+    `${txt('pública', tmPub)}${tmPub.mb > 4 ? ` — faltam ${((tmPub.mb - 4) * 1024).toFixed(0)} KB para os 4,0 MB` : ''} · ${txt('pro', tmPro)} · sem ?tm ${com.mbPronto.toFixed(2)} MB`,
+    'informativo; a tela aberta nas duas', tmPub.aberta && tmPro.aberta);
 }
 
 await srv.fechar();
