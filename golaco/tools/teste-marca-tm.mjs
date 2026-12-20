@@ -5,13 +5,12 @@
 //      alfa igual pixel a pixel e o RGB ≤ 3/255 sobre o preto do TM e sobre o branco (reprova na base: não há WebP);
 //   M2 a tela, pelos pixels, nos lugares da marca no css/tm.css (o carregamento, o "Gire o celular", a abertura do pré-jogo, o placar e
 //      o rótulo da escalação do pré-jogo), com as regras da própria página, em DPR 1 e 2 (PC 1280×720) e 3 (celular 844×390 com
-//      toque): (a) os ARQUIVOS — a WebP e o PNG, as duas numa decodificação nova — ≤ 3/255 em cada canal (a mesma nitidez: o mesmo
-//      tamanho em px); (b) a PÁGINA — a WebP que o CSS já mostrava × o PNG — ≤ 3/255 em DPR 2 e 3 e, em DPR 1, ≤ 3% dos pixels da
-//      marca acima de 3 com a nitidez (a energia das bordas) ≥ 95% da do PNG; a página pediu logo.webp e simbolo.webp e nenhum PNG da
-//      marca (reprova na base). Por que o DPR 1 tem outra régua: abaixo de 0,5× (o carregamento, 230 px de 480) o Chromium reduz uma
+//      toque): (a) os ARQUIVOS — a WebP e o PNG, as duas numa decodificação nova — e (b) a PÁGINA — a WebP que o CSS já mostrava × o
+//      PNG — ≤ 3/255 em cada canal em DPR 2 e 3; o DPR 1 só INFORMADO (os pixels, a % da marca e a nitidez); a página pediu logo.webp e
+//      simbolo.webp e nenhum PNG da marca (reprova na base). Por que o DPR 1 não é régua: abaixo de 0,5× (o carregamento, 230 px de 480) o Chromium reduz uma
 //      imagem pelo nível de mipmap quando a decodificação dela é a "preguiçosa" e pela amostra bilinear direta quando ele já a guarda
-//      como bitmap, conforme o estado dela — no 2º CI do #699 a WebP da página saiu ±36 em 254 px (±2 no 1º); a decodificação nova dos
-//      dois lados (a) separa o que o arquivo muda do filtro que o navegador escolhe;
+//      como bitmap, conforme o estado dela — no 2º CI do #699 a WebP da página saiu ±36 em 254 px (±2 no 1º) e no 3º os dois ARQUIVOS
+//      numa decodificação nova ±53 em 4713 px: ali nenhuma comparação separa o arquivo do filtro; o arquivo fica no M1 (1:1) e no DPR 2 e 3;
 //   M3 o 3D: o atlas do Estádio TM (o telão, o anel do teto, o teto, a praça e o totem: render/estadio-tm.js desenharAtlas) como a
 //      página o desenhou na CARGA e mandou à GPU, o da página do WebP × o da página do PNG de reserva (a do M5): o alfa igual e o RGB
 //      ≤ 4/255 (≤ 0,01% dos texels acima de 3) no que o alphaTest deixa; o 3D recebeu o WebP. Redesenhar a marca na hora do teste não é
@@ -315,13 +314,16 @@ try {
   // formato; o que o arquivo muda fica no (a)
   const pct = r => (100 * r.c.acima / Math.max(1, r.c.marca)).toFixed(2);
   const txt2 = r => `${r.nome}: os arquivos ±${r.arq.max} (${r.arq.acima} px > ${MAX}); a página ±${r.c.max} (${r.c.acima} px > ${MAX}, ${pct(r)}% da marca; nitidez ${(100 * r.c.nitidez).toFixed(1)}% da do PNG; o ruído ±${r.ruido.max}); ${r.c.w}×${r.c.h} px, a marca à vista ${r.c.verde} px verdes; pedidos ${[...new Set(r.pedidos)].map(p => p.split('/').pop()).join(', ') || 'nenhum'}`;
+  // DPR 1 (a marca a menos de 0,5×): só INFORMADO — no 3º CI do #699 até os dois ARQUIVOS numa decodificação nova saíram ±53 em
+  // 4713 px (cada um num filtro de redução; no 2º CI, ±2): abaixo de 0,5× nenhuma comparação de pixel separa o arquivo do filtro
+  // que o Chromium escolhe para qualquer formato. O que o arquivo muda fica no M1 (a 1:1) e no DPR 2 e 3 (≥ 0,5×), que reprovam.
   const ok2 = r => {
-    const arquivos = r.arq.iguais && r.arq.max <= Math.max(MAX, r.ruido.max) && r.arq.acima <= r.ruido.acima;
-    const pagina = r.dpr > 1 ? r.c.max <= Math.max(MAX, r.ruido.max) && r.c.acima <= r.ruido.acima : r.c.acima <= 0.03 * r.c.marca && r.c.nitidez >= 0.95;
+    const arquivos = r.arq.iguais && (r.dpr === 1 || (r.arq.max <= Math.max(MAX, r.ruido.max) && r.arq.acima <= r.ruido.acima));
+    const pagina = r.dpr === 1 || (r.c.max <= Math.max(MAX, r.ruido.max) && r.c.acima <= r.ruido.acima);
     return r.c.iguais && arquivos && pagina && r.c.verde >= 500 && r.pedidos.includes('assets/tm/logo.webp') && r.pedidos.includes('assets/tm/simbolo.webp') && !r.pedidos.some(p => p.endsWith('.png'));
   };
-  meta('M2 a tela pelos pixels: os lugares da marca no css/tm.css (o carregamento, o "Gire o celular", a abertura do pré-jogo, o placar, o rótulo da escalação) em DPR 1, 2 e 3 — os arquivos (WebP × PNG, as duas decodificações novas) ≤ 3/255; a página (a WebP que o CSS mostrava × o PNG) ≤ 3/255 em DPR 2 e 3 e, em DPR 1, ≤ 3% da marca acima de 3 com a nitidez ≥ 95%; a página pediu os WebP e nenhum PNG da marca',
-    m2.map(txt2).join(' · '), `os arquivos ≤ ${MAX}; a página ≤ ${MAX} (DPR 2 e 3), ≤ 3% e nitidez ≥ 95% (DPR 1); logo.webp e simbolo.webp, 0 PNG`, m2.length === 3 && m2.every(ok2));
+  meta('M2 a tela pelos pixels: os lugares da marca no css/tm.css (o carregamento, o "Gire o celular", a abertura do pré-jogo, o placar, o rótulo da escalação) em DPR 2 e 3 os arquivos (WebP × PNG, as duas decodificações novas) e a página (a WebP que o CSS mostrava × o PNG) ≤ 3/255; o DPR 1 (abaixo de 0,5×, o filtro do navegador) informado; a página pediu os WebP e nenhum PNG da marca',
+    m2.map(txt2).join(' · '), `os arquivos e a página ≤ ${MAX} (DPR 2 e 3; o DPR 1 informado); logo.webp e simbolo.webp, 0 PNG`, m2.length === 3 && m2.every(ok2));
   // M7: a marca só é desenhada pequena (abaixo de 0,5×, onde o filtro depende do estado da imagem) na CARGA — o atlas do Estádio TM é
   // feito uma vez (render/campo.js criarCampo: a troca de qualidade não o refaz; o contexto restaurado sobe o mesmo canvas) e a placa do
   // lado de fora do pré-jogo desenha o símbolo a 0,7×
