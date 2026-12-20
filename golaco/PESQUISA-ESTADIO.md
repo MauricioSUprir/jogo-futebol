@@ -620,9 +620,10 @@ do tick 0 com as duas escalações e conferem o hash dele antes do 1º passo. Co
 
 **Medido** (Chromium sem GPU, duas abas pelo BroadcastChannel, `teste-prepartida-tela --so personalizar`; na base b3d79faf o O9a–O9f
 reprovam: o online não tinha o Personalizar e a escalação não ia ao outro): o hash do tick 0 com as duas escalações igual nos dois e
-ao do Node (5c794723, o do pedido 208d5a5e); a saída conjunta 44 ms; 0 de 21 hashes diferentes até o passo 1200; a escalação de B
-alterada no caminho (só a tática) acusada nos DOIS antes do 1º passo, 0 passos; a página de antes: a saída de A 5,1 s depois do Pronto de B e a dessincronia no
-passo 0. `teste-online` O20b: os dois aparelhos (humano 0 e 1) com as duas escalações, 0 de 20 até o passo 1200.
+ao do Node (5c794723, o do pedido 208d5a5e); a saída conjunta 32–44 ms (O9c; sem o Personalizar, O2 67 e O7 32 ms, a base 72 e
+36); 0 de 21–22 hashes diferentes até o passo 1200; a escalação de B alterada no caminho (só a tática) acusada nos DOIS antes do 1º
+passo, 0 passos; a página de antes: a saída de A 5,07–5,18 s depois do Pronto de B e a dessincronia no passo 0. `teste-online` O20b:
+os dois aparelhos (humano 0 e 1) com as duas escalações, 0 de 20 até o passo 1200.
 
 ### 7.6 A letra esportiva, o campinho maior e o cartão do autor no canto de baixo (itens 125 e 126, dono 05/11; `css/estilo.css`, `css/tm.css`, `css/pausa.css`, `css/editor.css`, `css/cenas.css`, `css/prepartida.css`, `css/prejogo.css`, `index.html`, `js/main.js`, `js/hud.js`, `js/tm-cara.js`, `js/pausa-tela.js`, `js/editor-time.js`, `js/prepartida-tela.js`, `js/disputa-tela.js`, `assets/tm/fontes/`)
 Pedidos (05/11, com o print da pausa no PC 1917×1010 com `?tm`): "fontes tem que ser mais legais, o campinho um pouco maior,

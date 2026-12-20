@@ -5630,7 +5630,9 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   (o Editar time "antes do jogo" de sempre: a edição vira a escalação, nada de substituição) até o PRÓPRIO "Pronto". No par do Modo
   Leilão (`online.simular`) não: a escalação é a que o técnico salvou na sala (a mesma do "Simular partida" e do 2D) — Pronto ·
   Simular partida · Visão tática, como antes. `?personalizar=0` (só no BroadcastChannel dos testes) = a página de antes do item 107.
-  - **O acordo do tick 0** (`online-pagina.js`, a página; o `online.js` e o fecho do hash intocados): a escalação vai pelo canal de
+  - **O acordo do tick 0** (`online-pagina.js`, a página — o estado e a lógica, com um contexto pequeno do `main.js`, `opc.acordo`:
+    o mundo, a `timesAntes`, o refazer do mundo do tick 0, o editor, a tela e o meu Pronto; no `main.js` só os ganchos, ~2,6 KB: o
+    download inicial tem 120 KB de folga mínima; o `online.js` e o fecho do hash intocados): a escalação vai pelo canal de
     controle, `{tipo: 'escalacao', time, seq, esc, final}` — ao abrir (`esc: null` = a do pedido; o "olá" que diz que a página tem o
     acordo), a cada PRONTO do editor (provisória: o outro refaz o mundo do tick 0 com ela, a Visão tática e as fichas do time dele
     mudam e o aviso "{nome} mudou o time." aparece por 2,5 s) e no "Pronto" da tela (a FINAL, antes do pacote com o `E_PRONTO`); de
@@ -5639,27 +5641,28 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
     chaves}, validada pelas regras do Editar time — `escalacao.js validarEdicao` da escalação para ela mesma: a formação, as 11 vagas,
     os jogadores do elenco do time sem repetir, a tática na faixa); os DOIS lados aplicam o mesmo objeto (`criarPartida({times})`). A
     que chega e não vale vira null (a do pedido): o hash do tick 0 acusa a diferença.
-  - **O hash do tick 0**: com a minha final e a dele, o mundo do tick 0 é refeito só se ainda não for o das duas (`main.js
-    fecharAcordo`, uma vez) e o `hashMundo` dele vai ao outro (`{tipo: 'hash0', h}`; `registrarTick0`). A saída conjunta da tela espera,
-    além do Pronto dos dois, as duas escalações FINAIS (`saidaOnlineTela`; a final do outro sai antes do pacote com o Pronto dele, e a
-    mensagem dela chama a saída de novo); o 1º PASSO espera o hash do outro IGUAL (`quadroOnline`: `esperaTick0`, como esperar o
-    outro). Diferente, a dessincronia de sempre (`s.dessinc = {n: -1, meu, dele, tick0: true}`: "Os dois aparelhos ficaram
-    diferentes…", nada conta) nos DOIS (cada um compara o do outro), com nenhum passo rodado — no pré-jogo, aparece por cima dele. Esperar
-    o hash na tela (a 1ª versão) custava um ida e volta pelo quadro lento: a saída conjunta 72 → 229 ms (O2) e 36 → 372 ms (O7, 20% de
-    perda) no Chromium sem GPU.
+  - **O hash do tick 0**: com a minha final e a dele, o mundo do tick 0 é refeito só se ainda não for o das duas (`fecharAcordo`, uma
+    vez; `quadroAcordo` a cada quadro antes do 1º passo — a tela, o pré-jogo, o jogo — e nos eventos) e o `hashMundo` dele vai ao outro
+    (`{tipo: 'hash0', h}`). A saída conjunta da tela espera, além do Pronto dos dois, as duas escalações FINAIS (`saidaOnlineTela` +
+    `acordoFechado`; a final do outro sai antes do pacote com o Pronto dele, e a mensagem dela chama a saída de novo pelo `ao.fase`); o
+    1º PASSO espera o hash do outro IGUAL (`quadroOnline`: `esperaTick0`, como esperar o outro). Diferente, a dessincronia de sempre
+    (`s.dessinc = {n: -1, meu, dele, tick0: true}`: "Os dois aparelhos ficaram diferentes…", nada conta) nos DOIS (cada um compara o
+    do outro), com nenhum passo rodado — no pré-jogo, aparece por cima dele. Esperar o hash na tela (a 1ª versão) custava um ida e
+    volta pelo quadro lento: a saída conjunta 72 → 229 ms (O2) e 36 → 372 ms (O7, 20% de perda) no Chromium sem GPU; com a
+    conferência antes do 1º passo, 67 e 32 ms (a base 72 e 36).
   - **O Pronto é final**: depois dele o Personalizar fica desligado (`aria-disabled`, apagado como o Simular do par; o toque no
-    campinho e o Ⓨ não abrem; o PRONTO do editor que chegasse é descartado: `personalizarOnlineVale`). Mudar depois do Pronto NÃO tira
-    o Pronto (a escolha do "Depende do dono" NN): a fase do pacote só sobe e o outro pode já ter saído.
-  - **Sem a tela** (a reserva; os testes com webdriver): a minha escalação é a do pedido, final já com o 3D pronto (`acordoSemTela`);
+    campinho e o Ⓨ não abrem; o PRONTO do editor que chegasse é descartado: `personalizarVale`, `minhaEscalacao`). Mudar depois do
+    Pronto NÃO tira o Pronto (a escolha do "Depende do dono" NN): a fase do pacote só sobe e o outro pode já ter saído.
+  - **Sem a tela** (a reserva; os testes com webdriver): a minha escalação é a do pedido, final já com o 3D pronto (`prontoAcordo`);
     com a do outro chegando (no pré-jogo, antes ou depois da tela dele), o mundo do tick 0 é refeito sem recomeçar nada
-    (`trocarMundo(…, {antesDoJogo: true, tick0: true})`: nem o pré-jogo nem o apito) e o acordo fecha; a dessincronia dele aparece
-    também no pré-jogo.
+    (`trocarMundo(…, {antesDoJogo: true, tick0: true})`: nem o pré-jogo nem o apito; com o editor aberto, quando ele fecha:
+    `refazerSeVelho`) e o acordo fecha; a dessincronia dele aparece também no pré-jogo.
   - **A página do outro de antes do item 107** (o cache do navegador logo depois de um deploy: ela não manda nem lê o acordo): sem
     nenhuma mensagem do acordo dele `ACORDO_ANTIGO_MS` = 5 s depois de ele estar pronto (`outroSemAcordo`), sigo com a escalação do
     pedido para ele e sem esperar o hash do tick 0 — nunca trava; com o meu time mudado, a dessincronia do passo 0 acusa.
   - **A volta depois de recarregar (item 44)**: o log leva as duas escalações do tick 0 (`esc: {0, 1}`); quem volta refaz o mundo do
-    tick 0 com elas antes dos passos refeitos (`escalacoesDaVolta`) e fica com elas para um log futuro (`acordoDaVolta`); sem elas, o
-    Personalizar de qualquer um separava os mundos já no passo 0.
+    tick 0 com elas antes dos passos refeitos (`escalacoesDaVolta`, na página, antes do `ao.log`) e fica com elas para um log futuro;
+    sem elas, o Personalizar de qualquer um separava os mundos já no passo 0.
   - API de teste: `__golaco.online.acordo` ({ligado, volta, minha, dele, visto, antigo, h0, tick0, esc, fechado, espera, personalizar}).
   - Testes: `teste-online` O20 (Node: a escalação normal e 12 ruins, o hash do tick 0 nos dois aparelhos e a mesma partida até o
     passo 1200, a página de antes), `teste-prepartida-tela` O9a–O9f (`--so personalizar`: a escalação do outro na tela, o Pronto

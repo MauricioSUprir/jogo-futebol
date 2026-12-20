@@ -480,14 +480,19 @@ export function criarPaginaOnline(opc) {
   mandarOpcoes();
 
   // ------------------------------------------------------------------ o acordo do tick 0 (item 107; as regras puras no topo)
-  // ligado = a sala do Online 3D (opc.acordo; o par do Leilão e a página de antes não mandam nem leem nada disto); volta = ESTE
-  // aparelho voltando a uma partida em andamento (item 44: as escalações chegam com o log — acordoDaVolta —, sem o hash do tick 0);
-  // minha/dele = {seq, esc (a escalação normal, ou null = a do pedido), final}; visto = já chegou alguma mensagem do acordo do
-  // outro; h0 = os hashes do mundo do tick 0 (o meu e o dele); antigo = a página do outro é de antes (outroSemAcordo); prontoDesde
-  // = desde quando o outro está pronto ou além da tela (a fase do pacote)
+  // opc.acordo = o contexto do main.js (a sala do Online 3D; sem ele — o par do Leilão, a página de antes — nada disto manda nem lê):
+  // {mundo(), timesPedido (os times do pedido do TM ou null), lerTimes()/porTimes(v) (a timesAntes do main.js: a escalação dos
+  // mundos novos), refazer() (o mundo do tick 0 recriado sem recomeçar nada: trocarMundo {antesDoJogo, tick0}), editorAberto(),
+  // passos() (os passos rodados), hash(m), tela() (a tela antes do jogo: aberta, aviso), prontoTela() (o meu Pronto ou Simular)}.
+  // Estado: volta = ESTE aparelho voltando a uma partida (item 44: as escalações chegam com o log, sem o hash do tick 0); minha/dele
+  // = {seq, esc (a normal, ou null = a do pedido), final}; visto = já chegou alguma mensagem do acordo do outro; h0 = os hashes do
+  // mundo do tick 0 (o meu e o dele); antigo = a página do outro é de antes (outroSemAcordo); prontoDesde = desde quando o outro está
+  // pronto ou além da tela; fechado = as duas finais no mundo e o meu hash mandado; velho = a escalação do outro chegou com o editor
+  // aberto (o mundo é refeito quando ele fecha: refazerSeVelho)
+  const A = opc.acordo || null;
   const acordo = {
-    ligado: !!opc.acordo, volta: !!opc.volta?.retomar, minha: { seq: 0, esc: null, final: false }, dele: null, visto: false,
-    h0: { meu: null, dele: null }, antigo: false, prontoDesde: null,
+    ligado: !!A, volta: !!opc.volta?.retomar, minha: { seq: 0, esc: null, final: false }, dele: null, visto: false,
+    h0: { meu: null, dele: null }, antigo: false, prontoDesde: null, fechado: false, velho: false,
   };
   /** A minha escalação (e o meu hash do tick 0, se já há) ao outro: ao abrir, a cada mudança e no 1º pacote dele. */
   function mandarAcordo() {
@@ -496,15 +501,39 @@ export function criarPaginaOnline(opc) {
     enviarControle({ tipo: 'escalacao', time: lado, seq: mi.seq, esc: mi.esc, final: mi.final });
     if (acordo.h0.meu != null) enviarControle({ tipo: 'hash0', h: acordo.h0.meu });
   }
-  /** A escalação do outro (o time DELE; seq só sobe; depois da final, nada): normal pelo main.js (ao.normalizar; não vale = null, a
-   *  do pedido — o hash do tick 0 acusa a diferença) e entregue (ao.escalacao). */
+  function definirEscalacao(esc, final) {
+    if (!acordo.ligado || acordo.volta || acordo.minha.final) return false;
+    acordo.minha = { seq: acordo.minha.seq + 1, esc: esc ?? null, final: !!final };
+    mandarAcordo();
+    return true;
+  }
+  const elencoDe = t => A.mundo().times?.[t]?.elenco;
+  /** A escalação do time t no mundo de agora (normal) e a que o acordo quer para ele (esc, ou a do pedido), como o mundo a teria. */
+  const escalacaoDoMundo = t => escalacaoNormal(A.mundo().times[t], elencoDe(t));
+  const escalacaoQuerida = (t, esc) => esc ?? escalacaoNormal(estadoInicialTime(elencoDe(t), A.timesPedido?.[t]), elencoDe(t));
+  /** A escalação do time t vale nos mundos novos desta página (a timesAntes do main.js; null = a do pedido). */
+  function porEscalacao(t, esc) { A.porTimes({ ...(A.lerTimes() ?? A.timesPedido ?? {}), [t]: esc ?? A.timesPedido?.[t] }); }
+  const noTick0 = () => A.passos() === 0 && A.mundo().tick === 0;
+  /** O Personalizar vale agora? Só com o acordo, antes do meu Pronto (e do Simular) e antes de ele fechar. */
+  const personalizarVale = () => acordo.ligado && !acordo.volta && !encerrado && !acordo.fechado && !A.prontoTela();
+  /** A escalação do outro (o time DELE; seq só sobe; depois da final, nada): normal pelo elenco dele (a que não vale = null, a do
+   *  pedido — o hash do tick 0 acusa a diferença). Ainda no tick 0, o mundo é refeito (com o editor aberto, quando ele fechar) e a
+   *  tela mostra o aviso; a final fecha o acordo e tenta a saída da tela (ao.fase). */
   function receberEscalacao(m) {
     if (m.time !== 1 - lado || !Number.isInteger(m.seq) || m.seq < 0) return;
     acordo.visto = true;
     if (acordo.dele && (acordo.dele.final || m.seq <= acordo.dele.seq)) return;
-    const esc = m.esc == null ? null : (ao.normalizar ? ao.normalizar(m.esc) : null) ?? null;
+    const esc = m.esc == null ? null : escalacaoNormal(m.esc, elencoDe(1 - lado));
     acordo.dele = { seq: m.seq, esc, final: m.final === true };
-    ao.escalacao?.(acordo.dele);
+    if (acordo.fechado || !noTick0()) return;
+    const antes = escalacaoDoMundo(1 - lado);
+    porEscalacao(1 - lado, esc);
+    if (A.editorAberto()) acordo.velho = true;
+    else if (!mesmaEscalacao(antes, escalacaoQuerida(1 - lado, esc))) {
+      A.refazer();
+      if (A.tela()?.aberta) A.tela().aviso(`${nomeOutro} mudou o time.`, 2500);
+    }
+    if (acordo.dele.final && fecharAcordo()) ao.fase?.(faseRemota);
   }
   function receberTick0(m) {
     if (!Number.isInteger(m.h) || m.h < 0 || m.h > 0xffffffff) return;
@@ -517,6 +546,38 @@ export function criarPaginaOnline(opc) {
     if (s.dessinc || conferirTick0(acordo.h0.meu, acordo.h0.dele) !== 'diferente') return;
     // (a mesma marca do online.js conferir: o estadoConexao e o aviso da página leem dela; só a página a escreve aqui)
     s.dessinc = { n: -1, meu: acordo.h0.meu, dele: acordo.h0.dele, tick0: true };
+  }
+  /**
+   * Fecha o acordo (uma vez): a minha final e a dele (ou a página dele de antes: a do pedido para ele) no mundo do tick 0 — refeito só
+   * se ele ainda não for esse — e o hash dele ao outro. Fora do tick 0, com o editor aberto ou voltando (item 44), nada.
+   */
+  function fecharAcordo() {
+    if (!acordo.ligado || acordo.volta || acordo.fechado || encerrado) return false;
+    if (!acordo.minha.final || !(acordo.dele?.final || acordo.antigo) || !noTick0() || A.editorAberto()) return false;
+    const dele = acordo.dele?.final ? acordo.dele.esc : null;
+    porEscalacao(lado, acordo.minha.esc);
+    porEscalacao(1 - lado, dele);
+    if (!mesmaEscalacao(escalacaoDoMundo(lado), escalacaoQuerida(lado, acordo.minha.esc))
+      || !mesmaEscalacao(escalacaoDoMundo(1 - lado), escalacaoQuerida(1 - lado, dele))) A.refazer();
+    acordo.velho = false;
+    acordo.fechado = true;
+    acordo.h0.meu = A.hash(A.mundo()) >>> 0;
+    enviarControle({ tipo: 'hash0', h: acordo.h0.meu });
+    conferirAcordo();
+    return true;
+  }
+  /** Quem volta (item 44): as duas escalações do tick 0 vieram com o log (esc: {0, 1}) — o mundo do pedido é refeito com elas ANTES
+   *  dos passos refeitos (sem elas, o Personalizar de qualquer um separava os mundos já no passo 0; a que não vale fica a do pedido
+   *  e os hashes do log acusam) e ficam para um log futuro. */
+  function escalacoesDaVolta(esc) {
+    if (!acordo.ligado || !esc || typeof esc !== 'object') return;
+    const e = [0, 1].map(t => (esc[t] == null ? null : escalacaoNormal(esc[t], elencoDe(t))));
+    acordo.minha = { seq: acordo.minha.seq + 1, esc: e[lado], final: true };
+    acordo.dele = { seq: 1e9, esc: e[1 - lado], final: true };
+    acordo.visto = true;
+    if (e[0] == null && e[1] == null && !A.lerTimes()) return;
+    A.porTimes({ ...(A.timesPedido ?? {}), 0: e[0] ?? A.timesPedido?.[0], 1: e[1] ?? A.timesPedido?.[1] });
+    A.refazer();
   }
   mandarAcordo();
   // (item 44) a volta: as mensagens dela (as de quem volta só valem com o id do pedido dele)
@@ -555,6 +616,7 @@ export function criarPaginaOnline(opc) {
     if (m.tipo === 'logNao') { voltaEu.fase = m.motivo === 'voltando' ? 'sem-resposta' : 'recusada'; ao.voltaFalhou?.(voltaEu.fase, m.motivo); return; }
     voltaEu.fase = 'refazendo';
     if (Number.isInteger(m.log?.pausas) && m.log.pausas >= 0 && m.log.pausas <= PAUSAS) { pausasRestam = m.log.pausas; marcarMenu(); }
+    escalacoesDaVolta(m.log?.esc);
     ao.log?.(m.log);
   }
   /** (item 44) Quem volta, a cada quadro antes dos passos refeitos: pede o log (a cada PEDIDO_MS) e desiste no prazo. A fase. */
@@ -840,45 +902,39 @@ export function criarPaginaOnline(opc) {
   }
   return {
     s, lado, nomeOutro, enviarPacote, enviarControle, quadro, pausar, retomar, sair,
-    // ---- (item 107) o acordo do tick 0
-    /**
-     * A MINHA escalação ao outro: esc = a normal (online-pagina.js escalacaoNormal) ou null (a do pedido); final = a do "Pronto" (depois
-     * dela, nada muda). Devolve false sem o acordo ou depois da final.
-     */
-    definirEscalacao(esc, final = false) {
-      if (!acordo.ligado || acordo.volta || acordo.minha.final) return false;
-      acordo.minha = { seq: acordo.minha.seq + 1, esc: esc ?? null, final: !!final };
-      mandarAcordo();
-      return true;
+    // ---- (item 107) o acordo do tick 0 (o Personalizar no online; contrato "Online 1×1", parte "O Personalizar no online")
+    /** O Personalizar vale agora? (só com o acordo, antes do meu Pronto e de ele fechar) */
+    get personalizarVale() { return personalizarVale(); },
+    /** O PRONTO do editor (a escalação provisória, {formacao, vagas, tatica}): vale no meu mundo do tick 0 e vai ao outro. */
+    minhaEscalacao(esc) {
+      if (!personalizarVale()) return false;
+      const e = escalacaoNormal(esc, elencoDe(lado));
+      if (!e) return false;
+      porEscalacao(lado, e);
+      acordo.velho = false;
+      A.refazer();
+      return definirEscalacao(e, false);
     },
-    /** O hash do MEU mundo do tick 0 (com as duas escalações finais): ao outro e conferido com o dele. Uma vez. */
-    registrarTick0(h) {
-      if (!acordo.ligado || acordo.volta || acordo.h0.meu != null) return false;
-      acordo.h0.meu = h >>> 0;
-      enviarControle({ tipo: 'hash0', h: acordo.h0.meu });
-      conferirAcordo();
-      return true;
-    },
-    /** A cada quadro antes do 1º passo: a página do outro de antes do acordo (outroSemAcordo) — devolve true na vez em que descobre. */
+    /** O meu Pronto (ou, sem a tela, o 3D pronto): a minha escalação FINAL e, com a do outro, o acordo fechado. */
+    prontoAcordo() { if (definirEscalacao(acordo.minha.esc, true) || acordo.minha.final) fecharAcordo(); },
+    /** A cada quadro antes do 1º passo (a tela, o pré-jogo, o jogo): a página do outro de antes e o acordo que já dá para fechar. */
     quadroAcordo(agora) {
-      if (!acordo.ligado || acordo.volta || acordo.antigo || !outroSemAcordo(acordo.visto, acordo.prontoDesde, agora)) return false;
-      acordo.antigo = true;
-      return true;
+      if (!acordo.ligado || acordo.volta || (acordo.fechado && conferirTick0(acordo.h0.meu, acordo.h0.dele) !== 'espera')) return;
+      if (!acordo.antigo && outroSemAcordo(acordo.visto, acordo.prontoDesde, agora)) acordo.antigo = true;
+      fecharAcordo();
     },
-    /** Quem volta (item 44): as escalações que vieram com o log ({0, 1}, já normais) são as do acordo (para um log futuro). */
-    acordoDaVolta(esc) {
-      if (!acordo.ligado) return;
-      acordo.minha = { seq: acordo.minha.seq + 1, esc: esc?.[lado] ?? null, final: true };
-      acordo.dele = { seq: 1e9, esc: esc?.[1 - lado] ?? null, final: true };
-      acordo.visto = true;
-    },
+    /** O editor fechou: a escalação do outro que chegou com ele aberto vale agora (o mundo do tick 0 refeito). */
+    refazerSeVelho() { if (acordo.velho && !A.editorAberto() && noTick0()) { acordo.velho = false; A.refazer(); } },
+    /** As duas escalações finais no mundo do tick 0 e o meu hash mandado (sem o acordo, true: a saída da tela não espera nada). */
+    get acordoFechado() { return !acordo.ligado || acordo.volta || acordo.fechado; },
     /**
-     * O acordo: {ligado, minha, dele, visto, antigo, h0: {meu, dele}, tick0: 'espera' | 'igual' | 'diferente', esc: as do mundo do
-     * tick 0 por time}.
+     * O acordo: {ligado, volta, minha, dele, visto, antigo, h0: {meu, dele}, tick0: 'espera' | 'igual' | 'diferente', esc: as do mundo
+     * do tick 0 por time, fechado, personalizar}.
      */
     get acordo() {
       return { ligado: acordo.ligado, volta: acordo.volta, minha: { ...acordo.minha }, dele: acordo.dele ? { ...acordo.dele } : null, visto: acordo.visto,
-        antigo: acordo.antigo, h0: { ...acordo.h0 }, tick0: conferirTick0(acordo.h0.meu, acordo.h0.dele), esc: escalacoesDoAcordo() };
+        antigo: acordo.antigo, h0: { ...acordo.h0 }, tick0: conferirTick0(acordo.h0.meu, acordo.h0.dele), esc: escalacoesDoAcordo(),
+        fechado: acordo.fechado, espera: this.esperaTick0, personalizar: personalizarVale() };
     },
     /**
      * O 1º passo espera o acordo: o hash do tick 0 dos dois, igual (com o acordo, fora da volta e sem a página de antes do outro). Com

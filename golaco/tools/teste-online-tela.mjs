@@ -65,6 +65,8 @@
 //      R4 A (o anfitrião) recarrega também (no passo ~2100) e volta;
 //      R5 a partida inteira acaba nas duas com o mesmo placar, os mesmos hashes (a cada 60 passos, até depois do apito) e a MESMA
 //         súmula (a de quem voltou refeita pelos passos), sem dessincronia.
+//      Desde o item 107 com a tela antes do jogo (&prepartida=1): R0 as duas escalações mudadas nela (o PRONTO do editor pela API)
+//         nos dois mundos e o hash do tick 0 igual; o R3 confere também as formações de quem voltou (o log leva as escalações).
 //   P12 (item 42) o sinal da conexão no HUD (3 barras sem texto no lugar do selo "Conexão instável"), numa sessão própria (844×390,
 //      toque, entalhe; a rede de mentira do BroadcastChannel: __golaco.online.redeTeste, só nos testes):
 //      P12a lugar e forma em 844×390, 568×320 e 1280×720: dentro do #hud, 3 barras em SVG, 0 caracteres, role img com o nome,
@@ -830,6 +832,8 @@ async function secaoVolta() {
     await Promise.all([A, B].map(p => p.waitForFunction(() => { const g = window.__golaco; return g.estadoTime(0).formacao === '4-4-2' && g.estadoTime(1).formacao === '3-5-2'; }, null, { timeout: 30000 }).catch(() => {})));
     for (const p of [A, B]) await p.evaluate(() => document.querySelector('#prepartida [data-pp="aba"][data-aba="pronto"]')?.click());
     await Promise.all([A, B].map(p => p.waitForFunction(() => !window.__golaco.prepartida?.aberta, null, { timeout: 60000 }).catch(() => {})));
+    // (o hash do tick 0 do outro chega logo depois da saída: o 1º passo espera por ele, a saída não)
+    await Promise.all([A, B].map(p => p.waitForFunction(() => window.__golaco.online.acordo?.tick0 !== 'espera', null, { timeout: 30000 }).catch(() => {})));
     const ac0 = await Promise.all([A, B].map(p => p.evaluate(() => window.__golaco.online.acordo?.tick0 ?? null)));
     const f0 = await Promise.all([formas(A), formas(B)]);
     meta('R0 (item 107) as duas escalações mudadas na tela antes do jogo (4-4-2 com o 22 e o 12; 3-5-2 com o 120) nos dois mundos e o hash do tick 0 igual',
