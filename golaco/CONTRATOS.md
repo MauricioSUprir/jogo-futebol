@@ -5640,11 +5640,13 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
     os jogadores do elenco do time sem repetir, a tática na faixa); os DOIS lados aplicam o mesmo objeto (`criarPartida({times})`). A
     que chega e não vale vira null (a do pedido): o hash do tick 0 acusa a diferença.
   - **O hash do tick 0**: com a minha final e a dele, o mundo do tick 0 é refeito só se ainda não for o das duas (`main.js
-    fecharAcordo`, uma vez) e o `hashMundo` dele vai ao outro (`{tipo: 'hash0', h}`; `registrarTick0`). A saída conjunta da tela
-    espera, além do Pronto dos dois, o hash do outro IGUAL (`saidaOnlineTela`; o `ao.tick0` confere no evento): diferente, a
-    dessincronia de sempre (`s.dessinc = {n: -1, meu, dele, tick0: true}`: "Os dois aparelhos ficaram diferentes…", nada conta) aparece
-    ainda na tela, nos DOIS (cada um compara o do outro). O 1º passo também espera o acordo (`quadroOnline`: `esperaTick0`, como esperar
-    o outro). Medido: a saída conjunta 63–72 ms (antes 12–19 ms no evento: um ida e volta a mais do canal de controle).
+    fecharAcordo`, uma vez) e o `hashMundo` dele vai ao outro (`{tipo: 'hash0', h}`; `registrarTick0`). A saída conjunta da tela espera,
+    além do Pronto dos dois, as duas escalações FINAIS (`saidaOnlineTela`; a final do outro sai antes do pacote com o Pronto dele, e a
+    mensagem dela chama a saída de novo); o 1º PASSO espera o hash do outro IGUAL (`quadroOnline`: `esperaTick0`, como esperar o
+    outro). Diferente, a dessincronia de sempre (`s.dessinc = {n: -1, meu, dele, tick0: true}`: "Os dois aparelhos ficaram
+    diferentes…", nada conta) nos DOIS (cada um compara o do outro), com nenhum passo rodado — no pré-jogo, aparece por cima dele. Esperar
+    o hash na tela (a 1ª versão) custava um ida e volta pelo quadro lento: a saída conjunta 72 → 229 ms (O2) e 36 → 372 ms (O7, 20% de
+    perda) no Chromium sem GPU.
   - **O Pronto é final**: depois dele o Personalizar fica desligado (`aria-disabled`, apagado como o Simular do par; o toque no
     campinho e o Ⓨ não abrem; o PRONTO do editor que chegasse é descartado: `personalizarOnlineVale`). Mudar depois do Pronto NÃO tira
     o Pronto (a escolha do "Depende do dono" NN): a fase do pacote só sobe e o outro pode já ter saído.

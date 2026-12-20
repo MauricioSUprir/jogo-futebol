@@ -131,9 +131,10 @@
 //       regras do editor e entregues pelo PRONTO do editor (prepartida.escalar): O9a* B muda o time e A vê na hora (o time 1 do mundo do
 //       tick 0, as fichas, a Visão tática do time dele) com o aviso "Lado 1 mudou o time."; O9b* A muda, B vê; depois do Pronto de A
 //       mudar de novo não vale (a aba aria-disabled, o campinho sem o toque, o editor não abre; o mundo e o que B vê iguais); O9c* B
-//       pronto: os dois saem juntos (≤ 0,5 s) com o hash do tick 0 igual nos dois e = o Node criarPartida({times}) com as duas; O9d* os
+//       pronto: os dois saem juntos (≤ 0,5 s; a saída espera as duas escalações finais, o 1º passo espera o hash) com o hash do tick 0
+//       igual nos dois e = o Node criarPartida({times}) com as duas; O9d* os
 //       hashes iguais até ~1200 passos e os reservas em campo; O9e* a escalação de B alterada no caminho até A (a tática): a
-//       dessincronia nos DOIS antes do 1º passo, ainda na tela; O9f* B numa página de antes do item 107 (&personalizar=0) e A com o
+//       dessincronia nos DOIS antes do 1º passo (nenhum passo); O9f* B numa página de antes do item 107 (&personalizar=0) e A com o
 //       time mudado: nada trava (A sai 5–9 s depois do Pronto de B) e a diferença é acusada no passo 0. Na base b3d79faf os 6 reprovam
 //       (o online não tinha o Personalizar nem o acordo)
 //   node tools/teste-prepartida-tela.mjs [--raiz <pasta golaco>] [--so pc,cel,fundo,telas,modos,pad,tm,ajustes,online,personalizar,fotos,cedo,carga] [--casos a,c,…] [--espera <s>]
@@ -1577,7 +1578,8 @@ if (faz('online') || faz('personalizar')) {
         // (item 107) o toque no campinho abre o Personalizar (o meu time) e o Voltar do editor volta à tela; antes do item 107, nada abria
         await A.mouse.click(480, 270);
         const abriu = await A.waitForFunction(() => window.__golaco.editor.aberto, null, { timeout: 15000 }).then(() => true, () => false);
-        await A.evaluate(() => window.__golaco.editor.voltar());
+        // (só com o editor aberto: na base, sem ele, o voltar() do editor fechado quebra)
+        if (abriu) await A.evaluate(() => window.__golaco.editor.voltar());
         await A.waitForFunction(() => !window.__golaco.editor.aberto && window.__golaco.prepartida.aberta, null, { timeout: 15000 }).catch(() => {});
         await quadros(A, 3);
         a = await on(A);
@@ -1822,9 +1824,11 @@ if (faz('online') || faz('personalizar')) {
             && a2?.m0 === 1 && b2?.m0 === 1 && a2.minha.seq === antesDepois.minha.seq && b2.dele.seq === antesDepois.minha.seq && desligado === 'true' && editavel === false && !edAberto);
           // O9c: B pronto → os dois saem juntos, com o hash do tick 0 = o do Node com as duas escalações, conferido antes do 1º passo
           const sai = await saidaConjunta(A, B);
+          // (o hash do tick 0 do outro chega logo depois da saída: o 1º passo espera por ele, a saída não)
+          await Promise.all([A, B].map(p => p.waitForFunction(() => window.__golaco.online.acordo?.tick0 !== 'espera', null, { timeout: 20000 }).catch(() => {})));
           a = await on(A); b = await on(B);
           const ha = await ac(A), hb = await ac(B);
-          meta('O9c* B pronto: os dois saem juntos com o acordo do tick 0 — o mundo com as DUAS escalações nos dois, o hash dele igual nos dois e ao do Node criarPartida({times}) (≠ o do pedido), conferido antes do 1º passo',
+          meta('O9c* B pronto: os dois saem juntos (com as duas escalações finais) e o acordo do tick 0 — o mundo com as DUAS escalações nos dois, o hash dele igual nos dois e ao do Node criarPartida({times}) (≠ o do pedido), conferido antes do 1º passo',
             `${textoSaida(sai)}; tick 0: A ${hexa(ha?.h0?.meu ?? 0)}/${hexa(ha?.h0?.dele ?? 0)} (${ha?.tick0}), B ${hexa(hb?.h0?.meu ?? 0)}/${hexa(hb?.h0?.dele ?? 0)} (${hb?.tick0}); Node ${hexa(h0Node)}, o do pedido ${hexa(h0Pedido)}; A e B: times ${ha?.f0}/${ha?.f1} e ${hb?.f0}/${hb?.f1}`,
             '≤ 500 ms; igual nos dois = Node; 4-4-2/3-5-2 nos dois',
             sai.ms != null && sai.ms <= 500 && ha?.tick0 === 'igual' && hb?.tick0 === 'igual' && ha.h0.meu === h0Node && hb.h0.meu === h0Node && h0Node !== h0Pedido
@@ -1844,7 +1848,7 @@ if (faz('online') || faz('personalizar')) {
     }
 
     // ---- par 8: O9e a escalação de B ALTERADA no caminho até A (a linha da tática): o hash do tick 0 diferente acusa a dessincronia nos
-    // dois, ainda na tela, sem nenhum passo
+    // dois antes do 1º passo, sem nenhum passo rodado
     {
       const ctx = await abrir({ largura: 960, altura: 540, dpr: 1 });
       try {
@@ -1871,10 +1875,10 @@ if (faz('online') || faz('personalizar')) {
         const acusou = await Promise.all([A, B].map(p => p.waitForFunction(() => !!window.__golaco.online.dessinc, null, { timeout: 20000 }).then(() => true, () => false)));
         await espera(2000);
         const ha = await ac(A), hb = await ac(B), alt = await B.evaluate(() => window.__escAlterada || 0);
-        meta('O9e* a escalação de B alterada no caminho até A (só a tática): o hash do tick 0 diferente acusa a dessincronia nos DOIS antes do 1º passo, ainda na tela (o aviso "ficaram diferentes"), sem saída nem passo',
-          `alteradas ${alt}; acusou A ${acusou[0]} (${JSON.stringify(ha?.dessinc)}), B ${acusou[1]} (${JSON.stringify(hb?.dessinc)}); a linha de B: em A ${ha?.l1}, em B ${hb?.l1}; passos ${ha?.n}/${hb?.n}; telas ${ha?.aberta}/${hb?.aberta}; avisos "${(ha?.aviso ?? '').slice(0, 50)}" / "${(hb?.aviso ?? '').slice(0, 50)}"`,
-          '≥ 1; os dois com n -1 (tick 0); 0 e 0; as telas abertas; "ficaram diferentes" nos dois',
-          alt >= 1 && acusou.every(Boolean) && ha.dessinc?.n === -1 && hb.dessinc?.n === -1 && ha.l1 !== hb.l1 && ha.n === 0 && hb.n === 0 && ha.aberta && hb.aberta
+        meta('O9e* a escalação de B alterada no caminho até A (só a tática): o hash do tick 0 diferente acusa a dessincronia nos DOIS antes do 1º passo (o aviso "ficaram diferentes"), com nenhum passo rodado',
+          `alteradas ${alt}; acusou A ${acusou[0]} (${JSON.stringify(ha?.dessinc)}), B ${acusou[1]} (${JSON.stringify(hb?.dessinc)}); a linha de B: em A ${ha?.l1}, em B ${hb?.l1}; passos ${ha?.n}/${hb?.n} (tick ${ha?.tick}/${hb?.tick}); avisos "${(ha?.aviso ?? '').slice(0, 50)}" / "${(hb?.aviso ?? '').slice(0, 50)}"`,
+          '≥ 1; os dois com n -1 (tick 0); 0 e 0; "ficaram diferentes" nos dois',
+          alt >= 1 && acusou.every(Boolean) && ha.dessinc?.n === -1 && hb.dessinc?.n === -1 && ha.l1 !== hb.l1 && ha.n === 0 && hb.n === 0 && ha.tick === 0 && hb.tick === 0
           && /ficaram diferentes/.test(ha.aviso) && /ficaram diferentes/.test(hb.aviso));
         meta('S9e 0 erros no console (online, par 8)', erros.length ? erros.slice(0, 3).join(' | ') : '0', '0', erros.length === 0);
       } finally { await ctx.navegador.close(); }

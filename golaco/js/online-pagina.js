@@ -106,10 +106,10 @@ export function textosQueda(quedaSimula, nomeOutro) {
 // ------------------------------------------------------------------ o acordo do tick 0 (item 107; contrato "Online 1×1")
 // O Personalizar da tela antes do jogo também no online (a sala do Online 3D; no par do Modo Leilão, não: lá a escalação é a da
 // sala). Cada um edita SÓ o próprio time; a escalação vai pelo canal de controle (confiável e em ordem) a cada PRONTO do editor
-// (provisória: o outro vê na Visão tática) e de novo no "Pronto" da tela (FINAL: depois dela nada muda — o Pronto é final). Os dois
-// recriam o mundo do tick 0 com as DUAS escalações (criarPartida {times}) e trocam o hash desse mundo ('hash0') antes do 1º passo:
-// igual, o lockstep começa; diferente, a dessincronia é acusada nos dois (nenhum passo roda). O online.js não muda (a sessão só
-// ganha a marca s.dessinc de sempre).
+// (provisória: o outro vê na Visão tática) e de novo no "Pronto" da tela (FINAL: depois dela nada muda — o Pronto é final; a saída
+// conjunta da tela espera as duas finais). Os dois recriam o mundo do tick 0 com as DUAS escalações (criarPartida {times}) e trocam o
+// hash desse mundo ('hash0') antes do 1º passo: igual, o lockstep começa; diferente, a dessincronia é acusada nos dois (nenhum passo
+// roda). O online.js não muda (a sessão só ganha a marca s.dessinc de sempre).
 /** Sem nenhuma mensagem do acordo do outro por esse tempo depois de ele estar pronto (fase ≥ 1): a página dele é de antes do item
  *  107 (o cache do navegador logo depois de um deploy) — segue com a escalação do pedido para ele, sem esperar o hash do tick 0
  *  (a escalação diferente, se houver, a dessincronia do passo 0 acusa: nunca trava). */
@@ -511,8 +511,6 @@ export function criarPaginaOnline(opc) {
     acordo.visto = true;
     acordo.h0.dele = m.h >>> 0;
     conferirAcordo();
-    // (a saída conjunta da tela espera os dois hashes: ela confere de novo no evento, não no próximo quadro)
-    ao.tick0?.();
   }
   /** Os dois hashes do tick 0 diferentes: a dessincronia de sempre (o aviso, nada conta), antes do 1º passo (n = -1). */
   function conferirAcordo() {

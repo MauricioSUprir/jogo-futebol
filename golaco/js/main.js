@@ -4606,9 +4606,9 @@ function acaoPrepartidaOnline(id) {
 // ------------------------------------------------------------------ o Personalizar no online (item 107)
 // Contrato "Online 1×1", parte "O Personalizar no online": cada um edita SÓ o próprio time, até o PRÓPRIO "Pronto" (ele é final);
 // a escalação vai pelo canal de controle a cada PRONTO do editor (provisória: o outro a vê na Visão tática) e de novo no "Pronto"
-// (a final); os dois recriam o mundo do tick 0 com as DUAS (criarPartida {times}: nada vira substituição) e trocam o hash dele
-// ('hash0', online-pagina.js) — a saída conjunta da tela e o 1º passo esperam os dois iguais; diferentes, a dessincronia de sempre,
-// antes de qualquer passo. Sem a tela (a reserva), a escalação do pedido é a minha final desde o 3D pronto.
+// (a final); a saída conjunta da tela espera as duas finais; os dois recriam o mundo do tick 0 com as DUAS (criarPartida {times}:
+// nada vira substituição) e trocam o hash dele ('hash0', online-pagina.js) — o 1º passo espera os dois iguais; diferentes, a
+// dessincronia de sempre, antes de qualquer passo. Sem a tela (a reserva), a escalação do pedido é a minha final desde o 3D pronto.
 /** O Personalizar vale agora no online? Só na sala do Online 3D (o acordo), antes do meu Pronto (e do Simular) e antes do acordo. */
 function personalizarOnlineVale() {
   return ACORDO_ON && !!PAG_ONLINE && !PAG_ONLINE.encerrado && !ppOnline.pronto && !ppOnline.simular && !acordoFechado;
@@ -4773,9 +4773,11 @@ function quadroOnlineTela(agoraMs) {
  */
 function saidaOnlineTela() {
   if (!pp?.aberta || !ppOnline.pronto || ppOnline.simular || !PAG_ONLINE || PAG_ONLINE.encerrado || PAG_ONLINE.faseRemota < 1) return false;
-  // (item 107) o acordo do tick 0: as duas escalações finais no mundo e o hash dele IGUAL nos dois (o 'hash0' do outro chega pelo
-  // canal de controle: ao.tick0 chama aqui de novo) — diferente, a dessincronia aparece aqui mesmo, na tela, antes de qualquer passo
-  if (ACORDO_ON) { fecharAcordo(); if (!acordoFechado || PAG_ONLINE.esperaTick0) return false; }
+  // (item 107) o acordo do tick 0: as duas escalações FINAIS no mundo (a do outro chega pelo canal de controle antes do pacote com o
+  // Pronto dele; na porta do TM, por outro canal: a mensagem dela chama aqui de novo). O hash do mundo do tick 0 dos dois é conferido
+  // antes do 1º PASSO, não aqui: esperar o do outro na tela custava um ida e volta pelo quadro lento (a saída conjunta 72 → 229 ms no
+  // O2, 36 → 372 ms no O7); diferente, a dessincronia aparece no pré-jogo ou no 1º quadro do jogo, com nenhum passo rodado
+  if (ACORDO_ON) { fecharAcordo(); if (!acordoFechado) return false; }
   // (o pacote com o meu Pronto sai antes: o outro sai pela mesma regra)
   PAG_ONLINE.enviarPacote(performance.now(), bitsTelaOnline());
   jogarPrepartida();
@@ -5333,11 +5335,9 @@ async function iniciar() {
         simular: () => simularOnlineTela(false),
         // (item 44) a volta: o log chegou (refazer os passos) ou não deu — com o acordo (item 107), as duas escalações do tick 0 antes
         log: txt => { escalacoesDaVolta(txt?.esc); voltaPg?.log(txt); },
-        // (item 107) o acordo do tick 0: a escalação do outro (normal pelo elenco do time dele; a que não vale fica null, a do pedido) e
-        // o hash do mundo dele (a saída da tela espera os dois iguais)
+        // (item 107) o acordo do tick 0: a escalação do outro (normal pelo elenco do time dele; a que não vale fica null, a do pedido)
         normalizar: esc => MOD_PAG_ON.escalacaoNormal(esc, mundo.times?.[1 - LADO_ONLINE]?.elenco),
         escalacao: d => escalacaoDoOutro(d),
-        tick0: () => saidaOnlineTela(),
         voltaFalhou: fase => voltaPg?.falhou(fase),
         // (item 30, só no convidado) as opções do anfitrião chegaram: a cena de substituição dele vale aqui também
         opcoes: m => {
