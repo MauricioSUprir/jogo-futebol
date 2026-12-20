@@ -32,6 +32,9 @@
         linha, a fala do clube sem itálico e com o clube falando, nada em itálico, o contraste ≥ 4,5:1 nos dois temas
      T6 nada sobre nada nas 7 larguras do testar-sobreposicao.mjs (por cima > 1 px, clicáveis encostados < 2 px, fora da tela,
         rolagem lateral), antes e depois da resposta "cubra", no escuro e no claro
+     T7 o seletor segmentado (.seg-btn) no tema claro, em várias telas (a Config, o Jogo rápido, o mercado, as transferências e
+        a negociação com os três tipos de negócio): o marcado e o não marcado ≥ 4,5:1 (o marcado era 2,98:1, letra clara no
+        verde claro) e o tema escuro com as cores de sempre
    Uso: node ferramentas/testar-negociacao.mjs [--tela] [--so N2,N7,T1] [--raiz <pasta do TM>: mede outra versão, como a da
    main] [--prints <pasta>] [-v]. */
 import fs from "node:fs";
@@ -459,8 +462,10 @@ if (quer("T4")) {
     r.semConc === "€ 600 mil" && r.comBonus === "€ 540 mil" && r.acima === "€ 710 mil", r);
 }
 
-/* ---------- T5 o layout ---------- */
-const medeLayout = p => p.evaluate(() => {
+/* ---------- a régua de contraste (T5 e T7): o texto sobre o fundo de verdade (as camadas até a 1ª opaca; um degradê entra
+   com cada parada e vale a pior), como no testar-leilao.mjs ---------- */
+const instalaContraste = p => p.evaluate(() => {
+  if (window.__contraste) return;
   const rgba = c => { const m = (c.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number); return [m[0], m[1], m[2], m[3] == null ? 1 : m[3]]; };
   const sobre = (c, f) => [0, 1, 2].map(i => c[i] * c[3] + f[i] * (1 - c[3])).concat([1]);
   const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
@@ -483,7 +488,11 @@ const medeLayout = p => p.evaluate(() => {
     return lista;
   };
   const op = e => { let o = 1; for (let a = e; a; a = a.parentElement) o *= +getComputedStyle(a).opacity; return o; };
-  const contraste = e => { const c = rgba(getComputedStyle(e).color); c[3] *= op(e); return Math.min(...fundos(e).map(f => cr(sobre(c, f), f))); };
+  window.__contraste = e => { const c = rgba(getComputedStyle(e).color); c[3] *= op(e); return Math.min(...fundos(e).map(f => cr(sobre(c, f), f))); };
+});
+/* ---------- T5 o layout ---------- */
+const medeLayout = async p => { await instalaContraste(p); return p.evaluate(() => {
+  const contraste = window.__contraste;
   const tela = document.querySelector(".screen.is-active") || document.body;
   const vis = e => e && e.offsetParent !== null && e.getBoundingClientRect().width > 0;
   const SEL = [".nego2-club", ".nego2-sub", ".nego2-role", ".nego2-tension span:last-child", ".disp-name", ".disp-row:not(.out) .disp-note", ".disp-bid", ".disp-hint",
@@ -503,7 +512,7 @@ const medeLayout = p => p.evaluate(() => {
     citacao: citacao ? { estilo: getComputedStyle(citacao).fontStyle, texto: citacao.textContent } : null,
     italicos, cont
   };
-});
+}); };
 if (quer("T5")) {
   const res = {};
   for (const tema of ["escuro", "claro"]) {
@@ -524,6 +533,64 @@ if (quer("T5")) {
   confere("T5", "nada em itálico e o contraste ≥ 4,5:1 nos dois temas (o nome, o caixa, a fala, as linhas, a conversa, os botões)",
     res.escuro.italicos.length === 0 && res.claro.italicos.length === 0 && Object.keys(baixos).length === 0 && Object.keys(res.claro.cont).length >= 18,
     { baixos, italicos: res.escuro.italicos.concat(res.claro.italicos), claro: res.claro.cont });
+}
+
+/* ---------- T7 o seletor segmentado no tema claro, em várias telas ---------- */
+// (a régua do T5 no .seg-btn marcado e no não marcado; o escuro conferido pela cor: o degradê verde de sempre e a letra preta)
+async function abreRota(tema, rota) {
+  const cx = await nav.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+  await cx.route(/^https:\/\/www\.gstatic\.com\//, r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+  await cx.addInitScript(() => { try { localStorage.setItem("totalmatch:__edition", "pro"); localStorage.setItem("totalmatch:su_unlocked", "1"); } catch (e) {} });
+  const p = await cx.newPage();
+  p.on("pageerror", e => errosPagina.push(String(e).slice(0, 300)));
+  await p.goto(srv.url + "index.html", { waitUntil: "load" });
+  await p.waitForFunction(() => window.TM && TM.ui && TM.comp && TM.comp.newClubCareer && TM.disp, null, { timeout: 60000 });
+  const ok = await p.evaluate(([tema, rota]) => {
+    const s = TM.storage.settings(); s.theme = tema === "claro" ? "light" : "dark"; TM.storage.saveSettings(s); TM.ui.applyTheme(s.theme);
+    const w = TM.data.world(), meu = w.clubs.find(x => x.name === "Palmeiras");
+    const c = TM.comp.newClubCareer(meu.id, { clubId: meu.id, currency: "eur", injection: 0, coachName: "Teste", coachMode: "create", board: "intermediaria", role: "treinador", allowRestart: false, noSack: false, sackMode: "propostas" });
+    TM.storage.saveCoachCareer(c);
+    if (rota !== "coach-nego-club") { TM.ui.go(rota); return true; }
+    // a negociação com os três tipos (comprar, empréstimo, com opção): o seletor do tipo e o do pagamento
+    for (const cl of w.clubs.filter(x => x.leagueId === meu.leagueId && x.id !== meu.id)) for (const pl of TM.data.clubPlayers(cl.id)) {
+      const st = TM.comp.clubStance(pl);
+      if (st.willLoan && st.willBuyOption && !(pl.age <= 23 && pl.overall >= 84) && !TM.disp.rivalSellerInfo(c, cl.id) && (!TM.fin || TM.fin.clauseMode(pl, st) !== "only")) { TM.ui.go(rota, { pid: pl.id }); return true; }
+    }
+    return false;
+  }, [tema, rota]);
+  await espera(600);
+  await p.waitForFunction(() => document.getAnimations().every(a => a.playState !== "running"), null, { timeout: 5000, polling: 50 }).catch(() => {});
+  await instalaContraste(p);
+  const m = await p.evaluate(() => {
+    const vis = e => e.offsetParent !== null && e.getBoundingClientRect().width > 0 && e.textContent.trim();
+    const bts = [...document.querySelectorAll(".seg-btn")].filter(vis).filter(b => !b.closest(".lei-seg"));
+    const on = bts.filter(b => b.classList.contains("active")), off = bts.filter(b => !b.classList.contains("active"));
+    const min = xs => xs.length ? Math.min(...xs.map(window.__contraste)) : null;
+    const pior = xs => { let r = null; for (const x of xs) { const v = window.__contraste(x); if (!r || v < r.v) r = { v, t: x.textContent.trim().slice(0, 24) }; } return r; };
+    const cs = on[0] && getComputedStyle(on[0]);
+    return { n: bts.length, on: min(on), off: min(off), piorOn: pior(on), piorOff: pior(off), cor: cs ? cs.color : null, fundo: cs ? cs.backgroundImage : null };
+  });
+  await p.screenshot({ path: path.join(PASTA, "t7-" + tema + "-" + rota + ".png"), fullPage: true }).catch(() => {});
+  await cx.close();
+  return Object.assign({ aberta: ok }, m);
+}
+if (quer("T7")) {
+  const ROTAS = ["settings", "quick", "coach-market", "coach-transfers", "coach-nego-club"];
+  const r = { claro: {}, escuro: {} };
+  for (const tema of ["claro", "escuro"]) for (const rota of ROTAS) r[tema][rota] = await abreRota(tema, rota);
+  const ruins = [];
+  for (const tema of ["claro", "escuro"]) for (const rota of ROTAS) {
+    const x = r[tema][rota];
+    if (!x.aberta || x.n < 2 || x.on == null) ruins.push(`${tema} ${rota}: sem o seletor (${x.n})`);
+    else {
+      if (x.on < 4.5) ruins.push(`${tema} ${rota}: o marcado ${x.on}:1 ("${x.piorOn.t}")`);
+      if (x.off != null && x.off < 4.5) ruins.push(`${tema} ${rota}: o não marcado ${x.off}:1 ("${x.piorOff.t}")`);
+    }
+    // o escuro não muda: o degradê verde (#4ade80 → #22c55e) e a letra preta (#050807)
+    if (tema === "escuro" && x.cor && !(x.cor === "rgb(5, 8, 7)" && /rgb\(74, 222, 128\).*rgb\(34, 197, 94\)/.test(x.fundo))) ruins.push(`escuro ${rota}: o marcado mudou (${x.cor}; ${x.fundo})`);
+  }
+  confere("T7", "o seletor segmentado: o marcado e o não marcado ≥ 4,5:1 no tema claro (Config, Jogo rápido, mercado, transferências e negociação) e o escuro igual",
+    ruins.length === 0, { ruins, claro: Object.fromEntries(ROTAS.map(k => [k, [r.claro[k].on, r.claro[k].off]])), escuro: Object.fromEntries(ROTAS.map(k => [k, [r.escuro[k].on, r.escuro[k].off]])) });
 }
 
 /* ---------- T6 nada sobre nada ---------- */

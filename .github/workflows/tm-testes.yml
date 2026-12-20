@@ -23,7 +23,8 @@ name: Total Match — testes
 #               salas antigas jogadas em 3D (testar-salas3d.mjs: o Online de salas e o Duelo do Ultimate pela sessão do Online 3D,
 #               com o WebRTC de verdade no loopback e o quadro de ensaio — item 40 da FILA do GOLAÇO; ~2 min) e a tela da
 #               negociação de compra (testar-negociacao.mjs --tela: o caso do print do dono, cobrir, o noAuction, o Igualar
-#               pedido, o layout e o contraste nos dois temas e o nada sobre nada nas 7 larguras; ~30 s).
+#               pedido, o layout e o contraste nos dois temas, o seletor segmentado do tema claro em 5 telas e o nada sobre
+#               nada nas 7 larguras; ~45 s).
 #               O testar-3d.mjs (o GOLAÇO de verdade) fica fora do CI: roda à mão nos PRs que mexem no pedido do 3D
 #   tm-testes   o nome que o PR mostra: só passa se todos passaram
 # Nenhum teste fala com o Firebase de verdade. O deploy (deploy-pages.yml) não muda.
