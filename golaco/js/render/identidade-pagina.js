@@ -38,17 +38,12 @@ function carregar(url, ms) {
   });
 }
 
-// (item 136) a marca do TM (o logo e o símbolo) em WebP onde o css/tm.css também o usa (o MESMO teste do @supports de lá: o 3D e a
-// tela pedem a mesma imagem, baixada uma vez); sem o image-set com type() (Safari 16.x), o PNG, como o CSS
-const MARCA_WEBP = (() => {
-  try { return typeof CSS !== 'undefined' && CSS.supports('background-image', "image-set(url('x.webp') type('image/webp'))"); } catch (_) { return false; }
-})();
-
-/** A marca do TM: o WebP e, se ele não carregar, o PNG de reserva no tempo que sobrou (≥ 300 ms, como o escudo de reserva). */
+// (item 136) a marca do TM: o WebP onde o css/tm.css o usa (o mesmo @supports: uma imagem só); o PNG se não, ou se ele falhar
 async function carregarMarca(nome, ms) {
-  if (!MARCA_WEBP) return carregar(urlTm(nome + '.png'), ms);
+  let w = false;
+  try { w = CSS.supports('background-image', "image-set(url('x.webp') type('image/webp'))"); } catch (_) { /* PNG */ }
   const t0 = performance.now();
-  return (await carregar(urlTm(nome + '.webp'), ms)) ?? carregar(urlTm(nome + '.png'), Math.max(300, ms - (performance.now() - t0)));
+  return (w && await carregar(urlTm(nome + '.webp'), ms)) || carregar(urlTm(nome + '.png'), w ? Math.max(300, ms - (performance.now() - t0)) : ms);
 }
 
 /** A base dos estádios (só na pro sem jogo neutro); null se falhar ou passar do tempo (o formato: identidade.js). */
