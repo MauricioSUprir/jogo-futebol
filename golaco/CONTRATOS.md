@@ -3927,7 +3927,10 @@ Pedido do dono: "deixa os botões, menu, tudo com a cara do total match". Só DO
   sobrou, ≥ 300 ms). Atenção: o `url()` de uma variável é resolvido a partir da folha que USA o `var()` (o `css/`): quem troca a
   variável fora do `tm.css` usa o endereço absoluto. Mudou o PNG? Rodar o script de novo. Testes: `teste-marca-tm` (navegador, CI:
   M1 o arquivo, M2 a tela em DPR 1, 2 e 3, M3 o atlas e M4 o quadro do Estádio TM de dia e de noite pelos pixels, M5 a reserva;
-  reprova na base) e o `teste-prepartida-tela` E16b–E16d (abaixo, "Tela antes do jogo"); `teste-carga` (`SO_TM_ARQ`).
+  reprova na base). O M3 compara o atlas que cada página desenhou na CARGA (a do WebP × a do PNG de reserva, a do M5): redesenhar a
+  marca na hora do teste não é régua — no Chromium 141 do CI o atlas redesenhado minutos depois da carga com a imagem da página saiu
+  ±75/255 nas bordas reamostradas (3.969 texels) do desenhado com um PNG novo, com o arquivo a 1:1, a tela e o quadro 3D iguais no
+  mesmo job (no Chromium 143 daqui, ±2); os redesenhos ficam num INFO com as regiões do atlas, para separar a causa e o `teste-prepartida-tela` E16b–E16d (abaixo, "Tela antes do jogo"); `teste-carga` (`SO_TM_ARQ`).
 - **`js/tm-cara.js`** (página): título, `theme-color`, ícone, "Total Match" na marca do carregamento (o texto fica para o
   leitor de tela; na tela a logo), o texto do `#girar`; pede os 5 pesos da Inter e (item 125) os 2 da TM Cond, 600 e 800, e,
   quando chegam (ou falham), põe

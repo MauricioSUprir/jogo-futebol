@@ -699,7 +699,8 @@ cartão acima dele), o `teste-comemoracao-tela` H15 dá 0 quadros sobre os outro
 - **Igual na tela** (`teste-marca-tm`): o arquivo decodificado pelo Chromium ±2/255 com o alfa igual; o CSS (o carregamento, o "Gire
   o celular", a abertura do pré-jogo, o placar, o rótulo da escalação) em DPR 1, 2 e 3 ±2/255 (0 pixel acima de 3; o mesmo tamanho
   em px, a mesma nitidez: em DPR 3 o carregamento continua ampliando o logo 1,44×, como antes); o atlas do Estádio TM ±3 no que vai à
-  GPU (0 de 428 mil texels acima de 3); o quadro com o telão e o anel do teto e o aéreo, de dia e de noite, 0–22 pixels acima de
+  GPU (0 de 428 mil texels acima de 3; o atlas da CARGA de cada versão — redesenhado na hora do teste, no Chromium 141 do CI a
+  imagem da página saiu ±75 nas bordas reamostradas, com o arquivo, a tela e o quadro iguais: não é régua); o quadro com o telão e o anel do teto e o aéreo, de dia e de noite, 0–22 pixels acima de
   3/255 (0–0,16% dos pixels da marca; a luz do LED à noite multiplica a cor: máx ±5).
 - **O download com `?tm` até o 3D pronto** (o `teste-prepartida-tela`, crus, nosso servidor + o CDN, como o `teste-carga`):
 
