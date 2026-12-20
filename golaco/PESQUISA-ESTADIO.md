@@ -602,7 +602,7 @@ do tick 0 com as duas escalações e conferem o hash dele antes do 1º passo. Co
 | Factorio, Friday Facts #340, "Deep Desyncs" (https://factorio.com/blog/post/fff-340) | Um valor guardado em cache e não salvo quebrou o determinismo: o jogo carregado não batia com os outros | A volta depois de recarregar (item 44) refaz o mundo do pedido: as escalações do acordo vão no LOG da volta (sem elas, quem recarrega nasce com as do pedido e se separa no passo 0) |
 | O FC 24/25, a escalação antes da partida online | Não achei fonte que diga se o adversário vê a escalação mudada antes do apito nem se o "pronto" volta atrás (as buscas só trouxeram vídeos de como jogar online) | Nada copiado: a escolha (o outro vê a minha mudança na hora, o Pronto é final) segue a v1 da tela (o Pronto final do item 64) e fica com o dono |
 
-**Decisões** (as alternativas no "Depende do dono" NN):
+**Decisões** (as alternativas no "Depende do dono" 80):
 - **Só na sala do Online 3D**: no par do Modo Leilão a escalação é a que o técnico salvou na sala (a mesma do "Simular partida" e do
   2D; a sala tem a tela de escalação dela) — o Personalizar ali faria o 3D jogar com um time e a sala mostrar outro.
 - **O outro vê a minha mudança na hora** (a escalação provisória a cada PRONTO do editor): a Visão tática e as fichas do time dele

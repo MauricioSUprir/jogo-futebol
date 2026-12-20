@@ -2711,7 +2711,7 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   marca em WebP e o custo do TM), 4 das 5 mutações, o O5 de 100 s e o destaque do Sair aos 60 s (item 101); o fundo escuro e desfocado como o do FC, com o
   `pixelRatio` baixo atrás da tela (item 102 — FEITO no #697: parte "O fundo escuro e macio", abaixo); o nome embaixo de cada disco da Visão tática (item 103); o selo
   grande da competição no alto do PC (item 104); o Editar time com a cara da tela (item 105); a "tela cedo", durante o
-  carregamento (item 106 — FEITA no #635: parte "A tela cedo", abaixo); o Personalizar no online (item 107 — FEITO no #___:
+  carregamento (item 106 — FEITA no #635: parte "A tela cedo", abaixo); o Personalizar no online (item 107 — FEITO no #701:
   contrato "Online 1×1", parte "O Personalizar no online"); as FOTOS no lugar do busto
   (feitas no item 31, #615, só a edição pro: abaixo); o clima na linha de informação (a dificuldade entrou no item 33: seção
   "Tempo de jogo e dificuldade"). Nada foi medido
@@ -5650,7 +5650,7 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   valem); no jogo, com pacotes chegando e o outro ainda na tela ou no pré-jogo, o aviso de espera diz "{nome} ainda está antes
   do jogo." / "{nome} ainda está no pré-jogo." no lugar de "A conexão parou". Desde o item 107, o Personalizar também (abaixo).
 - **O Personalizar no online (item 107, 20/12; dono: "faz cara, vai fazendo"; `PESQUISA-ESTADIO.md` §7.5.2; as escolhas no "Depende
-  do dono" NN)**: na sala do Online 3D a tela antes do jogo tem Pronto · Visão tática · Personalizar; cada um edita SÓ o próprio time
+  do dono" 80)**: na sala do Online 3D a tela antes do jogo tem Pronto · Visão tática · Personalizar; cada um edita SÓ o próprio time
   (o Editar time "antes do jogo" de sempre: a edição vira a escalação, nada de substituição) até o PRÓPRIO "Pronto". No par do Modo
   Leilão (`online.simular`) não: a escalação é a que o técnico salvou na sala (a mesma do "Simular partida" e do 2D) — Pronto ·
   Simular partida · Visão tática, como antes. `?personalizar=0` (só no BroadcastChannel dos testes) = a página de antes do item 107.
@@ -5676,7 +5676,7 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
     conferência antes do 1º passo, 67 e 32 ms (a base 72 e 36).
   - **O Pronto é final**: depois dele o Personalizar fica desligado (`aria-disabled`, apagado como o Simular do par; o toque no
     campinho e o Ⓨ não abrem; o PRONTO do editor que chegasse é descartado: `personalizarVale`, `minhaEscalacao`). Mudar depois do
-    Pronto NÃO tira o Pronto (a escolha do "Depende do dono" NN): a fase do pacote só sobe e o outro pode já ter saído.
+    Pronto NÃO tira o Pronto (a escolha do "Depende do dono" 80): a fase do pacote só sobe e o outro pode já ter saído.
   - **Sem a tela** (a reserva; os testes com webdriver): a minha escalação é a do pedido, final já com o 3D pronto (`prontoAcordo`);
     com a do outro chegando (no pré-jogo, antes ou depois da tela dele), o mundo do tick 0 é refeito sem recomeçar nada
     (`trocarMundo(…, {antesDoJogo: true, tick0: true})`: nem o pré-jogo nem o apito; com o editor aberto, quando ele fecha:
