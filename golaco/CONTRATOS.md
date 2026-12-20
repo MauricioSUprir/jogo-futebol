@@ -1559,7 +1559,11 @@ quadro() ─ rodarPasso ──▶ passoPartida(m, entrada, acoes)
 - `tools/teste-custo.mjs`: razão partida ÷ treino no mesmo processo (média e p95 ≤ 2,5×; nenhum passo > 50 ms — acima de
   20 ms de parede, vale a CPU do fio principal: `process.threadCpuUsage`, sem a espera do escalonador nem os fios de fundo).
 - `tools/teste-desempenho-celular.mjs` (navegador): Chromium 844×390, Média, CPU 4×, 30 s de partida demo; CPU por quadro
-  sem a GPU p95 ≤ 6 ms e média ≤ 3 ms.
+  sem a GPU p95 ≤ 6 ms e média ≤ 3 ms. A comemoração do gol POR FASE (item 128 e T1 do "Depende do dono" 44, a escolha
+  recomendada; nada muda para quem joga): os quadros da cena sozinha (a simulação segurada) com a régua do jogo — média ≤ a do
+  jogo, p95 ≤ o do jogo + 1 ms —; os 149 passos até a saída (o gol + 149: o mundo, a pose dos 22 com o mocap e o anel do replay,
+  E a cena) com a régua do jogo + a cena — p95 ≤ o do jogo + 1 ms + o da cena sozinha (a média informada: o 1º quadro da cena e o
+  lance guardado no gol pesam nela) —; a meta de antes (o quadro todo ≤ p95 do jogo + 1 ms) fica informada.
 - Otimização da lógica: o hash da PARTIDA tem de ficar igual antes e depois (além do `hash-igual` do treino):
   `node tools/hash-partida.mjs` (repositório × HEAD; `--ref <commit>` ou `--base <pasta js>`): partidas inteiras IA × IA e
   com humano aleatório (botões de defesa e uma edição do time), `hashMundo` a cada 300 passos nas duas cópias da lógica.
@@ -2673,7 +2677,14 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   conferências até ~1200 passos (≥ 20 em comum).
   Fora do teste por enquanto (item 101): o tempo até a tela e do Jogar ao 1º plano (E8; desde o item 106 o E26a cobra, no
   Chromium sem GPU, a tela ≤ 1,5 s depois da navegação e pintada antes de a cena 3D nascer — o celular de verdade continua de
-  fora), o download com `?tm` e 4 das 5 mutações da especificação.
+  fora) e 4 das 5 mutações da especificação. **O download com `?tm` até o 3D pronto (item 136; "Depende do dono" 44 T2 e 79)**: a
+  meta da especificação (≤ 3,85 MB) e a que o dono escolheu em 01/12 (a pública ≤ 4,0 MB, com ela a 4,14) não cabem desde o Estádio
+  TM (02/12: +0,28 MB só nele; a página sem `?tm` com a tela já está em 4,09 MB). O `teste-prepartida-tela` cobra (crus, nosso
+  servidor + o CDN, como o `teste-carga`): E16b a marca do TM em WebP — nenhum PNG dela e ≤ 45 KB, na pública e na pro —; E16c o
+  CUSTO DO TM na pública — o que o `?tm` baixa a mais que a página sem ele (o 'com' do E16, a mesma tela) ≤ 0,5 MB, a cara do TM
+  e o Estádio TM; o download comum fica com o `teste-carga` (provisório: "Depende do dono" 79) —; E16d INFO a pública contra os
+  4,0 MB e a pro (a versão de teste). Medido (b3d79faf → PR): pública 4,632 → 4,540 MB, o custo do TM 0,541 → 0,448 MB, a pro
+  6,32 → 6,23 MB, a marca 135,6 → 39,1 KB.
 - **Testes**: `teste-prepartida` (Node, padrão: L1 o layout da maquete medida em 11 telas × 6 formações, L2 a Visão tática sem
   encosto, L3 a linha de informação, L4 o árbitro, L5 a edição → times, L6 os dados por modo, L7 a pureza e o fecho);
   `teste-prepartida-tela` (navegador, CI e deploy; `--so pc,cel,telas,modos,pad,tm,online,carga`, `--raiz` mede a base, `--espera <s>`
@@ -2692,8 +2703,8 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   do toque com o quadro preso 3,6 s) e R4* (a reserva com o "Simular partida" no canto, sem encostar no texto da abertura); os
   quatro R reprovam antes da revisão (212ec359); `teste-ponte-tm` P9; `teste-carga` (`SO_COM_TELA`).
 - **Fica** (fora da v1, anotado; FILA itens 100–107 e "Depende do dono" 19): o tempo do `teste-prepartida-tela` no
-  `tempos-ci.mjs` (600 s, estimado aqui; item 100); as metas da especificação que não entraram no teste — E8, o E16 com `?tm`, 4
-  das 5 mutações, o O5 de 100 s e o destaque do Sair aos 60 s (item 101); o fundo escuro e desfocado como o do FC, com o
+  `tempos-ci.mjs` (600 s, estimado aqui; item 100); as metas da especificação que não entraram no teste — E8, o E16 com `?tm` (desde o item 136, o E16b–E16d: a
+  marca em WebP e o custo do TM), 4 das 5 mutações, o O5 de 100 s e o destaque do Sair aos 60 s (item 101); o fundo escuro e desfocado como o do FC, com o
   `pixelRatio` baixo atrás da tela (item 102 — FEITO no #697: parte "O fundo escuro e macio", abaixo); o nome embaixo de cada disco da Visão tática (item 103); o selo
   grande da competição no alto do PC (item 104); o Editar time com a cara da tela (item 105); a "tela cedo", durante o
   carregamento (item 106 — FEITA no #635: parte "A tela cedo", abaixo); o Personalizar no online (item 107, decisão do
@@ -3767,7 +3778,8 @@ com o estádio achado); o código dos módulos de sempre cresce ~3 KB (`render/e
   `estadios[chave]`.
 - **`render/identidade-pagina.js`**: na pro sem jogo neutro a base é baixada JUNTO com identidade.js (`fetch`, tempo limite
   `ESPERA_BASE_MS` 2,5 s, abortado; falhou, passou do tempo ou fora do formato = como a pública, `motivo` 'sem-base'); no
-  estádio genérico, `estadio.simboloImg` = o símbolo do TM (`assets/tm/simbolo.png`, o do placar) decodificado junto com os
+  estádio genérico, `estadio.simboloImg` = o símbolo do TM (`assets/tm/simbolo.webp`, o do placar; o PNG de reserva desde o item
+  136: parte "A marca do TM em WebP") decodificado junto com os
   escudos; no estádio real, `identidade.estilos` = o módulo `render/fachada-estilos.js` e `arquibancada.corCadeira` = a
   `corCadeiraReal` dele (import dinâmico: sem `?tm` pro nada disso é baixado; falhou = o Estádio Golaço nas cores do estádio,
   com o anel inteiro e as letras do mosaico).
@@ -3895,15 +3907,27 @@ Pedido do dono: "deixa os botões, menu, tudo com a cara do total match". Só DO
   #22c55e/#4ade80, texto #eef5f0, fraco #8a9d90, botão principal em pílula com `linear-gradient(120deg,#34d572,#1fae55)`,
   cartões com raio 14–18 px e borda fina, segmentados separados). Variáveis `--tm-*` para peças novas; as do GOLAÇO
   (`--verde`, `--preto`, `--fonte`...) apontam para as do TM. Fonte `'Inter TM'` (nome próprio: a "Inter" do `.faixa-subst`
-  não baixa nada sem `?tm`), em `assets/tm/fontes` (OFL). Logo do TM no placar (`assets/tm/simbolo.png`), no carregamento,
-  na abertura do pré-jogo, na tela "Gire o celular" (`assets/tm/logo.png`), no título da pausa/ajuda/editor e ao lado de
-  "Escalação". Sem itálico nem inclinação: o GOL! e a vinheta do replay têm `@keyframes tm-*` retos, ligados só em
+  não baixa nada sem `?tm`), em `assets/tm/fontes` (OFL). Logo do TM no placar (`--tm-simbolo`: `assets/tm/simbolo.webp`), no
+  carregamento, na abertura do pré-jogo, na tela "Gire o celular" (`--tm-logo`: `assets/tm/logo.webp`), no título da
+  pausa/ajuda/editor e ao lado de "Escalação" (os PNGs de reserva: parte "A marca do TM em WebP", abaixo). Sem itálico nem inclinação: o GOL! e a vinheta do replay têm `@keyframes tm-*` retos, ligados só em
   `prefers-reduced-motion: no-preference`. **Item 125 (05/11)**: a regra antiga "nada condensado" mudou — a TM Cond (Barlow
   Condensed, a letra da carta do TM; o `--f-disp`) nos títulos, itens de menu, números, nomes e siglas, com e sem `?tm`; o texto
   corrido continua na Inter TM; nada itálico nem inclinado (contrato "Sistema tipográfico"; registrado no cabeçalho do `tm.css`).
   O que o jogo MEDE fica igual: peso/espaçamento dos nomes dos botões de toque,
   alturas de 48 px. Celular deitado (360–480 px de altura): a faixa do intervalo/fim desce para baixo do lugar do aviso
   (ancorada pelo topo; com a linha ENTRA/SAI no topo, mais 42 px).
+- **A marca do TM em WebP (item 136, "Depende do dono" 44 T2 e 79; `PESQUISA-ESTADIO.md` §7.8)**: o logo e o símbolo em
+  `assets/tm/logo.webp` (32 KB; o PNG 114) e `simbolo.webp` (7 KB; o PNG 21), feitos por `tools/marca-tm-webp.py` a partir dos PNGs:
+  o MESMO tamanho em px (a nitidez igual em toda densidade), WebP sem perda com o ruído de ±1–2 do branco e do verde OPACOS tirado —
+  o alfa e as bordas suavizadas bit a bit iguais, ≤ 2/255 na tela. Os PNGs ficam de RESERVA: no `css/tm.css` as variáveis
+  `--tm-logo`/`--tm-simbolo` começam no PNG e um `@supports (background-image: image-set(… type('image/webp')))` as troca por
+  `image-set(url(webp) type('image/webp'), url(png) type('image/png'))` (o navegador sem o `type()` — Safari 14–16.x, Chrome ≤ 112 —
+  fica com o PNG); o `render/identidade-pagina.js carregarMarca` e o ícone do `js/tm-cara.js` pedem a MESMA imagem que o CSS (o
+  mesmo teste, pelo `CSS.supports`: a marca baixada uma vez em todo navegador) e o 3D cai no PNG se o WebP não carregar (no tempo que
+  sobrou, ≥ 300 ms). Atenção: o `url()` de uma variável é resolvido a partir da folha que USA o `var()` (o `css/`): quem troca a
+  variável fora do `tm.css` usa o endereço absoluto. Mudou o PNG? Rodar o script de novo. Testes: `teste-marca-tm` (navegador, CI:
+  M1 o arquivo, M2 a tela em DPR 1, 2 e 3, M3 o atlas e M4 o quadro do Estádio TM de dia e de noite pelos pixels, M5 a reserva;
+  reprova na base) e o `teste-prepartida-tela` E16b–E16d (abaixo, "Tela antes do jogo"); `teste-carga` (`SO_TM_ARQ`).
 - **`js/tm-cara.js`** (página): título, `theme-color`, ícone, "Total Match" na marca do carregamento (o texto fica para o
   leitor de tela; na tela a logo), o texto do `#girar`; pede os 5 pesos da Inter e (item 125) os 2 da TM Cond, 600 e 800, e,
   quando chegam (ou falham), põe
@@ -8535,8 +8559,8 @@ marca TM, 4 telões nos cantos e a praça da entrada com a marca, vista no pré-
 DESENHO: placas, gols, túnel e bancos são os de `config.js`; `fecho-hash --diff` 0; `hash-igual` e `hash-partida` IGUAIS.
 - **Onde vale**: com `?tm` e o Estádio Total Match de hoje (`identidade.js`: a edição pública, o jogo neutro, a base que não veio e
   o estádio fora dela — `ident.estadio.real` false). `render/identidade-pagina.js` baixa, só aí e por `import()`, `estadio-tm.js`,
-  `render/estadio-tm.js` (com `render/estadio-generico.js` e `estadio-generico.js`, os da forma genérica) e `assets/tm/logo.png`
-  (`ident.estadio.logoImg`; o símbolo já vinha: `simboloImg`) e liga a planta (`ident.forma3d = {planta, real}`,
+  `render/estadio-tm.js` (com `render/estadio-generico.js` e `estadio-generico.js`, os da forma genérica) e `assets/tm/logo.webp`
+  (`ident.estadio.logoImg`; o PNG de reserva desde o item 136; o símbolo já vinha: `simboloImg`) e liga a planta (`ident.forma3d = {planta, real}`,
   `ident.estadio.tm = true`). `?estadioTM=0` volta ao Estádio Golaço com o nome do TM. **Sem `?tm` nada muda** (o download do
   `teste-carga`: nenhum arquivo novo; `render/identidade-pagina.js` +0,9 KB e `render/campo.js` +32 B, a cola). Alternativa (o
   "Depende do dono" 57): o mesmo estádio também sem `?tm`.
