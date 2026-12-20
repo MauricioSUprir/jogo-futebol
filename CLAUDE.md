@@ -96,7 +96,7 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   compara cada chute fora do canto com a referência GRAVADA da main (`tools/dados/chutes-ref.json`): mudança DE PROPÓSITO
   no chute fora do canto = regravar com `--gravar-referencia <pasta js>` e dizer no PR.
   **Dono, 13/12: "faz o f"** — a categoria F inteira aprovada (itens 80, 87, 95, 99, 102, 112, 116, 117, 118, 120 e 121) e FEITA
-  no mesmo dia (#693–#698); o 136 da B e o 107 da H continuam esperando o aval dele.
+  no mesmo dia (#693–#698); o 136 da B e o 107 da H aprovados em 20/12 ("faz cara, vai fazendo").
   **Dono, 23/10: a fila por CATEGORIAS** (A–I da FILA.md; a D FEITA em 26/10, #524–#550): ele diz qual categoria fazer e nada começa sem o aval dele
   ("tem algumas coisas a mais que vou te sinalizar, que vc só cmc dps do meu aval"). Os pedidos de 23/10 são os itens 57–66:
   impedimento pelas partes do corpo (B), pausa igual à do FIFA (58 FEITO, #602), minimapa embaixo e nome do condutor nos cantos (59 e 60 FEITOS, #598), a tela antes do jogo no nível do EA FC com a cara do TM (64), a mira das bolas paradas minimalista com uma curva boa (65), a câmera que acompanha a bola e mostra a área (66 FEITO, #600) (F),
@@ -332,8 +332,6 @@ do dono (Docker Compose), fora do Pages — ver a seção "LIFE OS" no fim.
   quando tudo estiver pronto; nas mensagens de andamento, só estimativa.
 - **Urgente:** melhora extrema dos gráficos no celular (qualidade baixa/média) — ENTREGUE no PR #639 (20/11; item 45 da FILA); falta
   o minuto do dono com `?perf=1` num celular de verdade ("Depende do dono" 30).
-- **PRIMEIRA COISA na próxima sessão:** gerar os rostos com o dono pelo ChatGPT (pedido em
-  `tools/rostos/pedido-chatgpt.txt`, lotes 02–35, pasta do Drive "GOLAÇO – rostos") e colocar no jogo.
 - **Jogador tem que ser um modelo humano 3D realista inteiro** (corpo e cabeça com formato de
   verdade, esqueleto, mocap). Nada de foto "colada" em cabeça/corpo de peças geométricas — o dono
   achou péssimo. O rosto é a pele da cabeça do modelo (UV), não um adesivo.
@@ -772,6 +770,16 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   - `import()` resolvido mas preso atrás de tarefas longas perde a corrida para o relógio: uma volta de tarefas antes da reserva;
   - no renderizador por software, a tela DOM à vista disputa o processo da GPU com a montagem do 3D (tirar animações, camada
     própria e contexto WebGL antes não mudaram nada).
+- **A marca do TM em WebP (item 136, T1/T2 do "Depende do dono" 44, PR #699; contrato "Ponte com o Total Match", parte "A marca do
+  TM em WebP"; `PESQUISA-ESTADIO.md` §7.8)**: o logo e o símbolo em WebP sem perda, o mesmo tamanho em px (`tools/marca-tm-webp.py`:
+  o ruído de ±1–2 do branco e do verde opacos tirado, as bordas iguais; 114 → 32 KB e 21 → 7 KB; mudou o PNG, rodar de novo); os
+  PNGs de reserva pelo `@supports` com o `image-set()` + `type()` no `tm.css`; o 3D (`identidade-pagina.js carregarMarca`) e o ícone
+  pedem a mesma imagem que o CSS. Teste `teste-marca-tm` (CI: a tela em DPR 1, 2 e 3 e o Estádio TM de dia e de noite pelos
+  pixels). O `teste-prepartida-tela` reprova pela marca em WebP (E16b) e pelo custo do TM, pública − sem `?tm` ≤ 0,5 MB (E16c,
+  provisório: "Depende do dono" 79 — os 4,0 MB de 01/12 não cabem desde o Estádio TM; a pública 4,54 MB, a sem `?tm` 4,09). O
+  `teste-desempenho-celular` mede a comemoração por fase (a cena sozinha com a régua do jogo; os 149 passos com a do jogo + a
+  cena). Lição: o `url()` de uma variável CSS é resolvido a partir da folha que USA o `var()` — quem troca a variável fora dela usa
+  o endereço absoluto.
 - **O fundo escuro e macio** (item 102, categoria F, PR #697; contrato "Tela antes do jogo (item 64)", parte "O fundo escuro e macio (item 102)"; `PESQUISA-ESTADIO.md` §7.5.1; as escolhas no "Depende do dono" 77): só desenho (fecho 0, hashes IGUAIS). Com a tela antes do jogo À VISTA, o 3D atrás dela desenha num buffer de pixel ratio 0,5 (`render/cena.js definirTetoPixel`, `main.js escalaFundo`/`tetoFundo`; `?fundoPr=<v>`, 0 desliga), ampliado pelo navegador — o desfoque de graça, sem passada nem render target —, e o véu ganha a vinheta que abraça o campinho (`.pp-veu::after`, a elipse pelos `--vx/--vy/--vrx/--vry` do layout). Com a pausa, a Ajuda, o editor ou um submenu do Livre por cima e depois do Jogar, o pixel ratio da qualidade. Teste `teste-prepartida-tela` E28 (`--so fundo`). Lições: o canvas WebGL redimensionado volta LIMPO — a troca vem antes do desenho do MESMO quadro (o laço da tela desenha a 30 qps: a troca fura o ritmo) e o teste confere por quadro do navegador (o tempo do rAF) se a última volta terminou com o canvas redimensionado e sem desenho; o buffer só muda nas TROCAS, nunca por quadro (o Safari do iOS já vazou memória com o canvas WebGL redimensionado a cada quadro); uma vinheta de elipse fixa deixa os lados do campinho claros no PC (o campinho é estreito no 16:9): a elipse vem do bloco do campinho.
 - **Replay** (pedidos de 11/10: "o replay não funciona"; "no impedimento, o replay mostra a linha"; `PESQUISA-ESTADIO.md`
   §9, contrato "Replay" no CONTRATOS.md, `config.js REPLAY`): `render/replay-anel.js` (puro) grava os últimos 10 s do que
@@ -2260,6 +2268,17 @@ O Chromium headless não passa pelo proxy: os testes usam `tools/cdn-route.mjs`
   (7 larguras; tem que dar 0).
 - Antes de publicar: `python3 ferramentas/conferir-estilos.py` (botão sem estilo = visual padrão do
   navegador) e versão nova em `index.html` (`?v=NNN`) + `sw.js` (`total-match-vNNN`).
+- **A negociação de compra com concorrência** (dono, 20/12, com o print: "NÃO FAZ SENTIDO" — o vendedor fechava por € 660 mil
+  com a Chapecoense oferecendo € 690 mil; TM v411, PR #700): o vendedor NUNCA fecha com você por menos que a melhor proposta viva de
+  um concorrente (`js/disputa.js respostaCompra`/`melhorProposta`/`cobertura`; `coach.js renderBuy/doOffer`): com um concorrente igual
+  ou acima e no pedido, ele manda cobrir (o botão "Cobrir: <o próximo valor acima NA TELA>"); o concorrente cobre de novo até o
+  teto; quem não entra em leilão dá a oferta final UMA vez e cobri-la fecha; cobrir não gasta paciência; perder o jogador segue em
+  1,15× o seu lance; o "Igualar pedido" leva ao valor que fecha; depois do "Fechado" os adoçantes, as parcelas e a troca travam.
+  Na venda: a oferta final não sobe nem repete, "cobriu" só acima da proposta da mesa, o "Aceitar" avisa quem paga mais (a escolha
+  é sua). A tela: o tipo de negócio com uma opção vira texto, o pagamento numa linha, a fala do clube sem itálico e com o nome dele;
+  o seletor segmentado (`.seg-btn`) e os adoçantes ≥ 4,5:1 no tema claro em todo o TM. Teste `ferramentas/testar-negociacao.mjs`
+  (Node N1–N8 e `--tela` T0–T7, no `tm-testes.yml`; o `dado` da disputa trocável); `testar-sobreposicao.mjs` com a rota `nego`.
+  Fica: o empréstimo não foi revisto; a recusa do rival no `Math.random`.
 - **Viverde FC** (dono, 15/10; `js/viverde.js`): time especial nas duas edições, com o elenco do dono (17 jogadores; posições
   declaradas sem perder nota — `posicoes`/`notaPos`/`todas`, lidas em `competitions.js`), no jogo rápido (seção "Especiais"
   do seletor) e na carreira (botão na entrada da Master League; entra no lugar de um clube da liga — customClub com

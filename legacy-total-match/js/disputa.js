@@ -20,6 +20,17 @@
   function isRival(c, id) { return areRivals(c.teamId, id); }
   function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function budgetOf(id) { var r = rating(id); return r >= 87 ? 180 : r >= 84 ? 120 : r >= 81 ? 80 : r >= 78 ? 50 : r >= 75 ? 30 : r >= 72 ? 16 : r >= 68 ? 8 : 4; }
+  // o "dado" de cada reação da disputa: 0–99, estável pela chave (jogador, clube, rodada, valor). Fica no TM.disp para os
+  // testes trocarem (ferramentas/testar-negociacao.mjs); o jogo usa sempre este.
+  function dado(chave) { return API.dado(chave); }
+  // o menor valor que APARECE na tela acima de v: o dinheiro é arredondado na tela (mil abaixo de € 1M, 0,1M até € 10M,
+  // 1M daí para cima), e um lance 4% maior podia aparecer igual ("Ofereço € 12M" e "cobriu a sua proposta: € 12M")
+  function acimaNaTela(c, v) {
+    var g = v >= 10 ? 1 : v >= 1 ? 0.1 : 0.01;
+    var x = R(Math.floor(v / g + 1e-9) * g + g);
+    for (var i = 0; i < 40 && money(c, x) === money(c, v); i++) x = R(x + g);
+    return x;
+  }
   function leagueOf(id) { var cl = TM.data.club(id); return cl ? cl.leagueId : null; }
   // o clube precisa MESMO de alguém nessa posição? Sem necessidade, ninguém
   // entra numa disputa só para atrapalhar.
@@ -88,22 +99,26 @@
     off.race = { suitors: suitors, round: 0 };
     return off.race;
   }
-  // avança a disputa depois de uma contraproposta sua (ask = valor pedido)
+  // avança a disputa depois de uma contraproposta sua (ask = valor pedido). As notícias também entram na conversa da
+  // proposta (off.history), na ordem: a sua contraproposta, a resposta de quem está na mesa e então a disputa.
   function raceRound(c, n, p, ask) {
     var off = n.offer, race = ensureRace(c, n, p); if (!race) return [];
     race.round++;
     var news = [];
+    var mesa = off.fee || 0, quem = (TM.data.club(off.buyerId) || {}).name;
     race.suitors.forEach(function (s) {
       if (s.stance === "out") return;
-      var h = hash("rr" + p.id + s.id + race.round + Math.floor(ask * 100));
+      var d = dado("rr" + p.id + s.id + race.round + Math.floor(ask * 100));
       if (s.stance === "watch") {
         // observando: pode entrar na disputa se o preço ainda couber
-        if (ask <= s.ceil * 0.9 && (h % 100) < 40) {
+        if (ask <= s.ceil * 0.9 && d < 40) {
           s.stance = "in"; s.bid = R(Math.min(s.ceil, ask * 0.97));
           news.push({ kind: "entrou", s: s, text: s.name + " entrou na disputa por " + p.name + " e ofereceu " + money(c, s.bid) + "." });
         }
         return;
       }
+      // oferta final: não sobe nem repete o aviso (antes a "oferta final" subia e voltava a ser anunciada a cada contraproposta)
+      if (s.stance === "final") return;
       // na disputa
       if (ask > s.ceil) {
         s.stance = "out";
@@ -112,18 +127,26 @@
       }
       if (s.noAuction) {
         s.stance = "final"; s.bid = R(Math.min(s.ceil, Math.max(s.bid, ask * 0.95)));
-        news.push({ kind: "ultimato", s: s, text: s.name + " avisou que NÃO entra em leilão: oferta final de " + money(c, s.bid) + " por " + p.name + "." });
+        news.push({ kind: "ultimato", s: s, text: s.name + " avisou que não entra em leilão: a oferta final é de " + money(c, s.bid) + " por " + p.name + "." });
         return;
       }
-      if ((h % 100) < 62) {
+      if (d < 62) {
         var novo = R(Math.min(s.ceil, Math.max(s.bid * 1.08, ask * 0.98)));
-        if (novo > s.bid) { s.bid = novo; news.push({ kind: "subiu", s: s, text: s.name + " cobriu e ofereceu " + money(c, s.bid) + " por " + p.name + "." }); }
-      } else if ((h % 100) > 92) {
+        // "cobriu" só quando passa da proposta de quem está na mesa; abaixo dela, o clube só subiu a dele
+        if (novo > s.bid) {
+          s.bid = novo;
+          news.push({ kind: "subiu", s: s, text: novo > mesa && quem
+            ? s.name + " cobriu a proposta do " + quem + ": " + money(c, s.bid) + " por " + p.name + "."
+            : s.name + " subiu a oferta por " + p.name + " para " + money(c, s.bid) + "." });
+        }
+      } else if (d > 92) {
         s.stance = "out";
         news.push({ kind: "saiu", s: s, text: s.name + " saiu da disputa por " + p.name + "." });
       }
     });
     if (news.length) {
+      if (off.history) news.forEach(function (x) { off.history.push({ who: "info", text: x.text, tone: "" }); });
+      while (off.history && off.history.length > 30) off.history.shift();
       var t = news.map(function (x) { return x.text; }).join(" ");
       TM.notify.push(c, { icon: "⚔️", title: "Disputa por " + p.name, news: true, text: t });
       try { if (TM.social && TM.social.marketPost) TM.social.marketPost(c, { name: p.name, ov: p.overall, toName: news[0].s.name, fromName: (TM.data.club(c.teamId) || {}).name, free: true, val: 0 }); } catch (e) {}
@@ -160,27 +183,41 @@
     });
     return { suitors: suitors, round: 0, lost: null };
   }
-  // reage à sua proposta; devolve eventos e, se o alvo foi perdido, { lost: clube }
+  // reage à sua proposta (myBid); devolve as notícias, na ordem, e, se o alvo foi perdido, race.lost = o clube.
+  // Como num leilão: quem já está ACIMA da sua proposta espera (ninguém cobre um lance menor que o próprio); quem está
+  // abaixo pode cobrir, até o teto; quem avisou que não entra em leilão dá a oferta final uma vez e não sobe mais.
   function buyRound(c, p, race, myBid, sellClub) {
     race.round++;
     var news = [];
+    var desafio = race.desafio; race.desafio = null;   // quem o vendedor mandou você cobrir na rodada de antes
     race.suitors.forEach(function (s) {
       if (s.stance === "out" || race.lost) return;
-      var h = hash("br" + p.id + s.id + race.round + Math.floor(myBid * 100));
+      var d = dado("br" + p.id + s.id + race.round + Math.floor(myBid * 100));
       if (s.stance === "watch") {
         // entrar no meio da disputa é raro: só quem precisa do setor e vê preço baixo
         var chEnt = (s.precisa ? 14 : 5);
-        if (myBid <= s.ceil * 0.8 && (h % 100) < chEnt) { s.stance = "in"; s.bid = R(Math.min(s.ceil, myBid * 1.05)); news.push(s.name + " entrou na disputa e ofereceu " + money(c, s.bid) + "."); }
-        else if ((h % 100) > 92) { s.stance = "out"; news.push(s.name + " avisou que não vai entrar na disputa."); }
+        if (myBid <= s.ceil * 0.8 && d < chEnt) { s.stance = "in"; s.bid = R(Math.min(s.ceil, Math.max(myBid * 1.05, acimaNaTela(c, myBid)))); news.push(s.name + " entrou na disputa e ofereceu " + money(c, s.bid) + "."); }
+        else if (d > 92) { s.stance = "out"; news.push(s.name + " avisou que não vai entrar na disputa."); }
         return;
       }
+      // oferta final: fica como está e não repete o aviso (antes o aviso voltava a cada proposta sua)
+      if (s.stance === "final") return;
       if (myBid > s.ceil) { s.stance = "out"; news.push(s.name + " desistiu: a disputa passou do teto deles."); return; }
-      if (s.noAuction) { s.stance = "final"; news.push(s.name + " avisou que não entra em leilão e manteve " + money(c, s.bid) + "."); return; }
+      if (s.noAuction) { s.stance = "final"; news.push(s.name + " avisou que não entra em leilão: a oferta final é de " + money(c, s.bid) + "."); return; }
+      if (s.bid > myBid) return;
       // cobrir custa caro: quanto mais perto do teto, menos vontade de subir
       var espaco = (s.ceil - s.bid) / Math.max(0.01, s.ceil);
       var chCob = Math.round(18 + espaco * 45) + (s.precisa ? 10 : 0);
-      if ((h % 100) < chCob) { var novo = R(Math.min(s.ceil, Math.max(s.bid * 1.08, myBid * 1.04))); if (novo > s.bid) { s.bid = novo; news.push(s.name + " cobriu a sua proposta: " + money(c, s.bid) + "."); } }
-      else if (race.round >= 3 && (h % 100) > 88) { s.stance = "out"; news.push(s.name + " saiu da disputa e foi atrás de outro nome."); }
+      var subiu = false;
+      if (d < chCob) {
+        // o lance novo aparece ACIMA do seu na tela (ou igual, quando o teto não deixa passar)
+        var novo = R(Math.min(s.ceil, Math.max(s.bid * 1.08, myBid * 1.04, acimaNaTela(c, myBid))));
+        if (novo > s.bid) {
+          s.bid = novo; subiu = true;
+          news.push(s.name + (money(c, novo) === money(c, myBid) ? " igualou a sua proposta: " : " cobriu a sua proposta: ") + money(c, s.bid) + ".");
+        }
+      } else if (race.round >= 3 && d > 88) { s.stance = "out"; news.push(s.name + " saiu da disputa e foi atrás de outro nome."); return; }
+      if (!subiu && desafio === s.id) news.push(s.name + " não cobriu a sua proposta.");
     });
     // o clube dono pode fechar com quem pagar bem mais que você
     var best = null;
@@ -201,6 +238,63 @@
       } catch (e) {}
     }
     return news;
+  }
+  // a melhor proposta VIVA de um concorrente ("na disputa" ou "oferta final")
+  function melhorProposta(race) {
+    var best = null;
+    ((race && race.suitors) || []).forEach(function (s) { if ((s.stance === "in" || s.stance === "final") && s.bid > 0 && (!best || s.bid > best.bid)) best = s; });
+    return best;
+  }
+  // o pedido do vendedor para a proposta que você monta: o preço menos os adoçantes e o jogador incluído na troca
+  function pedidoEfetivo(asking, o) {
+    o = o || {};
+    return Math.max(0.05, Math.round((asking * (1 - (o.desconto || 0)) - (o.troca || 0)) * 100) / 100);
+  }
+  // quanto você precisa oferecer para passar a proposta do concorrente s: o próximo valor acima do dele na tela
+  function cobertura(c, s) { return acimaNaTela(c, s.bid); }
+
+  /* A RESPOSTA do vendedor à sua proposta de compra, depois de a concorrência reagir (buyRound).
+     Regra (dono, 20/12: "o clube fechou com quem ofereceu menos"): o vendedor nunca fecha com você por menos que a melhor
+     proposta viva de um concorrente. Com um concorrente igual ou acima da sua proposta e no pedido (≥ 93% dele), o vendedor
+     manda cobrir; cobrir NÃO gasta a paciência nem conta como rodada (o vendedor não se cansa de um leilão a favor dele).
+     est = { asking, patience, rounds } muda aqui: a paciência, o pedido no "perto" e as rodadas.
+     o = { bid, desconto (os adoçantes), troca (o valor do jogador incluído), race, adocantes (true = com adoçantes) }.
+     Devolve { tipo: "fechado" | "cobrir" | "perto" | "encerra" | "baixo", texto, tom, valor (o botão), s (o concorrente) }. */
+  function respostaCompra(c, p, sellClub, est, o) {
+    var ea = pedidoEfetivo(est.asking, o), minimo = ea * 0.93;
+    var top = melhorProposta(o.race);
+    if (top && top.bid >= o.bid && top.bid >= minimo) {
+      if (o.race) o.race.desafio = top.id;
+      var v = money(c, top.bid), igual = v === money(c, o.bid);
+      return { tipo: "cobrir", tom: "", valor: cobertura(c, top), s: top,
+        texto: top.stance === "final"
+          ? "O " + top.name + " fez uma oferta final de " + v + (igual ? ", o mesmo que você" : "") + ". Cubra e o jogador é seu."
+          : "O " + top.name + " ofereceu " + (igual ? "o mesmo que você, " : "") + v + ". Quem pagar mais leva: cubra a proposta deles." };
+    }
+    if (o.bid >= minimo) {
+      return { tipo: "fechado", tom: "happy",
+        texto: "Fechado! " + p.name + " é seu por " + money(c, o.bid) + (o.adocantes ? " (com os adoçantes)" : "") + ". Agora acerte com o jogador." };
+    }
+    est.rounds = (est.rounds || 0) + 1;
+    if (o.bid >= ea * 0.78 && est.patience > 0) {
+      est.patience--;
+      est.asking = R((est.asking + o.bid) / 2);
+      // o novo pedido nunca fica abaixo do que passa o concorrente (senão "chegue a X" com outro clube pagando mais que X)
+      if (top) {
+        var piso = cobertura(c, top), sem = 1 - (o.desconto || 0);
+        if (pedidoEfetivo(est.asking, o) < piso && sem > 0) est.asking = Math.ceil((piso + (o.troca || 0)) / sem * 100 - 1e-6) / 100;
+      }
+      var alvo = pedidoEfetivo(est.asking, o);
+      // com um concorrente na disputa, "e fechamos" seria promessa: ele ainda pode cobrir
+      var ativo = ((o.race && o.race.suitors) || []).some(function (s) { return s.stance === "in" && s.bid > 0; });
+      return { tipo: "perto", tom: "", valor: alvo,
+        texto: "Estamos perto... chegue a " + money(c, alvo) + (ativo ? "." : " e fechamos.") };
+    }
+    if (est.rounds >= 7 || est.patience <= 0) {
+      return { tipo: "encerra", tom: "angry", texto: "Encerramos a conversa por ora. Volte com uma proposta melhor." };
+    }
+    est.patience--;
+    return { tipo: "baixo", tom: "angry", texto: "Ainda está bem abaixo do que pedimos (" + money(c, ea) + ")." };
   }
 
   /* ---------- UI ---------- */
@@ -258,9 +352,12 @@
     return { club: cl, line: "Vender para o " + (cl ? cl.name : "rival") + " vai revoltar a torcida. Só aceite por um valor muito acima do normal." };
   }
 
-  TM.disp = {
+  var API = TM.disp = {
     suitorsFor: suitorsFor, ensureRace: ensureRace, raceRound: raceRound, bestSuitor: bestSuitor,
     buyRace: buyRace, buyRound: buyRound, panel: panel, interestPanel: interestPanel,
-    isRival: isRival, areRivals: areRivals, rivalSellerInfo: rivalSellerInfo, rivalBuyerInfo: rivalBuyerInfo
+    isRival: isRival, areRivals: areRivals, rivalSellerInfo: rivalSellerInfo, rivalBuyerInfo: rivalBuyerInfo,
+    melhorProposta: melhorProposta, pedidoEfetivo: pedidoEfetivo, cobertura: cobertura, respostaCompra: respostaCompra,
+    acimaNaTela: acimaNaTela,
+    dado: function (chave) { return hash(chave) % 100; }
   };
 })(window);

@@ -165,7 +165,7 @@ export const TEMPOS_NAVEGADOR = {
   // (E26i–E26l), ~40 s aqui)
   // (item 102: + o E28, o fundo — 2 páginas, a do celular com as trocas da pausa, do editor e do Jogar —: 49–54 s aqui com a máquina
   // dividida)
-  'teste-prepartida-tela.mjs': 830, // (+ o E22e do item 112: 1 página do celular, ~40 s)
+  'teste-prepartida-tela.mjs': 830, // (+ o E22e do item 112: 1 página do celular, ~40 s; o E16c do item 136 lê o 'com' do E16: 0 página a mais)
   // (item 107: o Personalizar no online, 3 pares de abas — um até 1200 passos —: 88 s aqui com outro teste de navegador junto; o
   // runner do CI é ~2× mais lento nos pares de abas; acertar pelo log do CI)
   'teste-prepartida-tela.mjs --so personalizar': 180,
@@ -248,6 +248,7 @@ export const TEMPOS_NAVEGADOR = {
   // (C15: a página 239–299 s nos logs do CI com a base do PR — 964a2efd, 55e31f56, 4a503804, 7a5337dc, 58f3377a)
   'teste-graficos-pagina.mjs': 275,
   'teste-estadio-tm-tela.mjs': 420, // 02/12, o Estádio Total Match (8 páginas do celular: ~6–7 min aqui com outras frentes rodando)
+  'teste-marca-tm.mjs': 150, // (item 136: 4 páginas com ?tm, ~2,5 min aqui)
   // (item 45, C15: 40–60 s nos logs do CI; o "Sem vazamento" em duas rodadas, ~+5 s)
   'teste-desempenho-celular.mjs': 60,
 };

@@ -714,6 +714,55 @@ cartão acima dele), o `teste-comemoracao-tela` H15 dá 0 quadros sobre os outro
   Chromium daqui com duas abas o RTT do BroadcastChannel fica em ~300–700 ms (o desenho por software segura as mensagens no fio da
   página): 1 barra, e a rede de mentira dele (`?atrasoRede`) move a mediana como devia.
 
+### 7.8 A marca do TM em WebP e o download com `?tm` (item 136 e T1/T2 do "Depende do dono" 44, 20/12; `assets/tm/`, `css/tm.css`, `js/render/identidade-pagina.js`, `js/tm-cara.js`, `tools/marca-tm-webp.py`)
+- **O que pesava**: o `logo.png` (480 × 341, 114 KB) e o `simbolo.png` (200 × 109, 21 KB) vieram de uma fonte com perda — o branco e
+  o verde têm um ruído de ±1–2 em cada canal (6.025 cores no logo, quase todas o mesmo branco 254,254,254 e o mesmo verde 0,186,43).
+  O PNG guarda esse ruído; tirado só nos pixels OPACOS (a até 2/255 das duas cores da marca), o WebP sem perda cai a 32 KB e 7 KB.
+  Testado e não entrou: o WebP sem perda sem limpar (55 KB e 11 KB), o WebP com perda (24 KB e 6 KB, mas ±39/255 nas bordas
+  verde/branco pela crominância 4:2:0), a paleta de 256 cores (8 KB e 2 KB, mas o alfa das bordas ±30) e limpar também as bordas
+  suavizadas (4 bytes a menos: desenhada pré-multiplicada e lida de volta — o atlas do Estádio TM, o mipmap da GPU —, uma diferença
+  de ±2 num pixel de alfa baixo vira ±255/alfa: no aéreo do teto, ±19 em 22 pixels). SVG não houve: o repositório não tem a fonte
+  vetorial (o `legacy-total-match/assets/logo.png` é PNG 841 × 841).
+- **A reserva** (MDN `image-set()`; caniuse "CSS image-set"; Mochify, "CSS background image WebP fallback"): o `type()` do
+  `image-set()` vale no Chrome/Edge 113, no Firefox 89 e no Safari 17; o Safari 14–16.x e o Firefox 88 entendem o `image-set()` sem o
+  `type()` e o Chrome 89–112 só o `-webkit-image-set()`. **Aproveitado**: as variáveis começam no PNG e um `@supports` com o
+  `type()` as troca pelo `image-set(webp, png)` — o navegador sem o `type()` nem entra e fica com o PNG (o golaco precisa do
+  importmap: Chrome 89, Firefox 108, Safari 16.4; todos decodificam WebP, mas o Safari 16.4–16.x e o Chrome 89–112 ficam no PNG); o
+  3D (`carregarMarca`) e o ícone pedem a mesma imagem que o CSS pelo `CSS.supports` (uma marca baixada só uma vez) e o 3D cai no PNG
+  se o WebP não carregar. **Achado no teste**: o `url()` de uma variável é resolvido a partir da folha que USA o `var()` — trocar
+  `--tm-logo` pelo estilo do `<html>` com `url('assets/…')` pedia `css/assets/…` (404): fora do `tm.css`, o endereço absoluto.
+- **Igual na tela** (`teste-marca-tm`): o arquivo decodificado pelo Chromium ±2/255 com o alfa igual; o CSS (o carregamento, o "Gire
+  o celular", a abertura do pré-jogo, o placar, o rótulo da escalação) em DPR 1, 2 e 3 ±2/255 (0 pixel acima de 3; o mesmo tamanho
+  em px, a mesma nitidez: em DPR 3 o carregamento continua ampliando o logo 1,44×, como antes); o atlas do Estádio TM ±3 no que vai à
+  GPU (0 de 428 mil texels acima de 3); o quadro com o telão e o anel do teto e o aéreo, de dia e de noite, 0–22 pixels acima de
+  3/255 (0–0,16% dos pixels da marca; a luz do LED à noite multiplica a cor: máx ±5).
+- **O download com `?tm` até o 3D pronto** (o `teste-prepartida-tela`, crus, nosso servidor + o CDN, como o `teste-carga`):
+
+  | | #670 (01/12, quando o dono escolheu) | b3d79faf (antes) | PR |
+  |---|---|---|---|
+  | pública | 4,16 MB | 4,632 MB | 4,540 MB |
+  | sem `?tm` (a mesma tela) | — | 4,091 MB | 4,092 MB |
+  | o custo do TM (pública − sem `?tm`) | — | 0,541 MB | 0,448 MB |
+  | pro (a versão de teste) | 4,96 MB | 6,32 MB | 6,23 MB |
+  | a marca (logo + símbolo) | 135,6 KB | 135,6 KB | 39,1 KB |
+
+  De 01/12 para cá a pública cresceu 0,47 MB: o Estádio TM (02/12; `estadio-generico.js` 118 KB, `render/estadio-generico.js` 75,
+  `estadio-tm.js` 22, `render/estadio-tm.js` 19, `render/fachada-estilos.js` 20, `render/traco-tm.js` 9: ~0,28 MB) e o código de
+  todos os modos (~0,20 MB: `main.js` +39 KB, `defesa.js` +23, `config.js` +20, `carrinho.js` +18…). Os 4,0 MB da escolha de 01/12
+  não cabem mais: nem a página sem `?tm` com a tela (4,09 MB) cabe neles. O E16c cobra o que é só do TM (≤ 0,5 MB: a cara ~0,2 e o
+  Estádio TM ~0,25); o download comum é do `teste-carga` (≤ 4 MB sem a tela; folga 124 KB). A escolha volta ao dono ("Depende do
+  dono" 79).
+- **A CPU da comemoração no celular (T1)** — a meta POR FASE (a escolha recomendada; nada muda para quem joga; contrato do
+  `teste-desempenho-celular`): a cena sozinha (a simulação segurada) com média ≤ a do jogo e p95 ≤ o do jogo + 1 ms; os 149 passos
+  até a saída com p95 ≤ o do jogo + 1 ms + o da cena sozinha (a média informada: numa rodada ela passou 0,2 ms da soma — o 1º quadro
+  da cena e o lance guardado no gol pesam nela). Três rodadas (CPU 4×, a máquina dividida com outra frente), o mesmo código de jogo:
+
+  | rodada | jogo méd · p95 | a cena sozinha méd · p95 | os 149 passos p95 × a régua | a régua de antes: o quadro todo p95 × jogo + 1 |
+  |---|---|---|---|---|
+  | base | 4,04 · 7,50 | 3,06 · 6,20 | 11,3 × 14,7 | 9,2 × 8,5 (reprovava) |
+  | 1 | 3,34 · 7,80 | 2,65 · 7,30 | 14,0 × 16,1 | 10,1 × 8,8 (reprovava) |
+  | 2 | 3,50 · 6,50 | 1,93 · 4,30 | 9,9 × 11,8 | 7,5 × 7,5 |
+
 ## 8. Rede véu de noiva e branca (pedido de 11/10; `js/rede-forma.js`, `js/bola.js`, `js/render/rede-onda.js`, `js/render/campo.js`)
 
 Pedido do dono: "as redes têm que ser brancas, e ter uma movimentação na rede quando a bola toca nela, quero que seja

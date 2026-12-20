@@ -5,6 +5,10 @@ Arquivos usados só no modo `?tm` (css/tm.css, js/tm-cara.js); sem `?tm` nada da
 
 - `logo.png` e `simbolo.png`: a logo do Total Match (`legacy-total-match/assets/logo.png`, do dono), recortada sem a margem
   (480 px com o "TOTAL MATCH"; 200 px só o "TM").
+- `logo.webp` e `simbolo.webp` (item 136): os mesmos dois em WebP sem perda, o mesmo tamanho em px, com o ruído de ±1–2 do branco e
+  do verde opacos tirado (o alfa e as bordas suavizadas iguais; ≤ 2/255 na tela): 114 → 32 KB e 21 → 7 KB. Feitos por
+  `tools/marca-tm-webp.py` a partir dos PNGs, que ficam de reserva (o `css/tm.css` pelo `image-set()` e o
+  `js/render/identidade-pagina.js` se o WebP não carregar). Mudou o PNG? Rodar o script de novo.
 - `fontes/inter-*.woff2`: Inter (SIL Open Font License 1.1, `fontes/LICENCA-Inter-OFL.txt`), as mesmas do Total Match
   (`legacy-total-match/assets/fontes/`).
 - `fontes/tmcond-600-latin(-ext).woff2` e `fontes/tmcond-800-latin(-ext).woff2`: Barlow Condensed SemiBold (600) e ExtraBold
