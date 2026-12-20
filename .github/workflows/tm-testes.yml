@@ -8,7 +8,9 @@ name: Total Match — testes
 #               mundo que só muda na altura e no peso; ~10 s); a auditoria do jogo jogável (auditar-jogavel.mjs: toda chamada de
 #               partida do usuário com caminho 3D — item 41 da FILA do GOLAÇO; < 1 s); os créditos das fotos (testar-creditos.mjs:
 #               toda foto de jogador, técnico, avatar e estádio com a linha no assets/CREDITOS-imagens.md e nenhuma linha sem a
-#               foto, o índice de fotos e as cores das fotos — item 144 da FILA do GOLAÇO; < 1 s)
+#               foto, o índice de fotos e as cores das fotos — item 144 da FILA do GOLAÇO; < 1 s); a negociação de compra com
+#               concorrência (testar-negociacao.mjs: o vendedor nunca fecha com você abaixo de um concorrente, cobrir até o teto, o
+#               noAuction e a disputa na venda, com 3 000 conversas sorteadas; < 1 s)
 #   navegador   (a partir do PR 2 do Leilão) os de navegador, em partes ao mesmo tempo, com o Playwright e o Chromium como no
 #               golaco-testes.yml: o treino num aparelho até o campeão e, desde o PR 4, o jogo contra um bot em 3D pela
 #               página de ensaio do 3D (testar-leilao.mjs --tela, ~7 min com o T14), o leilão online e o campeonato em várias
@@ -19,7 +21,9 @@ name: Total Match — testes
 #               Online 3D com o quadro de ensaio (testar-online3d.mjs; sem a senha do Viverde, o caso dele sai como "pulado"; o
 #               convite pela lista de amigos num job próprio, --caso convite, ~1 min — item 43 da FILA do GOLAÇO) e as
 #               salas antigas jogadas em 3D (testar-salas3d.mjs: o Online de salas e o Duelo do Ultimate pela sessão do Online 3D,
-#               com o WebRTC de verdade no loopback e o quadro de ensaio — item 40 da FILA do GOLAÇO; ~2 min).
+#               com o WebRTC de verdade no loopback e o quadro de ensaio — item 40 da FILA do GOLAÇO; ~2 min) e a tela da
+#               negociação de compra (testar-negociacao.mjs --tela: o caso do print do dono, cobrir, o noAuction, o Igualar
+#               pedido, o layout e o contraste nos dois temas e o nada sobre nada nas 7 larguras; ~30 s).
 #               O testar-3d.mjs (o GOLAÇO de verdade) fica fora do CI: roda à mão nos PRs que mexem no pedido do 3D
 #   tm-testes   o nome que o PR mostra: só passa se todos passaram
 # Nenhum teste fala com o Firebase de verdade. O deploy (deploy-pages.yml) não muda.
@@ -56,6 +60,9 @@ jobs:
       - name: Os créditos das fotos (testar-creditos.mjs)
         working-directory: legacy-total-match
         run: node ferramentas/testar-creditos.mjs
+      - name: A negociação de compra com concorrência (testar-negociacao.mjs)
+        working-directory: legacy-total-match
+        run: node ferramentas/testar-negociacao.mjs
   navegador:
     name: navegador (${{ matrix.parte }})
     # (fixo no Ubuntu 24.04, como o golaco-testes.yml: o Playwright 1.56 não instala o Chromium no 26.04)
@@ -94,6 +101,8 @@ jobs:
               python3 -m http.server 8285 --bind 127.0.0.1 > /dev/null 2>&1 &
               for i in $(seq 1 30); do curl -sf http://127.0.0.1:8285/index.html > /dev/null && break; sleep 0.5; done
               node ferramentas/testar-online3d.mjs http://127.0.0.1:8285 "$RUNNER_TEMP/prints" --caso convite
+          - parte: a negociação de compra na tela
+            cmd: node ferramentas/testar-negociacao.mjs --tela --prints "$RUNNER_TEMP/prints"
           - parte: salas antigas em 3D (o Online de salas e o Duelo)
             cmd: |
               python3 -m http.server 8284 --bind 127.0.0.1 > /dev/null 2>&1 &
@@ -129,6 +138,6 @@ jobs:
     steps:
       - name: Todas as partes passaram
         run: |
-          echo "node: ${{ needs.node.result }} · navegador (8 partes): ${{ needs.navegador.result }}"
+          echo "node: ${{ needs.node.result }} · navegador (11 partes): ${{ needs.navegador.result }}"
           test "${{ needs.node.result }}" = success
           test "${{ needs.navegador.result }}" = success

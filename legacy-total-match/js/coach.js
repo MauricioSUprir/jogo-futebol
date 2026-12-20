@@ -4100,22 +4100,24 @@
         }, "btn primary") : null
       ].filter(Boolean)));
     }
-    // postura do clube dono
-    var stanceLines = [];
-    stanceLines.push(stance.willSell ? "• Aberto a vender por um bom valor." : "• Reluta em vender — quer segurar o jogador.");
-    stanceLines.push(stance.willLoan ? (stance.willBuyOption ? "• Aceita empréstimo (com ou sem opção de compra)." : "• Aceita apenas empréstimo simples.") : "• Não quer emprestar este jogador.");
+    // postura do clube dono, na voz do clube (antes: "… só sai por muito. Não quer emprestar este jogador.", a 2ª frase
+    // sem sujeito, tirada de uma lista de tópicos)
+    var falaVenda = stance.willSell ? "Podemos ouvir uma boa proposta por " + p.name + "." : p.name + " é importante pra gente: só sai por muito.";
+    var falaEmprestimo = stance.willLoan ? (stance.willBuyOption ? "Também aceitamos emprestar, com ou sem opção de compra." : "Também aceitamos emprestar, mas sem opção de compra.") : "Empréstimo está fora de questão.";
     screen.appendChild(el("div", { class: "nego2-quote", style: "max-width:640px;margin:10px auto 0", text:
-      (stance.willSell ? "Podemos ouvir uma boa proposta por " + p.name + "." : p.name + " é importante pra gente — só sai por muito. ") + " " + stanceLines[1].replace("• ", "") }));
+      sellClub.name + ": “" + falaVenda + " " + falaEmprestimo + "”" }));
 
-    // seletor de tipo de negócio
+    // tipo de negócio: dentro do painel, alinhado com os outros rótulos. Com UMA opção (só comprar) é uma linha de texto,
+    // não um seletor de uma opção só.
     var types = [["buy", "Comprar"]];
     if (stance.willLoan) types.push(["loan", "Empréstimo"]);
     if (stance.willBuyOption) types.push(["loanBuy", "Empr. c/ opção"]);
     var deal = { type: "buy" };
     var panel = el("div", { class: "nego-panel" });
-    var typeRow = el("div", { class: "nego-field" }, [ el("label", { text: "Tipo de negócio" }), segCtl(types, deal.type, function (v) { deal.type = v; render(); }) ]);
-    if (clauseMode === "only") typeRow.style.display = "none";
-    screen.appendChild(typeRow);
+    function typeRow() {
+      if (types.length < 2) return el("div", { class: "deal-line nego-tipo" }, [ el("span", { class: "deal-lbl", text: "Tipo de negócio" }), el("span", { class: "deal-val", text: "Compra definitiva" }) ]);
+      return el("div", { class: "nego-field nego-tipo" }, [ el("label", { text: "Tipo de negócio" }), segCtl(types, deal.type, function (v) { deal.type = v; render(); }) ]);
+    }
     screen.appendChild(panel);
 
     function goPlayer(nego) { NEGO = nego; TM.ui.go("coach-nego-player"); }
@@ -4123,8 +4125,11 @@
     var onlyClause = clauseMode === "only";
     function render() {
       panel.innerHTML = "";
-      if (onlyClause && deal.type === "buy") { if (clauseMode === null) panel.appendChild(el("div", { class: "nego-quote angry", text: sellClub.name + ": “Compra só pela cláusula de rescisão (" + money(c, clauseV) + "). Empréstimo a gente conversa.”" })); return; }
-      typeRow.style.display = "";
+      panel.style.display = "";
+      // só pela cláusula: o quadro de cima já diz tudo (o painel some); depois do "Propor empréstimo", comprar volta a ser recusado aqui
+      if (onlyClause && deal.type === "buy" && clauseMode === "only") { panel.style.display = "none"; return; }
+      panel.appendChild(typeRow());
+      if (onlyClause && deal.type === "buy") { panel.appendChild(el("div", { class: "nego-quote angry", text: sellClub.name + ": “Compra só pela cláusula de rescisão (" + money(c, clauseV) + "). Empréstimo a gente conversa.”" })); return; }
       if (deal.type === "buy") renderBuy();
       else renderLoan(deal.type === "loanBuy");
     }
@@ -4133,12 +4138,19 @@
     function renderBuy() {
       var asking = r2(mval * stance.priceMult * (stance.willSell ? 1 : 1.12));
       var maxPat = stance.isKey ? 4 : 6;
-      var st = { bid: Math.min(r2(asking * 0.75), c.budget), rounds: 0, patience: maxPat, agreed: false };
+      // st.asking = o pedido do vendedor (cai no "perto"); st.alvo = o valor do botão de responder (aceitar ou cobrir)
+      var st = { bid: Math.min(r2(asking * 0.75), c.budget), asking: asking, rounds: 0, patience: maxPat, agreed: false, alvo: null };
       // adoçantes da proposta (facilitam o acordo por um valor em dinheiro menor)
       var sweet = { bonus: false, sellOn: false, parts: 1 };
       var swap = { id: null, val: 0, name: "" };            // jogador incluído na troca
       function sweetDiscount() { return (sweet.bonus ? 0.10 : 0) + (sweet.sellOn ? 0.08 : 0); }
-      function effAsking() { return Math.max(0.05, Math.round((asking * (1 - sweetDiscount()) - swap.val) * 100) / 100); }
+      function effAsking() { return TM.disp.pedidoEfetivo(st.asking, { desconto: sweetDiscount(), troca: swap.val }); }
+      // "Igualar pedido": o pedido desta proposta (com os adoçantes e a troca) e, com um concorrente pagando isso ou mais,
+      // o valor que passa a proposta dele (igualar só o pedido o vendedor não aceitaria)
+      function precoParaFechar() {
+        var v = effAsking(), top = BRACE ? TM.disp.melhorProposta(BRACE) : null;
+        return top && top.bid >= v ? TM.disp.cobertura(c, top) : v;
+      }
 
       panel.appendChild(el("div", { class: "deal-line" }, [ el("span", { class: "deal-lbl", text: "Valor de mercado" }), el("span", { class: "deal-val", text: money(c, mval) }) ]));
       if (clauseV) panel.appendChild(el("div", { class: "deal-line" }, [ el("span", { class: "deal-lbl", text: "📜 Cláusula de rescisão (atalho: paga e leva)" }), el("span", { class: "deal-val", text: money(c, clauseV) }) ]));
@@ -4170,7 +4182,7 @@
       var quick = el("div", { class: "nego-quick" }, [
         el("button", { class: "chip-btn", text: "−5%", on: { click: function () { setBid(st.bid * 0.95); } } }),
         el("button", { class: "chip-btn", text: "+5%", on: { click: function () { setBid(st.bid * 1.05); } } }),
-        el("button", { class: "chip-btn", text: "Igualar pedido", on: { click: function () { setBid(asking); } } })
+        el("button", { class: "chip-btn", text: "Igualar pedido", on: { click: function () { setBid(precoParaFechar()); } } })
       ]);
       panel.appendChild(el("div", { class: "nego-field" }, [ el("label", { text: "Sua proposta (à vista)" }), el("div", { class: "range-wrap" }, [ slider, bidVal ]), quick ]));
 
@@ -4190,6 +4202,7 @@
         return b;
       }
       var partSeg = segCtl([[1, "À vista"], [2, "2x"], [3, "3x"]], 1, function (v) { sweet.parts = parseInt(v, 10); updSweet(); });
+      partSeg.classList.add("nego-parcelas");          // numa linha, como um seletor segmentado (antes empilhava em coluna)
       panel.appendChild(el("div", { class: "nego-field" }, [
         el("label", { text: "Adoçantes (ajudam a fechar por menos à vista)" }),
         el("div", { class: "sweet-row" }, [
@@ -4216,10 +4229,16 @@
       });
       panel.appendChild(el("div", { class: "nego-field" }, [ el("label", { text: "🔄 Incluir jogador na troca" }), swapSel, swapNote ]));
 
-      var actionWrap = el("div", { class: "actions", style: "margin-top:6px" });
-      var offerBtn = TM.ui.button("💬 Fazer proposta", doOffer, "btn primary");
-      var acceptBtn = TM.ui.button("✅ Aceitar contraproposta", function () { setBid(effAsking()); doOffer(); }, "btn primary");
+      var actionWrap = el("div", { class: "actions nego-acoes", style: "margin-top:6px" });
+      var offerBtn = TM.ui.button("💬 Fazer proposta", function () { doOffer(null); }, "btn primary");
+      // o botão da resposta do vendedor: "Aceitar X" (o pedido novo) ou "Cobrir: X" (passar a proposta de um concorrente)
+      var acceptBtn = TM.ui.button("Aceitar", function () {
+        var a = st.alvo; if (!a) return;
+        if (a.valor > c.budget) { TM.ui.toast("Seu caixa (" + money(c, c.budget) + ") não cobre " + money(c, a.valor) + "."); return; }
+        setBid(a.valor); doOffer(a.s || null);
+      }, "btn primary");
       acceptBtn.style.display = "none";
+      function rotulo(btn, icone, texto) { btn.textContent = ""; btn.appendChild(TM.ic(icone)); btn.appendChild(document.createTextNode(" " + texto)); }
       var nextBtn = TM.ui.button("Negociar com o jogador →", function () {
         goPlayer({ pid: p.id, oldClubId: p.clubId, type: "buy", fee: st.bid,
           bonus: sweet.bonus ? bonusAmt : 0, sellOn: sweet.sellOn ? 10 : 0, parts: sweet.parts || 1,
@@ -4228,44 +4247,47 @@
       nextBtn.style.display = "none";
 
       function lockControls() { offerBtn.disabled = true; slider.disabled = true; acceptBtn.style.display = "none"; quick.querySelectorAll("button").forEach(function (b) { b.disabled = true; }); }
-      function doOffer() {
+      // cobre = o concorrente cuja proposta você está cobrindo (pelo botão "Cobrir"), ou null
+      function doOffer(cobre) {
         if (st.agreed || offerBtn.disabled) return;
-        st.rounds++;
-        bubble("me", "Ofereço " + money(c, st.bid) + ".");
-        acceptBtn.style.display = "none";
+        bubble("me", cobre
+          ? "Cubro a " + (cobre.stance === "final" ? "oferta final" : "proposta") + " do " + cobre.name + ": " + money(c, st.bid) + "."
+          : "Ofereço " + money(c, st.bid) + ".");
+        acceptBtn.style.display = "none"; st.alvo = null; offerBtn.className = "btn primary";
         // rival: a diretoria deles pode simplesmente encerrar
         if (rivalInfo && Math.random() < rivalInfo.refuseChance) {
           bubble("them", "“Não vendemos para vocês. Procurem outro jogador.”", "angry");
           lockControls(); return;
         }
-        // concorrência reage
-        if (BRACE && TM.disp) {
-          var evs = TM.disp.buyRound(c, p, BRACE, st.bid, sellClub);
-          renderRace();
-          evs.forEach(function (t) { bubble("info", "⚔️ " + t); });
-          if (BRACE.lost) { lockControls(); TM.storage.saveCoachCareer(c); return; }
-        }
+        // o caixa vem antes da concorrência: uma proposta que o vendedor nem considera não mexe na disputa
         var partsNow = sweet.parts > 1 ? st.bid / sweet.parts : st.bid;   // à vista, só a 1ª parcela pesa agora
         if (partsNow > c.budget) { bubble("them", "Seu caixa não cobre nem a entrada (" + money(c, c.budget) + ").", "angry"); return; }
-        var ea = effAsking();
-        if (st.bid >= ea * 0.93) {
-          var extra = (sweetDiscount() > 0 ? " (com os adoçantes)" : "");
-          bubble("them", "Fechado! " + p.name + " é seu por " + money(c, st.bid) + extra + ". Agora acerte com o jogador.", "happy");
-          st.agreed = true; lockControls(); nextBtn.style.display = "block";
-        } else if (st.bid >= ea * 0.78 && st.patience > 0) {
-          st.patience--; asking = Math.round((asking + st.bid) / 2);
-          bubble("them", "Estamos perto... chegue a " + money(c, effAsking()) + " e fechamos.");
-          acceptBtn.textContent = "✅ Aceitar " + money(c, effAsking()); acceptBtn.style.display = "block";
-        } else if (st.rounds >= 7 || st.patience <= 0) {
-          bubble("them", "Encerramos a conversa por ora. Volte com uma proposta melhor.", "angry"); lockControls();
-        } else {
-          st.patience--; bubble("them", "Ainda está bem abaixo do que pedimos (" + money(c, asking) + ").", "angry");
+        // concorrência reage
+        if (BRACE) {
+          var evs = TM.disp.buyRound(c, p, BRACE, st.bid, sellClub);
+          renderRace();
+          evs.forEach(function (t) { bubble("info", t); });
+          if (BRACE.lost) { lockControls(); TM.storage.saveCoachCareer(c); return; }
         }
+        // a resposta do vendedor (disputa.js respostaCompra): nunca fecha com você por menos que um concorrente
+        var r = TM.disp.respostaCompra(c, p, sellClub, st, { bid: st.bid, desconto: sweetDiscount(), troca: swap.val, race: BRACE, adocantes: sweetDiscount() > 0 });
+        bubble("them", r.texto, r.tom);
+        if (r.tipo === "fechado") { st.agreed = true; lockControls(); nextBtn.style.display = "block"; }
+        else if (r.tipo === "cobrir") {
+          st.alvo = { valor: r.valor, s: r.s };
+          rotulo(acceptBtn, "gavel", "Cobrir: " + money(c, r.valor) + (r.valor > c.budget ? " (sem caixa)" : ""));
+          acceptBtn.style.display = "block"; offerBtn.className = "btn";      // a resposta é o botão principal
+        } else if (r.tipo === "perto") {
+          st.alvo = { valor: r.valor, s: null };
+          rotulo(acceptBtn, "circle-check", "Aceitar " + money(c, r.valor));
+          acceptBtn.style.display = "block"; offerBtn.className = "btn";
+        } else if (r.tipo === "encerra") lockControls();
         updateMood();
       }
 
       updateMood();
-      actionWrap.appendChild(offerBtn); actionWrap.appendChild(acceptBtn); actionWrap.appendChild(nextBtn);
+      // a resposta ao vendedor (Cobrir / Aceitar) vem antes do "Fazer proposta": é o próximo passo da conversa
+      actionWrap.appendChild(acceptBtn); actionWrap.appendChild(offerBtn); actionWrap.appendChild(nextBtn);
       if (clauseV) actionWrap.appendChild(clauseButton("btn ghost"));
       panel.appendChild(actionWrap);
     }
