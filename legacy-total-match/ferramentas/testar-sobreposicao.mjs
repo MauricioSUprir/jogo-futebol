@@ -1,5 +1,6 @@
 // Teste "nada sobre nada": procura botões/cartões que se encostam ou saem da tela, em 7 larguras (celular, tablet, PC).
-// uso (servidor na pasta do jogo, porta 8207): node ferramentas/testar-sobreposicao.mjs <pasta-dos-prints> [rota: modes|ut|ut-squad...]
+// uso (servidor na pasta do jogo, porta 8207): node ferramentas/testar-sobreposicao.mjs <pasta-dos-prints> [rota: modes|ut|ut-squad|nego...]
+// (nego: a negociação de compra, coach-nego-club — uma carreira com o 1º clube da 1ª liga e um jogador do 2º clube)
 // (outro endereço: TM_BASE=http://127.0.0.1:8283 node ferramentas/testar-sobreposicao.mjs ...)
 import pkg from '/opt/node22/lib/node_modules/playwright/index.js';
 import fs from 'fs';
@@ -19,7 +20,13 @@ for (const [nome, w, h, dpr, mob] of TAMANHOS) {
   await p.waitForFunction(() => window.TM && TM.ui && TM.ui.go, { timeout: 40000 });
   await p.waitForTimeout(1200);
   if (ROTA.startsWith('ut')) await p.evaluate(() => { const s = TM.ut._new('Real Suprir'); TM.ut.openPack(s, { n: 26, lo: 66, hi: 82, rare: .4 }); TM.ut.autoFill(s); s.coins = 30000; TM.ut.save(); });
-  await p.evaluate(r => TM.ui.go(r), ROTA); await p.waitForTimeout(1500);
+  if (ROTA === 'nego') await p.evaluate(() => {
+    const w = TM.data.world(), ids = w.leagues[0].clubIds;
+    const c = TM.comp.newClubCareer(ids[0], { clubId: ids[0], currency: 'eur', injection: 0, coachName: 'Teste', coachMode: 'create', board: 'intermediaria', role: 'treinador', allowRestart: false, noSack: false, sackMode: 'propostas' });
+    TM.storage.saveCoachCareer(c);
+    window.__negoPid = TM.data.clubPlayers(ids[1]).slice().sort((a, b) => a.overall - b.overall)[6].id;
+  });
+  await p.evaluate(r => r === 'nego' ? TM.ui.go('coach-nego-club', { pid: window.__negoPid }) : TM.ui.go(r), ROTA); await p.waitForTimeout(1500);
   await p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
   const r = await p.evaluate(() => {
     const scr = document.querySelector('.screen.is-active') || document.querySelector('.screen');

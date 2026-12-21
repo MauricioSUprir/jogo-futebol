@@ -582,7 +582,10 @@
     wrap.appendChild(el("div", { class: "actions" }, [
       TM.ui.button("✅ Aceitar " + money(c, off.fee) + (off.swapInName ? " + " + off.swapInName : ""), function () {
         var fans = fansInfo(c, off, p);
-        TM.ui.confirm("Vender " + p.name + "?", money(c, off.fee) + (off.parts > 1 ? " em " + off.parts + " parcelas" : " à vista") + (off.swapInName ? ", com " + off.swapInName + " vindo na negociação" : "") + ". " + (fans.risk >= 2 ? fans.line : "O jogador ainda precisa aceitar.") , "Vender", function () {
+        // outro clube pagando mais: avisa antes (a escolha é sua; tocar no clube da lista vende a ele)
+        var maior = null; try { maior = TM.disp ? TM.disp.bestSuitor(off) : null; } catch (e) {}
+        var avisoMaior = maior && maior.bid > off.fee && !off.swapInName ? "O " + maior.name + " oferece mais: " + money(c, maior.bid) + " (toque nele na lista para vender a ele). " : "";
+        TM.ui.confirm("Vender " + p.name + "?", avisoMaior + money(c, off.fee) + (off.parts > 1 ? " em " + off.parts + " parcelas" : " à vista") + (off.swapInName ? ", com " + off.swapInName + " vindo na negociação" : "") + ". " + (fans.risk >= 2 ? fans.line : "O jogador ainda precisa aceitar.") , "Vender", function () {
           var r = accept(c, n); save(c);
           if (r.sold) { TM.ui.toast(r.swapIn ? ("🔄 " + p.name + " saiu e " + r.swapIn + " chegou") : ("👋 " + p.name + " vendido ao " + buyer.name)); TM.ui.go("coach-farewell", { pid: p.id, buyerId: buyer.id, fee: off.fee, farewell: r.farewell }); }
           else { TM.ui.toast("🙅 " + p.name + " recusou a transferência"); TM.ui.go("coach-notifications"); }

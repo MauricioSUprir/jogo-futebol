@@ -2268,6 +2268,17 @@ O Chromium headless não passa pelo proxy: os testes usam `tools/cdn-route.mjs`
   (7 larguras; tem que dar 0).
 - Antes de publicar: `python3 ferramentas/conferir-estilos.py` (botão sem estilo = visual padrão do
   navegador) e versão nova em `index.html` (`?v=NNN`) + `sw.js` (`total-match-vNNN`).
+- **A negociação de compra com concorrência** (dono, 20/12, com o print: "NÃO FAZ SENTIDO" — o vendedor fechava por € 660 mil
+  com a Chapecoense oferecendo € 690 mil; TM v411, PR #700): o vendedor NUNCA fecha com você por menos que a melhor proposta viva de
+  um concorrente (`js/disputa.js respostaCompra`/`melhorProposta`/`cobertura`; `coach.js renderBuy/doOffer`): com um concorrente igual
+  ou acima e no pedido, ele manda cobrir (o botão "Cobrir: <o próximo valor acima NA TELA>"); o concorrente cobre de novo até o
+  teto; quem não entra em leilão dá a oferta final UMA vez e cobri-la fecha; cobrir não gasta paciência; perder o jogador segue em
+  1,15× o seu lance; o "Igualar pedido" leva ao valor que fecha; depois do "Fechado" os adoçantes, as parcelas e a troca travam.
+  Na venda: a oferta final não sobe nem repete, "cobriu" só acima da proposta da mesa, o "Aceitar" avisa quem paga mais (a escolha
+  é sua). A tela: o tipo de negócio com uma opção vira texto, o pagamento numa linha, a fala do clube sem itálico e com o nome dele;
+  o seletor segmentado (`.seg-btn`) e os adoçantes ≥ 4,5:1 no tema claro em todo o TM. Teste `ferramentas/testar-negociacao.mjs`
+  (Node N1–N8 e `--tela` T0–T7, no `tm-testes.yml`; o `dado` da disputa trocável); `testar-sobreposicao.mjs` com a rota `nego`.
+  Fica: o empréstimo não foi revisto; a recusa do rival no `Math.random`.
 - **Viverde FC** (dono, 15/10; `js/viverde.js`): time especial nas duas edições, com o elenco do dono (17 jogadores; posições
   declaradas sem perder nota — `posicoes`/`notaPos`/`todas`, lidas em `competitions.js`), no jogo rápido (seção "Especiais"
   do seletor) e na carreira (botão na entrada da Master League; entra no lugar de um clube da liga — customClub com
