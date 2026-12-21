@@ -16,13 +16,19 @@ export const FONTE_DISP = 'TM Cond';
 const PESOS_DISP = [600, 800];
 const TEXTO_GIRAR = 'A partida do Total Match só roda com o celular deitado.';
 
+/** O navegador usa a marca em WebP? (o @supports do css/tm.css: o image-set com type()) */
+function marcaWebp() {
+  try { return typeof CSS !== 'undefined' && CSS.supports('background-image', "image-set(url('x.webp') type('image/webp'))"); } catch (_) { return false; }
+}
+
 /** Os textos com o nome do jogo trocados pelo Total Match (só o que está no index.html; a abertura do pré-jogo é do prejogo-tela.js). */
 export function trocarTextos(doc = document) {
   doc.title = 'Total Match — partida 3D';
   const cor = doc.querySelector('meta[name="theme-color"]');
   if (cor) cor.setAttribute('content', '#050807');
   const icone = doc.querySelector('link[rel="icon"]');
-  if (icone) icone.setAttribute('href', 'assets/tm/simbolo.png');
+  // (item 136) o ícone no mesmo arquivo da marca da tela (o WebP onde o css/tm.css o usa: o mesmo teste do @supports de lá)
+  if (icone) icone.setAttribute('href', marcaWebp() ? 'assets/tm/simbolo.webp' : 'assets/tm/simbolo.png');
   const marca = doc.querySelector('.carregando-marca');
   if (marca) marca.textContent = 'Total Match';
   const girar = doc.getElementById('girar-texto');
