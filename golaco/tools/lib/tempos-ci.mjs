@@ -245,7 +245,7 @@ export const TEMPOS_NAVEGADOR = {
   // (C15: a página 239–299 s nos logs do CI com a base do PR — 964a2efd, 55e31f56, 4a503804, 7a5337dc, 58f3377a)
   'teste-graficos-pagina.mjs': 275,
   'teste-estadio-tm-tela.mjs': 420, // 02/12, o Estádio Total Match (8 páginas do celular: ~6–7 min aqui com outras frentes rodando)
-  'teste-marca-tm.mjs': 150, // (item 136: 4 páginas com ?tm, ~2,5 min aqui)
+  'teste-marca-tm.mjs': 170, // (item 136: 4 páginas com ?tm, ~2,5 min aqui; + a WebP nova do M2 e o M7: a troca de qualidade e o pré-jogo)
   // (item 45, C15: 40–60 s nos logs do CI; o "Sem vazamento" em duas rodadas, ~+5 s)
   'teste-desempenho-celular.mjs': 60,
 };

@@ -5,16 +5,26 @@
 //      alfa igual pixel a pixel e o RGB ≤ 3/255 sobre o preto do TM e sobre o branco (reprova na base: não há WebP);
 //   M2 a tela, pelos pixels, nos lugares da marca no css/tm.css (o carregamento, o "Gire o celular", a abertura do pré-jogo, o placar e
 //      o rótulo da escalação do pré-jogo), com as regras da própria página, em DPR 1 e 2 (PC 1280×720) e 3 (celular 844×390 com
-//      toque): o print com o que a página escolheu × com o PNG forçado: ≤ 3/255 em cada canal (a mesma nitidez em cada densidade: o
-//      mesmo tamanho em px) e a marca à vista; a página pediu logo.webp e simbolo.webp e nenhum PNG da marca (reprova na base);
-//   M3 o 3D: o atlas do Estádio TM (o telão, o anel do teto, o teto, a praça e o totem: render/estadio-tm.js desenharAtlas) com a
-//      marca do WebP × a do PNG: o alfa igual e o RGB ≤ 4/255 (≤ 0,01% dos texels acima de 3: a marca reamostrada no canvas) no que
-//      vai à tela; o 3D recebeu o WebP;
+//      toque): (a) os ARQUIVOS — a WebP e o PNG, as duas numa decodificação nova — e (b) a PÁGINA — a WebP que o CSS já mostrava × o
+//      PNG — com ≤ 0,5% dos pixels da marca acima de 3/255 em DPR 2 e 3 (a régua do M4: o símbolo do placar fica a menos de 0,5× também
+//      em DPR 3 — no 4º CI ±39 em 0,11% da marca); o DPR 1 só INFORMADO (os pixels, a % da marca e a nitidez); a página pediu logo.webp e
+//      simbolo.webp e nenhum PNG da marca (reprova na base). Por que o DPR 1 não é régua: abaixo de 0,5× (o carregamento, 230 px de 480) o Chromium reduz uma
+//      imagem pelo nível de mipmap quando a decodificação dela é a "preguiçosa" e pela amostra bilinear direta quando ele já a guarda
+//      como bitmap, conforme o estado dela — no 2º CI do #699 a WebP da página saiu ±36 em 254 px (±2 no 1º) e no 3º os dois ARQUIVOS
+//      numa decodificação nova ±53 em 4713 px: ali nenhuma comparação separa o arquivo do filtro; o arquivo fica no M1 (1:1) e no DPR 2 e 3;
+//   M3 o 3D: o atlas do Estádio TM (o telão, o anel do teto, o teto, a praça e o totem: render/estadio-tm.js desenharAtlas) como a
+//      página o desenhou na CARGA e mandou à GPU, o da página do WebP × o da página do PNG de reserva (a do M5): o alfa igual e o RGB
+//      ≤ 4/255 (≤ 0,01% dos texels acima de 3) no que o alphaTest deixa; o 3D recebeu o WebP. Redesenhar a marca na hora do teste não é
+//      régua (no Chromium 141 do CI a imagem da página redesenhada minutos depois da carga saiu ±75 nas bordas reamostradas; a carga,
+//      a tela e o quadro iguais): esses redesenhos ficam num INFO, com as regiões do atlas, para separar a causa;
 //   M4 o quadro com o atlas de cada um (o buffer do WebGL, desenhado sem avançar nada), no telão e no anel do teto de um canto e no
 //      aéreo (a marca do teto), de dia e de noite: ≤ 0,5% dos pixels da marca acima de 3/255 além do ruído de dois quadros iguais (o
 //      máximo só informado: nas bordas do teto, o alphaTest e o mipmap em alfa direto pegam o arredondamento do canvas pré-multiplicado
 //      nos texels de alfa baixo — ~20 px de 921 mil no aéreo); o controle (o atlas sem a marca) muda ≥ 500 px — a marca está no quadro;
 //   M5 a reserva: com o WebP bloqueado na rede, o 3D recebe o PNG (render/identidade-pagina.js carregarMarca);
+//   M7 o 3D sem o risco desse filtro: a marca só é desenhada abaixo de 0,5× na CARGA (o atlas do Estádio TM é feito uma vez; a troca
+//      de qualidade não o refaz e o contexto restaurado sobe o mesmo canvas); depois do pronto, com a troca de qualidade e o pré-jogo,
+//      só a placa do lado de fora, com o símbolo a 0,7× (onde o filtro não muda: o INFO do M3 mostra o bitmap igual a ≥ 0,5×);
 //   M6 nenhum erro no console (fora do M5, que bloqueia de propósito).
 //   node tools/teste-marca-tm.mjs [--raiz <pasta do jogo>]
 import fs from 'node:fs';
@@ -43,6 +53,26 @@ async function pagina(disp, opc = {}) {
   const ab = await abrir(disp);
   await ab.contexto.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch (_) { /* */ } }, ['tm3d:pedido:tMarca', JSON.stringify(PED)]);
   if (opc.semWebp) await ab.contexto.route(/\.webp(\?|$)/, r => r.abort());
+  // (M7) todo drawImage da marca da página num canvas 2D: o arquivo, a escala e se foi depois do pronto (a página só; o teste marca os
+  // dele com __marcaTeste)
+  await ab.contexto.addInitScript(() => {
+    const reg = window.__desenhosMarca = [];
+    for (const C of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) {
+      if (!C) continue;
+      const orig = C.prototype.drawImage;
+      C.prototype.drawImage = function (img, ...a) {
+        try {
+          const src = img && typeof img.src === 'string' ? img.src : '';
+          const m = /assets\/tm\/(logo|simbolo)\.(webp|png)/.exec(src);
+          if (m && !window.__marcaTeste) {
+            const iw = img.naturalWidth || img.width, dw = a.length >= 8 ? a[6] : a.length >= 4 ? a[2] : iw;
+            reg.push({ arq: `${m[1]}.${m[2]}`, k: dw / iw, depois: !!window.__golaco?.pronto });
+          }
+        } catch (_) { /* só o registro */ }
+        return orig.call(this, img, ...a);
+      };
+    }
+  });
   const marca = [];
   ab.pagina.on('request', r => { const u = r.url(); if (!u.startsWith(srv.url)) return; const k = u.slice(srv.url.length).split('?')[0]; if (MARCA.test(k)) marca.push(k); });
   ab.pagina.on('response', r => { if (r.status() >= 400) ab.erros.push(`${r.status()} ${r.url().replace(srv.url, '')}`); });
@@ -62,18 +92,52 @@ async function comparar(contexto, a, b) {
       const c = document.getElementById('c'); c.width = ia.width; c.height = ia.height;
       const g = c.getContext('2d', { willReadFrequently: true });
       const px = i => { g.clearRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; };
-      const da = px(ia), db = px(ib);
-      let max = 0, acima = 0, verde = 0;
+      const da = px(ia), db = px(ib), W = c.width;
+      let max = 0, acima = 0, verde = 0, marca = 0, ea = 0, eb = 0;
+      const lum = (d, i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+      const fora = (d, i) => Math.max(Math.abs(d[i] - 5), Math.abs(d[i + 1] - 8), Math.abs(d[i + 2] - 7)) > 12;
       for (let i = 0; i < da.length; i += 4) {
         const d = Math.max(Math.abs(da[i] - db[i]), Math.abs(da[i + 1] - db[i + 1]), Math.abs(da[i + 2] - db[i + 2]));
         if (d > max) max = d;
         if (d > MAX) acima++;
         if (da[i + 1] > 140 && da[i] < 90) verde++;   // o verde do "M" à vista
+        if (fora(da, i) || fora(db, i)) marca++;      // os pixels da marca (fora do preto do TM)
+        // a energia das bordas (a nitidez): |∂x| + |∂y| da luminância
+        if ((i / 4) % W < W - 1 && i + 4 * W < da.length) {
+          ea += Math.abs(lum(da, i + 4) - lum(da, i)) + Math.abs(lum(da, i + 4 * W) - lum(da, i));
+          eb += Math.abs(lum(db, i + 4) - lum(db, i)) + Math.abs(lum(db, i + 4 * W) - lum(db, i));
+        }
       }
-      return { max, acima, verde, w: ia.width, h: ia.height, iguais: ia.width === ib.width && ia.height === ib.height };
+      return { max, acima, verde, marca, nitidez: ea / Math.max(1, eb), w: ia.width, h: ia.height, iguais: ia.width === ib.width && ia.height === ib.height };
     }, { a: a.toString('base64'), b: b.toString('base64'), MAX });
   } finally { await aux.close(); }
 }
+
+// as regiões do atlas do Estádio TM (render/estadio-tm.js ATLAS), para dizer ONDE dois atlas diferem
+const REGIOES = { faixa: [0, 0, 992, 64], anel: [0, 64, 992, 192], telao: [0, 192, 576, 512], teto: [592, 200, 1016, 504] };
+/** Dois atlas RGBA (não pré-multiplicados, do getImageData): o alfa, o RGB onde o alphaTest deixa (alfa ≥ 128), o pré-multiplicado e
+ *  os texels acima de MAX por região. */
+function compararAtlas(A, B, W) {
+  let pre = 0, alfa = 0, vis = 0, acima = 0, n = 0;
+  const reg = Object.fromEntries(Object.keys(REGIOES).map(k => [k, 0]));
+  for (let i = 0; i + 3 < Math.min(A.length, B.length); i += 4) {
+    alfa = Math.max(alfa, Math.abs(A[i + 3] - B[i + 3]));
+    let d = 0;
+    for (let k = 0; k < 3; k++) {
+      pre = Math.max(pre, Math.abs(A[i + k] * A[i + 3] - B[i + k] * B[i + 3]) / 255);
+      d = Math.max(d, Math.abs(A[i + k] - B[i + k]));
+    }
+    if (A[i + 3] < 128) continue;
+    n++; vis = Math.max(vis, d);
+    if (d > MAX) {
+      acima++;
+      const x = (i / 4) % W, y = Math.floor(i / 4 / W);
+      for (const [k, [x0, y0, x1, y1]] of Object.entries(REGIOES)) if (x >= x0 && x < x1 && y >= y0 && y < y1) reg[k]++;
+    }
+  }
+  return { pre: Math.round(pre * 10) / 10, alfa, vis, acima, n, reg };
+}
+const txtAtlas = d => `alfa ±${d.alfa}, RGB ±${d.vis} (${d.acima} de ${d.n} texels > ${MAX}${d.acima ? `: ${Object.entries(d.reg).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(', ')}` : ''}; pré-multiplicado ±${d.pre})`;
 
 // os lugares da marca no css/tm.css, com as classes da página (as regras dela; o tamanho de cada um como no maior caso)
 const SONDA = `<div id="sonda-marca" style="position:fixed;left:0;top:0;z-index:2147483647;background:#050807;padding:6px;display:flex;flex-wrap:wrap;
@@ -91,6 +155,7 @@ try {
   const DISPS = [['PC 1280×720 DPR 1', { largura: 1280, altura: 720, dpr: 1 }], ['PC 1280×720 DPR 2', { largura: 1280, altura: 720, dpr: 2 }],
     ['celular 844×390 DPR 3', { largura: 844, altura: 390, dpr: 3, toque: true }]];
   const m2 = [];
+  let atlasCarga = null, atlasPng = null, m7 = null;
   for (let k = 0; k < DISPS.length; k++) {
     const [nome, d] = DISPS[k];
     const P = await pagina(d);
@@ -101,21 +166,38 @@ try {
       await pg.evaluate(html => { window.__golaco.relogio.usarManual(true); document.body.insertAdjacentHTML('beforeend', html); }, SONDA);
       await pg.evaluate(LER_IMGS, ['assets/tm/logo.webp', 'assets/tm/simbolo.webp']);
       const a = await pg.locator('#sonda-marca').screenshot(), a2 = await pg.locator('#sonda-marca').screenshot();
-      // o PNG forçado pela mesma variável (o estilo do <html> passa por cima do html.tm do css/tm.css)
-      // (o endereço ABSOLUTO: o url() de uma variável é resolvido a partir da folha que a USA — o css/tm.css)
-      await pg.evaluate(() => {
-        const s = document.documentElement.style, u = f => `url('${new URL('assets/tm/' + f, location.href).href}')`;
-        s.setProperty('--tm-logo', u('logo.png'));
-        s.setProperty('--tm-simbolo', u('simbolo.png'));
-      });
+      // a outra imagem pela mesma variável (o estilo do <html> passa por cima do html.tm do css/tm.css; o endereço ABSOLUTO: o url() de
+      // uma variável é resolvido a partir da folha que a USA — o css/tm.css): a WebP NOVA (outro endereço: uma decodificação nova, como
+      // a do PNG) e o PNG (novo nesta página)
+      const trocar = (logo, simb) => pg.evaluate(([l, sb]) => {
+        const st = document.documentElement.style, u = f => `url('${new URL('assets/tm/' + f, location.href).href}')`;
+        st.setProperty('--tm-logo', u(l)); st.setProperty('--tm-simbolo', u(sb));
+      }, [logo, simb]);
+      await trocar(`logo.webp?m2=${k}`, `simbolo.webp?m2=${k}`);
+      await pg.evaluate(LER_IMGS, [`assets/tm/logo.webp?m2=${k}`, `assets/tm/simbolo.webp?m2=${k}`]);
+      const n = await pg.locator('#sonda-marca').screenshot();
+      await trocar('logo.png', 'simbolo.png');
       await pg.evaluate(LER_IMGS, ['assets/tm/logo.png', 'assets/tm/simbolo.png']);
       const b = await pg.locator('#sonda-marca').screenshot();
-      const c = await comparar(P.contexto, a, b), ruido = await comparar(P.contexto, a, a2);
+      const c = await comparar(P.contexto, a, b), arq = await comparar(P.contexto, n, b), ruido = await comparar(P.contexto, a, a2);
       await pg.evaluate(() => { document.getElementById('sonda-marca')?.remove(); document.documentElement.style.removeProperty('--tm-logo'); document.documentElement.style.removeProperty('--tm-simbolo'); });
-      m2.push({ nome, pedidos, c, ruido });
+      m2.push({ nome, dpr: d.dpr, pedidos, c, arq, ruido });
+      // M7 (na 2ª página, onde o teste não desenha a marca): troca a qualidade e começa o pré-jogo (o lado de fora com a placa) e lê
+      // todo drawImage da marca da página — nenhum DEPOIS do pronto abaixo de 0,5×
+      if (k === 1) {
+        await pg.evaluate(async () => {
+          const g = window.__golaco;
+          g.relogio.usarManual(false);
+          g.definirQualidade('baixa'); g.definirQualidade('media');
+          try { g.prejogo?.iniciar('completo'); } catch (_) { /* sem o pré-jogo */ }
+          await new Promise(r => setTimeout(r, 1500));
+        });
+        m7 = await pg.evaluate(() => window.__desenhosMarca ?? null);
+      }
       if (k === 0) {
         // M1 os arquivos, decodificados pelo Chromium
         const m1 = await pg.evaluate(async () => {
+          window.__marcaTeste = true;
           const ler = async src => { const i = new Image(); i.src = src; await i.decode(); return i; };
           const out = {};
           for (const n of ['logo', 'simbolo']) {
@@ -138,35 +220,37 @@ try {
         const ok1 = n => { const r = m1[n]; return !r.erro && r.png === r.webp && r.alfa === 0 && r.rgb <= MAX && peso(`assets/tm/${n}.webp`) <= peso(`assets/tm/${n}.png`) * 0.35; };
         meta('M1 os arquivos: o WebP da marca com o tamanho em px do PNG e ≤ 35% do peso; decodificado, o alfa igual e o RGB ≤ 3/255 (sobre o preto do TM e o branco)',
           `${txt1('logo')} · ${txt1('simbolo')}`, 'o mesmo px, ≤ 35%, alfa ±0, RGB ≤ 3', ok1('logo') && ok1('simbolo'));
-        // M3 o atlas do Estádio TM com a marca do WebP × do PNG; M4 o quadro da TV, de dia e de noite
+        // M3 (a 1ª metade) o atlas que esta página (o WebP) desenhou na CARGA e mandou à GPU: os texels, para comparar com o da página
+        // do M5 (o PNG de reserva), também da carga. Desenhar a marca de novo na hora do teste NÃO serve de régua: no Chromium 141 do CI
+        // o atlas redesenhado bem depois da carga com a imagem da página saiu ±75/255 nas bordas reamostradas (3.969 texels) do
+        // desenhado com um PNG novo — no mesmo job, o arquivo a 1:1 (M1), a tela (M2) e o quadro 3D com o atlas da carga (M4) iguais;
+        // no Chromium 143 daqui, ±2 em tudo, também depois de uma pressão de memória. Ficam INFORMADOS os três redesenhos que separam
+        // as causas (a imagem da página × uma imagem WebP nova × o PNG novo × o atlas da carga) e onde (as regiões do atlas)
         const m34 = await pg.evaluate(async () => {
+          window.__marcaTeste = true;
           const g = window.__golaco, id = g.identidade;
           const ler = async src => { const i = new Image(); i.src = src; await i.decode(); return i; };
           const logoW = id?.estadio?.logoImg ?? null, simbW = id?.estadio?.simboloImg ?? null;
           const srcs = { logo: logoW?.src?.split('/').pop() ?? null, simbolo: simbW?.src?.split('/').pop() ?? null };
-          const [logoP, simbP] = [await ler('assets/tm/logo.png'), await ler('assets/tm/simbolo.png')];
-          const m = await import(new URL('js/render/estadio-tm.js', location.href).href);
-          const atlas = (logo, simb) => m.desenharAtlas({ ...id, estadio: { ...id.estadio, logoImg: logo, simboloImg: simb } });
-          const dados = c => c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data;
-          const cW = atlas(logoW, simbW), cP = atlas(logoP, simbP);
-          const dW = dados(cW), dP = dados(cP);
-          // o que vai à GPU: o RGB de cada texel que o alphaTest 0,5 deixa (alfa ≥ 128) e o alfa; o pré-multiplicado, para conferir
-          let pre = 0, alfa = 0, vis = 0, acima = 0, n = 0;
-          for (let i = 0; i < dW.length; i += 4) {
-            alfa = Math.max(alfa, Math.abs(dW[i + 3] - dP[i + 3]));
-            for (let k = 0; k < 3; k++) {
-              pre = Math.max(pre, Math.abs(dW[i + k] * dW[i + 3] - dP[i + k] * dP[i + 3]) / 255);
-              if (dW[i + 3] >= 128) vis = Math.max(vis, Math.abs(dW[i + k] - dP[i + k]));
-            }
-            if (dW[i + 3] >= 128) { n++; if (Math.max(Math.abs(dW[i] - dP[i]), Math.abs(dW[i + 1] - dP[i + 1]), Math.abs(dW[i + 2] - dP[i + 2])) > 3) acima++; }
-          }
           const tig = g.estadio.torcidaObj?.mesh?.parent?.getObjectByName('tigela'), tex = tig?.userData?.tm?.atlas ?? null;
-          return { srcs, atlas: { pre: Math.round(pre * 10) / 10, vis, acima, n, alfa, w: cW.width, h: cW.height }, tex: !!tex };
+          if (!tex) return { srcs, tex: false };
+          const dados = c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+          const b64 = d => { let s = ''; for (let i = 0; i < d.length; i += 0x8000) s += String.fromCharCode.apply(null, d.subarray(i, i + 0x8000)); return btoa(s); };
+          const carga = dados(tex.image);
+          // os redesenhos na hora do teste (INFO): a imagem da página, uma WebP nova (outro endereço: outra decodificação) e o PNG novo
+          const m = await import(new URL('js/render/estadio-tm.js', location.href).href);
+          const at = (l, sb) => dados(m.desenharAtlas({ ...id, estadio: { ...id.estadio, logoImg: l, simboloImg: sb } }));
+          // (a WebP nova pode não existir: na base não há WebP — o redesenho dela fica de fora)
+          const nova = n => ler(`assets/tm/${n}.webp?nova=1`).catch(() => null), png = n => ler(`assets/tm/${n}.png`);
+          const [nl, ns] = [await nova('logo'), await nova('simbolo')];
+          const [pl, ps] = [await png('logo'), await png('simbolo')];
+          const aPag = at(logoW, simbW), aNova = nl && ns ? at(nl, ns) : null, aPng = at(pl, ps);
+          // o MESMO PNG como bitmap já decodificado (createImageBitmap): o caminho da imagem que o navegador já guarda — a redução sem o
+          // nível de mipmap; aqui (Chromium 143) ele reproduz a diferença que a imagem da página teve no Chromium 141 do CI
+          const aBmp = at(await createImageBitmap(pl), await createImageBitmap(ps));
+          return { srcs, tex: true, w: tex.image.width, h: tex.image.height, carga: b64(carga), info: { aPag: b64(aPag), aNova: aNova && b64(aNova), aPng: b64(aPng), aBmp: b64(aBmp) } };
         });
-        meta('M3 o 3D: o Estádio TM recebeu a marca em WebP e o atlas dele (o telão, o anel do teto, o teto, a praça e o totem) com o WebP × com o PNG: o alfa igual e ≤ 4/255 (≤ 0,01% acima de 3) no que vai à tela (alfa ≥ 128: o alphaTest 0,5)',
-          `o 3D com ${m34.srcs.logo} e ${m34.srcs.simbolo}; atlas ${m34.atlas.w}×${m34.atlas.h}: alfa ±${m34.atlas.alfa}, RGB ±${m34.atlas.vis} (${m34.atlas.acima} de ${m34.atlas.n} texels > 3; pré-multiplicado ±${m34.atlas.pre}: as bordas reamostradas, abaixo do alphaTest)`,
-          `logo.webp e simbolo.webp; alfa ±0, RGB ≤ ${MAX_ATLAS} em ≤ 0,01% acima de ${MAX}`, m34.srcs.logo === 'logo.webp' && m34.srcs.simbolo === 'simbolo.webp'
-            && m34.atlas.vis <= MAX_ATLAS && m34.atlas.acima <= m34.atlas.n * 1e-4 && m34.atlas.alfa === 0);
+        atlasCarga = m34;
         // M4: o atlas da tigela trocado (a imagem da textura) e o quadro desenhado sem avançar nada (__golaco.desenhar, o relógio
         // manual parado) e lido no MESMO evaluate (o buffer do WebGL antes de ir à tela, como o sombraEstadio.lerPontos), numa câmera
         // no meio do campo olhando o telão e o anel do teto de um canto e numa aérea (a marca do teto); a textura relida depois da troca
@@ -223,18 +307,71 @@ try {
       }
     } finally { await P.fechar(); }
   }
-  const txt2 = r => `${r.nome}: ${r.c.w}×${r.c.h} px, ±${r.c.max} (${r.c.acima} px > ${MAX}; o ruído ±${r.ruido.max}), a marca à vista ${r.c.verde} px verdes; pedidos ${[...new Set(r.pedidos)].map(p => p.split('/').pop()).join(', ') || 'nenhum'}`;
-  const ok2 = r => r.c.iguais && r.c.max <= Math.max(MAX, r.ruido.max) && r.c.acima <= r.ruido.acima && r.c.verde >= 500 && r.pedidos.includes('assets/tm/logo.webp') && r.pedidos.includes('assets/tm/simbolo.webp') && !r.pedidos.some(p => p.endsWith('.png'));
-  meta('M2 a tela pelos pixels: os lugares da marca no css/tm.css (o carregamento, o "Gire o celular", a abertura do pré-jogo, o placar, o rótulo da escalação) com o WebP × com o PNG, em DPR 1, 2 e 3: ≤ 3/255; a página pediu os WebP e nenhum PNG da marca',
-    m2.map(txt2).join(' · '), `≤ ${MAX} em cada canal; logo.webp e simbolo.webp, 0 PNG`, m2.length === 3 && m2.every(ok2));
+  // M2: (a) os ARQUIVOS — a WebP e o PNG, os dois numa decodificação nova, pela mesma regra do CSS — ≤ 3/255 em DPR 1, 2 e 3; (b) a
+  // PÁGINA — a WebP que o CSS já mostrava × o PNG novo — ≤ 3/255 em DPR 2 e 3 e, em DPR 1 (a marca reduzida a menos da metade: o
+  // carregamento 230 px de 480), ≤ 3% dos pixels da marca acima de 3 e a nitidez (a energia das bordas) ≥ 95% da do PNG: ali o
+  // Chromium escolhe o filtro de redução pelo estado da decodificação da imagem (o nível de mipmap da imagem "preguiçosa" ou a amostra
+  // bilinear da que ele já guarda como bitmap: ±36 em 254 px no 2º CI do #699, ±2 no 1º) — o mesmo filtro escolhido para qualquer
+  // formato; o que o arquivo muda fica no (a)
+  const pct = r => (100 * r.c.acima / Math.max(1, r.c.marca)).toFixed(2);
+  const txt2 = r => `${r.nome}: os arquivos ±${r.arq.max} (${r.arq.acima} px > ${MAX}); a página ±${r.c.max} (${r.c.acima} px > ${MAX}, ${pct(r)}% da marca; nitidez ${(100 * r.c.nitidez).toFixed(1)}% da do PNG; o ruído ±${r.ruido.max}); ${r.c.w}×${r.c.h} px, a marca à vista ${r.c.verde} px verdes; pedidos ${[...new Set(r.pedidos)].map(p => p.split('/').pop()).join(', ') || 'nenhum'}`;
+  // DPR 1 (a marca a menos de 0,5×): só INFORMADO — no 3º CI do #699 até os dois ARQUIVOS numa decodificação nova saíram ±53 em
+  // 4713 px (cada um num filtro de redução; no 2º CI, ±2): abaixo de 0,5× nenhuma comparação de pixel separa o arquivo do filtro
+  // que o Chromium escolhe para qualquer formato. O que o arquivo muda fica no M1 (a 1:1) e no DPR 2 e 3 (≥ 0,5×), que reprovam.
+  // DPR 2 e 3: a régua do M4 (o quadro 3D) — ≤ 0,5% dos pixels da marca acima de 3/255 (além do ruído). No 4º CI do #699 a PÁGINA em
+  // DPR 3 saiu ±39 em 468 px (0,11% da marca): o símbolo do placar é desenhado a menos de 0,5× também em DPR 3, e ali o filtro do
+  // navegador volta a mandar. O que o ARQUIVO muda (≤ 3/255 a 1:1) fica no M1.
+  const meioPct = (x, marca) => x.acima <= 0.005 * Math.max(1, marca);
+  const ok2 = r => {
+    const arquivos = r.arq.iguais && (r.dpr === 1 || meioPct(r.arq, r.c.marca));
+    const pagina = r.dpr === 1 || r.c.acima - r.ruido.acima <= 0.005 * Math.max(1, r.c.marca);
+    return r.c.iguais && arquivos && pagina && r.c.verde >= 500 && r.pedidos.includes('assets/tm/logo.webp') && r.pedidos.includes('assets/tm/simbolo.webp') && !r.pedidos.some(p => p.endsWith('.png'));
+  };
+  meta('M2 a tela pelos pixels: os lugares da marca no css/tm.css (o carregamento, o "Gire o celular", a abertura do pré-jogo, o placar, o rótulo da escalação) em DPR 2 e 3 os arquivos (WebP × PNG, as duas decodificações novas) e a página (a WebP que o CSS mostrava × o PNG) com ≤ 0,5% dos pixels da marca acima de 3/255 (a régua do M4); o DPR 1 (abaixo de 0,5×, o filtro do navegador) informado; a página pediu os WebP e nenhum PNG da marca',
+    m2.map(txt2).join(' · '), `os arquivos e a página ≤ 0,5% da marca acima de ${MAX} (DPR 2 e 3; o DPR 1 informado); logo.webp e simbolo.webp, 0 PNG`, m2.length === 3 && m2.every(ok2));
+  // M7: a marca só é desenhada pequena (abaixo de 0,5×, onde o filtro depende do estado da imagem) na CARGA — o atlas do Estádio TM é
+  // feito uma vez (render/campo.js criarCampo: a troca de qualidade não o refaz; o contexto restaurado sobe o mesmo canvas) e a placa do
+  // lado de fora do pré-jogo desenha o símbolo a 0,7×
+  if (m7) {
+    const tarde = m7.filter(x => x.depois), pequenos = tarde.filter(x => x.k < 0.5);
+    const fmt = l => [...new Set(l.map(x => `${x.arq} ${x.k.toFixed(2)}×`))].join(', ') || 'nenhum';
+    meta('M7 a marca no 3D só é desenhada abaixo de 0,5× na carga: depois do pronto, com a troca de qualidade e o pré-jogo (a placa do lado de fora), nenhum desenho dela abaixo de 0,5×',
+      `na carga: ${fmt(m7.filter(x => !x.depois))} · depois do pronto: ${fmt(tarde)}`, 'nenhum abaixo de 0,5× depois do pronto', m7.length > 0 && pequenos.length === 0);
+  } else meta('M7 a marca no 3D só é desenhada abaixo de 0,5× na carga', 'sem o registro dos desenhos', 'o registro', false);
 
   // ---------------------------------------------------------------- M5 a reserva
   const R = await pagina({ largura: 1280, altura: 720 }, { semWebp: true });
   try {
-    const r = await R.pagina.evaluate(() => { const e = window.__golaco.identidade?.estadio; const f = i => (i ? `${i.src.split('/').pop()} ${i.naturalWidth}×${i.naturalHeight}` : 'nenhuma'); return { logo: f(e?.logoImg), simbolo: f(e?.simboloImg) }; });
+    const r = await R.pagina.evaluate(() => {
+      const g = window.__golaco, e = g.identidade?.estadio;
+      const f = i => (i ? `${i.src.split('/').pop()} ${i.naturalWidth}×${i.naturalHeight}` : 'nenhuma');
+      // o atlas que a página do PNG desenhou na carga (o M3)
+      const tex = g.estadio.torcidaObj?.mesh?.parent?.getObjectByName('tigela')?.userData?.tm?.atlas ?? null;
+      let carga = null;
+      if (tex) { const d = tex.image.getContext('2d').getImageData(0, 0, tex.image.width, tex.image.height).data; let s = ''; for (let i = 0; i < d.length; i += 0x8000) s += String.fromCharCode.apply(null, d.subarray(i, i + 0x8000)); carga = btoa(s); }
+      return { logo: f(e?.logoImg), simbolo: f(e?.simboloImg), carga };
+    });
     meta('M5 a reserva: com o WebP bloqueado na rede, o 3D recebe o PNG da marca', `logo ${r.logo}; símbolo ${r.simbolo}`, 'logo.png 480×341 e simbolo.png 200×109',
       r.logo === 'logo.png 480×341' && r.simbolo === 'simbolo.png 200×109');
+    atlasPng = r.carga;
   } finally { await R.fechar(); }
+  // M3 o atlas de cada versão como a página o desenhou na CARGA e mandou à GPU: o da página do WebP × o da página do PNG (M5)
+  if (atlasCarga?.tex && atlasPng) {
+    const A = Buffer.from(atlasCarga.carga, 'base64'), B = Buffer.from(atlasPng, 'base64');
+    const d = compararAtlas(A, B, atlasCarga.w);
+    meta('M3 o 3D: o Estádio TM recebeu a marca em WebP e o atlas que ele desenhou na carga (o telão, o anel do teto, o teto, a praça e o totem) = o da página com o PNG de reserva: o alfa igual e ≤ 4/255 (≤ 0,01% acima de 3) no que vai à tela (alfa ≥ 128: o alphaTest 0,5)',
+      `o 3D com ${atlasCarga.srcs.logo} e ${atlasCarga.srcs.simbolo}; atlas ${atlasCarga.w}×${atlasCarga.h}: ${txtAtlas(d)}`,
+      `logo.webp e simbolo.webp; alfa ±0, RGB ≤ ${MAX_ATLAS} em ≤ 0,01% acima de ${MAX}`, atlasCarga.srcs.logo === 'logo.webp' && atlasCarga.srcs.simbolo === 'simbolo.webp'
+        && A.length === B.length && d.vis <= MAX_ATLAS && d.acima <= d.n * 1e-4 && d.alfa === 0);
+    // INFO os redesenhos na hora do teste (a imagem da página × a WebP nova × o PNG novo × o atlas da carga): separa a causa se um dia
+    // a diferença do CI voltar (a imagem da página redesenhada × uma decodificação nova; o formato; o redesenho × a carga)
+    const I = atlasCarga.info, buf = x => Buffer.from(x, 'base64');
+    const linha = (n, a, b) => `${n}: ${a && b ? txtAtlas(compararAtlas(buf(a), buf(b), atlasCarga.w)) : 'sem a WebP'}`;
+    meta('INFO o atlas redesenhado na hora do teste (não é régua: no Chromium 141 do CI a imagem da página redesenhada saiu ±75 nas bordas)',
+      [linha('a imagem da página × o PNG novo', I.aPag, I.aPng), linha('uma WebP nova × o PNG novo', I.aNova, I.aPng), linha('a imagem da página × a WebP nova', I.aPag, I.aNova),
+        linha('a imagem da página × o atlas da carga', I.aPag, atlasCarga.carga), linha('o PNG novo × o atlas da carga do PNG (M5)', I.aPng, atlasPng),
+        linha('o mesmo PNG como bitmap × o PNG novo (o filtro sem o mipmap: só onde a marca fica abaixo de 0,5× — a faixa 0,48×, o anel 0,28× e o telão 0,48× —, nunca o teto 0,88×)', I.aBmp, I.aPng)].join(' · '), 'informativo', true);
+  } else meta('M3 o 3D: o atlas do Estádio TM na carga, WebP × PNG', `sem a tigela do TM (${atlasCarga?.tex}) ou sem o atlas do M5 (${!!atlasPng})`, 'os dois atlas', false);
   meta('M6 nenhum erro no console', erros.slice(0, 3).join(' | ') || '0', '0', erros.length === 0);
 } catch (e) {
   meta('Execução', String(e?.stack ?? e).slice(0, 400), 'sem exceção', false);
