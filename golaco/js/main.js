@@ -283,6 +283,9 @@ let PAG_ONLINE = null;
 // escalação do Personalizar (vale nos mundos novos desta página), a pausa/o editor por cima no quadro anterior e os 30 qps
 let MOD_PP = null, PP_PURO = null, ppCarga = null, pp = null, ppFundo = null, timesAntes = null, ppOcupado = false, ppPersonalizar = false;
 let ppOnline = { pronto: false, desde: 0 }, ppFechadaEm = null; // (online: o meu Pronto e quando; a hora em que a tela fechou)
+// (item 107) o Personalizar no online, pelo acordo do tick 0 (online-pagina.js; contrato "Online 1×1"): na sala; no par do Leilão
+// (online.simular) não; ?personalizar=0 (só nos testes do BroadcastChannel) = a página de antes
+const ACORDO_ON = ONLINE && !simularOnline() && !(ONLINE_BC && PARAMS0.get('personalizar') === '0');
 let ppDesenho = -1e9, ppDt = 0, ppVolta = null, ppDesenhos = 0;
 // a tela cedo (item 106): pronto3d = o 3D montado (o laço do jogo no ar; antes dele a tela fica à vista com o fundo 2D e as abas que
 // precisam do 3D esperando); cargaCancelada = a pessoa saiu antes do 3D (o "Simular partida" do TM, o [<] dos Pênaltis e do Livre do
@@ -3215,7 +3218,12 @@ function quadroCorpo(agoraMs, desenhar = true) {
     entrada.ler(yawEntrada());
     laco.ultimo = agoraMs;
     // (a fase no pacote: o outro, ainda na tela antes do jogo, sai com ela; e o aviso dele diz "ainda está no pré-jogo")
-    if (mundo.online && PAG_ONLINE) PAG_ONLINE.enviarPacote(agoraMs, MOD_PAG_ON.E_PREJOGO);
+    if (mundo.online && PAG_ONLINE) {
+      // (item 107) o acordo do tick 0 também no pré-jogo; a dessincronia dele aparece já
+      PAG_ONLINE.quadroAcordo(agoraMs);
+      if (PAG_ONLINE.s.dessinc) PAG_ONLINE.quadro(agoraMs, { antes: true });
+      PAG_ONLINE.enviarPacote(agoraMs, MOD_PAG_ON.E_PREJOGO);
+    }
     const emPe = retratoBloqueado();
     if (prejogo.quadro(emPe || document.hidden ? 0 : dtReal, agoraMs, desenhar && !emPe, emPe)) return;
   }
@@ -3407,6 +3415,7 @@ const trintaQps = () => dtMedioOn > 0.025;
 function quadroOnline(dt, ent, agoraMs) {
   const s = PAG_ONLINE.s;
   dtMedioOn += (dt - dtMedioOn) * 0.05;
+  PAG_ONLINE.quadroAcordo(agoraMs);
   const segPausa = PAG_ONLINE.quadro(agoraMs, { fim: mundo.partida?.estado === 'fim' });
   let segura = segPausa || retratoBloqueado() || PAG_ONLINE.encerrado;
   const cenaIni = emCenaLocal();
@@ -3445,6 +3454,8 @@ function quadroOnline(dt, ent, agoraMs) {
     // o replay de parada (só o MEU lado espera; antes de podePassar/entradas: nada da fila é consumido) — segurou: o
     // marcarParado não conta a espera como "esperando o outro"
     if (seguraParaReplayParada()) { segurou = true; break; }
+    // (item 107) o 1º passo espera o hash do tick 0 igual nos dois
+    if (PAG_ONLINE.esperaTick0) break;
     if (!MOD_ON.podePassar(s)) break;
     const { e, acoes } = MOD_ON.entradas(s);
     rodarPasso(e, acoes);
@@ -3857,7 +3868,9 @@ function abrirEditor() {
 function aoPronto(ed) {
   if (ppPersonalizar && pp?.aberta) {
     ppPersonalizar = false;
-    if (ed) {
+    // (online, item 107: o acordo — só antes do meu Pronto; vai ao outro)
+    if (ed && mundo.online) PAG_ONLINE.minhaEscalacao(PP_PURO.edicaoParaTimes(ed));
+    else if (ed) {
       timesAntes = { ...(timesAntes ?? TM?.times ?? {}), [TIME_HUMANO]: PP_PURO.edicaoParaTimes(ed) };
       trocarMundo(novoMundo(), { antesDoJogo: true });
     }
@@ -4139,9 +4152,11 @@ function abasDoModo(modo) {
     case 'assistir': return [{ ...J, texto: 'Assistir partida', icone: 'jogar' }, V, S];
     case 'livre': return [{ ...J, texto: 'Jogar' }, { id: 'jogadores', texto: 'Jogadores', icone: 'jogadores', espera3d: true }, { id: 'camera', texto: 'Câmera', icone: 'camera', espera3d: true }];
     case 'penaltis': return [{ ...J, texto: 'Bater pênaltis' }, { id: 'adversario', texto: 'Cobradores do adversário', icone: 'lista' }];
-    // (o par do Modo Leilão: o "Simular partida" ao lado do "Pronto" — qualquer um escolhe e os dois saem; o Online 3D da sala, sem)
+    // (o par do Modo Leilão: o "Simular partida" ao lado do "Pronto" — qualquer um escolhe e os dois saem; o Online 3D da sala, sem.
+    // Item 107: na sala, o Personalizar — só o MEU time, até o meu "Pronto"; no par, a escalação é a da sala: sem ele)
     case 'online': return simularOnline() ? [{ id: 'pronto', texto: 'Pronto', icone: 'pronto', primaria: true, espera3d: true }, S, V]
-      : [{ id: 'pronto', texto: 'Pronto', icone: 'pronto', primaria: true, espera3d: true }, V];
+      : ACORDO_ON ? [{ id: 'pronto', texto: 'Pronto', icone: 'pronto', primaria: true, espera3d: true }, V, P]
+        : [{ id: 'pronto', texto: 'Pronto', icone: 'pronto', primaria: true, espera3d: true }, V];
     default: return [J, V, P];
   }
 }
@@ -4479,6 +4494,8 @@ function acaoPrepartida(id) {
   switch (id) {
     case 'jogar': jogarPrepartida(); break;
     case 'personalizar':
+      // (online, item 107: só antes do meu Pronto — ele é final)
+      if (mundo.online && !PAG_ONLINE?.personalizarVale) break;
       ppPersonalizar = true;
       if (!abrirEditor()) ppPersonalizar = false;
       // (o editor por cima: a tela some atrás dele, só o véu — revisão V5; o editor que ainda baixa cobre no quadro em que abrir)
@@ -4559,6 +4576,8 @@ function acaoPrepartidaOnline(id) {
     pp.aguardando(PAG_ONLINE.nomeOutro);
     // (o toque no Pronto é o gesto: a tela cheia deitada do Android já aqui — a saída depois não é um gesto)
     pedirTelaCheia();
+    // (item 107) a minha escalação final antes do pacote do Pronto
+    PAG_ONLINE.prontoAcordo();
     // o outro sabe já (não espera o próximo quadro) e, se ele já está pronto, os dois saem agora
     PAG_ONLINE.enviarPacote(performance.now(), bitsTelaOnline());
     saidaOnlineTela();
@@ -4579,6 +4598,7 @@ function voltarParaTela() {
   entrada?.soltarTudo();
   entrada?.bloquear?.(true);
   marcarInertTela(true);
+  PAG_ONLINE?.refazerSeVelho(); // (item 107)
   const livre = aplicarLivreAntes();
   if (!livre) pp.dados(dadosPrepartida());
   pp.focar(ppVolta ?? null);
@@ -4642,6 +4662,7 @@ function quadroOnlineTela(agoraMs) {
   // (o "Simular partida" do outro que chegou antes de a tela abrir: vale agora)
   if (PAG_ONLINE.simularPendente) PAG_ONLINE.reavisarSimular();
   PAG_ONLINE.quadro(agoraMs, { antes: true });
+  PAG_ONLINE.quadroAcordo(agoraMs);
   PAG_ONLINE.enviarPacote(agoraMs, bitsTelaOnline());
   if (!saidaOnlineTela() && ppOnline.pronto && !PAG_ONLINE.encerrado && agoraMs - ppOnline.desde >= 60000) pp.destacarCanto(true);
 }
@@ -4652,6 +4673,9 @@ function quadroOnlineTela(agoraMs) {
  */
 function saidaOnlineTela() {
   if (!pp?.aberta || !ppOnline.pronto || ppOnline.simular || !PAG_ONLINE || PAG_ONLINE.encerrado || PAG_ONLINE.faseRemota < 1) return false;
+  // (item 107) as duas escalações finais no mundo do tick 0 (o hash dele é conferido antes do 1º passo, não aqui)
+  PAG_ONLINE.quadroAcordo(performance.now());
+  if (!PAG_ONLINE.acordoFechado) return false;
   // (o pacote com o meu Pronto sai antes: o outro sai pela mesma regra)
   PAG_ONLINE.enviarPacote(performance.now(), bitsTelaOnline());
   jogarPrepartida();
@@ -5220,6 +5244,12 @@ async function iniciar() {
       opcoes: LADO_ONLINE === 0 ? { subst: substLigada } : null,
       // (item 44) a volta depois de recarregar: responder ao pedido de log do outro e/ou voltar a esta partida
       volta: { aceita: VOLTA_ACEITA, retomar: RETOMAR_ON },
+      // (item 107) o acordo do tick 0: o que a página lê e muda daqui (no par do Leilão, nada)
+      acordo: ACORDO_ON && {
+        mundo: () => mundo, timesPedido: TM?.times ?? null, lerTimes: () => timesAntes, porTimes: v => { timesAntes = v; },
+        refazer: () => trocarMundo(novoMundo(), { antesDoJogo: true, tick0: true }), editorAberto: () => !!editor?.aberto,
+        passos: () => contPassos, hash: hashMundo, tela: () => pp, prontoTela: () => ppOnline.pronto || !!ppOnline.simular,
+      },
     });
 
   }
@@ -5408,6 +5438,8 @@ async function iniciar() {
   pronto3d = true;
   api.carga = 'pronta';
   const comTela = pp?.aberta ? ligarFundo3D() : prepartidaLigada() && !!MOD_PP && abrirPrepartida();
+  // (item 107: online sem a tela, a escalação do pedido é a minha final)
+  if (!comTela && mundo.online && !RETOMAR_ON) PAG_ONLINE.prontoAcordo();
   // (item 44: quem volta a uma partida online não toca o começo dela — o apito, a torcida: a volta começa depois do pronto)
   if (!comTela && !RETOMAR_ON && !comecarPrejogo(modoPrejogo(), true)) eventosIniciais();
   if (PAINEL_URL) mostrarPainel(true);
@@ -5456,8 +5488,10 @@ function timesDoMundo(m) {
 
 function trocarMundo(m, opc = {}) {
   // opc.antesDoJogo (item 64: o Personalizar e o Livre da tela antes do jogo): o mundo do tick 0 recriado com a escalação nova —
-  // a tela e o diretor do pré-jogo FICAM (só refazem os times: o cortejo, as escalações e os treinadores; o lado de fora não)
-  const antes = !!opc.antesDoJogo && !!pp?.aberta;
+  // a tela e o diretor do pré-jogo FICAM (só refazem os times: o cortejo, as escalações e os treinadores; o lado de fora não).
+  // opc.tick0 (item 107, o online): o mesmo também sem a tela aberta — a escalação do outro que chega no pré-jogo, antes da tela ou na
+  // volta (item 44): nada recomeça (nem o pré-jogo nem o apito)
+  const antes = !!opc.antesDoJogo && (!!pp?.aberta || !!opc.tick0);
   // a tela antes do jogo de outro mundo (troca de modo, Jogar de novo, a API) sai sem começar nada
   if (pp?.aberta && !antes) fecharPrepartida(true);
   // um pré-jogo tocando (mundo novo pela API, troca de modo): sai sem apitar
@@ -5514,7 +5548,7 @@ function trocarMundo(m, opc = {}) {
   if (mundo.livre) PAG_LIVRE?.marcar();
   if (antes) {
     if (prejogo && prejogo.ativo) prejogo.refazerTimes();
-    pp.dados(dadosPrepartida());
+    if (pp?.aberta) pp.dados(dadosPrepartida());
     return hashMundo(mundo);
   }
   // a tela antes do jogo (Jogar de novo, a troca de modo; opc.prepartida): ela abre e o pré-jogo e o apito ficam para o Jogar
@@ -5671,7 +5705,8 @@ const api = {
       sinal: PAG_ONLINE.sinal, redeTeste: v => PAG_ONLINE.redeTeste(v), sinalDeTeste: v => PAG_ONLINE.sinalDeTeste(v),
       pausaCombinada: PAG_ONLINE.pausaCombinada, sairArmadoDeTeste: m => PAG_ONLINE.sairArmadoDeTeste(m),
       pausasRestam: PAG_ONLINE.pausasRestam, pausasDeTeste: n => PAG_ONLINE.pausasDeTeste(n),
-      pausar: () => PAG_ONLINE.pausar(performance.now()), retomar: () => PAG_ONLINE.retomar(performance.now()) };
+      pausar: () => PAG_ONLINE.pausar(performance.now()), retomar: () => PAG_ONLINE.retomar(performance.now()),
+      acordo: PAG_ONLINE.acordo }; // (item 107)
   },
   /** Carrega o Livre (livre.js + livre-pagina.js) antes de um reiniciar({modo: 'livre'}) — o trocarModo já carrega. */
   carregarLivre() { return carregarLivre().then(() => true); },

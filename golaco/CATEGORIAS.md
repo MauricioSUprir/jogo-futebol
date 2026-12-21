@@ -167,7 +167,7 @@
 
 ---
 
-## 🌐 H. Online — ~4 h a fazer (o rollback fora da fila ativa)
+## 🌐 H. Online — ✅ FEITA (20/12; o rollback fora da fila ativa)
 
 | nº | o que é | horas |
 |---|---|---|
@@ -175,7 +175,7 @@
 | 43 | ✅ Chamar um amigo da sua lista do TM direto da sala do Online 3D (só amigos, sem conversa; você ainda aceita quando ele entra) (#674) | 5 |
 | 44 | ✅ Voltar à partida online depois de recarregar a página: quem caiu volta no mesmo minuto e com o mesmo placar, e quem ficou espera até 90 s sem perder por W.O. (#674) | 20 |
 | 98 | ✅ A pausa nova no online: o tempo da pausa combinada sem tapar o menu, "Continuar a partida" e o "sair" pelo jeito que você apertou (#674) | 1,5 |
-| 107 | 🔎 ⏳ Personalizar o time na tela antes do jogo também no online (hoje só fora dele) | 4 |
+| 107 | ✅ **Personalizar o time na tela antes do jogo também no online**: na sala do Online 3D cada um mexe no próprio time (formação, titulares, tática) até apertar "Pronto"; o outro vê a mudança na hora, e os dois aparelhos conferem que começam com o mesmo jogo antes do apito (#701) | 7 |
 | 56 | Rollback (fora da fila ativa: só se houver reclamação medida) | 40 |
 
 ---
@@ -589,11 +589,18 @@
     - manter essa meta provisória (recomendado);
     - medir pelo que o navegador baixa de fato (os textos comprimidos): a pública fica em ~1,6 MB, bem dentro dos 4,0;
     - voltar aos 4,0 MB cortando ~0,55 MB do download de todos os modos (deixar as cenas para depois do 1º quadro; ~8–12 h).
+78. ✏️ O Personalizar no online (#701): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - depois do "Pronto" o time não muda mais (dá para mudar e o "Pronto" voltar, ~3 h);
+    - no jogo contra um amigo do Modo Leilão vale a escalação salva na sala (dá para personalizar também ali, ~1 h);
+    - o adversário vê cada mudança na hora, com o aviso "mudou o time" (dá para ele só ver a escalação final, como o técnico que esconde o time);
+    - os dois aparelhos conferem que começam o mesmo jogo no 1º lance, sem deixar a saída mais lenta (dá para conferir ainda na tela, mas a saída ficava 3 a 10 vezes mais lenta);
+    - falta conferir com dois aparelhos de verdade.
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- ✏️ No Online 3D dá para mexer no seu time na tela antes do jogo, como fora do online: formação, titulares e tática, até apertar "Pronto" (depois dele, não muda mais); o adversário vê a mudança na hora, os dois aparelhos conferem que vão começar exatamente o mesmo jogo, e no leilão continua valendo a escalação que você salvou na sala (item 107, #701).
 - 🤝 Na compra de jogador do Total Match, o clube nunca mais fecha com você por menos que um concorrente: se outro clube oferece mais, ele pede para você cobrir (o botão "Cobrir" já mostra o valor), o concorrente pode subir de novo até o limite dele, e quem não entra em leilão dá a oferta final uma vez só; depois do "Fechado", os bônus, as parcelas e a troca ficam travados. A tela ficou arrumada (o pagamento numa linha, a fala do clube sem itálico) e, no tema claro, o botão marcado dos seletores ficou legível em todo o TM (#700).
 - 🪶 O logo e o símbolo do Total Match ficaram 3 vezes mais leves (WebP), sem mudar nada na tela, e o teste do celular passou a medir a comemoração do gol por fase; a meta do download do 3D no TM precisa de uma escolha sua, porque os 4,0 MB não cabem mais depois do Estádio TM (item 136, #699).
 - ⚔️ No clássico, o bote chega mais forte: quem aperta o jogador com a bola corre até mais perto dele antes de entrar (só de frente ou de lado, nunca por trás) e os seus companheiros encostam mais firmes. O árbitro continua o mesmo — a mesma entrada dá a mesma falta —, mas as entradas ficam mais duras: no clássico a IA chega ~10% mais rápido no bote e faz ~35–50% mais faltas que num jogo comum (item 121, #698).

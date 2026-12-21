@@ -1149,6 +1149,23 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   marca E_CENA (bit 64 do byte 19; `online-pagina.js marcaCena`/`textoEspera`/`conexaoNoQuadro`, puros); W.O. e selo só pela
   falta de pacote; com o menu aberto nada pula a cena; `teste-online-tela` P8a–P8i e `teste-online` O13–O15. Pendente (fora da v1): TURN (precisa de conta de adulto) e
   rollback (o convite pela lista de amigos, o sinal no HUD e a volta depois de recarregar entraram no PR #674).
+- **O Personalizar no online (item 107, categoria H)** (dono, 20/12: "faz cara, vai fazendo"; PR #701; contrato "Online 1×1", parte
+  "O Personalizar no online", `PESQUISA-ESTADIO.md` §7.5.2; as escolhas no "Depende do dono" 80): na sala do Online 3D a tela antes do
+  jogo tem Pronto · Visão tática · Personalizar; cada um edita SÓ o próprio time até o PRÓPRIO "Pronto" (final: depois dele o
+  Personalizar fica desligado). O "acordo do tick 0" mora no `online-pagina.js` (só baixa no online; no `main.js` só os ganchos; o
+  `online.js` e o fecho intocados): a escalação NORMAL (`escalacaoNormal`, validada pelo `validarEdicao` dela para ela mesma) vai pelo
+  canal de controle ao abrir, a cada PRONTO do editor (provisória: o outro refaz o mundo do tick 0 e vê "{nome} mudou o time.") e no
+  Pronto (a final); os dois recriam o mundo do tick 0 com as duas (`criarPartida({times})`) e trocam o hash dele (`hash0`): a saída
+  conjunta espera as duas finais e o 1º PASSO espera os dois hashes IGUAIS (diferentes, a dessincronia de sempre, `s.dessinc` n −1).
+  Sem a tela, a do pedido é a final; a página do outro de antes do deploy não trava (5 s sem o acordo depois do Pronto dele); o log
+  da volta (item 44) leva as duas escalações; no par do Leilão, nada (a escalação é a da sala). Testes: `teste-online` O20,
+  `teste-prepartida-tela --so personalizar` (O9a–O9f, parte própria no CI), `teste-online-tela` R0/R3. Lições:
+  - conferir o estado inicial antes do 1º PASSO, não antes de sair da tela: esperar a mensagem do outro na tela custa um ida e volta
+    pelo quadro lento do 3D atrás dela (a saída conjunta 72 → 229 ms);
+  - mensagem nova do canal de controle precisa do "olá" ao abrir, da repetição no 1º pacote do outro (o BroadcastChannel perde o que
+    sai antes de a outra aba abrir) e de uma saída para a página de antes do deploy (sem ela, a nova esperaria para sempre);
+  - lógica que só o online usa vai no `online-pagina.js`: no `main.js` ela come a folga do download inicial (+10,5 KB → 114 KB, o
+    piso é 120).
 - **Bolas paradas no estilo FIFA** (pedido de 16/10; item 65, PR #601; `mira.js` na lógica; `render/bola-parada.js` +
   `mira-linha.js` SOB DEMANDA; PESQUISA-ETAPA4.md §12/§12.1, contrato "Cobrança mirada" no CONTRATOS.md): câmera atrás do
   cobrador no escanteio (alta, #600), falta, pênalti e tiro de meta do humano (e no pênalti contra), o analógico pela câmera

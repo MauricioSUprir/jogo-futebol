@@ -327,7 +327,7 @@ export function criarPrepartida(opc) {
     }
     campo.style.setProperty('--fs-forma', `${L.cantos.forma}px`);
     campo.style.setProperty('--fs-selo', `${L.cantos.selo}px`);
-    campo.classList.toggle('editavel', st.visao === 'escalacao' && st.abas.some(a => a.id === 'personalizar'));
+    campo.classList.toggle('editavel', campoEditavel());
     // a lista do leitor de tela
     const ul = raiz.querySelector('.pp-lista');
     const grupos = [['Goleiro', f => f.fila === 0], ['Defesa', f => f.fila === 1], ['Meio-campo', f => f.fila >= 2 && f.fila < 4], ['Ataque', f => f.fila >= 4]];
@@ -381,7 +381,10 @@ export function criarPrepartida(opc) {
   const abasEl = () => [...raiz.querySelectorAll('.pp-aba')];
   const barraEl = () => [...raiz.querySelectorAll('[data-pp="canto"], .pp-time, [data-pp="menu"]')].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
   const discosEl = () => [...raiz.querySelectorAll('.pp-disco')];
+  /** Tocar no campinho abre o Personalizar? Na escalação, onde ele existe e (online, item 107) antes do meu Pronto. */
+  const campoEditavel = () => st.visao === 'escalacao' && st.abas.some(a => a.id === 'personalizar') && !st.aguardando;
   function marcarAbas() {
+    raiz.querySelector('.pp-campo')?.classList.toggle('editavel', campoEditavel());
     abasEl().forEach((b, i) => {
       const a = st.abas[i];
       b.tabIndex = i === st.foco ? 0 : -1;
@@ -410,8 +413,8 @@ export function criarPrepartida(opc) {
         if (espera3d) b.setAttribute('aria-disabled', 'true');
         else if (!(st.aguardando && a.id === 'pronto')) b.removeAttribute('aria-disabled');
       }
-      // (o Simular partida depois do Pronto, no online: desligado — o Pronto é final)
-      if (a.id === 'simular') { if (st.aguardando) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); }
+      // (o Simular partida e o Personalizar — item 107 — depois do Pronto, no online: desligados — o Pronto é final)
+      if (a.id === 'simular' || a.id === 'personalizar') { if (st.aguardando) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); }
       // (o Pronto esperando: aria-disabled, não disabled — o foco fica nele e o leitor de tela lê "Aguardando {nome}…")
       if (st.aguardando && a.id === 'pronto') {
         b.setAttribute('aria-disabled', 'true'); b.classList.add('aguardando');
@@ -542,8 +545,9 @@ export function criarPrepartida(opc) {
     if (!a || st.saindo) return;
     focarAba(i);
     if (a.id === 'visao') { proximaVista(); return; }
-    // o Pronto é final (sem cancelar): esperando o outro, nada — nem o Simular partida do online (o par do Leilão)
-    if ((a.id === 'pronto' || a.id === 'simular') && st.aguardando) return;
+    // o Pronto é final (sem cancelar): esperando o outro, nada — nem o Simular partida do online (o par do Leilão) nem o
+    // Personalizar (item 107: a escalação final já foi com o Pronto)
+    if ((a.id === 'pronto' || a.id === 'simular' || a.id === 'personalizar') && st.aguardando) return;
     // (a aba que precisa do 3D, antes dele: nada — ela volta sozinha —, com o aviso à vista: item 106)
     if (a.espera3d && st.carregando) { avisoCarga(); return; }
     if (a.id === 'adversario') { trocarTime(st.time === st.meu ? 1 - st.meu : st.meu); return; }

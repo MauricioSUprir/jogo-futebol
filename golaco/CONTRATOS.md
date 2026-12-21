@@ -2611,7 +2611,8 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   o TM fechar o quadro. Até o item 124 o 2º toque era o `voltarAoTM()` = o `simularResto()` do motor 3D do tick 0 → `tm3d:fim`);
   Rumo ao Estrelato Jogar · Visão · Simular (sem Personalizar; o Simular igual, e a simulação é a do Estrelato); Livre Jogar ·
   Jogadores · Câmera (os submenus do Livre; o Voltar deles volta à tela e o N contra M novo vale já, no mundo do tick 0);
-  Pênaltis Bater pênaltis · Cobradores do adversário; online **Pronto** · Visão tática. O [<] do canto (armado): no TM Livre/Pênaltis "Voltar ao Total Match" (o Livre manda `tm3d:fim
+  Pênaltis Bater pênaltis · Cobradores do adversário; online **Pronto** · Visão tática (desde o item 107, na sala do Online 3D, +
+  Personalizar: o meu time até o meu Pronto — contrato "Online 1×1", parte "O Personalizar no online"). O [<] do canto (armado): no TM Livre/Pênaltis "Voltar ao Total Match" (o Livre manda `tm3d:fim
   {livre}`; os Pênaltis `tm3d:sair`, sem resultado — nada é simulado, como o X do TM neles; antes da revisão A2 o `voltarAoTM()`
   simulava a disputa inteira e o TM mostrava o vencedor dela); no online "Sair da partida". O ≡ (P, Start) abre a pausa no modo
   "antes do jogo" (`hud.definirAntes`: `#menu[data-antes]`, "Voltar" no lugar de "Voltar ao jogo"; somem Editar time,
@@ -2655,8 +2656,10 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   `PAG_ONLINE.quadro(agora, {antes: true})` a cada quadro (o abandono, a ligação fechada e o "Aguardando" só sem pacote por 5 s valem; o "espera" de 0,9 s não); com 60 s
   esperando, o [<] "Sair da partida" ganha destaque (`destacarCanto`, nada automático). No jogo, com pacotes chegando e o outro
   ainda na tela ou no pré-jogo, o aviso de espera diz "{nome} ainda está antes do jogo." / "{nome} ainda está no pré-jogo." (antes:
-  "A conexão parou", enganoso); o W.O. continua só sem pacote por 90 s. Sem Personalizar no online (v1: no passo ≥ D viraria
-  substituição). O Sair armado = o da pausa: `PAG_ONLINE.sair()` + `tm3d:sair {abandono}` (derrota; o outro recebe o W.O.).
+  "A conexão parou", enganoso); o W.O. continua só sem pacote por 90 s. Na v1 sem Personalizar no online (no passo ≥ D viraria
+  substituição); desde o item 107 ele vale na sala do Online 3D pelo acordo do tick 0 (a escalação de cada um no canal de controle
+  e o hash do mundo do tick 0 conferido antes do 1º passo: contrato "Online 1×1", parte "O Personalizar no online"). O Sair armado =
+  o da pausa: `PAG_ONLINE.sair()` + `tm3d:sair {abandono}` (derrota; o outro recebe o W.O.).
 - **API de teste** (`__golaco.prepartida`): `ligada`, `carregada`, `aberta`, `estado` (modo, fundo, regime, abas, foco, time,
   visão, armado, aguardando, destaqueCanto), `dados()`, `layout()`, `visao()`, `jogar()`, `personalizar()`, `adversario(t)`,
   `vista()`, `simular()`, `abrir()`, `carregar()`, `timesAntes`, `desenhos`, `fechadaEm`, `escalar(ed)` e, desde o item 102, `pixel`
@@ -2690,7 +2693,8 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   `teste-prepartida-tela` (navegador, CI e deploy; `--so pc,cel,telas,modos,pad,tm,online,carga`, `--raiz` mede a base, `--espera <s>`
   o O5): E1–E21 (liga/desliga, simulação parada e hash = Node, sem rolar e nada encosta em 10 telas também sem as fontes, letras,
   alvos, toques até o jogo, som, teclado, controle, leitor de tela, Personalizar, modos, desenho, download, contraste, em pé,
-  voltas, proporções do FC 24, reserva) e O1–O7 (duas abas pelo BroadcastChannel); da revisão: E4b/E5b (os Pênaltis, o TM pro com
+  voltas, proporções do FC 24, reserva) e O1–O7 (duas abas pelo BroadcastChannel; desde o item 107 o E1 online com o Personalizar,
+  o O6 com o editor que abre e volta, e o O9a–O9f, `--so personalizar`: contrato "Online 1×1", parte "O Personalizar no online"); da revisão: E4b/E5b (os Pênaltis, o TM pro com
   o clássico e os nomes longos — 4 abas, as duas vistas, o Simular armado — e o Rumo ao Estrelato, também no regime mínimo e no PC:
   a info, as abas e a competição sem o corte do CSS, o ícone igual na barra, os cantos dentro da borda do campinho, a letra do
   resto), E11b (o Ⓐ do Jogar com o pré-jogo não pula as cenas), E12b/E12c (os discos da Visão tática para o leitor de tela; o toque
@@ -2707,8 +2711,8 @@ tipográfico" —, a `larguraCond` reexportada pelo `prepartida.js`) + `assets/t
   marca em WebP e o custo do TM), 4 das 5 mutações, o O5 de 100 s e o destaque do Sair aos 60 s (item 101); o fundo escuro e desfocado como o do FC, com o
   `pixelRatio` baixo atrás da tela (item 102 — FEITO no #697: parte "O fundo escuro e macio", abaixo); o nome embaixo de cada disco da Visão tática (item 103); o selo
   grande da competição no alto do PC (item 104); o Editar time com a cara da tela (item 105); a "tela cedo", durante o
-  carregamento (item 106 — FEITA no #635: parte "A tela cedo", abaixo); o Personalizar no online (item 107, decisão do
-  dono); as FOTOS no lugar do busto
+  carregamento (item 106 — FEITA no #635: parte "A tela cedo", abaixo); o Personalizar no online (item 107 — FEITO no #701:
+  contrato "Online 1×1", parte "O Personalizar no online"); as FOTOS no lugar do busto
   (feitas no item 31, #615, só a edição pro: abaixo); o clima na linha de informação (a dificuldade entrou no item 33: seção
   "Tempo de jogo e dificuldade"). Nada foi medido
   num celular de verdade.
@@ -5655,7 +5659,51 @@ atan, atan2, exp, expm1, log*, pow, hypot, cbrt e as hiperbólicas) variam no ú
   `online.js` intocado) e os dois saem juntos para o pré-jogo quando os dois estão prontos; o 1º passo continua decidido pelo
   lockstep. Com a tela aberta, `PAG_ONLINE.quadro(agora, {antes: true})` (só abandono, ligação fechada e 5 s sem pacote
   valem); no jogo, com pacotes chegando e o outro ainda na tela ou no pré-jogo, o aviso de espera diz "{nome} ainda está antes
-  do jogo." / "{nome} ainda está no pré-jogo." no lugar de "A conexão parou". Sem Personalizar no online (v1; item 107).
+  do jogo." / "{nome} ainda está no pré-jogo." no lugar de "A conexão parou". Desde o item 107, o Personalizar também (abaixo).
+- **O Personalizar no online (item 107, 20/12; dono: "faz cara, vai fazendo"; `PESQUISA-ESTADIO.md` §7.5.2; as escolhas no "Depende
+  do dono" 80)**: na sala do Online 3D a tela antes do jogo tem Pronto · Visão tática · Personalizar; cada um edita SÓ o próprio time
+  (o Editar time "antes do jogo" de sempre: a edição vira a escalação, nada de substituição) até o PRÓPRIO "Pronto". No par do Modo
+  Leilão (`online.simular`) não: a escalação é a que o técnico salvou na sala (a mesma do "Simular partida" e do 2D) — Pronto ·
+  Simular partida · Visão tática, como antes. `?personalizar=0` (só no BroadcastChannel dos testes) = a página de antes do item 107.
+  - **O acordo do tick 0** (`online-pagina.js`, a página — o estado e a lógica, com um contexto pequeno do `main.js`, `opc.acordo`:
+    o mundo, a `timesAntes`, o refazer do mundo do tick 0, o editor, a tela e o meu Pronto; no `main.js` só os ganchos, ~2,6 KB: o
+    download inicial tem 120 KB de folga mínima; o `online.js` e o fecho do hash intocados): a escalação vai pelo canal de
+    controle, `{tipo: 'escalacao', time, seq, esc, final}` — ao abrir (`esc: null` = a do pedido; o "olá" que diz que a página tem o
+    acordo), a cada PRONTO do editor (provisória: o outro refaz o mundo do tick 0 com ela, a Visão tática e as fichas do time dele
+    mudam e o aviso "{nome} mudou o time." aparece por 2,5 s) e no "Pronto" da tela (a FINAL, antes do pacote com o `E_PRONTO`); de
+    novo no 1º pacote do outro (o BroadcastChannel perde o que sai antes de a outra aba abrir). `seq` só sobe; depois da final, nada.
+    O `esc` é a escalação NORMAL (`escalacaoNormal(esc, elencoId)`: {formacao, vagas na ordem da formação, tatica só com as 4
+    chaves}, validada pelas regras do Editar time — `escalacao.js validarEdicao` da escalação para ela mesma: a formação, as 11 vagas,
+    os jogadores do elenco do time sem repetir, a tática na faixa); os DOIS lados aplicam o mesmo objeto (`criarPartida({times})`). A
+    que chega e não vale vira null (a do pedido): o hash do tick 0 acusa a diferença.
+  - **O hash do tick 0**: com a minha final e a dele, o mundo do tick 0 é refeito só se ainda não for o das duas (`fecharAcordo`, uma
+    vez; `quadroAcordo` a cada quadro antes do 1º passo — a tela, o pré-jogo, o jogo — e nos eventos) e o `hashMundo` dele vai ao outro
+    (`{tipo: 'hash0', h}`). A saída conjunta da tela espera, além do Pronto dos dois, as duas escalações FINAIS (`saidaOnlineTela` +
+    `acordoFechado`; a final do outro sai antes do pacote com o Pronto dele, e a mensagem dela chama a saída de novo pelo `ao.fase`); o
+    1º PASSO espera o hash do outro IGUAL (`quadroOnline`: `esperaTick0`, como esperar o outro). Diferente, a dessincronia de sempre
+    (`s.dessinc = {n: -1, meu, dele, tick0: true}`: "Os dois aparelhos ficaram diferentes…", nada conta) nos DOIS (cada um compara o
+    do outro), com nenhum passo rodado — no pré-jogo, aparece por cima dele. Esperar o hash na tela (a 1ª versão) custava um ida e
+    volta pelo quadro lento: a saída conjunta 72 → 229 ms (O2) e 36 → 372 ms (O7, 20% de perda) no Chromium sem GPU; com a
+    conferência antes do 1º passo, 67 e 32 ms (a base 72 e 36).
+  - **O Pronto é final**: depois dele o Personalizar fica desligado (`aria-disabled`, apagado como o Simular do par; o toque no
+    campinho e o Ⓨ não abrem; o PRONTO do editor que chegasse é descartado: `personalizarVale`, `minhaEscalacao`). Mudar depois do
+    Pronto NÃO tira o Pronto (a escolha do "Depende do dono" 80): a fase do pacote só sobe e o outro pode já ter saído.
+  - **Sem a tela** (a reserva; os testes com webdriver): a minha escalação é a do pedido, final já com o 3D pronto (`prontoAcordo`);
+    com a do outro chegando (no pré-jogo, antes ou depois da tela dele), o mundo do tick 0 é refeito sem recomeçar nada
+    (`trocarMundo(…, {antesDoJogo: true, tick0: true})`: nem o pré-jogo nem o apito; com o editor aberto, quando ele fecha:
+    `refazerSeVelho`) e o acordo fecha; a dessincronia dele aparece também no pré-jogo.
+  - **A página do outro de antes do item 107** (o cache do navegador logo depois de um deploy: ela não manda nem lê o acordo): sem
+    nenhuma mensagem do acordo dele `ACORDO_ANTIGO_MS` = 5 s depois de ele estar pronto (`outroSemAcordo`), sigo com a escalação do
+    pedido para ele e sem esperar o hash do tick 0 — nunca trava; com o meu time mudado, a dessincronia do passo 0 acusa.
+  - **A volta depois de recarregar (item 44)**: o log leva as duas escalações do tick 0 (`esc: {0, 1}`); quem volta refaz o mundo do
+    tick 0 com elas antes dos passos refeitos (`escalacoesDaVolta`, na página, antes do `ao.log`) e fica com elas para um log futuro;
+    sem elas, o Personalizar de qualquer um separava os mundos já no passo 0.
+  - API de teste: `__golaco.online.acordo` ({ligado, volta, minha, dele, visto, antigo, h0, tick0, esc, fechado, espera, personalizar}).
+  - Testes: `teste-online` O20 (Node: a escalação normal e 12 ruins, o hash do tick 0 nos dois aparelhos e a mesma partida até o
+    passo 1200, a página de antes), `teste-prepartida-tela` O9a–O9f (`--so personalizar`: a escalação do outro na tela, o Pronto
+    final, a saída com o hash do tick 0 = o do Node, os hashes iguais até 1200 passos, a escalação alterada no caminho e a página de
+    antes) e E1/O6 (as abas e o Personalizar no online), `teste-online-tela` R0/R3 (a volta com as escalações mudadas). Só página:
+    `fecho-hash --diff` 0, `hash-igual` e `hash-partida` IGUAIS.
 - **O sinal da conexão (item 42, 02/12; no lugar do selo de texto "Conexão instável")**: `#online-sinal[data-caixa="sinal"]` DENTRO
   do `#hud` (o orçamento do HUD o conta; some com o HUD no pré-jogo e na tela antes do jogo; inert com a pausa), 3 barras em SVG sem
   texto (`role="img"`, o `aria-label` "Sinal da conexão: bom | razoável | fraco | instável | medindo"), 14×14 px (16 no PC) a 8 px à
