@@ -30,6 +30,8 @@
      T5 a tela "Competições" (todas as registradas) na pro: todo logo real
      T6 a pública: a lista das copas de clubes com o emblema gerado (nada licenciado), uma copa por país
      T7 nenhum pedido de logo de competição que não existe (404 em assets/competicoes)
+     T8 a plaquinha branca no logo real da tela de título da carreira (a Copa do Brasil ganha na Série B) e da legenda das zonas
+        da tabela, na pro e nos dois temas (o logo escuro sumia no fundo escuro); na pública o emblema gerado fica sem ela
      T0 nenhum erro na página nem tela de recuperação
    Uso: node ferramentas/testar-copas.mjs [--tela] [--so N1,T3] [--raiz <pasta do TM>: mede outra versão, como a da main]
    [--prints <pasta>] [-v]. */
@@ -413,6 +415,65 @@ if (quer("T4") || quer("T0") || quer("T7")) {
   }
   await cx.close();
   confere("T4", `a carreira numa divisão de baixo (${BAIXO.join(", ")}): as abas de "Competições" com o logo real e o nome da copa do país`, ruins.length === 0, ruins);
+}
+
+/* ---------- T8 a plaquinha branca: a tela de título da carreira e a legenda das zonas ---------- */
+// (na pro o logo REAL escuro — a Copa do Brasil, a Libertadores — sumia no fundo escuro: os dois ganham a plaquinha branca,
+// como a lista; na pública o emblema gerado tem fundo próprio e fica sem ela; nos dois temas)
+if (quer("T8") || quer("T0") || quer("T7")) {
+  const ruins = [], visto = {};
+  for (const ed of ["pro", "public"]) for (const tema of ["escuro", "claro"]) {
+    const { cx, p } = await abre(ed);
+    const PREP = `(LOGO) => {
+      const logo = eval(LOGO);
+      const prontas = () => new Promise(ok => { const t0 = Date.now(); (function v() { const im = [...document.querySelectorAll(".screen.is-active img")]; if (im.every(i => i.complete) || Date.now() - t0 > 15000) ok(); else setTimeout(v, 100); })(); });
+      const parado = () => new Promise(ok => { const t0 = Date.now(); (function v() { if (document.getAnimations().every(a => a.playState !== "running") || Date.now() - t0 > 5000) ok(); else setTimeout(v, 50); })(); });
+      const ficha = i => { const cs = getComputedStyle(i); return { ...logo(i), fundo: cs.backgroundColor, pad: parseFloat(cs.paddingTop), raio: parseFloat(cs.borderTopLeftRadius) }; };
+      const nova = lg => { const id = TM.data.league(lg).clubIds[0]; return TM.comp.newClubCareer(id, { clubId: id, currency: "eur", injection: 0, coachName: "Teste", coachMode: "create", board: "intermediaria", role: "treinador", allowRestart: false, noSack: false, sackMode: "propostas" }); };
+      return { prontas, parado, ficha, nova };
+    }`;
+    // a legenda das zonas (a 1ª divisão do Brasil: Libertadores, a fase pré, Sul-Americana e o rebaixamento)
+    const zonas = await p.evaluate(async ([tema, LOGO, PREP]) => {
+      if (tema === "claro") TM.ui.applyTheme("light");
+      const { prontas, parado, ficha, nova } = eval(PREP)(LOGO);
+      TM.storage.saveCoachCareer(nova("br"));
+      TM.ui.go("coach-hub"); TM.ui.go("coach-comps", { tab: "league" });
+      await prontas(); await parado();
+      const z = document.querySelector(".screen.is-active .zone-key"); if (z) z.scrollIntoView({ block: "center" });
+      return [...document.querySelectorAll(".screen.is-active .zone-key .zk-logo")].map(ficha);
+    }, [tema, LOGO_JS, PREP]);
+    if (tema === "escuro" || ed === "pro") await p.screenshot({ path: path.join(PASTA, `t8-zonas-${ed}-${tema}.png`) }).catch(() => {});
+    // a tela de título: a copa ganha numa carreira da Série B (o compIdFor dá a Copa do Brasil)
+    const r = await p.evaluate(async ([LOGO, PREP]) => {
+      const { prontas, parado, ficha, nova } = eval(PREP)(LOGO);
+      const c = nova("br2");
+      c.comps.cup.championId = c.teamId; c.titlesShown = {}; c.titlesShown[c.season + "-league"] = true;
+      TM.storage.saveCoachCareer(c);
+      TM.ui.go("coach-title");
+      await prontas(); await parado();
+      const t = document.querySelector(".screen.is-active .tc-logo");
+      return { titulo: t ? ficha(t) : null, nomeTitulo: (document.querySelector(".screen.is-active .tc-name") || {}).textContent };
+    }, [LOGO_JS, PREP]);
+    r.zonas = zonas;
+    if (tema === "escuro" || ed === "pro") await p.screenshot({ path: path.join(PASTA, `t8-titulo-${ed}-${tema}.png`), fullPage: true }).catch(() => {});
+    const k = `${ed} ${tema}`; visto[k] = { zonas: r.zonas.length, titulo: r.titulo && (r.titulo.arq || (r.titulo.gerado ? "gerado" : "?")) };
+    const itens = r.zonas.map((z, i) => ["a zona " + (i + 1), z]).concat([["o título", r.titulo]]);
+    if (r.zonas.length < 3) ruins.push(`${k}: a legenda das zonas com ${r.zonas.length} logos`);
+    if (!r.titulo) ruins.push(`${k}: a tela de título sem o logo (${r.nomeTitulo})`);
+    for (const [onde, z] of itens) {
+      if (!z) continue;
+      if (ed === "pro") {
+        if (!z.ok) ruins.push(`${k}: ${onde} sem o logo real (${z.gerado ? "o emblema gerado" : z.arq})`);
+        if (z.fundo !== "rgb(255, 255, 255)" || !(z.pad > 0) || !(z.raio > 0)) ruins.push(`${k}: ${onde} (${z.arq}) sem a plaquinha branca: fundo ${z.fundo}, padding ${z.pad}, raio ${z.raio}`);
+      } else {
+        if (!z.gerado) ruins.push(`${k}: ${onde} sem o emblema gerado (${z.arq})`);
+        if (z.fundo !== "rgba(0, 0, 0, 0)") ruins.push(`${k}: ${onde} com fundo no emblema gerado (${z.fundo})`);
+      }
+    }
+    if (ed === "pro" && r.titulo && r.titulo.arq !== "cup-br") ruins.push(`${k}: o título da Copa na Série B com o logo ${r.titulo.arq} (cup-br)`);
+    await cx.close();
+  }
+  confere("T8", "a plaquinha branca no logo real da tela de título e da legenda das zonas (pro; a pública com o emblema gerado sem ela), no escuro e no claro", ruins.length === 0, ruins.length ? ruins : visto);
 }
 
 /* ---------- T6 a pública ---------- */

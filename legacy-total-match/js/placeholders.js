@@ -434,7 +434,11 @@
       // logo REAL da competição só na Season Update; a versão genérica usa sempre o emblema gerado
       var pro = false; try { pro = TM.storage && TM.storage.edition && TM.storage.edition() === "pro"; } catch (e) {}
       if (!pro) return imgWithFallback(compBadge(comp), compBadge(comp), comp.name, klass);
-      return imgWithFallback(embedded("competicoes", cid) || ("assets/competicoes/" + cid + ".png"), compBadge(comp), comp.name, klass);
+      // comp-real: o logo de verdade (a plaquinha branca da tela de título e da legenda das zonas é só para ele; o emblema
+      // gerado tem fundo próprio). Sem o arquivo, cai no emblema e perde a classe
+      var img = imgWithFallback(embedded("competicoes", cid) || ("assets/competicoes/" + cid + ".png"), compBadge(comp), comp.name, klass + " comp-real");
+      img.addEventListener("error", function () { img.classList.remove("comp-real"); });
+      return img;
     }
   };
 })(window);
