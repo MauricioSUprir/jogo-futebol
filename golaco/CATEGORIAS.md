@@ -600,6 +600,7 @@
 
 ## ✅ Entregue nesta rodada
 
+- 🏆 Na lista de copas do Modo Competição (Total Match), cada país tem uma copa só, com o logo e o nome de verdade: saíram as 7 copas das divisões de baixo, que não existem e apareciam com o "C" genérico e nomes como "Copa"; o logo escuro (como o da Copa do Brasil) ganhou a plaquinha branca para não sumir no fundo (#702).
 - ✏️ No Online 3D dá para mexer no seu time na tela antes do jogo, como fora do online: formação, titulares e tática, até apertar "Pronto" (depois dele, não muda mais); o adversário vê a mudança na hora, os dois aparelhos conferem que vão começar exatamente o mesmo jogo, e no leilão continua valendo a escalação que você salvou na sala (item 107, #701).
 - 🤝 Na compra de jogador do Total Match, o clube nunca mais fecha com você por menos que um concorrente: se outro clube oferece mais, ele pede para você cobrir (o botão "Cobrir" já mostra o valor), o concorrente pode subir de novo até o limite dele, e quem não entra em leilão dá a oferta final uma vez só; depois do "Fechado", os bônus, as parcelas e a troca ficam travados. A tela ficou arrumada (o pagamento numa linha, a fala do clube sem itálico) e, no tema claro, o botão marcado dos seletores ficou legível em todo o TM (#700).
 - 🪶 O logo e o símbolo do Total Match ficaram 3 vezes mais leves (WebP), sem mudar nada na tela, e o teste do celular passou a medir a comemoração do gol por fase; a meta do download do 3D no TM precisa de uma escolha sua, porque os 4,0 MB não cabem mais depois do Estádio TM (item 136, #699).
