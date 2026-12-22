@@ -1,6 +1,9 @@
 // Teste "nada sobre nada": procura botões/cartões que se encostam ou saem da tela, em 7 larguras (celular, tablet, PC).
 // uso (servidor na pasta do jogo, porta 8207): node ferramentas/testar-sobreposicao.mjs <pasta-dos-prints> [rota: modes|ut|ut-squad|nego...]
 // (nego: a negociação de compra, coach-nego-club — uma carreira com o 1º clube da 1ª liga e um jogador do 2º clube)
+// (rota com parâmetros pela query: 'compmode-list?cat=clubcup' — as listas do Modo Competição: league, clubcup e natcup;
+//  'coach-…' monta uma carreira com o 1º clube da 1ª liga — 'coach-comps?tab=league' é a tabela com a legenda das zonas e
+//  'coach-title' a tela de título com a copa ganha —; 'compmode-hub' cria pela tela a 1ª copa de clubes com o 1º time)
 // (outro endereço: TM_BASE=http://127.0.0.1:8283 node ferramentas/testar-sobreposicao.mjs ...)
 import pkg from '/opt/node22/lib/node_modules/playwright/index.js';
 import fs from 'fs';
@@ -26,7 +29,23 @@ for (const [nome, w, h, dpr, mob] of TAMANHOS) {
     TM.storage.saveCoachCareer(c);
     window.__negoPid = TM.data.clubPlayers(ids[1]).slice().sort((a, b) => a.overall - b.overall)[6].id;
   });
-  await p.evaluate(r => r === 'nego' ? TM.ui.go('coach-nego-club', { pid: window.__negoPid }) : TM.ui.go(r), ROTA); await p.waitForTimeout(1500);
+  if (ROTA.startsWith('coach-')) await p.evaluate(r => {
+    const ids = TM.data.world().leagues[0].clubIds;
+    const c = TM.comp.newClubCareer(ids[0], { clubId: ids[0], currency: 'eur', injection: 0, coachName: 'Teste', coachMode: 'create', board: 'intermediaria', role: 'treinador', allowRestart: false, noSack: false, sackMode: 'propostas' });
+    if (r.startsWith('coach-title')) { c.comps.cup.championId = c.teamId; c.titlesShown = {}; c.titlesShown[c.season + '-league'] = true; }
+    TM.storage.saveCoachCareer(c);
+  }, ROTA);
+  if (ROTA === 'compmode-hub') await p.evaluate(() => {
+    TM.storage.remove('compmode'); TM.ui.go('compmode-list', { cat: 'clubcup' });
+    document.querySelector('.screen.is-active .comp-list-item').click();
+    document.querySelector('.screen.is-active .club-pick').click();
+    [...document.querySelectorAll('.screen.is-active button')].find(x => /Começar/.test(x.textContent)).click();
+  });
+  await p.evaluate(r => {
+    if (r === 'nego') return TM.ui.go('coach-nego-club', { pid: window.__negoPid });
+    const [nome, q] = r.split('?');
+    TM.ui.go(nome, q ? Object.fromEntries(new URLSearchParams(q)) : undefined);
+  }, ROTA); await p.waitForTimeout(1500);
   await p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
   const r = await p.evaluate(() => {
     const scr = document.querySelector('.screen.is-active') || document.querySelector('.screen');

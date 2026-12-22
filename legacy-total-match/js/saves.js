@@ -26,7 +26,9 @@
       if (type === "coach") { var club = TM.data.club(d.teamId); return { icon: "🎯", name: (d.coachName || "Treinador") + " · " + club.name, subtitle: TM.data.league(d.leagueId).name + " · Temporada " + d.season }; }
       if (type === "player") { var c2 = TM.data.club(d.clubId); return { icon: "⭐", name: d.name, subtitle: (c2 ? c2.name : "") + " · Temp " + d.season + " · " + d.overall + " OVR" }; }
       var nm = d.isNation ? TM.data.nation(d.userId).name : TM.data.club(d.userId).name;
-      return { icon: "🏆", name: d.name, subtitle: nm };
+      // a copa nacional pelo nome de hoje (o mesmo do compmode.js load: os saves antigos guardaram "Copa Brasil")
+      var nome = d.catKey === "domestic" && d.compId ? TM.comp.cupName(d.compId) : d.name;
+      return { icon: "🏆", name: nome, subtitle: nm };
     } catch (e) { return { icon: "💾", name: "Jogo salvo", subtitle: "" }; }
   }
 

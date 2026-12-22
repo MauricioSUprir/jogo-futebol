@@ -2285,6 +2285,14 @@ O Chromium headless não passa pelo proxy: os testes usam `tools/cdn-route.mjs`
   (7 larguras; tem que dar 0).
 - Antes de publicar: `python3 ferramentas/conferir-estilos.py` (botão sem estilo = visual padrão do
   navegador) e versão nova em `index.html` (`?v=NNN`) + `sw.js` (`total-match-vNNN`).
+- **As copas com o logo e o nome real** (dono, 22/12, com o print: "cadê img, não pode isso"; TM v412, PR #702): o Modo Competição
+  → Copas de Clubes listava uma copa por LIGA, inclusive as divisões de baixo (br2, br3, en2, it2, es2, fr2, de2), que não existem
+  de verdade: o emblema gerado e nomes como "Copa" e "Copa Brasil". Agora uma copa nacional por país (a da 1ª divisão com copa
+  registrada), o mesmo nome dentro e fora (`TM.comp.cupName`), o save antigo de divisão de baixo abre com o nome e o logo do país,
+  a carreira numa divisão de baixo com a copa e a região do país, e o logo real (`compImg` marca `comp-real`, só na pro) com a
+  plaquinha branca no hub, na tela de título e na legenda das zonas. Teste `ferramentas/testar-copas.mjs` (Node N1–N5 e `--tela`
+  T0–T8, no `tm-testes.yml`); `testar-sobreposicao.mjs` aceita rota com parâmetro. Fica: a copa da carreira na França B e na
+  Alemanha B só com os clubes da própria divisão (juntar muda a jogabilidade).
 - **A negociação de compra com concorrência** (dono, 20/12, com o print: "NÃO FAZ SENTIDO" — o vendedor fechava por € 660 mil
   com a Chapecoense oferecendo € 690 mil; TM v411, PR #700): o vendedor NUNCA fecha com você por menos que a melhor proposta viva de
   um concorrente (`js/disputa.js respostaCompra`/`melhorProposta`/`cobertura`; `coach.js renderBuy/doOffer`): com um concorrente igual

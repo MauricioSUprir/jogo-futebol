@@ -14,8 +14,9 @@
     ar: "Copa Argentina", us: "Copa EUA",
     mx: "Copa México", sa: "Copa Arábia Saudita", tr: "Copa Turquia",
     ec: "Copa Equador", uy: "Copa Uruguai", ru: "Copa Ucrânia", rus: "Copa Rússia", co: "Copa Colômbia",
-    ma: "Copa Marrocos", jp: "Copa Japão", ch: "Copa Suíça", py: "Copa Paraguai", be: "Copa Bélgica",
-    br2: "Copa Brasil", en2: "Copa Inglaterra", it2: "Copa Itália", es2: "Copa Espanha"
+    ma: "Copa Marrocos", jp: "Copa Japão", ch: "Copa Suíça", py: "Copa Paraguai", be: "Copa Bélgica"
+    // (as divisões de baixo — br2, br3, en2, it2, es2, fr2, de2 — não têm copa própria: a copa do país é a da 1ª divisão,
+    // pelo cupName; a "Copa Brasil" da br2 aparecia no Modo Competição como uma copa a mais, com o emblema gerado)
   };
   var REGION = { co: "sa", br: "sa", ar: "sa", ec: "sa", uy: "sa", py: "sa", en: "eu", es: "eu", it: "eu", de: "eu", fr: "eu", pt: "eu", nl: "eu", tr: "eu", ru: "eu", rus: "eu", ch: "eu", be: "eu", us: "na", mx: "na", sa: "as", jp: "as", ma: "as" };
   var CONT_NAME = { sa: "Copa Continental Sul", eu: "Copa Continental Europa", na: "Copa Continental Norte", as: "Copa Continental Ásia" };
@@ -509,10 +510,9 @@
     else if (divs.length === 2) { pool = topClubs(divs[0], 16).concat(topClubs(divs[1], 16)); } // 32
     else { pool = topClubs(leagueId, 16); }
     if (pool.indexOf(teamId) < 0) { pool[pool.length - 1] = teamId; } // garante o usuário
-    // nome da copa: usa o nome (real na edição Atualizado) da competição registrada; senão o mapa CUP_NAME
-    var cupComp = TM.data.competition("cup-" + divs[0]);
-    var cupName = (cupComp && cupComp.name) || CUP_NAME[divs[0]] || "Copa Nacional";
-    return buildKO(pool, cupName, "cup", true); // nome pela 1ª divisão; ida e volta
+    // nome da copa: o da competição registrada do país (real na edição Atualizado), pela 1ª divisão — também na França B e na
+    // Alemanha B, que não estão no CUP_DIVS (davam "Copa Nacional")
+    return buildKO(pool, cupName(divs[0]), "cup", true); // ida e volta
   }
   // ranking de uma liga: pela posição final da temporada passada (só a liga do
   // usuário é simulada); as demais ligas usam o overall como critério
@@ -540,6 +540,14 @@
   };
   var CONT_PRE_N = 2;   // logo abaixo das vagas diretas: 2 clubes vão para a fase PRÉ (ex.: 5º e 6º no Brasil)
   function topDivOf(lg) { var g = 0; while (DIV_UP[lg] && g++ < 4) lg = DIV_UP[lg]; return lg; }
+  // a copa nacional de uma liga é a do PAÍS, registrada pela 1ª divisão (as divisões de baixo não têm copa própria): o id do
+  // logo (assets/competicoes/cup-<1ª divisão>.png) e o nome (o real na edição pro, o genérico na pública) — os mesmos na lista do
+  // Modo Competição, dentro dele e na carreira
+  function cupOf(lg) { return "cup-" + topDivOf(lg); }
+  function cupName(lg) {
+    var top = topDivOf(lg), comp = TM.data.competition("cup-" + top);
+    return (comp && comp.name) || CUP_NAME[top] || "Copa Nacional";
+  }
   function contQualifiers(career) {
     var region = REGION[career.leagueId] || REGION[DIV_UP[career.leagueId]] || REGION[DIV_UP[DIV_UP[career.leagueId] || ""]] || "eu";
     var leagues = REGION_LEAGUES[region] || [career.leagueId];
@@ -3013,6 +3021,8 @@
       Object.keys(career.joinedAt).forEach(function (id) { if ((career.roster || []).indexOf(id) < 0) delete career.joinedAt[id]; });
     } catch (e) {}
     try { fixPromotedInContinental(career); } catch (e) {}
+    // a copa nacional com o nome de hoje: na França B e na Alemanha B a temporada montada antes guardou "Copa Nacional"
+    try { if (career.comps && career.comps.cup && career.leagueId) career.comps.cup.name = cupName(career.leagueId); } catch (e) {}
     try { if (ensureSeason(career)) TM.storage.saveCoachCareer(career); } catch (e) {}
     if (!career) return career;
     // save de versão antiga sem a estrutura de competições atual → reconstrói a temporada
@@ -3248,7 +3258,7 @@
     advanceToUserMatch: advanceToUserMatch, applyUserResult: applyUserResult, userPenContext: userPenContext,
     standings: standings, userTeam: userTeam, oppTeam: oppTeam, anyTeam: anyTeam, matchContext: matchContext, contextLabels: contextLabels, recordForm: recordForm,
     userSquad: userSquad, simMatch: simMatch, CURRENCIES: CURRENCIES,
-    CUP_NAME: CUP_NAME, CONT_NAME: CONT_NAME, REGION: REGION, DIV_UP_MAP: DIV_UP, DIV_DOWN_MAP: DIV_DOWN, PROMO_N: PROMO_N, RELEG_N: RELEG_N,
+    CUP_NAME: CUP_NAME, cupOf: cupOf, cupName: cupName, topDivOf: topDivOf, CONT_NAME: CONT_NAME, REGION: REGION, DIV_UP_MAP: DIV_UP, DIV_DOWN_MAP: DIV_DOWN, PROMO_N: PROMO_N, RELEG_N: RELEG_N,
     FORMATIONS: FORMATIONS, buildLineup: buildLineup, resolvePlayer: resolvePlayer,
     playerVersa: playerVersa, posPenalty: posPenalty, effOverall: effOverall, slotPos: slotPos, adjustForSlot: adjustForSlot, slotPenalty: slotPenalty, specificPenalty: specificPenalty, buildBestLineup: buildBestLineup,
     fieldSlot: fieldSlot, lineupSlot: lineupSlot, slotForLineup: slotForLineup,
