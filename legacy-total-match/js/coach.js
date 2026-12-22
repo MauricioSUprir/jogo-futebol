@@ -1760,8 +1760,8 @@
     function add(id, name, prize, compId) { if (!shown[c.season + "-" + id]) out.push({ id: id, name: name, prize: prize, compId: compId }); }
     var st = C().standings(c.comps.league.table);
     if (st[0] && st[0].id === c.teamId) add("league", c.comps.league.name, TITLE_PRIZE_EUR.league, "lg-" + c.leagueId);
-    if (c.comps.cup && c.comps.cup.championId === c.teamId) add("cup", c.comps.cup.name, TITLE_PRIZE_EUR.cup, "cup-" + c.leagueId);
-    if (c.comps.cont && c.comps.cont.tour && c.comps.cont.tour.championId === c.teamId) { var reg = C().REGION[c.leagueId] || "eu"; add("cont", c.comps.cont.name, TITLE_PRIZE_EUR["cont-" + reg] || 40, "cont-" + reg); }
+    if (c.comps.cup && c.comps.cup.championId === c.teamId) add("cup", c.comps.cup.name, TITLE_PRIZE_EUR.cup, compIdFor(c, "cup"));
+    if (c.comps.cont && c.comps.cont.tour && c.comps.cont.tour.championId === c.teamId) { var contId = compIdFor(c, "cont"); add("cont", c.comps.cont.name, TITLE_PRIZE_EUR[contId] || 40, contId); }
     if (c.comps.mundial && c.comps.mundial.championId === c.teamId) add("mundial", ((TM.data.competition("cwc-world") || {}).name || "Mundial de Clubes"), TITLE_PRIZE_EUR.mundial, "cwc-world");
     if (c.interChampion && c.interChampion === c.teamId) add("inter", ((TM.data.competition("cwc-inter") || {}).name || "Copa Intercontinental"), TITLE_PRIZE_EUR.inter, "cwc-inter");
     return out;
@@ -3015,11 +3015,14 @@
 
   /* ---------- competições ---------- */
   // id da imagem da competição conforme a aba
+  // (numa divisão de baixo — br2, fr2… — a copa e a região são as do PAÍS, pela 1ª divisão: "cup-br2" não existe e caía no
+  // emblema gerado, e a região da br2 caía na Europa)
   function compIdFor(c, key) {
-    if (key === "cup") return "cup-" + c.leagueId;
-    if (key === "cont") return "cont-" + (C().REGION[c.leagueId] || "eu");
-    if (key === "cont2") return "cont2-" + (C().REGION[c.leagueId] || "eu");
-    if (key === "contPre") return "cont-" + (C().REGION[c.leagueId] || "eu");
+    var reg = C().REGION[C().topDivOf(c.leagueId)] || "eu";
+    if (key === "cup") return C().cupOf(c.leagueId);
+    if (key === "cont") return "cont-" + reg;
+    if (key === "cont2") return "cont2-" + reg;
+    if (key === "contPre") return "cont-" + reg;
     if (key === "mundial") return "cwc-world";
     if (key === "inter") return "cwc-inter";
     return "lg-" + c.leagueId;

@@ -24,7 +24,7 @@
   // mapeia a competição do modo-jogar para o id do logo (registro de COMPETITIONS)
   function compImgId(catKey, id) {
     if (catKey === "league") return "lg-" + id;
-    if (catKey === "domestic") return "cup-" + id;
+    if (catKey === "domestic") return TM.comp.cupOf(id);   // a copa do país (um save antigo com a copa da br2 mostra a cup-br)
     if (catKey === "continental") return id === "champions" ? "cont-eu" : id === "libertadores" ? "cont-sa" : id === "mundial" ? "cwc-world" : null;
     if (catKey === "nation") return "nat-" + id; // world/america/euro/africa
     return null;
@@ -45,7 +45,8 @@
       return { name: lg.name, isNation: false, kind: "league", teamIds: lg.clubIds.slice() };
     }
     if (catKey === "domestic") {
-      return { name: (TM.comp.CUP_NAME[id] || "Copa"), isNation: false, kind: "ko", teamIds: topClubs(id, 16) };
+      // o mesmo nome da lista (o real na edição pro): era o CUP_NAME, "Copa Brasil" dentro e "Copa do Brasil" na lista
+      return { name: TM.comp.cupName(id), isNation: false, kind: "ko", teamIds: topClubs(id, 16) };
     }
     if (catKey === "continental") {
       var def = CONT_CLUB[id], pool = [];
@@ -119,7 +120,13 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   function save(s) { TM.storage.write("compmode", s); }
-  function load() { return TM.storage.read("compmode", null); }
+  function load() {
+    var s = TM.storage.read("compmode", null);
+    // a copa nacional com o nome de hoje (o real na edição pro): os saves de antes guardaram o do CUP_NAME ("Copa Brasil"), e
+    // os da copa de uma divisão de baixo (compId "br2", "en2"… — que não existe) viram a copa do país, com os mesmos clubes
+    if (s && s.catKey === "domestic" && s.compId) s.name = TM.comp.cupName(s.compId);
+    return s;
+  }
   function clear() { TM.storage.remove("compmode"); }
 
   function newComp(catKey, id, userId) {
@@ -259,7 +266,13 @@
     if (params.cat === "league") {
       TM.data.world().leagues.forEach(function (lg) { items.push({ catKey: "league", id: lg.id, name: lg.name, sub: "Liga · " + lg.clubIds.length + " clubes" }); });
     } else if (params.cat === "clubcup") {
-      TM.data.world().leagues.forEach(function (lg) { items.push({ catKey: "domestic", id: lg.id, name: ((TM.data.competition("cup-" + lg.id) || {}).name) || TM.comp.CUP_NAME[lg.id] || "Copa", sub: "Mata-mata · 16 clubes" }); });
+      // uma copa por país: a da 1ª divisão, com a copa registrada (o logo e o nome real na pro). As divisões de baixo (br2, br3,
+      // en2, it2, es2, fr2, de2) não têm copa própria — entravam como "Copa Brasil", "Copa Inglaterra" e três "Copa", todas com
+      // o emblema gerado (print do dono: "cadê img n pode isso n")
+      TM.data.world().leagues.forEach(function (lg) {
+        if (TM.comp.topDivOf(lg.id) !== lg.id || !TM.data.competition(TM.comp.cupOf(lg.id))) return;
+        items.push({ catKey: "domestic", id: lg.id, name: TM.comp.cupName(lg.id), sub: "Mata-mata · 16 clubes" });
+      });
       Object.keys(CONT_CLUB).forEach(function (k) { items.push({ catKey: "continental", id: k, name: CONT_CLUB[k].name, sub: CONT_CLUB[k].size + " clubes · grupos + mata-mata" }); });
     } else {
       Object.keys(NAT_GROUPS).forEach(function (k) { items.push({ catKey: "nation", id: k, name: NAT_GROUPS[k].name, sub: NAT_GROUPS[k].size + " seleções · grupos + mata-mata" }); });
@@ -427,7 +440,9 @@
         TM.ui.button("▶ Jogar", function () { TM.ui.go("compmode-play"); }, "btn primary")
       ]);
       TM.ui.applyCompTheme(nmCard, themeId(s));
-      var cbn = TM.ui.compBanner(themeId(s), s.name); if (cbn) nmCard.insertBefore(cbn, nmCard.firstChild);
+      // (o nome da competição como linha de baixo só quando é outro: "Copa do Brasil" duas vezes no banner não diz nada)
+      var cbComp = TM.data.competition(themeId(s) || ""), cbSub = cbComp && cbComp.name === s.name ? null : s.name;
+      var cbn = TM.ui.compBanner(themeId(s), cbSub); if (cbn) nmCard.insertBefore(cbn, nmCard.firstChild);
       screen.appendChild(nmCard);
     }
     screen.appendChild(E("div", { class: "hub-actions" }, [

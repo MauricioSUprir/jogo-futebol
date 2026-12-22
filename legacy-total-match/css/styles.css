@@ -57,7 +57,9 @@ body.theme-light .side-item { background: #ffffff; }
 .comp-banner { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 620px; margin-bottom: 12px;
   background: linear-gradient(120deg, color-mix(in srgb, var(--gold) 22%, transparent), transparent 70%);
   border: 1px solid var(--gold); border-left-width: 4px; border-radius: 12px; padding: 10px 14px; }
-.comp-banner-logo { width: 40px; height: 40px; object-fit: contain; flex-shrink: 0; }
+/* o logo na plaquinha branca, como na lista (.cli-logo) e nas abas: os logos reais escuros (Copa do Brasil, Libertadores…)
+   sumiam no fundo escuro da faixa; o de fundo escuro próprio (.comp-onblack) fica sem ela */
+.comp-banner-logo { width: 40px; height: 40px; object-fit: contain; flex-shrink: 0; background: #fff; border-radius: 9px; padding: 4px; box-sizing: border-box; }
 .comp-banner-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .comp-banner-name { font-weight: 800; font-size: 15px; color: var(--gold); }
 .comp-banner-sub { font-size: 12px; color: var(--text-dim); }
