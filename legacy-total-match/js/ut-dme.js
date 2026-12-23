@@ -107,7 +107,11 @@
     return achou;
   }
 
+  try { TM.storage.onEditionChange(function () { _jog = null; }); } catch (e) {}
+
   /* ---------- situação de cada DME ---------- */
+  // quantas vezes o repetível já foi feito na semana w (r.a guarda as últimas semanas: o relógio que volta não zera o limite)
+  function fezNaSemana(r, w) { return !r ? 0 : r.w === w ? r.n : (r.a && r.a[w]) || 0; }
   function feitos(s) { s.sbc = s.sbc || {}; s.sbcRep = s.sbcRep || {}; s.sbcPartes = s.sbcPartes || {}; return s; }
   function situacao(s, x) {
     feitos(s);
@@ -118,7 +122,7 @@
     }
     if (x.rep === "dia") { var dd = s.sbcRep[x.id]; return { feito: !!dd, txt: dd ? "Feito hoje" : "1 por dia", pode: !dd }; }
     if (x.rep) {
-      var r = s.sbcRep[x.id], w = U.weekOf(), n2 = r && r.w === w ? r.n : 0;
+      var n2 = fezNaSemana(s.sbcRep[x.id], U.weekOf());
       return { feito: n2 >= x.rep, txt: x.rep >= 99 ? "Repetível" + (n2 ? " · " + n2 + " feitos" : "") : n2 + "/" + x.rep + " nesta semana", pode: n2 < x.rep };
     }
     return { feito: !!s.sbc[x.id], txt: s.sbc[x.id] ? "Concluído" : "Uma vez", pode: !s.sbc[x.id] };
@@ -134,7 +138,16 @@
       return todas;
     }
     if (x.rep === "dia") { s.sbcRep[x.id] = 1; return true; }
-    if (x.rep) { var w = U.weekOf(), r = s.sbcRep[x.id]; if (!r || r.w !== w) r = s.sbcRep[x.id] = { w: w, n: 0 }; r.n++; return true; }
+    if (x.rep) {
+      var w = U.weekOf(), r = s.sbcRep[x.id];
+      if (!r || r.w !== w) {
+        var a = (r && r.a) || {}, n = fezNaSemana(r, w);
+        if (r) a[r.w] = r.n;
+        delete a[w]; Object.keys(a).slice(0, -8).forEach(function (k) { delete a[k]; });
+        r = s.sbcRep[x.id] = { w: w, n: n, a: a };
+      }
+      r.n++; return true;
+    }
     s.sbc[x.id] = 1; return true;
   }
 
@@ -375,7 +388,7 @@
 
   TM.ui.register("ut-sbc-build", function (screen, params) {
     var U = I(), s = U.st(); if (!s) { U.goUT("ut"); return; }
-    var x = porId((params || {}).id); if (!x) { U.goUT("ut-sbc"); return; }
+    var x = porId((params || {}).id); if (!x || !situacao(s, x).pode) { U.goUT("ut-sbc"); return; }
     var parte = null;
     if (x.partes) {
       var pf = (feitos(s).sbcPartes[x.id]) || {};
