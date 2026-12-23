@@ -404,10 +404,33 @@
 
   /* ================= RIVAIS: divisões + recompensas da semana ================= */
   var RIV_MARCOS = [2, 4, 7];      // vitórias na semana que liberam prêmio (a de 4 classifica para a Champions)
+  // os marcos da semana já alcançados e ainda por resgatar
+  function rivEspera(e) { return RIV_MARCOS.filter(function (m) { return e.v >= m && !e.ok[m]; }); }
   function rivSemana(s) {
-    var w = I().weekOf();
-    s.riv.sem = s.riv.sem && s.riv.sem.w === w ? s.riv.sem : { w: w, v: 0, j: 0, ok: {} };
+    var w = I().weekOf(), a = s.riv.sem;
+    if (a && a.w === w) return a;
+    if (a) a.div = s.riv.div;            // o prêmio que ficou por resgatar vale pela divisão em que a semana acabou
+    s.riv.sem = I().trocaPeriodo(s, "riv", w, a && { id: a.w, e: a }, function () { return { w: w, v: 0, j: 0, ok: {} }; }, function (e) { return rivEspera(e).length; });
+    I().save();
     return s.riv.sem;
+  }
+  // "Semana passada" ou "Semana N" (a que o relógio pulou)
+  function nomeSemana(w) { return w === I().weekOf() - 1 ? "Semana passada" : "Semana " + (w % 52 + 1); }
+  // a faixa de um prêmio que ficou por resgatar numa semana que já virou
+  function faixaResgate(tit, sub, resgata) {
+    return el("div", { class: "utm-resgate" }, [
+      el("div", {}, [el("b", { text: tit }), el("span", { text: sub })]),
+      el("button", { class: "ut-buy", text: "Resgatar", on: { click: function () {
+        var notas = resgata(); I().save();
+        TM.ui.toast(notas.length ? "Recompensa: " + notas.map(function (n) { return n.tx; }).join(", ") : "Sem recompensa nessa semana.", "ok");
+      } } })
+    ]);
+  }
+  // tudo o que espera resgate das semanas que já viraram (as três telas e os avisos do hub)
+  function premiosEsperando(s) {
+    var U = I(); rivSemana(s); batEstado(s); chEstado(s);
+    function dos(tipo, f) { return U.arquivo(s, tipo).filter(function (x) { return f(x.e); }).map(function (x) { return x.e; }); }
+    return { riv: dos("riv", function (e) { return rivEspera(e).length; }), bat: dos("bat", batEspera), ch: dos("ch", chEspera) };
   }
   function rivPremio(div, marco) {
     var k = 10 - div;                    // 0 (Div 10) .. 9 (Div 1)
@@ -428,6 +451,16 @@
     var body = el("div", { class: "ut-body" });
     screen.appendChild(body);
     var info = U.divInfo(s.riv.div), sem = rivSemana(s), r = U.squadRating(s);
+    // o que ficou por resgatar nas semanas que já viraram
+    premiosEsperando(s).riv.forEach(function (e) {
+      rivEspera(e).forEach(function (m) {
+        var pr = rivPremio(e.div || s.riv.div, m);
+        body.appendChild(faixaResgate(nomeSemana(e.w) + ": prêmio de " + m + " vitórias", recTexto(pr), function () {
+          if (e.ok[m]) return [];
+          e.ok[m] = 1; var notas = darRecompensa(s, pr, "Rivais · " + m + " vitórias"); U.goUT("ut-rivals"); return notas;
+        }));
+      });
+    });
     var pct = info.need === 999 ? 100 : U.clamp(Math.round(s.riv.pts / info.need * 100), 0, 100);
     // faixa da divisão
     body.appendChild(el("div", { class: "utm-hero riv" }, [
@@ -478,14 +511,15 @@
     body.appendChild(cartaoAdv(adv, { sub: "de " + adv.tag + " · Divisão " + s.riv.div + " · " + temaTexto(adv) }));
     body.appendChild(el("div", { class: "utm-nota-l", text: "Vitória: " + U.fmtC(info.win) + " moedas · Empate: " + U.fmtC(Math.round(info.win * 0.4)) + " · Derrota: " + U.fmtC(Math.round(info.win * 0.18)) + ". Em 3D, × a dificuldade em que você jogar: Fácil ×0,75 · Difícil ×1,25 · Lenda ×1,5." }));
     body.appendChild(TM.ui.button("Jogar partida", function () {
+      var daSemana = rivSemana(s);        // (a partida vale pela semana em que começou, também quando ela vira no meio do jogo)
       jogar({
         modo: "riv", titulo: "Rivais · Divisão " + s.riv.div, adv: adv, voltar: "ut-rivals",
-        onFim: function (res) { return fimRivais(s, res); }
+        onFim: function (res) { return fimRivais(s, res, daSemana); }
       });
     }, "btn primary wide"));
   });
-  function fimRivais(s, res) {
-    var U = I(), info = U.divInfo(s.riv.div), sem = rivSemana(s), notas = [];
+  function fimRivais(s, res, sem) {
+    var U = I(), info = U.divInfo(s.riv.div), notas = [];
     s.riv.pl++; sem.j++;
     var ganho;
     if (res.venceu) { s.riv.w++; s.riv.pts += 3; sem.v++; ganho = info.win; notas.push({ ic: "trending-up", tx: "+3 pontos na Divisão " + s.riv.div }); }
@@ -532,12 +566,16 @@
   ];
   function rankDe(pts) { for (var i = 0; i < BAT_RANKS.length; i++) if (pts >= BAT_RANKS[i].min) return BAT_RANKS[i]; return null; }
   function posicaoRanking(pts) { return Math.max(1, Math.round(60000 * Math.exp(-pts / 820))); }
+  function batEspera(e) { return e.pts > 0 && !e.pago; }
   function batEstado(s) {
     var U = I(), w = U.weekOf();
+    if (s.batAntiga) {                   // (os saves de antes guardavam só a última semana)
+      var A = s.batAntiga; s.batAntiga = null;
+      U.trocaPeriodo(s, "bat", null, { id: A.w, e: { w: A.w, pts: A.pts, j: 0, feitos: {}, dia: {} } }, function () { return null; }, batEspera);
+    }
     if (!s.bat || s.bat.w !== w) {
-      // semana nova: guarda o resultado da anterior para resgatar
-      if (s.bat && s.bat.pts > 0 && !s.bat.pago) s.batAntiga = { w: s.bat.w, pts: s.bat.pts };
-      s.bat = { w: w, pts: 0, j: 0, feitos: {}, dia: {} };
+      // semana nova: a anterior vai para o arquivo com os pontos dela, para resgatar
+      s.bat = U.trocaPeriodo(s, "bat", w, s.bat && { id: s.bat.w, e: s.bat }, function () { return { w: w, pts: 0, j: 0, feitos: {}, dia: {} }; }, batEspera);
       U.save();
     }
     return s.bat;
@@ -576,19 +614,15 @@
     screen.appendChild(U.utTop("Batalhas de Elenco", function () { U.goUT("ut"); }, s));
     var body = el("div", { class: "ut-body" });
     screen.appendChild(body);
-    // prêmio da semana passada
-    if (s.batAntiga) {
-      var ra = rankDe(s.batAntiga.pts);
-      body.appendChild(el("div", { class: "utm-resgate" }, [
-        el("div", {}, [el("b", { text: "Semana passada: " + (ra ? ra.n : "sem rank") }), el("span", { text: s.batAntiga.pts + " pontos" })]),
-        el("button", { class: "ut-buy", text: "Resgatar", on: { click: function () {
-          var notas = ra ? darRecompensa(s, ra.r, "Batalhas · " + ra.n) : [];
-          s.batAntiga = null; U.save();
-          TM.ui.toast(notas.length ? "Recompensa: " + notas.map(function (n) { return n.tx; }).join(", ") : "Sem recompensa nessa semana.", "ok");
-          U.goUT("ut-batalhas");
-        } } })
-      ]));
-    }
+    // prêmio das semanas que já viraram
+    premiosEsperando(s).bat.forEach(function (e) {
+      var ra = rankDe(e.pts);
+      body.appendChild(faixaResgate(nomeSemana(e.w) + ": " + (ra ? ra.n : "sem rank"), e.pts + " pontos", function () {
+        if (e.pago) return [];
+        e.pago = 1; var notas = ra ? darRecompensa(s, ra.r, "Batalhas · " + ra.n) : []; U.goUT("ut-batalhas"); return notas;
+      }));
+    });
+    if (b.pago) body.appendChild(el("div", { class: "ut-warn", text: "O prêmio desta semana já foi resgatado (o relógio do aparelho voltou): os pontos novos não valem outro." }));
     var rk = rankDe(b.pts), prox = BAT_RANKS.slice().reverse().filter(function (x) { return x.min > b.pts; })[0];
     body.appendChild(el("div", { class: "utm-hero bat" }, [
       el("div", { class: "utm-hero-ic" }, [ic("swords")]),
@@ -659,11 +693,20 @@
     { v: 0,  n: "Rank 6", r: { coins: 3000, packs: ["ouro"], xp: 500 } }
   ];
   var CH_ELIM_PREMIO = [{ coins: 500 }, { coins: 1000 }, { coins: 2000 }, { coins: 4000, packs: ["prata"] }, { coins: 6000, packs: ["ouro"] }, { coins: 9000, packs: ["ourorare"] }];
+  // o que a semana ainda deve: o prêmio das Finais (jogadas até o fim ou não) ou o das Eliminatórias que a virada interrompeu
+  function chEspera(e) { return e.fase === "elim" ? e.ej.length > 0 && !e.epago : (e.fase === "finais" || e.fase === "fim") && !e.pago; }
+  function chDeve(e) {
+    if (e.fase === "elim") return { n: "Eliminatórias", v: e.ev, r: CH_ELIM_PREMIO[e.ev], paga: function () { e.epago = 1; } };
+    var p = chPremio(e.fv); return { n: p.n, v: e.fv, r: p.r, paga: function () { e.pago = 1; } };
+  }
   function chEstado(s) {
     var U = I(), w = U.weekOf();
+    if (s.champAntiga) {                 // (os saves de antes guardavam só as Finais da última semana)
+      var A = s.champAntiga; s.champAntiga = null;
+      U.trocaPeriodo(s, "ch", null, { id: A.w, e: { w: A.w, fase: "fim", ej: [], fj: [], fv: A.v, ev: 0 } }, function () { return null; }, chEspera);
+    }
     if (!s.champ || s.champ.w !== w) {
-      if (s.champ && s.champ.fase === "finais" && !s.champ.pago) s.champAntiga = { w: s.champ.w, v: s.champ.fv };
-      s.champ = { w: w, fase: "qual", ej: [], fj: [], fv: 0, ev: 0 };
+      s.champ = U.trocaPeriodo(s, "ch", w, s.champ && { id: s.champ.w, e: s.champ }, function () { return { w: w, fase: "qual", ej: [], fj: [], fv: 0, ev: 0 }; }, chEspera);
       U.save();
     }
     var sem = rivSemana(s);
@@ -685,16 +728,13 @@
     screen.appendChild(U.utTop("Champions", function () { U.goUT("ut"); }, s));
     var body = el("div", { class: "ut-body" });
     screen.appendChild(body);
-    if (s.champAntiga) {
-      var pa = chPremio(s.champAntiga.v);
-      body.appendChild(el("div", { class: "utm-resgate" }, [
-        el("div", {}, [el("b", { text: "Finais da semana passada: " + pa.n }), el("span", { text: s.champAntiga.v + " vitórias" })]),
-        el("button", { class: "ut-buy", text: "Resgatar", on: { click: function () {
-          var notas = darRecompensa(s, pa.r, "Champions · " + pa.n); s.champAntiga = null; U.save();
-          TM.ui.toast("Recompensa: " + notas.map(function (n) { return n.tx; }).join(", "), "ok"); U.goUT("ut-champions");
-        } } })
-      ]));
-    }
+    premiosEsperando(s).ch.forEach(function (e) {
+      var dv = chDeve(e);
+      body.appendChild(faixaResgate(nomeSemana(e.w) + ": " + (e.fase === "elim" ? dv.n : "Finais, " + dv.n), dv.v + (dv.v === 1 ? " vitória" : " vitórias"), function () {
+        if (!chEspera(e)) return [];
+        dv.paga(); var notas = darRecompensa(s, dv.r, "Champions · " + dv.n); U.goUT("ut-champions"); return notas;
+      }));
+    });
     var fases = [["qual", "Classificação"], ["elim", "Eliminatórias"], ["finais", "Finais"]];
     var idxF = c.fase === "qual" ? 0 : c.fase === "elim" ? 1 : 2;
     body.appendChild(el("div", { class: "utm-hero champ" }, [
@@ -731,7 +771,7 @@
         body.appendChild(TM.ui.button(c.fase === "elim" ? "Jogar eliminatória " + (lista.length + 1) : "Jogar final " + (lista.length + 1), function () {
           jogar({
             modo: "champions", titulo: "Champions · " + (c.fase === "elim" ? "Eliminatórias" : "Finais"), adv: adv, voltar: "ut-champions",
-            onFim: function (res) { return fimChampions(s, res); }
+            onFim: function (res) { return fimChampions(s, res, c); }   // (a semana em que o jogo começou)
           });
         }, "btn primary wide"));
       }
@@ -741,7 +781,8 @@
       var pf = chPremio(c.fv);
       body.appendChild(el("div", { class: "utm-caixa" }, [el("b", { text: "Finais encerradas: " + pf.n }), el("span", { text: c.fv + " vitórias em " + CH_FINAIS + " jogos. Prêmio: " + recTexto(pf.r) })]));
       if (!c.pago) body.appendChild(TM.ui.button("Resgatar prêmio das Finais", function () {
-        var notas = darRecompensa(s, pf.r, "Champions · " + pf.n); c.pago = 1; U.save();
+        if (c.pago) return;
+        c.pago = 1; var notas = darRecompensa(s, pf.r, "Champions · " + pf.n); U.save();
         TM.ui.toast("Recompensa: " + notas.map(function (n) { return n.tx; }).join(", "), "ok"); U.goUT("ut-champions");
       }, "btn primary wide"));
     }
@@ -750,8 +791,9 @@
       return el("div", { class: "utm-tab-l" + ((c.fase === "finais" || c.fase === "fim") && chPremio(c.fv) === x ? " on" : "") }, [el("b", { text: x.n }), el("span", { class: "utm-tab-p", text: x.v + "+ V" }), el("span", { text: recTexto(x.r) })]);
     })));
   });
-  function fimChampions(s, res) {
-    var U = I(), c = chEstado(s), notas = [], sub = null;
+  function fimChampions(s, res, c) {
+    var U = I(), notas = [], sub = null;
+    function premioElim() { if (c.epago) return; c.epago = 1; notas = notas.concat(darRecompensa(s, CH_ELIM_PREMIO[c.ev], "Eliminatórias")); }
     var marca = { c: res.venceu ? "v" : res.empate ? "e" : "d", p: res.gf + "×" + res.ga };
     // (item 118: jogada em 3D, × o fator do nível jogado)
     var moedas = Math.round((res.venceu ? 1500 : res.empate ? 600 : 300) * fatorNivel(res));
@@ -762,10 +804,10 @@
       if (c.ev >= CH_ELIM_VAGA) {
         c.fase = "finais"; sub = "Classificado para as Finais!";
         notas.push({ ic: "trophy", tx: "Vaga nas Finais da Champions!", cls: "bom" });
-        notas = notas.concat(darRecompensa(s, CH_ELIM_PREMIO[c.ev], "Eliminatórias"));
+        premioElim();
       } else if (c.ej.length >= CH_ELIM || (CH_ELIM - c.ej.length) < (CH_ELIM_VAGA - c.ev)) {
         c.fase = "fimelim"; sub = "Fim das Eliminatórias";
-        notas = notas.concat(darRecompensa(s, CH_ELIM_PREMIO[c.ev], "Eliminatórias"));
+        premioElim();
       }
     } else if (c.fase === "finais") {
       c.fj.push(marca); if (res.venceu) c.fv++;
@@ -780,7 +822,7 @@
   TM.utModos = {
     jogar: jogar, prontoParaJogar: prontoParaJogar, elencoCPU: elencoCPU, timeDe: timeDe, cartaoAdv: cartaoAdv,
     darRecompensa: darRecompensa, recTexto: recTexto, temaTexto: temaTexto,
-    rivSemana: rivSemana, batEstado: batEstado, chEstado: chEstado, rankDe: rankDe, chPremio: chPremio,
+    rivSemana: rivSemana, batEstado: batEstado, chEstado: chEstado, rankDe: rankDe, chPremio: chPremio, premiosEsperando: premiosEsperando,
     DIFS: DIFS, BAT_RANKS: BAT_RANKS, CH_PREMIOS: CH_PREMIOS, batDifUsada: batDifUsada, batPontos: batPontos, fatorNivel: fatorNivel
   };
 })(window);

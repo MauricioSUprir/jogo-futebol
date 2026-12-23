@@ -14,7 +14,8 @@
       note.ts = career._nseq;
       note.day = career.currentDay || 0; note.season = career.season || 1;
       career.notifications.unshift(note);
-      if (career.notifications.length > 60) career.notifications.pop();
+      // as 60 mais novas; o pedido do investidor (SAF) só sai respondido ou vencido
+      if (career.notifications.length > 60) for (var i = career.notifications.length - 1; i > 0; i--) if (!career.notifications[i].safEvent) { career.notifications.splice(i, 1); break; }
       return note;
     },
     unread: function (career) {

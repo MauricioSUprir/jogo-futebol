@@ -30,6 +30,8 @@
   function salary(c, stars) { return Math.round(hireFeeEur(stars) * 0.8 * mult(c) * 10) / 10; }
   function missionCost(c, stars, dur) { return Math.round((0.15 + 0.05 * stars) * (dur / 3) * mult(c) * 10) / 10; }
 
+  // dois olheiros voltam no mesmo jogo, no mesmo milissegundo: com o id só pela hora o segundo relatório abria o primeiro
+  function novoId(c, pre) { c.obsSeq = (c.obsSeq || 0) + 1; return pre + Date.now().toString(36) + "-" + c.obsSeq; }
   function ensure(c) {
     if (!c.scouts) c.scouts = [];
     if (!c.scoutReports) c.scoutReports = [];
@@ -74,7 +76,7 @@
     var est = Math.max(1, Math.min(5, Math.round((pot - 58) / 6)));       // estrelas = estimativa do olheiro (com ruído)
     if (s.stars <= 3 && Math.random() < 0.35) est = Math.max(1, Math.min(5, est + (Math.random() < 0.5 ? -1 : 1)));
     var cost = Math.round((0.04 + Math.max(0, pot - 60) * 0.012 + (jewel ? 0.15 : 0)) * mult(c) * 100) / 100;
-    return { id: "ys" + Date.now().toString(36) + rnd(100, 999) + rnd(0, 9), name: TM.data.randomName(culture), clubId: c.teamId, pos: pos, pos2: TM.data.randomSpecificPos(pos),
+    return { id: novoId(c, "ys"), name: TM.data.randomName(culture), clubId: c.teamId, pos: pos, pos2: TM.data.randomSpecificPos(pos),
       age: age, overall: ov, potential: pot, attrs: C().youthAttrs ? C().youthAttrs(ov, pos) : null, nationId: nat.id, nationName: nat.name,
       height: 160 + rnd(0, 30), weight: 52 + rnd(0, 26), youth: true, hiddenPot: true, jewel: jewel, est: est, cost: cost, from: L ? L.name : (REGIONS[m.region] || {}).label, scoutedBy: s.name,
       note: pick(jewel && s.stars >= 4 ? ["Joia. Não deixe outro clube chegar antes.", "Melhor garoto que vi em anos nessa idade.", "Técnica rara; com minutos, vira craque."] : pot - ov >= 12 ? ["Cru, mas o teto é alto.", "Físico ainda em formação; a leitura de jogo impressiona.", "Precisa de dois anos de base, mas vale."] : ["Jogador de base sólido, sem grandes riscos.", "Encaixa nas categorias de base; pode virar reserva útil.", "Regular; bom para completar a turma."]) };
@@ -84,7 +86,7 @@
     var n = 2 + Math.round(m.dur / 3) + Math.round(s.stars / 2), list = [];
     for (var i = 0; i < n; i++) list.push(genProspect(c, m, s));
     list.sort(function (a, b) { return b.est - a.est || b.potential - a.potential; });
-    var rep = { id: "yrp" + Date.now().toString(36), season: c.season || 1, day: c.currentDay || 0, scout: s.name, scoutStars: s.stars, region: m.region, league: m.league || "", pos: m.pos || "", dur: m.dur, players: list, seen: false, youth: true };
+    var rep = { id: novoId(c, "yrp"), season: c.season || 1, day: c.currentDay || 0, scout: s.name, scoutStars: s.stars, region: m.region, league: m.league || "", pos: m.pos || "", dur: m.dur, players: list, seen: false, youth: true };
     c.yscoutReports.unshift(rep); if (c.yscoutReports.length > 12) c.yscoutReports = c.yscoutReports.slice(0, 12);
     s.mission = null; s.done = (s.done || 0) + 1;
     TM.notify.push(c, { icon: "🌱", title: "Relatório da base", news: true, text: s.name + " voltou de " + missionLabel(rep) + " com " + list.length + " garoto(s) para a base" + (list.some(function (x) { return x.jewel && s.stars >= 4; }) ? " — inclusive uma possível joia" : "") + ". Veja em Olheiros → Base." });
@@ -148,7 +150,7 @@
       var stars = Math.max(1, Math.min(5, Math.round(((p.potential || p.overall) - myR + 6) / 3)));
       picked.push({ pid: p.id, stars: stars, note: noteFor(p, stars) });
     }
-    var rep = { id: "rp" + Date.now().toString(36), season: c.season || 1, day: c.currentDay || 0, scout: s.name, scoutStars: s.stars, region: m.region, league: m.league || "", pos: m.pos || "", ageMax: m.ageMax, dur: m.dur, players: picked, seen: false };
+    var rep = { id: novoId(c, "rp"), season: c.season || 1, day: c.currentDay || 0, scout: s.name, scoutStars: s.stars, region: m.region, league: m.league || "", pos: m.pos || "", ageMax: m.ageMax, dur: m.dur, players: picked, seen: false };
     c.scoutReports.unshift(rep); if (c.scoutReports.length > 15) c.scoutReports = c.scoutReports.slice(0, 15);
     c.scouted = c.scouted || {}; picked.forEach(function (x) { c.scouted[x.pid] = rep.id; });
     s.mission = null; s.done = (s.done || 0) + 1;

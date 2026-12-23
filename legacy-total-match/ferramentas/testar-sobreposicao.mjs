@@ -3,7 +3,7 @@
 // (nego: a negociação de compra, coach-nego-club — uma carreira com o 1º clube da 1ª liga e um jogador do 2º clube)
 // (rota com parâmetros pela query: 'compmode-list?cat=clubcup' — as listas do Modo Competição: league, clubcup e natcup;
 //  'coach-…' monta uma carreira com o 1º clube da 1ª liga — 'coach-comps?tab=league' é a tabela com a legenda das zonas e
-//  'coach-title' a tela de título com a copa ganha —; 'compmode-hub' cria pela tela a 1ª copa de clubes com o 1º time)
+//  'coach-title' a tela de título com a copa ganha; 'coach-free' sem clube; 'coach-honours' e 'coach-retire' com todos os títulos —; 'compmode-hub' cria pela tela a 1ª copa de clubes com o 1º time)
 // (outro endereço: TM_BASE=http://127.0.0.1:8283 node ferramentas/testar-sobreposicao.mjs ...)
 import pkg from '/opt/node22/lib/node_modules/playwright/index.js';
 import fs from 'fs';
@@ -33,6 +33,12 @@ for (const [nome, w, h, dpr, mob] of TAMANHOS) {
     const ids = TM.data.world().leagues[0].clubIds;
     const c = TM.comp.newClubCareer(ids[0], { clubId: ids[0], currency: 'eur', injection: 0, coachName: 'Teste', coachMode: 'create', board: 'intermediaria', role: 'treinador', allowRestart: false, noSack: false, sackMode: 'propostas' });
     if (r.startsWith('coach-title')) { c.comps.cup.championId = c.teamId; c.titlesShown = {}; c.titlesShown[c.season + '-league'] = true; }
+    if (r === 'coach-free') TM.comp.leaveClub(c, 'pediu demissão');
+    if (r === 'coach-honours' || r === 'coach-retire') {
+      const nome = TM.data.club(ids[3]).name, tudo = { leagueChampion: true, cupChampion: true, contChampion: true, cont2Champion: true, mundialChampion: true, interChampion: true };
+      c.honours = [{ season: 1, clubName: nome, clubId: ids[3], leaguePos: 1, ...tudo }, { season: 2, saiu: true, clubName: nome, clubId: ids[3], cupChampion: true, cont2Champion: true }, { season: 2, clubName: c.teamName, clubId: c.teamId, leaguePos: 12 }];
+      c.natTitles = [{ season: 1, name: 'Inglaterra' }]; c.clubHistory = [{ clubId: ids[3], clubName: nome, season: 2, left: 'trocou de clube' }]; c.season = 3;
+    }
     TM.storage.saveCoachCareer(c);
   }, ROTA);
   if (ROTA === 'compmode-hub') await p.evaluate(() => {

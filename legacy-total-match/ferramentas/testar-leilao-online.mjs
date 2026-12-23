@@ -355,6 +355,8 @@ const clica = (ap, rx, sel = "button") => ap.p.evaluate(([rx, sel]) => {
   if (x) x.click(); return !!x;
 }, [rx, sel]);
 const clicaSel = (ap, sel) => ap.p.evaluate(s => { const x = document.querySelector(s); if (x && !x.disabled) { x.click(); return true; } return false; }, sel);
+// o Pronto do convidado: o botão fica apagado enquanto a página se reconecta (numa máquina lenta, logo depois das medidas de tela), e o toque nele não vale
+const tocaPronto = async ap => { await ate(ap.p, () => { const b = document.querySelector(".lei-sagbar-bt"); return !!b && !b.disabled; }, null, 15000); return clicaSel(ap, ".lei-sagbar-bt"); };
 async function confirmaSheet(ap, rotulo) {
   await ate(ap.p, r => [...document.querySelectorAll(".sheet-overlay .sheet-item")].some(x => x.textContent.trim() === r), rotulo, 5000);
   return ap.p.evaluate(r => { const b = [...document.querySelectorAll(".sheet-overlay .sheet-item")].find(x => x.textContent.trim() === r); if (b) b.click(); return !!b; }, rotulo);
@@ -983,7 +985,7 @@ async function casoDois() {
   const focoA = () => A.p.evaluate(() => { const a = document.activeElement; return a && a.dataset ? a.dataset.foco || a.tagName : null; });
   const etqB = () => B.p.evaluate(() => [...document.querySelectorAll(".lei-sag-res .lei-etq")].map(e => e.textContent));
   const d6d = {};
-  await clicaSel(B, ".lei-sagbar-bt");
+  await tocaPronto(B);
   d6d.pronto0 = await ate(A.p, () => TM.leilaoSessao.atual().ver().saguao.prontos === 2, null, 15000) && await prontoB();
   await A.p.focus('.lei-sag-cfg [data-foco="tempo-15000"]');
   await A.p.keyboard.press("Enter");
@@ -1034,7 +1036,7 @@ async function casoDois() {
      etiqueta); Escondido zera o Pronto do convidado, a etiqueta "Overall escondido" aparece no resumo dos dois e a vista diz as
      notas escondidas; À mostra de novo tira a etiqueta (a sala volta ao que era) */
   const d6f = {};
-  await clicaSel(B, ".lei-sagbar-bt");
+  await tocaPronto(B);
   d6f.pronto0 = await ate(A.p, () => TM.leilaoSessao.atual().ver().saguao.prontos === 2, null, 15000) && await prontoB();
   d6f.opA = await A.p.evaluate(() => { const g = document.querySelector(".lei-sag-cfg .lei-overall"); return g ? [...g.querySelectorAll(".seg-btn")].map(b => b.textContent.trim() + (b.getAttribute("aria-pressed") === "true" ? "*" : "")) : null; });
   d6f.opB = await B.p.evaluate(() => !!document.querySelector(".lei-overall"));
@@ -1068,7 +1070,7 @@ async function casoDois() {
       && !d6f.etq2.includes("Overall escondido") && d6f.vB2.o === "mostra" && !d6f.vB2.oc, Object.assign({}, d6f, { nsA: d6f.nsA.ruins.slice(0, 3), nsB: d6f.nsB.ruins.slice(0, 3) }));
 
   /* D5 o Pronto e o Começar pela tela */
-  await clicaSel(B, ".lei-sagbar-bt");
+  await tocaPronto(B);
   const todos = await ate(A.p, () => /Todos prontos/.test(TM.leilaoTela.estado().barra || ""), null, 15000);
   await ate(A.p, () => !!document.querySelector(".lei-part[data-uid='uidBruno'] .lei-estado.pronto"), null, 10000);
   await ate(B.p, () => /Toque para cancelar/.test((document.querySelector(".lei-sagbar-bt") || {}).textContent || ""), null, 10000);

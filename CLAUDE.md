@@ -2310,6 +2310,21 @@ O Chromium headless não passa pelo proxy: os testes usam `tools/cdn-route.mjs`
   curta (as datas dela são fixas e os dias andam com os jogos do clube: `nationNextDay` e o cartão do fim da temporada) e o campeão
   continental só na região dele. `testar-copas` N12–N16 e T10. Lição: mundo NOVO por carreira simulada (os jogadores se aposentam
   no mundo dividido e "faltava time").
+- **A carreira longa** (item 150, PR #706, TM v416): assumir um clube depois do fim da temporada começa a SEGUINTE — a virada do mundo
+  passa uma vez só (`competitions.js switchUserClub` → `newSeason(c, {saindo: true})`) —, também no jogo salvo (`consertaRepetida`). Toda
+  saída do clube passa pelo `leaveClub`; campo novo que é do CLUBE entra na lista `DO_CLUBE`; os títulos saem só do `titulosDe`; a lista
+  de seleções é a `TM.comp.selecoes()` (das 109 nacionalidades do mundo, só 73 na pro e 58 na pública têm time). Teste
+  `ferramentas/testar-carreira.mjs` (`--partes N`; o TM inteiro em Node pelo `lib/tm-node.mjs`). Lições: contador por número do jogo ou por
+  dia zera na virada (`zeraRelogios`); lista de jogadores que só perde gente (o elenco, a seleção) precisa de reposição — jogar 10+
+  temporadas acha o que uma não acha; adversário sorteado de uma lista do mundo precisa ter time.
+- **Os outros modos longos** (itens 155–158, PR #706, TM v417): quem está sem clube vira a temporada uma vez por ano (`desempregado.js
+  advance`); o Rumo ao Estrelato, o Ultimate e a SAF jogados do começo ao fim em Node, recarregando a página no meio: `testar-estrelato`,
+  `testar-ultimate-temporada`, `testar-clube` (o técnico de mentira em `lib/tecnico.mjs`; no CI, a matriz "modos longos" em 3 máquinas).
+  Regras: prazo por dia ou por número do jogo entra no `competitions.js zeraRelogios`; o que é da temporada que acabou se confere ANTES do
+  `season++` (`saf.js fechaConta`); semana, dia e temporada do Ultimate trocam só pelo `trocaPeriodo` (nunca zerar direto: o prêmio e o
+  relógio que volta); o mundo envelhecido é só da carreira (`mundoDaRota`;
+  tela de modo novo entra no `DE_FABRICA`: o E5 do `testar-estrelato` cobra). Lições: id só pela hora se repete no mesmo milissegundo; lista
+  cortada nos N primeiros esconde o item que importa (os contratos do Ultimate); decisão sorteada ao desenhar a tela muda a cada volta.
 - **As imagens da edição pro** (dono, 22/12: "cadê img, não pode isso"; 23/12: "já faz os próximos"; item 153 da FILA, PR #705, TM v415;
   as escolhas no "Depende do dono" 83): jogadores com foto 4.949 → 5.905 de 16.037, 17 estádios e 4 escudos; só Commons, só licença
   livre. O `assets/photo-index.js` é GERADO (`ferramentas/fotos/indice.mjs`: as listas por clube, metade do tamanho; a mesma
