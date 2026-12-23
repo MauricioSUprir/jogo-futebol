@@ -6998,6 +6998,7 @@ dificuldade padrão (4 min, Normal) nada muda**: `hash-igual` e `hash-partida` I
 | `utilidade.passeAntecipa` (s) | `IA_PESSOA.utilidade.passeAntecipa` (o passe lê a defesa da pessoa N s à frente) | idem | 0,2 | 0,5 | 0,6 | 0,7 |
 | `le` (s) | `IA_DEFESA.livre.le` (ler o passe da pessoa antes de ir cortar; só mais lento) | `ia-tatica.js cortaPasse` | 0,35 | 0,20 | — | — |
 | `erroChute` | × o erro do CHUTE (só ≥ 1, só no Fácil) | `acoes.js executarAcao` | 1,5 | — | — | — |
+| `retomada` {campo, s, contra, utilidade, corridas} | o ataque RÁPIDO depois da bola recuperada (item 116, 2ª parte; abaixo) | `ia-ataque.js estadoAtaque` (`A.rapido`) | — | — | a partir de 10 m atrás do meio, 8 s | a partir de 35 m atrás do meio, 10 s |
 
 Regras da tabela (o D0 do `teste-dificuldade` confere): o `engaja` inteiro em [−10, +16] (era +6; item 116); a vontade de chutar até 4,2; nos níveis de cima o `chuteLonge` (o peso
 RELATIVO do chute de fora) nunca passa o do Normal — subir trocava a chance boa pelo chute de longe: mais chutes e menos gols (revisões
@@ -7023,6 +7024,21 @@ Lenda 0,132 → 0,151; chutes de até 20 m 4,09 → 6,05), gols da IA 0,56 / 0,9
 xG Difícil < Lenda e Lenda > Normal, gols da IA Normal < Difícil, os botes de todos os vizinhos. Não provado: o xG Normal < Difícil
 (1,01 [0,89–1,14]) — o D7 do `--completo` reprova só nele. Testada e fora: a pressão Alta no Lenda (`apertaSempre`): mais xG (1,20), mas a
 pessoa marcava mais contra ele (0,36 gol por partida) e somava mais pontos que contra o Difícil.
+
+**O ataque rápido depois da bola recuperada (item 116, 2ª parte, #___; `PESQUISA-DIFICULDADE.md` §14):** a chave `retomada`, só no Difícil e
+no Lenda. Quando a IA recupera a bola em jogo corrido com ela a partir de `campo` m (do meio para o gol da pessoa), `ia-ataque.js
+estadoAtaque` abre por `s` s a janela `A.rapido` (as constantes do nível juntadas na carga, `RETOMA_D`), que acaba quando a IA perde a bola
+ou quando ela recua mais de 10 m do limite do campo. Dentro dela:
+- a retomada é contra-ataque com até 8 defensores da pessoa entre a bola e o gol (`contra.atras`; o de sempre, 6);
+- a IA não segura a bola primeiro (`posseRetomada` 0), o condutor conduz a 0,85 (0,6 fora dela) e arranca com 8 m livres (14) —
+  nunca mais que os números da IA × IA (0,9 / 6 m), o D0 cobra;
+- os da frente atacam as costas também com a linha da pessoa a 8–15 m do gol (`campoMin` 8, eram 15); no Lenda, também a cada 3 s (8), até 3
+  de uma vez (2) e com o condutor mais devagar (`vCondutor` 0,5 m/s, 1,5);
+- vale como transição ofensiva (`A.transOf`: o CORRER em qualquer lugar, as corridas sem exigir o condutor de frente nem livre).
+Nada de atributo, física, alcance nem erro. Medido (256 partidas no Normal, no Difícil e no Lenda, sementes 1–64; o Fácil, 128): xG da IA
+0,52 / 0,80 / 1,15 / 1,48; gols 0,56 / 0,93 / 1,57 / 2,11; saldo da pessoa −0,08 / −0,71 / −1,32 / −1,83. Provados: xG Normal → Difícil 1,44×
+[1,31–1,57] e Difícil → Lenda 1,29× [1,19–1,38], e os gols. A pessoa chuta o mesmo que no Normal (0,99× e 0,98×) e tem mais a bola (29 → 31 e
+33%); as faltas da IA no Lenda, 1,71× (guarda 1,8): por minuto de posse da pessoa elas não sobem.
 - **Fora da v1:** a "gestão de jogo pelo placar" do Lenda (Competitor Mode); o goleiro da IA que se entrega no pênalti; a
   dificuldade no Livre e nos Pênaltis (Normal); o "2º melhor passe" do Fácil e o `antecipaPressao` (a reserva da especificação; a
   contrapressão por nível entrou na revisão).
@@ -7123,16 +7139,17 @@ dificuldade, como as Squad Battles do FC)". Só o TM muda (`legacy-total-match/j
 
 ### Testes
 
-- `teste-partida` T1–T5 (a duração), `teste-dificuldade` D0–D9 (CI: 4 níveis × 4 roteiros × 8 sementes = 128 partidas, e o
+- `teste-partida` T1–T5 (a duração), `teste-dificuldade` D0–D10 (CI: 4 níveis × 4 roteiros × 8 sementes = 128 partidas, e o
   D5 no Normal e no Lenda com 16 sementes, +64 partidas só para ele: o ponto 1,15 fica ~3% abaixo da razão medida, #670),
   `teste-ponte-tm` P12, `teste-prepartida` L3b, `teste-pausa-tela` P11, `teste-prepartida-tela` E23–E24b. Na base 8871b09d todos
   reprovam; o `teste-dificuldade` novo reprova também a calibração de antes da revisão (D0 e o xG do D5; nas sementes 9–16 o D9: o
   Lenda marcava menos que o Difícil, provado). As metas do CI reprovam só quando a amostra PROVA (revisão A2): os pontos pelo p5/p95,
   as provas exigidas são as que passaram nos 4 blocos de 8 sementes de 1 a 32 (botes Fácil < Normal < Lenda, xG da IA Fácil < Lenda,
-  chutes da pessoa Fácil > Lenda, faltas do Lenda, nenhum lado errado provado nos gols da IA e no saldo da pessoa). O `--completo` (16
-  sementes: os pontos exatos, o D7 com todos os degraus vizinhos provados nos botes e no xG, e o D9 com Fácil < Lenda provado no
-  resultado) é a medida do DONO, fora do CI e não é passo antes do merge: desde o item 116 reprova só no xG Normal < Difícil do D7 (e no
-  ponto do Difícil no xG, ≥ 1,05: 0,88 nas sementes 1–16, 1,12 nas 17–32) — FILA, "Depende do dono" 76.
+  chutes da pessoa Fácil > Lenda, faltas do Lenda, nenhum lado errado provado nos gols da IA e no saldo da pessoa). O D10 (item 116, 2ª parte): cada bola que a IA recupera nas
+  partidas do Normal continua, do mesmo estado, no Normal, no Difícil e no Lenda; o avanço da bola maior nos dois, PROVADO (reprova na base).
+  O `--completo` (32 sementes, eram 16: os pontos exatos, o D7 com todos os degraus vizinhos provados nos botes e no xG, o D9 com Fácil <
+  Lenda provado no resultado e o D10 com o xG por posse provado) é a medida do DONO, fora do CI e não é passo antes do merge; até o #696
+  reprovava no xG Normal < Difícil do D7.
 - **Download inicial sem `?tm`** (`teste-carga`): a folga até os 4 MB foi de 676,5 KB (8871b09d) a 653,1 KB no item 33 (+23,4 KB:
   main, partida, ajustes-partida, config, as IAs, hud e o index; quase tudo comentário) e a 647,4 KB depois da revisão (+5,7 KB:
   a linha travada com o cadeado, o ‹ ›, o estado do item e o nivelDoPasso no hud, no CSS e no ajustes-partida; o config e as IAs
