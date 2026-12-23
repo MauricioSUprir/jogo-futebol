@@ -12,7 +12,8 @@ name: Total Match — testes
 #               concorrência (testar-negociacao.mjs: o vendedor nunca fecha com você abaixo de um concorrente, cobrir até o teto, o
 #               noAuction e a disputa na venda, com 3 000 conversas sorteadas; < 1 s); as listas de competições com o logo
 #               (testar-copas.mjs: no Modo Competição uma copa nacional por país, com o logo e o nome real, o mesmo nome dentro, e a
-#               copa da carreira pelo país também nas divisões de baixo; ~4 s)
+#               copa da carreira pelo país também nas divisões de baixo, com a temporada inteira jogada até a final em todo país
+#               com mais de uma divisão, os saves antigos no meio da temporada e a Suíça e o Paraguai de 12 clubes; ~45 s)
 #   navegador   (a partir do PR 2 do Leilão) os de navegador, em partes ao mesmo tempo, com o Playwright e o Chromium como no
 #               golaco-testes.yml: o treino num aparelho até o campeão e, desde o PR 4, o jogo contra um bot em 3D pela
 #               página de ensaio do 3D (testar-leilao.mjs --tela, ~7 min com o T14), o leilão online e o campeonato em várias

@@ -497,22 +497,59 @@
   }
   function pow2Floor(n) { var p = 1; while (p * 2 <= n) p *= 2; return p; }
 
-  // copas nacionais que reúnem 1ª e 2ª divisão do país
-  var CUP_DIVS = {
-    br: ["br", "br2", "br3"], br2: ["br", "br2", "br3"], br3: ["br", "br2", "br3"], en: ["en", "en2"], en2: ["en", "en2"],
-    it: ["it", "it2"], it2: ["it", "it2"], es: ["es", "es2"], es2: ["es", "es2"]
-  };
+  // a copa nacional reúne TODAS as divisões do país, de cima para baixo (br + br2 + br3, en + en2, fr + fr2…). Sai do DIV_DOWN:
+  // a lista escrita à mão tinha esquecido a França e a Alemanha, e a copa de quem estava na França B ou na Alemanha B juntava só
+  // os clubes da própria divisão
+  function cupDivs(leagueId) {
+    var divs = [topDivOf(leagueId)];
+    while (DIV_DOWN[divs[divs.length - 1]] && divs.length < 5) divs.push(DIV_DOWN[divs[divs.length - 1]]);
+    return divs;
+  }
   function buildDomesticCup(teamId, leagueId) {
-    var divs = CUP_DIVS[leagueId] || [leagueId];
+    var divs = cupDivs(leagueId);
     var pool = [];
     // mantém o chaveamento em potência de 2 (32) incluindo todas as divisões
     if (divs.length >= 3) { pool = topClubs(divs[0], 16).concat(topClubs(divs[1], 8)).concat(topClubs(divs[2], 8)); } // 16+8+8 = 32
     else if (divs.length === 2) { pool = topClubs(divs[0], 16).concat(topClubs(divs[1], 16)); } // 32
-    else { pool = topClubs(leagueId, 16); }
+    else { pool = topClubs(divs[0], 16); }
+    // a chave é sempre uma potência de 2: a Suíça e o Paraguai têm 12 clubes, e a chave de 12 (6 jogos, depois 3) parava a
+    // temporada na 3ª fase com um clube sem adversário
+    pool = pool.slice(0, pow2Floor(pool.length));
     if (pool.indexOf(teamId) < 0) { pool[pool.length - 1] = teamId; } // garante o usuário
-    // nome da copa: o da competição registrada do país (real na edição Atualizado), pela 1ª divisão — também na França B e na
-    // Alemanha B, que não estão no CUP_DIVS (davam "Copa Nacional")
+    // nome da copa: o da competição registrada do país (real na edição Atualizado), pela 1ª divisão
     return buildKO(pool, cupName(divs[0]), "cup", true); // ida e volta
+  }
+  // quantas datas a copa ainda pede do calendário: cada fase que falta tem ida e volta com o usuário vivo (menos a ida já
+  // jogada) e uma data só, simulada, sem ele. A chave de 32 (5 fases) pede 10; a de 16, 8
+  function cupSlots(ko, teamId) {
+    if (!ko || ko.championId) return 0;
+    var falta = Math.round(Math.log(ko.teamIds.length) / Math.LN2) - (ko.roundIndex || 0);
+    if (falta <= 0) return 0;
+    if (!ko.aliveUser || !ko.twoLeg) return falta;
+    var tie = userTieIn(ko, teamId);
+    return falta * 2 - (tie && tie[9] === 1 ? 1 : 0);
+  }
+  // CONSERTO da temporada em andamento de um jogo salvo: com 8 datas para a chave de 32 clubes, quem passava da semifinal nunca
+  // jogava a final (a copa acabava sem campeão). As datas que faltam entram depois da última da copa e antes do fim da
+  // temporada; a chave de 12 clubes da Suíça e do Paraguai, que não anda, é sorteada de novo com 8
+  function completaCopa(career) {
+    var cup = career.comps && career.comps.cup, order = career.order, oi = career.orderIndex;
+    if (!cup || cup.type !== "ko" || cup.championId || !Array.isArray(cup.teamIds) || !Array.isArray(order) || oi == null || oi >= order.length) return false;
+    var mudou = false;
+    if (cup.teamIds.length !== pow2Floor(cup.teamIds.length)) {
+      cup = career.comps.cup = buildDomesticCup(career.teamId, career.leagueId);
+      if (career.pending && career.pending.key === "cup") career.pending = null;
+      TM.notify.push(career, { icon: "\ud83c\udfc6", title: "Copa sorteada de novo", text: "A chave da " + cup.name + " estava com um número de clubes que não fechava. O sorteio foi refeito com " + cup.teamIds.length + " clubes." });
+      mudou = true;
+    }
+    var tem = order.slice(oi).filter(function (k) { return k === "cup"; }).length, falta = cupSlots(cup, career.teamId) - tem;
+    if (falta <= 0) return mudou;
+    // o trecho livre: depois da última data da copa (e da partida que já está marcada) e antes do Intercontinental
+    var ini = Math.max(oi, order.lastIndexOf("cup")) + 1, fim = order.lastIndexOf("inter");
+    if (fim < ini) fim = Math.max(ini, order.length);
+    var em = spread(falta, fim - ini);
+    for (var i = falta - 1; i >= 0; i--) order.splice(ini + em[i], 0, "cup");
+    return true;
   }
   // ranking de uma liga: pela posição final da temporada passada (só a liga do
   // usuário é simulada); as demais ligas usam o overall como critério
@@ -806,11 +843,11 @@
       tour: TM.tournament.create(field, { groups: 8, perGroup: 4, advance: 2, doubleGroups: false, twoLeg: false, userId: career.teamId }) };
   }
 
-  function buildOrder(leagueRounds, contSlots, mundialSlots, contKey) {
+  function buildOrder(leagueRounds, cupN, contSlots, mundialSlots, contKey) {
     contKey = contKey || "cont";
     // liga em turno e returno; copa nacional (ida e volta), continental
     // (grupos de ida/volta + mata-mata) e Mundial de Clubes intercalados na temporada
-    var cupAt = spread(8, leagueRounds), contAt = spread(contSlots, leagueRounds), mundAt = spread(mundialSlots || 0, leagueRounds);
+    var cupAt = spread(cupN, leagueRounds), contAt = spread(contSlots, leagueRounds), mundAt = spread(mundialSlots || 0, leagueRounds);
     var order = [], cupI = 0, contI = 0, mundI = 0;
     for (var lr = 1; lr <= leagueRounds; lr++) {
       order.push("league");
@@ -844,7 +881,8 @@
     };
     // continental: 6 rodadas de grupo (ida/volta) + até 8 de mata-mata (ida e volta) = ~14 (folga p/ 20)
     // Mundial: 3 rodadas de grupo + 4 de mata-mata = 7 (folga p/ 10)
-    career.order = buildOrder(fixtures.length, (cont || cont2 || contPre) ? 20 : 0, mundial ? 10 : 0, cont2 ? "cont2" : "cont");
+    // copa nacional: 2 datas por fase (ida e volta) — 10 na chave de 32 clubes, 8 na de 16
+    career.order = buildOrder(fixtures.length, cupSlots(career.comps.cup, career.teamId), (cont || cont2 || contPre) ? 20 : 0, mundial ? 10 : 0, cont2 ? "cont2" : "cont");
     if (contPre) {                                               // 2 slots de PRÉ (ida e volta) antes da principal
       var ins = [], put = 0;
       career.order.forEach(function (k) {
@@ -3059,6 +3097,7 @@
     applyWorldTransfers(career); // reaplica transferências da IA (mundo regenera determinístico)
     try { fixLegacyDivSwaps(career); } catch (e) {}
     applyDivSwaps(career); // reaplica rebaixamentos/acessos (mundo regenera determinístico)
+    try { if (completaCopa(career)) TM.storage.saveCoachCareer(career); } catch (e) {}   // depois das divisões no lugar
     return career;
   }
 
@@ -3258,7 +3297,7 @@
     advanceToUserMatch: advanceToUserMatch, applyUserResult: applyUserResult, userPenContext: userPenContext,
     standings: standings, userTeam: userTeam, oppTeam: oppTeam, anyTeam: anyTeam, matchContext: matchContext, contextLabels: contextLabels, recordForm: recordForm,
     userSquad: userSquad, simMatch: simMatch, CURRENCIES: CURRENCIES,
-    CUP_NAME: CUP_NAME, cupOf: cupOf, cupName: cupName, topDivOf: topDivOf, CONT_NAME: CONT_NAME, REGION: REGION, DIV_UP_MAP: DIV_UP, DIV_DOWN_MAP: DIV_DOWN, PROMO_N: PROMO_N, RELEG_N: RELEG_N,
+    CUP_NAME: CUP_NAME, cupOf: cupOf, cupName: cupName, cupDivs: cupDivs, topDivOf: topDivOf, pow2Floor: pow2Floor, CONT_NAME: CONT_NAME, REGION: REGION, DIV_UP_MAP: DIV_UP, DIV_DOWN_MAP: DIV_DOWN, PROMO_N: PROMO_N, RELEG_N: RELEG_N,
     FORMATIONS: FORMATIONS, buildLineup: buildLineup, resolvePlayer: resolvePlayer,
     playerVersa: playerVersa, posPenalty: posPenalty, effOverall: effOverall, slotPos: slotPos, adjustForSlot: adjustForSlot, slotPenalty: slotPenalty, specificPenalty: specificPenalty, buildBestLineup: buildBestLineup,
     fieldSlot: fieldSlot, lineupSlot: lineupSlot, slotForLineup: slotForLineup,
