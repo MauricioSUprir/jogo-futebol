@@ -1816,26 +1816,14 @@ export const IA_PESSOA = {
 //   contencao: m somados a IA_DEFESA.contencao (o 1º homem; ≥ 1,25) · contrapressao {s, max}: IA_DEFESA.contrapressao (ia-tatica.js)
 //   utilidade {chute, chuteLonge, passeAntecipa}: por cima do UTIL_P (ia-ataque.js; a execução do chute não muda)
 //   le: IA_DEFESA.livre.le (só mais lento) · erroChute: multiplica o erro do chute (só ≥ 1, só no Fácil; acoes.js)
-//   retomada: o ataque RÁPIDO depois da bola recuperada (ia-ataque.js estadoAtaque, A.rapido; só no Difícil e no Lenda): a retomada
-//   em jogo corrido com a bola a partir de `campo` m (u, do meio para o gol da pessoa) abre uma janela de `s` s em que valem, por
-//   cima: contra (IA_ATAQUE.contra: quantos defensores ainda deixam a retomada ser contra-ataque), utilidade (UTIL_P: a posse não é
-//   segurada primeiro, o condutor conduz mais depressa e arranca com menos campo — abaixo dos números da IA × IA) e corridas
-//   (IA_PESSOA.corridas: os da frente atacam as costas também com a linha perto do gol e, no Lenda, mais vezes e até 3 de uma vez)
-// Calibrada pelo RESULTADO (revisão do item 33; os gols da IA 0,64 / 0,89 / 1,08 / 1,22 por partida contra os 4 roteiros): a
-// vontade de chutar não passa de 4,2 e nos níveis de cima o peso relativo do chute de fora (chuteLonge) nunca passa o do Normal
-// (subir os dois trocava a chance boa pelo chute de longe: mais chutes, menos gols); no Fácil a IA perde a vontade de chutar de
-// DENTRO, chuta mais de longe, erra mais o chute e quase não faz contrapressão.
-// Item 116 (a distância entre os níveis vizinhos; PESQUISA-DIFICULDADE.md §13): depois do #670 o Difícil e o Lenda criavam MENOS
-// chances que o Normal (xG da IA 0,86 / 0,74 / 0,82 em 128 partidas) — a bola roubada a mais era no meio-campo e a vontade de
-// chutar acima da do Normal trocava a chance boa pelo chute de onde a bola estava. Agora o Difícil e o Lenda recuperam a bola MAIS
-// ALTO (engaja +10 e +16: a Média a 79 e 85 m do gol, a linha que sai no zagueiro de quem sai jogando; a contrapressão mais longa e
-// com mais gente) e chutam com a vontade do Normal (o chute de fora do Lenda ainda abaixo dela: chuteLonge 0,18): xG 0,86 / 0,85 /
-// 1,10, gols da IA 0,98 / 1,27 / 1,25 e saldo da pessoa −0,79 / −1,00 / −1,05 (antes −0,79 / −0,64 / −0,81).
-// Item 116, 2ª parte (o Normal e o Difícil ainda empatavam nas chances; PESQUISA-DIFICULDADE.md §14): o que a IA faz com a bola
-// recuperada — a chave `retomada`. A IA segurava a bola 2 s (posseRetomada), o condutor trotava e ninguém atacava as costas com a
-// linha da pessoa a menos de 15 m do gol. Cada peça sozinha dava +5 a +13% de xG por retomada; juntas, +28 a +39%.
-// Agora, em 256 partidas (as sementes 1–64), xG da IA 0,80 / 1,15 / 1,48 no Normal, no Difícil e no Lenda (Fácil 0,52), gols 0,92 /
-// 1,57 / 2,11 e saldo da pessoa −0,70 / −1,32 / −1,83, com os chutes dela iguais aos do Normal (0,99× e 0,98×).
+//   retomada: o ataque RÁPIDO depois da bola recuperada (ia-ataque.js estadoAtaque, A.rapido; só no Difícil e no Lenda): com ela a
+//   partir de `campo` m do meio, por `s` s valem por cima contra (IA_ATAQUE.contra), utilidade (UTIL_P) e corridas (IA_PESSOA.corridas)
+// Calibrada pelo RESULTADO (xG e gols da IA contra os 4 roteiros; PESQUISA-DIFICULDADE.md §11, §13 e §14): a vontade de chutar não
+// passa de 4,2 e nos níveis de cima o peso do chute de fora (chuteLonge) nunca passa o do Normal (subir os dois dava mais chutes e
+// menos gols); no Fácil a IA perde a vontade de chutar de DENTRO, erra mais o chute e quase não faz contrapressão. O Difícil e o Lenda
+// recuperam a bola MAIS ALTO (engaja: a Média a 79 e 85 m do gol; a contrapressão maior) e, desde a 2ª parte do item 116, atacam na
+// hora com ela em vez de segurar e trotar: as peças da `retomada` rendem pouco sozinhas (+4 a +13% de xG) e +39% somadas. 256 partidas:
+// xG da IA 0,52 / 0,80 / 1,15 / 1,48, gols 0,56 / 0,92 / 1,57 / 2,11, os chutes da pessoa no Difícil e no Lenda iguais aos do Normal
 export const DIFICULDADE = {
   niveis: ['facil', 'normal', 'dificil', 'lenda'],
   facil: { boteIA: { chancePorPasso: 0.025, descanso: 110 }, engaja: -8, encurta: 0.10, contencao: 1.0,
@@ -1864,14 +1852,9 @@ export const DIFICULDADE = {
 //   segura (a IA × IA, os dois times) e seguraPessoa (só a IA contra a pessoa; os companheiros dela 1: a falta tática deles é
 //   amarelo e suspensão que ela não escolheu): × a decisão do batido de segurar (FALTAS.tatica.chancePorPasso/semSPA no faltas.js
 //   faltaTatica, fora da própria área; o apito e o cartão iguais) — sim.js seguraClassico
-// O teto e o piso do bote são o envelope já jogado no item 33 (a rodada 7 da calibração da dificuldade: 0,26/16). A vontade satura
-// (o bote mais cedo fecha a janela: com 2,6 as oportunidades caem ~40% e os botes sobem ~27%) e substitui a falta do batido — por
-// isso o `segura`. Revisão (PESQUISA-CLASSICO.md §7): contra a pessoa a vontade alta virava a dificuldade de cima (com 2,6 ela
-// chutava 34% menos e perdia mais no bote) e batia o Difícil e o Lenda no mesmo teto — lá a vontade é menor (1,6: Difícil+C
-// 0,185/21 < Lenda+C 0,26/16) e as faltas vêm mais do segurar; na IA × IA, 2,2 e o segura 1,5 (com 2,6/2 os botes iam a +62% e
-// as faltas a +74% em outras sementes). Ficaram fora (a triagem, §6): o 1º homem contendo e apertando mais perto (menos botes e a
-// chance por contato +16%) e a bola encostada disputada com mais diferença de velocidade (+2% de botes, a chance por contato mais
-// alta); o volume de pressão, a carga e as regras de responsabilidade do controlado e da IA (desvio) de propósito.
+// O teto e o piso do bote são o envelope já jogado no item 33. A vontade satura (o bote mais cedo fecha a janela) e substitui a falta
+// do batido — por isso o `segura` —; contra a pessoa ela é menor, senão virava a dificuldade de cima. A calibração e o que ficou fora:
+// PESQUISA-CLASSICO.md §6 e §7.
 // Item 121 (dono, 13/12: o bote FISICAMENTE mais forte; PESQUISA-CLASSICO.md §9): chegar mais rápido no bote —
 //   arrancaMenos (a IA × IA) e arrancaMenosPessoa (só o time da IA contra a pessoa): m a menos no IA_DEFESA.apertoArranca (quem
 //   APERTA corre até mais perto do ponto do aperto), nunca abaixo do da pressão Alta; só no aperto de frente (o 1º e o 2º homem
