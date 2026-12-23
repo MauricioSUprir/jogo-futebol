@@ -73,7 +73,7 @@ if __name__ == "__main__":
     cv2.setNumThreads(1)
     det = cv2.FaceDetectorYN.create(M("*yunet*.onnx"), "", (440, 440), 0.2, 0.3, 200)
     sface = cv2.FaceRecognizerSF.create(M("*sface*.onnx"), "")
-    velho = json.load(open(DADOS, encoding="utf8")) if os.path.exists(DADOS) else {"medidas": {}, "olhadas": [], "antigas": []}
+    velho = json.load(open(DADOS, encoding="utf8")) if os.path.exists(DADOS) else {"medidas": {}, "olhadas": []}
     med = {}
     for c, s in velho["medidas"].items():                      # "nome sha8 nota nome sha8 nota …" por clube
         p = s.split(" ")
@@ -88,27 +88,25 @@ if __name__ == "__main__":
         else:
             novo[k] = (sha, medir(det, sface, arq))
             refeitas += 1
-            for l in (velho["olhadas"], velho["antigas"]):     # a foto mudou: olhar de novo
-                if k in l:
-                    l.remove(k)
+            if k in velho["olhadas"]:                          # a foto mudou: olhar de novo
+                velho["olhadas"].remove(k)
     notas = {k: v[1] for k, v in novo.items()}
     falta = [k for k in aceitar if k not in novo]
     if falta:
         sys.exit("não há essas fotos: " + " ".join(falta))
     baixas = {k for k, v in notas.items() if v < LIMITE}
-    antigas = sorted(k for k in velho["antigas"] if k in baixas and k not in aceitar)
     olhadas = sorted(baixas & (set(velho["olhadas"]) | set(aceitar)))
-    ver = sorted(baixas - set(antigas) - set(olhadas), key=lambda k: notas[k])
+    ver = sorted(baixas - set(olhadas), key=lambda k: notas[k])
     clubes = {}
     for k, (sha, nota) in sorted(novo.items()):
         c, n = k.split("__", 1)
         clubes.setdefault(c, []).append("%s %s %s" % (n, sha, ("%.2f" % nota).rstrip("0").rstrip(".")))
     d = {"_leia": "a nitidez do rosto de cada foto de jogador (ferramentas/fotos/nitidez.py; testar-creditos.mjs K15). medidas: por clube, nome, sha1 "
-                  "(8 letras) e nota; olhadas: abaixo do limite, mas dá para reconhecer a pessoa a 64 px; antigas: as de antes de 23/12, ainda por olhar",
-         "limite": LIMITE, "olhadas": olhadas, "antigas": antigas, "medidas": {c: " ".join(v) for c, v in clubes.items()}}
+                  "(8 letras) e nota; olhadas: abaixo do limite, mas dá para reconhecer a pessoa a 64 px",
+         "limite": LIMITE, "olhadas": olhadas, "medidas": {c: " ".join(v) for c, v in clubes.items()}}
     with open(DADOS, "w", encoding="utf8") as f:
         f.write(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
-    print("%d fotos (%d medidas agora); abaixo de %.1f: %d olhadas, %d antigas, %d POR OLHAR" % (len(novo), refeitas, LIMITE, len(olhadas), len(antigas), len(ver)))
+    print("%d fotos (%d medidas agora); abaixo de %.1f: %d olhadas, %d POR OLHAR" % (len(novo), refeitas, LIMITE, len(olhadas), len(ver)))
     if ver:
         print("  " + " ".join(ver[:60]))
     if op("--folha") and ver:

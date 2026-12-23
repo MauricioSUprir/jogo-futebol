@@ -9,7 +9,8 @@
 },
 "it-atalanta__giacomo-raspadori": {
 "estilo": "curto_liso",
-"motivo": "conferido na foto: curto liso penteado"
+"motivo": "conferido na foto: curto liso",
+"cor": "#2a2119"
 },
 "it-atalanta__isak-hien": {
 "estilo": "degrade",
@@ -38,6 +39,11 @@
 "it-atalanta__sead-kolasinac": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto penteado para trás, degradê"
+},
+"it-bologna__artem-dovbyk": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#8a6a45"
 },
 "it-bologna__arthur-theate": {
 "estilo": "cacheado",
@@ -97,7 +103,7 @@
 },
 "it-cagliari__roberto-gagliardini": {
 "estilo": "curto_liso",
-"motivo": "conferido na foto: curto liso ondulado"
+"motivo": "conferido na foto: curto liso"
 },
 "it-como__alex-valle": {
 "estilo": "degrade",
@@ -106,10 +112,6 @@
 "it-como__anastasios-douvikas": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto com degradê"
-},
-"it-como__jacobo-ramon": {
-"estilo": "curto_cacheado",
-"motivo": "conferido na foto: cachos curtos"
 },
 "it-como__marc-oliver-kempf": {
 "estilo": "topete",
@@ -122,6 +124,11 @@
 "it-como__mauro-vigorito": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto com degradê"
+},
+"it-como__maxence-caqueret": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#2a1c14"
 },
 "it-como__moise-kean": {
 "estilo": "dreads",
@@ -247,6 +254,11 @@
 "estilo": "degrade",
 "motivo": "conferido na foto: curto com degradê"
 },
+"it-genoa__vitinha": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos",
+"cor": "#6b4a32"
+},
 "it-inter-de-milao__ange-yoan-bonny": {
 "estilo": "degrade",
 "motivo": "conferido na foto: crespo bem curto"
@@ -269,7 +281,8 @@
 },
 "it-inter-de-milao__john-stones": {
 "estilo": "curto_liso",
-"motivo": "conferido na foto: curto liso repartido"
+"motivo": "conferido na foto: curto liso",
+"cor": "#5a4632"
 },
 "it-inter-de-milao__lautaro-martinez": {
 "estilo": "degrade",
@@ -290,6 +303,11 @@
 "it-inter-de-milao__pio-esposito": {
 "estilo": "medio",
 "motivo": "conferido na foto: liso médio repartido no meio"
+},
+"it-inter-de-milao__piotr-zielinski": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#8a6238"
 },
 "it-inter-de-milao__yann-bisseck": {
 "estilo": "curto_cacheado",
@@ -326,7 +344,8 @@
 },
 "it-juventus__kenan-y-ld-z": {
 "estilo": "curto_liso",
-"motivo": "conferido na foto: de boné; curto liso por baixo"
+"motivo": "conferido na foto: curto liso",
+"cor": "#3a2a1e"
 },
 "it-juventus__kerim-alajbegovic": {
 "estilo": "topete",
@@ -334,7 +353,8 @@
 },
 "it-juventus__khephren-thuram": {
 "estilo": "dreads",
-"motivo": "conferido na foto: tranças médias"
+"motivo": "conferido na foto: tranças ou dreads",
+"cor": "#17120f"
 },
 "it-juventus__lloyd-kelly": {
 "estilo": "degrade",
@@ -361,8 +381,8 @@
 "motivo": "conferido na foto: cachos no alto"
 },
 "it-juventus__zeki-celik": {
-"estilo": "degrade",
-"motivo": "conferido na foto: curto com degradê"
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
 },
 "it-lazio__adam-marusic": {
 "estilo": "degrade",
@@ -406,10 +426,6 @@
 },
 "it-lecce__ali-dembele": {
 "cor": "#17120f"
-},
-"it-lecce__antonino-gallo": {
-"estilo": "longo_preso",
-"motivo": "conferido na foto: de costas: comprido preso em coque"
 },
 "it-lecce__ivan-ilic": {
 "estilo": "curto_liso",
@@ -489,7 +505,8 @@
 },
 "it-monza__jay-robinson": {
 "estilo": "medio",
-"motivo": "conferido na foto: liso médio com franja"
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas",
+"cor": "#17120f"
 },
 "it-monza__lorenzo-lucchesi": {
 "estilo": "cacheado",
@@ -508,8 +525,9 @@
 "motivo": "conferido na foto: curto com degradê"
 },
 "it-monza__saba-goglichidze": {
-"estilo": "medio",
-"motivo": "conferido na foto: ondulado médio"
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#2a1f18"
 },
 "it-monza__valentin-antov": {
 "estilo": "raspado",
@@ -574,7 +592,8 @@
 },
 "it-parma__abdoulaye-ndiaye": {
 "estilo": "curto_cacheado",
-"motivo": "conferido na foto: crespo curto no alto"
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#17120f"
 },
 "it-parma__benjamin-cremaschi": {
 "estilo": "medio",
@@ -592,9 +611,24 @@
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: cachos curtos"
 },
-"it-roma__marten-de-roon": {
+"it-roma__gianluca-mancini": {
 "estilo": "curto_liso",
-"motivo": "conferido na foto: curto liso de lado"
+"motivo": "conferido na foto: curto liso",
+"cor": "#2a2119"
+},
+"it-roma__lorenzo-pellegrini": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#2a1f18"
+},
+"it-roma__mario-hermoso": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"it-roma__marten-de-roon": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas",
+"cor": "#3a2a1e"
 },
 "it-roma__matias-soule": {
 "estilo": "medio",

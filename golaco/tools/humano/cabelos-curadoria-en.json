@@ -43,6 +43,11 @@
 "estilo": "degrade",
 "motivo": "conferido na foto: curto com degradê"
 },
+"en-arsenal__myles-lewis-skelly": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#17120f"
+},
 "en-arsenal__riccardo-calafiori": {
 "estilo": "longo",
 "motivo": "conferido na foto: liso longo solto"
@@ -50,6 +55,11 @@
 "en-arsenal__viktor-gyokeres": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto penteado com degradê"
+},
+"en-aston-villa__alejandro-garnacho": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#2a1f18"
 },
 "en-aston-villa__boubacar-kamara": {
 "estilo": "curto_cacheado",
@@ -61,12 +71,17 @@
 "cor": "#17120f"
 },
 "en-aston-villa__emiliano-buendia": {
-"estilo": "degrade",
-"motivo": "conferido na foto: curto com degradê"
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#2a1f18"
 },
 "en-aston-villa__george-hemmings": {
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: curto cacheado"
+},
+"en-aston-villa__ian-maatsen": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos"
 },
 "en-aston-villa__ibrahim-mbaye": {
 "estilo": "cacheado",
@@ -106,7 +121,8 @@
 },
 "en-bournemouth__amine-adli": {
 "estilo": "curto_cacheado",
-"motivo": "conferido na foto: cachos curtos"
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#17120f"
 },
 "en-bournemouth__bafode-diakite": {
 "estilo": "raspado",
@@ -151,6 +167,11 @@
 "en-brentford__aaron-hickey": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: liso curto com franja"
+},
+"en-brentford__antoni-milambo": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#17120f"
 },
 "en-brentford__caoimhin-kelleher": {
 "estilo": "topete",
@@ -202,7 +223,8 @@
 },
 "en-brentford__mikkel-damsgaard": {
 "estilo": "curto_liso",
-"motivo": "conferido na foto: liso curto"
+"motivo": "conferido na foto: curto liso",
+"cor": "#8a6a45"
 },
 "en-brentford__nathan-collins": {
 "estilo": "topete",
@@ -238,11 +260,13 @@
 },
 "en-brighton__jason-steele": {
 "estilo": "degrade",
-"motivo": "conferido na foto: curto com degradê"
+"motivo": "conferido na foto: curto, lados mais baixos",
+"cor": "#a5683a"
 },
 "en-brighton__kaoru-mitoma": {
-"estilo": "curto_liso",
-"motivo": "conferido na foto: liso com franja"
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente",
+"cor": "#17120f"
 },
 "en-brighton__mats-wieffer": {
 "estilo": "cacheado",
@@ -258,7 +282,7 @@
 },
 "en-brighton__pascal-struijk": {
 "estilo": "medio",
-"motivo": "conferido na foto: ondulado médio"
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
 },
 "en-brighton__promise-david": {
 "estilo": "dreads",
@@ -326,7 +350,8 @@
 },
 "en-coventry-city__frank-onyeka": {
 "estilo": "raspado",
-"motivo": "conferido na foto: rente"
+"motivo": "conferido na foto: rente",
+"cor": "#17120f"
 },
 "en-coventry-city__haji-wright": {
 "estilo": "dreads",
@@ -462,20 +487,27 @@
 "motivo": "conferido na foto: curto penteado com degradê"
 },
 "en-everton__jarrad-branthwaite": {
-"estilo": "topete",
-"motivo": "conferido na foto: loiro penteado para cima"
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#9a6a42"
 },
 "en-everton__kiernan-dewsbury-hall": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto com degradê"
+},
+"en-everton__tyrique-george": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#17120f"
 },
 "en-everton__vitalii-mykolenko": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto com degradê"
 },
 "en-fulham__alex-borto": {
-"estilo": "medio",
-"motivo": "conferido na foto: ondulado médio"
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#4a3226"
 },
 "en-fulham__antonee-robinson": {
 "estilo": "dreads",
@@ -502,12 +534,16 @@
 "motivo": "conferido na foto: curto liso"
 },
 "en-fulham__jonah-kusi-asare": {
-"estilo": "degrade",
-"motivo": "conferido na foto: curto com degradê"
+"estilo": "dreads",
+"motivo": "conferido na foto: tranças ou dreads"
 },
 "en-fulham__jorge-cuenca": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto com degradê"
+},
+"en-fulham__kevin": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
 },
 "en-fulham__oscar-bobb": {
 "estilo": "curto_cacheado",
@@ -590,8 +626,9 @@
 "motivo": "conferido na foto: curto cacheado"
 },
 "en-hull-city__sorba-thomas": {
-"estilo": "dreads",
-"motivo": "conferido na foto: tranças presas no alto"
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos",
+"cor": "#17120f"
 },
 "en-hull-city__tim-iroegbunam": {
 "estilo": "degrade",
@@ -624,7 +661,8 @@
 },
 "en-ipswich-town__david-button": {
 "estilo": "curto_liso",
-"motivo": "conferido na foto: liso curto"
+"motivo": "conferido na foto: curto liso",
+"cor": "#4a3226"
 },
 "en-ipswich-town__exequiel-palacios": {
 "estilo": "degrade",
@@ -638,6 +676,15 @@
 "estilo": "curto_liso",
 "motivo": "conferido na foto: curto liso",
 "cor": "#6b4f36"
+},
+"en-ipswich-town__jaden-philogene": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#17120f"
+},
+"en-ipswich-town__julio-enciso": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos"
 },
 "en-ipswich-town__kasey-mcateer": {
 "estilo": "curto_cacheado",
@@ -709,6 +756,10 @@
 "estilo": "raspado",
 "motivo": "conferido na foto: rente descolorido"
 },
+"en-liverpool__cody-gakpo": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos"
+},
 "en-liverpool__conor-bradley": {
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: cachos curtos"
@@ -736,6 +787,11 @@
 "en-liverpool__hugo-ekitike": {
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: cachos curtos"
+},
+"en-liverpool__jeremie-frimpong": {
+"estilo": "dreads",
+"motivo": "conferido na foto: tranças ou dreads",
+"cor": "#17120f"
 },
 "en-liverpool__jeremy-jacquet": {
 "estilo": "curto_cacheado",
@@ -768,8 +824,9 @@
 "motivo": "conferido na foto: cachos curtos"
 },
 "en-liverpool__ronald-araujo": {
-"estilo": "raspado",
-"motivo": "conferido na foto: rente"
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#b08d5a"
 },
 "en-liverpool__ryan-gravenberch": {
 "estilo": "raspado",
@@ -821,7 +878,8 @@
 },
 "en-manchester-city__jeremy-monga": {
 "estilo": "dreads",
-"motivo": "conferido na foto: dreads longos"
+"motivo": "conferido na foto: tranças ou dreads",
+"cor": "#17120f"
 },
 "en-manchester-city__kalvin-phillips": {
 "estilo": "dreads",
@@ -830,6 +888,11 @@
 "en-manchester-city__marc-guehi": {
 "estilo": "raspado",
 "motivo": "conferido na foto: rente"
+},
+"en-manchester-city__marcus-bettinelli": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#3a2a1e"
 },
 "en-manchester-city__mateo-kovacic": {
 "estilo": "curto_cacheado",
@@ -865,7 +928,7 @@
 },
 "en-manchester-united__carlos-baleba": {
 "estilo": "curto_cacheado",
-"motivo": "conferido na foto: cachos curtos"
+"motivo": "conferido na foto: curto cacheado"
 },
 "en-manchester-united__diogo-dalot": {
 "estilo": "degrade",
@@ -939,8 +1002,9 @@
 "motivo": "conferido na foto: curto, lados mais baixos"
 },
 "en-newcastle__joe-willock": {
-"estilo": "dreads",
-"motivo": "conferido na foto: tranças descoloridas presas"
+"estilo": "raspado",
+"motivo": "conferido na foto: rente",
+"cor": "#17120f"
 },
 "en-newcastle__joelinton": {
 "estilo": "curto_cacheado",
@@ -1045,10 +1109,6 @@
 "estilo": "medio",
 "motivo": "conferido na foto: loiro médio"
 },
-"en-sunderland__abdoullah-ba": {
-"estilo": "raspado",
-"motivo": "conferido na foto: rente"
-},
 "en-sunderland__aji-alese": {
 "estilo": "dreads",
 "motivo": "conferido na foto: twists"
@@ -1061,9 +1121,24 @@
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: cachos curtos"
 },
+"en-sunderland__chris-rigg": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#2a1f18"
+},
+"en-sunderland__daniel-ballard": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos",
+"cor": "#8a5a30"
+},
 "en-sunderland__dayann-methalie": {
 "estilo": "black_power",
 "motivo": "conferido na foto: crespo volumoso"
+},
+"en-sunderland__enzo-le-fee": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#2a2119"
 },
 "en-sunderland__granit-xhaka": {
 "estilo": "degrade",
@@ -1113,6 +1188,11 @@
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: cachos curtos"
 },
+"en-sunderland__trai-hume": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente",
+"cor": "#3a2a20"
+},
 "en-tottenham__archie-gray": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: liso curto"
@@ -1146,8 +1226,8 @@
 "motivo": "conferido na foto: loiro médio"
 },
 "en-tottenham__martin-dubravka": {
-"estilo": "degrade",
-"motivo": "conferido na foto: curto com degradê"
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
 },
 "en-tottenham__mateus-fernandes": {
 "estilo": "cacheado",
@@ -1180,6 +1260,11 @@
 "en-tottenham__savio": {
 "cor": "#17120f"
 },
+"en-tottenham__tosin-adarabioyo": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente",
+"cor": "#17120f"
+},
 "en-tottenham__wilson-odobert": {
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: cachos curtos"
@@ -1190,6 +1275,6 @@
 },
 "en-tottenham__yang-min-hyeok": {
 "estilo": "curto_liso",
-"motivo": "conferido na foto: liso curto"
+"motivo": "conferido na foto: curto liso"
 }
 }

@@ -2329,10 +2329,19 @@ O Chromium headless não passa pelo proxy: os testes usam `tools/cdn-route.mjs`
   as escolhas no "Depende do dono" 83): jogadores com foto 4.949 → 5.905 de 16.037, 17 estádios e 4 escudos; só Commons, só licença
   livre. O `assets/photo-index.js` é GERADO (`ferramentas/fotos/indice.mjs`: as listas por clube, metade do tamanho; a mesma
   `TM_PHOTO_INDEX`). Foto nova: `ferramentas/fotos/` (`recorte.py`, `creditos.py`, `nitidez.py`, `indice.mjs`), a linha no
-  `CREDITOS-imagens.md`, as cores, o quadro e o cabelo do 3D, e o `testar-creditos` K1–K16: o autor de verdade, todo clube e todo jogador
+  `CREDITOS-imagens.md`, as cores, o quadro e o cabelo do 3D, e o `testar-creditos` K1–K17: o autor de verdade, todo clube e todo jogador
   de nível 78 ou mais com imagem ou com o motivo no `ferramentas/dados/imagens-faltando.json`, a nitidez do rosto medida e olhada, e a
-  foto recusada (`fotos-recusadas.json`) que não volta. Fica: 667 fotos antigas por olhar, a busca por nome dos de nível 73 a 77 e o
-  mesmo jogador em dois clubes (item 154). Lições:
+  foto recusada (`fotos-recusadas.json`) que não volta. **2ª entrega** (PR #707, TM v418): as 667 fotos antigas borradas olhadas, a busca por
+  nome de 472 jogadores (só 10 fotos certas), o K17 (o título que cita outro jogador só com a conferência em `dados/fotos-dois-nomes.json`) e
+  **cada jogador num clube só** (item 154: `x: "<liga>/<clube atual>"` na linha do clube em que ele não está mais, no `js/data.js`; os mesmos
+  sorteios e ids; a carreira de antes abre como era, `reviveRepetidos` DEPOIS do `mundoDestaCarreira`; `testar-um-clube` U1–U8,
+  `dados/homonimos.json`). Com foto 5.823 de 15.923; os rostos reais do Brasileirão, 123 (o Bruno Henrique, o Carlos Cuesta e o Luiz
+  Gustavo eram de outra pessoa). Fica: ~2.770 fotos antigas por conferir contra o arquivo creditado; as idades (item 160). Lições:
+  - **A P18 contra a foto do jogo** (SFace < 0,30) acha o homônimo também nas nítidas; o mesmo item em dois clubes é foto errada ou o mesmo
+    jogador duas vezes; o crédito pode ser de outro arquivo com a pessoa certa: comparar a imagem.
+  - **Junção de duas entregas que mexem no mundo da página**: a que põe algo no mundo vem depois da que o refaz (o repetido sumia da
+    carreira antiga aberta depois de uma nova; o U8 cobra).
+  - **Regravar os robôs do Leilão pede as regras 5** (a main de hoje, sem elas, decide pelos robôs novos).
   - **A P18 é da pessoa certa, o RECORTE não.** As 14 fotos erradas da 1ª versão vieram da P18 com mais de uma pessoa: o maior rosto era
     o do outro. Com dois rostos ou outro nome na página (título, legenda, categoria), olhar uma a uma; na dúvida, sem foto.
   - **Foto que já saiu volta pelo mesmo caminho** (o Oppegård, pela P18): a lista das recusadas é uma prova, não uma nota.

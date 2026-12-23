@@ -55,8 +55,14 @@
 "motivo": "conferido na foto: curto liso"
 },
 "fr-auxerre__kevin-danois": {
-"estilo": "degrade",
-"motivo": "conferido na foto: tranças nagô rentes"
+"estilo": "dreads",
+"motivo": "conferido na foto: tranças ou dreads",
+"cor": "#4a3020"
+},
+"fr-auxerre__marvin-senaya": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#17120f"
 },
 "fr-auxerre__naouirou-ahamada": {
 "estilo": "curto_cacheado",
@@ -146,6 +152,11 @@
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: cacheado tingido no alto, lados raspados"
 },
+"fr-le-mans__antoine-rabillard": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#17120f"
+},
 "fr-le-mans__billal-brahimi": {
 "estilo": "longo_preso",
 "motivo": "conferido na foto: coque; cor: castanho",
@@ -176,8 +187,9 @@
 "motivo": "conferido na foto: rente"
 },
 "fr-lens__florian-thauvin": {
-"estilo": "topete",
-"motivo": "conferido na foto: alto penteado para trás, lados raspados"
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#3a2a1e"
 },
 "fr-lens__jean-clair-todibo": {
 "estilo": "curto_cacheado",
@@ -214,7 +226,8 @@
 },
 "fr-lens__samson-baidoo": {
 "estilo": "raspado",
-"motivo": "conferido na foto: rente"
+"motivo": "conferido na foto: rente",
+"cor": "#17120f"
 },
 "fr-lens__saud-abdulhamid": {
 "estilo": "degrade",
@@ -263,9 +276,8 @@
 "cor": "#6e5238"
 },
 "fr-lille__nabil-bentaleb": {
-"estilo": "degrade",
-"motivo": "conferido na foto: curto; cor: escuro, rente",
-"cor": "#1f1813"
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
 },
 "fr-lille__nathan-ngoy": {
 "estilo": "curto_cacheado",
@@ -297,7 +309,13 @@
 },
 "fr-lille__tiago-santos": {
 "estilo": "curto_cacheado",
-"motivo": "conferido na foto: cacheado curto no alto"
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#17120f"
+},
+"fr-lorient__alec-georgen": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#6b5a48"
 },
 "fr-lorient__bandiougou-fadiga": {
 "estilo": "raspado",
@@ -310,7 +328,8 @@
 },
 "fr-lorient__bingourou-kamara": {
 "estilo": "curto_cacheado",
-"motivo": "conferido na foto: crespo curto"
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#17120f"
 },
 "fr-lorient__dembo-sylla": {
 "estilo": "curto_cacheado",
@@ -359,7 +378,8 @@
 },
 "fr-lyon__corentin-tolisso": {
 "estilo": "curto_cacheado",
-"motivo": "conferido na foto: cacheado curto"
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#3a2418"
 },
 "fr-lyon__dominik-greif": {
 "estilo": "curto_liso",
@@ -709,7 +729,7 @@
 },
 "fr-rennes__abdelhamid-ait-boudlal": {
 "estilo": "degrade",
-"motivo": "conferido na foto: curto"
+"motivo": "conferido na foto: curto, lados mais baixos"
 },
 "fr-rennes__aboubakar-nagida": {
 "estilo": "curto_cacheado",
@@ -737,7 +757,13 @@
 },
 "fr-rennes__charlie-cresswell": {
 "estilo": "curto_liso",
-"motivo": "conferido na foto: curto liso"
+"motivo": "conferido na foto: curto liso",
+"cor": "#5a4632"
+},
+"fr-rennes__esteban-lepaul": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#1c1512"
 },
 "fr-rennes__issa-soumare": {
 "estilo": "degrade",
@@ -751,9 +777,19 @@
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: cacheado no alto, lados raspados"
 },
+"fr-rennes__przemys-aw-frankowski": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#a08a68"
+},
 "fr-rennes__sebastian-szymanski": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto penteado"
+},
+"fr-rennes__valentin-rongier": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#4a3626"
 },
 "fr-strasbourg__dario-essugo": {
 "cor": "#17120f"
@@ -779,6 +815,11 @@
 "estilo": "degrade",
 "motivo": "conferido na foto: curto; cor: preto",
 "cor": "#16120f"
+},
+"fr-strasbourg__joaquin-panichelli": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#2a2119"
 },
 "fr-strasbourg__martial-godo": {
 "estilo": "curto_cacheado",
@@ -881,7 +922,8 @@
 },
 "fr-troyes__patrick-beach": {
 "estilo": "curto_cacheado",
-"motivo": "conferido na foto: ondulado curto"
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#17120f"
 },
 "fr-troyes__renaud-ripart": {
 "estilo": "degrade",

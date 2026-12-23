@@ -1026,6 +1026,7 @@
       budget: Math.round(baseEur * money.mult) + (opts.injection || 0),
       roster: TM.data.clubPlayers(clubId).map(function (p) { return p.id; }),
       signedFrom: {}, honours: [],
+      umClubeSo: TM.data.revividos() ? 0 : 1,   // o mundo desta carreira tem cada jogador num clube só (item 154)
       objective: generateObjective(clubId),
       tactic: "equilibrado",
       injuries: {}, suspensions: {}, notifications: [],
@@ -3402,8 +3403,11 @@
     W.daCarreira = career.cid; W.daTemporada = career.season || 1;
   }
   function migrateCareer(career) {
-    try { repairShapes(career); } catch (e) {}
     try { mundoDestaCarreira(career); } catch (e) {}
+    // a carreira de antes do item 154 (sem a marca) abre com os elencos como eram: o mesmo jogador, pelo id, nos dois clubes (depois do
+    // mundo dela: trocar de carreira refaz o mundo, e os repetidos sumiriam do elenco)
+    try { if (career && !career.umClubeSo) TM.data.reviveRepetidos(); } catch (e) {}
+    try { repairShapes(career); } catch (e) {}
     // carimbo de chegada ao clube: reforco recem-contratado nao pode reclamar de falta de minutos
     try {
       var clock = (career.careerStats && career.careerStats.p) || 0;   // jogos totais da carreira (não zera na virada)

@@ -615,6 +615,7 @@ function sorteioL7(n) {
 // daqui, com as regras 5, ou o da main, que não conhece as regras e decide pelos robôs de antes)
 function textoRobosAntes(Lx, ocultas, n, comRegras) {
   const linhas = [];
+  comRegras = comRegras || Lx.REGRAS_ROBOS != null;   // a main de depois do #667 conhece as regras: sem elas, decide pelos robôs novos
   for (const x of sorteioL7(n)) {
     const { lotes, fora } = lotesDe(x.ed, x.liga, x.T);
     const ctx = Lx.contexto(Object.assign({ T: x.T, lotes, fora, semente: x.sem }, ocultas ? { notasOcultas: true } : null, comRegras ? { regras: 5 } : null));
