@@ -13,6 +13,7 @@
      U6 o id antigo ainda acha o jogador (TM.data.player: cartas do Ultimate, salas), e o Editor que o mudou o traz de volta
      U7 a carreira começada antes abre com os elencos como eram: a do Tottenham feita no mundo sem os x abre no de agora com os
         mesmos ids no elenco e na escalação e os clubes do mundo iguais; a começada agora não traz os repetidos de volta
+     U8 a de antes e a de agora abertas uma depois da outra na mesma página: cada uma com os elencos dela
    Uso: node ferramentas/testar-um-clube.mjs [--raiz <pasta do TM>] [--listar] */
 import fs from "node:fs";
 import path from "node:path";
@@ -118,6 +119,21 @@ const REP = W.repetidos || {}, ids = Object.keys(REP);
     nota = `${velha.data.club(alvo).name}: ${rep.map(i => REP[i].p.name).join(", ")} no elenco de antes; elenco ${el ? "igual" : "MUDOU"}, escalação ${esc ? "igual" : "MUDOU"}, clubes do mundo ${mundo ? "iguais" : "MUDARAM"}; a de agora ${limpa ? "sem repetidos" : "COM repetidos"}`;
   } catch (e) { nota = "exceção: " + (e && e.stack || e).toString().slice(0, 400); } finally { Math.random = sorte; }
   reg(ok, "U7 a carreira de antes abre com os mesmos jogadores, pelo id", nota);
+}
+/* ---------- U8 */
+{
+  const sorte = Math.random; let semente = 1; const fixa = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
+  let nota = "", ok = false;
+  try {
+    Math.random = fixa;
+    const velha = carrega("pro", { data: SEM_X, carreira: true }), P = carrega("pro", { carreira: true }), alvo = W.clubsById[REP[ids[0]].clubId].id, C = P.comp, D8 = P.data;
+    const antiga = JSON.parse(S(velha.comp.newClubCareer(alvo, {}))); delete antiga.umClubeSo;
+    const nova = JSON.parse(S(C.newClubCareer(alvo, {}))), abre = c => { const k = C.migrateCareer(JSON.parse(S(c))); Object.assign(c, k); return D8.world(); };
+    const tem = w => w.clubsById[alvo].playerIds.includes(ids[0]), v = [];
+    for (const c of [nova, antiga, nova, antiga, antiga]) v.push(tem(abre(c)));
+    ok = v.join() === "false,true,false,true,true"; nota = `a de agora, a de antes, a de agora, a de antes duas vezes: ${v.map(x => (x ? "com" : "sem")).join(", ")} o repetido`;
+  } catch (e) { nota = "exceção: " + (e && e.stack || e).toString().slice(0, 400); } finally { Math.random = sorte; }
+  reg(ok, "U8 trocar de carreira na mesma página: cada uma com os elencos dela", nota);
 }
 console.log(falhas ? `\ntestar-um-clube: REPROVOU (${falhas})` : "\ntestar-um-clube: PASSOU");
 process.exit(falhas ? 1 : 0);
