@@ -80,6 +80,20 @@
   function hashStr(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function today() { return Math.floor(Date.now() / 86400000); }
   function weekOf() { return Math.floor(today() / 7); }
+  /* ---------- a virada e o relógio que volta ----------
+     O dia, a semana e a temporada saem do relógio do aparelho: ele vira, e às vezes VOLTA (a data errada que a pessoa acerta, a viagem).
+     O estado de cada período (os Rivais, as Batalhas e a Champions da semana, a temporada, os objetivos) troca por aqui: o que sai vai
+     para s.arq[tipo] com o que já foi pago marcado nele, e o período que volta traz o estado dele — nenhum prêmio é pago duas vezes. O
+     prêmio que ficou por resgatar mora no estado arquivado (`espera`), e quem tem prêmio esperando nunca sai do arquivo. */
+  var ARQ_MAX = 12;
+  function arquivo(s, tipo) { var A = s.arq = s.arq || {}; return A[tipo] = A[tipo] || []; }
+  function trocaPeriodo(s, tipo, id, sai, novo, espera) {   // sai = { id, e } (ou nada) → o estado do período `id`
+    var L = arquivo(s, tipo), volta = null, i;
+    if (sai) { L = s.arq[tipo] = L.filter(function (x) { return x.id !== sai.id; }); L.push(sai); }
+    for (i = 0; i < L.length; i++) if (L[i].id === id) { volta = L.splice(i, 1)[0].e; break; }
+    for (i = 0; L.length > ARQ_MAX && i < L.length;) { if (espera && espera(L[i].e)) i++; else L.splice(i, 1); }
+    return volta || novo();
+  }
 
   /* ================= pool de jogadores ================= */
   var _pool = null, _byPos = null;
@@ -151,6 +165,7 @@
 
   // Time da Semana: 23 jogadores sorteados por semana, com +2 de nota
   var _totw = null, _totwWeek = -1;
+  try { TM.storage.onEditionChange(function () { _totw = null; }); } catch (e) {}
   function totwSet() {
     var w = weekOf();
     if (_totw && _totwWeek === w) return _totw;
@@ -640,6 +655,7 @@
     var p = drawPlayer(op.lo, op.hi, rnd);
     return p ? { op: op, p: p, dia: d } : null;
   }
+  function pegouEmprestimo(s, ofer) { return s.emprDia === ofer.dia || (s.emprDias || []).indexOf(ofer.dia) >= 0; }
   function pegaEmprestimo(s, ofer) {
     var c = mkCard(ofer.p, ofer.op.ver);
     c.ln = ofer.op.n;                 // jogos de empréstimo
@@ -647,6 +663,7 @@
     c.ut = 0;                         // emprestado não conta lealdade
     addCard(s, c);
     s.emprDia = ofer.dia;
+    s.emprDias = (s.emprDias || []).concat([ofer.dia]).slice(-14);   // (o relógio que volta não dá o do dia de novo)
     save();
     return c;
   }
@@ -884,7 +901,7 @@
     var empr = (s.cards || []).filter(function (c) { return c.ln != null; }).length;
     var semCt = (s.cards || []).filter(function (c) { return !temContrato(c); }).length;
     var ofer = emprestimoDoDia(s);
-    var temEmpr = ofer && s.emprDia !== ofer.dia;
+    var temEmpr = ofer && !pegouEmprestimo(s, ofer);
     var T = TM.utTemp, Mo = TM.utModos;
     var tp = T ? T.estado(s) : null, nv = tp ? T.nivelDe(tp.xp) : 0, tPend = T ? T.pendentes(s) : 0;
 
@@ -920,9 +937,10 @@
     var avisos = [];
     if (tPend) avisos.push({ ic: "gift", tx: tPend + (tPend > 1 ? " prêmios da temporada para resgatar" : " prêmio da temporada para resgatar"), r: "ut-temporada", cls: "bom" });
     if (s.picks && s.picks.length) avisos.push({ ic: "user-search", tx: s.picks.length + (s.picks.length > 1 ? " escolhas de jogador esperando" : " escolha de jogador esperando"), r: "ut-store", cls: "bom" });
-    if (s.batAntiga) avisos.push({ ic: "swords", tx: "Recompensa das Batalhas da semana passada", r: "ut-batalhas", cls: "bom" });
-    if (s.champAntiga || (s.champ && s.champ.fase === "fim" && !s.champ.pago)) avisos.push({ ic: "crown", tx: "Recompensa da Champions para resgatar", r: "ut-champions", cls: "bom" });
-    if (Mo) { var sem = Mo.rivSemana(s), marcosOk = [2, 4, 7].filter(function (m) { return sem.v >= m && !sem.ok[m]; }).length; if (marcosOk) avisos.push({ ic: "trophy", tx: "Recompensa semanal dos Rivais liberada", r: "ut-rivals", cls: "bom" }); }
+    var PS = Mo ? Mo.premiosEsperando(s) : { riv: [], bat: [], ch: [] };
+    if (PS.bat.length) avisos.push({ ic: "swords", tx: "Recompensa das Batalhas da semana passada", r: "ut-batalhas", cls: "bom" });
+    if (PS.ch.length || (s.champ && s.champ.fase === "fim" && !s.champ.pago)) avisos.push({ ic: "crown", tx: "Recompensa da Champions para resgatar", r: "ut-champions", cls: "bom" });
+    if (Mo) { var sem = Mo.rivSemana(s), marcosOk = [2, 4, 7].filter(function (m) { return sem.v >= m && !sem.ok[m]; }).length + PS.riv.length; if (marcosOk) avisos.push({ ic: "trophy", tx: "Recompensa semanal dos Rivais liberada", r: "ut-rivals", cls: "bom" }); }
     if (semCt) avisos.push({ ic: "file-text", tx: semCt + (semCt > 1 ? " cartas sem contrato" : " carta sem contrato"), r: "ut-club", cls: "alerta" });
     if (pend) avisos.push({ ic: "tm-moeda", tx: (TM.utMercado && TM.utMercado.resumo ? TM.utMercado.resumo(s).texto : pend + " pendência(s) no mercado"), r: "ut-market", cls: "bom" });
     if (s.packs && s.packs.length) avisos.push({ ic: "package", tx: s.packs.length + (s.packs.length > 1 ? " pacotes guardados" : " pacote guardado"), r: "ut-store", cls: "bom" });
@@ -1391,7 +1409,13 @@
     if (!itens.length) {
       acoes.appendChild(el("div", { class: "ut-note", text: "Você não tem itens que sirvam para esta carta. Eles saem dos pacotes." }));
     } else {
-      itens.slice(0, 14).forEach(function (it) {
+      // os iguais num botão só e o contrato primeiro: com os itens na ordem em que vieram e um corte, depois de umas semanas de estilos sem
+      // uso os contratos não apareciam em carta nenhuma, e é só aqui que eles se aplicam
+      var ORD_IT = { contrato: 0, forma: 1, posicao: 2, quimica: 3 }, porNome = {}, grupos = [];
+      itens.forEach(function (it) { var k = itemNome(it), g = porNome[k]; if (g) g.n++; else grupos.push(porNome[k] = { it: it, n: 1 }); });
+      grupos.sort(function (a, b) { return ORD_IT[a.it.t] - ORD_IT[b.it.t] || (a.it.n || 0) - (b.it.n || 0); });
+      grupos.forEach(function (g) {
+        var it = g.it;
         acoes.appendChild(el("button", { class: "ut-item-bt", on: { click: function () {
           if (it.t === "posicao") {      // escolhe a função dentro do setor do item
             var livres = ROLES_SETOR[it.p].filter(function (r) { return d.posicoes.indexOf(r) < 0; });
@@ -1401,7 +1425,7 @@
             return;
           }
           aplicaItem(s, c, it); TM.ui.toast(itemNome(it) + " aplicado", "ok"); if (refresh) refresh(); } } }, [
-          el("i", {}, [itemIcone(it)]), el("span", { text: itemNome(it) })
+          el("i", {}, [itemIcone(it)]), el("span", { text: itemNome(it) + (g.n > 1 ? " ×" + g.n : "") })
         ]));
       });
     }
@@ -1537,7 +1561,7 @@
     /* ----- empréstimo do dia: um craque por poucos jogos, de graça ----- */
     var ofer = emprestimoDoDia(s);
     if (ofer) {
-      var jaPegou = s.emprDia === ofer.dia;
+      var jaPegou = pegouEmprestimo(s, ofer);
       var dOf = cardData({ p: ofer.p.id, v: ofer.op.ver, r: rarOf(ofer.p.overall + verBonus(ofer.op.ver)), i: "prev", ut: 0 });
       body.appendChild(el("div", { class: "ut-sec-t", text: "Empréstimo do dia" }));
       body.appendChild(el("div", { class: "ut-emprestimo" }, [
@@ -1946,7 +1970,7 @@
   // API interna para os módulos do Ultimate (ut-modos, ut-temporada, ut-evolucoes, ut-dme, ut-draft...)
   TM.ut._i = {
     st: st, save: save, el: el, clamp: clamp, fmtC: fmtC, coinsEl: coinsEl, shuffle: shuffle, mulberry: mulberry, hashStr: hashStr,
-    today: today, weekOf: weekOf, shortNm: shortNm,
+    today: today, weekOf: weekOf, arquivo: arquivo, trocaPeriodo: trocaPeriodo, shortNm: shortNm,
     pool: pool, poolByPos: poolByPos, leagueOf: leagueOf, clubOf: clubOf, drawPlayer: drawPlayer,
     rarOf: rarOf, RAR_NAME: RAR_NAME, RAR_COR: RAR_COR, VERSOES: VERSOES, verInfo: verInfo, verBonus: verBonus,
     sorteiaVersao: sorteiaVersao, isTotw: isTotw, totwSet: totwSet,

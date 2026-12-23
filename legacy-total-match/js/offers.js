@@ -291,6 +291,13 @@
         note(c, { icon: "⌛", title: "Proposta expirou", text: buyerName(off) + " não teve resposta e desistiu de " + (p ? p.name : "seu jogador") + "." });
       }
     });
+    // o pedido de empréstimo também vence: ficava aberto para sempre ("responde até HOJE") e segurava os próximos
+    pendingLoans(c).forEach(function (n) {
+      var novo = !n.loanOffer.v2, lo = enrichLoan(c, n); if (novo && lo.v2) changed = true;
+      if (lo.deadlineDay == null || day(c) <= lo.deadlineDay) return;
+      var p = C().resolvePlayer(c, lo.playerId), b = TM.data.club(lo.buyerId); TM.notify.remove(c, n.id); changed = true;
+      note(c, { icon: "⌛", title: "Pedido de empréstimo expirou", text: (b ? b.name : "O clube") + " não teve resposta e desistiu de " + (p ? p.name : "seu jogador") + "." });
+    });
     if (changed) save(c);
   }
   function pendingLoans(c) { return (c.notifications || []).filter(function (n) { return n.loanOffer; }); }

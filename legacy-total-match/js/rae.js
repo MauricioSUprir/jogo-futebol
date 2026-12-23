@@ -244,8 +244,11 @@
     return n >= 2;
   }
 
-  // fecha a semana e joga tudo na barra
+  // fecha a semana e joga tudo na barra (uma vez: quem saía da tela depois do último dia, ou recarregava a página, ia do centro direto
+  // ao jogo e o treino da semana não contava)
   function fechaSemana(c) {
+    if (!c.semana || c.semana.fechada) return;
+    c.semana.fechada = true;
     var m = mediaTreino(c);
     if (m >= 8) mexeConf(c, 3, "Semana de treino forte (" + m.toFixed(1) + ")");
     else if (m >= 6) mexeConf(c, 1, "Semana de treino boa (" + m.toFixed(1) + ")");
@@ -349,6 +352,15 @@
   // o minuto da entrada do roteiro (1–89): entra = joga os esc.min últimos minutos
   function minutoDaEntrada(esc) { return Math.max(1, Math.min(89, 90 - Math.round(esc.min || 0))); }
 
+  // a média da temporada: a soma das notas dela (c.ratings são só as 8 últimas, a forma, e as 3 primeiras vinham da temporada passada). A
+  // carreira salva antes disso estima o que já jogou pela forma
+  function somaNota(c, nota) {
+    if (c.seasonNotas == null) { var fm = forma(c); c.seasonNotas = (fm || nota) * Math.max(0, (c.seasonApps || 0) - 1); }
+    c.seasonNotas += nota;
+  }
+  function forma(c) { var n = c.ratings || []; return n.length ? n.reduce(function (a, b) { return a + b; }, 0) / n.length : 0; }
+  function mediaTemporada(c) { return !c.seasonApps ? 0 : c.seasonNotas == null ? forma(c) : c.seasonNotas / c.seasonApps; }
+
   function jogaPartida(c, prep, r3) {
     prep = prep || preparaPartida(c);
     var esc = prep.esc, advId = prep.advId, adv = prep.adv, casa = prep.casa;
@@ -401,6 +413,7 @@
       c.seasonApps = (c.seasonApps || 0) + 1;
       c.seasonGoals = (c.seasonGoals || 0) + out.gols;
       c.seasonAssists = (c.seasonAssists || 0) + out.assist;
+      somaNota(c, out.nota);
       c.ratings = ([out.nota]).concat(c.ratings || []).slice(0, 8);
 
       // a barra reage à atuação
@@ -656,7 +669,7 @@
 
     // números da temporada
     function tile(l, v) { return el("div", { class: "tile" }, [ el("div", { class: "tile-val", text: v }), el("div", { class: "tile-lbl", text: l }) ]); }
-    var media = (c.ratings || []).length ? (c.ratings.reduce(function (a, b) { return a + b; }, 0) / c.ratings.length).toFixed(1) : "—";
+    var media = c.seasonApps ? mediaTemporada(c).toFixed(1) : "—";
     body.appendChild(el("div", { class: "stat-tiles" }, [
       tile("Jogos", c.seasonApps || 0), tile("Gols", c.seasonGoals || 0),
       tile("Assist.", c.seasonAssists || 0), tile("Média", media)
@@ -755,12 +768,16 @@
     var c = car();
     if (!c) { TM.ui.go("rae"); return; }
     if (TM.raeMercado && TM.raeMercado.travado(c)) { TM.ui.go(c.mercado.fimPendente ? "rae-temporada" : "rae-mercado"); return; }
-    if (c.semana && c.semana.plano.length < c.semana.dias) { TM.ui.go("rae-semana"); return; }
+    if (!c.semana) comecaSemana(c);
+    if (c.semana.plano.length < c.semana.dias) { TM.ui.go("rae-semana"); return; }
     screen.appendChild(TM.ui.topbar("⚽ Dia de jogo", function () { TM.ui.go("rae-hub"); }));
     var body = el("div", { class: "rae-body" });
     screen.appendChild(body);
 
-    var esc = escalacao(c);
+    // a decisão é uma só: ela fica na semana (antes cada volta a esta tela sorteava outra)
+    fechaSemana(c);
+    if (!c.semana.esc) { c.semana.esc = escalacao(c); save(c); }
+    var esc = c.semana.esc;
     var cls = esc.joga === "titular" ? "tit" : esc.joga === "entra" ? "alt" : "out";
     var titulo = esc.joga === "titular" ? "✅ Você é titular"
       : esc.joga === "entra" ? "🔄 Você começa no banco"
@@ -946,6 +963,6 @@
     escalacao: escalacao, jogaPartida: jogaPartida, preparaPartida: preparaPartida, timesDaPartida: timesDaPartida, cria: cria, atualizaRival: atualizaRival, nivelElenco: nivelElenco,
     // (item 38: qual partida do dia abre o 3D — 'titular' | 'banco' | null — e o minuto da entrada; os testes e a auditoria)
     modo3d: modo3d, minutoDaEntrada: minutoDaEntrada,
-    carreira: car, salva: save, ATIV: ATIV, STATUS: STATUS, TIPOS_TEC: TIPOS_TEC
+    mediaTemporada: mediaTemporada, carreira: car, salva: save, ATIV: ATIV, STATUS: STATUS, TIPOS_TEC: TIPOS_TEC
   };
 })(window);

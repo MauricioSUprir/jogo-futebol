@@ -30,15 +30,17 @@
   function estado(s) {
     var id = tempId();
     if (!s.temp || s.temp.id !== id) {
-      // temporada nova: prêmios que ficaram sem resgatar são entregues
-      if (s.temp && s.temp.id != null) {
+      var velha = s.temp && s.temp.id != null ? s.temp : null;
+      // temporada nova: prêmios que ficaram sem resgatar são entregues (e marcados: a temporada que volta com o relógio não os dá de novo)
+      if (velha) {
         var pend = [];
-        for (var n = 1; n <= nivelDe(s.temp.xp); n++) if (!s.temp.pegos[n]) pend.push(n);
-        pend.forEach(function (n) { M().darRecompensa(s, recNivel(n), tempNome(s.temp.id) + " · nível " + n); });
-        if (pend.length) s.tempAviso = tempNome(s.temp.id) + " acabou: " + pend.length + (pend.length > 1 ? " prêmios entregues" : " prêmio entregue") + " no seu clube.";
+        for (var n = 1; n <= nivelDe(velha.xp); n++) if (!velha.pegos[n]) { velha.pegos[n] = 1; pend.push(n); }
+        pend.forEach(function (n) { M().darRecompensa(s, recNivel(n), tempNome(velha.id) + " · nível " + n); });
+        if (pend.length) s.tempAviso = tempNome(velha.id) + " acabou: " + pend.length + (pend.length > 1 ? " prêmios entregues" : " prêmio entregue") + " no seu clube.";
       }
-      s.temp = { id: id, xp: 0, pegos: {} };
-      s.objT = { id: id, prog: {}, ok: {} };
+      var T = I().trocaPeriodo(s, "temp", id, velha && { id: velha.id, e: { t: velha, o: s.objT || { id: velha.id, prog: {}, ok: {} } } },
+        function () { return { t: { id: id, xp: 0, pegos: {} }, o: { id: id, prog: {}, ok: {} } }; });
+      s.temp = T.t; s.objT = T.o;
       I().save();
     }
     return s.temp;
@@ -145,10 +147,19 @@
   function objEstado(s) {
     var U = I(), d = U.today(), w = U.weekOf();
     s.objs = s.objs || {};
-    var o = s.objs;
-    if (o.dia !== d) { o.dia = d; o.d = sorteia(DIARIOS, 4, U.hashStr("od" + d + "_" + s.seed)); o.dp = {}; o.dok = {}; }
-    if (o.sem !== w) { o.sem = w; o.s = sorteia(SEMANAIS, 5, U.hashStr("os" + w + "_" + s.seed)); o.sp = {}; o.sok = {}; }
+    var o = s.objs, virou = o.dia !== d || o.sem !== w;
+    if (o.dia !== d) {
+      var D = U.trocaPeriodo(s, "od", d, o.dia != null && { id: o.dia, e: { l: o.d, p: o.dp, ok: o.dok } },
+        function () { return { l: sorteia(DIARIOS, 4, U.hashStr("od" + d + "_" + s.seed)), p: {}, ok: {} }; });
+      o.dia = d; o.d = D.l; o.dp = D.p; o.dok = D.ok;
+    }
+    if (o.sem !== w) {
+      var S = U.trocaPeriodo(s, "os", w, o.sem != null && { id: o.sem, e: { l: o.s, p: o.sp, ok: o.sok } },
+        function () { return { l: sorteia(SEMANAIS, 5, U.hashStr("os" + w + "_" + s.seed)), p: {}, ok: {} }; });
+      o.sem = w; o.s = S.l; o.sp = S.p; o.sok = S.ok;
+    }
     o.fp = o.fp || {}; o.fok = o.fok || {};
+    if (virou) U.save();
     estado(s);                          // garante s.objT da temporada
     return o;
   }

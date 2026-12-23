@@ -1877,7 +1877,13 @@ if (faz('online') || faz('personalizar')) {
         await A.waitForFunction(() => window.__golaco.estadoTime(1).formacao === '3-5-2', null, { timeout: 20000 }).catch(() => {});
         for (const p of [A, B]) await p.evaluate(() => document.querySelector('#prepartida [data-pp="aba"][data-aba="pronto"]').click());
         const acusou = await Promise.all([A, B].map(p => p.waitForFunction(() => !!window.__golaco.online.dessinc, null, { timeout: 20000 }).then(() => true, () => false)));
-        await espera(2000);
+        // o aviso é escrito no quadro seguinte da página, e com as duas abas na mesma máquina o quadro do 3D por software leva segundos (a
+        // publicação do #705 leu "" 2 s depois de acusar): espera o texto nas duas, até 20 s; "nenhum passo rodado" se lê depois disso
+        for (const t0 = Date.now(); Date.now() - t0 < 20000;) {
+          await espera(500);
+          if ((await Promise.all([ac(A), ac(B)])).every(h => /ficaram diferentes/.test(h?.aviso ?? ''))) break;
+        }
+        await espera(1500);
         const ha = await ac(A), hb = await ac(B), alt = await B.evaluate(() => window.__escAlterada || 0);
         meta('O9e* a escalação de B alterada no caminho até A (só a tática): o hash do tick 0 diferente acusa a dessincronia nos DOIS antes do 1º passo (o aviso "ficaram diferentes"), com nenhum passo rodado',
           `alteradas ${alt}; acusou A ${acusou[0]} (${JSON.stringify(ha?.dessinc)}), B ${acusou[1]} (${JSON.stringify(hb?.dessinc)}); a linha de B: em A ${ha?.l1}, em B ${hb?.l1}; passos ${ha?.n}/${hb?.n} (tick ${ha?.tick}/${hb?.tick}); avisos "${(ha?.aviso ?? '').slice(0, 50)}" / "${(hb?.aviso ?? '').slice(0, 50)}"`,

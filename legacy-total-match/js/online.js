@@ -702,7 +702,7 @@
   }
   function randomClubId() { var cs = TM.data.world().clubs; return cs[Math.floor(Math.random() * cs.length)].id; }
   function teamOptions(source, leagueId) {
-    if (source === "nation") return TM.data.world().nations.map(function (n) { return { id: n.id, name: n.name }; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    if (source === "nation") return TM.comp.selecoes().map(function (n) { return { id: n.id, name: n.name }; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
     return TM.data.league(leagueId).clubIds.map(function (id) { return { id: id, name: TM.data.club(id).name }; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
   }
   var roomLeague = "br";

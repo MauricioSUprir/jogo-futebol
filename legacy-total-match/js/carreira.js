@@ -23,6 +23,7 @@
     if (!h) return 0;
     var w = 0;
     if (h.contChampion) w += 26;      // continental vale muito
+    if (h.cont2Champion) w += 11;     // a segunda continental: mais que a copa, menos que a liga
     if (h.leagueChampion) w += 14;
     if (h.cupChampion) w += 8;
     if (h.leaguePos === 2) w += 5;
@@ -176,6 +177,9 @@
     var matchNo = career.matchNo || 0;
     var unemployed = !!career.unemployed;
     career.jobOffers = career.jobOffers.filter(function (o) { return unemployed || (matchNo - (o.matchNo || 0)) <= 6; });
+    // sem clube a proposta não espera para sempre: 45 dias e o clube fecha com outro (antes as 4 primeiras ficavam na mesa o ano inteiro e
+    // nenhuma outra chegava)
+    if (unemployed && career.free) career.jobOffers = career.jobOffers.filter(function (o) { if (o.dia == null) o.dia = career.free.days || 0; return (career.free.days || 0) - o.dia < 45; });
     var throttle = unemployed ? 0 : 3;
     if (!unemployed && (matchNo - (career._lastOfferGen || 0)) < throttle) return;
     var st = career.stats || { p: 0, w: 0 };

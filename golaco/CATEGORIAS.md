@@ -614,11 +614,32 @@
     - o estádio do Olympic Safi no jogo fica em outra cidade; pus a foto do que o nome diz (dá para corrigir o estádio, ~1 h);
     - o Echeverri e o Charpentier seguem com foto de criança (dá para trocar pela silhueta);
     - 68 fotos de jogadores que saíram do jogo ficaram guardadas (dá para apagar).
+82. 🔁 A temporada de quem troca de clube e a carreira longa (#706): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - trocar de clube no meio da temporada recomeça do zero no clube novo, como já era (dá para entrar na data de hoje, com as rodadas passadas simuladas, ~4 h);
+    - a carreira salva com a temporada repetida passa para a seguinte sem envelhecer os jogadores no meio dela (dá para envelhecer e fazer o acesso e a queda ao abrir, ~1 h);
+    - a segunda copa continental paga 40% do prêmio da principal (dá para só registrar, sem dinheiro);
+    - o elenco é completado até 18, com 2 goleiros, de graça (dá para só avisar, ~1 h);
+    - o garoto que entra no lugar de quem se aposenta é do país dele quando o país tem poucos jogadores no jogo (dá para ser sempre do país do clube).
+83. 🎮 O ano sem clube e os outros modos longos (#706): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - sem clube, a proposta vence em 45 dias (dá para ela ficar até você responder);
+    - o prêmio de uma semana passada do Ultimate espera você resgatar (dá para cair sozinho na conta, ~1 h);
+    - a Champions do Ultimate parada no meio paga pelas vitórias (dá para não pagar nada);
+    - fechar o app no meio da partida não conta em Rivais, Batalhas e Champions, e no Draft é derrota (dá para ser derrota em todos, ~1 h);
+    - nos Rivais ninguém cai de divisão, como já era (dá para cair com muitas derrotas, ~2 h);
+    - a SAF assinada no meio da temporada cobra a temporada inteira (dá para cobrar só o que falta, ~1 h);
+    - o patrocínio de 1 temporada vale a atual e a seguinte, como a tela diz (dá para acabar na atual);
+    - o Rumo ao Estrelato não tem seleção, títulos, queda com a idade nem aposentadoria: quer que eu faça (~8 h)?
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 📅 Carreira sem clube: quem passava mais de um ano procurando time ficava parado na mesma temporada, quase sem propostas. Agora o ano vira, as propostas continuam e os outros clubes seguem contratando, também nas carreiras salvas (#706)
+- ⭐ Rumo ao Estrelato: a trajetória contava os jogos em dobro, quem recusava todas as propostas ficava preso sem clube, e a decisão do técnico mudava cada vez que você voltava à tela. Tudo certo agora, em 10 temporadas seguidas em 4 ligas (#706)
+- 🃏 Total Ultimate: metade dos prêmios da semana se perdia quando a semana virava. Agora eles esperam você resgatar, e mudar o relógio do celular não zera mais o passe (#706)
+- 💼 SAF: o investidor cobrava as metas errado, multava quem tinha cumprido e parava de falar com você depois da 1ª temporada (#706)
+- 🔁 Carreira: quem era demitido no fim da temporada e assumia outro time jogava a mesma temporada de novo, e os títulos dela sumiam. Agora começa a seguinte, e as carreiras salvas são acertadas ao abrir (#706)
+- 🌍 Carreira longa (10 temporadas seguidas em 6 ligas): a seleção europeia volta a jogar as Eliminatórias (o adversário não tinha jogadores), a diretoria continua falando com você depois da 1ª temporada, o elenco nunca fica com menos de 18, e todo título aparece no currículo com o clube (#706)
 - 🖼️ Na edição pro, 956 jogadores a mais com foto (Bremer, Gibbs-White, Vicario, Yoane Wissa…), 17 estádios e 4 escudos que faltavam; saíram as fotos que mostravam outra pessoa ou outro estádio, e toda imagem tem o autor e a licença. O que ainda falta não tem foto livre (#705)
 - 🚩 No pré-jogo, nenhuma bandeira colada na câmera: em 188 estádios o pano tapava de um pedaço até a tela inteira na cena do alto, e agora ela só aparece onde não atrapalha (#704)
 - 🌎 A carreira nos EUA e no México, que travava na segunda copa continental, chega ao fim, também na que já está salva. E quem treina uma seleção numa liga curta (Suíça, Paraguai, Uruguai…) joga a Copa do Mundo inteira (#704)

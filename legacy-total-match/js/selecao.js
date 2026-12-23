@@ -33,7 +33,7 @@
   // posição no ranking mundial: pela nota da seleção, ajustada pelo seu trabalho
   function worldRank(natId) {
     try {
-      var all = TM.data.world().nations.slice().sort(function (a, b) { return rating(b.id) - rating(a.id); });
+      var all = C().selecoes().sort(function (a, b) { return rating(b.id) - rating(a.id); });
       for (var i = 0; i < all.length; i++) if (all[i].id === natId) return i + 1;
     } catch (e) {}
     return 20;

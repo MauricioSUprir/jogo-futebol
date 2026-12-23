@@ -33,6 +33,7 @@
   function go(name, params) {
     if (!routes[name]) { console.warn("rota inexistente:", name); return; }
     current = name;
+    try { TM.comp.mundoDaRota(name); } catch (e) {}   // (o mundo que a carreira envelheceu não vale nos outros modos)
     clear(app);
     var screen = el("section", { class: "screen is-active" });
     app.appendChild(screen);
@@ -487,7 +488,7 @@
       listWrap.innerHTML = "";
       var q = (search.value || "").trim().toLowerCase();
       if (source === "nation") {
-        var nats = TM.data.world().nations.slice().filter(function (n) { return !q || n.name.toLowerCase().indexOf(q) >= 0; })
+        var nats = TM.comp.selecoes().filter(function (n) { return !q || n.name.toLowerCase().indexOf(q) >= 0; })
           .sort(function (a, b) { return TM.comp.natRating(b.id) - TM.comp.natRating(a.id); });
         nats.forEach(function (n) { listWrap.appendChild(row(TM.img.nationImg(n, "tp-crest"), n.name, TM.comp.natRating(n.id), n.id)); });
         if (!nats.length) listWrap.appendChild(el("p", { class: "intro-text", text: "Nenhuma seleção encontrada." }));
