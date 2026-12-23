@@ -5,7 +5,8 @@ name: Total Match — testes
 #               falso, o leilão online pela sessão e o campeonato — C, K e KO —; ~60 s, sem navegador e sem rede) e o
 #               conferir-estilos.py (controle sem estilo no css/styles.css = visual padrão do navegador); o físico dos
 #               jogadores (testar-fisico.mjs: a altura e o peso reais do assets/fisico.js, as distribuições por posição e o
-#               mundo que só muda na altura e no peso; ~10 s); a auditoria do jogo jogável (auditar-jogavel.mjs: toda chamada de
+#               mundo que só muda de propósito — a referência gravada ferramentas/dados/mundo-ref.json, regravada com
+#               --gravar-mundo; ~10 s); a auditoria do jogo jogável (auditar-jogavel.mjs: toda chamada de
 #               partida do usuário com caminho 3D — item 41 da FILA do GOLAÇO; < 1 s); os créditos das fotos (testar-creditos.mjs:
 #               toda foto de jogador, técnico, avatar e estádio com a linha no assets/CREDITOS-imagens.md e nenhuma linha sem a
 #               foto, o índice de fotos e as cores das fotos — item 144 da FILA do GOLAÇO; < 1 s); a negociação de compra com
