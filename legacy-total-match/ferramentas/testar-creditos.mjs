@@ -17,6 +17,16 @@
      K7 os estádios dos clubes (assets/estadios/<liga>-<clube>.jpg): cada arquivo com a linha e cada linha com o arquivo
      K8 (item 146) os fundos do menu (st-<número>.jpg, fotos do Pexels): cada arquivo com a linha — o autor, a licença e a página
         da foto no Pexels com o MESMO número do arquivo — e cada linha com o arquivo (antes: 10 de 10 sem linha)
+   As fotos que faltavam (23/12; as fotos novas e as erradas que saíram: ferramentas/fotos/):
+     K9 o autor de VERDADE em toda linha de imagem (antes, na 8803d5e9: 249 sem ele — o CSS do modelo Creator, "autor no Commons",
+        "ver página", "-", "Unknown author" repetido, só um endereço; e 4 linhas quebradas ao meio), a licença livre e a página do
+        arquivo também nos técnicos, nos estádios e nos avatares
+     K10 todo clube e toda seleção da edição pro com o escudo e todo clube com a foto do estádio, ou com o motivo escrito em
+        ferramentas/dados/imagens-faltando.json (antes: 6 clubes e 2 seleções sem escudo, 38 clubes sem estádio)
+     K11 todo jogador de nível ≥ 78 com foto, ou na mesma lista com o motivo, e o piso de fotos de cada liga (antes: 108 sem foto)
+     K12 as fotos dos jogadores em JPEG quadrado de 220 px, como o enquadramento do TM e do 3D espera (5 antigas têm 200)
+     K13 a mesma página do Commons para duas PESSOAS (itens diferentes do Wikidata) só nas fotos do time inteiro da mesma lista: era
+        assim que o Marcelo Flores tinha a cara do Jayden Nelson
    Uso: node ferramentas/testar-creditos.mjs [--raiz <pasta do TM>] [-v] */
 import fs from "node:fs";
 import path from "node:path";
@@ -118,6 +128,72 @@ for (const [nome, sp, p, pref] of [["técnicos", "Técnicos", "treinadores", ""]
   reg("K8 os fundos do menu (assets/estadios/st-<número>.jpg, Pexels): cada arquivo com a linha completa (autor, licença, a página com o mesmo número)",
     `${fundos.length} arquivos; sem linha ${fundosSem.length}${ex(fundosSem)} · linha incompleta ${ruins.length}${ex(ruins)}`,
     "0 · 0", fundos.length > 0 && fundosSem.length === 0 && ruins.length === 0);
+}
+
+// ------------------------------------------------------------------------------ K9 o autor, a licença e a página em toda linha de imagem
+{
+  const RUIM = /mw-parser|[{}<>]|&(amp|lt|gt|quot|nbsp|#\d+);|autor no commons|n[aã]o informad|ver p[aá]gina|unknown|^-?\??$|^https?:\/\/\S+$|is licensed|creative commons|^(.{4,60}?)\s*\2$/i;
+  const mal = [], sem = [];
+  let tot = 0;
+  for (const [s, L] of Object.entries(secoes)) {
+    if (/^(Interface|Dados)/.test(s)) continue;
+    for (const x of L) {
+      if (/^st-\d+\./.test(x.arq)) continue;                          // os do Pexels: K8
+      tot++;
+      const p = x.linha.split(" — ").map(t => t.trim());
+      if (p.length < 2 || RUIM.test(p[1]) || p[1].length > 120) mal.push(`${x.arq}: "${(p[1] ?? "").slice(0, 40)}"`);
+      if (!LIVRE.test(p[2] ?? "") || !/^https:\/\/commons\.wikimedia\.org\/wiki\/File(:|%3A)\S+$/.test(p[3] ?? "")) sem.push(x.arq);
+    }
+  }
+  reg("K9 o autor de verdade em toda linha de imagem, com a licença livre e a página do arquivo no Commons",
+    `sem o autor ${mal.length} de ${tot}${ex(mal, 3)} · sem a licença ou a página ${sem.length}${ex(sem, 3)}`, "0 · 0", tot > 0 && mal.length === 0 && sem.length === 0);
+}
+
+// ------------------------------------------------------------------------------ K10–K13 as imagens da edição pro e o que falta de propósito
+{
+  const F = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "dados", "imagens-faltando.json"), "utf8"));
+  const ctx = { console, Math, Date, JSON, Promise, setTimeout, clearTimeout, Uint32Array };
+  ctx.window = ctx; vm.createContext(ctx);
+  ctx.TM = { storage: { edition: () => "pro", read: (k, f) => f, write: () => true, remove() {}, readRaw: () => null, writeRaw: () => true, removeRaw() {}, suUnlocked: () => true, settings: () => ({ realism: 4 }) } };
+  for (const f of ["assets/photo-index.js", "js/rng.js", "js/data.js"]) vm.runInContext(fs.readFileSync(path.join(RAIZ, f), "utf8"), ctx, { filename: f });
+  const W = ctx.TM.data.world(), I = ctx.TM_PHOTO_INDEX;
+  const slug = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase();
+  const kc = c => `${c.homeLeagueId || c.leagueId}-${slug(c.name)}`;
+  // o que falta sem estar na lista · o que está na lista e não falta mais (a lista fica em dia)
+  const confere = (falta, lista) => { const f = new Set(falta); return [falta.filter(k => !lista[k]), Object.keys(lista).filter(k => !f.has(k))]; };
+  const [ce, cv] = confere(W.clubs.map(kc).filter(k => !I.clubes[k + ".png"]), F.escudos);
+  const nac = ctx.TM.data.nations ? ctx.TM.data.nations() : W.nations;
+  const [se, sv] = confere((Array.isArray(nac) ? nac : Object.values(nac)).map(n => slug(n.key || n.name)).filter(k => !I.selecoes[k + ".png"]), F.selecoes);
+  const [ee, ev] = confere(W.clubs.map(kc).filter(k => !I.estadios[k + ".jpg"]), F.estadios);
+  reg("K10 todo clube com o escudo e a foto do estádio e toda seleção com o escudo, ou o motivo escrito (dados/imagens-faltando.json)",
+    `escudos ${ce.length}${ex(ce)} · seleções ${se.length}${ex(se)} · estádios ${ee.length}${ex(ee)} · na lista sem faltar ${cv.length + sv.length + ev.length}${ex([...cv, ...sv, ...ev])}`,
+    "0 · 0 · 0 · 0", W.clubs.length > 500 && ![ce, se, ee, cv, sv, ev].some(l => l.length));
+  const alto = [], porLiga = {};
+  for (const c of W.clubs) for (const id of c.playerIds) {
+    const p = W.playersById[id], k = `${c.leagueId}-${slug(c.name)}__${slug(p.name)}`, tem = !!I.jogadores[k + ".jpg"];
+    const o = porLiga[c.leagueId] ??= [0, 0]; o[1]++; if (tem) o[0]++;
+    if (!tem && (p.overall ?? p.ov) >= 78) alto.push(k);
+  }
+  const [je, jv] = confere([...new Set(alto)], F.jogadores78);
+  const baixo = Object.entries(F.pisoPorLiga).filter(([l, n]) => (porLiga[l]?.[0] ?? 0) < n).map(([l, n]) => `${l} ${porLiga[l]?.[0] ?? 0} < ${n}`);
+  const com = Object.values(porLiga).reduce((a, o) => a + o[0], 0), tot = Object.values(porLiga).reduce((a, o) => a + o[1], 0);
+  reg("K11 todo jogador de nível ≥ 78 com foto, ou o motivo escrito, e o piso de fotos de cada liga",
+    `≥ 78 sem foto ${je.length}${ex(je)} · na lista sem faltar ${jv.length}${ex(jv)} · ligas abaixo do piso ${baixo.length}${ex(baixo)} (com foto: ${com} de ${tot})`,
+    "0 · 0 · 0", !je.length && !jv.length && !baixo.length);
+  if (VERBOSO) console.log("fotos por liga:", Object.entries(porLiga).map(([l, o]) => `${l} ${o[0]}/${o[1]}`).join(" · "));
+
+  // o tamanho pelo cabeçalho do JPEG (o SOF), sem decodificar
+  const tamJpg = b => { let i = 2; while (i < b.length) { if (b[i] !== 0xff) return null; const m = b[i + 1]; if (m >= 0xc0 && m <= 0xc3) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + b.readUInt16BE(i + 2); } return null; };
+  const fora = fotos.filter(f => { const t = tamJpg(fs.readFileSync(A("jogadores/" + f))); return !t || t[0] !== t[1] || t[0] < 200 || t[0] > 220; });
+  reg("K12 as fotos dos jogadores em JPEG quadrado de 220 px (≥ 200)", `${fora.length} fora${ex(fora)}`, "0", fotos.length > 0 && fora.length === 0);
+
+  const porPagina = {};
+  for (const x of J) {
+    const u = decodeURIComponent((x.linha.match(/commons\.wikimedia\.org\/wiki\/File(?::|%3A)(\S+)/) ?? [])[1] ?? "").replace(/_/g, " "), q = (x.linha.match(/wikidata\.org\/wiki\/(Q\d+)/) ?? [])[1];
+    if (u && q) (porPagina[u] ??= {})[q] = x.arq;
+  }
+  const dupla = Object.entries(porPagina).filter(([u, o]) => Object.keys(o).length > 1 && !F.fotosDoTime.includes(u)).map(([, o]) => Object.values(o).join(" = "));
+  reg("K13 a mesma página do Commons para duas pessoas só nas fotos do time inteiro da lista", `${dupla.length}${ex(dupla, 3)}`, "0", dupla.length === 0);
 }
 
 // ------------------------------------------------------------------------------ saída

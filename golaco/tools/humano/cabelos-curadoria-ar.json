@@ -337,6 +337,10 @@
 "motivo": "conferido na foto: ondulado curto no alto; cor: castanho-escuro",
 "cor": "#2a221c"
 },
+"ar-river-plate__mauro-arambarri": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos"
+},
 "ar-river-plate__nicolas-otamendi": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto penteado, lados raspados, entradas"
@@ -430,11 +434,6 @@
 "ar-tigre__guillermo-soto": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: curto liso"
-},
-"ar-tigre__ian-subiabre": {
-"estilo": "degrade",
-"motivo": "conferido na foto: curto, lados mais baixos",
-"cor": "#1c1410"
 },
 "ar-tigre__joaquin-laso": {
 "estilo": "curto_cacheado",
