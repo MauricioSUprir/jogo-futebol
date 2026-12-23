@@ -30,6 +30,9 @@
      K15 a nitidez do ROSTO de cada foto de jogador (dados/nitidez-fotos.json, medida pelo ferramentas/fotos/nitidez.py): toda foto com a
         medida em dia (o sha1 dela) e a nota no limite ou acima, ou olhada uma a uma (antes, em 23/12: 35 fotos novas em que não dava
         para dizer quem era). As de antes de 23/12 abaixo do limite ficam numa lista à parte, que só pode diminuir
+     K16 nenhuma foto que já saiu (dados/fotos-recusadas.json: outra pessoa, outro estádio, licença sem prova) de volta para a mesma
+        pessoa ou o mesmo clube, também pelo original de um recorte (em 23/12 duas voltaram: a do Oppegård, com o rosto de outro
+        jogador, que a foto do item dele no Wikidata traz de novo, e a do estádio do FUS Rabat, que é o do Union Touarga)
      K14 todo fundo de estádio (st-<número>.jpg) que o jogo pede existe na pasta (antes: 1 dos 10 do clube sem foto dava 404)
    Uso: node ferramentas/testar-creditos.mjs [--raiz <pasta do TM>] [-v] */
 import fs from "node:fs";
@@ -208,6 +211,17 @@ for (const [nome, sp, p, pref] of [["técnicos", "Técnicos", "treinadores", ""]
   }
   const dupla = Object.entries(porPagina).filter(([u, o]) => Object.keys(o).length > 1 && !F.fotosDoTime.includes(u)).map(([, o]) => Object.values(o).join(" = "));
   reg("K13 a mesma página do Commons para duas pessoas só nas fotos do time inteiro da lista", `${dupla.length}${ex(dupla, 3)}`, "0", dupla.length === 0);
+
+  // K16: a mesma foto pelo nome do arquivo sem o "(cropped…)" (o original de um recorte recusado é a mesma foto)
+  const R = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "dados", "fotos-recusadas.json"), "utf8")).fotos;
+  const nu = t => t.normalize("NFC").replace(/_/g, " ").replace(/\s*\(cropped[^)]*\)/gi, "").replace(/\.[a-z]+$/i, "").toLowerCase().trim();
+  const fora16 = new Map(Object.entries(R).map(([q, o]) => [q, new Set(Object.keys(o).map(nu))])), voltou = [];
+  for (const L of Object.values(secoes)) for (const x of L) {
+    const todo = x.arq.replace(/\.[a-z]+$/i, ""), quem = fora16.has(todo) ? todo : todo.split("__").pop(), t = (x.linha.match(/commons\.wikimedia\.org\/wiki\/File(?::|%3A)(\S+)/) ?? [])[1];
+    if (t && fora16.get(quem)?.has(nu(decodeURIComponent(t)))) voltou.push(x.arq);
+  }
+  reg("K16 nenhuma foto que já saiu por erro de volta para a mesma pessoa ou o mesmo clube (dados/fotos-recusadas.json)",
+    `${voltou.length}${ex(voltou)} (recusadas: ${Object.values(R).reduce((a, o) => a + Object.keys(o).length, 0)})`, "0", fora16.size > 0 && voltou.length === 0);
 
   // K15: a medida é da imagem (OpenCV, fora daqui); aqui só se confere que ela é DESTA foto e que ninguém ficou por olhar
   const N = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "dados", "nitidez-fotos.json"), "utf8")), med = {};
