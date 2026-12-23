@@ -3903,7 +3903,7 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
   quadro, com ≥ 2% da largura e ≥ 35% da altura, e a câmera a ≥ 1 m de todo pilar. Estádio novo com pilares que reprovar: pôr o
   `vao`. Os mastros que seguram a cobertura (Allianz Stadium de Turim, Borussia-Park: 2,0–2,2% na frente da fachada) são a marca
   do estádio e ficam; o teste só os informa.
-- **A torcida na frente da lente nos planos do pré-jogo** (#___, item 149): no plano `alto` a câmera anda por cima da arquibancada
+- **A torcida na frente da lente nos planos do pré-jogo** (#704, item 149): no plano `alto` a câmera anda por cima da arquibancada
   de lá, 4 m acima do degrau, no meio das bandeiras de mastro: em 188 dos 525 estádios (43 no jogo comum e 150 no clássico, em
   que a torcida dividida muda as bandeiras de lugar) o pano de uma delas cobria de 5% ao quadro inteiro, a menos de 1 m da lente
   nos piores. Agora ela não aparece nesse plano: `render/bandeiras-lente.js` (puro) escolhe no CORTE (`entrarNoPlano(bandeiras, r,

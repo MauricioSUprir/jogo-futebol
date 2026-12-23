@@ -601,11 +601,19 @@
     - a Copa da França não dá vaga continental, como já era (dá para dar uma vaga, como na Alemanha);
     - em 24 estádios saiu só o pilar ou a torre que ficava no meio da câmera (dá para tirar todos os do lado de cá, ou deixar todos e pôr a câmera na frente deles);
     - os mastros na frente do nome do estádio da Juventus e do Borussia-Park ficam, porque são a marca deles (dá para abrir um vão).
+80. 🚩 A bandeira na câmera do pré-jogo e a temporada em todos os modos (#704): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - a bandeira que ficaria na frente da câmera não aparece naquela cena (dá para ela abaixar aos poucos, à vista);
+    - uma peça da torcida cobre no máximo 5% da tela, ou 15% nas cenas da torcida (dá para deixar até 10%, com mais profundidade);
+    - na cena da arquibancada de perto o bandeirão continua enchendo a tela em 85 casos, porque ele é o assunto (dá para afastar a câmera ali, ~2 h);
+    - quem treina uma seleção numa liga curta avança até os jogos dela por um botão no fim da temporada do clube (dá para mudar as datas da Copa pelo tamanho da liga, ~4 h, mexendo em todo jogo salvo);
+    - a segunda copa continental dos EUA e do México tem 16 clubes (dá para 32, com clubes de fora, ~2 h).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🚩 No pré-jogo, nenhuma bandeira colada na câmera: em 188 estádios o pano tapava de um pedaço até a tela inteira na cena do alto, e agora ela só aparece onde não atrapalha (#704)
+- 🌎 A carreira nos EUA e no México, que travava na segunda copa continental, chega ao fim, também na que já está salva. E quem treina uma seleção numa liga curta (Suíça, Paraguai, Uruguai…) joga a Copa do Mundo inteira (#704)
 - 🏆 A copa da carreira na França e na Alemanha com os clubes das duas divisões (32), e a final que faltava: no Brasil, na Inglaterra, na Itália e na Espanha quem passava da semifinal nunca jogava a final; agora joga, também na carreira que já está salva. A carreira na Suíça e no Paraguai, que travava na copa, chega ao fim (#703)
 - 🏟️ No pré-jogo, nenhum pilar nem torre de luz na frente da câmera: em 24 estádios (Villa Park, Bramall Lane, Orlando Scarpelli…) saiu só o do meio, e os outros ficam (#703)
 - 🏆 Na lista de copas do Modo Competição (Total Match), cada país tem uma copa só, com o logo e o nome de verdade: saíram as 7 copas das divisões de baixo, que não existem e apareciam com o "C" genérico e nomes como "Copa"; o logo escuro (como o da Copa do Brasil) ganhou a plaquinha branca para não sumir no fundo (#702).
