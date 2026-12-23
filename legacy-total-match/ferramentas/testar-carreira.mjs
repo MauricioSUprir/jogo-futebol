@@ -259,10 +259,12 @@ const FINS = ["segue", "demitido", "convite", "pede", "rescinde", "sair no fim",
 bloco("C4", `${ANOS} temporadas seguidas em ${LIGAS.join(", ")}`, (ok, nota) => {
   for (const [i, liga] of LIGAS.entries()) for (const sem of SEMENTES) {
     const k = ["br", "br2", "en", "us", "ch", "fr2"].indexOf(liga), edicao = [1, 3, 5].includes(k) !== (sem % 2 === 0) ? "public" : "pro";
-    const T = Tecnico.novo({ liga, edicao, papel: k % 2 ? "diretor" : "treinador", semente: sem, ok, onde: `${liga}#${sem}` }), tam = tamanhos(T), fez = {}, R = T.rnd;
-    let sobe = 0, cai = 0, tit = 0; const mundo0 = T.c.season;
+    const T = Tecnico.novo({ liga, edicao, papel: k % 2 ? "diretor" : "treinador", semente: sem * 10 + k, ok, onde: `${liga}#${sem}` }), tam = tamanhos(T), fez = {}, R = T.rnd;
+    let sobe = 0, cai = 0, tit = 0; const mundo0 = T.c.season, plano = [];
+    // cada jeito de terminar uma vez a cada 10 temporadas, em ordem sorteada (a última segue no clube)
+    while (plano.length < ANOS) { const f = FINS.slice(0, -1); for (let q = f.length - 1; q > 0; q--) { const w = Math.floor(R() * (q + 1)); [f[q], f[w]] = [f[w], f[q]]; } plano.push(...f, "segue"); }
     for (let ano = 0; ano < ANOS; ano++) {
-      const fim = ano === ANOS - 1 ? "segue" : FINS[Math.floor(R() * FINS.length)], perfil = fim === "demitido" ? "perde" : ["ganha", "sorteia", "perde"][Math.floor(R() * 3)];
+      const fim = plano[ano], perfil = fim === "demitido" ? "perde" : ["ganha", "sorteia", "perde"][Math.floor(R() * 3)];
       T.muda(c => { c.noSack = fim !== "demitido"; }); T.onde = `${liga}#${sem} ${fim}`;
       if (fim === "sair no fim") { T.vai("coach-contract"); T.clica(/Sair no fim da temporada/); T.X.tela.botao(/^(Sair|Confirmar|Anunciar)/)?.click(); T.X.tela.limpaFolhas(); }
       T.confereLigas(tam, `${T.onde}, T${T.c.season}`); T.perfil(perfil); const idades = T.idades(), meio = /^meio/.test(fim), acabou = T.joga(meio ? { jogos: 12 + Math.floor(R() * 25) } : {});

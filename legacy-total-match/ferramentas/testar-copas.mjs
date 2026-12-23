@@ -61,7 +61,7 @@
      T10 a seleção depois do fim da temporada do clube (a Suíça): o cartão no início da carreira, avançar até a convocação, convocar,
         avançar até o jogo e o botão de jogar; sem o que jogar, o cartão não aparece
      T0 nenhum erro na página nem tela de recuperação
-   Uso: node ferramentas/testar-copas.mjs [--tela] [--so N1,T3] [--raiz <pasta do TM>: mede outra versão, como a da main]
+   Uso: node ferramentas/testar-copas.mjs [--partes N: os blocos em Node em N processos ao mesmo tempo] [--tela] [--so N1,T3] [--raiz <pasta do TM>: mede outra versão, como a da main]
    [--prints <pasta>] [-v]. */
 import fs from "node:fs";
 import vm from "node:vm";
@@ -76,6 +76,12 @@ const SO = opt("--so", null) ? opt("--so", "").split(",") : null;
 const VERBOSO = args.includes("-v");
 const TELA = args.includes("--tela");
 const quer = nome => !SO || SO.includes(nome);
+// em partes, os grupos com o tempo parecido (o resto do que o mundo de cada um faz fica no mesmo processo)
+if (args.includes("--partes") && !TELA) {
+  const { emPartes } = await import("./lib/partes.mjs"), resto = args.filter((a, i) => !["--partes", "--so"].includes(a) && !["--partes", "--so"].includes(args[i - 1]));
+  const grupos = ["N14", "N12,N13,N15", "N7,N8", "N1,N2,N3,N4,N5,N6,N9,N10,N11,N16"].map(g => g.split(",").filter(quer).join(",")).filter(Boolean);
+  process.exit(await emPartes(import.meta.url, grupos.map(g => ["--so", g, ...resto]), +opt("--partes", 4)));
+}
 // as divisões de baixo do mundo (sem copa própria) e o nome genérico que não pode aparecer
 const BAIXO = ["br2", "br3", "en2", "it2", "es2", "fr2", "de2"];
 const GENERICO = /^(Copa|Copa Nacional|Competição)$/i;
@@ -538,8 +544,9 @@ if (!TELA) {
     } catch (e) { return `${e.message} (${(e.stack || "").split("\n")[1]?.trim()})`; } finally { TM.ui.go = antes.go; TM.matchview = antes.mv; TM.storage.remove("compmode"); }
   }
   bloco("N15", "o Modo Competição inteiro pelas telas: cada liga, copa, continental e copa de seleções do 1º jogo ao campeão, ganhando e perdendo tudo", (ok, nota) => {
-    const n = {};
-    for (const [ed, X] of Object.entries(RAP)) for (const cat of ["league", "clubcup", "natcup"]) for (const it of itensDaLista(X.rotas, cat)) for (const perfil of ["ganha", "perde"]) {
+    // (o mundo de fábrica: o dos blocos de cima já envelheceu com 60 carreiras diferentes)
+    const n = {}, NOVO = { pro: rapido(carrega("pro")), public: rapido(carrega("public")) };
+    for (const [ed, X] of Object.entries(NOVO)) for (const cat of ["league", "clubcup", "natcup"]) for (const it of itensDaLista(X.rotas, cat)) for (const perfil of ["ganha", "perde"]) {
       const d = jogaCompeticao(X, cat, it, perfil); n[cat] = (n[cat] || 0) + 1;
       ok(!d, `${ed}, ${it.nome} (${it.sub}), quem ${perfil} tudo: ${d}`);
     }
