@@ -219,13 +219,23 @@ async function medirPessoa() {
   const s = urlExterna ? null : await servidor(0, raiz), u = urlExterna ?? s.url;
   const { navegador: nav, contexto: ctx, pagina: pg, erros: errs, cdnBytes: cdn } = await abrir({ largura: 1280, altura: 720 });
   try {
-    await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true }); });
+    // (e a hora exata do pronto: o que a página pede logo depois dele não conta como pedido antes)
+    await ctx.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true });
+      let api;
+      Object.defineProperty(window, '__golaco', { configurable: true, get: () => api, set(v) {
+        api = v;
+        let p = v.pronto;
+        Object.defineProperty(v, 'pronto', { configurable: true, enumerable: true, get: () => p, set(x) { p = x; if (x) window.__tPronto = performance.now(); } });
+      } });
+    });
     const ped = [];
     pg.on('request', r => { const e = r.url(); if (e.startsWith(u)) ped.push(e.slice(u.length).split('?')[0]); });
     await pg.goto(`${u}?prepartida=0&prejogo=0`, { waitUntil: 'load' });
     await pg.waitForFunction(() => window.__golaco && window.__golaco.pronto, null, { timeout: 120000 });
-    const t0 = Date.now(), atePronto = [...ped];
+    const t0 = Date.now();
     await pg.waitForTimeout(2500); // (os sons da torcida só no 1º gesto; a pré-carga ociosa vem depois: SOB_DEMANDA.esperaMs)
+    const atePronto = await pg.evaluate(u => performance.getEntriesByType('resource').filter(r => r.name.startsWith(u) && r.startTime < window.__tPronto).map(r => r.name.slice(u.length).split('?')[0]), u);
     return { srv: s ? s.bytes() : 0, cdn: cdn(), pedidos: [...ped], atePronto, tMedida: (Date.now() - t0) / 1000, erros: errs, completa: await pg.evaluate(() => 'mundo' in window.__golaco) };
   } finally { await nav.close(); if (s) await s.fechar(); }
 }
@@ -300,8 +310,8 @@ try {
   // (item 152) a página de quem joga: a interface dos testes nunca (só o núcleo do __golaco), a conta da sombra só depois do pronto, 0 erros
   const automatico = SO_AUTOMATICO.filter(a => pessoa.pedidos.includes(a)), cedo = DEPOIS_DO_PRONTO.filter(a => pessoa.atePronto.includes(a));
   meta('A página de quem joga: a interface dos testes nunca baixada (só o núcleo do __golaco), a conta da sombra do estádio só depois do pronto e 0 erros no console',
-    `baixados: ${automatico.join(', ') || '—'}; interface inteira ${pessoa.completa}; antes do pronto: ${cedo.join(', ') || '—'}; ${pessoa.erros.length} erros${pessoa.erros.length ? ': ' + pessoa.erros.slice(0, 2).join(' | ') : ''}`,
-    '—; false; —; 0', !automatico.length && !pessoa.completa && !cedo.length && pessoa.erros.length === 0);
+    `baixados: ${automatico.join(', ') || '—'}; interface inteira ${pessoa.completa}; antes do pronto (${pessoa.atePronto.length} arquivos): ${cedo.join(', ') || '—'}; ${pessoa.erros.length} erros${pessoa.erros.length ? ': ' + pessoa.erros.slice(0, 2).join(' | ') : ''}`,
+    '—; false; —; 0', !automatico.length && !pessoa.completa && !cedo.length && pessoa.atePronto.length > 50 && pessoa.erros.length === 0);
 
   // 4) passo fixo a 60/120/144 Hz com relógio manual
   const laco = await pagina.evaluate(() => {
