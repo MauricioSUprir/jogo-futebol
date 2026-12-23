@@ -21,7 +21,7 @@ def _texto(h):
     h = re.sub(r"<span[^>]*display:\s*none[^>]*>.*?</span>", " ", h, flags=re.S | re.I)
     t = html.unescape(re.sub(r"<[^>]+>", " ", h))
     t = re.sub(r"\.mw-parser-output[^}]*}", " ", t)
-    return re.sub(r"\s+", " ", t).strip(" \t\n\r;,·|")
+    return re.sub(r"\s+([,;:.)])", r"\1", re.sub(r"\s+", " ", t)).strip(" \t\n\r;,·|")
 
 
 def autor(artist_html, credito_html="", usuario=""):
