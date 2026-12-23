@@ -425,7 +425,7 @@
     TM.storage.saveCoachCareer(c);
   }
 
-  function roundTitle(nTies) { return ({ 8: "Oitavas de final", 4: "Quartas de final", 2: "Semifinal", 1: "Final" })[nTies] || (nTies * 2 + " times"); }
+  function roundTitle(nTies) { return ({ 16: "16 avos de final", 8: "Oitavas de final", 4: "Quartas de final", 2: "Semifinal", 1: "Final" })[nTies] || (nTies * 2 + " times"); }
 
   // rascunho da configuração de carreira (persiste ao abrir a lista de treinadores e voltar)
   var pendingSetup = null;
@@ -1787,7 +1787,24 @@
     ]));
   });
 
+  // a temporada do clube acabou e a seleção ainda tem jogo nela (as datas dela são fixas; numa liga de 12 ou de 16 clubes o clube
+  // para antes da Copa ou da final): o que falta, ou null
+  function selecaoPendente(c) { return c.pending && c.pending.seasonEnd ? C().nationNextDay(c) : null; }
+  function avancaSelecao(c, falta) {
+    var espera = falta.dia > (c.currentDay || 0);
+    return TM.ui.button(espera ? "⏩ Avançar até " + (falta.convocar ? "a convocação" : "o jogo da seleção") : falta.convocar ? "📋 Convocar a seleção" : "▶ Ir para o jogo da seleção", function () {
+      c.currentDay = Math.max(c.currentDay || 0, falta.dia);
+      TM.storage.saveCoachCareer(c); TM.ui.go("coach-nation");
+    }, "btn primary");
+  }
   function renderSeasonEnd(screen, c) {
+    var falta = selecaoPendente(c);
+    if (falta) screen.appendChild(el("div", { class: "next-match" }, [
+      el("div", { class: "nm-label", text: "🌍 A seleção ainda joga nesta temporada" }),
+      el("div", { class: "nm-teams", text: c.nation.name + " · " + (falta.wc ? "Copa do Mundo" : "Eliminatórias") }),
+      el("div", { class: "nm-date", text: (falta.dia > (c.currentDay || 0) ? (falta.convocar ? "A convocação abre em " : "Próximo jogo em ") + C().dateOf(c, falta.dia).full : falta.convocar ? "A convocação está aberta" : "O jogo já pode ser disputado") + ". Começar a próxima temporada encerra a participação dela." }),
+      avancaSelecao(c, falta)
+    ]));
     var st = C().standings(c.comps.league.table);
     var pos = st.findIndex(function (r) { return r.id === c.teamId; }) + 1;
     var ev = C().evaluateObjective(c);
@@ -1981,7 +1998,7 @@
         screen.appendChild(el("div", { class: "next-match" }, [
           el("div", { class: "nm-label", text: "🔒 Janela de seleção fechada" }),
           el("div", { class: "nm-date", text: "A convocação abre em " + (w.openDay - c.currentDay) + " dia(s) (" + C().dateOf(c, w.openDay).full + ")." }),
-          el("p", { class: "intro-text", style: "text-align:center", text: "Volte perto do jogo para convocar e escalar." })
+          selecaoPendente(c) ? avancaSelecao(c, selecaoPendente(c)) : el("p", { class: "intro-text", style: "text-align:center", text: "Volte perto do jogo para convocar e escalar." })
         ]));
       } else {
         var confName = C().CONFED_NAME[C().confedOf(c.nation.id)] || "";
@@ -2012,7 +2029,7 @@
           kids.push(TM.ui.button("▶ Jogar Eliminatórias", function () { TM.ui.go("coach-nation-play"); }, "btn primary"));
         } else {
           kids.push(el("div", { class: "nm-date", text: "✔ Convocação confirmada. Amistoso em " + (w.friendlyDay - c.currentDay) + " dia(s)." }));
-          kids.push(el("p", { class: "intro-text", style: "text-align:center", text: "Avance os dias no clube até a data do amistoso." }));
+          kids.push(selecaoPendente(c) ? avancaSelecao(c, selecaoPendente(c)) : el("p", { class: "intro-text", style: "text-align:center", text: "Avance os dias no clube até a data do amistoso." }));
         }
         screen.appendChild(el("div", { class: "next-match" }, kids));
       }
@@ -2086,7 +2103,7 @@
         kids = [
           el("div", { class: "nm-label", text: "🔒 Convocação da Copa fechada" }),
           el("div", { class: "nm-date", text: "Abre em " + (wc.openDay - c.currentDay) + " dia(s) (" + C().dateOf(c, wc.openDay).full + ")." }),
-          el("p", { class: "intro-text", style: "text-align:center", text: "Volte perto da abertura para convocar seus 23 e escalar o time." })
+          selecaoPendente(c) ? avancaSelecao(c, selecaoPendente(c)) : el("p", { class: "intro-text", style: "text-align:center", text: "Volte perto da abertura para convocar seus 23 e escalar o time." })
         ];
       } else {
         kids = [
@@ -2130,7 +2147,7 @@
         wkids.push(TM.ui.button("▶ Jogar", function () { TM.ui.go("coach-nation-wc-play"); }, "btn primary"));
       } else {
         wkids.push(el("div", { class: "nm-date", text: "Faltam " + (md - c.currentDay) + " dia(s)." }));
-        wkids.push(el("p", { class: "intro-text", style: "text-align:center", text: "Avance os dias no clube até a data do jogo." }));
+        wkids.push(selecaoPendente(c) ? avancaSelecao(c, selecaoPendente(c)) : el("p", { class: "intro-text", style: "text-align:center", text: "Avance os dias no clube até a data do jogo." }));
       }
       screen.appendChild(el("div", { class: "next-match" }, wkids));
     }

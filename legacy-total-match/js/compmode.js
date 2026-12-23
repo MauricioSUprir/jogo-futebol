@@ -35,6 +35,9 @@
   function topClubs(leagueId, n) {
     return TM.data.league(leagueId).clubIds.slice().sort(function (a, b) { return TM.data.clubRating(b) - TM.data.clubRating(a); }).slice(0, n);
   }
+  // os clubes da copa nacional: os 16 melhores da 1ª divisão — ou 8 na liga com menos de 16 (a Suíça e o Paraguai têm 12: a chave
+  // de 12 parava na 3ª fase, com 3 clubes)
+  function cupClubs(id) { var top = topClubs(id, 16); return top.slice(0, TM.comp.pow2Floor(top.length)); }
   function natRating(natId) { var sq = TM.data.nationSquad(natId).slice(0, 11); return Math.round(sq.reduce(function (s, p) { return s + p.overall; }, 0) / (sq.length || 1)); }
   function natIdByName(name) { var n = TM.data.nationByName(name); return n ? n.id : null; }
 
@@ -46,7 +49,7 @@
     }
     if (catKey === "domestic") {
       // o mesmo nome da lista (o real na edição pro): era o CUP_NAME, "Copa Brasil" dentro e "Copa do Brasil" na lista
-      return { name: TM.comp.cupName(id), isNation: false, kind: "ko", teamIds: topClubs(id, 16) };
+      return { name: TM.comp.cupName(id), isNation: false, kind: "ko", teamIds: cupClubs(id) };
     }
     if (catKey === "continental") {
       var def = CONT_CLUB[id], pool = [];
@@ -125,6 +128,13 @@
     // a copa nacional com o nome de hoje (o real na edição pro): os saves de antes guardaram o do CUP_NAME ("Copa Brasil"), e
     // os da copa de uma divisão de baixo (compId "br2", "en2"… — que não existe) viram a copa do país, com os mesmos clubes
     if (s && s.catKey === "domestic" && s.compId) s.name = TM.comp.cupName(s.compId);
+    // a chave salva com 12 clubes (a copa da Suíça e a do Paraguai) não chegava ao fim: sorteada de novo com 8, com o seu time
+    if (s && s.catKey === "domestic" && s.kind === "ko" && !s.championId && s.teamIds && s.teamIds.length !== TM.comp.pow2Floor(s.teamIds.length)) {
+      var ids = cupClubs(s.compId);
+      if (ids.indexOf(s.userId) < 0) ids[ids.length - 1] = s.userId;
+      s.teamIds = shuffle(ids); s.rounds = []; s.roundIndex = 0; s.aliveUser = true;
+      save(s);
+    }
     return s;
   }
   function clear() { TM.storage.remove("compmode"); }
@@ -271,7 +281,7 @@
       // o emblema gerado (print do dono: "cadê img n pode isso n")
       TM.data.world().leagues.forEach(function (lg) {
         if (TM.comp.topDivOf(lg.id) !== lg.id || !TM.data.competition(TM.comp.cupOf(lg.id))) return;
-        items.push({ catKey: "domestic", id: lg.id, name: TM.comp.cupName(lg.id), sub: "Mata-mata · 16 clubes" });
+        items.push({ catKey: "domestic", id: lg.id, name: TM.comp.cupName(lg.id), sub: "Mata-mata · " + cupClubs(lg.id).length + " clubes" });
       });
       Object.keys(CONT_CLUB).forEach(function (k) { items.push({ catKey: "continental", id: k, name: CONT_CLUB[k].name, sub: CONT_CLUB[k].size + " clubes · grupos + mata-mata" }); });
     } else {

@@ -21,6 +21,8 @@
 // faixas, bandeiras, bandeiroes, sinalizadores, ajustarPlano, ajustarAbertura, cameraGeral.
 import { ESTADIO, CAMPO } from './config.js';
 import { criarGradeAnel, CADEIRA } from './render/cadeiras-dados.js';
+import { BANDEIRAS } from './render/bandeiras-dados.js';
+import * as bandeirasLente from './render/bandeiras-lente.js';
 
 const RAD = Math.PI / 180;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -192,6 +194,9 @@ export function validarFormaGenerica(f) {
     cobre: Number.isFinite(Number(cobB.cobre)) && cobB.cobre !== null ? clamp(Number(cobB.cobre), 0.3, 1.1) : null,
     // o comprimento coberto (m), centrado no meio de cada lado coberto (a marquise só no centro da principal); null = o lado todo
     comp: Number.isFinite(Number(cobB.comp)) && cobB.comp !== null ? clamp(Number(cobB.comp), 20, 400) : null,
+    // o vão sem pilar no meio de cada lado (m, na ordem de LADOS; cob.vao = {ca: 16, la: 12}): a câmera do plano geral do
+    // pré-jogo anda no meio da arquibancada de cá e a do plano alto no da de lá, com o pilar na frente da lente
+    vao: LADOS.map(k => clamp(num(cobB.vao?.[k], 0), 0, 200)),
     // a altura da borda de dentro acima do topo da arquibancada (m)
     folga: clamp(num(cobB.alto, NaN) - Math.max(...LADOS.map(k => lados[k].alto)), 3, 22),
   };
@@ -209,6 +214,8 @@ export function validarFormaGenerica(f) {
     // (o telão aceita também o lado 'cantos': um em cada canto, na diagonal — o Estádio Total Match, estadio-tm.js)
     tipo: m.tipo, lado: LADOS.includes(m.lado) || (m.tipo === 'telao' && m.lado === 'cantos') ? m.lado : null, n: clamp(Math.round(num(m.n, 0)), 0, N_MARCA[m.tipo] ?? 24), alto: clamp(num(m.alto, 0), 0, 180),
     cor: corOk(m.cor), texto: typeof m.texto === 'string' ? m.texto.slice(0, 30) : null,
+    // (torres_luz) o vão sem torre no meio do lado de cá (m): a torre em x = 0 ficava na frente do nome na fachada
+    vao: clamp(num(m.vao, 0), 0, 200),
   }));
   const ent = f.entorno && typeof f.entorno === 'object' ? f.entorno : {};
   const entorno = {
@@ -573,6 +580,43 @@ export function criarPlantaGenerica(formaBruta, opc = {}) {
     // a cobertura de pilares (a antiga) é quase plana; as outras sobem para o campo (a borda de dentro mais alta)
     return { fora: b + 1.6, dentro, yFora: yt + 3.2, yDentro: C.sust === 'pilares' ? yt + 3.6 : yt + C.folga };
   }
+  /**
+   * As baias da cobertura de um trecho de trechos(nCol): em cada coluna, a borda de fora e a de dentro da chapa no chão, as
+   * alturas delas e o ângulo — [{fo: [x, z], de: [x, z], yf, yd, th} | null (sem cobertura ali)]. A conta do desenho
+   * (render/estadio-generico.js cobertura) e a dos pilares.
+   */
+  function baiasCob(tr) {
+    // as colunas: nos cantos abertos, as do trecho (a ponta reta) na última fileira; nos fechados, pelo ângulo
+    const cols = tr.fechado ? tr.cols(0) : tr.cols(1), frente = tr.fechado ? null : tr.cols(0);
+    return cols.map((th, j) => {
+      const c = cobEm(th);
+      if (!c) return null;
+      if (tr.fechado) return { fo: [c.fora * Math.cos(th), c.fora * Math.sin(th)], de: [c.dentro * Math.cos(th), c.dentro * Math.sin(th)], yf: c.yFora, yd: c.yDentro, th };
+      // nos cantos abertos a chapa acompanha a ponta reta: a coluna do trecho na fileira 1 (fora) e na 0 (dentro)
+      const [xb, zb] = ponto(th, 1), [xf, zf] = ponto(frente[j], 0);
+      const nx = xb - xf, nz = zb - zf, l = Math.hypot(nx, nz) || 1;
+      return { fo: [xb + (nx / l) * 1.6, zb + (nz / l) * 1.6], de: [xf - (nx / l) * 1.5, zf - (nz / l) * 1.5], yf: c.yFora, yd: c.yDentro, th };
+    });
+  }
+  /**
+   * Os pilares da cobertura antiga (cob.sust 'pilares'; um a cada 5 colunas, no meio da arquibancada) de um trecho, pelas
+   * baias dele: [{k, x, z, y0 (o degrau), y1 (a chapa), raio}]. Nenhum no vão do meio do lado (cob.vao).
+   */
+  function pilaresDoTrecho(tr, baias) {
+    const out = [];
+    if (C.sust !== 'pilares' || C.tipo === 'nenhuma' || (!cobContinua && !LD[tr.k].coberta)) return out;
+    for (let j = 0; j + 1 < baias.length; j += 5) {
+      const a = baias[j];
+      if (!a || !baias[j + 1]) continue;
+      const x = a.fo[0] + (a.de[0] - a.fo[0]) * 0.62, z = a.fo[1] + (a.de[1] - a.fo[1]) * 0.62, y = a.yf + (a.yd - a.yf) * 0.62;
+      if (Math.abs(tr.k === 0 || tr.k === 3 ? x : z) < C.vao[tr.k] / 2) continue;
+      const s = clamp(sDe(x, z), 0.02, 0.98);
+      out.push({ k: tr.k, x, z, y0: tr.fechado ? perfil(s, Math.atan2(z, x)) : perfilLado(tr.k, s), y1: y - 0.3, raio: 0.28 });
+    }
+    return out;
+  }
+  /** Todos os pilares do desenho com nCol colunas na volta (render/estadio-generico.js: 96 na Baixa, 128 na Média, 176 na Alta). */
+  const pilares = nCol => trechos(nCol).flatMap(tr => pilaresDoTrecho(tr, baiasCob(tr)));
   /** Dentro da projeção da cobertura (e, nos cantos abertos, da arquibancada dela)? Devolve a altura ou null. */
   function alturaCobEm(x, z) { return alturaCobDe(cobEm(Math.atan2(z, x)), x, z, Math.hypot(x, z)); }
   /**
@@ -1324,19 +1368,20 @@ export function criarPlantaGenerica(formaBruta, opc = {}) {
       for (const th of [-Math.PI / 2, Math.PI / 2]) { const r = rB(th) + 4; out.push({ x: 0, z: r * Math.sin(th), alto: luz.alto || Math.max(yMax + 30, 60), larga: true }); }
       return out;
     }
+    const noVao = (x, z) => z > 0 && Math.abs(x) < luz.vao / 2;
     const atras = th => { const k = ladoEm(th); return (LD[k].prof > 0 && temArquibancada(...ponto(th, 1)) ? rB(th) : rF(th)) + 6; };
     if (luz && luz.lado) {
       // n torres enfileiradas atrás de um lado (as 4 de São Januário atrás da leste; 2 mastros atrás de um fundo)
       const k = LADOS.indexOf(luz.lado), n = luz.n || 2, span = n === 1 ? 0 : (k === 0 || k === 3 ? 0.72 * CAMPO.meioX : 0.62 * CAMPO.meioZ);
       for (let i = 0; i < n; i++) {
         const th = thNoLado(k, n === 1 ? 0 : -span + (2 * span * i) / (n - 1)), r = atras(th);
-        out.push({ x: r * Math.cos(th), z: r * Math.sin(th), alto: altoTorre });
+        if (!noVao(r * Math.cos(th), r * Math.sin(th))) out.push({ x: r * Math.cos(th), z: r * Math.sin(th), alto: altoTorre });
       }
       return out;
     }
     if (luz && luz.n > 4) {
       // mais de 4 sem lado: espalhadas em volta, atrás da última fileira
-      for (let i = 0; i < luz.n; i++) { const th = -Math.PI + ((i + 0.5) * 2 * Math.PI) / luz.n, r = atras(th); out.push({ x: r * Math.cos(th), z: r * Math.sin(th), alto: altoTorre }); }
+      for (let i = 0; i < luz.n; i++) { const th = -Math.PI + ((i + 0.5) * 2 * Math.PI) / luz.n, r = atras(th); if (!noVao(r * Math.cos(th), r * Math.sin(th))) out.push({ x: r * Math.cos(th), z: r * Math.sin(th), alto: altoTorre }); }
       return out;
     }
     for (const g of [45, 135, -45, -135]) {
@@ -1708,6 +1753,11 @@ export function criarPlantaGenerica(formaBruta, opc = {}) {
     while (lista.length < n && lista.length) { const b = lista[lista.length % Math.max(1, lista.length)]; lista.push({ ...b, x: b.x + 0.6, fase: b.fase + 1 }); }
     return lista;
   }
+  /** A profundidade (m) do bandeirão do lado k (0 o de lá, 1 a organizada), ou 0 sem ele (arquibancada rasa demais). */
+  function profBandeirao(k) {
+    const prof = k === 0 ? Math.min(10, LD[0].prof * 0.45) : Math.min(14, LD[1].prof * 0.5);
+    return temLado(k) && prof >= 4 ? prof : 0;
+  }
   /** Bandeirões (o do lado de lá e o da organizada) pela rampa do anel de baixo, no formato de bandeiras-dados.js. */
   function bandeiroes(altura) {
     const out = [];
@@ -1732,9 +1782,9 @@ export function criarPlantaGenerica(formaBruta, opc = {}) {
       b.A = b.A.map((v, i) => v + b.N[i] * sobe);
       out.push(b);
     };
-    const profLa = Math.min(10, LD[0].prof * 0.45), profOrg = Math.min(14, LD[1].prof * 0.5);
-    if (temLado(0) && profLa >= 4) rampa(dividida ? thLadoDeLa(Math.min(29, LIM - 18)) : -Math.PI / 2, profLa, Math.min(dividida ? 34 : 40, 2 * LIM - 6), 'lado', 0, [1, 0, 0]);
-    if (temLado(1) && profOrg >= 4) rampa(0, profOrg, Math.min(24, 2 * LIMF - 4), 'organizada', 1, [0, 0, 1]);
+    const profLa = profBandeirao(0), profOrg = profBandeirao(1);
+    if (profLa) rampa(dividida ? thLadoDeLa(Math.min(29, LIM - 18)) : -Math.PI / 2, profLa, Math.min(dividida ? 34 : 40, 2 * LIM - 6), 'lado', 0, [1, 0, 0]);
+    if (profOrg) rampa(0, profOrg, Math.min(24, 2 * LIMF - 4), 'organizada', 1, [0, 0, 1]);
     return out;
   }
   /** Os pontos dos sinalizadores (a base do torcedor): organizada, quinas do lado de lá e setor visitante. */
@@ -1768,13 +1818,28 @@ export function criarPlantaGenerica(formaBruta, opc = {}) {
     return [p[0], Math.min(p[1], d[1] + h * Math.tan(17 * RAD)), p[2]];
   });
   const geralDe = temCa ? [acima(Math.atan2(1, -0.08), 0.6, 6), acima(Math.atan2(1, 0.08), 0.6, 6)] : [[-8, 24.5, 64], [8, 24.5, 64]];
-  const altoDe = temLaL ? [acima(Math.atan2(-1, -0.1), 0.35, 4), acima(Math.atan2(-1, 0.1), 0.35, 4)] : [[-6, 21, -50], [6, 20, -50]];
+  // o plano alto: 4 m acima do degrau, ou o que for preciso para o bandeirão do lado de lá, aberto nesse plano, passar por baixo
+  // do quadro (item 149: na Arena Independência, de 25 m de fundo por 24 de altura, o pano a 3 m da lente enchia 26% dele)
+  const altoFov = 26, altoPara = [[0, 0.5, 7], [0, 0.5, 5.5]];
+  const altoSobe = (() => {
+    const pano = BANDEIRAS.bandeirao, prof = profBandeirao(0);
+    if (!prof) return 4;
+    const a = noDegrau(thLa, 0.4), b = noDegrau(thLa, 0.4 + prof), l = Math.hypot(b.y - a.y, b.z - a.z);
+    // a borda de trás do pano (a altura pela normal, com a onda)
+    const y = b.y + (pano.altura * (a.z - b.z)) / l + pano.onda, z = b.z + (pano.altura * (b.y - a.y)) / l;
+    for (let h = 4; h < 8; h += 0.5) {
+      const [, yc, zc] = acima(thLa, 0.35, h), baixo = Math.atan2(yc - altoPara[0][1], altoPara[0][2] - zc) + (altoFov / 2) * RAD;
+      if (z <= zc || Math.atan2(yc - y, z - zc) > baixo) return h;
+    }
+    return 8;
+  })();
+  const altoDe = temLaL ? [acima(Math.atan2(-1, -0.1), 0.35, altoSobe), acima(Math.atan2(-1, 0.1), 0.35, altoSobe)] : [[-6, 21, -50], [6, 20, -50]];
   const PLANOS = {
     aereo: { orbita: { centro: [0, 0], olhar: [0, 10, 0], raio: [300 * K, 238 * K], altura: [140 * K, 96 * K], ang: [38, 62], fov: 38 } },
     // a grua da praça da entrada (o lado de cá): de longe e baixo, subindo para a fachada
     fachada: { cam: { de: [[-52, 1.8, zFach + 80], [-36, 4.5, zFach + 66], [-20, 8, zFach + 54]], para: [[0, yF * 0.45, zFach], [0, yF * 0.52, zFach - 1], [0, yF * 0.6, zFach - 2]], fov: [50, 42], suave: 0.7 } },
     dentro: { cam: { de: dentroDe, para: dentroPara, fov: [60, 58], suave: 0.5 } },
-    alto: { cam: { de: altoDe, para: [[0, 0.5, 7], [0, 0.5, 5.5]], fov: [26, 25], suave: 0.5 } },
+    alto: { cam: { de: altoDe, para: altoPara, fov: [altoFov, 25], suave: 0.5 } },
     organizada: { cam: { de: [[Fr.fa - 22, 3.0, -20], [Fr.fa - 22, 3.4, -16]], para: temLado(1) ? [acima(0.02 - 0.2, 0.25, 1.5), acima(0.02, 0.25, 1.5)] : [[70, 8, -2], [70, 8.5, 2]], fov: [40, 40], suave: 0.3 } },
     ladoDeLa: { cam: { de: [[-6, 2.2, -Fr.la + 7], [2, 2.2, -Fr.la + 7]], para: temLaL ? [acima(Math.atan2(-1, -0.12), 0.22, 1.5), acima(Math.atan2(-1, 0.06), 0.22, 1.5)] : [[-12, 9, -56], [4, 9, -56]], fov: [30, 30], suave: 0.2 } },
     visitantes: { cam: { de: [[-Fr.fb + 20, 2.5, 18], [-Fr.fb + 20, 2.8, 14]], para: temLado(2) ? [acima(Math.PI - 0.05, 0.25, 1.5), acima(Math.PI + 0.05, 0.25, 1.5)] : [[-70, 7, 0], [-70, 7, -4]], fov: [38, 38], suave: 0.3 } },
@@ -1825,12 +1890,12 @@ export function criarPlantaGenerica(formaBruta, opc = {}) {
   return {
     forma: F, familia: F.familia, generica: true,
     rF, rB, rFach, yFach, casca, perfilCasca, talude, dTal, ponto, sDe, perfil, perfilLado, tipoEm, nos: NOS, sAneis, setor, psi, thDivisa, pesos, ladoEm,
-    temArquibancada, trechos, uDe, XP, ZP, abertos, yTopo, topoLado, cobEm, alturaCobEm, cobContinua, luzDoSol,
+    temArquibancada, trechos, uDe, XP, ZP, abertos, yTopo, topoLado, cobEm, alturaCobEm, cobContinua, baiasCob, pilaresDoTrecho, pilares, luzDoSol,
     get lugares() { return _lugares ?? (_lugares = gerarLugares()); },
     get grade() { return grade(); }, pisoEm, trechoDe,
     solido, cameraNoLadoDeCa, noDegrau, torres: TORRES, marcas: MARCAS_P,
     predios, arvores, torcedoresFora, agua, naAgua, relevo, rEsplanada, rMax, yMax, estacionamentos, canteiros, carros, pecasRua, ruas, avenida: AVENIDA, uTh: arcoMeio,
-    faixas, bandeiras, bandeiroes, sinalizadores,
+    faixas, bandeiras, bandeiroes, sinalizadores, bandeirasLente,
     ajustarPlano, ajustarAbertura, escala: K, planos: PLANOS, cameraGeral,
   };
 }

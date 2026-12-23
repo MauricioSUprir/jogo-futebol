@@ -22,7 +22,13 @@
 //       como "<chave>|<cidade>";
 //   G10) os lotes do item 55 da FILA (tools/estadios/lotes.json: a lista FIXA de cada lote; os entregues): cada estádio do
 //       lote com a forma válida (e, com ela, nos casos G1–G7) e toda entrada da base acima do PISO do menor lote entregue
-//       (o `piso` de cada lote: 30 mil no lote 2, 20 mil no lote 3, 10 mil no lote 4 e 0 no lote 5, a base inteira) com forma.
+//       (o `piso` de cada lote: 30 mil no lote 2, 20 mil no lote 3, 10 mil no lote 4 e 0 no lote 5, a base inteira) com forma;
+//   G11) as colunas nos planos do pré-jogo (lib/colunas-plano.mjs, a conta nas 3 qualidades e nas 2 telas): nenhum pilar da
+//       cobertura e nenhuma torre ou poste de refletor na frente do assunto do plano, no terço do meio do quadro, com ≥ 2% da
+//       largura e ≥ 35% da altura (no plano geral a câmera anda dentro da arquibancada de cá, com o pilar a 5–10 m da lente; na
+//       fachada, a torre do meio cobria o nome), e a câmera nunca a menos de 1 m de um pilar. Conserto: o vão no meio do lado
+//       (`cob.vao: {ca, la}`; na torre, `vao` na marca) no tools/estadios/ajustes-forma.json. Os mastros que seguram a cobertura
+//       (a marca do estádio) ficam: só informados.
 //   node tools/teste-estadio-generico.mjs [--js <pasta js>] [--so chave1,chave2] [--rapido (só os 5 de exemplo)] [--extra <json>]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -40,11 +46,11 @@ function reg(nome, medido, meta, ok) { linhas.push([nome, medido, meta, ok ? 'PA
 // os 5 de exemplo: o pior caso de cada família (o pequeno sem um fundo, a pista com a caixa do túnel, a inglesa de cantos
 // abertos com os lados bem diferentes, a tigela funda com montanhas e lago, a arena com telões e a pele de LED)
 export const EXEMPLOS = {
-  'ex inglesa': { familia: 'inglesa', planta: 'retangular', cantos: 'abertos', recuo: [7.5, 9], lados: { la: [38, 22, 2, 1, 1], ca: [44, 28, 2, 1, 1], fa: [32, 18, 1, 1, 0], fb: [26, 14, 1, 1, 0] }, cob: { tipo: 'por_arquibancada', sust: 'pilares' }, capacidade: 61000, entorno: { tipo: 'residencial' } },
+  'ex inglesa': { familia: 'inglesa', planta: 'retangular', cantos: 'abertos', recuo: [7.5, 9], lados: { la: [38, 22, 2, 1, 1], ca: [44, 28, 2, 1, 1], fa: [32, 18, 1, 1, 0], fb: [26, 14, 1, 1, 0] }, cob: { tipo: 'por_arquibancada', sust: 'pilares', vao: { ca: 16, la: 12 } }, capacidade: 61000, entorno: { tipo: 'residencial' } },
   'ex arena': { familia: 'arena', planta: 'retangular_cantos_curvos', cantos: 'fechados', recuo: [8, 10], lados: { la: [40, 30, 2, 1, 1], ca: [40, 30, 2, 1, 1], fa: [36, 27, 2, 1, 0], fb: [36, 27, 2, 1, 0] }, cob: { tipo: 'total', sust: 'trelica' }, capacidade: 43000, marcas: [{ tipo: 'telao' }, { tipo: 'pele_led', cor: '#e3262e' }], entorno: { tipo: 'urbano_denso' } },
   'ex tigela': { familia: 'tigela', planta: 'oval', recuo: [14, 20], lados: { la: [60, 30, 2, 1, 1], ca: [60, 30, 2, 1, 1], fa: [55, 28, 2, 1, 0], fb: [55, 28, 2, 1, 0] }, cob: { tipo: 'anel' }, capacidade: 66000, marcas: [{ tipo: 'rampas_espiral', n: 11 }, { tipo: 'mastros', n: 8 }, { tipo: 'arco', lado: 'la' }], entorno: { tipo: 'parque', relevo: 'montanhas', agua: 'lago', lado: 'fa' } },
   'ex pista': { familia: 'pista', lados: { la: [40, 22, 2, 1, 0], ca: [42, 24, 2, 1, 1], fa: [30, 15, 1, 0, 0], fb: [30, 15, 1, 0, 0] }, cob: { tipo: 'parcial' }, capacidade: 46000, entorno: { tipo: 'campo_aberto', relevo: 'morros', agua: 'rio', lado: 'la' } },
-  'ex pequeno': { familia: 'pequeno', lados: { la: [16, 7, 1, 0, 0], ca: [22, 10, 1, 1, 0], fa: [0], fb: [8, 3, 1, 0, 0] }, cob: { tipo: 'parcial', sust: 'pilares' }, capacidade: 12000, entorno: { tipo: 'residencial', agua: 'mar', lado: 'fb' } },
+  'ex pequeno': { familia: 'pequeno', lados: { la: [16, 7, 1, 0, 0], ca: [22, 10, 1, 1, 0], fa: [0], fb: [8, 3, 1, 0, 0] }, cob: { tipo: 'parcial', sust: 'pilares', vao: { ca: 16 } }, capacidade: 12000, entorno: { tipo: 'residencial', agua: 'mar', lado: 'fb' } },
 };
 
 let G = null;
@@ -57,6 +63,8 @@ if (!G) {
   const TD = await imp('render/torcida-dados.js');
   const BD = await imp('render/bandeiras-dados.js');
   const R = await imp('prejogo-roteiro.js');
+  const CP = await import('./lib/colunas-plano.mjs');
+  const COL_LARG = 0.02;   // G11: a coluna que atrapalha (2% da largura do quadro: 17 px no celular 844×390)
   const base = JSON.parse(fs.readFileSync(path.join(pastaJs, '../assets/tm/estadios.json'), 'utf8'));
   // --extra <json>: estádios a mais por cima da base ({chave: {nome, forma}}; as formas novas antes de irem para a base)
   if (arg('--extra', null)) Object.assign(base.estadios, JSON.parse(fs.readFileSync(path.resolve(arg('--extra')), 'utf8')));
@@ -75,7 +83,7 @@ if (!G) {
   const antes = grid.map(([x, y, z]) => F.solidoEm(x, y, z, 0.3, true) + '|' + F.solidoEm(x, y, z, 0.3, false));
   const tAntes = TD.gerarTorcidaNiveis();
   const PX = CAMPO.meioX + CAMPO.entorno + 0.14, PZ = CAMPO.meioZ + CAMPO.entorno + 0.14, T = ESTADIO.tunel;
-  const res = { g1: [], g2: [], g3: [], g4: [], g5: [], g6: [], g7: [] }, nLug = [];
+  const res = { g1: [], g2: [], g3: [], g4: [], g5: [], g6: [], g7: [], g11: [], mastros: [] }, nLug = [];
   let tPlanta = 0, tLug = 0, nCasos = 0;
   // G7 com a máquina dividida (o CI roda vários testes juntos; 22/10: lugares 960 ms numa rodada com a meta 900): o caso que
   // passou da meta é medido mais 2 vezes, numa planta nova, e vale o MENOR dos 3 — a espera na fila do escalonador só soma
@@ -179,6 +187,14 @@ if (!G) {
     }
     for (let t = 0; t < 120; t += 4) { const c = P.ajustarAbertura(R.cameraAbertura(t, {})); const s = F.solidoEm(c.px, c.py, c.pz, 0.5, true); if (s) blo.push(`abertura ${t} s: ${s}`); }
     if (blo.length || incl.length || tun.length) res.g5.push(`${chave}: ${blo.length} em sólido (${blo.slice(0, 2).join(' | ')}); ${incl.length} inclinação (${incl.slice(0, 2).join(', ')}); túnel ${tun.length}`);
+    // G11 as colunas nos planos do pré-jogo
+    for (const m of CP.colunasNosPlanos(R, P, F.DESENHO_TORRES)) {
+      if (m.larg < COL_LARG) continue;
+      const txt = `${chave}: ${m.tipo} a x ${fmt(m.x, 0)} no plano ${m.plano}, ${fmt(100 * m.larg, 1)}% da largura (${m.tela}, ${m.nCol} colunas)`;
+      const lista = m.tipo === 'mastro' ? res.mastros : res.g11, i = lista.findIndex(o => o.chave === chave && o.plano === m.plano);
+      if (i < 0) lista.push({ chave, plano: m.plano, larg: m.larg, txt }); else if (lista[i].larg < m.larg) lista[i] = { chave, plano: m.plano, larg: m.larg, txt };
+    }
+    { const m = CP.cameraPertoDePilar(R, P); if (m.d < 1) res.g11.push({ chave, plano: m.plano, larg: 1 - m.d, txt: `${chave}: a câmera do plano ${m.plano} a ${fmt(m.d, 2)} m do pilar a x ${fmt(m.x, 0)}` }); }
     // G6 clássico
     {
       const Pd = G.criarPlantaGenerica(bruta, { dividida: true });
@@ -199,6 +215,11 @@ if (!G) {
   reg('G5 trilhos do pré-jogo fora dos sólidos (0,5 m), −60…+20°, fov 20–60°, túnel por dentro', lista(res.g5, 2), 'todos', res.g5.length === 0);
   reg('G6 clássico: cada metade com a sua torcida (≥ 95%)', lista(res.g6), 'todos', res.g6.length === 0);
   reg('G7 desempenho em Node: a planta e os lugares (o pior estádio)', `planta ${fmt(tPlanta, 0)} ms; lugares ${fmt(tLug, 0)} ms`, '≤ 120 ms; ≤ 900 ms (Node, máquina dividida)', tPlanta <= 120 && tLug <= 900);
+  {
+    const L = res.g11.sort((a, b) => b.larg - a.larg), est = new Set(L.map(o => o.chave)).size;
+    reg('G11 nenhum pilar nem torre na frente do assunto e no meio de um plano do pré-jogo (< 2% da largura), a câmera a ≥ 1 m deles',
+      `${L.length ? `${est} estádios: ${L.slice(0, 3).map(o => o.txt).join(' · ')}` : 'nenhum'}${res.mastros.length ? ` (mastros da cobertura, informativo: ${res.mastros.map(o => o.chave).join(', ')})` : ''}`, 'nenhum', L.length === 0);
+  }
   const depois = grid.map(([x, y, z]) => F.solidoEm(x, y, z, 0.3, true) + '|' + F.solidoEm(x, y, z, 0.3, false));
   const dif = depois.filter((v, i) => v !== antes[i]).length;
   const t2 = TD.gerarTorcidaNiveis();

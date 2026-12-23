@@ -59,7 +59,9 @@
 //      chamadas e ≤ 130 mil triângulos, a marquise escondida só no pré-jogo da 'nenhuma' (de volta no jogo) e 0 erros.
 //      Desde o lote 5 do item 55 todo estádio da base tem forma: o Suppici e o BUKO ("sem forma", o Estádio Golaço nas cores
 //      dele) passam pelo caminho de quando a forma NÃO carrega — o js/estadio-generico.js servido com a planta nula (o resto
-//      do módulo é o de verdade), a reserva de identidade-pagina.js —, e o desenho é o mesmo de antes.
+//      do módulo é o de verdade), a reserva de identidade-pagina.js —, e o desenho é o mesmo de antes. Nos Aflitos também a
+//      bandeira de mastro que ficaria na frente da lente (item 149): recolhida na malha só no plano dela (o alto), as mesmas da
+//      conta do Node, e todas de volta no jogo.
 //  16) (item 110) a FOTO da edição pro nas cartas da escalação: no PC (1280×720, 1920×1080) 10/11 cartas de cada folha com a foto
 //      carregada ao lado do número, tudo dentro da carta, a folga e nenhum nome cortado; no celular (844×390), nenhuma foto (--so-foto).
 // Na versão publicada não há pré-jogo (reprova no item 1).
@@ -800,6 +802,16 @@ try {
     const SEM_FORMA_STUB = "export * from './estadio-generico.js?real';\nexport function criarPlantaGenerica() { return null; }\n";
     const ROTA_GENERICO = /\/js\/estadio-generico\.js$/;
     const semFormaNaBase = nome => { const e = Object.values(baseEst).find(x => x.nome === nome); return !!(e?.forma && e.forma.entorno !== 'maracana'); };
+    // as bandeiras de mastro que cada plano deixa de fora, pela conta pura da pasta medida: {plano: "índices"}
+    async function bandeirasQueSaem(formaBase, dividida) {
+      const imp = f => import(pathToFileURL(path.join(raiz, 'js', f)).href);
+      const [G, F, TD, BD, R] = await Promise.all(['estadio-generico.js', 'estadio-forma.js', 'render/torcida-dados.js', 'render/bandeiras-dados.js', 'prejogo-roteiro.js'].map(imp));
+      const P = G.criarPlantaGenerica(formaBase, { dividida }), out = {};
+      F.definirForma(P); TD.definirLadoDeCa(P.cameraNoLadoDeCa); BD.definirFormaBandeiras(P);
+      if (P.bandeirasLente) { const r = R.criarRoteiro('completo', P.ajustarPlano), l = BD.bandeiras(); r.planos.forEach((p, i) => { const q = P.bandeirasLente.bandeirasForaDoPlano(r, i, l); if (q.length) out[p.id] = q.join(','); }); }
+      F.definirForma(null); TD.definirLadoDeCa(null); BD.definirFormaBandeiras(null);
+      return out;
+    }
     const ids = CASOS_TM.map((_, i) => `prejogo-tm-${i}`);
     const { navegador, contexto, pagina: pg, erros } = await abrir({ largura: 844, altura: 390, dpr: 2, toque: true });
     await contexto.addInitScript(lista => { for (const [k, v] of lista) try { localStorage.setItem(k, v); } catch (_) { /* nada */ } },
@@ -821,9 +833,10 @@ try {
       if (!est) { meta(`TM pro ${nome}: pré-jogo na página`, 'não existe', 'existe', false); continue; }
       meta(`TM pro ${nome}: o estádio real achado na base, com o desenho dele (${estilo}, cobertura ${cob}${forma ? ', forma ' + forma : ''})`, `"${est.nome}" real ${est.real} · ${est.estilo}/${est.cob} · fachada-estilos.js ${est.estilos ? 'carregado' : 'não'} · forma ${est.forma ?? 'nenhuma'}`, `"${nome}" true · ${estilo}/${cob} · carregado · forma ${forma ?? 'nenhuma'}`, est.nome === nome && est.real && est.estilo === estilo && est.cob === cob && est.estilos && est.forma === forma);
       let piorCham = 0, piorTri = 0, marqMin = Infinity, marqMax = 0;
-      const ruins = [], custos = [];
+      const ruins = [], custos = [], semBand = {};
       for (const p of est.planos) {
-        const r = await pg.evaluate(t => { const g = window.__golaco, pj = g.prejogo; pj.irPara(t - 0.04); g.relogio.avancar(16); g.relogio.avancar(16); const d = pj.desenho; return { plano: pj.plano, cham: d.chamadas, tri: d.triangulos, marq: g.identidade.estilos?.marquiseEscondida ? g.identidade.estilos.marquiseEscondida() : -1 }; }, (p.t0 + p.t1) / 2);
+        const r = await pg.evaluate(t => { const g = window.__golaco, pj = g.prejogo; pj.irPara(t - 0.04); g.relogio.avancar(16); g.relogio.avancar(16); const d = pj.desenho; return { fora: pj.semBandeiras ?? null, plano: pj.plano, cham: d.chamadas, tri: d.triangulos, marq: g.identidade.estilos?.marquiseEscondida ? g.identidade.estilos.marquiseEscondida() : -1 }; }, (p.t0 + p.t1) / 2);
+        if (r.fora == null) semBand.falta = true; else if (r.fora.length) semBand[p.id] = r.fora.join(',');
         const e = await estatisticas(contexto, await pg.screenshot());
         if (r.plano !== p.id || e.desvio < 8 || e.cores < 40) ruins.push(`${p.id} (${r.plano}; desvio ${f1(e.desvio)}, ${e.cores} cores)`);
         piorCham = Math.max(piorCham, r.cham); piorTri = Math.max(piorTri, r.tri);
@@ -833,10 +846,17 @@ try {
       meta(`TM pro ${nome}: cada plano aparece (o plano certo, print com cor)`, ruins.length ? ruins.join('; ') : `${est.planos.length} planos`, 'todos', ruins.length === 0 && est.planos.length >= 11);
       meta(`TM pro ${nome}: ≤ 40 chamadas de desenho e ≤ 130 mil triângulos em todo plano (celular Média)`, `pior ${piorCham} chamadas, ${f1(piorTri / 1000)} mil tri (${custos.join(' ')})`, '≤ 40; ≤ 130 mil', piorCham <= 40 && piorTri <= 130000);
       // a marquise de lá e o teto curto de cá (render/campo.js): somem no pré-jogo SEM cobertura e voltam inteiros no jogo
-      const fim = await pg.evaluate(() => { const g = window.__golaco; g.prejogo.pularTudo(); g.relogio.avancar(16); return { ativo: g.prejogo.ativo, tick: g.estado().tick, marq: g.identidade.estilos?.marquiseEscondida ? g.identidade.estilos.marquiseEscondida() : -1 }; });
+      const fim = await pg.evaluate(() => { const g = window.__golaco; g.prejogo.pularTudo(); g.relogio.avancar(16); return { fora: g.prejogo.semBandeiras ?? null, ativo: g.prejogo.ativo, tick: g.estado().tick, marq: g.identidade.estilos?.marquiseEscondida ? g.identidade.estilos.marquiseEscondida() : -1 }; });
       // com forma própria a arquibancada do Estádio Golaço (e a marquise dela) nem existe: nada a esconder
       const okMarq = forma ? marqMax <= 0 : cob === 'nenhuma' ? marqMin > 0 : marqMax === 0;
       meta(`TM pro ${nome}: a marquise ${cob === 'nenhuma' ? 'escondida em todo o pré-jogo' : 'no lugar (o lado de lá coberto)'}; no jogo, a malha inteira de volta`, `triângulos escondidos no pré-jogo ${marqMin}–${marqMax}; depois de pular: ${fim.marq} (ativo ${fim.ativo}, tick ${fim.tick})`, `${cob === 'nenhuma' ? '> 0' : '0'}; 0 (false, 0)`, okMarq && fim.marq <= 0 && !fim.ativo && fim.tick === 0);
+      // (item 149) a bandeira de mastro que ficaria na frente da lente: recolhida na malha só no plano dela, as mesmas da conta do
+      // Node, e todas de volta no jogo
+      // (pelo nome: a família dos Aflitos na base é a mesma do Maracanã, 'tigela', que tem a planta própria e não precisa)
+      if (nome === 'Aflitos') {
+        const quer = JSON.stringify(await bandeirasQueSaem(baseEst.aflitos.forma, !!PED_A.partida?.classico));
+        meta(`TM pro ${nome}: as bandeiras na frente da lente fora do plano delas (item 149), de volta no jogo`, `${semBand.falta ? 'sem a escolha' : JSON.stringify(semBand)}; no jogo ${JSON.stringify(fim.fora)}`, `${quer} (Node); []`, !semBand.falta && JSON.stringify(semBand) === quer && quer !== '{}' && fim.fora?.length === 0);
+      }
       meta(`TM pro ${nome}: sem erro no console`, `${erros.length - nErros}${erros.length > nErros ? ': ' + erros.slice(nErros, nErros + 2).join(' | ') : ''}`, '0', erros.length === nErros);
     }
     await navegador.close();
