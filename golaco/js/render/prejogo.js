@@ -134,6 +134,7 @@ export function criarPrejogo(ctx) {
     else { cena.fog.near = st.nevoa.near; cena.fog.far = st.nevoa.far; cam.near = noCorredorDoTunel(...pontoInicial(i)) ? 0.12 : 0.3; cam.far = st.cameraNF.far; }
     cam.updateProjectionMatrix();
     if (st.fora) st.fora.modoFora(!!p.fora);
+    naLente()?.entrarNoPlano(ctx.torcida.bandeiras, st.r, i);
     // o cortejo deste plano
     const cj = p.cortejo;
     if (cj === 'fila') {
@@ -147,6 +148,8 @@ export function criarPrejogo(ctx) {
       posesAtuais(true);
     }
   }
+  // as bandeiras que ficariam na frente da lente (bandeiras-lente.js; só chega com os estádios genéricos)
+  const naLente = () => ctx.identidade?.forma3d?.planta.bandeirasLente;
   function pontoInicial(i) { const c = cameraEm(st.r, st.r.planos[i].t0, {}); return [c.px, c.py, c.pz]; }
 
   // ---------------------------------------------------------------- desenho
@@ -387,6 +390,7 @@ export function criarPrejogo(ctx) {
     if (st.tiraAA) { st.tiraAA(); st.tiraAA = null; }
     if (st.fora) { st.fora.dispose(); st.fora = null; }
     vao.fechar();
+    naLente()?.entrarNoPlano(ctx.torcida.bandeiras);
     const som = ctx.som();
     if (som) som.cena(null);
     st.c = null; st.previa = null; st.fotos = new Map(); st.emocao = null; lista.length = 0; st.tec = null;
@@ -512,6 +516,7 @@ export function criarPrejogo(ctx) {
     get somCena() { const s = ctx.som(); return s ? s.cenaPre : null; },
     /** O último quadro foi parado (celular em pé)? */
     get parado() { return !!st.parado; },
+    get semBandeiras() { return naLente()?.recolhidas(ctx.torcida.bandeiras) ?? []; },
     /** O vão das placas na frente do túnel: {aberto, meia, malhas, recortadas, local (localClippingEnabled), pontas}. */
     get vao() { return vao.info; },
     /** CPU por quadro do pré-jogo sem o desenho (ms): {quadros, media, p95, max}; opc.zerar recomeça. */

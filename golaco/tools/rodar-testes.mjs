@@ -183,6 +183,8 @@ const LISTA = [
   // (4 vagas = SOZINHO, não para dividir partidas: o G7 mede o TEMPO da planta e dos lugares, e com a parte do CI cheia passava
   // da meta — 1131 e 1070 ms nos dois CIs do #600, com 323 ms aqui e 325 na base; o teste ignora o --par)
   ['estádios de forma genérica (tigela, inglesa, arena, pista, pequeno): a base inteira — torcida, festa, câmera de TV, trilhos do pré-jogo', 'teste-estadio-generico.mjs', [], 'padrao', 4],
+  // Item 149 (a bandeira colada na lente no plano alto do pré-jogo): cada peça da torcida nos planos, pela geometria
+  ['a torcida na frente da lente nos planos do pré-jogo (item 149): a base inteira, com e sem clássico — bandeiras, bandeirão, faixas, torcedores, sinalizadores', 'teste-torcida-na-lente.mjs'],
   // Item 46 (a sombra do estádio no gramado e nos jogadores, de dia): a máscara pela planta × o raio até o sol pelos sólidos
   // (4 vagas = SOZINHO, como o das genéricas: o S6 mede o TEMPO da máscara, e com a parte do CI cheia passava da meta — 304 ms
   // no CI do #654, com ~110 ms aqui; a fatia, que é o que a página sente, 13,9 ms contra os 40)

@@ -3903,6 +3903,25 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
   quadro, com ≥ 2% da largura e ≥ 35% da altura, e a câmera a ≥ 1 m de todo pilar. Estádio novo com pilares que reprovar: pôr o
   `vao`. Os mastros que seguram a cobertura (Allianz Stadium de Turim, Borussia-Park: 2,0–2,2% na frente da fachada) são a marca
   do estádio e ficam; o teste só os informa.
+- **A torcida na frente da lente nos planos do pré-jogo** (#704, item 149): no plano `alto` a câmera anda por cima da arquibancada
+  de lá, 4 m acima do degrau, no meio das bandeiras de mastro: em 188 dos 525 estádios (43 no jogo comum e 150 no clássico, em
+  que a torcida dividida muda as bandeiras de lugar) o pano de uma delas cobria de 5% ao quadro inteiro, a menos de 1 m da lente
+  nos piores. Agora ela não aparece nesse plano: `render/bandeiras-lente.js` (puro) escolhe no CORTE (`entrarNoPlano(bandeiras, r,
+  i)`, chamado pelo `render/prejogo.js entrarPlano`; nada encolhe à vista) e recolhe o pano e o mastro na mão — os vértices delas
+  em zero, sem mexer no shader (`render/bandeiras.js` dá a `lista` e os `trechos`) —; no fim do pré-jogo, `entrarNoPlano(bandeiras)`
+  devolve todas. A conta não depende do instante (`bandeirasNaLente(lista, cams, limite, faixas)`: o balanço inteiro do mastro em
+  13 pontos do trilho), então vale também pulando de bloco. Limites em `LENTE_PLANOS`: 4,5% do quadro onde a torcida não é o
+  assunto; 13,5% nos planos dela (`daTorcida`: organizada, ladoDeLa, visitantes), que não perdem nenhuma (a maior cobre 11,3%); o
+  meio do pano a menos de 3,5 m da lente sai sempre. O módulo chega com a planta genérica (`planta.bandeirasLente`), fora do
+  download inicial; o Estádio Golaço e o Maracanã não precisam (o teste mede os dois). O `lente` da câmera da bola parada
+  (`uLente`) é outro mecanismo e não mudou, nem a torcida do jogo e das cenas. O bandeirão: a câmera do plano `alto` sobe o que for
+  preciso (de 4 a 8 m acima do degrau; `estadio-generico.js altoSobe`) para ele, aberto nesse plano, passar por baixo do quadro —
+  só muda a Arena Independência (25 m de fundo por 24 de altura: enchia 25% do quadro a 4 m da lente; 4 → 6 m). **Guarda
+  `teste-torcida-na-lente`** (`tools/lib/torcida-na-lente.mjs`: a base inteira, o Estádio Golaço, o Maracanã e o Estádio Total
+  Match, com e sem clássico, 3 qualidades × 2 telas, a festa tocada como no jogo): cada bandeira ≤ 5% onde a torcida não é o
+  assunto e ≤ 15% onde é; o bandeirão a menos de 15 m ≤ 5%; a faixa, o torcedor, o fogo e a fumaça ≤ 8% em todos os planos; a
+  malha recolhida e devolvida vértice por vértice. No navegador, o item 14 do `teste-prejogo` (os Aflitos): as bandeiras
+  recolhidas na malha são as da conta, só no plano `alto`.
 - **O forro da cobertura** (revisão do lote 2 do item 55): a face virada para baixo só recebe a luz do hemisfério de baixo, a
   cor da grama (`cena.js hemiChao`), e o forro saía verde-escuro. `render/estadio-generico.js comForroNeutro` (nos materiais
   da chapa, da estrutura e da malha de cá, encadeado com a luz falsa e a sombra do estádio) troca no `lights_fragment_begin` a

@@ -1015,6 +1015,11 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   **Pilares e torres no pré-jogo** (PR #703): `cob.vao: {ca, la}` (m sem pilar no meio do lado) e `vao` na marca `torres_luz`, no
   `ajustes-forma.json` (24 estádios dos lotes 1 e 2): o pilar a 5–10 m da lente cobria até 11% do plano geral. A guarda G11 do
   `teste-estadio-generico` (`tools/lib/colunas-plano.mjs`) cobra a base inteira; estádio novo que reprovar: pôr o `vao`.
+  **A torcida na frente da lente** (item 149, PR #704): no plano `alto` a bandeira de mastro cobria de 5% à tela inteira em 188
+  estádios; ela sai no corte (`render/bandeiras-lente.js`, que chega com a planta genérica) e volta no fim. Guarda
+  `teste-torcida-na-lente` (a base inteira, com e sem clássico, as 3 qualidades). Lições: a peça que atravessa a lente some de uma
+  malha grossa (malha fina a menos de 4 m); a bandeira da Baixa é parada e a da Alta balança: conferir a página na mesma qualidade; código que só um estádio usa chega com a planta
+  dele (no `prejogo.js`, que é do 1º quadro, a folga do `teste-carga` caiu a 114,8 KB).
   **Lote 2** (PR #676, 10/12; 128 estádios de 30 a 50 mil lugares; 233 com forma; as escolhas no "Depende do dono" 55):
   - A pesquisa por script, só com páginas públicas: o OSM (API 0.6) numa caixa em volta da coordenada do Wikidata (SPARQL), a
     Wikipédia em inglês pelo HTML e a foto do TM em folhas de contato. A Overpass e o stadiumdb não respondem nesta máquina; as
@@ -2300,6 +2305,11 @@ O Chromium headless não passa pelo proxy: os testes usam `tools/cdn-route.mjs`
   sempre potência de 2 (Suíça e Paraguai, 12 clubes → 8: a temporada não acabava). O save no meio da temporada fica com a chave e
   ganha as datas que faltam (`completaCopa`). `testar-copas` N6–N11 e T9. Lição: chave maior pede mais datas — jogar a temporada
   inteira até a final em toda liga, ganhando e perdendo em cada fase.
+  **A temporada inteira em todo modo** (PR #704, TM v414): a continental II com grupos cheios (`competitions.js cont2Size`; os EUA e o
+  México tinham 8 grupos para 30 clubes e a temporada não acabava; `completaCont2` refaz o sorteio do save), a seleção numa liga
+  curta (as datas dela são fixas e os dias andam com os jogos do clube: `nationNextDay` e o cartão do fim da temporada) e o campeão
+  continental só na região dele. `testar-copas` N12–N16 e T10. Lição: mundo NOVO por carreira simulada (os jogadores se aposentam
+  no mundo dividido e "faltava time").
 - **A negociação de compra com concorrência** (dono, 20/12, com o print: "NÃO FAZ SENTIDO" — o vendedor fechava por € 660 mil
   com a Chapecoense oferecendo € 690 mil; TM v411, PR #700): o vendedor NUNCA fecha com você por menos que a melhor proposta viva de
   um concorrente (`js/disputa.js respostaCompra`/`melhorProposta`/`cobertura`; `coach.js renderBuy/doOffer`): com um concorrente igual
@@ -2364,8 +2374,8 @@ O Chromium headless não passa pelo proxy: os testes usam `tools/cdn-route.mjs`
   rng do mundo** (eram `R.int(168, 196)` e `R.int(62, 92)`): o resto do mundo sai igual, número por número (o leilão, os
   atributos, as idades). Peça nova que sorteia no `generateWorld` NUNCA muda o número de chamadas ao `rng`. Fora: a base e os
   newgens da carreira (`competitions.js`, `scouting.js`: adolescentes, `Math.random`) e o Viverde (altura fixa do dono).
-  Teste: `ferramentas/testar-fisico.mjs` (no job node do `tm-testes.yml`; F6 = o mundo só muda na altura e no peso, contra o
-  sorteio de antes e, com o git ou `--base`, contra a main). Refazer quando o `PRO_SQUADS` mudar: o F2 acusa as entradas órfãs.
+  Teste: `ferramentas/testar-fisico.mjs` (no job node do `tm-testes.yml`; F6 = o mundo igual à referência gravada `ferramentas/dados/mundo-ref.json`; mudou os elencos de propósito: `node
+  ferramentas/testar-fisico.mjs --gravar-mundo` e dizer no PR). Refazer quando o `PRO_SQUADS` mudar: o F2 acusa as entradas órfãs.
   Lições: a API da Wikipedia (e a do Commons) dá 429 a esta máquina — o SPARQL do Wikidata responde; o nome igual não basta
   (homônimos da mesma idade): validar cada regra de casamento contra um conjunto de identidade conhecida (os QIDs dos créditos)
   antes de usar; a idade do TM às vezes não é a real (o mesmo nome no mesmo clube com 2–8 anos de diferença).

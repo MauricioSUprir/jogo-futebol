@@ -21,6 +21,8 @@
 // faixas, bandeiras, bandeiroes, sinalizadores, ajustarPlano, ajustarAbertura, cameraGeral.
 import { ESTADIO, CAMPO } from './config.js';
 import { criarGradeAnel, CADEIRA } from './render/cadeiras-dados.js';
+import { BANDEIRAS } from './render/bandeiras-dados.js';
+import * as bandeirasLente from './render/bandeiras-lente.js';
 
 const RAD = Math.PI / 180;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -1751,6 +1753,11 @@ export function criarPlantaGenerica(formaBruta, opc = {}) {
     while (lista.length < n && lista.length) { const b = lista[lista.length % Math.max(1, lista.length)]; lista.push({ ...b, x: b.x + 0.6, fase: b.fase + 1 }); }
     return lista;
   }
+  /** A profundidade (m) do bandeirão do lado k (0 o de lá, 1 a organizada), ou 0 sem ele (arquibancada rasa demais). */
+  function profBandeirao(k) {
+    const prof = k === 0 ? Math.min(10, LD[0].prof * 0.45) : Math.min(14, LD[1].prof * 0.5);
+    return temLado(k) && prof >= 4 ? prof : 0;
+  }
   /** Bandeirões (o do lado de lá e o da organizada) pela rampa do anel de baixo, no formato de bandeiras-dados.js. */
   function bandeiroes(altura) {
     const out = [];
@@ -1775,9 +1782,9 @@ export function criarPlantaGenerica(formaBruta, opc = {}) {
       b.A = b.A.map((v, i) => v + b.N[i] * sobe);
       out.push(b);
     };
-    const profLa = Math.min(10, LD[0].prof * 0.45), profOrg = Math.min(14, LD[1].prof * 0.5);
-    if (temLado(0) && profLa >= 4) rampa(dividida ? thLadoDeLa(Math.min(29, LIM - 18)) : -Math.PI / 2, profLa, Math.min(dividida ? 34 : 40, 2 * LIM - 6), 'lado', 0, [1, 0, 0]);
-    if (temLado(1) && profOrg >= 4) rampa(0, profOrg, Math.min(24, 2 * LIMF - 4), 'organizada', 1, [0, 0, 1]);
+    const profLa = profBandeirao(0), profOrg = profBandeirao(1);
+    if (profLa) rampa(dividida ? thLadoDeLa(Math.min(29, LIM - 18)) : -Math.PI / 2, profLa, Math.min(dividida ? 34 : 40, 2 * LIM - 6), 'lado', 0, [1, 0, 0]);
+    if (profOrg) rampa(0, profOrg, Math.min(24, 2 * LIMF - 4), 'organizada', 1, [0, 0, 1]);
     return out;
   }
   /** Os pontos dos sinalizadores (a base do torcedor): organizada, quinas do lado de lá e setor visitante. */
@@ -1811,13 +1818,28 @@ export function criarPlantaGenerica(formaBruta, opc = {}) {
     return [p[0], Math.min(p[1], d[1] + h * Math.tan(17 * RAD)), p[2]];
   });
   const geralDe = temCa ? [acima(Math.atan2(1, -0.08), 0.6, 6), acima(Math.atan2(1, 0.08), 0.6, 6)] : [[-8, 24.5, 64], [8, 24.5, 64]];
-  const altoDe = temLaL ? [acima(Math.atan2(-1, -0.1), 0.35, 4), acima(Math.atan2(-1, 0.1), 0.35, 4)] : [[-6, 21, -50], [6, 20, -50]];
+  // o plano alto: 4 m acima do degrau, ou o que for preciso para o bandeirão do lado de lá, aberto nesse plano, passar por baixo
+  // do quadro (item 149: na Arena Independência, de 25 m de fundo por 24 de altura, o pano a 3 m da lente enchia 26% dele)
+  const altoFov = 26, altoPara = [[0, 0.5, 7], [0, 0.5, 5.5]];
+  const altoSobe = (() => {
+    const pano = BANDEIRAS.bandeirao, prof = profBandeirao(0);
+    if (!prof) return 4;
+    const a = noDegrau(thLa, 0.4), b = noDegrau(thLa, 0.4 + prof), l = Math.hypot(b.y - a.y, b.z - a.z);
+    // a borda de trás do pano (a altura pela normal, com a onda)
+    const y = b.y + (pano.altura * (a.z - b.z)) / l + pano.onda, z = b.z + (pano.altura * (b.y - a.y)) / l;
+    for (let h = 4; h < 8; h += 0.5) {
+      const [, yc, zc] = acima(thLa, 0.35, h), baixo = Math.atan2(yc - altoPara[0][1], altoPara[0][2] - zc) + (altoFov / 2) * RAD;
+      if (z <= zc || Math.atan2(yc - y, z - zc) > baixo) return h;
+    }
+    return 8;
+  })();
+  const altoDe = temLaL ? [acima(Math.atan2(-1, -0.1), 0.35, altoSobe), acima(Math.atan2(-1, 0.1), 0.35, altoSobe)] : [[-6, 21, -50], [6, 20, -50]];
   const PLANOS = {
     aereo: { orbita: { centro: [0, 0], olhar: [0, 10, 0], raio: [300 * K, 238 * K], altura: [140 * K, 96 * K], ang: [38, 62], fov: 38 } },
     // a grua da praça da entrada (o lado de cá): de longe e baixo, subindo para a fachada
     fachada: { cam: { de: [[-52, 1.8, zFach + 80], [-36, 4.5, zFach + 66], [-20, 8, zFach + 54]], para: [[0, yF * 0.45, zFach], [0, yF * 0.52, zFach - 1], [0, yF * 0.6, zFach - 2]], fov: [50, 42], suave: 0.7 } },
     dentro: { cam: { de: dentroDe, para: dentroPara, fov: [60, 58], suave: 0.5 } },
-    alto: { cam: { de: altoDe, para: [[0, 0.5, 7], [0, 0.5, 5.5]], fov: [26, 25], suave: 0.5 } },
+    alto: { cam: { de: altoDe, para: altoPara, fov: [altoFov, 25], suave: 0.5 } },
     organizada: { cam: { de: [[Fr.fa - 22, 3.0, -20], [Fr.fa - 22, 3.4, -16]], para: temLado(1) ? [acima(0.02 - 0.2, 0.25, 1.5), acima(0.02, 0.25, 1.5)] : [[70, 8, -2], [70, 8.5, 2]], fov: [40, 40], suave: 0.3 } },
     ladoDeLa: { cam: { de: [[-6, 2.2, -Fr.la + 7], [2, 2.2, -Fr.la + 7]], para: temLaL ? [acima(Math.atan2(-1, -0.12), 0.22, 1.5), acima(Math.atan2(-1, 0.06), 0.22, 1.5)] : [[-12, 9, -56], [4, 9, -56]], fov: [30, 30], suave: 0.2 } },
     visitantes: { cam: { de: [[-Fr.fb + 20, 2.5, 18], [-Fr.fb + 20, 2.8, 14]], para: temLado(2) ? [acima(Math.PI - 0.05, 0.25, 1.5), acima(Math.PI + 0.05, 0.25, 1.5)] : [[-70, 7, 0], [-70, 7, -4]], fov: [38, 38], suave: 0.3 } },
@@ -1873,7 +1895,7 @@ export function criarPlantaGenerica(formaBruta, opc = {}) {
     get grade() { return grade(); }, pisoEm, trechoDe,
     solido, cameraNoLadoDeCa, noDegrau, torres: TORRES, marcas: MARCAS_P,
     predios, arvores, torcedoresFora, agua, naAgua, relevo, rEsplanada, rMax, yMax, estacionamentos, canteiros, carros, pecasRua, ruas, avenida: AVENIDA, uTh: arcoMeio,
-    faixas, bandeiras, bandeiroes, sinalizadores,
+    faixas, bandeiras, bandeiroes, sinalizadores, bandeirasLente,
     ajustarPlano, ajustarAbertura, escala: K, planos: PLANOS, cameraGeral,
   };
 }
