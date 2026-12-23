@@ -4179,7 +4179,9 @@ function carregarPrepartida() {
       : Promise.resolve(false);
     ppFontes.then(() => { if (pp?.aberta) pp.layout(); });
   }
-  return ppCarga ??= Promise.all([import('./prepartida-tela.js'), import('./prepartida.js'), cssSobDemanda('css/prepartida.css', 'css/prejogo.css')])
+  // (item 152: a letra-cond.js e a carta-tm.js, que as contas importam, pedidas junto — sem a volta a mais de um import esperar o outro)
+  return ppCarga ??= Promise.all([import('./prepartida-tela.js'), import('./prepartida.js'), cssSobDemanda('css/prepartida.css', 'css/prejogo.css'),
+    import('./letra-cond.js'), import('./carta-tm.js')])
     .then(([md, puro]) => { MOD_PP = md; PP_PURO = puro; return md; }, e => { ppCarga = null; throw e; });
 }
 /** Espera a tela até `ms` (a reserva: sem ela a tempo, a abertura de texto de hoje). */
