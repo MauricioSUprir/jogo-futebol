@@ -4,7 +4,7 @@
 import { CAMPO } from '../config.js';
 import { criarCanvas, texturaCanvas, hash2, ruido, gerador } from './util.js';
 import { desenharEscudo } from './escudo-desenho.js';
-import { ARQ_GOLACO, FAIXA_PISO, pintorGolaco } from './cadeiras-dados.js';
+import { ARQ_GOLACO, FAIXA_PISO, pintorGolaco } from './cadeiras-golaco.js';
 
 // Área coberta pela textura do gramado (campo + entorno).
 export const GRAMA = {

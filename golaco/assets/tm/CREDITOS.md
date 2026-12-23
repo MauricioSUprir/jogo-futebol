@@ -9,8 +9,10 @@ Arquivos usados só no modo `?tm` (css/tm.css, js/tm-cara.js); sem `?tm` nada da
   do verde opacos tirado (o alfa e as bordas suavizadas iguais; ≤ 2/255 na tela): 114 → 32 KB e 21 → 7 KB. Feitos por
   `tools/marca-tm-webp.py` a partir dos PNGs, que ficam de reserva (o `css/tm.css` pelo `image-set()` e o
   `js/render/identidade-pagina.js` se o WebP não carregar). Mudou o PNG? Rodar o script de novo.
-- `fontes/inter-*.woff2`: Inter (SIL Open Font License 1.1, `fontes/LICENCA-Inter-OFL.txt`), as mesmas do Total Match
-  (`legacy-total-match/assets/fontes/`).
+- `fontes/inter-var.woff2` (item 152): Inter variável, o eixo do peso (100–900), subconjunto latin (SIL Open Font License 1.1,
+  `fontes/LICENCA-Inter-OFL.txt`), do pacote `@fontsource-variable/inter@5.2.5` (`files/inter-latin-wght-normal.woff2`, sem mudança).
+  É a mesma versão (4.001) dos 5 arquivos do Total Match (`legacy-total-match/assets/fontes/inter-{400..900}.woff2`) que ficavam
+  aqui: as mesmas larguras e os mesmos contornos a ≤ 1/2048 do corpo, 47 KB no lugar de 118.
 - `fontes/tmcond-600-latin(-ext).woff2` e `fontes/tmcond-800-latin(-ext).woff2`: Barlow Condensed SemiBold (600) e ExtraBold
   (800), de Jeremy Tribby (SIL Open Font License 1.1, `fontes/OFL-barlow-condensed.txt`), baixadas da API css2 do Google Fonts
   (`fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800`, subconjuntos latin e latin-ext, sem mudança; o 800 é o

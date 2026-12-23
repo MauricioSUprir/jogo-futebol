@@ -23,7 +23,8 @@ import { definirLadoDeCa } from './torcida-dados.js';
 import { definirFormaBandeiras } from './bandeiras-dados.js';
 import { PONTOS_SINALIZADOR } from './festa.js';
 import { CAMERA_GERAL } from './camera.js';
-import { aneisEmDegraus, sLiso, pintorAnel, FAIXA_PISO } from './cadeiras-dados.js';
+import { aneisEmDegraus, sLiso, pintorAnel } from './cadeiras-anel.js';
+import { FAIXA_PISO } from './cadeiras-golaco.js';
 import { trocarLod } from './campo.js';
 import { comSombraEstadio, definirForaSombra } from './sombra-estadio-gpu.js';
 

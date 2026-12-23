@@ -25,7 +25,7 @@ import { cameraNoLadoDeCa } from './torcida-dados.js';
 import { LUZ_FALSA_GLSL, UNIFORMS_LUZ } from './luz-falsa.js';
 import { retasAreaTecnica, REFLETORES } from '../estadio-forma.js';
 import { comSombraEstadio, definirEstadioSombra, definirHoraSombra, passoSombra } from './sombra-estadio-gpu.js';
-import { fileirasGolaco, gradeGolaco, pintorGolaco, TUNEL, CADEIRAS3D, DEGRAU_LOD, ESCADA_TUNEL, escadaDoPoste } from './cadeiras-dados.js';
+import { fileirasGolaco, gradeGolaco, pintorGolaco, TUNEL, CADEIRAS3D, DEGRAU_LOD, ESCADA_TUNEL, escadaDoPoste } from './cadeiras-golaco.js';
 
 const MX = CAMPO.meioX, MZ = CAMPO.meioZ;
 const L = CAMPO.linha, h = L / 2;

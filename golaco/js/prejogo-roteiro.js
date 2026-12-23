@@ -20,8 +20,10 @@
 // Contrato: criarRoteiro(modo) → r; planoEm(r, t); proximoBloco(r, t); cameraEm(r, t, out); escuroEm(r, t);
 // escalacaoEm(r, t); pontosDoPlano(p, n) (testes).
 
+import { MODOS_PREJOGO } from './constantes-tela.js';
+
 export const PREJOGO = {
-  modos: ['completo', 'curto', 'escalacao', 'desligado'],
+  modos: MODOS_PREJOGO,
   escalacao: { entra: 0.55, fica: 10, sai: 0.3 },   // s: desliza para dentro, fica, (a 2ª) some no corte para o jogo
   preto: 0.6,             // s saindo do preto no começo
   mergulho: 0.4,          // s do mergulho ao preto (de fora para dentro do estádio)

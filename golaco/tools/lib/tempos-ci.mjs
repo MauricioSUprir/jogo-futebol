@@ -145,6 +145,8 @@ export const TEMPOS_NODE = {
 };
 // Navegador: chave = arquivo; segundos de parede (um teste por vez), medidos no CI do PR #483 (run 38805241618).
 export const TEMPOS_NAVEGADOR = {
+  // item 152: 10 páginas (a rede presa e a que falha); 101 s aqui com a máquina dividida, acertar pelo log do CI
+  'teste-sob-demanda.mjs': 110,
   'teste-carga.mjs': 36,
   'teste-controles.mjs': 64,
   'teste-editor-tela.mjs': 140, // item 125, revisão: + o item 16 (3 páginas com ?tm, ~+20 s); item 105: + o 18 (8 páginas, ~+60 s); item 138: + a tela 568×320 no 10 (~+10 s)

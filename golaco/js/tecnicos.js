@@ -7,7 +7,7 @@
 // Cada um anda SÓ pela locomoção do jogo num mundo à parte (como os árbitros do cortejo do pré-jogo: jogador.js
 // passoCorpo, passoPassada e passoPeDesenhado; anim.js alturaQuadril e pose) — pé plantado não patina — dentro da ÁREA
 // TÉCNICA dele (IFAB Regra 1; estadio-forma.js areaTecnica): o mandante no banco de x < 0, o visitante no de x > 0.
-// Por cima da pose da locomoção (nesta ordem): o agachado (comemoracao.js poseAgachado), a TORÇÃO do tronco para o lado
+// Por cima da pose da locomoção (nesta ordem): o agachado (gestos.js poseAgachado), a TORÇÃO do tronco para o lado
 // da bola (mola de TECNICOS.olhar.tronco s), a CABEÇA olhando a bola (até ±70° do tronco, com o comprimento do pescoço
 // fixo) e os BRAÇOS por IK (os gestos da comemoração: maoEm; os ossos ficam com o comprimento certo), com a mão sempre
 // fora da cabeça. Toda troca de gesto mistura os alvos das mãos em TECNICOS.mistura s (smoothstep).
@@ -35,7 +35,7 @@ import { criarJogador, passoCorpo, passoPassada, passoPeDesenhado } from './joga
 import { pose, alturaQuadril, J, NJ, RAIO_CABECA, ikBraco, BRACO, ANTEBRACO } from './anim.js';
 import { difAng, normAng } from './mat.js';
 import { hash01 } from './rng.js';
-import { maoEm, poseAgachado, G_SOCO, G_V, G_PUNHO, G_CINTURA, G_AVIAO } from './comemoracao.js';
+import { maoEm, poseAgachado, G_SOCO, G_V, G_PUNHO, G_CINTURA, G_AVIAO } from './gestos.js';
 import { areaTecnica } from './estadio-forma.js';
 import { proxVelRolando, DT_BOLA } from './bola.js';
 import { parametrosMarcha, marchar, filtrarMarcha, clipes } from './marcha.js';
@@ -919,7 +919,7 @@ function poseTec(T, tc, L) {
   const durMix = Math.abs(a.agacha - _pb.agacha) > 0.3 ? Math.max(tc.mix, tc.estado === 'comemora' ? TC.comemora.levanta : TC.misturaAgacha) : tc.mix;
   const sMix = suave((k - tc.troca) * PASSO / durMix);
   // as DUAS mãos presas por inteiro na postura ou no gesto (peso 1, sem mistura nem a troca medida neste passo): o
-  // aplicarMao refaz cada braço do ombro até o alvo com o polo fixo (comemoracao.js maoEm), e o braço que a camada da
+  // aplicarMao refaz cada braço do ombro até o alvo com o polo fixo (gestos.js maoEm), e o braço que a camada da
   // passada calcularia não chega ao desenho — ela gira só a pelve e o tórax (o mesmo resultado, sem o custo do braço:
   // o T14 do teste-tecnicos, a camada custava +6 µs por passo nos dois treinadores)
   const maosPresas = tc.mixMedido === tc.troca && _pb.e.w === 1 && _pb.d.w === 1 &&

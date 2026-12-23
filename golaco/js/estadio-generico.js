@@ -20,7 +20,8 @@
 // render/torcida-dados.js, render/bandeiras-dados.js e prejogo-roteiro.js usam): lugares, solido, cameraNoLadoDeCa,
 // faixas, bandeiras, bandeiroes, sinalizadores, ajustarPlano, ajustarAbertura, cameraGeral.
 import { ESTADIO, CAMPO } from './config.js';
-import { criarGradeAnel, CADEIRA } from './render/cadeiras-dados.js';
+import { criarGradeAnel } from './render/cadeiras-anel.js';
+import { CADEIRA } from './render/cadeiras-golaco.js';
 import { BANDEIRAS } from './render/bandeiras-dados.js';
 import * as bandeirasLente from './render/bandeiras-lente.js';
 

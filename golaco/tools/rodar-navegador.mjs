@@ -17,6 +17,8 @@ import { TEMPOS_NAVEGADOR, TEMPO_NOVO } from './lib/tempos-ci.mjs';
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const LISTA = [
   ['carga, erros, download, determinismo Node = Chromium', 'teste-carga.mjs', { tentativas: 2, deploy: true }],
+  // Item 152: o que saiu do download inicial (a comemoração, a substituição, o pré-jogo) pronto a tempo, e o jogo com a rede presa
+  ['o que saiu do 1º quadro (item 152: a comemoração, o replay e a substituição prontos a tempo do gol; com o módulo preso na rede ou falhando o jogo segue com a reserva e o mesmo hash; o pré-jogo; a página de quem joga sem a interface dos testes)', 'teste-sob-demanda.mjs'],
   ['controles na página (teclado no PC e toque no celular)', 'teste-controles.mjs'],
   ['Editar time (mouse, teclado e toque; Node = Chromium; nada encosta em 6 telas)', 'teste-editor-tela.mjs', { deploy: true }],
   ['estádio (torcida, rede que balança num gol de verdade, efeito de gol e som)', 'teste-estadio.mjs'],

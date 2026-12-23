@@ -16,7 +16,7 @@
 // acento (cachecol, na cor do time). Os pesos já vêm multiplicados pela cobertura: os mipmaps (média)
 // continuam certos e o shader troca as cores por torcedor sem textura nova.
 import { ESTADIO } from '../config.js';
-import { ARQ_GOLACO, gradeGolaco } from './cadeiras-dados.js';
+import { ARQ_GOLACO, gradeGolaco } from './cadeiras-golaco.js';
 
 // as medidas das arquibancadas do Estádio Golaço (a fonte é a grade das cadeiras: render/cadeiras-dados.js)
 export const ARQUIBANCADA = ARQ_GOLACO;

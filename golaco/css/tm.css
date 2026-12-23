@@ -13,12 +13,14 @@
    Peça nova de interface no modo TM: usar as variáveis --tm-*. */
 
 /* Inter (OFL; a mesma do Total Match). Família com nome PRÓPRIO: a "Inter" do .faixa-subst do GOLAÇO (estilo.css) não
-   pode passar a baixar esta fonte sem ?tm. Só baixa quando alguma regra de html.tm a usa. */
-@font-face { font-family: 'Inter TM'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/tm/fontes/inter-400.woff2') format('woff2'); }
-@font-face { font-family: 'Inter TM'; font-style: normal; font-weight: 600; font-display: swap; src: url('../assets/tm/fontes/inter-600.woff2') format('woff2'); }
-@font-face { font-family: 'Inter TM'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/tm/fontes/inter-700.woff2') format('woff2'); }
-@font-face { font-family: 'Inter TM'; font-style: normal; font-weight: 800; font-display: swap; src: url('../assets/tm/fontes/inter-800.woff2') format('woff2'); }
-@font-face { font-family: 'Inter TM'; font-style: normal; font-weight: 900; font-display: swap; src: url('../assets/tm/fontes/inter-900.woff2') format('woff2'); }
+   pode passar a baixar esta fonte sem ?tm. Só baixa quando alguma regra de html.tm a usa. UM arquivo só, a Inter variável (item
+   152: 47 KB no lugar de 5 de ~24 KB, os mesmos contornos a ≤ 1/2048 do corpo): cada face com o peso dela — o navegador desenha
+   no peso declarado —, e o peso sem face (500) cai no vizinho, como antes. */
+@font-face { font-family: 'Inter TM'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/tm/fontes/inter-var.woff2') format('woff2'); }
+@font-face { font-family: 'Inter TM'; font-style: normal; font-weight: 600; font-display: swap; src: url('../assets/tm/fontes/inter-var.woff2') format('woff2'); }
+@font-face { font-family: 'Inter TM'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/tm/fontes/inter-var.woff2') format('woff2'); }
+@font-face { font-family: 'Inter TM'; font-style: normal; font-weight: 800; font-display: swap; src: url('../assets/tm/fontes/inter-var.woff2') format('woff2'); }
+@font-face { font-family: 'Inter TM'; font-style: normal; font-weight: 900; font-display: swap; src: url('../assets/tm/fontes/inter-var.woff2') format('woff2'); }
 
 html.tm {
   /* as cores do Total Match (para peças novas) */

@@ -1374,7 +1374,9 @@ if (!SO_GOL && !SO_FOT && !SO_FORRO) {
   // abre uma página do celular Média de dia, parada (relógio manual), com a máscara pronta; `est` = a chave do estádio (null = o Golaço)
   async function pagina(est, extra = '') {
     const ab = await abrir({ largura: 844, altura: 390, dpr: 2, toque: true });
-    let url = `${srv.url}?q=media&toque=1&semente=7&hora=dia&replay=0&comemoracao=0&prejogo=0${extra}`;
+    // (item 152: ?substituicao=1 = a placa do quarto árbitro desde o pronto; sob demanda, a textura dela chegava só na página que demora
+    // mais — a da máscara em fatias — e contava como mais uma no 16h)
+    let url = `${srv.url}?q=media&toque=1&semente=7&hora=dia&replay=0&comemoracao=0&prejogo=0&substituicao=1${extra}`;
     if (est) {
       await ab.contexto.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch (_) { /* nada */ } }, ['tm3d:pedido:sombra', JSON.stringify({ ...PED_A, id: 'sombra', edicao: 'pro', home: { ...PED_A.home, stadium: ESTADIOS.estadios[est].nome } })]);
       url += '&tm=sombra';
