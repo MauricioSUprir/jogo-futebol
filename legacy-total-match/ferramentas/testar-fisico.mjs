@@ -43,10 +43,6 @@ const META_IMC = [22, 23.5], META_IMC_DP = [1.0, 1.7];
 const GRUPO = { LD: "LD/LE", LE: "LD/LE", ME: "ME/MD", MD: "ME/MD", PE: "PE/PD", PD: "PE/PD" };
 const H_MIN = 155, H_MAX = 210, M_MIN = 50, M_MAX = 110, IMC_MIN = 18, IMC_MAX = 30;
 
-/* os dados corrigidos de propósito (F6 contra a main): "<liga>/<clube>/<jogador>". O Ben Davies do Tottenham tinha a idade, a
-   nota, o valor e a seleção de outro Ben Davies (inglês, de 1995); o do Tottenham é o galês de 24/04/1993 (23/12) */
-const CORRIGIDOS = ["en/Tottenham/Ben Davies"];
-
 /* ---------- o carregador: o data.js num vm (o TM.storage falso), com ou sem o assets/fisico.js ---------- */
 function carrega(raiz, ed, { fisico = true, store = {}, troca = null, tm3d = false } = {}) {
   const ctx = { console, Math, Date, JSON, Promise, setTimeout, clearTimeout };
@@ -262,24 +258,15 @@ bloco("F5", "as distribuições por posição: o sorteio contra a tabela, a tabe
 bloco("F6", "o mundo só muda na altura e no peso (o rng anda igual)", (ok, nota) => {
   const store = { customClub: { slotClubId: "br-3", name: "Meu Clube", short: "MEU", level: 70, nation: "Brazil" },
     edits: { created: [{ clubId: "br-5", name: "Criado Um", pos: "FW", overall: 72, age: 20 }, { clubId: "en-2", name: "Criado Dois", pos: "GK", overall: 70, age: 30 }] } };
-  // os DADOS corrigidos de propósito (só na comparação com a main): o jogador e as seleções de antes e de agora dele ficam
-  // de fora; o resto do mundo tem de sair igual, número por número (o rng anda igual)
-  const compara = (rot, A, B, alturaIgual, corrigidos = []) => {
+  const compara = (rot, A, B, alturaIgual) => {
     let dif = 0, difH = 0;
     ok(Object.keys(A.playersById).join() === Object.keys(B.playersById).join(), `${rot}: outros jogadores`);
-    const fora = new Set(), selecoes = new Set();
-    for (const W of [A, B]) for (const c of W.clubs) for (const id of c.playerIds) {
-      const p = W.playersById[id];
-      if (corrigidos.includes(`${c.leagueId}/${c.name}/${p.name}`)) { fora.add(id); selecoes.add(p.nationId); }
-    }
-    const semSel = W => sem(W.nations.map(n => (selecoes.has(n.id) ? { ...n, players: null } : n)));
     for (const k of Object.keys(A.playersById)) {
-      if (fora.has(k)) continue;
       if (sem(A.playersById[k]) !== sem(B.playersById[k]) && ++dif <= 3) ok(false, `${rot}: ${k} mudou fora da altura/peso`);
       if (alturaIgual && (A.playersById[k].height !== B.playersById[k].height || A.playersById[k].weight !== B.playersById[k].weight) && ++difH <= 3) ok(false, `${rot}: ${k} altura/peso diferentes`);
     }
     ok(dif === 0, `${rot}: ${dif} jogadores mudaram fora da altura/peso`);
-    ok(sem(A.clubs) === sem(B.clubs) && sem(A.leagues) === sem(B.leagues) && semSel(A) === semSel(B), `${rot}: clubes, ligas ou seleções mudaram`);
+    ok(sem(A.clubs) === sem(B.clubs) && sem(A.leagues) === sem(B.leagues) && sem(A.nations) === sem(B.nations), `${rot}: clubes, ligas ou seleções mudaram`);
     return Object.keys(A.playersById).length;
   };
   let n = 0;
@@ -306,12 +293,10 @@ bloco("F6", "o mundo só muda na altura e no peso (o rng anda igual)", (ok, nota
     } catch (e) { base = null; }
   }
   if (base) {
-    // o sorteio de antes só é o da main numa main de antes do físico real (o #665); com o físico já nela, o mundo inteiro é o dela
-    const comFisico = fs.readFileSync(path.join(base, "js/data.js"), "utf8").includes("FISICO_POS");
     for (const ed of ["pro", "public"]) {
       const M = carrega(base, ed, { fisico: false }).TM.data.world();
-      n += compara(`${ed} × a main`, M, MUNDO[ed], false, CORRIGIDOS);
-      if (!comFisico) compara(`${ed} × a main (o sorteio de antes = o da main)`, M, antes[ed], true, CORRIGIDOS);
+      n += compara(`${ed} × a main`, M, MUNDO[ed], false);
+      compara(`${ed} × a main (o sorteio de antes = o da main)`, M, antes[ed], true);
     }
     nota(`${n} jogadores comparados; contra a main ${opt("--base", null) ? "(--base)" : "(git origin/main)"} também`);
   } else nota(`${n} jogadores comparados; sem a main (sem git nem --base)`);

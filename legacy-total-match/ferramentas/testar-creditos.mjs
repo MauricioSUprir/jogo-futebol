@@ -18,7 +18,7 @@
      K8 (item 146) os fundos do menu (st-<número>.jpg, fotos do Pexels): cada arquivo com a linha — o autor, a licença e a página
         da foto no Pexels com o MESMO número do arquivo — e cada linha com o arquivo (antes: 10 de 10 sem linha)
    As fotos que faltavam (23/12; as fotos novas e as erradas que saíram: ferramentas/fotos/):
-     K9 o autor de VERDADE em toda linha de imagem (antes, na 8803d5e9: 249 sem ele — o CSS do modelo Creator, "autor no Commons",
+     K9 o autor de VERDADE em toda linha de imagem (antes, na 8803d5e9: 252 sem ele — o CSS do modelo Creator, "autor no Commons",
         "ver página", "-", "Unknown author" repetido, só um endereço; e 4 linhas quebradas ao meio), a licença livre e a página do
         arquivo também nos técnicos, nos estádios e nos avatares
      K10 todo clube e toda seleção da edição pro com o escudo e todo clube com a foto do estádio, ou com o motivo escrito em
