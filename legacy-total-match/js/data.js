@@ -2472,7 +2472,7 @@
       {n:"Julián López",num:5,p:"MF",q:"VOL",a:26,o:70,t:75,v:800000,nat:"Argentina"},
       {n:"César Pérez",num:8,p:"MF",q:"VOL",a:24,o:68,t:69,v:3000000,nat:"Chile"},
       {n:"Aarón Molinas",num:10,p:"MF",q:"MEI",a:26,o:73,t:74,v:3500000,nat:"Argentina"},
-      {n:"Santiago Sosa",num:15,p:"MF",q:"VOL",a:27,o:76,t:78,v:2000000,nat:"Argentina"},
+      {n:"Santiago Sosa",num:15,p:"MF",q:"VOL",a:27,o:76,t:78,v:2000000,nat:"Argentina",x:"br/Vasco da Gama"},
       {n:"Ayrton Portillo",num:16,p:"DF",q:"LD",a:26,o:62,t:66,v:1000000,nat:"Argentina"},
       {n:"Agustín Hausch",num:17,p:"FW",q:"CA",a:23,o:61,t:65,v:400000,nat:"Argentina"},
       {n:"David Barbona",num:19,p:"MF",q:"MEI",a:31,o:70,t:70,v:450000,nat:"Argentina"},
@@ -2684,7 +2684,7 @@
       {n:"Agustín Cardozo",num:30,p:"MF",q:"VOL",a:29,o:71,t:74,v:2500000,nat:"Argentina"},
       {n:"Tomás Guidara",num:33,p:"DF",q:"LD",a:30,o:69,t:69,v:1200000,nat:"Argentina"},
       {n:"Ronaldo Dejesús",num:35,p:"DF",q:"ZAG",a:25,o:70,t:73,v:1300000,nat:"Paraguay"},
-      {n:"Thomás De Martis",num:37,p:"FW",q:"CA",a:18,o:64,t:72,v:2000000,nat:"Argentina"},
+      {n:"Thomás De Martis",num:37,p:"FW",q:"CA",a:18,o:64,t:72,v:2000000,nat:"Argentina",x:"it/Parma"},
       {n:"Lucas Acosta",num:38,p:"GK",q:"GOL",a:31,o:58,t:65,v:50000,nat:"Argentina"},
       {n:"Lucas Besozzi",num:77,p:"MF",q:"ME",a:23,o:68,t:72,v:350000,nat:"Argentina"},
       {n:"Allan Wlk",num:20,p:"FW",q:"CA",a:23,o:66,t:70,v:14000000,nat:"Paraguay"},
@@ -3012,7 +3012,7 @@
     "be/Antwerp": [
       {n:"Yuto Tsunashima",num:4,p:"DF",q:"ZAG",a:26,o:62,t:66,v:1500000,nat:"Japan"},
       {n:"Daam Foulon",num:5,p:"MF",q:"ME",a:27,o:72,t:72,v:3500000,nat:"Belgium"},
-      {n:"Anthony Valencia",num:7,p:"MF",q:"MD",a:23,o:74,t:78,v:6000000,nat:"Ecuador"},
+      {n:"Anthony Valencia",num:7,p:"MF",q:"MD",a:23,o:74,t:78,v:6000000,nat:"Ecuador",x:"br/Flamengo"},
       {n:"Michael Frey",num:9,p:"FW",q:"CA",a:32,o:70,t:70,v:400000,nat:"Switzerland"},
       {n:"Geoffry Hairemans",num:11,p:"MF",q:"MEI",a:34,o:70,t:70,v:800000,nat:"Belgium"},
       {n:"Xander Dierckx",num:14,p:"MF",q:"MC",a:17,o:63,t:72,v:3000000,nat:"Belgium"},
@@ -3166,7 +3166,7 @@
       {n:"Benjamin Tahirović",num:4,p:"MF",q:"VOL",a:23,o:67,t:71,v:4500000,nat:"Bosnia"},
       {n:"Christiaan Ravych",num:5,p:"DF",q:"ZAG",a:24,o:70,t:75,v:2500000,nat:"Belgium"},
       {n:"Matte Smets",num:6,p:"DF",q:"ZAG",a:22,o:76,t:82,v:10000000,nat:"Belgium"},
-      {n:"Jarne Steuckers",num:7,p:"MF",q:"MD",a:24,o:75,t:78,v:8000000,nat:"Belgium"},
+      {n:"Jarne Steuckers",num:7,p:"MF",q:"MD",a:24,o:75,t:78,v:8000000,nat:"Belgium",x:"de2/VfL Bochum"},
       {n:"Bryan Heynen",num:8,p:"MF",q:"VOL",a:29,o:78,t:78,v:8500000,nat:"Belgium"},
       {n:"Junya Itō",num:10,p:"MF",q:"MD",a:33,o:77,t:77,v:3000000,nat:"Japan"},
       {n:"Jeppe Erenbjerg",num:11,p:"MF",q:"MEI",a:26,o:71,t:77,v:4000000,nat:"Denmark"},
@@ -3229,7 +3229,7 @@
       {n:"Ibrahima Cissé",num:75,p:"FW",q:"CA",a:19,o:61,t:69,v:1000000},
       {n:"Pieter Gerkens",p:"MF",q:"MC",a:26,o:61,t:63,v:800000},
       {n:"Hatim Es-Saoubi",p:"DF",q:"ZAG",a:29,o:63,t:65,v:600000},
-      {n:"Wout Asselman",num:62,p:"MF",q:"VOL",a:25,o:60,t:62,v:500000},
+      {n:"Wout Asselman",num:62,p:"MF",q:"VOL",a:25,o:60,t:62,v:500000,x:"nl/SC Cambuur"},
       {n:"René Vanden Borre",num:50,p:"GK",q:"GOL",a:21,o:61,t:69,v:900000},
       {n:"Ferre Van Herrewege",num:52,p:"GK",q:"GOL",a:21,o:60,t:68,v:600000},
       {n:"Hannes Vernemmen",num:54,p:"DF",q:"LE",a:20,o:61,t:69,v:1000000},
@@ -3438,7 +3438,7 @@
       {n:"Shion Shinkawa",num:99,p:"MF",q:"MEI",a:19,o:58,t:67,v:800000,nat:"Japan"},
       {n:"Hugo Lambotte",num:0,p:"DF",q:"ZAG",a:24,o:60,t:65,v:750000,nat:"Belgium"},
       {n:"Adam Nhaili",num:0,p:"MF",q:"MEI",a:21,o:57,t:64,v:450000,nat:"Belgium"},
-      {n:"Andrés Ferrari",num:0,p:"FW",q:"CA",a:23,o:67,t:71,v:2500000,nat:"Uruguay"},
+      {n:"Andrés Ferrari",num:0,p:"FW",q:"CA",a:23,o:67,t:71,v:2500000,nat:"Uruguay",x:"es2/Sporting Gijón"},
       {n:"Kōta Takai",num:4,p:"DF",q:"ZAG",a:22,o:72,t:78,v:17000000,nat:"Japan"}
     ],
     "be/Standard Liège": [
@@ -3782,7 +3782,7 @@
       {n:"Lucas Ronier",num:11,p:"FW",q:"PD",a:21,o:72,t:73,v:3500000,nat:"Brazil"},
       {n:"Keiller",num:13,p:"GK",q:"GOL",a:29,o:69,t:71,v:500000,nat:"Brazil"},
       {n:"Alejandro Ararat",num:15,p:"MF",q:"MEI",a:26,o:70,t:72,v:3000000,nat:"Colombia"},
-      {n:"João Almeida",num:16,p:"DF",q:"ZAG",a:20,o:70,t:73,v:3500000,nat:"Brazil"},
+      {n:"João Almeida",num:16,p:"DF",q:"ZAG",a:20,o:70,t:73,v:3500000,nat:"Brazil",x:"fr/Le Mans"},
       {n:"Brian Ocampo",num:17,p:"FW",q:"PE",a:27,o:72,t:73,v:3500000,nat:"Uruguay"},
       {n:"Paulo Roberto",num:18,p:"FW",q:"CA",a:26,o:71,t:73,v:3500000,nat:"Brazil"},
       {n:"Sebastián Gómez",num:19,p:"MF",q:"VOL",a:30,o:73,t:73,v:2000000,nat:"Colombia"},
@@ -3828,7 +3828,7 @@
       {n:"Lucas Romero",num:29,p:"MF",q:"VOL",a:32,o:76,t:76,v:2500000,nat:"Argentina"},
       {n:"Jonathan Jesus",num:34,p:"DF",q:"ZAG",a:22,o:73,t:77,v:5500000,nat:"Brazil"},
       {n:"Rhuan Gabriel",num:40,p:"MF",q:"MC",a:20,o:70,t:78,v:5000000,nat:"Brazil"},
-      {n:"Léo Aragão",num:41,p:"GK",q:"GOL",a:24,o:69,t:77,v:800000,nat:"Brazil"},
+      {n:"Léo Aragão",num:41,p:"GK",q:"GOL",a:24,o:69,t:77,v:800000,nat:"Brazil",x:"br2/Avaí"},
       {n:"João Marcelo",num:43,p:"DF",q:"ZAG",a:26,o:74,t:77,v:3000000,nat:"Brazil"},
       {n:"Vitor Lamounier",num:51,p:"GK",q:"GOL",a:20,o:67,t:75,v:2500000,nat:"Brazil"},
       {n:"Rayan Lelis",num:57,p:"FW",q:"CA",a:19,o:71,t:80,v:6000000,nat:"Brazil"},
@@ -3993,8 +3993,8 @@
       {n:"Wallisson",num:80,p:"MF",q:"VOL",a:28,o:72,t:74,v:900000,nat:"Brazil"},
       {n:"Thomazella",num:90,p:"GK",q:"GOL",a:36,o:63,t:71,v:1000000,nat:"Brazil"},
       {n:"Luiz Silva",num:35,p:"DF",q:"ZAG",a:20,o:63,t:71,v:2000000,nat:"Brazil"},
-      {n:"Renato Marques",num:0,p:"FW",q:"PD",a:22,o:72,t:77,v:5000000,nat:"Brazil"},
-      {n:"Rodrigo Rodrigues",num:0,p:"FW",q:"CA",a:26,o:70,t:70,v:3000000,nat:"Brazil"},
+      {n:"Renato Marques",num:0,p:"FW",q:"PD",a:22,o:72,t:77,v:5000000,nat:"Brazil",x:"br/Coritiba"},
+      {n:"Rodrigo Rodrigues",num:0,p:"FW",q:"CA",a:26,o:70,t:70,v:3000000,nat:"Brazil",x:"br2/Cuiabá"},
       {n:"Zé Roberto",num:9,p:"FW",q:"CA",a:32,o:65,t:68,v:14000000,nat:"Brazil"},
       {n:"André Luis",num:99,p:"FW",q:"PD",a:29,o:65,t:65,v:550000,nat:"Brazil"},
       {n:"Edson Carioca",num:95,p:"FW",q:"CA",a:23,o:65,t:70,v:1500000}
@@ -4292,7 +4292,7 @@
       {n:"Maximilian Ullmann",num:31,p:"DF",q:"LE",a:30,o:66,t:66,v:350000,nat:"Austria"},
       {n:"Allan Arigoni",num:34,p:"DF",q:"LD",a:27,o:63,t:64,v:200000,nat:"Switzerland"},
       {n:"Bujar Pllana",num:44,p:"DF",q:"ZAG",a:24,o:58,t:67,v:600000,nat:"Albania"},
-      {n:"Loris Giandomenico",num:51,p:"DF",q:"LE",a:21,o:54,t:61,v:200000,nat:"Switzerland"},
+      {n:"Loris Giandomenico",num:51,p:"DF",q:"LE",a:21,o:54,t:61,v:200000,nat:"Switzerland",x:"de2/Greuther Fürth"},
       {n:"Dominik Papic",num:55,p:"MF",q:"MC",a:19,o:58,t:67,v:150000,nat:"Switzerland"},
       {n:"Denis Sahin",num:56,p:"MF",q:"MC",a:19,o:58,t:67,v:200000,nat:"Switzerland"},
       {n:"Nico Rissi",num:57,p:"DF",q:"LE",a:19,o:58,t:67,v:200000,nat:"Switzerland"},
@@ -4580,7 +4580,7 @@
       {n:"Samuel Essende",num:99,p:"FW",q:"CA",a:28,o:74,t:74,v:2500000,nat:"DR Congo"},
       {n:"Ruben Salchli",num:0,p:"GK",q:"GOL",a:22,o:58,t:64,v:350000,nat:"Switzerland"},
       {n:"Stevan Raicevic",num:0,p:"DF",q:"ZAG",a:22,o:60,t:66,v:800000,nat:"Switzerland"},
-      {n:"Ebrima Colley",num:0,p:"FW",q:"PE",a:26,o:66,t:66,v:1500000,nat:"The Gambia"},
+      {n:"Ebrima Colley",num:0,p:"FW",q:"PE",a:26,o:66,t:66,v:1500000,nat:"The Gambia",x:"tr/Konyaspor"},
       {n:"Elio Rufener",num:0,p:"MF",q:"MC",a:22,o:58,t:64,v:500000,nat:"Switzerland"},
       {n:"Herba Guirassy",num:12,p:"MF",q:"MC",a:25,o:68,t:70,v:1400000}
     ],
@@ -4930,7 +4930,7 @@
       {n:"Patrick Preciado",num:19,p:"FW",q:"PD",a:24,o:65,t:70,v:100000,nat:"Colombia"},
       {n:"Yeison Tolosa",num:22,p:"MF",q:"MEI",a:27,o:62,t:64,v:50000,nat:"Colombia"},
       {n:"Yéiler Góez",num:23,p:"MF",q:"MC",a:26,o:64,t:66,v:500000,nat:"Colombia"},
-      {n:"Luis Marquínez",num:24,p:"GK",q:"GOL",a:23,o:67,t:71,v:1500000,nat:"Colombia"},
+      {n:"Luis Marquínez",num:24,p:"GK",q:"GOL",a:23,o:67,t:71,v:1500000,nat:"Colombia",x:"co/Atlético Nacional"},
       {n:"Hervin Goyes",num:27,p:"DF",q:"LE",a:26,o:65,t:69,v:850000,nat:"Colombia"},
       {n:"Santiago Córdoba",num:29,p:"FW",q:"CA",a:23,o:65,t:69,v:350000,nat:"Colombia"},
       {n:"David Guerrero",num:30,p:"MF",q:"MC",a:20,o:57,t:65,v:500000,nat:"Colombia"},
@@ -5336,7 +5336,7 @@
       {n:"Marius Wolf",num:27,p:"DF",q:"LD",a:31,o:75,t:75,v:2500000,nat:"Germany"},
       {n:"Anton Kade",num:30,p:"MF",q:"MD",a:22,o:70,t:76,v:7000000,nat:"Germany"},
       {n:"Fabian Rieder",num:32,p:"MF",q:"MEI",a:24,o:74,t:78,v:12000000,nat:"Switzerland"},
-      {n:"Nathanaël Mbuku",num:34,p:"MF",q:"MD",a:24,o:70,t:73,v:6500000,nat:"DR Congo"},
+      {n:"Nathanaël Mbuku",num:34,p:"MF",q:"MD",a:24,o:70,t:73,v:6500000,nat:"DR Congo",x:"be/Sint-Truiden"},
       {n:"Juma Bah",num:35,p:"DF",q:"ZAG",a:20,o:72,t:80,v:10000000,nat:"Sierra Leone"},
       {n:"Tim Schnitzer",num:37,p:"MF",q:"VOL",a:18,o:59,t:67,v:500000,nat:"Germany"},
       {n:"Uchenna Ogundu",num:39,p:"FW",q:"CA",a:20,o:64,t:77,v:4000000,nat:"Germany"},
@@ -5584,7 +5584,7 @@
       {n:"Natnael Abraha",num:29,p:"DF",q:"LD",a:21,o:61,t:68,v:400000,nat:"Germany"},
       {n:"Cajetan Lenz",num:32,p:"MF",q:"VOL",a:20,o:60,t:68,v:10000000,nat:"Germany"},
       {n:"Vladimír Coufal",num:34,p:"DF",q:"LD",a:34,o:73,t:73,v:2500000,nat:"Czech Republic"},
-      {n:"Arthur Chaves",num:35,p:"DF",q:"ZAG",a:25,o:74,t:79,v:13000000,nat:"Brazil"},
+      {n:"Arthur Chaves",num:35,p:"DF",q:"ZAG",a:25,o:74,t:79,v:13000000,nat:"Brazil",x:"br/Botafogo"},
       {n:"Lúkas Petersson",num:36,p:"GK",q:"GOL",a:22,o:64,t:70,v:600000,nat:"Iceland"},
       {n:"Luca Philipp",num:37,p:"GK",q:"GOL",a:26,o:68,t:71,v:750000,nat:"Germany"},
       {n:"Mats Rots",num:39,p:"DF",q:"LE",a:20,o:67,t:75,v:12000000,nat:"Netherlands"}
@@ -5826,7 +5826,7 @@
       {n:"Kenny Quetant",num:19,p:"FW",q:"CA",a:20,o:63,t:70,v:3000000,nat:"France"},
       {n:"Chuki",num:20,p:"MF",q:"MEI",a:22,o:70,t:77,v:8000000,nat:"Spain"},
       {n:"Dawid Kownacki",num:21,p:"FW",q:"CA",a:29,o:72,t:72,v:1500000,nat:"Poland"},
-      {n:"Julián Malatini",num:22,p:"DF",q:"ZAG",a:25,o:69,t:72,v:3500000,nat:"Argentina"},
+      {n:"Julián Malatini",num:22,p:"DF",q:"ZAG",a:25,o:69,t:72,v:3500000,nat:"Argentina",x:"us/FC Cincinnati"},
       {n:"Dariusz Stalmach",num:23,p:"MF",q:"MC",a:20,o:61,t:68,v:1500000,nat:"Poland"},
       {n:"Markus Kolke",num:25,p:"GK",q:"GOL",a:36,o:67,t:67,v:300000,nat:"Germany"},
       {n:"Cedric Itten",num:26,p:"FW",q:"CA",a:29,o:70,t:70,v:1800000,nat:"Switzerland"},
@@ -5861,7 +5861,7 @@
       {n:"Ederson Quiñónez",num:28,p:"FW",q:"PE",a:22,o:62,t:68,v:600000,nat:"Ecuador"},
       {n:"Luis Arroyo",num:29,p:"MF",q:"MEI",a:30,o:63,t:69,v:300000,nat:"Ecuador"},
       {n:"Byron Carabali",num:31,p:"DF",q:"ZAG",a:20,o:58,t:66,v:125000,nat:"Ecuador"},
-      {n:"Snayder Porozo",num:33,p:"FW",q:"PE",a:22,o:67,t:73,v:2500000,nat:"Ecuador"},
+      {n:"Snayder Porozo",num:33,p:"FW",q:"PE",a:22,o:67,t:73,v:2500000,nat:"Ecuador",x:"be/Antwerp"},
       {n:"Alex Zova",num:37,p:"DF",q:"LD",a:20,o:58,t:66,v:600000,nat:"Ecuador"},
       {n:"Virgilio Olaya",num:55,p:"DF",q:"ZAG",a:20,o:58,t:66,v:600000,nat:"Ecuador"},
       {n:"Maverick Vera",num:57,p:"FW",q:"PD",a:20,o:59,t:67,v:150000,nat:"Ecuador"},
@@ -5909,7 +5909,7 @@
       {n:"Anthony Alvarez",num:7,p:"FW",q:"PE",a:27,o:67,t:68,v:50000,nat:"Ecuador"},
       {n:"Iván Molinas",num:8,p:"MF",q:"MEI",a:27,o:68,t:69,v:400000,nat:"Argentina"},
       {n:"Franco Ayunta",num:9,p:"FW",q:"CA",a:23,o:64,t:66,v:350000,nat:"Argentina"},
-      {n:"Erick Mendoza",num:10,p:"FW",q:"PD",a:26,o:64,t:66,v:1500000,nat:"Ecuador"},
+      {n:"Erick Mendoza",num:10,p:"FW",q:"PD",a:26,o:64,t:66,v:1500000,nat:"Ecuador",x:"ec/Imbabura"},
       {n:"Franco Perinciolo",num:11,p:"MF",q:"PE",a:29,o:64,t:66,v:150000,nat:"Argentina"},
       {n:"Benjamín Cárdenas",num:13,p:"GK",q:"GOL",a:26,o:62,t:65,v:50000,nat:"Ecuador"},
       {n:"Erick Zuniga",num:14,p:"FW",q:"PE",a:24,o:66,t:70,v:150000,nat:"Ecuador"},
@@ -5925,8 +5925,8 @@
       {n:"Geronimo Heredia",num:34,p:"DF",q:"LD",a:21,o:64,t:71,v:450000,nat:"Argentina"},
       {n:"Luis Castillo",num:40,p:"DF",q:"LE",a:20,o:56,t:64,v:400000,nat:"Ecuador"},
       {n:"Maikel Reyes",num:55,p:"DF",q:"LD",a:20,o:57,t:65,v:250000,nat:"Ecuador"},
-      {n:"Marcos Mejia",num:70,p:"FW",q:"CA",a:20,o:58,t:66,v:600000,nat:"Ecuador"},
-      {n:"Bryan Hernandez",num:77,p:"DF",q:"LD",a:20,o:56,t:64,v:100000,nat:"Ecuador"},
+      {n:"Marcos Mejia",num:70,p:"FW",q:"CA",a:20,o:58,t:66,v:600000,nat:"Ecuador",x:"ec/Barcelona SC"},
+      {n:"Bryan Hernandez",num:77,p:"DF",q:"LD",a:20,o:56,t:64,v:100000,nat:"Ecuador",x:"ec/El Nacional"},
       {n:"Kevin Ushiña",num:78,p:"FW",q:"PE",a:20,o:57,t:65,v:350000,nat:"Ecuador"},
       {n:"Leao Tenorio",num:99,p:"FW",q:"CA",a:20,o:58,t:66,v:25000,nat:"Ecuador"},
       {n:"Anthony Bedoya",num:32,p:"DF",q:"LD",a:25,o:66,t:69,v:2000000,nat:"Ecuador"},
@@ -6010,14 +6010,14 @@
       {n:"Jean Quiñónez",num:79,p:"DF",q:"ZAG",a:24,o:59,t:67,v:800000,nat:"Ecuador"}
     ],
     "ec/Imbabura": [
-      {n:"Mario Valero",num:1,p:"GK",q:"GOL",a:23,o:63,t:67,v:6000000,nat:"Ecuador"},
+      {n:"Mario Valero",num:1,p:"GK",q:"GOL",a:23,o:63,t:67,v:6000000,nat:"Ecuador",x:"ec/Emelec"},
       {n:"Guillermo Coronel",num:2,p:"DF",q:"ZAG",a:26,o:60,t:62,v:75000,nat:"Paraguay"},
       {n:"Alexander Medina",num:4,p:"MF",q:"VOL",a:26,o:60,t:62,v:4000000,nat:"Ecuador"},
       {n:"Gilmar Cevallos",num:5,p:"MF",q:"VOL",a:26,o:64,t:67,v:8500000,nat:"Ecuador"},
-      {n:"Jonathan Benitez",num:6,p:"MF",q:"MC",a:25,o:66,t:69,v:14000000,nat:"Paraguay"},
+      {n:"Jonathan Benitez",num:6,p:"MF",q:"MC",a:25,o:66,t:69,v:14000000,nat:"Paraguay",x:"py/Sportivo Ameliano"},
       {n:"Leandro Pantoja",num:7,p:"MF",q:"MC",a:26,o:60,t:62,v:4000000,nat:"Ecuador"},
       {n:"Rony Caicedo",num:8,p:"MF",q:"MC",a:24,o:63,t:68,v:9000000,nat:"Ecuador"},
-      {n:"Tono Espinoza",num:10,p:"FW",q:"PD",a:26,o:61,t:63,v:5000000,nat:"Ecuador"},
+      {n:"Tono Espinoza",num:10,p:"FW",q:"PD",a:26,o:61,t:63,v:5000000,nat:"Ecuador",x:"ec/Macará"},
       {n:"Danny Burbano",num:11,p:"MF",q:"MC",a:26,o:60,t:62,v:4000000,nat:"Ecuador"},
       {n:"Micheal Chala",num:13,p:"MF",q:"MC",a:26,o:60,t:62,v:4000000,nat:"Ecuador"},
       {n:"Tomás Lecanda (on loan from CA Tigre)",num:14,p:"DF",q:"ZAG",a:24,o:61,t:63,v:5000000,nat:"Argentina"},
@@ -6094,12 +6094,12 @@
       {n:"Marcelo Weigandt",num:57,p:"DF",q:"LD",a:26,o:69,t:71,v:1700000,nat:"Argentina"},
       {n:"Kevin Minda",num:5,p:"MF",q:"VOL",a:28,o:69,t:73,v:3000000,nat:"Ecuador"},
       {n:"Madison Julio",num:25,p:"MF",q:"MC",a:22,o:65,t:71,v:2000000,nat:"Ecuador"},
-      {n:"Daniel de la Cruz",num:32,p:"DF",q:"LD",a:22,o:69,t:72,v:3000000,nat:"Ecuador"},
-      {n:"Jairón Charcopa",num:0,p:"FW",q:"PD",a:24,o:67,t:70,v:2500000,nat:"Ecuador"},
+      {n:"Daniel de la Cruz",num:32,p:"DF",q:"LD",a:22,o:69,t:72,v:3000000,nat:"Ecuador",x:"pt/Nacional"},
+      {n:"Jairón Charcopa",num:0,p:"FW",q:"PD",a:24,o:67,t:70,v:2500000,nat:"Ecuador",x:"mx/Atlante"},
       {n:"Cristian Tobar",num:99,p:"MF",q:"MC",a:20,o:56,t:64,v:2500000,nat:"Ecuador"}
     ],
     "ec/Libertad": [
-      {n:"Ivan Zambrano",num:7,p:"MF",q:"VOL",a:25,o:67,t:70,v:2500000,nat:"Ecuador"},
+      {n:"Ivan Zambrano",num:7,p:"MF",q:"VOL",a:25,o:67,t:70,v:2500000,nat:"Ecuador",x:"ec/LDU Quito"},
       {n:"Stick Castro",num:8,p:"DF",q:"LD",a:27,o:57,t:59,v:50000,nat:"Ecuador"},
       {n:"Enrique Caicedo",num:6,p:"MF",q:"MC",a:26,o:62,t:64,v:75000,nat:"Ecuador"},
       {n:"Gabriel Cortez",num:10,p:"MF",q:"MEI",a:30,o:70,t:70,v:600000,nat:"Ecuador"},
@@ -6118,7 +6118,7 @@
       {n:"Wagner Bardales",num:54,p:"DF",q:"ZAG",a:20,o:56,t:64,v:350000,nat:"Ecuador"},
       {n:"Cristian Valencia",num:63,p:"MF",q:"VOL",a:20,o:56,t:64,v:200000,nat:"Ecuador"},
       {n:"Johan Estacio",num:66,p:"MF",q:"VOL",a:20,o:56,t:64,v:250000,nat:"Ecuador"},
-      {n:"Vilington Branda",num:70,p:"FW",q:"PD",a:24,o:62,t:65,v:400000,nat:"Ecuador"},
+      {n:"Vilington Branda",num:70,p:"FW",q:"PD",a:24,o:62,t:65,v:400000,nat:"Ecuador",x:"ec/El Nacional"},
       {n:"Carlos Gruezo",num:5,p:"MF",q:"VOL",a:31,o:72,t:72,v:1000000,nat:"Ecuador"},
       {n:"Jhon Cifuente",num:16,p:"FW",q:"CA",a:34,o:62,t:64,v:900000,nat:"Ecuador"},
       {n:"Jawer Guisamano",num:23,p:"MF",q:"MC",a:26,o:62,t:64,v:900000,nat:"Ecuador"}
@@ -6167,7 +6167,7 @@
       {n:"Jostin Alman",num:19,p:"FW",q:"CA",a:26,o:61,t:63,v:300000,nat:"Ecuador"},
       {n:"Josué Chalá",num:20,p:"DF",q:"LE",a:26,o:59,t:61,v:200000,nat:"Ecuador"},
       {n:"Mateo Ortíz",num:21,p:"MF",q:"VOL",a:26,o:60,t:62,v:400000,nat:"Ecuador"},
-      {n:"Alexander Medina",num:23,p:"DF",q:"LD",a:26,o:59,t:61,v:250000,nat:"Ecuador"},
+      {n:"Alexander Medina",num:23,p:"DF",q:"LD",a:26,o:59,t:61,v:250000,nat:"Ecuador",x:"ec/Imbabura"},
       {n:"Octavio Moscarelli",num:24,p:"DF",q:"ZAG",a:28,o:67,t:69,v:300000,nat:"Argentina"},
       {n:"Glendys Mina",num:31,p:"DF",q:"LE",a:22,o:64,t:70,v:200000,nat:"Ecuador"},
       {n:"Anderson Castillo",num:33,p:"FW",q:"PE",a:20,o:56,t:64,v:100000,nat:"Ecuador"},
@@ -6175,7 +6175,7 @@
       {n:"Estefano Pico",num:99,p:"GK",q:"GOL",a:20,o:56,t:64,v:25000,nat:"Ecuador"}
     ],
     "ec/Mushuc Runa": [
-      {n:"Jose Flor",num:2,p:"DF",q:"ZAG",a:27,o:66,t:68,v:300000,nat:"Ecuador"},
+      {n:"Jose Flor",num:2,p:"DF",q:"ZAG",a:27,o:66,t:68,v:300000,nat:"Ecuador",x:"ec/El Nacional"},
       {n:"Nicolás Davila",num:5,p:"MF",q:"VOL",a:30,o:63,t:65,v:350000,nat:"Ecuador"},
       {n:"Tomson Minda",num:7,p:"FW",q:"PD",a:26,o:60,t:62,v:150000,nat:"Ecuador"},
       {n:"Arnaldo Zambrano",num:8,p:"MF",q:"VOL",a:25,o:61,t:63,v:125000,nat:"Ecuador"},
@@ -6242,7 +6242,7 @@
       {n:"Johan Montes",num:17,p:"FW",q:"PD",a:26,o:64,t:66,v:1500000,nat:"Ecuador"},
       {n:"Edwin Mesa",num:23,p:"DF",q:"LD",a:26,o:63,t:65,v:300000,nat:"Ecuador"},
       {n:"Bagner Delgado",num:25,p:"FW",q:"PE",a:22,o:61,t:67,v:250000,nat:"Ecuador"},
-      {n:"Andres Copete",num:27,p:"DF",q:"ZAG",a:27,o:64,t:67,v:1500000,nat:"Colombia"},
+      {n:"Andres Copete",num:27,p:"DF",q:"ZAG",a:27,o:64,t:67,v:1500000,nat:"Colombia",x:"co/Fortaleza CEIF"},
       {n:"Miguel Perea",num:28,p:"FW",q:"CA",a:22,o:61,t:67,v:950000,nat:"Ecuador"},
       {n:"Kener Arce",num:30,p:"MF",q:"VOL",a:38,o:56,t:64,v:50000,nat:"Ecuador"},
       {n:"Edison Carcelén",num:31,p:"DF",q:"ZAG",a:20,o:56,t:64,v:350000,nat:"Ecuador"},
@@ -6365,7 +6365,7 @@
       {n:"Rayan",num:37,p:"FW",q:"PD",a:20,o:73,t:81,v:60000000,nat:"Brazil"},
       {n:"Veljko Milosavljević",num:44,p:"DF",q:"ZAG",a:19,o:70,t:84,v:20000000,nat:"Serbia"},
       {n:"Alex Paulsen",num:13,p:"GK",q:"GOL",a:24,o:71,t:77,v:8500000,nat:"New Zealand"},
-      {n:"Álex Jiménez",num:0,p:"DF",q:"LD",a:21,o:71,t:78,v:15000000,nat:"Spain"}
+      {n:"Álex Jiménez",num:0,p:"DF",q:"LD",a:21,o:71,t:78,v:15000000,nat:"Spain",x:"it/Fiorentina"}
     ],
     "en/Brentford": [
       {n:"Caoimhín Kelleher",num:1,p:"GK",q:"GOL",a:27,o:79,t:81,v:28000000,nat:"Ireland"},
@@ -6639,8 +6639,8 @@
       {n:"Daizen Maeda",num:38,p:"FW",q:"PE",a:29,o:79,t:79,v:13000000,nat:"Japan"},
       {n:"Abdoul Ouattara",num:42,p:"MF",q:"MD",a:20,o:67,t:74,v:15000000,nat:"Ivory Coast"},
       {n:"Jack Clarke",num:47,p:"MF",q:"ME",a:25,o:74,t:76,v:20000000,nat:"England"},
-      {n:"Ben Johnson",num:18,p:"DF",q:"LD",a:26,o:72,t:73,v:10000000,nat:"England"},
-      {n:"Chiedozie Ogbene",num:21,p:"MF",q:"MD",a:29,o:74,t:74,v:12000000,nat:"Ireland"},
+      {n:"Ben Johnson",num:18,p:"DF",q:"LD",a:26,o:72,t:73,v:10000000,nat:"England",x:"en2/Stoke City"},
+      {n:"Chiedozie Ogbene",num:21,p:"MF",q:"MD",a:29,o:74,t:74,v:12000000,nat:"Ireland",x:"en2/Lincoln City"},
       {n:"Cameron Humphreys",num:30,p:"MF",q:"MC",a:22,o:67,t:71,v:6500000,nat:"England"}
     ],
     "en/Leeds United": [
@@ -6730,9 +6730,9 @@
       {n:"Ryan McAidoo",num:56,p:"FW",q:"PD",a:18,o:61,t:68,v:8000000,nat:"England"},
       {n:"Josh Wilson-Esbrand",num:59,p:"DF",q:"LE",a:23,o:68,t:72,v:2500000,nat:"England"},
       {n:"Kaden Braithwaite",num:61,p:"DF",q:"ZAG",a:18,o:65,t:73,v:16000000,nat:"England"},
-      {n:"Jeremy Monga",num:40,p:"MF",q:"MC",a:17,o:62,t:73,v:11000000,nat:"England"},
-      {n:"Kalvin Phillips",num:44,p:"MF",q:"VOL",a:30,o:74,t:74,v:17000000,nat:"England"},
-      {n:"Max Alleyne",num:68,p:"DF",q:"ZAG",a:21,o:64,t:71,v:14000000,nat:"England"},
+      {n:"Jeremy Monga",num:40,p:"MF",q:"MC",a:17,o:62,t:73,v:11000000,nat:"England",x:"en2/Swansea City"},
+      {n:"Kalvin Phillips",num:44,p:"MF",q:"VOL",a:30,o:74,t:74,v:17000000,nat:"England",x:"en2/Sheffield United"},
+      {n:"Max Alleyne",num:68,p:"DF",q:"ZAG",a:21,o:64,t:71,v:14000000,nat:"England",x:"en2/Burnley"},
       {n:"Floyd Samba",num:75,p:"MF",q:"MD",a:20,o:74,t:82,v:7500000},
       {n:"Rico Lewis",num:82,p:"DF",q:"LD",a:20,o:77,t:84,v:2500000}
     ],
@@ -6877,8 +6877,8 @@
       {n:"Antonín Kinský",num:31,p:"GK",q:"GOL",a:23,o:75,t:79,v:15000000,nat:"Czech Republic"},
       {n:"Micky van de Ven",num:37,p:"DF",q:"ZAG",a:25,o:82,t:84,v:40000000,nat:"Netherlands"},
       {n:"Martin Dúbravka",num:39,p:"GK",q:"GOL",a:37,o:77,t:77,v:500000,nat:"Slovakia"},
-      {n:"Guglielmo Vicario",num:1,p:"GK",q:"GOL",a:29,o:82,t:82,v:12000000,nat:"Italy"},
-      {n:"Radu Drăgușin",num:0,p:"DF",q:"ZAG",a:24,o:75,t:78,v:21000000,nat:"Romania"},
+      {n:"Guglielmo Vicario",num:1,p:"GK",q:"GOL",a:29,o:82,t:82,v:12000000,nat:"Italy",x:"it/Juventus"},
+      {n:"Radu Drăgușin",num:0,p:"DF",q:"ZAG",a:24,o:75,t:78,v:21000000,nat:"Romania",x:"it/Fiorentina"},
       {n:"Omar Marmoush",num:22,p:"FW",q:"PE",a:27,o:84,t:85,v:81000000,nat:"Egypt"},
       {n:"Ben Davies",num:33,p:"DF",q:"ZAG",a:33,o:76,t:76,v:2000000,nat:"Wales"},
       {n:"Brandon Austin",num:40,p:"GK",q:"GOL",a:20,o:77,t:85,v:5800000}
@@ -7081,8 +7081,8 @@
       {n:"Rubén Sánchez",num:22,p:"DF",q:"LD",a:25,o:62,t:70,v:1800000,nat:"Spain"},
       {n:"Thomas Lemar",num:18,p:"MF",q:"MC",a:30,o:77,t:77,v:1800000,nat:"France"},
       {n:"Álvaro Padilla",num:30,p:"FW",q:"CA",a:19,o:60,t:69,v:1000000,nat:"Spain"},
-      {n:"Axel Werner",num:0,p:"GK",q:"GOL",a:30,o:67,t:67,v:700000,nat:"Argentina"},
-      {n:"John Chetauya",num:0,p:"DF",q:"ZAG",a:25,o:70,t:74,v:4000000,nat:"Spain"},
+      {n:"Axel Werner",num:0,p:"GK",q:"GOL",a:30,o:67,t:67,v:700000,nat:"Argentina",x:"ar/Rosario Central"},
+      {n:"John Chetauya",num:0,p:"DF",q:"ZAG",a:25,o:70,t:74,v:4000000,nat:"Spain",x:"es2/Mallorca"},
       {n:"Tiziano Perrotta",num:0,p:"FW",q:"CA",a:19,o:58,t:67,v:650000,nat:"Argentina"}
     ],
     "es/Espanyol": [
@@ -7261,9 +7261,9 @@
       {n:"Carlos Sánchez",num:30,p:"DF",q:"LE",a:20,o:62,t:70,v:2000000,nat:"Spain"},
       {n:"Jorge Castellanos",num:33,p:"FW",q:"CA",a:19,o:58,t:67,v:800000,nat:"Spain"},
       {n:"Hugo Pérez",num:38,p:"FW",q:"CA",a:19,o:58,t:67,v:800000,nat:"Spain"},
-      {n:"Jokin Ezkieta",num:0,p:"GK",q:"GOL",a:30,o:71,t:71,v:1500000,nat:"Spain"},
-      {n:"Aritz Aldasoro",num:0,p:"MF",q:"MC",a:27,o:71,t:72,v:4500000,nat:"Spain"},
-      {n:"Diego Díaz",num:0,p:"MF",q:"MEI",a:21,o:57,t:64,v:600000,nat:"Spain"}
+      {n:"Jokin Ezkieta",num:0,p:"GK",q:"GOL",a:30,o:71,t:71,v:1500000,nat:"Spain",x:"es2/Cádiz"},
+      {n:"Aritz Aldasoro",num:0,p:"MF",q:"MC",a:27,o:71,t:72,v:4500000,nat:"Spain",x:"es2/Oviedo"},
+      {n:"Diego Díaz",num:0,p:"MF",q:"MEI",a:21,o:57,t:64,v:600000,nat:"Spain",x:"es2/Andorra"}
     ],
     "es/Rayo Vallecano": [
       {n:"Dani Cárdenas",num:1,p:"GK",q:"GOL",a:29,o:75,t:75,v:1800000,nat:"Spain"},
@@ -7326,7 +7326,7 @@
       {n:"Dani Ceballos",num:25,p:"MF",q:"MC",a:30,o:81,t:81,v:7000000,nat:"Spain"},
       {n:"Manu González",num:31,p:"GK",q:"GOL",a:20,o:58,t:66,v:600000,nat:"Spain"},
       {n:"Álvaro de Pablo",num:40,p:"GK",q:"GOL",a:19,o:57,t:66,v:450000,nat:"Spain"},
-      {n:"Gonzalo Petit",num:0,p:"FW",q:"CA",a:19,o:69,t:77,v:6000000,nat:"Uruguay"}
+      {n:"Gonzalo Petit",num:0,p:"FW",q:"CA",a:19,o:69,t:77,v:6000000,nat:"Uruguay",x:"es2/Cádiz"}
     ],
     "es/Real Madrid": [
       {n:"Thibaut Courtois",num:1,p:"GK",q:"GOL",a:34,o:89,t:89,v:15000000,nat:"Belgium"},
@@ -7666,10 +7666,10 @@
       {n:"Hamza Igamane",num:29,p:"FW",q:"CA",a:23,o:73,t:79,v:10000000,nat:"Morocco"},
       {n:"Soriba Diaoune",num:35,p:"MF",q:"ME",a:19,o:65,t:73,v:4000000,nat:"France"},
       {n:"Maxima Goffi",num:38,p:"DF",q:"ZAG",a:18,o:64,t:72,v:3500000,nat:"France"},
-      {n:"Rafael Fernandes",num:0,p:"DF",q:"ZAG",a:24,o:63,t:68,v:2500000,nat:"Portugal"},
+      {n:"Rafael Fernandes",num:0,p:"DF",q:"ZAG",a:24,o:63,t:68,v:2500000,nat:"Portugal",x:"pt/Marítimo"},
       {n:"Stéphane Noumbissie",num:0,p:"DF",q:"ZAG",a:21,o:65,t:72,v:4000000,nat:"Cameroon"},
-      {n:"Ousmane Touré",num:0,p:"DF",q:"ZAG",a:21,o:64,t:71,v:3500000,nat:"France"},
-      {n:"Félix Correia",num:0,p:"MF",q:"ME",a:25,o:75,t:78,v:11000000,nat:"Portugal"}
+      {n:"Ousmane Touré",num:0,p:"DF",q:"ZAG",a:21,o:64,t:71,v:3500000,nat:"France",x:"fr2/Dunkerque"},
+      {n:"Félix Correia",num:0,p:"MF",q:"ME",a:25,o:75,t:78,v:11000000,nat:"Portugal",x:"es/Sevilla"}
     ],
     "fr/Lorient": [
       {n:"Benjamin Leroy",num:1,p:"GK",q:"GOL",a:37,o:68,t:70,v:100000,nat:"France"},
@@ -7794,7 +7794,7 @@
       {n:"Mohamed Amoura",num:9,p:"FW",q:"CA",a:26,o:80,t:82,v:20000000,nat:"Algeria"},
       {n:"Sofiane Diop",num:10,p:"FW",q:"PE",a:26,o:76,t:77,v:15000000,nat:"Morocco"},
       {n:"Elye Wahi",num:11,p:"FW",q:"CA",a:23,o:75,t:79,v:18000000,nat:"Ivory Coast"},
-      {n:"Victor Orakpo",num:14,p:"FW",q:"CA",a:20,o:60,t:68,v:1000000,nat:"Nigeria"},
+      {n:"Victor Orakpo",num:14,p:"FW",q:"CA",a:20,o:60,t:68,v:1000000,nat:"Nigeria",x:"tr/Gençlerbirliği"},
       {n:"Laurent Abergel",num:19,p:"MF",q:"VOL",a:33,o:75,t:75,v:1500000,nat:"France"},
       {n:"Isak Jansson",num:21,p:"FW",q:"PE",a:24,o:71,t:75,v:4000000,nat:"Sweden"},
       {n:"Issiaga Camara",num:22,p:"MF",q:"VOL",a:21,o:64,t:71,v:250000,nat:"Guinea"},
@@ -7893,7 +7893,7 @@
       {n:"Mahdi Camara",num:45,p:"MF",q:"MC",a:28,o:78,t:78,v:46000000,nat:"France"},
       {n:"Abdelhamid Aït Boudlal",num:48,p:"DF",q:"ZAG",a:20,o:66,t:74,v:19000000,nat:"Morocco"},
       {n:"Kilian Belazzoug",num:60,p:"GK",q:"GOL",a:20,o:62,t:70,v:7000000,nat:"Algeria"},
-      {n:"Jonathan Do Marcolino",num:65,p:"DF",q:"ZAG",a:20,o:63,t:71,v:12000000,nat:"Gabon"},
+      {n:"Jonathan Do Marcolino",num:65,p:"DF",q:"ZAG",a:20,o:63,t:71,v:12000000,nat:"Gabon",x:"fr2/Annecy"},
       {n:"Arnaud Nordin",num:70,p:"MF",q:"MD",a:28,o:73,t:73,v:27000000,nat:"France"},
       {n:"Issa Soumaré",num:90,p:"MF",q:"ME",a:25,o:72,t:74,v:26000000,nat:"Senegal"},
       {n:"Przemysław Frankowski",num:95,p:"DF",q:"LD",a:31,o:75,t:75,v:18000000,nat:"Poland"},
@@ -9334,7 +9334,7 @@
       {n:"Joël Beya",num:0,p:"FW",q:"CA",a:26,o:66,t:68,v:1500000,nat:"Morocco"},
       {n:"Salaheddine Errahouli",num:0,p:"FW",q:"PD",a:26,o:66,t:68,v:500000,nat:"Morocco"},
       {n:"Yazid Faffa",num:0,p:"FW",q:"PE",a:26,o:66,t:68,v:500000,nat:"Morocco"},
-      {n:"Achref Habbassi",num:0,p:"FW",q:"CA",a:24,o:70,t:70,v:3000000,nat:"Tunisia"},
+      {n:"Achref Habbassi",num:0,p:"FW",q:"CA",a:24,o:70,t:70,v:3000000,nat:"Tunisia",x:"ma/Olympic Safi"},
       {n:"Jephte Kitambala",num:0,p:"FW",q:"CA",a:26,o:66,t:68,v:1500000,nat:"Morocco"},
       {n:"Marouane Oujeddou",num:0,p:"FW",q:"PD",a:26,o:66,t:68,v:325000,nat:"Morocco"},
       {n:"Mohamed Jemjami",p:"DF",q:"LD",a:25,o:64,t:68,v:10000000,nat:"Morocco"}
@@ -9347,7 +9347,7 @@
       {n:"Mohammed Archidy",num:6,p:"FW",q:"CA",a:26,o:60,t:62,v:4000000,nat:"Morocco"},
       {n:"Anas Boukram",num:7,p:"MF",q:"MEI",a:27,o:65,t:67,v:10000000,nat:"Morocco"},
       {n:"Taoufik Safsafi",num:8,p:"MF",q:"MC",a:26,o:65,t:67,v:10000000,nat:"Morocco"},
-      {n:"Abderrazak Ennakouss",num:9,p:"FW",q:"PE",a:26,o:61,t:63,v:5000000,nat:"Morocco"},
+      {n:"Abderrazak Ennakouss",num:9,p:"FW",q:"PE",a:26,o:61,t:63,v:5000000,nat:"Morocco",x:"ma/Difaâ El Jadida"},
       {n:"Ahmed Rhailouf",num:11,p:"FW",q:"PD",a:26,o:61,t:63,v:5000000,nat:"Morocco"},
       {n:"Aymane Foutat",num:13,p:"MF",q:"MC",a:26,o:60,t:62,v:4000000,nat:"Morocco"},
       {n:"Redouane Marmouch",num:14,p:"MF",q:"MC",a:28,o:65,t:66,v:9500000,nat:"Morocco"},
@@ -9362,7 +9362,7 @@
       {n:"Mehdi Dabdouby",num:30,p:"FW",q:"CA",a:27,o:64,t:66,v:8500000,nat:"Morocco"},
       {n:"Mehdi El Haddouni",num:31,p:"DF",q:"ZAG",a:20,o:55,t:63,v:2000000,nat:"Morocco"},
       {n:"El Mehdi El Ghaz",num:38,p:"MF",q:"MEI",a:20,o:55,t:63,v:2000000,nat:"Morocco"},
-      {n:"Yasser Ezzine",num:40,p:"DF",q:"ZAG",a:20,o:55,t:63,v:2000000,nat:"Morocco"},
+      {n:"Yasser Ezzine",num:40,p:"DF",q:"ZAG",a:20,o:55,t:63,v:2000000,nat:"Morocco",x:"ma/Olympic Safi"},
       {n:"Youssef Dalouzi",num:77,p:"FW",q:"CA",a:20,o:56,t:64,v:2500000,nat:"Morocco"},
       {n:"Oussama Errahmany",num:90,p:"GK",q:"GOL",a:27,o:65,t:67,v:7000000,nat:"Morocco"},
       {n:"Mourad Abdelwadie",num:99,p:"GK",q:"GOL",a:20,o:55,t:63,v:1000000,nat:"Morocco"}
@@ -9398,12 +9398,12 @@
     "ma/FUS Rabat": [
       {n:"Ayoub Mouddane",num:3,p:"DF",q:"LD",a:26,o:63,t:65,v:1000000,nat:"Morocco"},
       {n:"Anas Serrhat",num:5,p:"MF",q:"VOL",a:29,o:68,t:69,v:700000,nat:"Morocco"},
-      {n:"Mouad Bahsain",num:6,p:"DF",q:"LE",a:26,o:63,t:65,v:1000000,nat:"Morocco"},
+      {n:"Mouad Bahsain",num:6,p:"DF",q:"LE",a:26,o:63,t:65,v:1000000,nat:"Morocco",x:"ma/Hassania Agadir"},
       {n:"Abdessamad Mahir",num:8,p:"MF",q:"MC",a:25,o:68,t:72,v:600000,nat:"Morocco"},
       {n:"Ayoub Mouloua",num:9,p:"FW",q:"PD",a:26,o:69,t:71,v:2500000,nat:"Morocco"},
       {n:"Lamine Diakite",num:11,p:"FW",q:"PE",a:35,o:67,t:70,v:275000,nat:"Ivory Coast"},
       {n:"Mehdi Bellarabi",num:12,p:"GK",q:"GOL",a:26,o:62,t:64,v:600000,nat:"Morocco"},
-      {n:"Aymane Majid",num:13,p:"GK",q:"GOL",a:26,o:67,t:70,v:1500000,nat:"Morocco"},
+      {n:"Aymane Majid",num:13,p:"GK",q:"GOL",a:26,o:67,t:70,v:1500000,nat:"Morocco",x:"ma/COD Meknès"},
       {n:"Amine Souane",num:14,p:"FW",q:"PD",a:26,o:64,t:66,v:900000,nat:"Jordan"},
       {n:"Anas El Makkaoui",num:16,p:"MF",q:"VOL",a:26,o:63,t:65,v:100000,nat:"Morocco"},
       {n:"Hodifa El Mahssani",num:18,p:"DF",q:"ZAG",a:26,o:63,t:65,v:1000000,nat:"Morocco"},
@@ -9483,7 +9483,7 @@
       {n:"Oussama Noureddine",num:6,p:"MF",q:"MEI",a:26,o:65,t:67,v:10000000,nat:"Morocco"},
       {n:"Achraf Harmach",num:8,p:"MF",q:"MC",a:26,o:65,t:67,v:10000000,nat:"Morocco"},
       {n:"Soulyman Allouch",num:11,p:"FW",q:"PE",a:24,o:66,t:68,v:12000000,nat:"Netherlands"},
-      {n:"Oussama Errahmany",num:12,p:"GK",q:"GOL",a:27,o:66,t:68,v:8000000,nat:"Morocco"},
+      {n:"Oussama Errahmany",num:12,p:"GK",q:"GOL",a:27,o:66,t:68,v:8000000,nat:"Morocco",x:"ma/Chabab Mohammédia"},
       {n:"Adil Rhaili",num:13,p:"DF",q:"ZAG",a:35,o:68,t:68,v:8000000,nat:"Morocco"},
       {n:"Salaheddine Chihab",num:16,p:"GK",q:"GOL",a:33,o:69,t:69,v:6000000,nat:"Morocco"},
       {n:"Anas Tahiri",num:19,p:"MF",q:"MEI",a:31,o:70,t:70,v:10000000,nat:"Morocco"},
@@ -9515,7 +9515,7 @@
       {n:"Anas Soufeir",num:2,p:"DF",q:"LD",a:26,o:62,t:64,v:150000,nat:"Morocco"},
       {n:"Walid Atik",num:3,p:"DF",q:"LE",a:26,o:62,t:64,v:900000,nat:"Morocco"},
       {n:"Fred Ngoma",num:4,p:"DF",q:"ZAG",a:28,o:62,t:64,v:900000,nat:"Congo"},
-      {n:"Salaheddine Errahouli",num:5,p:"MF",q:"VOL",a:26,o:63,t:65,v:1000000,nat:"Morocco"},
+      {n:"Salaheddine Errahouli",num:5,p:"MF",q:"VOL",a:26,o:63,t:65,v:1000000,nat:"Morocco",x:"ma/AS FAR"},
       {n:"Sofian El Moudane",num:6,p:"MF",q:"MEI",a:32,o:63,t:65,v:1000000,nat:"France"},
       {n:"Anas Samoudi",num:7,p:"FW",q:"PD",a:26,o:64,t:66,v:25000,nat:"Morocco"},
       {n:"Faraji Karmoune",num:8,p:"MF",q:"MC",a:26,o:63,t:65,v:1000000,nat:"Morocco"},
@@ -9599,7 +9599,7 @@
       {n:"Tahar El Khalej",num:4,p:"DF",q:"ZAG",a:26,o:61,t:63,v:350000,nat:"Portugal"},
       {n:"Yassine El Khalej",num:5,p:"DF",q:"ZAG",a:26,o:61,t:63,v:200000,nat:"Morocco"},
       {n:"Danny",num:6,p:"MF",q:"VOL",a:26,o:62,t:64,v:150000,nat:"Portugal"},
-      {n:"Youness Dahmani",num:7,p:"FW",q:"PE",a:26,o:63,t:65,v:1000000,nat:"Morocco"},
+      {n:"Youness Dahmani",num:7,p:"FW",q:"PE",a:26,o:63,t:65,v:1000000,nat:"Morocco",x:"ma/Raja CA"},
       {n:"Hossam Essadak",num:8,p:"MF",q:"VOL",a:27,o:66,t:68,v:1500000,nat:"Morocco"},
       {n:"Yacine Bammou",num:9,p:"FW",q:"CA",a:34,o:67,t:67,v:200000,nat:"Morocco"},
       {n:"Ahmed Aboulfath",num:11,p:"FW",q:"PD",a:26,o:63,t:65,v:10000,nat:"Morocco"},
@@ -10581,7 +10581,7 @@
       {n:"Robin van Cruijsen",num:0,p:"MF",q:"MEI",a:20,o:67,t:69,v:1200000,nat:"Netherlands"},
       {n:"Joel Ideho",num:0,p:"FW",q:"PE",a:23,o:64,t:68,v:300000,nat:"Netherlands"},
       {n:"Casper Terho",num:0,p:"MF",q:"MD",a:23,o:66,t:70,v:1000000,nat:"Finland"},
-      {n:"Nökkvi Þeyr Þórisson",num:0,p:"FW",q:"CA",a:27,o:69,t:70,v:2500000,nat:"Iceland"},
+      {n:"Nökkvi Þeyr Þórisson",num:0,p:"FW",q:"CA",a:27,o:69,t:70,v:2500000,nat:"Iceland",x:"nl/Telstar"},
       {n:"Mitchell van Bergen",num:0,p:"MF",q:"MD",a:27,o:69,t:70,v:1500000,nat:"Netherlands"},
       {n:"Milan Zonneveld",num:0,p:"FW",q:"CA",a:22,o:64,t:75,v:450000,nat:"Netherlands"},
       {n:"Andrej Kostić",num:0,p:"FW",q:"CA",a:19,o:67,t:75,v:5000000,nat:"Montenegro"},
@@ -10839,7 +10839,7 @@
     "pt/Braga": [
       {n:"Víctor Gómez",num:2,p:"DF",q:"LD",a:26,o:76,t:78,v:10000000,nat:"Spain"},
       {n:"Sikou Niakaté",num:4,p:"DF",q:"ZAG",a:27,o:76,t:78,v:8500000,nat:"Mali"},
-      {n:"Leonardo Lelo",num:5,p:"MF",q:"ME",a:26,o:75,t:77,v:7500000,nat:"Portugal"},
+      {n:"Leonardo Lelo",num:5,p:"MF",q:"ME",a:26,o:75,t:77,v:7500000,nat:"Portugal",x:"es2/Almería"},
       {n:"Vitor Carvalho",num:6,p:"MF",q:"VOL",a:29,o:74,t:74,v:4000000,nat:"Brazil"},
       {n:"Diogo Travassos",num:7,p:"DF",q:"LD",a:22,o:69,t:75,v:6000000,nat:"Portugal"},
       {n:"João Moutinho",num:8,p:"MF",q:"MC",a:40,o:77,t:77,v:500000,nat:"Portugal"},
@@ -11296,7 +11296,7 @@
       {n:"Pedro Sosa",num:21,p:"DF",q:"ZAG",a:26,o:60,t:62,v:600000,nat:"Paraguay"},
       {n:"Walter Gaona",num:22,p:"FW",q:"CA",a:26,o:61,t:63,v:750000,nat:"Paraguay"},
       {n:"Fernando Cáceres",num:23,p:"FW",q:"CA",a:30,o:66,t:66,v:100000,nat:"Paraguay"},
-      {n:"Óscar Romero",num:24,p:"MF",q:"MC",a:34,o:71,t:71,v:125000,nat:"Paraguay"},
+      {n:"Óscar Romero",num:24,p:"MF",q:"MC",a:34,o:71,t:71,v:125000,nat:"Paraguay",x:"ar/Huracán"},
       {n:"Sergio Fretes",num:26,p:"FW",q:"CA",a:22,o:58,t:64,v:500000,nat:"Paraguay"},
       {n:"Diego Acosta",num:27,p:"FW",q:"CA",a:23,o:58,t:64,v:500000,nat:"Paraguay"},
       {n:"Miguel Urquiza",num:28,p:"GK",q:"GOL",a:26,o:65,t:67,v:25000,nat:"Paraguay"},
@@ -11347,7 +11347,7 @@
       {n:"Oscar Noguera",num:6,p:"DF",q:"ZAG",a:26,o:60,t:62,v:4000000,nat:"Paraguay"},
       {n:"Aldo Olmedo",num:7,p:"DF",q:"ZAG",a:26,o:60,t:62,v:4000000,nat:"Paraguay"},
       {n:"Richard Franco",num:8,p:"MF",q:"MEI",a:34,o:61,t:63,v:5000000,nat:"Paraguay"},
-      {n:"Oscar Giménez",num:9,p:"FW",q:"PE",a:26,o:61,t:63,v:5000000,nat:"Paraguay"},
+      {n:"Oscar Giménez",num:9,p:"FW",q:"PE",a:26,o:61,t:63,v:5000000,nat:"Paraguay",x:"py/Sportivo Trinidense"},
       {n:"Victor Matta",num:10,p:"MF",q:"MC",a:36,o:61,t:63,v:5000000,nat:"Paraguay"},
       {n:"Cristhian Aguada",num:11,p:"MF",q:"MC",a:26,o:61,t:63,v:5000000,nat:"Paraguay"},
       {n:"Rubén Escobar",num:12,p:"GK",q:"GOL",a:26,o:58,t:60,v:2000000,nat:"Paraguay"},
@@ -11377,7 +11377,7 @@
       {n:"Alcides Barbotte",num:3,p:"DF",q:"ZAG",a:24,o:61,t:63,v:750000,nat:"Paraguay"},
       {n:"Patricio Tanda",num:5,p:"MF",q:"VOL",a:24,o:65,t:67,v:500000,nat:"Argentina"},
       {n:"Bruno Díaz",num:6,p:"MF",q:"MEI",a:26,o:65,t:67,v:1500000,nat:"Paraguay"},
-      {n:"Agustín Manzur",num:7,p:"MF",q:"MC",a:25,o:68,t:70,v:2500000,nat:"Paraguay"},
+      {n:"Agustín Manzur",num:7,p:"MF",q:"MC",a:25,o:68,t:70,v:2500000,nat:"Paraguay",x:"py/Libertad"},
       {n:"Matías López",num:8,p:"MF",q:"MC",a:26,o:65,t:67,v:750000,nat:"Paraguay"},
       {n:"Jhon Sánchez",num:11,p:"FW",q:"CA",a:27,o:66,t:68,v:1500000,nat:"Venezuela"},
       {n:"Mariano Ramos",num:14,p:"DF",q:"LE",a:22,o:64,t:70,v:1500000,nat:"Argentina"},
@@ -11565,12 +11565,12 @@
       {n:"Sebastián Maldonado",num:15,p:"MF",q:"MC",a:26,o:62,t:64,v:125000,nat:"Paraguay"},
       {n:"Ángel Benítez",num:16,p:"MF",q:"MC",a:30,o:65,t:65,v:750000,nat:"Paraguay"},
       {n:"Brahian Ayala",num:17,p:"FW",q:"CA",a:31,o:65,t:67,v:800000,nat:"Paraguay"},
-      {n:"Sebastián Quintana",num:18,p:"MF",q:"MC",a:26,o:62,t:64,v:900000,nat:"Paraguay"},
+      {n:"Sebastián Quintana",num:18,p:"MF",q:"MC",a:26,o:62,t:64,v:900000,nat:"Paraguay",x:"py/Olimpia"},
       {n:"Rubén Darío Ríos",num:20,p:"MF",q:"MC",a:31,o:66,t:68,v:950000,nat:"Argentina"},
       {n:"Santiago Ocampos",num:22,p:"DF",q:"LD",a:24,o:60,t:62,v:225000,nat:"Paraguay"},
       {n:"Aldo Parra",num:24,p:"FW",q:"CA",a:24,o:60,t:64,v:750000,nat:"Paraguay"},
       {n:"Jonathan Ramos",num:25,p:"FW",q:"PE",a:19,o:58,t:67,v:350000,nat:"Paraguay"},
-      {n:"Lucas Monzón",num:26,p:"DF",q:"ZAG",a:23,o:65,t:69,v:2000000,nat:"Argentina"},
+      {n:"Lucas Monzón",num:26,p:"DF",q:"ZAG",a:23,o:65,t:69,v:2000000,nat:"Argentina",x:"py/Deportivo Recoleta"},
       {n:"Julio Báez",num:27,p:"MF",q:"MC",a:26,o:65,t:69,v:1500000,nat:"Paraguay"},
       {n:"Rodrigo Cáceres",num:29,p:"FW",q:"CA",a:21,o:56,t:63,v:350000,nat:"Paraguay"},
       {n:"Thiago Cáceres",num:30,p:"DF",q:"ZAG",a:20,o:55,t:63,v:250000,nat:"Paraguay"},
@@ -11792,7 +11792,7 @@
       {n:"Vladyslav Shershen",num:44,p:"DF",q:"ZAG",a:20,o:54,t:62,v:50000,nat:"Ukraine"},
       {n:"Daniil Khrypchuk",num:45,p:"DF",q:"ZAG",a:22,o:54,t:62,v:300000,nat:"Ukraine"},
       {n:"Daniil Denysenko",num:47,p:"MF",q:"MEI",a:20,o:55,t:63,v:200000,nat:"Ukraine"},
-      {n:"Valentyn Morhun",num:51,p:"GK",q:"GOL",a:20,o:55,t:63,v:500000,nat:"Ukraine"},
+      {n:"Valentyn Morhun",num:51,p:"GK",q:"GOL",a:20,o:55,t:63,v:500000,nat:"Ukraine",x:"ru/Dynamo Kyiv"},
       {n:"Elias Telles",num:55,p:"MF",q:"VOL",a:20,o:55,t:63,v:900000,nat:"Brazil"},
       {n:"Yuriy Klymchuk",num:70,p:"FW",q:"CA",a:29,o:65,t:67,v:700000,nat:"Ukraine"},
       {n:"Andriy Ponyedyelnik",num:77,p:"DF",q:"LD",a:29,o:54,t:62,v:800000,nat:"Ukraine"},
@@ -11900,7 +11900,7 @@
       {n:"Artur Ryabov",num:16,p:"MF",q:"MC",a:26,o:60,t:62,v:1200000,nat:"Ukraine"},
       {n:"Denys Kuzyk",num:17,p:"MF",q:"PD",a:23,o:65,t:68,v:2000000,nat:"Ukraine"},
       {n:"Yevheniy Pastukh",num:19,p:"MF",q:"MEI",a:22,o:60,t:62,v:1000000,nat:"Ukraine"},
-      {n:"Danylo Kravchuk",num:23,p:"FW",q:"PD",a:25,o:61,t:63,v:750000,nat:"Ukraine"},
+      {n:"Danylo Kravchuk",num:23,p:"FW",q:"PD",a:25,o:61,t:63,v:750000,nat:"Ukraine",x:"ru/Bukovyna Chernivtsi"},
       {n:"Oleh Horin",num:25,p:"DF",q:"ZAG",a:26,o:65,t:68,v:2000000,nat:"Ukraine"},
       {n:"Roman Didyk",num:29,p:"DF",q:"ZAG",a:23,o:65,t:68,v:1500000,nat:"Ukraine"},
       {n:"Talles Brener",num:30,p:"MF",q:"MEI",a:28,o:66,t:70,v:500000,nat:"Brazil"},
@@ -11912,8 +11912,8 @@
       {n:"Mark Assinor",num:90,p:"FW",q:"CA",a:26,o:65,t:69,v:1500000,nat:"Ghana"},
       {n:"Vitaliy Roman",num:93,p:"DF",q:"LE",a:23,o:54,t:62,v:500000,nat:"Ukraine"},
       {n:"Cody David",num:99,p:"FW",q:"CA",a:25,o:65,t:69,v:400000,nat:"Nigeria"},
-      {n:"Illya Putrya",num:0,p:"DF",q:"ZAG",a:28,o:59,t:61,v:500000,nat:"Ukraine"},
-      {n:"Vyacheslav Tankovskyi",num:0,p:"MF",q:"MC",a:31,o:63,t:63,v:550000,nat:"Ukraine"},
+      {n:"Illya Putrya",num:0,p:"DF",q:"ZAG",a:28,o:59,t:61,v:500000,nat:"Ukraine",x:"ru/Bukovyna Chernivtsi"},
+      {n:"Vyacheslav Tankovskyi",num:0,p:"MF",q:"MC",a:31,o:63,t:63,v:550000,nat:"Ukraine",x:"ru/Bukovyna Chernivtsi"},
       {n:"Jewison Bennette",num:0,p:"FW",q:"CA",a:22,o:64,t:70,v:1500000,nat:"Costa Rica"},
       {n:"Bohdan Slyubyk",num:92,p:"DF",q:"LE",a:22,o:60,t:65,v:600000}
     ],
@@ -12869,7 +12869,7 @@
       {n:"Nawaf Al-Habashi",num:77,p:"MF",q:"ME",a:28,o:60,t:69,v:275000,nat:"Saudi Arabia"},
       {n:"Ali Lajami",num:78,p:"DF",q:"ZAG",a:30,o:70,t:70,v:2500000,nat:"Saudi Arabia"},
       {n:"Hassan Al-Tambakti",num:87,p:"DF",q:"ZAG",a:27,o:74,t:75,v:1800000,nat:"Saudi Arabia"},
-      {n:"Abdullah Al-Zaid",num:32,p:"MF",q:"ME",a:20,o:64,t:72,v:3000000,nat:"Saudi Arabia"},
+      {n:"Abdullah Al-Zaid",num:32,p:"MF",q:"ME",a:20,o:64,t:72,v:3000000,nat:"Saudi Arabia",x:"sa/Al-Diriyah"},
       {n:"Abdullah Al-Anazi",num:93,p:"MF",q:"MC",a:20,o:59,t:67,v:800000,nat:"Saudi Arabia"},
       {n:"Hamad Al-Yami",num:88,p:"DF",q:"LD",a:19,o:62,t:70,v:1500000},
       {n:"Suhayb Al-Zaid",num:96,p:"MF",q:"VOL",a:19,o:57,t:72,v:2000000}
@@ -12899,10 +12899,10 @@
       {n:"Steven Bergwijn",num:34,p:"MF",q:"MEI",a:28,o:80,t:80,v:10000000,nat:"Netherlands"},
       {n:"Muath Faqeehi",num:42,p:"DF",q:"LE",a:24,o:62,t:70,v:350000,nat:"Saudi Arabia"},
       {n:"Mohammed Al-Absi",num:50,p:"GK",q:"GOL",a:24,o:55,t:63,v:175000,nat:"Saudi Arabia"},
-      {n:"Stephane Keller",num:3,p:"DF",q:"ZAG",a:25,o:69,t:71,v:2500000,nat:"Cameroon"},
+      {n:"Stephane Keller",num:3,p:"DF",q:"ZAG",a:25,o:69,t:71,v:2500000,nat:"Cameroon",x:"be/Beveren"},
       {n:"Fawaz Al-Sqoor",num:37,p:"DF",q:"LD",a:30,o:62,t:70,v:1500000,nat:"Saudi Arabia"},
       {n:"Mohammed Fallatah",num:41,p:"MF",q:"MC",a:20,o:63,t:71,v:2000000,nat:"Saudi Arabia"},
-      {n:"Unai Hernández",num:0,p:"MF",q:"MEI",a:21,o:66,t:72,v:2500000,nat:"Spain"},
+      {n:"Unai Hernández",num:0,p:"MF",q:"MEI",a:21,o:66,t:72,v:2500000,nat:"Spain",x:"es2/Girona"},
       {n:"Rakan Al-Kaabi",num:60,p:"MF",q:"MC",a:26,o:64,t:64,v:1000000,nat:"Saudi Arabia"},
       {n:"Georginio Wijnaldum",num:23,p:"MF",q:"VOL",a:28,o:70,t:72,v:1500000},
       {n:"Mohammed Barnawi",num:66,p:"DF",q:"ZAG",a:20,o:66,t:74,v:2500000},
@@ -13040,8 +13040,8 @@
       {n:"Ahmed Al-Siyahi",num:35,p:"MF",q:"VOL",a:20,o:59,t:67,v:200000,nat:"Saudi Arabia"},
       {n:"Abdulaziz Al-Aliwa",num:46,p:"FW",q:"PE",a:22,o:60,t:68,v:500000,nat:"Saudi Arabia"},
       {n:"Cameron Puertas",num:88,p:"MF",q:"MEI",a:28,o:74,t:75,v:4500000,nat:"Switzerland"},
-      {n:"Souffian El Karouani",num:16,p:"DF",q:"LE",a:25,o:75,t:78,v:5500000,nat:"Morocco"},
-      {n:"Gabriel Carvalho",num:20,p:"FW",q:"PD",a:19,o:66,t:75,v:3000000,nat:"Brazil"},
+      {n:"Souffian El Karouani",num:16,p:"DF",q:"LE",a:25,o:75,t:78,v:5500000,nat:"Morocco",x:"pt/Benfica"},
+      {n:"Gabriel Carvalho",num:20,p:"FW",q:"PD",a:19,o:66,t:75,v:3000000,nat:"Brazil",x:"ru/Shakhtar Donetsk"},
       {n:"Otávio",num:25,p:"MF",q:"MEI",a:31,o:82,t:82,v:5500000,nat:"Portugal"},
       {n:"Suleman Sani",num:18,p:"FW",q:"CA",a:20,o:65,t:72,v:5000000,nat:"Nigeria"},
       {n:"Abdulmalik Al-Jaber",num:18,p:"MF",q:"MC",a:27,o:67,t:69,v:1200000},
@@ -13136,7 +13136,7 @@
       {n:"Parfait Guiagon",num:8,p:"MF",q:"ME",a:25,o:72,t:75,v:5000000,nat:"Ivory Coast"},
       {n:"Abderrazak Hamdallah",num:9,p:"FW",q:"CA",a:35,o:79,t:79,v:1000000,nat:"Morocco"},
       {n:"Nedim Bajrami",num:10,p:"MF",q:"MEI",a:27,o:73,t:75,v:2500000,nat:"Albania"},
-      {n:"Fahad Al-Rashidi",num:11,p:"MF",q:"MD",a:29,o:61,t:63,v:750000,nat:"Saudi Arabia"},
+      {n:"Fahad Al-Rashidi",num:11,p:"MF",q:"MD",a:29,o:61,t:63,v:750000,nat:"Saudi Arabia",x:"sa/Al-Khaleej"},
       {n:"Saif Rajab",num:14,p:"MF",q:"ME",a:21,o:56,t:62,v:175000,nat:"Saudi Arabia"},
       {n:"Mohammed Al-Aqel",num:17,p:"FW",q:"CA",a:26,o:55,t:57,v:100000,nat:"Saudi Arabia"},
       {n:"Aschraf El Mahdioui",num:18,p:"MF",q:"VOL",a:30,o:78,t:78,v:4000000,nat:"Morocco"},
@@ -13193,7 +13193,7 @@
       {n:"Thamer Al-Khaibari",num:20,p:"FW",q:"PE",a:21,o:56,t:63,v:350000,nat:"Saudi Arabia"},
       {n:"Riyadh Sharahili",num:26,p:"MF",q:"MC",a:22,o:66,t:72,v:2500000,nat:"Saudi Arabia"},
       {n:"Ali Al-Asmari",num:40,p:"MF",q:"MC",a:29,o:63,t:71,v:1500000,nat:"Saudi Arabia"},
-      {n:"Luciano Rodríguez",num:0,p:"FW",q:"CA",a:23,o:72,t:76,v:5000000,nat:"Uruguay"},
+      {n:"Luciano Rodríguez",num:0,p:"FW",q:"CA",a:23,o:72,t:76,v:5000000,nat:"Uruguay",x:"br/Cruzeiro"},
       {n:"Yahya Gharawi",num:61,p:"MF",q:"MD",a:20,o:61,t:69,v:1000000},
       {n:"Khalid Al-Rammah",num:75,p:"DF",q:"LE",a:21,o:62,t:70,v:800000},
       {n:"Muhannad Al-Saad",num:77,p:"MF",q:"MD",a:24,o:61,t:66,v:800000},
@@ -13766,7 +13766,7 @@
       {n:"Steven Alzate",num:7,p:"MF",q:"VOL",a:28,o:71,t:72,v:2500000,nat:"Colombia"},
       {n:"Tristan Muyumba",num:8,p:"MF",q:"VOL",a:29,o:68,t:69,v:1800000,nat:"France"},
       {n:"Miguel Almirón",num:10,p:"FW",q:"PD",a:32,o:76,t:76,v:3500000,nat:"Paraguay"},
-      {n:"Mauricio Amaro",num:14,p:"MF",q:"MC",a:26,o:64,t:66,v:1400000,nat:"Uruguay"},
+      {n:"Mauricio Amaro",num:14,p:"MF",q:"MC",a:26,o:64,t:66,v:1400000,nat:"Uruguay",x:"uy/Defensor Sporting"},
       {n:"Adrian Gill",num:16,p:"MF",q:"MC",a:20,o:57,t:67,v:150000,nat:"USA"},
       {n:"Sérgio Santos",num:19,p:"FW",q:"CA",a:32,o:67,t:67,v:600000,nat:"Brazil"},
       {n:"Luke Brennan",num:20,p:"FW",q:"PD",a:21,o:59,t:66,v:400000,nat:"USA"},
@@ -14462,7 +14462,7 @@
       {n:"Damián Suárez",num:22,p:"DF",q:"LD",a:38,o:69,t:69,v:700000,nat:"Uruguay"},
       {n:"Martìn Farías",num:23,p:"DF",q:"ZAG",a:26,o:60,t:62,v:600000,nat:"Uruguay"},
       {n:"Iván Valenzuela",num:24,p:"DF",q:"ZAG",a:25,o:64,t:69,v:1500000,nat:"Argentina"},
-      {n:"Fabrizio Correa",num:25,p:"GK",q:"GOL",a:25,o:64,t:68,v:1000000,nat:"Uruguay"},
+      {n:"Fabrizio Correa",num:25,p:"GK",q:"GOL",a:25,o:64,t:68,v:1000000,nat:"Uruguay",x:"uy/River Plate"},
       {n:"Cristian Barros",num:27,p:"FW",q:"CA",a:26,o:59,t:65,v:650000,nat:"Uruguay"},
       {n:"Augusto Cambón",num:28,p:"FW",q:"CA",a:22,o:59,t:65,v:650000,nat:"Uruguay"},
       {n:"Santiago Paiva",num:29,p:"FW",q:"CA",a:27,o:63,t:67,v:1500000,nat:"Uruguay"},
@@ -14547,7 +14547,7 @@
       {n:"Mauricio Rodríguez",num:18,p:"DF",q:"LD",a:26,o:61,t:63,v:75000,nat:"Uruguay"},
       {n:"Emanuel Cecchini",num:19,p:"MF",q:"MC",a:29,o:67,t:67,v:1000000,nat:"Argentina"},
       {n:"Renzo Sánchez",num:20,p:"FW",q:"PD",a:26,o:62,t:64,v:900000,nat:"Uruguay"},
-      {n:"Facundo Pérez",num:21,p:"MF",q:"MC",a:25,o:61,t:64,v:350000,nat:"Uruguay"},
+      {n:"Facundo Pérez",num:21,p:"MF",q:"MC",a:25,o:61,t:64,v:350000,nat:"Uruguay",x:"uy/River Plate"},
       {n:"Rodrigo Chagas",num:22,p:"MF",q:"MC",a:23,o:67,t:67,v:600000,nat:"Uruguay"},
       {n:"Emmanuel Mas",num:23,p:"DF",q:"LE",a:37,o:68,t:68,v:75000,nat:"Argentina"},
       {n:"Federico Barrandeguy",num:24,p:"DF",q:"LD",a:30,o:69,t:69,v:400000,nat:"Uruguay"},
@@ -14581,7 +14581,7 @@
       {n:"Martín Rabuñal",num:20,p:"MF",q:"MEI",a:32,o:68,t:72,v:3000000,nat:"Uruguay"},
       {n:"Diego Zabala",num:22,p:"FW",q:"PD",a:34,o:70,t:70,v:150000,nat:"Uruguay"},
       {n:"Enzo Castillo",num:23,p:"DF",q:"ZAG",a:23,o:66,t:70,v:600000,nat:"Uruguay"},
-      {n:"Kevin Amaro",num:24,p:"DF",q:"LE",a:22,o:68,t:74,v:3000000,nat:"Uruguay"},
+      {n:"Kevin Amaro",num:24,p:"DF",q:"LE",a:22,o:68,t:74,v:3000000,nat:"Uruguay",x:"be/Genk"},
       {n:"Martín Campaña",num:25,p:"GK",q:"GOL",a:37,o:74,t:74,v:100000,nat:"Uruguay"},
       {n:"Nicolas Cabral",num:27,p:"DF",q:"ZAG",a:22,o:64,t:70,v:1500000,nat:"Uruguay"},
       {n:"Ezequiel Olivera",num:29,p:"MF",q:"MC",a:23,o:59,t:63,v:300000,nat:"Uruguay"},
@@ -14611,13 +14611,13 @@
       {n:"Juan Facundo Crisafi",num:26,p:"FW",q:"CA",a:22,o:60,t:66,v:800000,nat:"Argentina"},
       {n:"Silvio López",num:27,p:"DF",q:"ZAG",a:22,o:58,t:64,v:500000,nat:"Uruguay"},
       {n:"Jorge Ayala",num:29,p:"DF",q:"ZAG",a:31,o:58,t:64,v:500000,nat:"Uruguay"},
-      {n:"Juan Moreno",num:30,p:"GK",q:"GOL",a:29,o:70,t:71,v:2000000,nat:"Colombia"},
+      {n:"Juan Moreno",num:30,p:"GK",q:"GOL",a:29,o:70,t:71,v:2000000,nat:"Colombia",x:"uy/Cerro Largo"},
       {n:"Axel Pandiani",num:8,p:"MF",q:"MEI",a:26,o:69,t:72,v:3000000,nat:"Uruguay"},
       {n:"Lukas González",num:12,p:"GK",q:"GOL",a:24,o:66,t:71,v:1500000,nat:"Uruguay"}
     ],
     "uy/Montevideo City Torque": [
       {n:"Franco Torgnascioli",num:1,p:"GK",q:"GOL",a:36,o:70,t:74,v:2500000,nat:"Uruguay"},
-      {n:"Franco Romero",num:2,p:"DF",q:"LD",a:31,o:68,t:74,v:3000000,nat:"Uruguay"},
+      {n:"Franco Romero",num:2,p:"DF",q:"LD",a:31,o:68,t:74,v:3000000,nat:"Uruguay",x:"uy/Peñarol"},
       {n:"Kevin Silva",num:3,p:"DF",q:"ZAG",a:24,o:66,t:72,v:125000,nat:"Argentina"},
       {n:"Valentino Würth",num:4,p:"DF",q:"LD",a:26,o:65,t:67,v:150000,nat:"Uruguay"},
       {n:"Franco Pizzichillo",num:5,p:"MF",q:"MC",a:30,o:69,t:74,v:500000,nat:"Uruguay"},
@@ -14628,7 +14628,7 @@
       {n:"Esteban Obregón",num:10,p:"FW",q:"PD",a:24,o:69,t:73,v:1200000,nat:"Argentina"},
       {n:"Nahuel Da Silva",num:11,p:"FW",q:"CA",a:24,o:68,t:73,v:350000,nat:"Uruguay"},
       {n:"Gastón Rodríguez",num:13,p:"GK",q:"GOL",a:32,o:67,t:71,v:150000,nat:"Uruguay"},
-      {n:"Bautista Kociubinski",num:14,p:"MF",q:"MC",a:22,o:67,t:73,v:2500000,nat:"Argentina"},
+      {n:"Bautista Kociubinski",num:14,p:"MF",q:"MC",a:22,o:67,t:73,v:2500000,nat:"Argentina",x:"ar/Estudiantes"},
       {n:"Ezequiel Busquets",num:15,p:"DF",q:"LD",a:25,o:67,t:73,v:350000,nat:"Uruguay"},
       {n:"Ignacio Molina",num:16,p:"FW",q:"CA",a:18,o:66,t:68,v:1500000,nat:"Uruguay"},
       {n:"Eduardo Agüero",num:17,p:"DF",q:"LD",a:26,o:65,t:67,v:600000,nat:"Uruguay"},
@@ -14822,7 +14822,7 @@
       {n:"Esteban Da Silva",num:16,p:"FW",q:"PD",a:25,o:66,t:71,v:500000,nat:"Uruguay"},
       {n:"Robinson Ferreira",num:17,p:"DF",q:"LE",a:34,o:67,t:71,v:100000,nat:"Uruguay"},
       {n:"Tomás Habib",num:18,p:"FW",q:"CA",a:24,o:67,t:72,v:350000,nat:"Argentina"},
-      {n:"Rodrigo Dudok",num:19,p:"FW",q:"CA",a:19,o:66,t:71,v:2000000,nat:"Uruguay"},
+      {n:"Rodrigo Dudok",num:19,p:"FW",q:"CA",a:19,o:66,t:71,v:2000000,nat:"Uruguay",x:"pt/Estrela Amadora"},
       {n:"Agustín Kahl",num:20,p:"FW",q:"CA",a:26,o:67,t:69,v:2000000,nat:"Argentina"},
       {n:"Agustín Álvarez",num:21,p:"FW",q:"CA",a:25,o:72,t:76,v:5000000,nat:"Uruguay"},
       {n:"Thiago Fernández",num:22,p:"FW",q:"CA",a:26,o:67,t:69,v:2000000,nat:"Uruguay"},
@@ -14843,12 +14843,12 @@
       {n:"Lautaro Pertusatti",num:4,p:"DF",q:"ZAG",a:24,o:66,t:72,v:2500000,nat:"Uruguay"},
       {n:"Jonathan Rodríguez",num:5,p:"MF",q:"MEI",a:27,o:67,t:71,v:2000000,nat:"Argentina"},
       {n:"Rodrigo Cabrera",num:6,p:"DF",q:"LE",a:24,o:64,t:70,v:100000,nat:"Uruguay"},
-      {n:"Joaquín Lavega",num:7,p:"FW",q:"PD",a:22,o:68,t:74,v:3000000,nat:"Uruguay"},
+      {n:"Joaquín Lavega",num:7,p:"FW",q:"PD",a:22,o:68,t:74,v:3000000,nat:"Uruguay",x:"br/Coritiba"},
       {n:"Mauro Estol",num:8,p:"MF",q:"VOL",a:24,o:66,t:72,v:2500000,nat:"Uruguay"},
       {n:"Agustín Vera",num:10,p:"FW",q:"CA",a:24,o:66,t:71,v:2000000,nat:"Uruguay"},
       {n:"Nicolás Schiappacasse",num:11,p:"FW",q:"SA",a:27,o:68,t:71,v:2500000,nat:"Uruguay"},
       {n:"Christian Almeida",num:13,p:"DF",q:"ZAG",a:26,o:65,t:69,v:1500000,nat:"Uruguay"},
-      {n:"Facundo de León",num:14,p:"FW",q:"CA",a:26,o:62,t:64,v:900000,nat:"Uruguay"},
+      {n:"Facundo de León",num:14,p:"FW",q:"CA",a:26,o:62,t:64,v:900000,nat:"Uruguay",x:"uy/Progreso"},
       {n:"Emiliano Jourdan",num:15,p:"MF",q:"MC",a:26,o:61,t:63,v:750000,nat:"Uruguay"},
       {n:"Cristian Sención",num:16,p:"MF",q:"MC",a:25,o:65,t:70,v:2000000,nat:"Uruguay"},
       {n:"Inti López",num:18,p:"FW",q:"CA",a:26,o:62,t:64,v:250000,nat:"Italy"},
@@ -14901,7 +14901,7 @@
       {n:"Zakaria Nassik",p:"DF",q:"ZAG",a:28,o:67,t:68,v:13000000,nat:"Morocco"},
       {n:"Yassine Jbira",p:"DF",q:"ZAG",a:27,o:66,t:68,v:12000000,nat:"Morocco"},
       {n:"Ayoub Lourhraz",p:"DF",q:"LE",a:26,o:66,t:68,v:12000000,nat:"Morocco"},
-      {n:"Chemseddine Knaidil",p:"DF",q:"LD",a:27,o:66,t:68,v:12000000,nat:"Morocco"},
+      {n:"Chemseddine Knaidil",p:"DF",q:"LD",a:27,o:66,t:68,v:12000000,nat:"Morocco",x:"ma/Raja CA"},
       {n:"Oussama Daoui",p:"DF",q:"ZAG",a:25,o:65,t:69,v:12000000,nat:"Morocco"},
       {n:"Driss El Abdi",p:"DF",q:"LD",a:24,o:65,t:69,v:12000000,nat:"Morocco"},
       {n:"Ismael Benktib",p:"MF",q:"VOL",a:28,o:67,t:68,v:13000000,nat:"Morocco"},
@@ -14918,7 +14918,7 @@
       {n:"El Mehdi Benabid",p:"GK",q:"GOL",a:27,o:64,t:67,v:6000000,nat:"Morocco"},
       {n:"Reda Ait Boughima",p:"DF",q:"ZAG",a:26,o:67,t:70,v:14000000,nat:"Morocco"},
       {n:"Badr Soufi",p:"DF",q:"ZAG",a:28,o:66,t:67,v:11000000,nat:"Morocco"},
-      {n:"Mohamed Moufid",p:"DF",q:"LD",a:27,o:65,t:67,v:10000000,nat:"Morocco"},
+      {n:"Mohamed Moufid",p:"DF",q:"LD",a:27,o:65,t:67,v:10000000,nat:"Morocco",x:"ma/Wydad AC"},
       {n:"Anass El Wafi",p:"DF",q:"LE",a:26,o:65,t:68,v:10000000,nat:"Morocco"},
       {n:"Salaheddine Moussadak",p:"DF",q:"ZAG",a:27,o:65,t:68,v:10000000,nat:"Morocco"},
       {n:"Nabil Khali",p:"DF",q:"LD",a:25,o:64,t:68,v:10000000,nat:"Morocco"},
@@ -14976,7 +14976,7 @@
       {n:"Lucas Monzón",p:"DF",q:"ZAG",a:23,o:65,t:69,v:12000000,nat:"Argentina"},
       {n:"Willians Coronel",p:"DF",q:"ZAG",a:27,o:65,t:67,v:10000000,nat:"Paraguay"},
       {n:"Marcelo Cañete",p:"MF",q:"MEI",a:36,o:64,t:64,v:3000000,nat:"Argentina"},
-      {n:"Junior Noguera",p:"MF",q:"ME",a:27,o:66,t:69,v:12000000,nat:"Paraguay"},
+      {n:"Junior Noguera",p:"MF",q:"ME",a:27,o:66,t:69,v:12000000,nat:"Paraguay",x:"co/Águilas Doradas"},
       {n:"José Espínola",p:"MF",q:"VOL",a:25,o:65,t:68,v:12000000,nat:"Paraguay"},
       {n:"Gianlucca Fatecha",p:"MF",q:"MC",a:28,o:65,t:67,v:10000000,nat:"Paraguay"},
       {n:"Wilfrido Báez",p:"MF",q:"MD",a:32,o:71,t:71,v:5000000,nat:"Paraguay"},
@@ -15041,7 +15041,7 @@
       {n:"Fabrício Isidoro",num:0,p:"MF",q:"MC",a:34,o:65,t:65,v:50000,nat:"Brazil"},
       {n:"Gian Cabezas",num:0,p:"MF",q:"MC",a:23,o:69,t:72,v:300000,nat:"Colombia"},
       {n:"Gustavinho",num:0,p:"MF",q:"MEI",a:24,o:66,t:67,v:400000,nat:"Brazil"},
-      {n:"Ian Luccas",num:0,p:"MF",q:"MC",a:23,o:70,t:70,v:1500000,nat:"Brazil"},
+      {n:"Ian Luccas",num:0,p:"MF",q:"MC",a:23,o:70,t:70,v:1500000,nat:"Brazil",x:"pt/Alverca"},
       {n:"João Miguel",num:0,p:"MF",q:"VOL",a:22,o:65,t:68,v:50000,nat:"Brazil"},
       {n:"Jota",num:0,p:"MF",q:"MC",a:22,o:70,t:73,v:400000,nat:"Brazil"},
       {n:"Kauan Lindes",num:0,p:"MF",q:"MEI",a:22,o:64,t:67,v:350000,nat:"Brazil"},
@@ -15052,7 +15052,7 @@
       {n:"Dixon Vera",num:0,p:"FW",q:"PE",a:23,o:66,t:69,v:750000,nat:"Ecuador"},
       {n:"Gabriel Moysés",num:0,p:"FW",q:"CA",a:27,o:69,t:69,v:2500000,nat:"Brazil"},
       {n:"Leandro Alves",num:0,p:"FW",q:"CA",a:27,o:71,t:71,v:900000,nat:"Brazil"},
-      {n:"Léo Chú",num:0,p:"FW",q:"CA",a:26,o:67,t:70,v:3000000,nat:"Brazil"},
+      {n:"Léo Chú",num:0,p:"FW",q:"CA",a:26,o:67,t:70,v:3000000,nat:"Brazil",x:"br2/Avaí"},
       {n:"Ronaldo Tavares",num:0,p:"FW",q:"CA",a:29,o:71,t:71,v:900000,nat:"Portugal"},
       {n:"Ruan Assis",num:0,p:"FW",q:"CA",a:22,o:68,t:68,v:2000000,nat:"Brazil"}
     ],
@@ -15414,7 +15414,7 @@
       {n:"Rafael Monteiro",num:6,p:"DF",q:"LE",a:22,o:64,t:67,v:1500000,nat:"Brazil"},
       {n:"Vitinho Mota",num:7,p:"FW",q:"PD",a:23,o:67,t:70,v:250000,nat:"Brazil"},
       {n:"Lucas Marques",num:8,p:"MF",q:"MC",a:31,o:70,t:70,v:250000,nat:"Brazil"},
-      {n:"Bruno Santos",num:9,p:"FW",q:"CA",a:29,o:70,t:70,v:3000000,nat:"Brazil"},
+      {n:"Bruno Santos",num:9,p:"FW",q:"CA",a:29,o:70,t:70,v:3000000,nat:"Brazil",x:"br/Mirassol"},
       {n:"Iago Teles",num:11,p:"FW",q:"CA",a:26,o:70,t:70,v:250000,nat:"Brazil"},
       {n:"Zanella",num:12,p:"GK",q:"GOL",a:22,o:67,t:70,v:1500000,nat:"Brazil"},
       {n:"André Dhominique",num:13,p:"DF",q:"LD",a:23,o:64,t:67,v:600000,nat:"Brazil"},
@@ -15558,13 +15558,13 @@
       {n:"Rodrigo Souza",num:5,p:"MF",q:"VOL",a:38,o:67,t:67,v:50000,nat:"Brazil"},
       {n:"Diego Tavares",num:7,p:"FW",q:"CA",a:35,o:64,t:67,v:2000000,nat:"Brazil"},
       {n:"André Lima",num:8,p:"MF",q:"VOL",a:26,o:70,t:71,v:200000,nat:"Brazil"},
-      {n:"William Pottker",num:9,p:"FW",q:"CA",a:32,o:65,t:70,v:2000000,nat:"Brazil"},
+      {n:"William Pottker",num:9,p:"FW",q:"CA",a:32,o:65,t:70,v:2000000,nat:"Brazil",x:"br2/Londrina"},
       {n:"Élvis",num:10,p:"MF",q:"MC",a:36,o:63,t:64,v:1000000,nat:"Brazil"},
       {n:"Luis Phelipe",num:11,p:"FW",q:"CA",a:25,o:69,t:70,v:2500000,nat:"Brazil"},
       {n:"Diogo Silva",num:12,p:"GK",q:"GOL",a:40,o:66,t:67,v:1500000,nat:"Brazil"},
       {n:"Diego Porfírio",num:13,p:"DF",q:"LE",a:27,o:65,t:65,v:100000,nat:"Brazil"},
       {n:"Danilo Barcelos",num:14,p:"DF",q:"LE",a:35,o:69,t:69,v:150000,nat:"Brazil"},
-      {n:"Weverton",num:15,p:"DF",q:"ZAG",a:23,o:64,t:64,v:650000,nat:"Brazil"},
+      {n:"Weverton",num:15,p:"DF",q:"ZAG",a:23,o:64,t:64,v:650000,nat:"Brazil",x:"jp/Kyoto Sanga"},
       {n:"Léo Gomes",num:16,p:"MF",q:"MC",a:29,o:64,t:64,v:1000000,nat:"Brazil"},
       {n:"Miguel Morais",num:17,p:"MF",q:"MC",a:24,o:69,t:70,v:3000000,nat:"Brazil"},
       {n:"David da Hora",num:18,p:"FW",q:"PE",a:26,o:69,t:70,v:400000,nat:"Brazil"},
@@ -15617,7 +15617,7 @@
       {n:"Jemerson",num:35,p:"DF",q:"ZAG",a:34,o:71,t:71,v:500000,nat:"Brazil"},
       {n:"Daniel Davi",num:37,p:"FW",q:"PE",a:21,o:66,t:69,v:2500000,nat:"Brazil"},
       {n:"Hwaskar",num:39,p:"FW",q:"CA",a:23,o:65,t:68,v:2000000,nat:"Brazil"},
-      {n:"Matheus Nogueira",num:40,p:"GK",q:"GOL",a:28,o:68,t:68,v:400000,nat:"Brazil"},
+      {n:"Matheus Nogueira",num:40,p:"GK",q:"GOL",a:28,o:68,t:68,v:400000,nat:"Brazil",x:"br2/Ceará"},
       {n:"Hyoran",num:42,p:"MF",q:"MEI",a:33,o:70,t:70,v:500000,nat:"Brazil"},
       {n:"Marcão",num:77,p:"MF",q:"VOL",a:35,o:69,t:69,v:50000,nat:"Brazil"},
       {n:"Daniel Amorim",num:89,p:"FW",q:"CA",a:36,o:64,t:64,v:350000,nat:"Brazil"},
@@ -15729,7 +15729,7 @@
     ],
     "br3/Brusque": [
       {n:"Matheus Nogueira",num:1,p:"GK",q:"GOL",a:40,o:67,t:67,v:2500000,nat:"Brazil"},
-      {n:"Biel",num:8,p:"MF",q:"MC",a:24,o:64,t:64,v:8000000,nat:"Brazil"},
+      {n:"Biel",num:8,p:"MF",q:"MC",a:24,o:64,t:64,v:8000000,nat:"Brazil",x:"br2/Sport"},
       {n:"Alex Paulino",num:15,p:"MF",q:"VOL",a:24,o:69,t:70,v:20000000,nat:"Brazil"},
       {n:"Roberto",num:16,p:"DF",q:"ZAG",a:28,o:62,t:62,v:3000000,nat:"Brazil"},
       {n:"João Vithor",num:18,p:"FW",q:"PE",a:33,o:69,t:69,v:4500000,nat:"Brazil"},
@@ -15804,21 +15804,21 @@
       {n:"Rafael Monteiro",num:2,p:"DF",q:"ZAG",a:25,o:66,t:67,v:13000000,nat:"Brazil"},
       {n:"Léo Coelho",num:3,p:"DF",q:"ZAG",a:33,o:65,t:66,v:11000000,nat:"Brazil"},
       {n:"Iverton",num:4,p:"DF",q:"ZAG",a:25,o:68,t:69,v:17000000,nat:"Brazil"},
-      {n:"Larry Vásquez",num:5,p:"MF",q:"MC",a:34,o:66,t:67,v:13000000,nat:"Colombia"},
+      {n:"Larry Vásquez",num:5,p:"MF",q:"MC",a:34,o:66,t:67,v:13000000,nat:"Colombia",x:"co/Internacional de Bogotá"},
       {n:"Fabiano",num:6,p:"DF",q:"ZAG",a:36,o:66,t:66,v:11000000,nat:"Brazil"},
       {n:"Jhonny Lucas",num:8,p:"MF",q:"MC",a:26,o:65,t:66,v:9500000,nat:"Brazil"},
       {n:"Luan Silva",num:9,p:"FW",q:"CA",a:20,o:67,t:72,v:20000000,nat:"Brazil"},
       {n:"Rafael Tavares",num:10,p:"MF",q:"MEI",a:36,o:67,t:67,v:3500000,nat:"Brazil"},
       {n:"Joaquín Torres",num:11,p:"FW",q:"CA",a:29,o:67,t:67,v:7000000,nat:"Argentina"},
       {n:"Zé Carlos",num:12,p:"GK",q:"GOL",a:33,o:63,t:63,v:1500000,nat:"Brazil"},
-      {n:"Santiago Viera",num:13,p:"MF",q:"MC",a:28,o:64,t:64,v:8000000,nat:"Uruguay"},
-      {n:"Iván Alvariño",num:14,p:"DF",q:"ZAG",a:25,o:61,t:61,v:2500000,nat:"Argentina"},
+      {n:"Santiago Viera",num:13,p:"MF",q:"MC",a:28,o:64,t:64,v:8000000,nat:"Uruguay",x:"uy/Progreso"},
+      {n:"Iván Alvariño",num:14,p:"DF",q:"ZAG",a:25,o:61,t:61,v:2500000,nat:"Argentina",x:"br2/Novorizontino"},
       {n:"Carlos Akapo",num:15,p:"DF",q:"ZAG",a:33,o:62,t:63,v:6500000,nat:"Equatorial Guinea"},
       {n:"Guilherme Xavier",num:17,p:"MF",q:"MC",a:32,o:63,t:63,v:3500000,nat:"Brazil"},
       {n:"Henrique Almeida",num:19,p:"FW",q:"CA",a:35,o:68,t:68,v:14000000,nat:"Brazil"},
       {n:"William Barbio",num:20,p:"FW",q:"CA",a:33,o:67,t:67,v:12000000,nat:"Brazil"},
       {n:"Erick Varão",num:21,p:"MF",q:"MC",a:25,o:64,t:65,v:9500000,nat:"Brazil"},
-      {n:"Diego Zabala",num:22,p:"FW",q:"CA",a:34,o:63,t:63,v:3500000,nat:"Uruguay"},
+      {n:"Diego Zabala",num:22,p:"FW",q:"CA",a:34,o:63,t:63,v:3500000,nat:"Uruguay",x:"uy/Liverpool FC"},
       {n:"Rafael Vitor",num:23,p:"DF",q:"ZAG",a:33,o:63,t:66,v:8500000,nat:"Brazil"},
       {n:"Dener",num:26,p:"FW",q:"CA",a:32,o:63,t:63,v:3500000,nat:"Brazil"},
       {n:"Nicolás Linares",num:27,p:"MF",q:"MC",a:30,o:63,t:63,v:3500000,nat:"Argentina"},
@@ -15894,7 +15894,7 @@
       {n:"Matheus Nunes",num:0,p:"MF",q:"VOL",a:23,o:62,t:65,v:7000000,nat:"Brazil"},
       {n:"Lucas Cândido",num:0,p:"MF",q:"MC",a:32,o:68,t:69,v:17000000,nat:"Brazil"},
       {n:"Dudu Vieira",num:0,p:"MF",q:"MC",a:29,o:62,t:62,v:5500000,nat:"Brazil"},
-      {n:"Douglas Skilo",num:0,p:"FW",q:"CA",a:29,o:66,t:66,v:11000000,nat:"Brazil"},
+      {n:"Douglas Skilo",num:0,p:"FW",q:"CA",a:29,o:66,t:66,v:11000000,nat:"Brazil",x:"br3/Ferroviária"},
       {n:"Gustavo Nescau",num:0,p:"FW",q:"CA",a:26,o:67,t:68,v:15000000,nat:"Brazil"},
       {n:"Calyson",num:0,p:"FW",q:"PE",a:33,o:65,t:65,v:2500000,nat:"Brazil"},
       {n:"Jhonatan Ribeiro",num:0,p:"FW",q:"CA",a:33,o:68,t:68,v:4000000,nat:"Brazil"},
@@ -15915,7 +15915,7 @@
       {n:"Neto Berola",num:9,p:"FW",q:"CA",a:38,o:67,t:68,v:13000000,nat:"Brazil"},
       {n:"Rafael Vila",num:10,p:"MF",q:"MC",a:27,o:68,t:68,v:14000000,nat:"Brazil"},
       {n:"Willians Santana",num:11,p:"FW",q:"CA",a:38,o:65,t:65,v:5000000,nat:"Brazil"},
-      {n:"Rafael Santos",num:12,p:"GK",q:"GOL",a:37,o:65,t:66,v:7500000,nat:"Brazil"},
+      {n:"Rafael Santos",num:12,p:"GK",q:"GOL",a:37,o:65,t:66,v:7500000,nat:"Brazil",x:"br/Chapecoense"},
       {n:"Luan",num:14,p:"DF",q:"ZAG",a:39,o:68,t:68,v:14000000,nat:"Brazil"},
       {n:"Danilo Pires",num:15,p:"MF",q:"MC",a:34,o:64,t:67,v:12000000,nat:"Brazil"},
       {n:"Fernando Medeiros",num:16,p:"MF",q:"MC",a:30,o:67,t:67,v:12000000,nat:"Brazil"},
@@ -15990,7 +15990,7 @@
       {n:"Kauã Jesus",num:0,p:"MF",q:"MEI",a:23,o:67,t:70,v:16000000,nat:"Brazil"},
       {n:"João Paulo",num:0,p:"MF",q:"MEI",a:36,o:63,t:63,v:2000000,nat:"Brazil"},
       {n:"Dentinho",num:0,p:"FW",q:"CA",a:29,o:62,t:67,v:9000000,nat:"Brazil"},
-      {n:"Guilherme Parede",num:0,p:"FW",q:"CA",a:29,o:63,t:63,v:6500000,nat:"Brazil"},
+      {n:"Guilherme Parede",num:0,p:"FW",q:"CA",a:29,o:63,t:63,v:6500000,nat:"Brazil",x:"br2/América Mineiro"},
       {n:"Hebert",num:0,p:"FW",q:"CA",a:20,o:64,t:69,v:13000000,nat:"Brazil"},
       {n:"Kewen",num:0,p:"FW",q:"CA",a:21,o:66,t:69,v:16000000,nat:"Brazil"},
       {n:"Lucca",num:0,p:"FW",q:"PE",a:36,o:62,t:62,v:1500000,nat:"Brazil"},
@@ -16006,25 +16006,25 @@
       {n:"Flávio",num:5,p:"MF",q:"MC",a:26,o:66,t:66,v:6000000,nat:"Brazil"},
       {n:"Leocovick",num:6,p:"DF",q:"ZAG",a:27,o:63,t:63,v:2000000,nat:"Brazil"},
       {n:"Rhuan Silveira",num:7,p:"MF",q:"MC",a:26,o:65,t:68,v:14000000,nat:"Brazil"},
-      {n:"Iba Ly",num:8,p:"MF",q:"MC",a:23,o:67,t:67,v:3500000,nat:"Senegal"},
+      {n:"Iba Ly",num:8,p:"MF",q:"MC",a:23,o:67,t:67,v:3500000,nat:"Senegal",x:"br2/Juventude"},
       {n:"Rafael Silva",num:9,p:"FW",q:"CA",a:31,o:64,t:65,v:8000000,nat:"Brazil"},
-      {n:"Albano",num:10,p:"MF",q:"MC",a:29,o:68,t:68,v:14000000,nat:"Brazil"},
+      {n:"Albano",num:10,p:"MF",q:"MC",a:29,o:68,t:68,v:14000000,nat:"Brazil",x:"br3/Ferroviária"},
       {n:"Alex Sandro",num:11,p:"FW",q:"CA",a:31,o:66,t:69,v:14000000,nat:"Brazil"},
       {n:"Igo Gabriel",num:12,p:"MF",q:"MEI",a:25,o:62,t:63,v:4500000,nat:"Brazil"},
       {n:"Eduardo",num:13,p:"DF",q:"ZAG",a:33,o:67,t:67,v:3500000,nat:"Brazil"},
       {n:"Marlon",num:15,p:"MF",q:"MC",a:32,o:64,t:64,v:4500000,nat:"Brazil"},
       {n:"Juninho",num:16,p:"MF",q:"MC",a:30,o:66,t:66,v:6000000,nat:"Brazil"},
       {n:"Pablo",num:17,p:"FW",q:"CA",a:33,o:62,t:67,v:9000000,nat:"Brazil"},
-      {n:"Ronie Carrillo",num:18,p:"FW",q:"CA",a:30,o:67,t:70,v:16000000,nat:"Ecuador"},
+      {n:"Ronie Carrillo",num:18,p:"FW",q:"CA",a:30,o:67,t:70,v:16000000,nat:"Ecuador",x:"ec/Mushuc Runa"},
       {n:"Bernardo",num:19,p:"MF",q:"MC",a:24,o:64,t:64,v:4500000,nat:"Brazil"},
       {n:"Ruan Ribeiro",num:20,p:"FW",q:"CA",a:23,o:62,t:62,v:3000000,nat:"Brazil"},
       {n:"Lucas Buchecha",num:21,p:"MF",q:"VOL",a:26,o:62,t:63,v:5500000,nat:"Brazil"},
-      {n:"JP Galvão",num:22,p:"DF",q:"ZAG",a:25,o:65,t:65,v:2500000,nat:"Brazil"},
+      {n:"JP Galvão",num:22,p:"DF",q:"ZAG",a:25,o:65,t:65,v:2500000,nat:"Brazil",x:"br3/Paysandu"},
       {n:"Ramon",num:25,p:"MF",q:"MC",a:29,o:67,t:67,v:3500000,nat:"Brazil"},
       {n:"Juan Tavares",num:26,p:"DF",q:"LE",a:24,o:69,t:70,v:20000000,nat:"Brazil"},
       {n:"Maurício",num:27,p:"MF",q:"MC",a:37,o:67,t:70,v:16000000,nat:"Brazil"},
       {n:"Estevão",num:28,p:"MF",q:"MC",a:24,o:68,t:69,v:15000000,nat:"Brazil"},
-      {n:"Vinícius Barreta",num:30,p:"GK",q:"GOL",a:27,o:63,t:66,v:6000000,nat:"Brazil"},
+      {n:"Vinícius Barreta",num:30,p:"GK",q:"GOL",a:27,o:63,t:66,v:6000000,nat:"Brazil",x:"br3/Figueirense"},
       {n:"Alysson Dutra",num:31,p:"DF",q:"ZAG",a:24,o:68,t:69,v:17000000,nat:"Brazil"},
       {n:"Carlão",num:34,p:"DF",q:"ZAG",a:25,o:68,t:68,v:8000000,nat:"Brazil"},
       {n:"Vinícius Almeida",num:0,p:"GK",q:"GOL",a:22,o:65,t:68,v:8500000,nat:"Brazil"},
@@ -16067,7 +16067,7 @@
       {n:"Pedro Libardoni",num:0,p:"DF",q:"ZAG",a:24,o:65,t:66,v:11000000,nat:"Brazil"},
       {n:"Vinicius Poz",num:0,p:"DF",q:"ZAG",a:20,o:67,t:72,v:20000000,nat:"Brazil"},
       {n:"Eduardo Diniz",num:0,p:"DF",q:"ZAG",a:31,o:64,t:64,v:4500000,nat:"Brazil"},
-      {n:"Guilherme Lazaroni",num:0,p:"DF",q:"ZAG",a:32,o:67,t:67,v:7000000,nat:"Brazil"},
+      {n:"Guilherme Lazaroni",num:0,p:"DF",q:"ZAG",a:32,o:67,t:67,v:7000000,nat:"Brazil",x:"br3/Barra"},
       {n:"Jonathan Silva",num:0,p:"MF",q:"MEI",a:21,o:64,t:67,v:12000000,nat:"Brazil"},
       {n:"Kauan Richard",num:0,p:"DF",q:"LE",a:21,o:68,t:71,v:22000000,nat:"Brazil"},
       {n:"Léo Duarte",num:0,p:"DF",q:"ZAG",a:29,o:68,t:68,v:14000000,nat:"Brazil"},
@@ -16075,15 +16075,15 @@
       {n:"Marcinho",num:0,p:"DF",q:"ZAG",a:25,o:62,t:63,v:6500000,nat:"Brazil"},
       {n:"Gabriel Falcão",num:0,p:"MF",q:"MC",a:22,o:61,t:64,v:6000000,nat:"Brazil"},
       {n:"Eduardo Person",num:0,p:"MF",q:"MC",a:24,o:61,t:62,v:5500000,nat:"Brazil"},
-      {n:"José Aldo",num:0,p:"MF",q:"MC",a:27,o:68,t:68,v:14000000,nat:"Brazil"},
+      {n:"José Aldo",num:0,p:"MF",q:"MC",a:27,o:68,t:68,v:14000000,nat:"Brazil",x:"br/Mirassol"},
       {n:"Lipe",num:0,p:"MF",q:"MC",a:22,o:62,t:65,v:7000000,nat:"Brazil"},
       {n:"Matheus Aluísio",num:0,p:"MF",q:"MC",a:27,o:62,t:62,v:5500000,nat:"Brazil"},
       {n:"Miqueias",num:0,p:"MF",q:"MC",a:25,o:62,t:63,v:6500000,nat:"Brazil"},
       {n:"Rodrigo",num:0,p:"MF",q:"MC",a:26,o:67,t:68,v:13000000,nat:"Brazil"},
       {n:"Thonny Anderson",num:0,p:"MF",q:"MC",a:28,o:63,t:63,v:6500000,nat:"Brazil"},
       {n:"Xavier",num:0,p:"MF",q:"VOL",a:28,o:65,t:65,v:9000000,nat:"Brazil"},
-      {n:"Yann Rolim",num:0,p:"MF",q:"MC",a:32,o:65,t:65,v:5000000,nat:"Brazil"},
-      {n:"Álvaro",num:0,p:"FW",q:"CA",a:28,o:65,t:65,v:9000000,nat:"Brazil"},
+      {n:"Yann Rolim",num:0,p:"MF",q:"MC",a:32,o:65,t:65,v:5000000,nat:"Brazil",x:"br3/Caxias"},
+      {n:"Álvaro",num:0,p:"FW",q:"CA",a:28,o:65,t:65,v:9000000,nat:"Brazil",x:"br3/Brusque"},
       {n:"Bruno Alves",num:0,p:"FW",q:"PE",a:33,o:66,t:66,v:3000000,nat:"Brazil"},
       {n:"Bruno Xavier",num:0,p:"FW",q:"CA",a:20,o:65,t:70,v:15000000,nat:"Brazil"},
       {n:"Davi Araújo",num:0,p:"FW",q:"CA",a:31,o:62,t:62,v:3000000,nat:"Brazil"},
@@ -16102,11 +16102,11 @@
       {n:"Dheimison",num:1,p:"GK",q:"GOL",a:37,o:66,t:67,v:9000000,nat:"Brazil"},
       {n:"Marcos Vinícius",num:2,p:"DF",q:"ZAG",a:29,o:63,t:63,v:6500000,nat:"Brazil"},
       {n:"Carlão",num:3,p:"DF",q:"ZAG",a:29,o:65,t:65,v:9000000,nat:"Brazil"},
-      {n:"Gustavo Vilar",num:4,p:"DF",q:"ZAG",a:26,o:65,t:65,v:9000000,nat:"Brazil"},
+      {n:"Gustavo Vilar",num:4,p:"DF",q:"ZAG",a:26,o:65,t:65,v:9000000,nat:"Brazil",x:"br2/Botafogo-SP"},
       {n:"João Denoni",num:5,p:"MF",q:"MC",a:32,o:63,t:63,v:6500000,nat:"Brazil"},
       {n:"Guilherme Martinelli",num:6,p:"DF",q:"ZAG",a:30,o:68,t:68,v:8000000,nat:"Brazil"},
       {n:"Alemão",num:8,p:"FW",q:"CA",a:37,o:68,t:71,v:19000000,nat:"Brazil"},
-      {n:"Bruno Lopes",num:9,p:"FW",q:"CA",a:31,o:63,t:63,v:6500000,nat:"Brazil"},
+      {n:"Bruno Lopes",num:9,p:"FW",q:"CA",a:31,o:63,t:63,v:6500000,nat:"Brazil",x:"br2/Ponte Preta"},
       {n:"Leandrinho",num:10,p:"FW",q:"CA",a:27,o:66,t:66,v:6000000,nat:"Brazil"},
       {n:"Robertinho",num:11,p:"FW",q:"CA",a:27,o:69,t:69,v:16000000,nat:"Brazil"},
       {n:"Filipe",num:12,p:"GK",q:"GOL",a:28,o:61,t:61,v:3000000,nat:"Brazil"},
@@ -16114,10 +16114,10 @@
       {n:"Max Miller",num:14,p:"DF",q:"ZAG",a:32,o:64,t:64,v:4500000,nat:"Brazil"},
       {n:"Parrudo",num:15,p:"MF",q:"MC",a:33,o:65,t:65,v:2500000,nat:"Brazil"},
       {n:"Iago Santana",num:17,p:"MF",q:"MEI",a:26,o:63,t:64,v:7000000,nat:"Brazil"},
-      {n:"Matheus Bianqui",num:18,p:"MF",q:"MC",a:28,o:67,t:67,v:3500000,nat:"Brazil"},
+      {n:"Matheus Bianqui",num:18,p:"MF",q:"MC",a:28,o:67,t:67,v:3500000,nat:"Brazil",x:"br2/Novorizontino"},
       {n:"Gui Sales",num:21,p:"FW",q:"CA",a:25,o:63,t:64,v:8000000,nat:"Brazil"},
       {n:"Michel",num:22,p:"DF",q:"ZAG",a:31,o:67,t:67,v:7000000,nat:"Brazil"},
-      {n:"Everton Morelli",num:23,p:"MF",q:"MC",a:28,o:69,t:70,v:20000000,nat:"Brazil"},
+      {n:"Everton Morelli",num:23,p:"MF",q:"MC",a:28,o:69,t:70,v:20000000,nat:"Brazil",x:"br2/Botafogo-SP"},
       {n:"Júlio Pacato",num:25,p:"MF",q:"MC",a:23,o:65,t:68,v:12000000,nat:"Brazil"},
       {n:"João Cubas",num:26,p:"DF",q:"ZAG",a:25,o:68,t:69,v:17000000,nat:"Brazil"},
       {n:"Wevysther",num:27,p:"FW",q:"CA",a:26,o:66,t:67,v:11000000,nat:"Brazil"},
@@ -16214,11 +16214,11 @@
       {n:"Bruno Barra",num:5,p:"MF",q:"MC",a:40,o:63,t:63,v:3500000,nat:"Brazil"},
       {n:"Sanchez",num:6,p:"DF",q:"ZAG",a:30,o:62,t:65,v:8500000,nat:"Brazil"},
       {n:"João Pedro",num:7,p:"FW",q:"CA",a:23,o:67,t:72,v:20000000,nat:"Brazil"},
-      {n:"Thallyson",num:8,p:"MF",q:"MC",a:30,o:61,t:62,v:5500000,nat:"Brazil"},
-      {n:"Ítalo",num:9,p:"FW",q:"CA",a:30,o:66,t:66,v:11000000,nat:"Brazil"},
+      {n:"Thallyson",num:8,p:"MF",q:"MC",a:30,o:61,t:62,v:5500000,nat:"Brazil",x:"br3/Botafogo-PB"},
+      {n:"Ítalo",num:9,p:"FW",q:"CA",a:30,o:66,t:66,v:11000000,nat:"Brazil",x:"br3/Paysandu"},
       {n:"Patrick",num:10,p:"MF",q:"MC",a:27,o:65,t:65,v:5000000,nat:"Brazil"},
       {n:"Marcos Vinícius",num:11,p:"FW",q:"CA",a:28,o:64,t:65,v:9500000,nat:"Brazil"},
-      {n:"Jean Drosny",num:12,p:"GK",q:"GOL",a:32,o:62,t:62,v:2000000,nat:"Brazil"},
+      {n:"Jean Drosny",num:12,p:"GK",q:"GOL",a:32,o:62,t:62,v:2000000,nat:"Brazil",x:"br3/Paysandu"},
       {n:"Jhonny",num:13,p:"DF",q:"ZAG",a:31,o:64,t:64,v:4500000,nat:"Brazil"},
       {n:"Chay",num:14,p:"MF",q:"MC",a:35,o:64,t:64,v:2000000,nat:"Brazil"},
       {n:"Lucas Adell",num:15,p:"DF",q:"ZAG",a:26,o:64,t:65,v:8000000,nat:"Brazil"},
@@ -16230,7 +16230,7 @@
       {n:"Juninho",num:22,p:"MF",q:"VOL",a:24,o:64,t:65,v:9500000,nat:"Brazil"},
       {n:"Matheus Lucas",num:23,p:"FW",q:"CA",a:28,o:63,t:63,v:6500000,nat:"Brazil"},
       {n:"Lucas Chávez",num:24,p:"MF",q:"MC",a:23,o:62,t:62,v:3000000,nat:"Bolivia"},
-      {n:"Igor Maduro",num:25,p:"MF",q:"MC",a:23,o:62,t:65,v:7000000,nat:"Brazil"},
+      {n:"Igor Maduro",num:25,p:"MF",q:"MC",a:23,o:62,t:65,v:7000000,nat:"Brazil",x:"br3/Botafogo-PB"},
       {n:"Caio Roque",num:26,p:"DF",q:"ZAG",a:24,o:64,t:64,v:2000000,nat:"Brazil"},
       {n:"Ygor Catatau",num:27,p:"FW",q:"CA",a:31,o:62,t:62,v:5500000,nat:"Brazil"},
       {n:"André Luiz",num:28,p:"MF",q:"MC",a:22,o:63,t:66,v:8500000,nat:"Brazil"},
@@ -16249,7 +16249,7 @@
       {n:"Guilherme Guedes",num:0,p:"DF",q:"ZAG",a:22,o:66,t:69,v:14000000,nat:"Brazil"},
       {n:"Heitor",num:0,p:"DF",q:"ZAG",a:26,o:66,t:67,v:11000000,nat:"Brazil"},
       {n:"Islan",num:0,p:"DF",q:"ZAG",a:26,o:68,t:69,v:15000000,nat:"Brazil"},
-      {n:"Lucas Lopes",num:0,p:"DF",q:"ZAG",a:28,o:68,t:69,v:17000000,nat:"Brazil"},
+      {n:"Lucas Lopes",num:0,p:"DF",q:"ZAG",a:28,o:68,t:69,v:17000000,nat:"Brazil",x:"br3/Botafogo-PB"},
       {n:"Henrique Pedrozo",num:0,p:"DF",q:"ZAG",a:27,o:67,t:67,v:12000000,nat:"Brazil"},
       {n:"Windson",num:0,p:"DF",q:"ZAG",a:33,o:67,t:67,v:3500000,nat:"Brazil"},
       {n:"Clayton",num:0,p:"MF",q:"MC",a:37,o:63,t:63,v:6500000,nat:"Brazil"},
@@ -16403,7 +16403,7 @@
       {n:"Stefano Russo",num:21,p:"MF",q:"VOL",a:26,o:68,t:69,v:1200000,nat:"Germany"},
       {n:"Leon Schneider",num:23,p:"DF",q:"ZAG",a:26,o:66,t:67,v:600000,nat:"Germany"},
       {n:"Benjamin Boakye",num:27,p:"MF",q:"MD",a:21,o:63,t:66,v:1200000,nat:"Germany"},
-      {n:"Roberts Uldriķis",num:28,p:"FW",q:"CA",a:28,o:64,t:64,v:1000000,nat:"Germany"},
+      {n:"Roberts Uldriķis",num:28,p:"FW",q:"CA",a:28,o:64,t:64,v:1000000,nat:"Germany",x:"nl/Heerenveen"},
       {n:"Tim Handwerker",num:29,p:"DF",q:"LE",a:28,o:68,t:68,v:600000,nat:"Germany"},
       {n:"Isaiah Young",num:30,p:"FW",q:"PD",a:28,o:66,t:66,v:300000,nat:"USA"},
       {n:"Leon Jensen",num:31,p:"MF",q:"MC",a:29,o:71,t:71,v:700000,nat:"Germany"},
@@ -17752,7 +17752,7 @@
       {n:"Alexis Olmedo",num:21,p:"DF",q:"ZAG",a:20,o:69,t:69,v:16000000,nat:"Spain"},
       {n:"Germain Milla",num:23,p:"DF",q:"ZAG",a:20,o:69,t:69,v:5000000,nat:"Cameroon"},
       {n:"Marcos González",num:25,p:"GK",q:"GOL",a:33,o:66,t:66,v:2000000,nat:"Spain"},
-      {n:"Jones El-Abdellaoui",num:39,p:"MF",q:"MD",a:20,o:64,t:69,v:13000000,nat:"Morocco"},
+      {n:"Jones El-Abdellaoui",num:39,p:"MF",q:"MD",a:20,o:64,t:69,v:13000000,nat:"Morocco",x:"es/Celta de Vigo"},
       {n:"Anthony Khayat",num:0,p:"DF",q:"ZAG",a:23,o:65,t:68,v:12000000,nat:"Spain"},
       {n:"Stefan Bajcetic",num:22,p:"MF",q:"MC",a:21,o:70,t:73,v:24000000,nat:"Spain"}
     ],
@@ -18953,7 +18953,7 @@
       {n:"Claudio Morra",num:9,p:"FW",q:"CA",a:31,o:70,t:70,v:450000,nat:"Italy"},
       {n:"Mattia Valoti",num:10,p:"MF",q:"MC",a:33,o:68,t:68,v:300000,nat:"Italy"},
       {n:"Gabriele Moncini",num:11,p:"FW",q:"CA",a:30,o:70,t:70,v:500000,nat:"Italy"},
-      {n:"Samuele Massolo",num:12,p:"GK",q:"GOL",a:30,o:63,t:64,v:800000,nat:"Italy"},
+      {n:"Samuele Massolo",num:12,p:"GK",q:"GOL",a:30,o:63,t:64,v:800000,nat:"Italy",x:"it2/U.C. Sampdoria"},
       {n:"Giuseppe Cuomo",num:14,p:"DF",q:"ZAG",a:28,o:70,t:70,v:550000,nat:"Italy"},
       {n:"Riccardo Gagno",num:16,p:"GK",q:"GOL",a:29,o:63,t:63,v:600000,nat:"Italy"},
       {n:"Matteo Della Morte",num:20,p:"MF",q:"MC",a:26,o:66,t:67,v:2000000,nat:"Italy"},
@@ -19005,7 +19005,7 @@
     ],
     "it2/Modena 2018": [
       {n:"Leandro Chichizola",num:1,p:"GK",q:"GOL",a:36,o:71,t:71,v:4000000,nat:"Argentina"},
-      {n:"Gady Beyuku",num:2,p:"DF",q:"LD",a:20,o:69,t:72,v:25000000,nat:"France"},
+      {n:"Gady Beyuku",num:2,p:"DF",q:"LD",a:20,o:69,t:72,v:25000000,nat:"France",x:"en2/Blackburn Rovers"},
       {n:"Alessandro Sersanti",num:5,p:"MF",q:"MC",a:24,o:67,t:74,v:9000000,nat:"Italy"},
       {n:"Francesco Zampano",num:7,p:"DF",q:"LE",a:32,o:71,t:71,v:6000000,nat:"Italy"},
       {n:"Simone Santoro",num:8,p:"MF",q:"MC",a:26,o:69,t:69,v:16000000,nat:"Italy"},
@@ -19421,11 +19421,56 @@
     });
   }
 
+  /* ---------- O mesmo jogador em dois clubes (item 154) ----------
+     Os elencos reais vêm da página de cada clube, e quem foi emprestado ou vendido aparecia nos dois (Vicario no Tottenham e na
+     Juventus, El Karouani no Benfica e no Al-Qadsiah). No PRO_SQUADS, a linha do clube em que ele NÃO está mais leva
+     x: "<liga>/<clube atual>". Ela continua gastando os MESMOS sorteios e o MESMO id (o resto do mundo sai igual), mas o jogador sai
+     do elenco, do mercado e das seleções. Ele fica à parte, em W.repetidos: uma carta do Ultimate, uma edição do Editor ou uma
+     carreira antiga que guarda o id dele continuam achando o jogador (TM.data.player), e a carreira começada antes disto abre com
+     os elencos como eram (reviveRepetidos). */
+  function tiraRepetidos(lista, clubs, playersById, strengthOf) {
+    var porNome = {}, fora = {}, perdeu = {};
+    clubs.forEach(function (c) { porNome[c.leagueId + "/" + c.name] = c; });
+    lista.forEach(function (r) {
+      var p = r[0], c = r[1], atual = porNome[r[2]];
+      if (!atual) return;                                   // clube fora do mundo: fica como está
+      fora[p.id] = { p: p, clubId: c.id, i: c.playerIds.indexOf(p.id) };
+      perdeu[c.id] = c;
+    });
+    Object.keys(fora).forEach(function (id) {
+      var f = fora[id], c = perdeu[f.clubId];
+      c.playerIds = c.playerIds.filter(function (x) { return x !== id; });
+      f.p.clubId = f.p.homeClubId = porNome[lista.filter(function (r) { return r[0] === f.p; })[0][2]].id;
+      delete playersById[id];
+    });
+    // o elenco que ficou curto (menos de 18 ou sem 2 goleiros) completa com gente da base, num sorteio só dele
+    var MIN = 18, META = { GK: 2, DF: 6, MF: 6, FW: 4 }, novos = [];
+    Object.keys(perdeu).forEach(function (cid) {
+      var c = perdeu[cid], cnt = { GK: 0, DF: 0, MF: 0, FW: 0 }, rng = null, k = 0;
+      c.playerIds.forEach(function (id) { cnt[playersById[id].pos]++; });
+      while (cnt.GK < 2 || c.playerIds.length < MIN) {
+        rng = rng || R.make((WORLD_SEED ^ stableHash("completa:" + cid)) >>> 0);
+        var pos = cnt.GK < 2 ? "GK" : ["DF", "MF", "FW"].sort(function (a, b) { return (cnt[a] - META[a]) - (cnt[b] - META[b]); })[0];
+        var ld = LEAGUE_DEFS.filter(function (l) { return l.id === c.leagueId; })[0], nat = natByName(ld.nation) || NATIONS[0];
+        var ov = Math.max(48, Math.min(strengthOf(c) - 4, Math.round(strengthOf(c) - 6 + R.int(rng, -3, 2)))), age = R.int(rng, 18, 22);
+        var np = {
+          id: "cb-" + cid + "-" + (++k), name: fullName(rng, ld.culture), clubId: cid, pos: pos, pos2: specificPos(rng, pos), age: age,
+          overall: ov, potential: Math.min(80, ov + R.int(rng, 3, 9)), number: 0, attrs: makeAttrs(rng, ov, pos),
+          nationId: nat.id, nationName: nat.name, height: 0, weight: 0, form: 0, goals: 0
+        };
+        fisicoEm(np, rng, c.leagueId, null);
+        playersById[np.id] = np; c.playerIds.push(np.id); cnt[pos]++; novos.push(np.id);
+      }
+      if (rng) assignNumbers(c, playersById);
+    });
+    return { fora: fora, novos: novos };
+  }
+
   // opc.base: o mundo-base da edição, SEM o clube criado (applyCustomClub) e SEM o Editor (applyEdits) — TM.data.mundoBase
   function generateWorld(opc) {
     var base = !!(opc && opc.base);
     var rng = R.make(WORLD_SEED);
-    var leagues = [], clubs = [], playersById = {}, pid = 1;
+    var leagues = [], clubs = [], playersById = {}, pid = 1, noutroClube = [];
 
     var pro = isProEdition();
     syncCompNames(pro);
@@ -19469,10 +19514,12 @@
               height: 0, weight: 0,
               valueEur: rpl.v, ph: rpl.ph, form: 0, goals: 0
             };
-            fisicoEm(rplayer, rng, ld.id, fisClube ? [fisClube, rpl.n] : null);
+            // (quem joga em outro clube, rpl.x, tem o físico no arquivo pelo clube de hoje)
+            fisicoEm(rplayer, rng, ld.id, fisClube ? [rpl.x ? slugFisico(rpl.x) : fisClube, rpl.n] : null);
             playersById[rplayer.id] = rplayer;
             club.playerIds.push(rplayer.id);
             rnat.players.push(rplayer.id);
+            if (rpl.x) noutroClube.push([rplayer, club, rpl.x]);   // joga em outro clube do jogo (tiraRepetidos)
           }
         } else {
         // elenco de 20 jogadores
@@ -19510,6 +19557,9 @@
       }
       leagues.push(league);
     });
+
+    // cada jogador num clube só (depois dos sorteios e dos números de camisa de todos)
+    var rep = tiraRepetidos(noutroClube, clubs, playersById, function (c) { return c.strength || 65; });
 
     // técnicos reais alocados ao seu clube real (os demais mantêm nome gerado)
     clubs.forEach(function (c) {
@@ -19622,7 +19672,7 @@
     // (o mundo-base fica sem os dois: são os ÚLTIMOS a usar o rng, então o resto do mundo sai igual ao da carreira)
     if (!base) {
       applyCustomClub(clubs, playersById, rng);
-      applyEdits(clubs, playersById, rng);
+      applyEdits(clubs, playersById, rng, rep.fora);
     }
     // liga/clube DE ORIGEM (chave dos arquivos de escudo, uniforme, estádio e fotos): não muda com acesso,
     // rebaixamento ou transferência — evita o escudo "genérico" ao trocar de divisão e a foto sumir ao trocar de clube
@@ -19631,12 +19681,14 @@
       (cl.playerIds || []).forEach(function (pid) { var pl = playersById[pid]; if (pl && !pl.homeClubId) pl.homeClubId = cl.id; });
     });
     // referência do jogador no dia 1 da carreira: o valor de mercado sobe/desce conforme ele evolui ou cai
-    Object.keys(playersById).forEach(function (pid) {
-      var pl = playersById[pid]; if (!pl) return;
+    function dia1(pl) {
+      if (!pl) return;
       if (pl.ovBase == null) pl.ovBase = pl.overall;
       if (pl.ageBase == null) pl.ageBase = pl.age;
       if (pl.potBase == null) pl.potBase = pl.potential || pl.overall;
-    });
+    }
+    Object.keys(playersById).forEach(function (pid) { dia1(playersById[pid]); });
+    Object.keys(rep.fora).forEach(function (id) { dia1(rep.fora[id].p); });
 
     return {
       seed: WORLD_SEED,
@@ -19646,9 +19698,20 @@
       clubsById: viverdeNoMundo(clubs.reduce(function (m, c) { m[c.id] = c; return m; }, {}), playersById),
       leaguesById: leagues.reduce(function (m, l) { m[l.id] = l; return m; }, {}),
       playersById: playersById,
+      repetidos: rep.fora,       // { id: { p, clubId (o clube de antes), i (o lugar no elenco) } }
+      completados: rep.novos,    // os da base que completaram um elenco curto
       nations: NATIONS,
       nationsById: NATIONS.reduce(function (m, n) { m[n.id] = n; return m; }, {})
     };
+  }
+  // um repetido de volta ao clube de antes, no lugar de antes do elenco
+  function voltaRepetido(id, repetidos, clubsById, playersById) {
+    var f = repetidos && repetidos[id], c = f && clubsById[f.clubId];
+    if (!c || playersById[id]) return false;
+    f.p.clubId = f.p.homeClubId = c.id;
+    playersById[id] = f.p;
+    c.playerIds.splice(Math.min(f.i, c.playerIds.length), 0, id);
+    return true;
   }
   // Viverde FC (js/viverde.js): o clube do jogo rápido, FORA das ligas e da lista `clubs` (não entra em campeonato,
   // mercado, convocação nem envelhecimento do mundo) — só em clubsById/playersById, nas duas edições
@@ -19658,7 +19721,7 @@
   }
 
   // aplica edições do Editor (persistidas em storage "edits")
-  function applyEdits(clubs, playersById, rng) {
+  function applyEdits(clubs, playersById, rng, repetidos) {
     var ed = null;
     try { ed = (TM.storage && TM.storage.read) ? TM.storage.read("edits", null) : null; } catch (e) { ed = null; }
     if (!ed) return;
@@ -19666,6 +19729,8 @@
     // 0) escudos e cores personalizados (Editor > Escudo do clube)
     var CE = ed.clubs || {};
     Object.keys(CE).forEach(function (cid) { var cl = byId[cid]; if (!cl || !CE[cid]) return; if (CE[cid].crestData) cl.crestData = CE[cid].crestData; if (CE[cid].colors && CE[cid].colors.primary) cl.colors = { primary: CE[cid].colors.primary, secondary: CE[cid].colors.secondary || CE[cid].colors.primary }; });
+    // quem o Editor mudou volta para o clube de antes, mesmo repetido: a edição guarda o id dele
+    Object.keys(ed.players || {}).concat(Object.keys(ed.moves || {})).forEach(function (id) { voltaRepetido(id, repetidos, byId, playersById); });
     // 1) edições de atributos/nome/posição
     var P = ed.players || {};
     Object.keys(P).forEach(function (id) {
@@ -20518,7 +20583,23 @@
     stadium: function (club) { return stadiumInfo(club); },
     club: function (id) { return TM.data.world().clubsById[id]; },
     league: function (id) { return TM.data.world().leaguesById[id]; },
-    player: function (id) { return TM.data.world().playersById[id]; },
+    // (um id repetido — o mesmo jogador em outro clube, item 154 — ainda acha o jogador: cartas, salas e carreiras de antes)
+    player: function (id) { var W = TM.data.world(); return W.playersById[id] || (W.repetidos && W.repetidos[id] ? W.repetidos[id].p : undefined); },
+    // uma carreira começada antes do item 154 abre com os elencos como eram: os repetidos de volta aos clubes de antes, na ordem
+    // de antes, e sem os da base que completaram os elencos curtos
+    reviveRepetidos: function () {
+      var W = TM.data.world(), R0 = W.repetidos || {}, n = 0;
+      if (W.revividos) return 0;
+      (W.completados || []).forEach(function (id) {
+        var p = W.playersById[id], c = p && W.clubsById[p.clubId];
+        if (c) c.playerIds = c.playerIds.filter(function (x) { return x !== id; });
+        delete W.playersById[id];
+      });
+      Object.keys(R0).sort(function (a, b) { return R0[a].i - R0[b].i; }).forEach(function (id) { if (voltaRepetido(id, R0, W.clubsById, W.playersById)) n++; });
+      W.revividos = true;
+      return n;
+    },
+    revividos: function () { return !!TM.data.world().revividos; },
     nation: function (id) { return TM.data.world().nationsById[id]; },
     competitions: function () { syncCompNames(isProEdition()); return COMPETITIONS; },
     competition: function (id) { syncCompNames(isProEdition()); return COMPETITIONS_BY_ID[id] || null; },

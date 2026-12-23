@@ -69,7 +69,6 @@ CREDITOS-imagens.md).
 - `br-gremio__walter-kannemann` (Walter Kannemann) — Bruno2803 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AWalter_Kannemann_entreinamento.png — 2017
 - `br-gremio__weverton` (Weverton) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AWeverton_Brazil_V_Morocco_13_June_2026-7.jpg — 2026
 - `br-internacional__alan-patrick` (Alan Patrick) — Paulinho Menezes/Portal da Copa — CC BY 3.0 br — https://commons.wikimedia.org/wiki/File%3AAlanPatrickInter2014.jpg — 2014
-- `br-internacional__bruno-henrique` (Bruno Henrique) — Douglas Teixeira from Santos, Brasil — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3ABruno_Henrique_%2835129405450%29_%28cropped%29.jpg — 2017
 - `br-internacional__felix-torres` (Félix Torres) — Club Santos Laguna — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3APedro_Aquino%2C_F%C3%A9lix_Torres.png — 2023
 - `br-internacional__gabriel-mercado` (Gabriel Mercado) — Agencia de Noticias ANDES — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File%3AGabriel_Mercado.jpg — 2016
 - `br-internacional__thiago-maia` (Thiago Maia) — Agência Brasil Fotografias — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3ABrasil_estreia_contra_a_%C3%81frica_do_Sul_no_Man%C3%A9_Garrincha_%E2%80%94_%D0%BA%D0%BE%D0%BF%D0%B8%D1%8F_%283%29.jpg — sem data — foto do TM

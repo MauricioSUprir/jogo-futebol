@@ -995,6 +995,7 @@
       budget: Math.round(baseEur * money.mult) + (opts.injection || 0),
       roster: TM.data.clubPlayers(clubId).map(function (p) { return p.id; }),
       signedFrom: {}, honours: [],
+      umClubeSo: TM.data.revividos() ? 0 : 1,   // o mundo desta carreira tem cada jogador num clube só (item 154)
       objective: generateObjective(clubId),
       tactic: "equilibrado",
       injuries: {}, suspensions: {}, notifications: [],
@@ -3084,6 +3085,8 @@
     TM.notify.push(career, { icon: "\ud83c\udfc6", title: "Vaga na " + nm + " corrigida", news: true, text: career.teamName + " subiu de divis\u00e3o e, pelas regras, n\u00e3o disputa a " + nm + " nesta temporada. Classificam-se os melhores colocados da primeira divis\u00e3o e o campe\u00e3o da copa nacional." });
   }
   function migrateCareer(career) {
+    // a carreira de antes do item 154 (sem a marca) abre com os elencos como eram: o mesmo jogador, pelo id, nos dois clubes
+    try { if (career && !career.umClubeSo) TM.data.reviveRepetidos(); } catch (e) {}
     try { repairShapes(career); } catch (e) {}
     // carimbo de chegada ao clube: reforco recem-contratado nao pode reclamar de falta de minutos
     try {
