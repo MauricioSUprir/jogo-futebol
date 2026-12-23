@@ -1816,6 +1816,11 @@ export const IA_PESSOA = {
 //   contencao: m somados a IA_DEFESA.contencao (o 1º homem; ≥ 1,25) · contrapressao {s, max}: IA_DEFESA.contrapressao (ia-tatica.js)
 //   utilidade {chute, chuteLonge, passeAntecipa}: por cima do UTIL_P (ia-ataque.js; a execução do chute não muda)
 //   le: IA_DEFESA.livre.le (só mais lento) · erroChute: multiplica o erro do chute (só ≥ 1, só no Fácil; acoes.js)
+//   retomada: o ataque RÁPIDO depois da bola recuperada (ia-ataque.js estadoAtaque, A.rapido; só no Difícil e no Lenda): a retomada
+//   em jogo corrido com a bola a partir de `campo` m (u, do meio para o gol da pessoa) abre uma janela de `s` s em que valem, por
+//   cima: contra (IA_ATAQUE.contra: quantos defensores ainda deixam a retomada ser contra-ataque), utilidade (UTIL_P: a posse não é
+//   segurada primeiro, o condutor conduz mais depressa e arranca com menos campo — abaixo dos números da IA × IA) e corridas
+//   (IA_PESSOA.corridas: os da frente atacam as costas também com a linha perto do gol e, no Lenda, mais vezes e até 3 de uma vez)
 // Calibrada pelo RESULTADO (revisão do item 33; os gols da IA 0,64 / 0,89 / 1,08 / 1,22 por partida contra os 4 roteiros): a
 // vontade de chutar não passa de 4,2 e nos níveis de cima o peso relativo do chute de fora (chuteLonge) nunca passa o do Normal
 // (subir os dois trocava a chance boa pelo chute de longe: mais chutes, menos gols); no Fácil a IA perde a vontade de chutar de
@@ -1826,15 +1831,25 @@ export const IA_PESSOA = {
 // ALTO (engaja +10 e +16: a Média a 79 e 85 m do gol, a linha que sai no zagueiro de quem sai jogando; a contrapressão mais longa e
 // com mais gente) e chutam com a vontade do Normal (o chute de fora do Lenda ainda abaixo dela: chuteLonge 0,18): xG 0,86 / 0,85 /
 // 1,10, gols da IA 0,98 / 1,27 / 1,25 e saldo da pessoa −0,79 / −1,00 / −1,05 (antes −0,79 / −0,64 / −0,81).
+// Item 116, 2ª parte (o Normal e o Difícil ainda empatavam nas chances; PESQUISA-DIFICULDADE.md §14): o que a IA faz com a bola
+// recuperada — a chave `retomada`. A IA segurava a bola 2 s (posseRetomada), o condutor trotava e ninguém atacava as costas com a
+// linha da pessoa a menos de 15 m do gol. Cada peça sozinha dava +5 a +13% de xG por retomada; juntas, +28 a +39%.
+// Agora, em 256 partidas (as sementes 1–64), xG da IA 0,80 / 1,15 / 1,48 no Normal, no Difícil e no Lenda (Fácil 0,52), gols 0,93 /
+// 1,57 / 2,11 e saldo da pessoa −0,71 / −1,32 / −1,83, com os chutes dela iguais aos do Normal (0,99× e 0,98×).
 export const DIFICULDADE = {
   niveis: ['facil', 'normal', 'dificil', 'lenda'],
   facil: { boteIA: { chancePorPasso: 0.025, descanso: 110 }, engaja: -8, encurta: 0.10, contencao: 1.0,
     contrapressao: { s: [0, 1, 3], max: [0, 1, 2] }, utilidade: { chute: 2.0, chuteLonge: 0.6, passeAntecipa: 0.2 }, le: 0.35, erroChute: 1.5 },
   normal: {},
   dificil: { boteIA: { chancePorPasso: 0.12, descanso: 34 }, engaja: 10, encurta: 0.38, contencao: -0.4,
-    contrapressao: { s: [0, 5, 7], max: [0, 3, 3] }, utilidade: { passeAntecipa: 0.6 } },
+    contrapressao: { s: [0, 5, 7], max: [0, 3, 3] }, utilidade: { passeAntecipa: 0.6 },
+    retomada: { campo: -10, s: 8, contra: { atras: 8 },
+      utilidade: { posseRetomada: [0, 2], magConduz: 0.85, correrLivre: 8 }, corridas: { campoMin: 8 } } },
   lenda: { boteIA: { chancePorPasso: 0.22, descanso: 20 }, engaja: 16, encurta: 0.50, contencao: -0.6,
-    contrapressao: { s: [0, 7, 9], max: [0, 4, 4] }, utilidade: { chuteLonge: 0.18, passeAntecipa: 0.7 } },
+    contrapressao: { s: [0, 7, 9], max: [0, 4, 4] }, utilidade: { chuteLonge: 0.18, passeAntecipa: 0.7 },
+    retomada: { campo: -35, s: 10, contra: { atras: 8 },
+      utilidade: { posseRetomada: [0, 2], magConduz: 0.85, correrLivre: 8 },
+      corridas: { campoMin: 8, recarga: 3, max: [3, 3], vCondutor: 0.5 } } },
 };
 
 // O clássico (item 35; dono, 17/10: "clássico mais PEGADO: mais faltas pela AGRESSIVIDADE dos jogadores (bote mais forte, mais
