@@ -9,6 +9,7 @@
         para quem sai da tela depois do último dia
      E5 depois de uma carreira de treinador na mesma página, o mundo do Estrelato (e do jogo rápido) é o de fábrica
    Uso: node ferramentas/testar-estrelato.mjs [--partes N] [--so E1,E2] [--ligas br,en] [--anos 10] [--sementes 1,2] [--raiz <pasta do TM>] [-v]. */
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { carrega, recarregada, dado } from "./lib/tm-node.mjs";
@@ -192,6 +193,11 @@ bloco("E5", "depois de uma carreira de treinador na mesma página, o mundo é o 
   const c = C.newClubCareer(id, { clubId: id, currency: "eur", injection: 0, coachName: "T", coachMode: "create", board: "intermediaria", role: "treinador" }); c.noSack = true; T.TM.storage.saveCoachCareer(c); T.vai("coach-hub");
   { const k = T.TM.storage.coachCareer(); k.orderIndex = 0; C.newSeason(k); T.TM.storage.saveCoachCareer(k); T.vai("coach-hub"); } const da = W(); ok(da !== antes, "a carreira não mudou o mundo (o caso não testa nada)");
   T.vai("modes"); T.vai("rae-hub"); ok(W() === antes, "o Estrelato com os jogadores envelhecidos pela carreira de treinador"); T.rodada(); T.vai("coach-hub"); ok(W() === da, "a carreira de treinador voltou com outro mundo");
+  // toda tela dos outros modos volta ao mundo de fábrica: a rota nova que não é da carreira nem está nesta lista entra no DE_FABRICA (competitions.js)
+  const CARREIRA_OU_COMUM = /^(coach|club|director|modes|home|menu|vitrine|leilao|admin|coins|editor|mensagens|paywall|pen-shootout|player-social|profile|prorrogacao|saves|scout|settings)(-|$)/;
+  const pasta = path.join(RAIZ, "js"), rotas = [...new Set(fs.readdirSync(pasta).filter(f => f.endsWith(".js")).flatMap(f => [...fs.readFileSync(path.join(pasta, f), "utf8").matchAll(/ui\.register\(\s*["']([\w-]+)["']/g)].map(m => m[1])))];
+  const fora = rotas.filter(r => !CARREIRA_OU_COMUM.test(r) && !(C.rotaDeFabrica && C.rotaDeFabrica(r)));
+  ok(rotas.length > 100 && !fora.length, `${rotas.length} rotas; abrem com o mundo da carreira: ${fora.join(", ")}`);
 });
 
 console.log(`${falhas ? "REPROVOU" : "PASSOU"}: ${total - falhas} de ${total} blocos (${RAIZ === AQUI ? "esta pasta" : RAIZ})`);

@@ -3392,8 +3392,9 @@
     return true;
   }
   // as telas dos outros modos (as da carreira começam por coach, club e director; a análise do adversário serve a todos e fica como está)
-  var DE_FABRICA = /^(quick|compmode|ut|rae|arena|online|copa|groupcomp|penaltis3d|livre3d|build|draft|dream)(-|$)/;
-  function mundoDaRota(rota) { return DE_FABRICA.test(rota) && mundoDeFabrica(); }
+  var DE_FABRICA = /^(quick|compmode|ut|rae|arena|online|online3d|copa|groupcomp|penaltis3d|livre3d|build|draft|dream)(-|$)/;
+  function rotaDeFabrica(rota) { return DE_FABRICA.test(rota); }
+  function mundoDaRota(rota) { return rotaDeFabrica(rota) && mundoDeFabrica(); }
   function mundoDestaCarreira(career) {
     if (!career.cid) { career.cid = "k" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); try { TM.storage.saveCoachCareer(career); } catch (e) {} }
     var W = TM.data.world();
@@ -3642,7 +3643,7 @@
 
   TM.comp = {
     newClubCareer: newClubCareer, newSeason: newSeason, migrateCareer: migrateCareer,
-    switchUserClub: switchUserClub, leaveClub: leaveClub, seasonOver: seasonOver, titulosDe: titulosDe, mercadoSemClube: mercadoSemClube, acceptNation: acceptNation, selecoes: selecoes, completaElenco: completaElenco, mundoDeFabrica: mundoDeFabrica, mundoDaRota: mundoDaRota, andaSemClube: andaSemClube, generateJobOffers: generateJobOffers,
+    switchUserClub: switchUserClub, leaveClub: leaveClub, seasonOver: seasonOver, titulosDe: titulosDe, mercadoSemClube: mercadoSemClube, acceptNation: acceptNation, selecoes: selecoes, completaElenco: completaElenco, mundoDeFabrica: mundoDeFabrica, mundoDaRota: mundoDaRota, rotaDeFabrica: rotaDeFabrica, andaSemClube: andaSemClube, generateJobOffers: generateJobOffers,
     computeReputation: computeReputation, reputationLabel: reputationLabel,
     evaluateObjective: evaluateObjective, currentPosition: currentPosition,
     legInfo: legInfo, tieOf: tieOf, resolveContPre: resolveContPre, CONT_PRE_N: CONT_PRE_N, payRoundPrizes: payRoundPrizes, payLeaguePosPrize: payLeaguePosPrize, idolScore: idolScore, IDOL_LEVELS: IDOL_LEVELS, tickDevelopment: tickDevelopment, shiftOverall: shiftOverall, devRate: devRate, repairShapes: repairShapes, contractFactor: contractFactor, valueOf: valueOf, ensureSeason: ensureSeason, seasonOk: seasonOk, rebuildSeason: rebuildSeason,
