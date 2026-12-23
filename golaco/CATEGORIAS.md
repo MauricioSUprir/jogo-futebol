@@ -620,7 +620,7 @@
     - a segunda copa continental paga 40% do prêmio da principal (dá para só registrar, sem dinheiro);
     - o elenco é completado até 18, com 2 goleiros, de graça (dá para só avisar, ~1 h);
     - o garoto que entra no lugar de quem se aposenta é do país dele quando o país tem poucos jogadores no jogo (dá para ser sempre do país do clube).
-83. 🎮 O que a IA faz com a bola roubada no Difícil e no Lenda (#___): feito com as escolhas recomendadas. Cada uma tem alternativa:
+84. 🎮 O que a IA faz com a bola roubada no Difícil e no Lenda (#___): feito com as escolhas recomendadas. Cada uma tem alternativa:
     - o Difícil ataca rápido quando rouba a bola perto do meio ou no seu campo, por 8 segundos (1,6 gol por partida contra o jogador de teste; antes, 1,3);
     - o Lenda faz isso quase no campo inteiro, por 10 segundos, com mais gente correndo (2,1 gols; antes, 1,25). Dá para deixar mais leve (1,8, mas aí ele cria quase o mesmo que o Difícil) ou mais duro (2,2, com faltas demais);
     - o Lenda faz 1,7 vez as faltas do Normal (antes, 1,5), porque você fica mais com a bola (dá para baixar, com nova medida).

@@ -2188,7 +2188,7 @@ IA × IA e o 25 (a corrida dos lances rápidos) com o dono ("Depende do dono" 9a
     - **O elenco mínimo**. Aplicada: completado até 18, com 2 goleiros, de graça. Alternativa: só avisar (~1 h).
     - **O garoto que entra no lugar de quem se aposenta**. Aplicada: do país de quem parou, quando o país tem menos de 60 jogadores no
       jogo. Alternativa: sempre do país do clube.
-85. **Item 116, 2ª parte (o que a IA faz com a bola recuperada): FEITO com as escolhas recomendadas — o dono pode trocar qualquer uma** (PR
+86. **Item 116, 2ª parte (o que a IA faz com a bola recuperada): FEITO com as escolhas recomendadas — o dono pode trocar qualquer uma** (PR
     #___; contrato "Tempo de jogo e dificuldade"; `PESQUISA-DIFICULDADE.md` §14):
     - **O Difícil** (aplicada): ataque rápido a partir de 10 m atrás do meio, por 8 s. xG 1,44× o Normal; a IA faz 1,57 gol por partida (era
       1,27).
