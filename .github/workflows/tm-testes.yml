@@ -17,9 +17,16 @@ name: Total Match — testes
 #               com mais de uma divisão, os saves antigos no meio da temporada e a Suíça e o Paraguai de 12 clubes;
 #               a temporada inteira nas 30 ligas como treinador, diretor e técnico que troca de clube, a continental II dos EUA e do
 #               México, a seleção numa liga curta e o Modo Competição inteiro pelas telas; em 4 processos ao mesmo tempo, ~35 s)
-#   carreira    a carreira longa pelas telas, em Node (testar-carreira.mjs, item 150 da FILA do GOLAÇO; 4 processos ao mesmo tempo):
-#               10 temporadas seguidas em 6 ligas com acesso, queda, demissão, convite e página recarregada, cada saída no fim e no meio
-#               da temporada, os jogos salvos de antes do conserto, os títulos, o elenco, a diretoria e a seleção
+#   carreira    os modos longos do começo ao fim pelas telas, em Node, sem navegador (ferramentas/lib/tm-node.mjs), com a página recarregada
+#               no meio e um livro-caixa conferido; uma máquina por parte, 4 processos ao mesmo tempo em cada uma:
+#               a carreira (testar-carreira.mjs, itens 150 e 155 da FILA do GOLAÇO): 10 temporadas seguidas em 6 ligas com acesso, queda,
+#               demissão, convite, cada saída no fim e no meio da temporada, mais de um ano sem clube, os jogos salvos de antes dos
+#               consertos, os títulos, o elenco, a diretoria e a seleção (~6 min);
+#               o Rumo ao Estrelato (testar-estrelato.mjs): 10 temporadas em 4 ligas, titular e banco, com transferência, empréstimo, fim de
+#               contrato e pedido para sair (~3 min);
+#               o clube por dentro (testar-clube.mjs: a SAF cláusula por cláusula na virada, o banco, os patrocínios, os olheiros e a base) e a
+#               temporada inteira do Total Ultimate (testar-ultimate-temporada.mjs: Rivais, Batalhas, Champions, Draft, DME, Evoluções,
+#               mercado e o passe, com o relógio do aparelho passando e voltando) (~3 min)
 #   navegador   (a partir do PR 2 do Leilão) os de navegador, em partes ao mesmo tempo, com o Playwright e o Chromium como no
 #               golaco-testes.yml: o treino num aparelho até o campeão e, desde o PR 4, o jogo contra um bot em 3D pela
 #               página de ensaio do 3D (testar-leilao.mjs --tela, ~7 min com o T14), o leilão online e o campeonato em várias
@@ -80,17 +87,29 @@ jobs:
         working-directory: legacy-total-match
         run: node ferramentas/testar-copas.mjs --partes 4
   carreira:
-    name: carreira longa
+    name: modos longos (${{ matrix.parte }})
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - parte: a carreira
+            cmd: node ferramentas/testar-carreira.mjs --partes 4
+          - parte: o Rumo ao Estrelato
+            cmd: node ferramentas/testar-estrelato.mjs --partes 4
+          - parte: o clube e o Ultimate
+            cmd: |
+              node ferramentas/testar-clube.mjs --partes 4
+              node ferramentas/testar-ultimate-temporada.mjs --partes 4
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: A carreira longa pelas telas (testar-carreira.mjs)
+      - name: ${{ matrix.parte }}
         working-directory: legacy-total-match
-        run: node ferramentas/testar-carreira.mjs --partes 4
+        run: ${{ matrix.cmd }}
   navegador:
     name: navegador (${{ matrix.parte }})
     # (fixo no Ubuntu 24.04, como o golaco-testes.yml: o Playwright 1.56 não instala o Chromium no 26.04)

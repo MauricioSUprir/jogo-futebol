@@ -895,11 +895,18 @@
   // diretoria ficavam "no jogo 54" e a conta (jogo de agora - 54) segurava convites, boatos, cobranças e a meta nova da 2ª
   // temporada em diante
   function zeraRelogios(career) {
-    var dia = career.currentDay || 0;
+    var dia = career.currentDay || 0, jogo = career.matchNo || 0;
     career._lastOfferGen = 0; career.lastBoardCall = 0; career._objShiftAt = null;
     career.promises = {}; career.moraleAdj = {}; career.loanCooldown = {}; career.interesse = {};
     (career.jobOffers || []).forEach(function (o) { o.matchNo = 0; });
     (career.sond || []).forEach(function (x) { x.day = (x.day || 0) - dia; });
+    // o que tem prazo pelo dia ou pelo número do jogo e atravessa a virada: sem descontar, a proposta do último dia valia até quase o
+    // fim da temporada seguinte, o olheiro não voltava e a renovação travada por 8 jogos travava a temporada inteira
+    (career.notifications || []).forEach(function (n) { var o = n.offer || n.loanOffer; if (!o) return; ["deadlineDay", "arrivedDay", "arrived"].forEach(function (k) { if (typeof o[k] === "number") o[k] -= dia; }); });
+    Object.keys(career.obs || {}).forEach(function (k) { var j = career.obs[k]; if (j && !j.done) j.start -= dia; });
+    Object.keys(career.renewBlock || {}).forEach(function (k) { career.renewBlock[k] -= jogo; if (career.renewBlock[k] <= 0) delete career.renewBlock[k]; });
+    career.talkedAt = {}; career.kitPick = null; career.mdOverride = null; career.pressDoneFor = null;   // (eram do jogo de mesmo número da temporada velha)
+    try { if (TM.saf) TM.saf.zeraRelogio(career, dia); } catch (e) {}
     var obs = career.wl && career.wl.obs;
     if (obs) Object.keys(obs).forEach(function (k) { if (obs[k]) { obs[k].start -= dia; obs[k].end -= dia; } });
   }
@@ -3011,6 +3018,7 @@
     // fotografa o elenco antes do envelhecimento para narrar a evolução
     var before = {};
     rosterPlayers(career).forEach(function (p) { before[p.id] = { ov: p.overall, age: p.age, name: p.name }; });
+    if (!saindo) { try { if (TM.saf) TM.saf.fechaConta(career); } catch (e) {} }   // (as cláusulas da SAF com os negócios, as idades e o caixa da temporada que acabou)
     career.season++;
     career.yellows = {}; // zera cartões amarelos a cada nova temporada
     // quem assinou pré-contrato com outro clube sai agora, de graça
@@ -3106,6 +3114,7 @@
       TM.notify.push(career, { icon: "🌍", title: "Classificado!", text: "Pela campanha na liga, " + career.teamName + " disputará a " + career.comps.cont.name + " nesta temporada." });
     }
     career.objective = generateObjective(career.teamId);
+    try { if (TM.saf) TM.saf.temporadaNova(career); } catch (e) {}
     maybeNationInvite(career);
   }
   // envelhece e evolui os jogadores da base (não estão no mundo global)
@@ -3383,6 +3392,13 @@
       Object.keys(career.joinedAt).forEach(function (id) { if ((career.roster || []).indexOf(id) < 0) delete career.joinedAt[id]; });
     } catch (e) {}
     try { if (consertaRepetida(career)) TM.storage.saveCoachCareer(career); } catch (e) {}
+    // os prazos que ficaram com o número da temporada velha nos jogos salvos de antes (zeraRelogios)
+    try {
+      var hoje = career.currentDay || 0, mn = career.matchNo || 0;
+      Object.keys(career.obs || {}).forEach(function (k) { var j = career.obs[k]; if (j && !j.done && j.start > hoje) j.start = hoje - (j.days || 0); });
+      Object.keys(career.renewBlock || {}).forEach(function (k) { if (career.renewBlock[k] > mn + 8) delete career.renewBlock[k]; });
+      (career.notifications || []).forEach(function (n) { var o = n.offer || n.loanOffer; if (o && (o.arrivedDay > hoje || o.arrived > hoje)) { o.arrivedDay = o.arrived = hoje; o.deadlineDay = hoje + 9; } });
+    } catch (e) {}
     try { fixPromotedInContinental(career); } catch (e) {}
     // a copa nacional com o nome de hoje: na França B e na Alemanha B a temporada montada antes guardou "Copa Nacional"
     try { if (career.comps && career.comps.cup && career.leagueId) career.comps.cup.name = cupName(career.leagueId); } catch (e) {}

@@ -3960,6 +3960,7 @@
   function trackClassico(c, oppId, gf, ga) {
     try { if (!rivalryEnabled() || !oppId || !TM.data.areRivals(c.teamId, oppId)) return; } catch (e) { return; }
     var res = gf > ga ? "W" : gf < ga ? "L" : "D";
+    if (res === "L") c.classicosPerdidos = (c.classicosPerdidos || 0) + 1;   // (todos, para a cláusula da SAF; o de baixo é a série seguida)
     c.classicoLoss = res === "L" ? (c.classicoLoss || 0) + 1 : 0;
     if (c.classicoLoss >= 3) {
       c.classicoLoss = 0;
