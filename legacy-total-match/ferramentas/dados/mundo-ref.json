@@ -1,15 +1,15 @@
 {
  "sobre": "O mundo do TM (js/data.js + js/viverde.js + assets/fisico.js) nas duas edições: o resumo (sha256) por liga — os jogadores sem a altura e o peso, ponto, a altura e o peso — e o dos clubes, das ligas e das seleções (testar-fisico.mjs, bloco F6). Regravar só com mudança DE PROPÓSITO no mundo, e dizer no PR: node ferramentas/testar-fisico.mjs --gravar-mundo",
- "de": "depois de aae1cbf9",
+ "de": "depois de 29387e18",
  "edicoes": {
   "pro": {
    "jogadores": 16324,
    "clubes": 550,
-   "sha256": "f2ce0d671fedc3ec43d291bdb286e43060023764065e2bef41b9f55c0cd1d4f3",
+   "sha256": "367d509c4f0e788b705c8fd9f391b64989c7ff9856d5f2803d144771b53724de",
    "partes": {
     "clubes": "dffae6fc9e88",
     "ligas": "54ce8edf2d4e",
-    "seleções": "91190f12061f",
+    "seleções": "f5cf02969f4f",
     "ar": "0f35520ff353.140c8f6c72b8",
     "be": "3de6dd1622aa.7f005bb8ddb7",
     "br": "23058d797187.45dd10543e5b",
@@ -20,7 +20,7 @@
     "de": "d0631e589874.906d4c889c92",
     "de2": "6689876eedba.3daa8503f077",
     "ec": "947b4c9cb03e.4f5a077e5ab3",
-    "en": "f5d96f39e4bf.41cf00ef7f14",
+    "en": "c0c845bb1b89.08ea2e417548",
     "en2": "1a0940f12314.632647a1206c",
     "es": "69df205b29fc.6477086f9d2f",
     "es2": "7c1a98d9efc6.4b6d6086b042",

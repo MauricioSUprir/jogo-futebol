@@ -3,9 +3,21 @@
 "estilo": "raspado",
 "motivo": "conferido na foto: crespo rente, máquina"
 },
+"nl-ado-den-haag__jonas-jensen-abbew": {
+"estilo": "dreads",
+"motivo": "conferido na foto: tranças ou dreads"
+},
 "nl-ado-den-haag__luka-reischl": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: liso penteado de lado, lados curtos"
+},
+"nl-ado-den-haag__milan-hokke": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"nl-ajax__aaron-bouwman": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
 },
 "nl-ajax__daley-blind": {
 "estilo": "medio",
@@ -15,6 +27,14 @@
 "nl-ajax__davy-klaassen": {
 "estilo": "raspado",
 "motivo": "conferido na foto: rente, com entradas"
+},
+"nl-ajax__dies-janse": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"nl-ajax__jorthy-mokio": {
+"estilo": "dreads",
+"motivo": "conferido na foto: tranças ou dreads"
 },
 "nl-ajax__julian-brandt": {
 "estilo": "medio",
@@ -68,6 +88,10 @@
 "estilo": "topete",
 "motivo": "conferido na foto: alto bagunçado, lados curtos"
 },
+"nl-ajax__yves-bissouma": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
+},
 "nl-az-alkmaar__denso-kasius": {
 "estilo": "topete",
 "motivo": "conferido na foto: alto penteado para trás com faixa, lados curtos"
@@ -92,6 +116,10 @@
 "estilo": "medio",
 "motivo": "conferido na foto: liso com franja aberta, até as orelhas"
 },
+"nl-az-alkmaar__stije-resink": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
 "nl-az-alkmaar__wesley-hoedt": {
 "estilo": "topete",
 "motivo": "conferido na foto: alto penteado para trás, lados curtos"
@@ -100,10 +128,27 @@
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: ondulado no alto, lados curtos"
 },
+"nl-excelsior__aymen-sliti": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cacheado"
+},
 "nl-excelsior__casper-widell": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: loiro curto penteado",
 "cor": "#b09a78"
+},
+"nl-excelsior__daniel-van-vianen": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
+},
+"nl-excelsior__jan-plug": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas",
+"cor": "#9a6a42"
+},
+"nl-excelsior__kasey-bos": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
 },
 "nl-excelsior__simon-janssen": {
 "estilo": "medio",
@@ -114,21 +159,41 @@
 "motivo": "conferido na foto: ondulado no alto, lados curtos",
 "cor": "#6a4a30"
 },
+"nl-excelsior__zach-booth": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
 "nl-feyenoord__bart-nieuwkoop": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto, lados raspados"
+},
+"nl-feyenoord__charles-vanhoutte": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos"
 },
 "nl-feyenoord__gjivai-zechiel": {
 "estilo": "cacheado",
 "motivo": "conferido na foto: cachos longos e volumosos"
 },
+"nl-feyenoord__goncalo-borges": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
+},
 "nl-feyenoord__javi-lopez": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: descolorido curto"
 },
+"nl-feyenoord__jerry-st-juste": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
+},
 "nl-feyenoord__jordan-bos": {
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: ondulado no alto, franja"
+},
+"nl-feyenoord__liam-bossin": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
 },
 "nl-feyenoord__luciano-valente": {
 "estilo": "degrade",
@@ -138,6 +203,11 @@
 "nl-feyenoord__mats-deijl": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: curto penteado"
+},
+"nl-feyenoord__oussama-targhalline": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cacheado",
+"cor": "#17120f"
 },
 "nl-feyenoord__reiss-nelson": {
 "estilo": "curto_cacheado",
@@ -160,6 +230,10 @@
 "nl-feyenoord__tjark-ernst": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: curto penteado"
+},
+"nl-fortuna-sittard__anthony-descotte": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
 },
 "nl-fortuna-sittard__ivo-pinto": {
 "estilo": "degrade",
@@ -195,6 +269,13 @@
 "estilo": "topete",
 "motivo": "conferido na foto: alto bagunçado, lados curtos"
 },
+"nl-fortuna-sittard__yassin-oukili": {
+"cor": "#17120f"
+},
+"nl-go-ahead-eagles__alfons-sampsted": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
 "nl-go-ahead-eagles__evert-linthorst": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: liso penteado de lado"
@@ -212,6 +293,10 @@
 "nl-go-ahead-eagles__kjetil-haug": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: curto penteado para trás"
+},
+"nl-go-ahead-eagles__nando-verdoni": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
 },
 "nl-go-ahead-eagles__pim-saathof": {
 "estilo": "curto_cacheado",
@@ -240,6 +325,10 @@
 "motivo": "conferido na foto: curto, lados raspados",
 "cor": "#1c1816"
 },
+"nl-groningen__hans-hateboer": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
 "nl-groningen__mark-csinger": {
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: loiro cacheado no alto, lados raspados",
@@ -253,6 +342,9 @@
 "estilo": "curto_liso",
 "motivo": "conferido na foto: curto penteado"
 },
+"nl-groningen__thijmen-blokzijl": {
+"cor": "#d0b98a"
+},
 "nl-groningen__thom-van-bergen": {
 "estilo": "topete",
 "motivo": "conferido na foto: alto bagunçado",
@@ -262,10 +354,24 @@
 "estilo": "curto_liso",
 "motivo": "conferido na foto: liso com franja de lado"
 },
+"nl-groningen__tyrique-mercera": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos",
+"cor": "#17120f"
+},
+"nl-groningen__wouter-prins": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
+},
 "nl-heerenveen__bernt-klaverboer": {
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: loiro cacheado curto",
 "cor": "#a88a5e"
+},
+"nl-heerenveen__dylan-vente": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#6b5238"
 },
 "nl-heerenveen__levi-smans": {
 "estilo": "topete",
@@ -275,6 +381,15 @@
 "estilo": "longo_preso",
 "motivo": "conferido na foto: longo penteado para trás e preso",
 "cor": "#5a4632"
+},
+"nl-heerenveen__roberts-uldrikis": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"nl-heerenveen__vasilios-zagaritis": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#17120f"
 },
 "nl-nec-nijmegen__clement-bischoff": {
 "estilo": "curto_cacheado",
@@ -287,6 +402,10 @@
 "nl-nec-nijmegen__isak-hansen-aar-en": {
 "estilo": "raspado",
 "motivo": "conferido na foto: loiro rente, máquina"
+},
+"nl-nec-nijmegen__jamiro-monteiro": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
 },
 "nl-nec-nijmegen__kaj-sierhuis": {
 "estilo": "topete",
@@ -309,6 +428,10 @@
 "estilo": "longo_preso",
 "motivo": "conferido na foto: tranças presas em coque no alto, lados raspados"
 },
+"nl-nec-nijmegen__willum-or-willumsson": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
+},
 "nl-pec-zwolle__filip-krastev": {
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: ondulado curto"
@@ -325,6 +448,10 @@
 "estilo": "curto_espetado",
 "motivo": "conferido na foto: espetado no alto"
 },
+"nl-pec-zwolle__odysseus-velanas": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
+},
 "nl-pec-zwolle__olivier-aertssen": {
 "estilo": "topete",
 "motivo": "conferido na foto: ondulado penteado para cima"
@@ -338,6 +465,10 @@
 "estilo": "degrade",
 "motivo": "conferido na foto: loiro curto, lados raspados",
 "cor": "#b09a78"
+},
+"nl-pec-zwolle__younes-namli": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
 },
 "nl-psv__alassane-plea": {
 "estilo": "degrade",
@@ -361,6 +492,18 @@
 "motivo": "conferido na foto: ruivo curto, lados raspados",
 "cor": "#a8724a"
 },
+"nl-psv__kiliann-sildillia": {
+"estilo": "dreads",
+"motivo": "conferido na foto: tranças ou dreads"
+},
+"nl-psv__kodai-sano": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
+},
+"nl-psv__mauro-junior": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
+},
 "nl-psv__nick-olij": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: penteado para trás"
@@ -368,6 +511,10 @@
 "nl-psv__paul-wanner": {
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: ondulado no alto, lados curtos"
+},
+"nl-psv__ruben-van-bommel": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
 },
 "nl-psv__ryan-flamingo": {
 "estilo": "curto_cacheado",
@@ -383,6 +530,20 @@
 "motivo": "conferido na foto: crespo rente, lados raspados",
 "cor": "#1c1816"
 },
+"nl-psv__sven-mijnans": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas",
+"cor": "#b08a5a"
+},
+"nl-psv__yarek-gasiorowski": {
+"estilo": "longo_preso",
+"motivo": "conferido na foto: longo preso"
+},
+"nl-sc-cambuur__ismael-baouf": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cacheado",
+"cor": "#17120f"
+},
 "nl-sc-cambuur__jamal-amofa": {
 "estilo": "degrade",
 "motivo": "conferido na foto: crespo rente",
@@ -392,6 +553,10 @@
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: loiro ondulado no alto",
 "cor": "#a8865a"
+},
+"nl-sc-cambuur__luca-plogmann": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
 },
 "nl-sparta-rotterdam__bas-kuipers": {
 "estilo": "curto_cacheado",
@@ -406,22 +571,65 @@
 "estilo": "medio",
 "motivo": "conferido na foto: liso com franja, até as orelhas"
 },
+"nl-sparta-rotterdam__isaac-babadi": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
+},
 "nl-sparta-rotterdam__michael-brouwer": {
 "estilo": "topete",
 "motivo": "conferido na foto: loiro, alto penteado, lados curtos"
 },
+"nl-sparta-rotterdam__milan-zonneveld": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"nl-sparta-rotterdam__nokkvi-eyr-orisson": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
+},
 "nl-sparta-rotterdam__shunsuke-mito": {
 "estilo": "medio",
 "motivo": "conferido na foto: liso solto, até a nuca"
+},
+"nl-telstar__abdelnour-soualhia": {
+"cor": "#17120f"
 },
 "nl-telstar__ar-jany-martha": {
 "estilo": "degrade",
 "motivo": "conferido na foto: crespo rente com desenho",
 "cor": "#1c1816"
 },
+"nl-telstar__daan-reiziger": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"nl-telstar__gabi-caschili": {
+"estilo": "curto_espetado",
+"motivo": "conferido na foto: curto espetado"
+},
+"nl-telstar__gerald-alders": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
+},
+"nl-telstar__harrie-kuster": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
+},
+"nl-telstar__jeff-hardeveld": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
+},
+"nl-telstar__nils-rossen": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cacheado"
+},
 "nl-telstar__noach-shenkman": {
 "estilo": "medio",
 "motivo": "conferido na foto: ondulado solto, até as orelhas"
+},
+"nl-telstar__nokkvi-eyr-orisson": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
 },
 "nl-telstar__patrick-brouwer": {
 "estilo": "curto_cacheado",
@@ -440,6 +648,9 @@
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: crespo curto"
 },
+"nl-telstar__tyrone-owusu": {
+"cor": "#17120f"
+},
 "nl-twente__daan-rots": {
 "estilo": "topete",
 "motivo": "conferido na foto: loiro, alto penteado, lados curtos",
@@ -449,9 +660,18 @@
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: crespo curto no alto, degradê"
 },
+"nl-twente__gijs-besselink": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
+},
 "nl-twente__joel-drommel": {
 "estilo": "topete",
 "motivo": "conferido na foto: alto penteado, lados curtos"
+},
+"nl-twente__jordy-bawuah": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#17120f"
 },
 "nl-twente__kristian-hlynsson": {
 "estilo": "curto_liso",
@@ -475,6 +695,14 @@
 "estilo": "topete",
 "motivo": "conferido na foto: loiro, alto penteado, lados curtos"
 },
+"nl-twente__micha-rosiak": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
+},
+"nl-twente__ramiz-zerrouki": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
 "nl-twente__remko-pasveer": {
 "estilo": "longo_preso",
 "motivo": "conferido na foto: longo preso atrás"
@@ -496,6 +724,11 @@
 "motivo": "conferido na foto: descolorido no alto, lados raspados",
 "cor": "#d0c0a0"
 },
+"nl-twente__thomas-van-den-belt": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#b58f60"
+},
 "nl-twente__wout-weghorst": {
 "estilo": "longo",
 "motivo": "conferido na foto: loiro longo ondulado até os ombros",
@@ -509,19 +742,60 @@
 "estilo": "dreads",
 "motivo": "conferido na foto: tranças nagô longas até a nuca"
 },
+"nl-utrecht__arthur-zagre": {
+"estilo": "dreads",
+"motivo": "conferido na foto: tranças ou dreads"
+},
 "nl-utrecht__dani-de-wit": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: loiro curto",
 "cor": "#b8986a"
 },
+"nl-utrecht__davy-van-den-berg": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos"
+},
 "nl-utrecht__joris-van-overeem": {
 "estilo": "medio",
 "motivo": "conferido na foto: liso solto até as orelhas"
+},
+"nl-utrecht__neville-ogidi-nwankwo": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#17120f"
 },
 "nl-utrecht__niklas-vesterlund": {
 "estilo": "medio",
 "motivo": "conferido na foto: liso até as orelhas, com faixa",
 "cor": "#8a6a48"
+},
+"nl-utrecht__nikolas-panayiotou": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos"
+},
+"nl-utrecht__noah-ohio": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
+},
+"nl-utrecht__sergio-padt": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"nl-utrecht__vasilis-barkas": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"nl-utrecht__victor-jensen": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"nl-utrecht__yoann-cathline": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"nl-willem-ii__calvin-twigt": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
 },
 "nl-willem-ii__hidde-ter-avest": {
 "estilo": "topete",
@@ -534,6 +808,15 @@
 "nl-willem-ii__justin-hoogma": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: penteado para trás"
+},
+"nl-willem-ii__maxime-delanghe": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"nl-willem-ii__nathan-tjoe-a-on": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente",
+"cor": "#17120f"
 },
 "nl-willem-ii__wouter-van-der-steen": {
 "estilo": "degrade",

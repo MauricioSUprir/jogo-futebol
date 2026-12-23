@@ -81,7 +81,7 @@ def interno(nome):
     arq = os.path.join(CACHE, nome + ".svg")
     if not os.path.exists(arq) or not os.path.getsize(arq):
         url = "https://cdn.jsdelivr.net/npm/lucide-static@%s/icons/%s.svg" % (LUCIDE_VER, nome)
-        req = urllib.request.Request(url, headers={"User-Agent": "TotalMatch/1.0 gerar-icones"})
+        req = urllib.request.Request(url, headers={"User-Agent": "GeradorDeIcones/1.0"})
         with urllib.request.urlopen(req, timeout=60) as r:
             io.open(arq, "wb").write(r.read())
     s = io.open(arq, encoding="utf-8").read()
