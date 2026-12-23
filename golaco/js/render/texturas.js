@@ -313,7 +313,7 @@ export function mascaraTexto(texto, kMax = Infinity) {
 }
 
 /**
- * Cadeiras da arquibancada do Estádio Golaço, pintadas PELA GRADE (render/cadeiras-dados.js gradeGolaco/pintorGolaco: a
+ * Cadeiras da arquibancada do Estádio Golaço, pintadas PELA GRADE (render/cadeiras-golaco.js gradeGolaco/pintorGolaco: a
  * mesma cor por cadeira na textura, na cadeira 3D de perto e no lugar da torcida): 36 fileiras × 250 células de 0,5 m
  * (2 de escada a cada 26) e o nome GOLAÇO em cadeiras verdes no meio. Cada fileira tem duas faixas, uma por face do
  * degrau (item 69: o degrau virou geometria): embaixo (v menor) o PISO — o assento visto de cima, encostado no espelho, e
