@@ -8734,7 +8734,7 @@ fecho).
   lê do pré-jogo e da escalação sem os puxar para a carga. **`js/gestos.js`** (puro, no fecho pelo `disputa.js`): os `G_*`, `SUP`, `TRONCO`,
   `moverJuntas`, `inclinarTronco`, `maoEm`, `gesto`, `cabeca`, `pernaIK`, `ponta` e `poseAgachado`, sem mudar uma conta (os treinadores
   são do 1º quadro); o `comemoracao.js` reexporta os que exportava.
-- **`js/api-testes.js`: o `window.__golaco` inteiro** (75 KB) só com `navigator.webdriver`, `?prints=1` ou `?api=1`; quem joga nunca o
+- **`js/api-testes.js`: o `window.__golaco` inteiro** (82 KB; o `main.js` ficou 67 KB menor) só com `navigator.webdriver`, `?prints=1` ou `?api=1`; quem joga nunca o
   baixa. O `main.js` deixa sempre o núcleo (`versao`, `pronto`, `carga`, `soltar3d`, `perf()`) e o `completar()` (`await
   __golaco.completar()` no console traz o resto). O `criarApi(ponte)` lê e muda a página pela `pontesDaApi()` do `main.js`: as funções e as
   constantes direto, cada estado por um getter e, só no que um teste muda, um setter. API nova: a propriedade no `api-testes.js` e, se o
@@ -8744,15 +8744,18 @@ fecho).
 - **Fontes**: CSS Fonts 4 (a resolução das variações: o peso aplicado a uma fonte variável é preso ao `font-weight` da `@font-face`), para
   as faces de um peso só; web-features "Retriable module loading" e o issue 6768 do WHATWG HTML, para o `import()` que falhou poder ser
   pedido de novo (conferido no Chromium: `teste-sob-demanda` C2).
-- **Medidas** (KB crus, como o `teste-carga` conta; PC 1280 × 720; a página de quem joga):
+- **Medidas** (cru, como o `teste-carga` conta, e transferido, com gzip nos textos; PC 1280 × 720; a página de quem joga):
 
   | Até o 3D pronto | Antes | Depois | Transferido (gzip) |
   |---|---|---|---|
-  | Sem a tela nem o pré-jogo (a régua do `teste-carga`) | @@A@@ | @@B@@ | @@C@@ |
-  | Sem `?tm`, a tela antes do jogo e o pré-jogo (o padrão) | @@D@@ | @@E@@ | @@F@@ |
-  | O Total Match, edição pública | @@G@@ | @@H@@ | @@I@@ |
-  | O Total Match, edição pro (a versão de teste) | @@J@@ | @@K@@ | @@L@@ |
+  | Sem a tela nem o pré-jogo (a régua do `teste-carga`) | 3,88 MB (folga 120,9 KB) | 3,51 MB (folga 478,7 KB, com os 2,5 s de jogo) | 1297 → 1174 KB |
+  | Sem `?tm`, a tela antes do jogo e o pré-jogo (o padrão) | 4,09 MB | 3,85 MB | 1431 → 1356 KB |
+  | O Total Match, edição pública | 4,55 MB | 4,26 MB | 1664 → 1526 KB |
+  | O Total Match, edição pro (a versão de teste) | 6,24 MB | 5,98 MB | 2002 → 1864 KB |
 
+  O tempo, em pares intercalados com a versão de antes na mesma máquina: sem limite de rede, sem diferença que a amostra prove (a tela
+  antes do jogo −1 ± 47 ms sem `?tm`, n = 21, e +62 ± 77 na pública, n = 17; o pronto 24 ± 240 e −157 ± 388 ms); numa rede de 4 Mbps com
+  100 ms, a tela da pública 0,59 ± 0,03 s mais cedo (4,3 → 3,7 s).
 - **Testes**: `teste-carga` (a página de quem joga; a folga ≥ 400 KB; os 15 arquivos novos no `SOB_DEMANDA_ARQ`; o `api-testes.js` nunca
   nela; o `sombra-estadio.js` só depois do pronto), `teste-sob-demanda` (novo, navegador, CI: A a rede normal, B e C a comemoração presa e
   a que falha, D a substituição presa, E o pré-jogo preso, que falha e que chega com a tela aberta, F a pausa com o cartão preso, G a
