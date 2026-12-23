@@ -107,6 +107,7 @@
     var c = TM.storage.coachCareer();
     if (!c) { TM.ui.go("modes"); return; }
     if (!c.unemployed) { TM.ui.go("coach-hub"); return; }
+    C().migrateCareer(c);   // o mundo desta carreira (idades, transferências, acessos): sem clube, a tela do clube não abre para reaplicá-lo
     var f = ensure(c);
     openingBuzz(c);
     save(c);
@@ -137,6 +138,9 @@
                  : TM.ui.button("Até aparecer proposta", function () { pularAte(); }, "btn primary small"))
       ])
     ]));
+
+    // a temporada do clube acabou e a seleção ainda joga nela
+    try { var cs = TM.coachUI && TM.coachUI.cartaoSelecao && TM.coachUI.cartaoSelecao(c); if (cs) wrap.appendChild(cs); } catch (e) {}
 
     // o que fazer enquanto espera
     wrap.appendChild(el("div", { class: "hub-actions" }, [

@@ -427,7 +427,7 @@
     body.appendChild(dbox);
   }
 
-  TM.fin = { migrate: migrate, tick: tick, seasonEnd: seasonEnd, addReceivable: addReceivable, receivables: receivables, worldContractYears: worldContractYears, endingContract: endingContract, preOpen: preOpen, preWilling: preWilling, dailyPoach: dailyPoach, leaveFree: leaveFree, PRE_DAY: PRE_DAY, addInstallments: addInstallments, pending: pending, overdueList: overdueList, payInstallment: payInstallment,
+  TM.fin = { SEASON_LEN: SEASON_LEN, migrate: migrate, tick: tick, seasonEnd: seasonEnd, addReceivable: addReceivable, receivables: receivables, worldContractYears: worldContractYears, endingContract: endingContract, preOpen: preOpen, preWilling: preWilling, dailyPoach: dailyPoach, leaveFree: leaveFree, PRE_DAY: PRE_DAY, addInstallments: addInstallments, pending: pending, overdueList: overdueList, payInstallment: payInstallment,
     banned: banned, banInfo: banInfo, banBox: banBox, banLabel: banLabel, applyBan: applyBan, setDealTerms: setDealTerms, onSale: onSale, checkBonuses: checkBonuses,
     debtInfo: debtInfo, panels: panels, worldClause: worldClause, clauseMode: clauseMode, myClause: myClause, BONUS_APPS: BONUS_APPS };
 })(window);

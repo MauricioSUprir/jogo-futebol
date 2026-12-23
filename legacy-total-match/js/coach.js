@@ -447,7 +447,9 @@
     var _exist = TM.storage.coachCareer();
     if (_exist && !exPlayerHandoff) { if (_exist.type === "director") TM.club.migrateDirector(_exist); TM.ui.go("coach-hub"); return; }
     // navegando clubes reais: garante o mundo "normal" (limpa clube personalizado pendente)
-    try { if (TM.storage.read("customClub", null)) { TM.storage.remove("customClub"); TM.data.resetWorld(); } } catch (e) {}
+    // (e o de fábrica, sem as idades, os acessos e as transferências de outra carreira jogada nesta página: ao recarregar o mundo volta a
+    // ele, e a carreira nova ficava com clubes e jogadores que não existiam mais)
+    try { if (TM.storage.read("customClub", null)) { TM.storage.remove("customClub"); TM.data.resetWorld(); } else if (TM.data.world().daCarreira) TM.data.resetWorld(); } catch (e) {}
     screen.appendChild(TM.ui.topbar("🎯 Master League", function () { exPlayerHandoff = null; TM.ui.go("modes"); }));
     screen.appendChild(el("div", { class: "panel-narrow", style: "padding-bottom:0" }, [
       el("button", { class: "create-club-cta", on: { click: function () { TM.ui.go("coach-create-club"); } } }, [
@@ -859,7 +861,7 @@
       natToggle.classList.toggle("on", !!opts.nationId); natSel.style.display = opts.nationId ? "block" : "none";
     } } }, [ el("span", { class: "switch-knob" }) ]);
     var natSel = el("select", { class: "select", style: (opts.nationId ? "" : "display:none;") + "margin-top:8px" });
-    TM.data.world().nations.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (n) { natSel.appendChild(el("option", { value: n.id, text: n.name, selected: n.id === opts.nationId })); });
+    C().selecoes().sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (n) { natSel.appendChild(el("option", { value: n.id, text: n.name, selected: n.id === opts.nationId })); });
     natSel.addEventListener("change", function () { if (opts.nationId) opts.nationId = natSel.value; });
     natWrap.appendChild(el("div", { class: "setting row" }, [ el("div", { class: "setting-label", text: "🌍 Comandar também uma seleção" }), natToggle ]));
     natWrap.appendChild(natSel);
@@ -1565,9 +1567,8 @@
         TM.ui.button("Rescindir agora (multa)", function () {
           TM.ui.confirm("Rescindir agora?", "Você paga " + money(c, mc.fine) + " de multa e fica livre imediatamente.", "Rescindir", function () {
             c.budget = r2((c.budget || 0) - mc.fine);
-            c.unemployed = true; if (!c.clubHistory) c.clubHistory = [];
-            c.clubHistory.push({ clubId: c.teamId, clubName: c.teamName, season: c.season, left: "rescindiu contrato" });
-            c._lastOfferGen = 0; try { C().generateJobOffers(c); } catch (e) {}
+            C().leaveClub(c, "rescindiu contrato");
+            try { C().generateJobOffers(c); } catch (e) {}
             try { if (TM.free) TM.free.openingBuzz(c); } catch (e) {}
             TM.storage.saveCoachCareer(c); TM.ui.go(TM.free ? "coach-free" : "coach-offers");
           }, true);
@@ -1754,16 +1755,17 @@
   });
 
   /* ---------- títulos: prêmio em dinheiro + tela de parabéns ---------- */
-  var TITLE_PRIZE_EUR = { league: 30, cup: 15, mundial: 60, inter: 25, "cont-sa": 50, "cont-eu": 70, "cont-na": 20, "cont-as": 25 };
+  var TITLE_PRIZE_EUR = { league: 30, cup: 15, mundial: 60, inter: 25, "cont-sa": 50, "cont-eu": 70, "cont-na": 20, "cont-as": 25, "cont2-sa": 20, "cont2-eu": 28, "cont2-na": 8, "cont2-as": 10 };
   function pendingTitles(c) {
     var shown = c.titlesShown || {}, out = [];
     function add(id, name, prize, compId) { if (!shown[c.season + "-" + id]) out.push({ id: id, name: name, prize: prize, compId: compId }); }
-    var st = C().standings(c.comps.league.table);
-    if (st[0] && st[0].id === c.teamId) add("league", c.comps.league.name, TITLE_PRIZE_EUR.league, "lg-" + c.leagueId);
-    if (c.comps.cup && c.comps.cup.championId === c.teamId) add("cup", c.comps.cup.name, TITLE_PRIZE_EUR.cup, compIdFor(c, "cup"));
-    if (c.comps.cont && c.comps.cont.tour && c.comps.cont.tour.championId === c.teamId) { var contId = compIdFor(c, "cont"); add("cont", c.comps.cont.name, TITLE_PRIZE_EUR[contId] || 40, contId); }
-    if (c.comps.mundial && c.comps.mundial.championId === c.teamId) add("mundial", ((TM.data.competition("cwc-world") || {}).name || "Mundial de Clubes"), TITLE_PRIZE_EUR.mundial, "cwc-world");
-    if (c.interChampion && c.interChampion === c.teamId) add("inter", ((TM.data.competition("cwc-inter") || {}).name || "Copa Intercontinental"), TITLE_PRIZE_EUR.inter, "cwc-inter");
+    var t = C().titulosDe(c);
+    if (t.leagueChampion) add("league", c.comps.league.name, TITLE_PRIZE_EUR.league, "lg-" + c.leagueId);
+    if (t.cupChampion) add("cup", c.comps.cup.name, TITLE_PRIZE_EUR.cup, compIdFor(c, "cup"));
+    if (t.contChampion) { var contId = compIdFor(c, "cont"); add("cont", c.comps.cont.name, TITLE_PRIZE_EUR[contId] || 40, contId); }
+    if (t.cont2Champion) { var cont2Id = compIdFor(c, "cont2"); add("cont2", c.comps.cont2.name, TITLE_PRIZE_EUR[cont2Id] || 10, cont2Id); }
+    if (t.mundialChampion) add("mundial", ((TM.data.competition("cwc-world") || {}).name || "Mundial de Clubes"), TITLE_PRIZE_EUR.mundial, "cwc-world");
+    if (t.interChampion) add("inter", ((TM.data.competition("cwc-inter") || {}).name || "Copa Intercontinental"), TITLE_PRIZE_EUR.inter, "cwc-inter");
     return out;
   }
   TM.ui.register("coach-title", function (screen) {
@@ -1797,21 +1799,25 @@
       TM.storage.saveCoachCareer(c); TM.ui.go("coach-nation");
     }, "btn primary");
   }
-  function renderSeasonEnd(screen, c) {
+  // o cartão de quem ainda tem jogo da seleção com a temporada do clube encerrada (o fim da temporada e a tela sem clube), ou null
+  function cartaoSelecao(c) {
     var falta = selecaoPendente(c);
-    if (falta) screen.appendChild(el("div", { class: "next-match" }, [
+    return !falta ? null : el("div", { class: "next-match" }, [
       el("div", { class: "nm-label", text: "🌍 A seleção ainda joga nesta temporada" }),
       el("div", { class: "nm-teams", text: c.nation.name + " · " + (falta.wc ? "Copa do Mundo" : "Eliminatórias") }),
-      el("div", { class: "nm-date", text: (falta.dia > (c.currentDay || 0) ? (falta.convocar ? "A convocação abre em " : "Próximo jogo em ") + C().dateOf(c, falta.dia).full : falta.convocar ? "A convocação está aberta" : "O jogo já pode ser disputado") + ". Começar a próxima temporada encerra a participação dela." }),
+      el("div", { class: "nm-date", text: (falta.dia > (c.currentDay || 0) ? (falta.convocar ? "A convocação abre em " : "Próximo jogo em ") + C().dateOf(c, falta.dia).full : falta.convocar ? "A convocação está aberta" : "O jogo já pode ser disputado") + (c.unemployed ? ". Assumir um clube começa a próxima temporada e encerra a participação dela." : ". Começar a próxima temporada encerra a participação dela.") }),
       avancaSelecao(c, falta)
-    ]));
+    ]);
+  }
+  TM.coachUI.cartaoSelecao = cartaoSelecao;
+  function renderSeasonEnd(screen, c) {
+    var csel = cartaoSelecao(c); if (csel) screen.appendChild(csel);
     var st = C().standings(c.comps.league.table);
     var pos = st.findIndex(function (r) { return r.id === c.teamId; }) + 1;
     var ev = C().evaluateObjective(c);
-    var titles = [];
-    if (st[0].id === c.teamId) titles.push("🏆 Campeão da " + c.comps.league.name);
-    if (c.comps.cup && c.comps.cup.championId === c.teamId) titles.push("🏆 Campeão da " + c.comps.cup.name);
-    if (c.comps.cont && c.comps.cont.tour && c.comps.cont.tour.championId === c.teamId) titles.push("🏆 Campeão da " + c.comps.cont.name);
+    var tt = C().titulosDe(c);
+    var titles = ["league", "cup", "cont", "cont2", "mundial"].filter(function (k) { return tt[k + "Champion"]; }).map(function (k) { return "🏆 Campeão da " + c.comps[k].name; });
+    if (tt.interChampion) titles.push("🏆 Campeão da Copa Intercontinental");
 
     var box = el("div", { class: "next-match season-end" }, [
       el("div", { class: "nm-label", text: "🏁 Fim da temporada " + c.season }),
@@ -1838,10 +1844,9 @@
       box.appendChild(el("div", { class: "fired-msg", text: "🚪 A diretoria decidiu te demitir por não atingir os objetivos da temporada. Mas sua carreira continua — outros clubes podem te contratar." }));
       box.appendChild(el("div", { class: "actions" }, [
         TM.ui.button("🔍 Procurar novo clube", function () {
-          c.unemployed = true; c.sackCount = (c.sackCount || 0) + 1;
-          if (!c.clubHistory) c.clubHistory = [];
-          c.clubHistory.push({ clubId: c.teamId, clubName: c.teamName, season: c.season, left: "demitido pela diretoria" });
-          c._lastOfferGen = 0; try { C().generateJobOffers(c); } catch (e) {}
+          c.sackCount = (c.sackCount || 0) + 1;
+          C().leaveClub(c, "demitido pela diretoria");
+          try { C().generateJobOffers(c); } catch (e) {}
           try { if (TM.free) TM.free.openingBuzz(c); } catch (e) {}
           TM.storage.saveCoachCareer(c); TM.ui.go(TM.free ? "coach-free" : "coach-offers");
         }, "btn primary"),
@@ -3185,12 +3190,13 @@
 
     // ---- currículo (resumo da carreira) ----
     var st = c.stats || { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 };
-    var titles = { liga: 0, copa: 0, cont: 0, mundial: 0, inter: 0 };
+    var titles = { liga: 0, copa: 0, cont: 0, cont2: 0, mundial: 0, inter: 0 };
     (c.honours || []).forEach(function (h) {
       if (h.leagueChampion) titles.liga++; if (h.cupChampion) titles.copa++;
-      if (h.contChampion) titles.cont++; if (h.mundialChampion) titles.mundial++; if (h.interChampion) titles.inter++;
+      if (h.contChampion) titles.cont++; if (h.cont2Champion) titles.cont2++; if (h.mundialChampion) titles.mundial++; if (h.interChampion) titles.inter++;
     });
-    var totalTitles = titles.liga + titles.copa + titles.cont + titles.mundial + titles.inter;
+    var copas = (c.natTitles || []).length;
+    var totalTitles = titles.liga + titles.copa + titles.cont + titles.cont2 + titles.mundial + titles.inter + copas;
     var anos = c.season || 1;
     var winPct = st.p ? Math.round(st.w / st.p * 100) : 0;
     function stat(v, lab) { return el("div", { class: "cv-stat" }, [ el("div", { class: "cv-num", text: v }), el("div", { class: "cv-lab", text: lab }) ]); }
@@ -3212,24 +3218,22 @@
         titles.liga ? el("span", { class: "cv-tchip", text: "🏆 " + titles.liga + " Liga" + (titles.liga > 1 ? "s" : "") }) : null,
         titles.copa ? el("span", { class: "cv-tchip", text: "🏆 " + titles.copa + " Copa" + (titles.copa > 1 ? "s" : "") }) : null,
         titles.cont ? el("span", { class: "cv-tchip", text: "🏆 " + titles.cont + " Continental" }) : null,
+        titles.cont2 ? el("span", { class: "cv-tchip", text: "🏆 " + titles.cont2 + " Continental II" }) : null,
         titles.mundial ? el("span", { class: "cv-tchip", text: "🌎 " + titles.mundial + " Mundial" }) : null,
-        titles.inter ? el("span", { class: "cv-tchip", text: "🌍 " + titles.inter + " Interc." }) : null
+        titles.inter ? el("span", { class: "cv-tchip", text: "🌍 " + titles.inter + " Interc." }) : null,
+        copas ? el("span", { class: "cv-tchip", text: "🌎 " + copas + " Copa" + (copas > 1 ? "s" : "") + " do Mundo" }) : null
       ]) : null
     ]));
     body.appendChild(el("div", { class: "list-head", text: "Histórico por temporada" }));
     if (!c.honours.length) body.appendChild(el("p", { class: "intro-text", text: "Complete uma temporada para registrar seu histórico." }));
-    c.honours.slice().reverse().forEach(function (h) {
-      var wins = [];
-      if (h.leagueChampion) wins.push("🏆 Liga");
-      if (h.cupChampion) wins.push("🏆 Copa");
-      if (h.contChampion) wins.push("🏆 Continental");
-      if (h.mundialChampion) wins.push("🌎 Mundial");
-      if (h.interChampion) wins.push("🌍 Intercontinental");
-      body.appendChild(el("div", { class: "hist-line" }, [
-        el("span", { text: "Temporada " + h.season }),
-        el("span", { text: h.leaguePos + "º na liga" }),
-        el("span", { text: wins.length ? wins.join("  ") : "—" })
-      ]));
+    // por temporada, da última para a primeira; o título da seleção na temporada dele
+    var linhas = c.honours.map(function (h, i) {
+      var wins = [["leagueChampion", "Liga"], ["cupChampion", "Copa"], ["contChampion", "Continental"], ["cont2Champion", "Continental II"], ["mundialChampion", "Mundial"], ["interChampion", "Intercontinental"]]
+        .filter(function (x) { return h[x[0]]; }).map(function (x) { return x[1]; });
+      return { s: h.season, i: i, t: [h.clubName, h.saiu ? "saiu no meio" : h.leaguePos + "º na liga", wins.join(" · ") || "—"] };
+    }).concat((c.natTitles || []).map(function (n) { return { s: n.season, i: 1e4, t: [n.name, "Seleção", "Copa do Mundo"] }; }));
+    linhas.sort(function (a, b) { return b.s - a.s || b.i - a.i; }).forEach(function (l) {
+      body.appendChild(el("div", { class: "hist-line hist-temp" }, [ el("span", { text: "Temporada " + l.s + (l.t[0] ? " · " + l.t[0] : "") }), el("span", { text: l.t[1] }), el("span", { text: l.t[2] }) ]));
     });
     screen.appendChild(body);
   });
@@ -3239,14 +3243,16 @@
     var c = TM.storage.coachCareer();
     if (!c) { TM.ui.go("modes"); return; }
     var hon = c.honours || [];
-    var trophies = 0, leagueT = 0, cupT = 0, contT = 0, mundT = 0;
+    var trophies = 0, leagueT = 0, cupT = 0, contT = 0, cont2T = 0, mundT = 0;
     hon.forEach(function (h) {
       if (h.leagueChampion) { trophies++; leagueT++; }
       if (h.cupChampion) { trophies++; cupT++; }
       if (h.contChampion) { trophies++; contT++; }
+      if (h.cont2Champion) { trophies++; cont2T++; }
       if (h.mundialChampion) { trophies++; mundT++; }
       if (h.interChampion) { trophies++; }
     });
+    var copasMundo = (c.natTitles || []).length; trophies += copasMundo;
     // clubes comandados (histórico + atual)
     var clubs = (c.clubHistory || []).map(function (h) { return h.clubName; });
     if (c.teamName && clubs.indexOf(c.teamName) < 0) clubs.push(c.teamName);
@@ -3282,7 +3288,9 @@
       if (leagueT) tc.appendChild(rtRow("🏆 Ligas nacionais", leagueT));
       if (cupT) tc.appendChild(rtRow("🏆 Copas nacionais", cupT));
       if (contT) tc.appendChild(rtRow("🌎 Continentais", contT));
+      if (cont2T) tc.appendChild(rtRow("🏆 Continentais II", cont2T));
       if (mundT) tc.appendChild(rtRow("🌍 Mundiais", mundT));
+      if (copasMundo) tc.appendChild(rtRow("🌎 Copas do Mundo", copasMundo));
       wrap.appendChild(tc);
     }
 
@@ -4724,12 +4732,10 @@
         el("div", { class: "or-s", text: "Peça demissão para ficar livre no mercado. Propostas passam a chegar com mais frequência — mas você fica sem clube até aceitar uma." }),
         TM.ui.button("🚪 Pedir demissão", function () {
           TM.ui.confirm("Pedir demissão do " + (club ? club.name : "clube") + "?", "Você ficará sem clube e dependerá de propostas para voltar a trabalhar.", "Pedir demissão", function () {
-            c.unemployed = true;
-            if (!c.clubHistory) c.clubHistory = [];
-            c.clubHistory.push({ clubId: c.teamId, clubName: c.teamName, season: c.season, left: "pediu demissão" });
+            C().leaveClub(c, "pediu demissão");
             TM.notify.push(c, { icon: "🚪", title: "Demissão", news: true, text: "Você deixou o comando do " + (club ? club.name : "clube") + " e está livre no mercado." });
             // gera propostas imediatamente
-            c._lastOfferGen = 0; try { C().generateJobOffers(c); } catch (e) {}
+            try { C().generateJobOffers(c); } catch (e) {}
             TM.storage.saveCoachCareer(c);
             TM.ui.go("coach-offers");
           }, true);
@@ -5764,7 +5770,7 @@
       } else if (n.nationInvite) {
         card.appendChild(el("div", { class: "note-actions" }, [
           TM.ui.button("Aceitar", function () {
-            c.nation = C().buildNation(n.nationInvite); C().setupNationSeason(c); TM.notify.remove(c, n.id);
+            C().acceptNation(c, n.nationInvite); TM.notify.remove(c, n.id);
             TM.notify.push(c, { icon: "🌍", title: "Seleção assumida", text: "Você agora comanda a seleção de " + c.nation.name + "! Faça a convocação a tempo." });
             TM.storage.saveCoachCareer(c); TM.ui.go("coach-notifications");
           }, "btn primary small"),

@@ -679,6 +679,9 @@ body.theme-light .seg-btn.active { background: linear-gradient(120deg, #0f7a3a, 
 .moment-card.mom-cold { border-left-color: #38bdf8; } .moment-card.mom-cold .moment-label { color: #38bdf8; }
 .career-totals { background: var(--panel); border-radius: 12px; padding: 14px; text-align: center; font-weight: 700; color: var(--gold); }
 .hist-line { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--panel); border-radius: 8px; font-size: 13px; }
+.hist-temp { display: grid; grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1fr); align-items: center; }
+.hist-temp > span:nth-child(2) { white-space: nowrap; }
+.hist-temp > span:nth-child(3) { text-align: right; }
 
 /* ================= TRANSMISSÃO AO VIVO (IMERSIVA) ================= */
 .broadcast { width: 100%; max-width: 620px; background: linear-gradient(160deg, var(--panel), var(--black-soft));
