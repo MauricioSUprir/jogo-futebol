@@ -614,11 +614,19 @@
     - o estádio do Olympic Safi no jogo fica em outra cidade; pus a foto do que o nome diz (dá para corrigir o estádio, ~1 h);
     - o Echeverri e o Charpentier seguem com foto de criança (dá para trocar pela silhueta);
     - 68 fotos de jogadores que saíram do jogo ficaram guardadas (dá para apagar).
+82. 🔁 A temporada de quem troca de clube e a carreira longa (#706): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - trocar de clube no meio da temporada recomeça do zero no clube novo, como já era (dá para entrar na data de hoje, com as rodadas passadas simuladas, ~4 h);
+    - a carreira salva com a temporada repetida passa para a seguinte sem envelhecer os jogadores no meio dela (dá para envelhecer e fazer o acesso e a queda ao abrir, ~1 h);
+    - a segunda copa continental paga 40% do prêmio da principal (dá para só registrar, sem dinheiro);
+    - o elenco é completado até 18, com 2 goleiros, de graça (dá para só avisar, ~1 h);
+    - o garoto que entra no lugar de quem se aposenta é do país dele quando o país tem poucos jogadores no jogo (dá para ser sempre do país do clube).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🔁 Carreira: quem era demitido no fim da temporada e assumia outro time jogava a mesma temporada de novo, e os títulos dela sumiam. Agora começa a seguinte, e as carreiras salvas são acertadas ao abrir (#706)
+- 🌍 Carreira longa (10 temporadas seguidas em 6 ligas): a seleção europeia volta a jogar as Eliminatórias (o adversário não tinha jogadores), a diretoria continua falando com você depois da 1ª temporada, o elenco nunca fica com menos de 18, e todo título aparece no currículo com o clube (#706)
 - 🖼️ Na edição pro, 956 jogadores a mais com foto (Bremer, Gibbs-White, Vicario, Yoane Wissa…), 17 estádios e 4 escudos que faltavam; saíram as fotos que mostravam outra pessoa ou outro estádio, e toda imagem tem o autor e a licença. O que ainda falta não tem foto livre (#705)
 - 🚩 No pré-jogo, nenhuma bandeira colada na câmera: em 188 estádios o pano tapava de um pedaço até a tela inteira na cena do alto, e agora ela só aparece onde não atrapalha (#704)
 - 🌎 A carreira nos EUA e no México, que travava na segunda copa continental, chega ao fim, também na que já está salva. E quem treina uma seleção numa liga curta (Suíça, Paraguai, Uruguai…) joga a Copa do Mundo inteira (#704)

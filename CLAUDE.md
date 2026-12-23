@@ -2310,6 +2310,13 @@ O Chromium headless não passa pelo proxy: os testes usam `tools/cdn-route.mjs`
   curta (as datas dela são fixas e os dias andam com os jogos do clube: `nationNextDay` e o cartão do fim da temporada) e o campeão
   continental só na região dele. `testar-copas` N12–N16 e T10. Lição: mundo NOVO por carreira simulada (os jogadores se aposentam
   no mundo dividido e "faltava time").
+- **A carreira longa** (item 150, PR #706, TM v416): assumir um clube depois do fim da temporada começa a SEGUINTE — a virada do mundo
+  passa uma vez só (`competitions.js switchUserClub` → `newSeason(c, {saindo: true})`) —, também no jogo salvo (`consertaRepetida`). Toda
+  saída do clube passa pelo `leaveClub`; campo novo que é do CLUBE entra na lista `DO_CLUBE`; os títulos saem só do `titulosDe`; a lista
+  de seleções é a `TM.comp.selecoes()` (das 109 nacionalidades do mundo, só 73 na pro e 58 na pública têm time). Teste
+  `ferramentas/testar-carreira.mjs` (`--partes N`; o TM inteiro em Node pelo `lib/tm-node.mjs`). Lições: contador por número do jogo ou por
+  dia zera na virada (`zeraRelogios`); lista de jogadores que só perde gente (o elenco, a seleção) precisa de reposição — jogar 10+
+  temporadas acha o que uma não acha; adversário sorteado de uma lista do mundo precisa ter time.
 - **As imagens da edição pro** (dono, 22/12: "cadê img, não pode isso"; 23/12: "já faz os próximos"; item 153 da FILA, PR #705, TM v415;
   as escolhas no "Depende do dono" 83): jogadores com foto 4.949 → 5.905 de 16.037, 17 estádios e 4 escudos; só Commons, só licença
   livre. O `assets/photo-index.js` é GERADO (`ferramentas/fotos/indice.mjs`: as listas por clube, metade do tamanho; a mesma
