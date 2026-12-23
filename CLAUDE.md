@@ -1309,6 +1309,12 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     - A pressão Alta sobe o xG, mas abre o jogo: a pessoa marca mais em contra-ataques que o xG pelo lugar do chute não vê. Olhar
       também os pontos da pessoa, não só o saldo.
     - Na triagem, uma variante por vez com 64 partidas e o Normal reaproveitado (`--de`; o Normal não muda) custa ~5 min.
+- **O ataque depois da bola recuperada (item 116, 2ª parte, PR #___; `PESQUISA-DIFICULDADE.md` §14; "Depende do dono" 85)**: só no Difícil e no
+  Lenda contra a pessoa, `config.js DIFICULDADE.retomada` abre a janela `A.rapido` (`ia-ataque.js`): contra-ataque com até 8 defensores, sem
+  segurar a bola, condutor mais rápido e corridas nas costas. xG 0,52 / 0,80 / 1,15 / 1,48 (256 partidas), os vizinhos provados; o Normal
+  igual. Teste: `teste-dificuldade` D10. Lições: 64 partidas por variante têm ±25% de xG (sorteio) — triar com a MESMA posse continuada do
+  mesmo mundo copiado em cada variante (pareado); contra os roteiros a IA tem a bola ~70% do tempo, então a decisão com a bola pesa mais que
+  recuperar mais; as peças do contra-ataque só rendem juntas (+4 a +13% cada, +39% somadas).
 - **Clássico pegado (item 35)** (dono, 17/10: "clássico mais PEGADO: mais faltas pela AGRESSIVIDADE dos jogadores ... não pelo
   árbitro"; contrato "Clássico pegado (item 35)", `PESQUISA-CLASSICO.md`): `m.classico` só com `criarPartida({classico: true})`
   (AUSENTE no resto, fora do hash; o pedido do TM `partida.classico` pelo `ajustes-partida.js classicoDoPedido` — no online, o do

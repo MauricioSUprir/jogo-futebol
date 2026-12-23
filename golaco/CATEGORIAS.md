@@ -141,7 +141,7 @@
 | 106 | ✅ **A tela antes do jogo aparece enquanto o estádio 3D carrega**: ~0,3 s depois de a página do 3D abrir (antes, 3–4 s no navegador dos testes, só com o estádio pronto), com um fundo escuro e o Simular partida, a Visão tática e o Personalizar já valendo; o Jogar e o ≡ mostram uma barrinha de carga dentro do botão e voltam sozinhos quando o estádio fica pronto; no TM o X e o "Abrindo o estádio 3D…" saem assim que a tela aparece e, no Simular, o 3D some na hora (antes ficava ~2,4 s à vista) (#635) | 4 |
 | 110 | ✅ A foto da edição pro nas cartas da escalação do pré-jogo, no PC (no celular não cabe) (#674) | 2 |
 | 112 | ✅ A foto do autor do gol e as fotos das fichas da tela antes do jogo enquadradas uma a uma pelo rosto: a cabeça e o pescoço, como nas cartas da EA, e a camisa de outro clube quase some (antes, uma em cada quatro fotos mostrava muita camisa; agora quase nenhuma) (#693) | 4 |
-| 116 | ✅ **Separar o Lenda do Difícil**: o Difícil e o Lenda voltam a ser mais difíceis que o Normal. Eles roubam a bola mais perto do seu gol e levam a bola até a área em vez de chutar de longe, e o Lenda cria bem mais chances que o Difícil. No placar, o Normal sofre 1 gol por partida e o Difícil e o Lenda, 1,25. (#696) | 4 |
+| 116 | ✅ **Separar os níveis da dificuldade**: cada nível cria mais chances que o anterior, com prova. No Difícil e no Lenda, quando a IA rouba a bola ela parte para cima na hora, com gente correndo para o seu gol, em vez de segurar e recomeçar. Você continua com a mesma quantidade de chutes que no Normal. Nos testes a IA faz 0,9 gol por partida no Normal, 1,6 no Difícil e 2,1 no Lenda (#696, #___) | 8 |
 | 117 | ✅ **Na pausa, ← e → mudam a duração e a dificuldade** também no teclado e no controle (↑ e ↓ passam de uma para a outra), a duração aparece ao lado do nível no item "Modo de jogo" nos celulares onde cabe ("4 MIN · NORMAL") e a tela antes do jogo do celular diz "Dif. Normal" (#694) | 2,5 |
 | 118 | ✅ **O TM usa a dificuldade e a duração da partida 3D**: no Ultimate, jogar em 3D num nível mais difícil paga mais moedas em Rivais e na Champions e mais XP da temporada (Fácil ×0,75, Difícil ×1,25, Lenda ×1,5). As Batalhas pagam pelo nível delas. O fim da partida e o Rumo ao Estrelato mostram o nível e a duração. (#696) | 2 |
 | 125 | ✅ **Fontes mais legais, o campinho da pausa maior e as telas do 3D mais caprichadas**: a letra da carta do TM (condensada, esportiva) nos títulos, menus, números e nomes e a Inter no texto, em todas as telas do 3D (pausa, submenus, Editar time, tela antes do jogo, escalação, cenas, faixas, "GOL!", replay, placar do TM); na pausa a lista com o destaque animado e o campinho do seu time ~1,5× maior no PC e ~1,3× no celular, com a formação grande dentro do campo, os nomes em maiúsculas e "você" em destaque; o Editar time maior no PC e nenhuma letra abaixo de 11 px; sem crescer o download do começo (#621) | 12 |
@@ -567,7 +567,7 @@
     - vale só contra o SEU carrinho: o carrinho da IA continua como antes, e a partida IA × IA não muda (dá para valer também contra a IA).
 74. 🎮 O Lenda separado do Difícil e o TM pagando pelo nível do 3D (#696): feito com as escolhas abaixo. Cada uma tem alternativa:
     - o Difícil e o Lenda roubam a bola mais perto do seu gol e chutam com a calma do Normal (dá para usar a pressão alta no Lenda: ele cria ainda mais chances, mas abre o jogo e você marca mais nele que no Difícil);
-    - o Normal e o Difícil ainda empatam nas chances criadas pela IA (o Difícil já faz mais gols); separar também isso pede mexer no que a IA faz com a bola roubada perto da área (~4 h, um item novo);
+    - o Normal e o Difícil ainda empatam nas chances criadas pela IA (o Difícil já faz mais gols); separar também isso pedia mexer no que a IA faz com a bola roubada perto da área: FEITO no #___ (a decisão 83);
     - no Ultimate, a partida em 3D paga as moedas de Rivais e da Champions e o XP da temporada pelo nível: Fácil ×0,75, Difícil ×1,25, Lenda ×1,5 (dá para usar a escala do FC 25, mais forte, ou não escalar fora das Batalhas);
     - as Batalhas pagam pelo nível delas, e o do 3D só pode baixar o pagamento;
     - a duração da partida não muda a recompensa (dá para pagar mais na partida mais longa);
@@ -620,11 +620,16 @@
     - a segunda copa continental paga 40% do prêmio da principal (dá para só registrar, sem dinheiro);
     - o elenco é completado até 18, com 2 goleiros, de graça (dá para só avisar, ~1 h);
     - o garoto que entra no lugar de quem se aposenta é do país dele quando o país tem poucos jogadores no jogo (dá para ser sempre do país do clube).
+83. 🎮 O que a IA faz com a bola roubada no Difícil e no Lenda (#___): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - o Difícil ataca rápido quando rouba a bola perto do meio ou no seu campo, por 8 segundos (1,6 gol por partida contra o jogador de teste; antes, 1,3);
+    - o Lenda faz isso quase no campo inteiro, por 10 segundos, com mais gente correndo (2,1 gols; antes, 1,25). Dá para deixar mais leve (1,8, mas aí ele cria quase o mesmo que o Difícil) ou mais duro (2,2, com faltas demais);
+    - o Lenda faz 1,7 vez as faltas do Normal (antes, 1,5), porque você fica mais com a bola (dá para baixar, com nova medida).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🎮 O Difícil ficou difícil de verdade: quando rouba a bola, a IA ataca na hora em vez de tocar para o lado. Nos testes ela faz 0,9 gol por partida no Normal, 1,6 no Difícil e 2,1 no Lenda. O Fácil e o Normal continuam iguais (#___)
 - 🔁 Carreira: quem era demitido no fim da temporada e assumia outro time jogava a mesma temporada de novo, e os títulos dela sumiam. Agora começa a seguinte, e as carreiras salvas são acertadas ao abrir (#706)
 - 🌍 Carreira longa (10 temporadas seguidas em 6 ligas): a seleção europeia volta a jogar as Eliminatórias (o adversário não tinha jogadores), a diretoria continua falando com você depois da 1ª temporada, o elenco nunca fica com menos de 18, e todo título aparece no currículo com o clube (#706)
 - 🖼️ Na edição pro, 956 jogadores a mais com foto (Bremer, Gibbs-White, Vicario, Yoane Wissa…), 17 estádios e 4 escudos que faltavam; saíram as fotos que mostravam outra pessoa ou outro estádio, e toda imagem tem o autor e a licença. O que ainda falta não tem foto livre (#705)
