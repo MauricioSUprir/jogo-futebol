@@ -394,7 +394,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   função pura do estado (`anim.js`). Contratos em `golaco/CONTRATOS.md`, constantes em `golaco/js/config.js`.
   Coordenadas: x = comprimento (±52,5), z = largura (±34), y para cima, rumo h → (cos h, 0, sin h).
   Código que não desenha o 1º quadro entra sob demanda (import() + pré-carga ociosa; hoje o replay, o Editar time e a cena de
-  substituição com a placa: `main.js` carregarSobDemanda, `config.js` SOB_DEMANDA); o teste-carga cobra a folga (≥ 120 KB até os 4 MB) e a lista.
+  substituição com a placa: `main.js` carregarSobDemanda, `config.js` SOB_DEMANDA); o teste-carga cobra a folga (≥ 400 KB até os 4 MB) e a lista.
 - Condução (Etapa 1, `js/conducao.js`): sem ímã — o toque calcula a velocidade da bola pela MESMA conta da rolagem
   (`bola.js` velParaDistancia, exata) para chegar ao ponto do pé no próximo toque, prevendo o próprio corpo com a
   mesma função de locomoção (`jogador.js` passoCorpo). Toque sincronizado com a passada (pé de apoio no chão), um
@@ -1309,7 +1309,7 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     - A pressão Alta sobe o xG, mas abre o jogo: a pessoa marca mais em contra-ataques que o xG pelo lugar do chute não vê. Olhar
       também os pontos da pessoa, não só o saldo.
     - Na triagem, uma variante por vez com 64 partidas e o Normal reaproveitado (`--de`; o Normal não muda) custa ~5 min.
-- **O ataque depois da bola recuperada (item 116, 2ª parte, PR #___; `PESQUISA-DIFICULDADE.md` §14; "Depende do dono" 86)**: só no Difícil e no
+- **O ataque depois da bola recuperada (item 116, 2ª parte, PR #708; `PESQUISA-DIFICULDADE.md` §14; "Depende do dono" 86)**: só no Difícil e no
   Lenda contra a pessoa, `config.js DIFICULDADE.retomada` abre a janela `A.rapido` (`ia-ataque.js`): contra-ataque com até 8 defensores, sem
   segurar a bola, condutor mais rápido e corridas nas costas. xG 0,52 / 0,80 / 1,15 / 1,48 (256 partidas), os vizinhos provados; o Normal
   igual. Teste: `teste-dificuldade` D10. Lições: 64 partidas por variante têm ±25% de xG (sorteio) — triar com a MESMA posse continuada do
@@ -1373,6 +1373,16 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   um aviso que dura pouco se vê por MutationObserver instalado ANTES da ação; mutação que tira uma trava pode não reprovar
   quando a trava é dupla (a tela antes do jogo segura o laço no `quadroPrepartida` e no `pausado()`): tirar as duas; um
   `pkill -f` com caminho genérico alcança as worktrees das outras frentes: matar pelo PID.
+- **O 1º quadro e o que chega depois** (item 152, PR #708; contrato do mesmo nome): a folga do download inicial 120,9 → 478,7 KB (o piso do
+  `teste-carga` em 400, medido na página de QUEM JOGA: webdriver falso). Sob demanda (`main.js SOB`, sempre com a reserva): `gol` (a
+  comemoração; sem ela, como `?comemoracao=0`), `subst` (só a faixa), `prejogo` (na carga só com ele ligado). O `window.__golaco` inteiro
+  mora no `js/api-testes.js` (teste automatizado, `?prints=1` ou `?api=1`; estado novo da página = uma linha na `pontesDaApi()` do
+  `main.js`); teste que finge ser uma pessoa abre com `?api=1`. Peça nova que só aparece depois de um acontecimento não entra no 1º quadro.
+  Testes: `teste-sob-demanda` (a rede presa e a que falha), `teste-carga`, `teste-prepartida-tela` E16. Lições:
+  - nome que entra no lugar de um closure (a ponte `PAG`) não pode ser um que o código movido já usa (um `const P` local dava
+    ReferenceError só naquele método): conferir pelo escopo, não pela sintaxe;
+  - o momento ocioso não chega num aparelho sem folga (até 2 s): o que o 1º gol precisa é pedido na hora do gesto;
+  - ~41% do JavaScript da carga é comentário (metade do que o gzip transfere): o próximo ganho grande é na publicação, não no código.
 - **O 3D no lugar da simulação, G2** (itens 38–41, categoria G, PR #671; contratos "Ponte com o Total Match" — partes "O Rumo ao
   Estrelato no banco" e "O Palpite assistido" — e "As salas antigas do TM jogadas em 3D"; as escolhas no "Depende do dono" 46):
   o **Estrelato no banco** (`controle: {tmId, entraMin}`; `js/banco-tm.js`, puro, sob demanda; o estado em `m.bancoTM`, fora do hash):

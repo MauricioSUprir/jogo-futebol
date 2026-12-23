@@ -7060,7 +7060,7 @@ xG Difícil < Lenda e Lenda > Normal, gols da IA Normal < Difícil, os botes de 
 (1,01 [0,89–1,14]) — o D7 do `--completo` reprova só nele. Testada e fora: a pressão Alta no Lenda (`apertaSempre`): mais xG (1,20), mas a
 pessoa marcava mais contra ele (0,36 gol por partida) e somava mais pontos que contra o Difícil.
 
-**O ataque rápido depois da bola recuperada (item 116, 2ª parte, #___; `PESQUISA-DIFICULDADE.md` §14):** a chave `retomada`, só no Difícil e
+**O ataque rápido depois da bola recuperada (item 116, 2ª parte, #708; `PESQUISA-DIFICULDADE.md` §14):** a chave `retomada`, só no Difícil e
 no Lenda. Quando a IA recupera a bola em jogo corrido com ela a partir de `campo` m (do meio para o gol da pessoa), `ia-ataque.js
 estadoAtaque` abre por `s` s a janela `A.rapido` (as constantes do nível juntadas na carga, `RETOMA_D`), que acaba quando a IA perde a bola
 ou quando ela recua mais de 10 m do limite do campo. Dentro dela:
@@ -8724,7 +8724,7 @@ DESENHO: placas, gols, túnel e bancos são os de `config.js`; `fecho-hash --dif
   do `teste-fotografos`; folhas: `tools/prints-estadio-tm.mjs` (PC Alta e celular Média, dia e noite: os planos do pré-jogo, a TV e
   o gol); a medida `tools/medir-prejogo-planos.mjs --publica`.
 
-## O 1º quadro e o que chega depois (item 152; 23/12, PR #___; contrato; complementa "Tela antes do jogo (item 64)" e "Ponte com o Total Match")
+## O 1º quadro e o que chega depois (item 152; 23/12, PR #708; contrato; complementa "Tela antes do jogo (item 64)" e "Ponte com o Total Match")
 O download inicial (até o 3D pronto) estava a 120,9 KB dos 4 MB, no piso de 120: nada novo cabia no 1º quadro. O que só serve com a bola
 rolando, ou só aos testes, saiu dele. **Só a carga**: nenhuma conta mudou (`hash-igual` e `hash-partida` IGUAIS; do fecho do hash, o
 `disputa.js` só troca o arquivo de onde importa os gestos, que saíram do `comemoracao.js` para o `gestos.js` — a comemoração deixou o

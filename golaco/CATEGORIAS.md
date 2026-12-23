@@ -50,6 +50,7 @@
 | 144 | ✅ As 28 fotos do TM sem crédito: 26 ganharam o crédito certo e 2, que eram de outras pessoas, saíram (#681) | 2 |
 | 145 | ✅ A IA jogando por você cobra a bola parada assim que pode: não espera mais até ~1 s a mais depois que os zagueiros abrem ou o toque curto chega (#688) | 1 |
 | 146 | ✅ As 10 fotos de fundo do menu do TM com o crédito (autor e licença do Pexels); a do Morumbi, que sumiu do Pexels, trocada por outra do Morumbi; um teste não deixa entrar fundo sem crédito (#685) | 1 |
+| 152 | ✅ O 3D carregando mais leve: a festa do gol, a cena de substituição e o pré-jogo não pesam mais no começo e chegam antes de você precisar deles; com a internet ruim, o jogo nunca para (sem a cena, segue). Quem joga pelo Total Match baixa ~0,3 MB a menos, e há espaço de novo para as próximas novidades (#708) | 6 |
 
 ---
 
@@ -141,7 +142,7 @@
 | 106 | ✅ **A tela antes do jogo aparece enquanto o estádio 3D carrega**: ~0,3 s depois de a página do 3D abrir (antes, 3–4 s no navegador dos testes, só com o estádio pronto), com um fundo escuro e o Simular partida, a Visão tática e o Personalizar já valendo; o Jogar e o ≡ mostram uma barrinha de carga dentro do botão e voltam sozinhos quando o estádio fica pronto; no TM o X e o "Abrindo o estádio 3D…" saem assim que a tela aparece e, no Simular, o 3D some na hora (antes ficava ~2,4 s à vista) (#635) | 4 |
 | 110 | ✅ A foto da edição pro nas cartas da escalação do pré-jogo, no PC (no celular não cabe) (#674) | 2 |
 | 112 | ✅ A foto do autor do gol e as fotos das fichas da tela antes do jogo enquadradas uma a uma pelo rosto: a cabeça e o pescoço, como nas cartas da EA, e a camisa de outro clube quase some (antes, uma em cada quatro fotos mostrava muita camisa; agora quase nenhuma) (#693) | 4 |
-| 116 | ✅ **Separar os níveis da dificuldade**: cada nível cria mais chances que o anterior, com prova. No Difícil e no Lenda, quando a IA rouba a bola ela parte para cima na hora, com gente correndo para o seu gol, em vez de segurar e recomeçar. Você continua com a mesma quantidade de chutes que no Normal. Nos testes a IA faz 0,9 gol por partida no Normal, 1,6 no Difícil e 2,1 no Lenda (#696, #___) | 8 |
+| 116 | ✅ **Separar os níveis da dificuldade**: cada nível cria mais chances que o anterior, com prova. No Difícil e no Lenda, quando a IA rouba a bola ela parte para cima na hora, com gente correndo para o seu gol, em vez de segurar e recomeçar. Você continua com a mesma quantidade de chutes que no Normal. Nos testes a IA faz 0,9 gol por partida no Normal, 1,6 no Difícil e 2,1 no Lenda (#696, #708) | 8 |
 | 117 | ✅ **Na pausa, ← e → mudam a duração e a dificuldade** também no teclado e no controle (↑ e ↓ passam de uma para a outra), a duração aparece ao lado do nível no item "Modo de jogo" nos celulares onde cabe ("4 MIN · NORMAL") e a tela antes do jogo do celular diz "Dif. Normal" (#694) | 2,5 |
 | 118 | ✅ **O TM usa a dificuldade e a duração da partida 3D**: no Ultimate, jogar em 3D num nível mais difícil paga mais moedas em Rivais e na Champions e mais XP da temporada (Fácil ×0,75, Difícil ×1,25, Lenda ×1,5). As Batalhas pagam pelo nível delas. O fim da partida e o Rumo ao Estrelato mostram o nível e a duração. (#696) | 2 |
 | 125 | ✅ **Fontes mais legais, o campinho da pausa maior e as telas do 3D mais caprichadas**: a letra da carta do TM (condensada, esportiva) nos títulos, menus, números e nomes e a Inter no texto, em todas as telas do 3D (pausa, submenus, Editar time, tela antes do jogo, escalação, cenas, faixas, "GOL!", replay, placar do TM); na pausa a lista com o destaque animado e o campinho do seu time ~1,5× maior no PC e ~1,3× no celular, com a formação grande dentro do campo, os nomes em maiúsculas e "você" em destaque; o Editar time maior no PC e nenhuma letra abaixo de 11 px; sem crescer o download do começo (#621) | 12 |
@@ -567,7 +568,7 @@
     - vale só contra o SEU carrinho: o carrinho da IA continua como antes, e a partida IA × IA não muda (dá para valer também contra a IA).
 74. 🎮 O Lenda separado do Difícil e o TM pagando pelo nível do 3D (#696): feito com as escolhas abaixo. Cada uma tem alternativa:
     - o Difícil e o Lenda roubam a bola mais perto do seu gol e chutam com a calma do Normal (dá para usar a pressão alta no Lenda: ele cria ainda mais chances, mas abre o jogo e você marca mais nele que no Difícil);
-    - o Normal e o Difícil ainda empatam nas chances criadas pela IA (o Difícil já faz mais gols); separar também isso pedia mexer no que a IA faz com a bola roubada perto da área: FEITO no #___ (a decisão 83);
+    - o Normal e o Difícil ainda empatam nas chances criadas pela IA (o Difícil já faz mais gols); separar também isso pedia mexer no que a IA faz com a bola roubada perto da área: FEITO no #708 (a decisão 83);
     - no Ultimate, a partida em 3D paga as moedas de Rivais e da Champions e o XP da temporada pelo nível: Fácil ×0,75, Difícil ×1,25, Lenda ×1,5 (dá para usar a escala do FC 25, mais forte, ou não escalar fora das Batalhas);
     - as Batalhas pagam pelo nível delas, e o do 3D só pode baixar o pagamento;
     - a duração da partida não muda a recompensa (dá para pagar mais na partida mais longa);
@@ -585,10 +586,10 @@
     - uns 3% das faltas viram reclamação, 4% no clássico (dá para ser só a reclamação "pura", ~2%, ou mais no clássico);
     - os seus companheiros também reclamam; o jogador que você controla, nunca (dá para só a IA reclamar);
     - o vermelho por ofensa, a reclamação no impedimento e no escanteio e a cera ficaram de fora.
-77. 🪶 O download do 3D pelo TM (#699): o logo do TM ficou 3 vezes mais leve, mas os 4,0 MB que você escolheu em 01/12 não cabem mais — o Estádio TM (02/12) e o código novo de todos os modos somaram quase meio MB; a versão pública baixa 4,54 MB (antes 4,63). Apliquei uma meta provisória: o teste reprova se o que é só do TM crescer mais de 0,5 MB além da página sem o TM (hoje 0,45 MB). Cada caminho tem alternativa:
-    - manter essa meta provisória (recomendado);
-    - medir pelo que o navegador baixa de fato (os textos comprimidos): a pública fica em ~1,6 MB, bem dentro dos 4,0;
-    - voltar aos 4,0 MB cortando ~0,55 MB do download de todos os modos (deixar as cenas para depois do 1º quadro; ~8–12 h).
+77. 🪶 O download do 3D pelo TM (#699, #708): a versão pública foi de 4,54 a 4,26 MB deixando para depois o que não aparece no começo. Os 4,0 MB que você escolheu ainda não cabem. Cada caminho tem alternativa:
+    - tirar as anotações dos programadores na hora de publicar (recomendado: corta pela metade o código que o celular baixa, sem mudar nada no jogo; ~3–4 h);
+    - medir pelo que o navegador baixa de fato (os textos comprimidos): a pública está em ~1,5 MB, bem dentro dos 4,0;
+    - ficar como está: o teste não deixa passar de 4,4 MB.
 78. ✏️ O Personalizar no online (#701): feito com as escolhas recomendadas. Cada uma tem alternativa:
     - depois do "Pronto" o time não muda mais (dá para mudar e o "Pronto" voltar, ~3 h);
     - no jogo contra um amigo do Modo Leilão vale a escalação salva na sala (dá para personalizar também ali, ~1 h);
@@ -633,7 +634,7 @@
     - a SAF assinada no meio da temporada cobra a temporada inteira (dá para cobrar só o que falta, ~1 h);
     - o patrocínio de 1 temporada vale a atual e a seguinte, como a tela diz (dá para acabar na atual);
     - o Rumo ao Estrelato não tem seleção, títulos, queda com a idade nem aposentadoria: quer que eu faça (~8 h)?
-84. 🎮 O que a IA faz com a bola roubada no Difícil e no Lenda (#___): feito com as escolhas recomendadas. Cada uma tem alternativa:
+84. 🎮 O que a IA faz com a bola roubada no Difícil e no Lenda (#708): feito com as escolhas recomendadas. Cada uma tem alternativa:
     - o Difícil ataca rápido quando rouba a bola perto do meio ou no seu campo, por 8 segundos (1,6 gol por partida contra o jogador de teste; antes, 1,3);
     - o Lenda faz isso quase no campo inteiro, por 10 segundos, com mais gente correndo (2,1 gols; antes, 1,25). Dá para deixar mais leve (1,8, mas aí ele cria quase o mesmo que o Difícil) ou mais duro (2,2, com faltas demais);
     - o Lenda faz 1,7 vez as faltas do Normal (antes, 1,5), porque você fica mais com a bola (dá para baixar, com nova medida).
@@ -642,13 +643,14 @@
 
 ## ✅ Entregue nesta rodada
 
+- 🪶 O 3D começa mais leve: a comemoração do gol, a cena de substituição e o pré-jogo chegam depois do primeiro quadro, sempre antes de serem usados; se a internet travar, o jogo segue sem a cena, com o mesmo resultado (item 152, #708)
 - 👥 Cada jogador num clube só: 124 apareciam em dois times ao mesmo tempo (o Vicario no Tottenham e na Juventus). A carreira que você já começou abre como estava (#707)
 - 🖼️ As fotos antigas da edição pro conferidas uma a uma: 667 borradas olhadas, as de outra pessoa trocadas ou tiradas, 90 com o rosto cortado refeitas (#707)
 - 📅 Carreira sem clube: quem passava mais de um ano procurando time ficava parado na mesma temporada, quase sem propostas. Agora o ano vira, as propostas continuam e os outros clubes seguem contratando, também nas carreiras salvas (#706)
 - ⭐ Rumo ao Estrelato: a trajetória contava os jogos em dobro, quem recusava todas as propostas ficava preso sem clube, e a decisão do técnico mudava cada vez que você voltava à tela. Tudo certo agora, em 10 temporadas seguidas em 4 ligas (#706)
 - 🃏 Total Ultimate: metade dos prêmios da semana se perdia quando a semana virava. Agora eles esperam você resgatar, e mudar o relógio do celular não zera mais o passe (#706)
 - 💼 SAF: o investidor cobrava as metas errado, multava quem tinha cumprido e parava de falar com você depois da 1ª temporada (#706)
-- 🎮 O Difícil ficou difícil de verdade: quando rouba a bola, a IA ataca na hora em vez de tocar para o lado. Nos testes ela faz 0,9 gol por partida no Normal, 1,6 no Difícil e 2,1 no Lenda. O Fácil e o Normal continuam iguais (#___)
+- 🎮 O Difícil ficou difícil de verdade: quando rouba a bola, a IA ataca na hora em vez de tocar para o lado. Nos testes ela faz 0,9 gol por partida no Normal, 1,6 no Difícil e 2,1 no Lenda. O Fácil e o Normal continuam iguais (#708)
 - 🔁 Carreira: quem era demitido no fim da temporada e assumia outro time jogava a mesma temporada de novo, e os títulos dela sumiam. Agora começa a seguinte, e as carreiras salvas são acertadas ao abrir (#706)
 - 🌍 Carreira longa (10 temporadas seguidas em 6 ligas): a seleção europeia volta a jogar as Eliminatórias (o adversário não tinha jogadores), a diretoria continua falando com você depois da 1ª temporada, o elenco nunca fica com menos de 18, e todo título aparece no currículo com o clube (#706)
 - 🖼️ Na edição pro, 956 jogadores a mais com foto (Bremer, Gibbs-White, Vicario, Yoane Wissa…), 17 estádios e 4 escudos que faltavam; saíram as fotos que mostravam outra pessoa ou outro estádio, e toda imagem tem o autor e a licença. O que ainda falta não tem foto livre (#705)

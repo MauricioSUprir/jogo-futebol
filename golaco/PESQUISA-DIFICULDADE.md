@@ -859,7 +859,7 @@ linha +22 não passou da +16). No placar o Difícil e o Lenda ficam perto (saldo
 mais chances (1,10 × 0,85) e o Difícil converte mais nestas amostras (gol por xG 1,49 × 1,14). O CI (`teste-dificuldade`, sementes 1–8 e
 o D5 com 16) PASSA.
 
-## 14. O que a IA faz com a bola recuperada (item 116, 2ª parte; #___)
+## 14. O que a IA faz com a bola recuperada (item 116, 2ª parte; #708)
 
 A sobra do #696 (o "Depende do dono" 76): o Normal e o Difícil empatavam nas CHANCES da IA (xG 1,01 [0,89–1,14]; o Difícil já fazia mais
 gols), e separar pedia mexer no que a IA faz com a bola depois de roubar. O Normal continua igual bit a bit.
