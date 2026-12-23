@@ -8,8 +8,8 @@
    a carreira numa divisão de baixo mostrava o emblema gerado na aba da copa (compIdFor "cup-br2") e "Copa Nacional" na França B
    e na Alemanha B.
 
-   Em Node (padrão; o rng.js, o data.js, o viverde.js, o tournament.js, o competitions.js e o compmode.js num vm, a tela
-   montada com nós falsos):
+   Em Node (padrão; o rng.js, o data.js, o viverde.js, o engine.js, o tournament.js, o competitions.js e o compmode.js num vm,
+   a tela montada com nós falsos):
      N1 a lista das copas de clubes na pro: uma copa por país (nenhuma divisão de baixo), cada uma com a copa registrada e o
         arquivo do logo em assets/competicoes, o nome real (o registrado), sem "Copa"/"Copa Nacional" sozinho e sem repetir
      N2 o nome dentro da competição (a tela de escolher o time) igual ao da lista, em cada item das 3 listas
@@ -18,6 +18,19 @@
      N4 a pública: as mesmas copas, uma por país, com os nomes genéricos registrados (o emblema gerado é de propósito)
      N5 a copa da carreira (a newClubCareer com o 1º clube de cada liga, nas duas edições): o nome da copa do país, nunca
         "Copa Nacional"
+     A copa da carreira por dentro (a chave, o calendário e o fim), com a temporada inteira jogada pelo motor do TM (o js/engine.js):
+     N6 a chave de cada liga, nas duas edições: TODAS as divisões do país (os 16 melhores da 1ª + 16 da 2ª; 16 + 8 + 8 no
+        Brasil), o clube do usuário sempre dentro — a França B e a Alemanha B tinham só a própria divisão
+     N7 a temporada inteira na França e na Alemanha (fr, fr2, de, de2) e nos outros países com 2 ou 3 divisões, ganhando tudo e
+        perdendo em cada fase: a copa sempre chega à final e tem campeão, as datas (4 dias entre dois jogos, um jogo da liga
+        entre duas datas da copa, a temporada dentro do ano), os prêmios por fase e a vaga continental do campeão
+     N8 o save antigo no meio da temporada (fr, fr2, de, de2 com a chave de 16 da main): a mesma chave e o mesmo calendário até
+        o fim, sem erro; a temporada seguinte com as duas divisões
+     N9 o save antigo com a chave de 32 e só 8 datas (Brasil, Inglaterra, Itália, Espanha): a final entra no calendário e é
+        jogada (na main quem passava da semifinal nunca jogava a final); carregar de novo não muda nada
+     N10 os países de uma divisão só com 16 clubes ou mais: a chave e o calendário iguais aos de antes, data por data
+     N11 a Suíça e o Paraguai (12 clubes): a temporada chega ao fim, também num save antigo com a chave de 12, e a copa deles no
+        Modo Competição (a chave de 12 parava na 3ª fase, com 3 clubes)
    --tela (navegador, o Playwright e o servidor do golaco/tools/lib/navegador.mjs; o TM de verdade, 390 × 844):
      T1 as 3 listas do Modo Competição na pro: cada <img> do compImg carregada (naturalWidth > 0) de assets/competicoes/<id>.png,
         sem cair no emblema gerado, e o nome igual ao da competição do logo; uma copa por país
@@ -32,6 +45,8 @@
      T7 nenhum pedido de logo de competição que não existe (404 em assets/competicoes)
      T8 a plaquinha branca no logo real da tela de título da carreira (a Copa do Brasil ganha na Série B) e da legenda das zonas
         da tabela, na pro e nos dois temas (o logo escuro sumia no fundo escuro); na pública o emblema gerado fica sem ela
+     T9 a aba da copa na carreira da França B, da Alemanha B e da Suíça: a chave desenhada com as duas divisões (16 jogos na 1ª
+        fase, os 32 escudos carregados; 4 jogos na Suíça) e o hub com o jogo da copa marcado
      T0 nenhum erro na página nem tela de recuperação
    Uso: node ferramentas/testar-copas.mjs [--tela] [--so N1,T3] [--raiz <pasta do TM>: mede outra versão, como a da main]
    [--prints <pasta>] [-v]. */
@@ -72,7 +87,7 @@ function bloco(nome, titulo, fn) {
 function carrega(edicao) {
   const ctx = { console, Math, Date, JSON, Promise, setTimeout, clearTimeout, Uint32Array };
   ctx.window = ctx; vm.createContext(ctx);
-  const rotas = {};
+  const rotas = {}, guardado = {}, avisos = [];
   const no = (tag, attrs, kids) => {
     const n = { tag, attrs: attrs || {}, kids: [], appendChild(k) { if (k) this.kids.push(k); return k; }, insertBefore(k) { if (k) this.kids.unshift(k); return k; },
       addEventListener() {}, querySelectorAll() { return []; }, classList: { add() {}, remove() {} } };
@@ -80,18 +95,63 @@ function carrega(edicao) {
     return n;
   };
   ctx.TM = {
-    storage: { edition: () => edicao, read: (k, f) => f, write: () => true, remove: () => {}, readRaw: () => null, writeRaw: () => true,
+    storage: { edition: () => edicao, read: (k, f) => (k in guardado ? JSON.parse(guardado[k]) : f), write: (k, v) => { guardado[k] = JSON.stringify(v); return true; },
+      remove: k => { delete guardado[k]; }, saveCoachCareer: () => true, readRaw: () => null, writeRaw: () => true,
       removeRaw: () => {}, suUnlocked: () => false, settings: () => ({ realism: 4 }) },
     ui: { el: no, register: (n, fn) => { rotas[n] = fn; }, go: () => {}, topbar: t => no("topbar", { text: t }), button: t => no("button", { text: t }),
       toast() {}, ovBadge: () => no("span"), applyCompTheme() {}, compBanner: () => null, optionsMenu() {}, confirm() {} },
     img: { compImg: (c, cls) => no("img", { compImg: typeof c === "string" ? c : c && c.id, class: cls }), clubImg: () => no("img"), nationImg: () => no("img") },
-    notify: { push() {} }
+    notify: { push(c, n) { avisos.push(n); } }
   };
-  for (const f of ["js/rng.js", "js/data.js", "js/viverde.js", "js/tournament.js", "js/competitions.js", "js/compmode.js"]) {
+  for (const f of ["js/rng.js", "js/data.js", "js/viverde.js", "js/engine.js", "js/tournament.js", "js/competitions.js", "js/compmode.js"]) {
     vm.runInContext(fs.readFileSync(path.join(RAIZ, f), "utf8"), ctx, { filename: f });
   }
-  return { TM: ctx.TM, rotas };
+  return { TM: ctx.TM, rotas, avisos };
 }
+// uma carreira nova no clube
+const nova = (X, id) => X.TM.comp.newClubCareer(id, { clubId: id, currency: "eur", injection: 0, coachName: "Teste", coachMode: "create", board: "intermediaria", role: "treinador", allowRestart: false, noSack: false, sackMode: "propostas" });
+// joga a temporada da carreira (até o fim ou até o `para` dizer): a copa, o usuário vence as `fases` primeiras e perde a seguinte;
+// o resto, vence tudo. Devolve os jogos: { key, label, dia, i (a data no calendário) }
+function joga(X, c, fases, para) {
+  const C = X.TM.comp, jogos = [];
+  for (let g = 0; g < 200; g++) {
+    if (para && para(c, jogos)) break;
+    const p = C.advanceToUserMatch(c);
+    if (!p || p.seasonEnd) break;
+    const vence = p.key !== "cup" || c.comps.cup.roundIndex < fases, casa = p.homeId === c.teamId;
+    jogos.push({ key: p.key, label: p.label, dia: C.matchDay(c.matchNo || 0), i: c.orderIndex, rodada: p.key === "cup" ? c.comps.cup.roundIndex : null });
+    C.applyUserResult(c, vence === casa ? 2 : 0, vence === casa ? 0 : 2, c.teamId);
+  }
+  return jogos;
+}
+// o carregamento de um jogo salvo: vai e volta do JSON e passa pela migração, como o hub da carreira
+function recarrega(X, c) { const d = JSON.parse(JSON.stringify(c)); X.TM.comp.migrateCareer(d); return d; }
+// as divisões do país de uma liga, de cima para baixo, pelo próprio mundo (br, br2, br3; fr, fr2)
+const divisoes = (W, lg) => W.leagues.filter(l => l.nation === W.leagues.find(x => x.id === lg).nation).map(l => l.id).sort((a, b) => a.length - b.length || (a < b ? -1 : 1));
+const melhores = (X, lg, n) => X.TM.data.league(lg).clubIds.slice().sort((a, b) => X.TM.data.clubRating(b) - X.TM.data.clubRating(a)).slice(0, n);
+// a chave certa: 1 divisão, os 16 melhores (8 com menos de 16 clubes); 2, 16 + 16; 3, 16 + 8 + 8; o usuário entra no lugar do último
+function chaveCerta(X, W, lg, eu) {
+  const d = divisoes(W, lg), n = X.TM.data.league(lg).clubIds.length;
+  const ids = d.length === 3 ? [...melhores(X, d[0], 16), ...melhores(X, d[1], 8), ...melhores(X, d[2], 8)]
+    : d.length === 2 ? [...melhores(X, d[0], 16), ...melhores(X, d[1], 16)] : melhores(X, lg, n >= 16 ? 16 : 8);
+  if (!ids.includes(eu)) ids[ids.length - 1] = eu;
+  return ids;
+}
+// o calendário como a main montava: 8 datas da copa sempre, logo depois da rodada da liga e antes do continental
+function comOitoDatas(order) {
+  const L = order.filter(k => k === "league").length, em = [1, 2, 3, 4, 5, 6, 7, 8].map(i => Math.round(i * L / 9)), out = [];
+  let lr = 0;
+  for (const k of order.filter(k => k !== "cup")) { out.push(k); if (k === "league") { lr++; em.filter(e => e === lr).forEach(() => out.push("cup")); } }
+  return out;
+}
+// a copa de um save antigo (como a main gravava): os 16 melhores da própria divisão e o calendário com 8 datas
+function saveAntigo(X, c, ids, nome) {
+  if (!ids.includes(c.teamId)) ids[ids.length - 1] = c.teamId;
+  c.comps.cup = { type: "ko", key: "cup", name: nome, teamIds: ids, rounds: [], roundIndex: 0, aliveUser: true, championId: null, twoLeg: true };
+  c.order = comOitoDatas(c.order);
+  return c;
+}
+const iguais = (a, b) => JSON.stringify(a) === JSON.stringify(b), mesmos = (a, b) => iguais(a.slice().sort(), b.slice().sort());
 // os itens de uma lista (compmode-list): { nome, logo }
 function itensDaLista(rotas, cat) {
   const tela = { kids: [], appendChild(k) { this.kids.push(k); return k; } };
@@ -99,10 +159,10 @@ function itensDaLista(rotas, cat) {
   const out = [], anda = n => { if (!n || typeof n !== "object") return; if (n.tag === "button" && n.attrs.class === "comp-list-item") out.push(n); (n.kids || []).forEach(anda); };
   tela.kids.forEach(anda);
   return out.map(b => {
-    let nome = null, logo = null, cliques = b.attrs.on && b.attrs.on.click;
-    const anda2 = n => { if (!n || typeof n !== "object") return; if (n.attrs && n.attrs.class === "cli-name") nome = n.attrs.text; if (n.tag === "img" && n.attrs.compImg) logo = n.attrs.compImg; (n.kids || []).forEach(anda2); };
+    let nome = null, logo = null, sub = null, cliques = b.attrs.on && b.attrs.on.click;
+    const anda2 = n => { if (!n || typeof n !== "object") return; if (n.attrs && n.attrs.class === "cli-name") nome = n.attrs.text; if (n.attrs && n.attrs.class === "cli-sub") sub = n.attrs.text; if (n.tag === "img" && n.attrs.compImg) logo = n.attrs.compImg; (n.kids || []).forEach(anda2); };
     anda2(b);
-    return { nome, logo, cliques };
+    return { nome, logo, sub, cliques };
   });
 }
 // o nome dentro da competição: a tela de escolher o time ("<nome> — escolha quem você vai comandar:")
@@ -189,6 +249,148 @@ if (!TELA) {
       }
     }
     nota(n + " ligas × 2 edições");
+  });
+
+  bloco("N6", "a chave da copa em cada liga: todas as divisões do país, o clube do usuário sempre dentro", (ok, nota) => {
+    const tam = {};
+    for (const [ed, X] of [["pro", PRO], ["pública", PUB]]) {
+      const w = X.TM.data.world();
+      for (const lg of w.leagues) for (const [quem, eu] of [["o melhor", melhores(X, lg.id, 1)[0]], ["o pior", melhores(X, lg.id, 99).at(-1)]]) {
+        const cup = nova(X, eu).comps.cup, certa = chaveCerta(X, w, lg.id, eu);
+        if (ed === "pro") tam[lg.id] = cup.teamIds.length;
+        ok(mesmos(cup.teamIds, certa), `${ed} ${lg.id} (${quem}): a chave com ${cup.teamIds.length} clubes de ${[...new Set(cup.teamIds.map(id => X.TM.data.club(id).leagueId))].join(" + ")}, a certa com ${certa.length} de ${divisoes(w, lg.id).join(" + ")}`);
+        ok(new Set(cup.teamIds).size === cup.teamIds.length && cup.teamIds.includes(eu), `${ed} ${lg.id} (${quem}): clube repetido ou o usuário fora da chave`);
+      }
+    }
+    nota(["fr", "fr2", "de", "de2", "br3", "pt", "ch"].map(l => `${l} ${tam[l]}`).join(", "));
+  });
+
+  const DUAS = W.leagues.map(l => l.id).filter(l => divisoes(W, l).length > 1);
+  bloco("N7", "a temporada inteira até a final da copa (fr, fr2, de, de2 e os outros países com mais de uma divisão)", (ok, nota) => {
+    let n = 0, ult = 0; const vagas = {};
+    for (const lg of ["fr", "fr2", "de", "de2", ...DUAS.filter(l => !/^(fr|de)2?$/.test(l))]) for (let fases = 0; fases <= 5; fases++) {
+      const X = PRO, eu = melhores(X, lg, 99)[4], c = nova(X, eu), onde = `${lg}, ${fases === 5 ? "ganhando tudo" : "perdendo na fase " + (fases + 1)}`;
+      X.avisos.length = 0;
+      const js = joga(X, c, fases), cup = c.comps.cup, dc = js.filter(j => j.key === "cup"); n++;
+      ok(!!cup.championId, `${onde}: a copa acabou sem campeão (as fases: ${cup.rounds.map(r => r.length).join("/")})`);
+      ok(iguais(cup.rounds.map(r => r.length), [16, 8, 4, 2, 1]), `${onde}: as fases ${cup.rounds.map(r => r.length).join("/")} (16/8/4/2/1)`);
+      ok((cup.championId === eu) === (fases === 5), `${onde}: o campeão ${cup.championId === eu ? "é o usuário" : "não é o usuário"}`);
+      ok(dc.length === 2 * Math.min(5, fases + 1), `${onde}: ${dc.length} jogos do usuário na copa`);
+      if (fases >= 4) ok(dc.slice(-2).map(j => j.label).join() === "Final · Ida,Final · Volta", `${onde}: os 2 últimos jogos da copa: ${dc.slice(-2).map(j => j.label).join(", ")}`);
+      // o calendário: um jogo a cada 4 dias, uma rodada da liga entre duas datas da copa, a temporada dentro do ano
+      ok(js.every((j, i) => !i || j.dia - js[i - 1].dia === 4), `${onde}: dois jogos com menos de 4 dias`);
+      const oc = c.order.map((k, i) => (k === "cup" ? i : -1)).filter(i => i >= 0);
+      ok(oc.every((i, k) => !k || c.order.slice(oc[k - 1], i).includes("league")), `${onde}: duas datas da copa sem rodada da liga no meio`);
+      ok(js.filter(j => j.key === "league").length === c.comps.league.fixtures.length, `${onde}: ${js.filter(j => j.key === "league").length} rodadas da liga`);
+      ult = Math.max(ult, js.at(-1).dia);
+      // os prêmios por fase: um por fase vencida
+      const pr = X.avisos.filter(a => a.title === "Premiação por fase" && a.text.includes(cup.name)).length;
+      ok(pr === Math.min(5, fases), `${onde}: ${pr} prêmios da copa por fase para ${Math.min(5, fases)} fases vencidas`);
+      ok(c.honours.length === 1 && !!c.honours[0].cupChampion === (fases === 5) && c.lastCupChampion === cup.championId, `${onde}: o título gravado ${JSON.stringify(c.honours)}`);
+    }
+    // a vaga continental do campeão da copa: também para quem ganhou jogando a 2ª divisão (sem subir). A França não tem a vaga da
+    // copa (as 3 dela são da liga), como já era
+    for (const lg of ["de2", "en2", "it2", "es2", "br2", "fr2"]) {
+      const X = carrega("pro"), eu = melhores(X, lg, 99)[4], c = nova(X, eu);
+      for (let g = 0; g < 200; g++) {
+        const p = X.TM.comp.advanceToUserMatch(c); if (!p || p.seasonEnd) break;
+        const casa = p.homeId === eu, v = p.key === "cup" ? [2, 0] : c.comps.league.round % 2 ? [1, 0] : [0, 1];
+        X.TM.comp.applyUserResult(c, casa ? v[0] : v[1], casa ? v[1] : v[0], eu);
+      }
+      const pos = c.honours[0].leaguePos;
+      X.TM.comp.newSeason(c);
+      vagas[lg] = c.contVia;
+      if (pos <= 4) continue;
+      ok(c.leagueId === lg || pos > 16, `${lg}: a divisão mudou (${c.leagueId}, ${pos}º)`);
+      if (lg !== "fr2") ok(!!c.comps.cont && c.contVia === "campeão da copa", `${lg}: o campeão da copa (${pos}º na liga) sem a vaga continental (${c.contVia})`);
+    }
+    ok(ult < 330, `a temporada passa de 330 dias (${ult})`);
+    nota(`${n} temporadas, a mais longa acaba no dia ${ult}; a vaga do campeão: ${Object.keys(vagas).map(l => l + " " + (vagas[l] || "—")).join(", ")}`);
+  });
+
+  bloco("N8", "o save antigo no meio da temporada (fr, fr2, de, de2 com a chave de 16): a mesma chave até o fim, a próxima com as duas divisões", (ok, nota) => {
+    let n = 0;
+    let X = null;
+    for (const lg of ["fr", "fr2", "de", "de2"]) for (const [corte, fases] of [[3, 5], [17, 5], [25, 2], [30, 0], [41, 5]]) {
+      if (corte === 3) X = carrega("pro");   // um mundo por liga (a virada de temporada muda os clubes de divisão)
+      const eu = melhores(X, lg, 99)[6], onde = `${lg}, no jogo ${corte + 1}, ${fases === 5 ? "vivo na copa" : "caiu na fase " + (fases + 1)}`; n++;
+      let c = saveAntigo(X, nova(X, eu), melhores(X, lg, 16), "Copa Nacional");
+      joga(X, c, fases, (c, js) => js.length >= corte);
+      const antes = JSON.stringify([c.comps.cup.teamIds, c.comps.cup.rounds, c.order, c.orderIndex]);
+      c = recarrega(X, c);
+      ok(JSON.stringify([c.comps.cup.teamIds, c.comps.cup.rounds, c.order, c.orderIndex]) === antes, `${onde}: a chave ou o calendário da temporada em andamento mudou`);
+      joga(X, c, fases);
+      ok(!!c.comps.cup.championId && iguais(c.comps.cup.rounds.map(r => r.length), [8, 4, 2, 1]), `${onde}: a copa antiga não acabou (${c.comps.cup.rounds.map(r => r.length).join("/")})`);
+      ok(c.pending && c.pending.seasonEnd && c.honours.length === 1, `${onde}: a temporada não acabou`);
+      X.TM.comp.newSeason(c); c = recarrega(X, c);
+      const certa = chaveCerta(X, X.TM.data.world(), c.leagueId, eu);
+      ok(c.season === 2 && mesmos(c.comps.cup.teamIds, certa), `${onde}: a temporada seguinte com ${c.comps.cup.teamIds.length} clubes na copa (${certa.length}, das duas divisões)`);
+      joga(X, c, 5);
+      ok(c.comps.cup.championId === eu, `${onde}: a copa da temporada seguinte sem a final`);
+    }
+    nota(n + " saves");
+  });
+
+  bloco("N9", "o save antigo com a chave de 32 e só 8 datas (br, br2, br3, en, en2, it, it2, es, es2): a final entra no calendário", (ok, nota) => {
+    let n = 0;
+    for (const lg of DUAS.filter(l => !/^(fr|de)2?$/.test(l))) for (const [corte, fases] of [[2, 5], [20, 5], [999, 5], [999, 3], [30, 1]]) {
+      const X = PRO, eu = melhores(X, lg, 99)[5], onde = `${lg}, ${corte === 999 ? "na última rodada da liga" : "no jogo " + (corte + 1)}, ${fases === 5 ? "vivo na copa" : "caiu na fase " + (fases + 1)}`; n++;
+      let c = saveAntigo(X, nova(X, eu), chaveCerta(X, W, lg, eu), "Copa");
+      // 999: na última rodada da liga, já marcada (as 8 datas da copa gastas: na main a final nunca vinha)
+      joga(X, c, fases, (c, js) => js.length >= corte || (corte === 999 && c.comps.league.round === c.comps.league.fixtures.length - 1 && c.order[c.orderIndex] === "league"));
+      if (corte === 999) X.TM.comp.advanceToUserMatch(c);
+      const chave = JSON.stringify([c.comps.cup.teamIds, c.comps.cup.rounds]), pend = JSON.stringify(c.pending), oi = c.orderIndex, ate = JSON.stringify(c.order.slice(0, oi + 1));
+      c = recarrega(X, c);
+      ok(JSON.stringify([c.comps.cup.teamIds, c.comps.cup.rounds]) === chave && JSON.stringify(c.pending) === pend && c.orderIndex === oi && JSON.stringify(c.order.slice(0, oi + 1)) === ate, `${onde}: a chave, o jogo marcado ou as datas passadas mudaram`);
+      const ordem = JSON.stringify(c.order);
+      c = recarrega(X, c);
+      ok(JSON.stringify(c.order) === ordem, `${onde}: carregar de novo mudou o calendário`);
+      const js = joga(X, c, fases), cup = c.comps.cup;
+      ok(!!cup.championId && iguais(cup.rounds.map(r => r.length), [16, 8, 4, 2, 1]), `${onde}: a copa sem a final (${cup.rounds.map(r => r.length).join("/")})`);
+      ok((cup.championId === eu) === (fases === 5), `${onde}: o campeão ${cup.championId}`);
+      ok(c.pending.seasonEnd && c.honours.length === 1 && js.some(j => j.key === "league"), `${onde}: a temporada não acabou`);
+    }
+    nota(n + " saves");
+  });
+
+  bloco("N10", "os países de uma divisão só (16 clubes ou mais): a chave e o calendário de antes, data por data", (ok, nota) => {
+    const l1 = W.leagues.map(l => l.id).filter(l => divisoes(W, l).length === 1 && W.leagues.find(x => x.id === l).clubIds.length >= 16);
+    for (const lg of l1) {
+      const eu = melhores(PRO, lg, 99)[3], c = nova(PRO, eu);
+      ok(mesmos(c.comps.cup.teamIds, melhores(PRO, lg, 16)), `${lg}: a chave mudou`);
+      ok(iguais(c.order, comOitoDatas(c.order)) && c.order.filter(k => k === "cup").length === 8, `${lg}: o calendário mudou (${c.order.filter(k => k === "cup").length} datas da copa)`);
+      const js = joga(PRO, c, 4);
+      ok(c.comps.cup.championId === eu && js.filter(j => j.key === "cup").length === 8, `${lg}: a copa (${c.comps.cup.rounds.map(r => r.length).join("/")})`);
+    }
+    nota(l1.length + " países");
+  });
+
+  bloco("N11", "a Suíça e o Paraguai (12 clubes): a temporada chega ao fim, também no save antigo, e a copa deles no Modo Competição", (ok, nota) => {
+    for (const lg of ["ch", "py"]) {
+      for (let fases = 0; fases <= 3; fases++) {
+        const eu = melhores(PRO, lg, 99)[9], c = nova(PRO, eu), js = joga(PRO, c, fases), cup = c.comps.cup;
+        ok(c.pending.seasonEnd && !!cup.championId && iguais(cup.rounds.map(r => r.length), [4, 2, 1]) && js.filter(j => j.key === "cup").length === 2 * Math.min(3, fases + 1), `${lg}, ${fases} fases vencidas: a copa ${cup.rounds.map(r => r.length).join("/")}, o campeão ${cup.championId}`);
+      }
+      // o save antigo com a chave de 12, na 1ª fase e depois da 2ª
+      for (const corte of [2, 9]) {
+        const eu = melhores(PRO, lg, 99)[4]; let c = saveAntigo(PRO, nova(PRO, eu), melhores(PRO, lg, 12), "Copa");
+        joga(PRO, c, 5, (c, js) => js.length >= corte); const rodada = c.comps.league.round, tabela = JSON.stringify(c.comps.league.table);
+        c = recarrega(PRO, c);
+        ok(c.comps.league.round === rodada && JSON.stringify(c.comps.league.table) === tabela, `${lg}, o save antigo no jogo ${corte + 1}: a tabela da liga mudou ao carregar`);
+        joga(PRO, c, 5);
+        ok(c.pending.seasonEnd && c.comps.cup.championId === eu && c.comps.cup.teamIds.length === 8, `${lg}, o save antigo no jogo ${corte + 1}: a temporada não acabou`);
+      }
+      // o Modo Competição: a lista diz o número certo de clubes e a copa vai até o campeão (o usuário já fora: o hub simula o resto)
+      const it = itensDaLista(PRO.rotas, "clubcup").find(i => i.logo === "cup-" + lg);
+      ok(/ 8 clubes$/.test(it.sub), `${lg}: a lista diz "${it.sub}"`);
+      for (const [quando, ids] of [["nova", melhores(PRO, lg, 8)], ["um save antigo", melhores(PRO, lg, 12)]]) {
+        PRO.TM.storage.write("compmode", { name: it.nome, isNation: false, kind: "ko", userId: ids[0], catKey: "domestic", compId: lg, teamIds: ids, rounds: [], roundIndex: 0, aliveUser: false, championId: null, twoLeg: true });
+        try { PRO.rotas["compmode-hub"]({ kids: [], appendChild(k) { this.kids.push(k); return k; } }); } catch (e) { ok(false, `${lg}, a copa ${quando} no Modo Competição: ${e.message}`); }
+        const s = PRO.TM.storage.read("compmode", {});
+        ok(s.teamIds.length === 8 && s.teamIds.includes(ids[0]), `${lg}, a copa ${quando} no Modo Competição com ${s.teamIds.length} clubes`);
+        PRO.TM.storage.remove("compmode");
+      }
+    }
   });
 
   console.log(`${falhas ? "REPROVOU" : "PASSOU"}: ${total - falhas} de ${total} blocos (${RAIZ === AQUI ? "esta pasta" : RAIZ})`);
@@ -415,6 +617,42 @@ if (quer("T4") || quer("T0") || quer("T7")) {
   }
   await cx.close();
   confere("T4", `a carreira numa divisão de baixo (${BAIXO.join(", ")}): as abas de "Competições" com o logo real e o nome da copa do país`, ruins.length === 0, ruins);
+}
+
+/* ---------- T9 a chave da copa na carreira da França B, da Alemanha B e da Suíça ---------- */
+if (quer("T9") || quer("T0") || quer("T7")) {
+  const ruins = [], visto = {};
+  const { cx, p } = await abre("pro");
+  for (const [lg, jogos, divs] of [["fr2", 16, "fr+fr2"], ["de2", 16, "de+de2"], ["ch", 4, "ch"]]) {
+    const r = await p.evaluate(async ([lg, LOGO]) => {
+      const clube = TM.data.league(lg).clubIds[5];
+      const c = TM.comp.newClubCareer(clube, { clubId: clube, currency: "eur", injection: 0, coachName: "Teste", coachMode: "create", board: "intermediaria", role: "treinador", allowRestart: false, noSack: true, sackMode: "propostas" });
+      // até a 1ª data da copa
+      for (let g = 0; g < 60; g++) { const j = TM.comp.advanceToUserMatch(c); if (j.key === "cup") break; TM.comp.applyUserResult(c, 1, 1, c.teamId); }
+      TM.storage.saveCoachCareer(c);
+      TM.ui.go("coach-hub");
+      const hub = [...document.querySelectorAll(".screen.is-active .next-match")].map(n => n.textContent).join(" | ");
+      TM.ui.go("coach-comps", { tab: "cup" });
+      await new Promise(ok => { const t0 = Date.now(); (function v() { const im = [...document.querySelectorAll(".screen.is-active .bracket img")]; if (im.every(i => i.complete) || Date.now() - t0 > 20000) ok(); else setTimeout(v, 100); })(); });
+      const s = TM.storage.coachCareer(), ids = s.comps.cup.teamIds;
+      return { copa: s.comps.cup.name, pend: s.pending && s.pending.key, rot: s.pending && s.pending.label, hub: hub.replace(/\s+/g, " ").slice(0, 600),
+        jogos: document.querySelectorAll(".screen.is-active .bracket .bracket-round:first-of-type .tie").length,
+        titulo: (document.querySelector(".screen.is-active .br-round-title") || {}).textContent,
+        escudos: [...document.querySelectorAll(".screen.is-active .bracket img")].filter(i => i.complete && i.naturalWidth > 0).length,
+        meu: document.querySelectorAll(".screen.is-active .tie.mine").length,
+        divs: [...new Set(ids.map(id => TM.data.club(id).leagueId))].sort().join("+"),
+        larg: document.documentElement.scrollWidth - innerWidth };
+    }, [lg, LOGO_JS]);
+    visto[lg] = r;
+    await semAnimacao(p); await p.screenshot({ path: path.join(PASTA, `t9-chave-${lg}.png`), fullPage: true }).catch(() => {});
+    if (r.pend !== "cup" || r.hub.indexOf(r.copa) < 0) ruins.push(`${lg}: o hub sem o jogo da copa: ${JSON.stringify(r)}`);
+    if (r.jogos !== jogos || r.escudos !== jogos * 2 || r.meu !== 1) ruins.push(`${lg}: a 1ª fase com ${r.jogos} jogos (${jogos}), ${r.escudos} escudos e ${r.meu} jogo meu`);
+    if (r.titulo !== (jogos === 16 ? "16 avos de final" : "Quartas de final")) ruins.push(`${lg}: o título da 1ª fase "${r.titulo}"`);
+    if (r.divs !== divs) ruins.push(`${lg}: os clubes da chave são de ${r.divs} (${divs})`);
+    if (r.larg > 1) ruins.push(`${lg}: a tela passa ${r.larg} px da largura`);
+  }
+  confere("T9", "a chave da copa na carreira da França B, da Alemanha B (as duas divisões, 32 clubes) e da Suíça (8)", ruins.length === 0, ruins.length ? ruins : visto);
+  await cx.close();
 }
 
 /* ---------- T8 a plaquinha branca: a tela de título da carreira e a legenda das zonas ---------- */

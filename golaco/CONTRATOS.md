@@ -3882,12 +3882,27 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
 - **Testes**: `teste-estadio-generico` (Node, padrão; os 5 de exemplo + a base inteira: G1 forma válida/quina/túnel, G2
   lugares no degrau e fora dos sólidos — de 3 mil, ou metade da capacidade real nos menores (o lote 5), a 30 mil —, G3 festa, G4 câmera de TV, G5 trilhos do pré-jogo, G6 clássico, G7 desempenho, G8 sem
   forma nada muda, G9 os homônimos: o da mesma cidade com a forma da principal e os do Brasil com forma válida — os de outra
-  cidade com forma entram em G1–G7 como "<chave>|<cidade>"; G10 os lotes entregues do item 55, a lista FIXA de cada lote em
+  cidade com forma entram em G1–G7 como "<chave>|<cidade>"; G11 as colunas nos planos do pré-jogo, abaixo; G10 os lotes entregues do item 55, a lista FIXA de cada lote em
   `tools/estadios/lotes.json`, e toda entrada acima do `piso` do menor lote entregue — 30 mil no lote 2, 20 mil no lote 3, 10 mil no lote 4, 0 no
   lote 5: desde ele, a base inteira — com forma válida); `teste-prejogo` item 14 com os Aflitos (e, desde o lote 5, o Suppici e
   o BUKO pelo caminho da forma que não carrega: o `js/estadio-generico.js` servido com a planta nula, o Estádio Golaço nas cores
   deles); `teste-cadeiras-estadios` E9 dos sem forma com as capacidades dos últimos (2.500 a 9.534) quando a base não tem mais nenhum;
   prints de conferência `tools/prints-estadios.mjs` (`--retomar`, `--dpr`).
+- **Os pilares e as torres nos planos do pré-jogo** (#703; a conferência dos lotes 1 e 2 que faltava): no plano geral a câmera
+  anda (x −6 → +6, ~2/3 do fundo) DENTRO da arquibancada de cá, que no pré-jogo é desenhada (`render/prejogo.js forcarLadoDeCa`),
+  e os pilares da cobertura antiga ficavam a 5–10 m da lente (2,5 a 11% da largura, de cima a baixo do quadro, em 23 dos 26
+  estádios com pilares; os lotes 3 e 5 já tinham trocado os deles por balanço). Sai só o que atrapalha: `cob.vao: {ca, la, fa,
+  fb}` = o vão SEM PILAR no meio daquele lado (m; |x| < vao/2 nos lados compridos, |z| nos fundos) e `vao` na marca `torres_luz` = o
+  vão sem torre no meio do lado de cá (a torre em x = 0 cobria o nome na fachada: Batistão, Heriberto Hülse e Jonas Duarte). Os
+  valores moram no `tools/estadios/ajustes-forma.json`: 16 m no lado de cá (20 no Rei Pelé e 32 no Olympiastadion, de
+  arquibancada mais funda) e 12 m no de lá em 6, onde a câmera do plano alto passava rente ou por dentro de um pilar. Saem 1 a 3
+  pilares por lado; os outros ficam. A conta é da planta: `baiasCob(tr)` (as bordas da chapa em cada coluna de um trecho),
+  `pilaresDoTrecho(tr, baias)` e `pilares(nCol)` → `[{k, x, z, y0, y1, raio}]`, lidas pelo desenho (`render/estadio-generico.js
+  cobertura`) e pela guarda. **G11 do `teste-estadio-generico`** (`tools/lib/colunas-plano.mjs`; a base inteira, 3 qualidades × 2
+  telas): nenhum pilar, torre ou poste NA FRENTE do assunto do plano (mais perto que o alvo da câmera), no terço do meio do
+  quadro, com ≥ 2% da largura e ≥ 35% da altura, e a câmera a ≥ 1 m de todo pilar. Estádio novo com pilares que reprovar: pôr o
+  `vao`. Os mastros que seguram a cobertura (Allianz Stadium de Turim, Borussia-Park: 2,0–2,2% na frente da fachada) são a marca
+  do estádio e ficam; o teste só os informa.
 - **O forro da cobertura** (revisão do lote 2 do item 55): a face virada para baixo só recebe a luz do hemisfério de baixo, a
   cor da grama (`cena.js hemiChao`), e o forro saía verde-escuro. `render/estadio-generico.js comForroNeutro` (nos materiais
   da chapa, da estrutura e da malha de cá, encadeado com a luz falsa e a sombra do estádio) troca no `lights_fragment_begin` a

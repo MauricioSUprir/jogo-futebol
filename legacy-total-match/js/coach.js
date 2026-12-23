@@ -425,7 +425,7 @@
     TM.storage.saveCoachCareer(c);
   }
 
-  function roundTitle(nTies) { return ({ 8: "Oitavas de final", 4: "Quartas de final", 2: "Semifinal", 1: "Final" })[nTies] || (nTies * 2 + " times"); }
+  function roundTitle(nTies) { return ({ 16: "16 avos de final", 8: "Oitavas de final", 4: "Quartas de final", 2: "Semifinal", 1: "Final" })[nTies] || (nTies * 2 + " times"); }
 
   // rascunho da configuração de carreira (persiste ao abrir a lista de treinadores e voltar)
   var pendingSetup = null;
