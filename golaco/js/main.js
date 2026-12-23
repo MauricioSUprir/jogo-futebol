@@ -149,6 +149,7 @@ import { criarHud } from './hud.js';
 import { criarCena, aaPedido } from './render/cena.js';
 import { criarQueda, quedaValida, nivelInicial, criarTeto } from './render/ritmo-desenho.js';
 import { criarCampo } from './render/campo.js';
+import { liberarSombra } from './render/sombra-estadio-gpu.js';
 import { criarBola3D } from './render/bola3d.js';
 import { criarJogadores3D } from './render/jogador3d.js';
 import { criarCamera } from './render/camera.js';
@@ -5514,6 +5515,8 @@ async function iniciar() {
   RITMO.reiniciar(performance.now());
   hud.pronto();
   api.pronto = true;
+  // (item 152) a máscara da sombra do estádio (de dia): a conta baixa e roda no tempo ocioso a partir de agora
+  liberarSombra();
   // (item 44) a volta a uma partida online em andamento: a tela de carregar fica ("Voltando à partida…") até os passos refeitos
   if (RETOMAR_ON) iniciarVolta();
   // as fotos da edição pro do TM (item 31): pedidas ociosas DEPOIS do pronto

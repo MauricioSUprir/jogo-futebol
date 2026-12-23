@@ -1,4 +1,4 @@
-// A sombra do estádio no desenho (item 46; a conta pura e o GLSL em js/sombra-estadio.js; contrato "Sombra do estádio (item
+// A sombra do estádio no desenho (item 46; a leitura e o GLSL em js/sombra-chao.js, a conta da máscara em js/sombra-estadio.js; contrato "Sombra do estádio (item
 // 46)" no CONTRATOS.md): a TEXTURA da máscara (R 8 bits, a distância com sinal à borda da sombra, 384 × 288 texels de 0,5 m:
 // ~110 KB; nenhum mapa de sombra novo, nenhum render target, nenhuma chamada de desenho a mais), os UNIFORMS compartilhados
 // (os mesmos objetos em todo material: trocar a textura ou a força não recompila nada) e a injeção nos materiais
@@ -9,8 +9,11 @@
 // cálculo inteiro leva ~50–170 ms no PC e não pode travar a montagem do 3D nem um toque): até ela chegar, e de noite, a força
 // fica 0 (o fator é 1: o desenho de antes) e ela entra em 0,8 s. O ?sombra=sync (e, sem o ?sombra=fatias, o webdriver) calcula
 // de uma vez na carga; o ?sombra=0 e o ?gfx=antigo desligam (os materiais saem sem a injeção: o shader de antes).
+// (item 152) A conta da máscara (js/sombra-estadio.js) só baixa e começa DEPOIS do pronto (liberarSombra, pela página): antes ela
+// dividia a rede e o tempo ocioso com a carga do 3D e não ficava pronta antes dele. Sem ela (a rede lenta), o sol entra sem a sombra
+// do estádio, e ela entra em 0,8 s quando chegar.
 import * as THREE from 'three';
-import { SOL_DIA, calcularMascara, mascaraVazia, uniformsDaMascara, trocasSombra, SOMBRA_TRECHO_LUZ } from '../sombra-estadio.js';
+import { SOL_DIA, mascaraVazia, uniformsDaMascara, trocasSombra, SOMBRA_TRECHO_LUZ } from '../sombra-chao.js';
 import { aplicarTrocas } from './gramado-shader.js';
 import { GRAFICOS } from './graficos-opcoes.js';
 
@@ -19,6 +22,14 @@ export const SOMBRA_LIGADA = GRAFICOS.sombra !== false;
 // de uma vez na carga: o ?sombra=sync e, sem o ?sombra=fatias, com webdriver (o quadro de um teste não pode depender de quando o
 // tempo ocioso chegou: o teste-graficos-pagina compara cargas diferentes pixel a pixel)
 const DE_UMA_VEZ = GRAFICOS.sombra === 'sync' || (GRAFICOS.sombra !== 'fatias' && typeof navigator !== 'undefined' && !!navigator.webdriver);
+
+// (item 152) a conta da máscara: com ?sombra=sync (e o webdriver), junto da página — o criarCampo a pede de uma vez; senão, no 1º
+// cálculo depois do pronto (liberarSombra)
+let CONTA = SOMBRA_LIGADA && DE_UMA_VEZ ? await import('../sombra-estadio.js') : null;
+let liberar = null;
+const liberada = new Promise(ok => { liberar = ok; });
+/** O 3D está pronto (main.js, no api.pronto): a conta da máscara do estádio pode baixar e rodar no tempo ocioso. */
+export function liberarSombra() { liberar(); }
 
 function texturaDe(m) {
   const t = new THREE.DataTexture(m.dados, m.nx, m.nz, THREE.RedFormat, THREE.UnsignedByteType);
@@ -94,9 +105,14 @@ function calcular(planta) {
   estado.pronta = false;
   forca();
   if (!estado.ligada) return Promise.resolve(estado);
+  if (CONTA) return calcularAgora(planta, minha);
+  // (a rede falhou: sem a sombra do estádio; o próximo estádio pede de novo)
+  return liberada.then(() => CONTA ?? import('../sombra-estadio.js')).then(md => { CONTA = md; return minha === vez ? calcularAgora(planta, minha) : estado; }, () => estado);
+}
+function calcularAgora(planta, minha) {
   const t0 = agora();
   let it;
-  try { it = calcularMascara(planta, SOL_DIA); } catch (e) { console.error('sombra do estádio: a máscara falhou', e); return Promise.resolve(estado); }
+  try { it = CONTA.calcularMascara(planta, SOL_DIA); } catch (e) { console.error('sombra do estádio: a máscara falhou', e); return Promise.resolve(estado); }
   const terminar = m => {
     usarMascara(m);
     estado.pronta = true;
