@@ -3,17 +3,9 @@
 "estilo": "black_power",
 "motivo": "conferido na foto: black volumoso cacheado"
 },
-"pt-academico-de-viseu__marcos-lavin": {
-"estilo": "curto_liso",
-"motivo": "conferido na foto: curto penteado para trás"
-},
 "pt-alverca__sergi-gomez": {
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: ondulado volumoso no alto, lados curtos"
-},
-"pt-alverca__vivaldo-semedo": {
-"estilo": "curto_cacheado",
-"motivo": "conferido na foto: crespo curto no alto"
 },
 "pt-alverca__ze-rafael": {
 "estilo": "degrade",
@@ -121,10 +113,6 @@
 "pt-estoril__yanis-begraoui": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto, lados raspados"
-},
-"pt-estrela-amadora__jefferson-encada": {
-"estilo": "degrade",
-"motivo": "conferido na foto: curto descolorido, lados raspados"
 },
 "pt-estrela-amadora__jeremy-arevalo": {
 "estilo": "degrade",
@@ -308,5 +296,38 @@
 "pt-vitoria-de-guimaraes__toni-borevkovic": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: curto liso"
+},
+"pt-academico-de-viseu__marcos-lavin": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#3a2a20"
+},
+"pt-alverca__vivaldo-semedo": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#17120f"
+},
+"pt-arouca__fally-mayulu": {
+"estilo": "black_power",
+"motivo": "conferido na foto: black power",
+"cor": "#17120f"
+},
+"pt-casa-pia__henrique-araujo": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos"
+},
+"pt-estoril__xeka": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente",
+"cor": "#5a4632"
+},
+"pt-estrela-amadora__jefferson-encada": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente",
+"cor": "#d0c8a8"
+},
+"pt-famalicao__sorriso": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos"
 }
 }
