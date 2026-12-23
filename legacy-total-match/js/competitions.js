@@ -1110,6 +1110,23 @@
     }
     return virou;
   }
+  // sem clube, o mercado dos outros segue: as janelas abrem e fecham (os acordos acertados fora delas saem na abertura) e os clubes negociam
+  // (de 4 em 4 dias, como de um jogo ao outro para quem tem clube)
+  function mercadoSemClube(career) {
+    var d = career.currentDay || 0; if (!career.unemployed) return;
+    if (career._lastCalDay == null || career._lastCalDay > d) career._lastCalDay = d;
+    var antes = career._lastCalDay; if (d - antes < 4) return;
+    career._lastCalDay = d;
+    if (!windowsOk(career)) buildWindows(career);
+    career.windows.forEach(function (w) {
+      if (d >= w.closeDay) w.closedNotified = true;
+      if (d < w.openDay || w.openedNotified) return;
+      w.openedNotified = true;
+      career.pendingWorldDeals = (career.pendingWorldDeals || []).filter(function (dl) { if (!executeWorldTransfer(career, dl.pid, dl.toId)) return true; dealNews(career, dl, true); return false; });
+    });
+    career.pendingWorldDeals = career.pendingWorldDeals || [];
+    mercadoDoMundo(career, d, antes);
+  }
   var semGravar = false;   // (uma temporada inteira do último clube de uma vez: grava uma vez só, no fim)
   function jogaSemTecnico(career, dia) {
     semGravar = true;
@@ -2874,10 +2891,19 @@
     try { if (TM.obs && TM.obs.tick) TM.obs.tick(career); } catch (e) {}
     try { if (TM.fin && TM.fin.dailyPoach) for (var pd = 0; pd < Math.min(12, d - lastD); pd++) TM.fin.dailyPoach(career); } catch (e) {}
     try { tickDevelopment(career, Math.min(30, d - lastD)); } catch (e) {}   // evolução diária do elenco (titulares, reservas e base)
+    mercadoDoMundo(career, d, lastD);
+    // crise financeira do próprio clube (caixa no vermelho)
+    checkUserFinancialCrisis(career);
+    // sondagens de interesse (independem de proposta concreta)
+    if (Math.random() < 0.28) maybeInterest(career);
+    if (Math.random() < 0.22) interesseFimDeContrato(career);
+  }
+  // o mercado entre os outros clubes nos dias de lastD até d (com clube, na visita ao hub; sem clube, a cada dia: mercadoSemClube)
+  function mercadoDoMundo(career, d, lastD) {
     var open = windowOpenNow(career);
     if (open) {
       // com a janela aberta, outros clubes também sondam o SEU elenco (mesmo sem jogo no meio)
-      try { for (var od = 0; od < Math.min(12, d - lastD); od++) { if (Math.random() < 0.10) maybeIncomingOffer(career, { force: true }); } } catch (e) {}
+      if (!career.unemployed) try { for (var od = 0; od < Math.min(12, d - lastD); od++) { if (Math.random() < 0.10) maybeIncomingOffer(career, { force: true }); } } catch (e) {}
       // cada dia que passou dentro da janela gera negócios entre os OUTROS clubes (mais no fim da janela: "deadline day")
       var cw = currentWindow(career), daysPassed = Math.max(1, Math.min(12, d - lastD));
       for (var di = 0; di < daysPassed; di++) {
@@ -2910,11 +2936,6 @@
       var fs = findFireSaleDeal(career);
       if (fs) { if (open) { if (executeWorldTransfer(career, fs.pid, fs.toId)) { fireSaleNews(career, fs); recordMarketMove(career, fs, "fire"); } } else { career.pendingWorldDeals.push(fs); fireSaleNews(career, fs); } }
     }
-    // crise financeira do próprio clube (caixa no vermelho)
-    checkUserFinancialCrisis(career);
-    // sondagens de interesse (independem de proposta concreta)
-    if (Math.random() < 0.28) maybeInterest(career);
-    if (Math.random() < 0.22) interesseFimDeContrato(career);
   }
 
   /* ---------- rebaixamento / acesso (1ª <-> 2ª divisão) ---------- */
@@ -3621,7 +3642,7 @@
 
   TM.comp = {
     newClubCareer: newClubCareer, newSeason: newSeason, migrateCareer: migrateCareer,
-    switchUserClub: switchUserClub, leaveClub: leaveClub, seasonOver: seasonOver, titulosDe: titulosDe, acceptNation: acceptNation, selecoes: selecoes, completaElenco: completaElenco, mundoDeFabrica: mundoDeFabrica, mundoDaRota: mundoDaRota, andaSemClube: andaSemClube, generateJobOffers: generateJobOffers,
+    switchUserClub: switchUserClub, leaveClub: leaveClub, seasonOver: seasonOver, titulosDe: titulosDe, mercadoSemClube: mercadoSemClube, acceptNation: acceptNation, selecoes: selecoes, completaElenco: completaElenco, mundoDeFabrica: mundoDeFabrica, mundoDaRota: mundoDaRota, andaSemClube: andaSemClube, generateJobOffers: generateJobOffers,
     computeReputation: computeReputation, reputationLabel: reputationLabel,
     evaluateObjective: evaluateObjective, currentPosition: currentPosition,
     legInfo: legInfo, tieOf: tieOf, resolveContPre: resolveContPre, CONT_PRE_N: CONT_PRE_N, payRoundPrizes: payRoundPrizes, payLeaguePosPrize: payLeaguePosPrize, idolScore: idolScore, IDOL_LEVELS: IDOL_LEVELS, tickDevelopment: tickDevelopment, shiftOverall: shiftOverall, devRate: devRate, repairShapes: repairShapes, contractFactor: contractFactor, valueOf: valueOf, ensureSeason: ensureSeason, seasonOk: seasonOk, rebuildSeason: rebuildSeason,

@@ -94,6 +94,7 @@
       c.currentDay = (c.currentDay || 0) + 1;
       f.days++;
       if (C().andaSemClube(c)) feed(c, "🗓️", "Temporada", "Começou a temporada " + c.season + ", de " + c.seasonYear + ". Clubes trocam de treinador nesta época.");
+      try { C().mercadoSemClube(c); } catch (e) {}
       // o mundo segue jogando
       try { if (TM.wl && TM.wl.tick) TM.wl.tick(c, 1); } catch (e) {}
       try { if (TM.obs) TM.obs.tick(c); } catch (e) {}

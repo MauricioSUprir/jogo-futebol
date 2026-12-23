@@ -240,7 +240,7 @@ bloco("C10", "mais de um ano sem clube: a temporada vira uma vez por ano, com a 
   const conta = [];
   for (const [liga, como, jogos, edicao, posicao] of [["br", "pede", 15, "pro", 3], ["en2", "rescinde", 200, "public", 2], ["ch", "pede", 200, "pro", 1]]) {
     const T = Tecnico.novo({ liga, posicao, edicao, ok, onde: `${liga}, um ano sem clube`, semente: 7 }), tam = tamanhos(T); T.muda(c => { c.noSack = false; }); T.perfil("sorteia"); T.joga({ jogos });
-    T.sai(como); const s0 = T.c.season, dia0 = T.c.currentDay, hon = JSON.stringify(T.c.honours), verba = T.c.budget; let a = null, viradas = 0, prop = 0, sel = 0;
+    T.sai(como); const s0 = T.c.season, dia0 = T.c.currentDay, hon = JSON.stringify(T.c.honours), verba = T.c.budget; let a = null, viradas = 0, prop = 0, sel = 0; const vendas = Object.keys(T.c.worldTransfers || {}).length;
     // anda ~2 anos e meio; a cada virada, o mundo de antes contra o de depois
     const olha = () => {
       const c = T.c; if (a && c.season !== a.s) { viradas++; ok(c.season === a.s + 1, `${T.onde}: pulou da T${a.s} para a T${c.season}`); T.confereVirada(a, T.onde); T.confereLigas(tam, `${T.onde}, T${c.season}`); ok(c.currentDay < 60, `${T.onde}: a T${c.season} começou no dia ${c.currentDay}`); a = null; }
@@ -249,10 +249,11 @@ bloco("C10", "mais de um ano sem clube: a temporada vira uma vez por ano, com a 
     for (let bloco = 0; bloco < 5; bloco++) { const n = T.esperaDias(182, { cada: olha }); prop += n; ok(n >= 2, `${T.onde}: ${n} propostas em 6 meses (T${T.c.season})`); const c0 = JSON.stringify([T.ligas(), T.c.season, T.c.currentDay]); T.recarrega(); ok(JSON.stringify([T.ligas(), T.c.season, T.c.currentDay]) === c0, `${T.onde}: recarregar mudou a temporada, o dia ou as ligas`); }
     const c = T.c, dias = dia0 + c.free.days;
     ok(c.unemployed && c.season === s0 + Math.floor(dias / 365), `${T.onde}: ${dias} dias desde o começo da T${s0} e é a T${c.season}`); ok(viradas === c.season - s0, `${T.onde}: ${viradas} viradas vistas`);
+    const trocas = Object.keys(c.worldTransfers || {}).length - vendas; ok(trocas >= 40 * viradas, `${T.onde}: ${trocas} transferências entre os outros clubes em ${c.free.days} dias`);
     ok(JSON.stringify(c.honours) === hon && c.budget === verba, `${T.onde}: o currículo ou a verba mudou sem clube`);
     // e volta a trabalhar
     const alvo = T.forca("es")[5]; T.vai("coach-offers"); T.aceita(alvo); ok(T.c.teamId === alvo && !T.c.unemployed && T.c.season >= c.season, `${T.onde}: não assumiu o clube novo`); T.muda(k => { k.noSack = true; }); T.perfil("ganha"); T.joga(); const f = T.conta(); T.confereFim(f, T.onde); T.clica(/Iniciar próxima temporada/); T.confereVirada(f, T.onde);
-    conta.push(`${liga}: ${viradas} viradas, ${prop} propostas`);
+    conta.push(`${liga}: ${viradas} viradas, ${prop} propostas, ${trocas} transferências no mundo`);
   }
   // o jogo salvo que já tinha passado do ano (antes os dias corriam na mesma temporada, com o último clube parado)
   for (const [dia, vira] of [[300, 0], [400, 1], [820, 2]]) {
