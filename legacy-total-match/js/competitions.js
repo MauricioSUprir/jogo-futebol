@@ -602,7 +602,9 @@
       }
     });
     // campeão continental da temporada passada mantém a vaga (se já classificado, nada muda)
-    if (career.lastContChampion) add(career.lastContChampion, "campeão continental");
+    // (só na região dele: quem ganhou a Champions e trocou a Europa pelo Brasil levava o clube antigo para a Libertadores)
+    var campCl = career.lastContChampion ? TM.data.club(career.lastContChampion) : null;
+    if (campCl && REGION[topDivOf(campCl.leagueId)] === region) add(career.lastContChampion, "campeão continental");
     // fase PRÉ: os CONT_PRE_N logo abaixo das vagas diretas de cada liga
     var pre = [], preFrom = {};
     leagues.forEach(function (lg) {
@@ -662,7 +664,8 @@
   function buildContinental2(career, opts) {
     opts = opts || {};
     var Q = contQualifiers(career), region = Q.region, leagues = Q.leagues, principal = Q.initial;
-    var size = 32, field = [], mine = false;
+    var size = cont2Size(leagues, principal), field = [], mine = false;
+    if (!size) { career.cont2Via = null; return null; }
     leagues.forEach(function (lg) {
       var rank = rankLeague(career, lg);
       for (var i = CONT2_FROM - 1; i < Math.min(CONT2_TO, rank.length); i++) {
@@ -695,11 +698,28 @@
       });
       if (!pad) break; field.push(pad);
     }
-    if (field.length < 8) return null;
     var comp2 = TM.data.competition("cont2-" + region);
     var name2 = (comp2 && comp2.name) || CONT2_NAME[region] || "Continental II";
     return { type: "tournament", key: "cont2", name: name2,
-      tour: TM.tournament.create(field, { groups: 8, perGroup: 4, advance: 2, doubleGroups: true, twoLeg: true, userId: career.teamId }) };
+      tour: TM.tournament.create(field, { groups: size / 4, perGroup: 4, advance: 2, doubleGroups: true, twoLeg: true, userId: career.teamId }) };
+  }
+  // quantos clubes a continental II comporta: grupos cheios de 4, em potência de 2 (até 8 grupos), com os clubes da região que não
+  // estão na principal. A América do Norte só tem duas ligas (38 clubes): com 8 grupos sempre, o último ficava com 2 clubes ou
+  // menos, e o 3º jogo dela (ou o 1º) não terminava — a carreira nos EUA e no México parava ali
+  function cont2Size(leagues, principal) {
+    var n = 0;
+    leagues.forEach(function (lg) { TM.data.league(lg).clubIds.forEach(function (id) { if (principal.indexOf(id) < 0) n++; }); });
+    return n < 8 ? 0 : 4 * Math.min(8, pow2Floor(Math.floor(n / 4)));
+  }
+  // CONSERTO da temporada em andamento de um jogo salvo: a continental II com grupo vazio ou incompleto é sorteada de novo
+  function completaCont2(career) {
+    var k = career.comps && career.comps.cont2, t = k && k.tour;
+    if (!t || t.phase !== "group" || !Array.isArray(t.groups) || !t.groups.some(function (g) { return g.teamIds.length !== 4; })) return false;
+    var nova = buildContinental2(career, { force: true, via: career.cont2Via || "liga" });
+    career.comps.cont2 = nova;
+    if (career.pending && career.pending.key === "cont2") career.pending = null;
+    TM.notify.push(career, { icon: "\ud83c\udfc6", title: "Sorteio refeito", text: "Os grupos da " + k.name + " estavam incompletos. O sorteio foi refeito" + (nova ? " com " + nova.tour.groups.length * 4 + " clubes." : ".") });
+    return true;
   }
 
   // FASE PRÉ da continental principal (Pré-Libertadores / Pré-Champions): quem fica logo abaixo das vagas
@@ -1994,6 +2014,22 @@
     for (var i = 0; i < career.nation.windows.length; i++) if (!career.nation.windows[i].played) return career.nation.windows[i];
     return null;
   }
+  // o que a seleção ainda tem nesta temporada: { dia, convocar (a lista ainda não foi), wc } ou null. As datas dela são fixas (a
+  // final da Copa no dia 150, a última rodada das Eliminatórias no 142) e os dias andam com os jogos do clube: na Suíça e no
+  // Paraguai (22 rodadas) a temporada do clube acaba no dia 112, antes da estreia na Copa. A tela do fim da temporada e a da
+  // seleção oferecem avançar até lá
+  function nationNextDay(career) {
+    var n = career.nation;
+    if (!n || n.fired) return null;
+    if (n.wc) {
+      var wc = n.wc, t = wc.tour;
+      if (!wc.convoked) return { dia: wc.openDay, convocar: true, wc: true };
+      if (TM.tournament.isDone(t) || !t.aliveUser || wc.matchDays[wc.wcMatchNo] == null) return null;
+      return { dia: wc.matchDays[wc.wcMatchNo], convocar: false, wc: true };
+    }
+    var w = nationNextWindow(career);
+    return w ? { dia: w.convoked ? w.friendlyDay : w.openDay, convocar: !w.convoked, wc: false } : null;
+  }
   function checkNationDeadlines(career) {
     if (!career.nation || career.nation.fired) return;
     var wc = career.nation.wc;
@@ -3097,7 +3133,7 @@
     applyWorldTransfers(career); // reaplica transferências da IA (mundo regenera determinístico)
     try { fixLegacyDivSwaps(career); } catch (e) {}
     applyDivSwaps(career); // reaplica rebaixamentos/acessos (mundo regenera determinístico)
-    try { if (completaCopa(career)) TM.storage.saveCoachCareer(career); } catch (e) {}   // depois das divisões no lugar
+    try { var consertou = completaCopa(career); if (completaCont2(career) || consertou) TM.storage.saveCoachCareer(career); } catch (e) {}   // depois das divisões no lugar
     return career;
   }
 
@@ -3289,7 +3325,7 @@
     retireAndRegen: retireAndRegen, applyRegen: applyRegen,
     buildNation: buildNation, nationNextWindow: nationNextWindow, checkNationDeadlines: checkNationDeadlines,
     nationSquadPlayers: nationSquadPlayers, nationTeam: nationTeam, oppNationTeam: oppNationTeam,
-    setupNationSeason: setupNationSeason, natRating: natRating, nationPending: nationPending,
+    setupNationSeason: setupNationSeason, natRating: natRating, nationPending: nationPending, nationNextDay: nationNextDay,
     applyQualiResult: applyQualiResult, qualiStandings: qualiStandings, ensureQuali: ensureQuali,
     userQualified: userQualified, qualifiedTeams: qualifiedTeams, confedOf: confedOf,
     CONFED: CONFED, CONFED_NAME: CONFED_NAME, CONFED_SLOTS: CONFED_SLOTS,
