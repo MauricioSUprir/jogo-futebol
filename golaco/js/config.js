@@ -1834,8 +1834,8 @@ export const IA_PESSOA = {
 // Item 116, 2ª parte (o Normal e o Difícil ainda empatavam nas chances; PESQUISA-DIFICULDADE.md §14): o que a IA faz com a bola
 // recuperada — a chave `retomada`. A IA segurava a bola 2 s (posseRetomada), o condutor trotava e ninguém atacava as costas com a
 // linha da pessoa a menos de 15 m do gol. Cada peça sozinha dava +5 a +13% de xG por retomada; juntas, +28 a +39%.
-// Agora, em 256 partidas (as sementes 1–64), xG da IA 0,80 / 1,15 / 1,48 no Normal, no Difícil e no Lenda (Fácil 0,52), gols 0,93 /
-// 1,57 / 2,11 e saldo da pessoa −0,71 / −1,32 / −1,83, com os chutes dela iguais aos do Normal (0,99× e 0,98×).
+// Agora, em 256 partidas (as sementes 1–64), xG da IA 0,80 / 1,15 / 1,48 no Normal, no Difícil e no Lenda (Fácil 0,52), gols 0,92 /
+// 1,57 / 2,11 e saldo da pessoa −0,70 / −1,32 / −1,83, com os chutes dela iguais aos do Normal (0,99× e 0,98×).
 export const DIFICULDADE = {
   niveis: ['facil', 'normal', 'dificil', 'lenda'],
   facil: { boteIA: { chancePorPasso: 0.025, descanso: 110 }, engaja: -8, encurta: 0.10, contencao: 1.0,

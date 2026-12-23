@@ -7036,9 +7036,9 @@ ou quando ela recua mais de 10 m do limite do campo. Dentro dela:
   de uma vez (2) e com o condutor mais devagar (`vCondutor` 0,5 m/s, 1,5);
 - vale como transição ofensiva (`A.transOf`: o CORRER em qualquer lugar, as corridas sem exigir o condutor de frente nem livre).
 Nada de atributo, física, alcance nem erro. Medido (256 partidas no Normal, no Difícil e no Lenda, sementes 1–64; o Fácil, 128): xG da IA
-0,52 / 0,80 / 1,15 / 1,48; gols 0,56 / 0,93 / 1,57 / 2,11; saldo da pessoa −0,08 / −0,71 / −1,32 / −1,83. Provados: xG Normal → Difícil 1,44×
+0,52 / 0,80 / 1,15 / 1,48; gols 0,56 / 0,92 / 1,57 / 2,11; saldo da pessoa −0,08 / −0,70 / −1,32 / −1,83. Provados: xG Normal → Difícil 1,44×
 [1,31–1,57] e Difícil → Lenda 1,29× [1,19–1,38], e os gols. A pessoa chuta o mesmo que no Normal (0,99× e 0,98×) e tem mais a bola (29 → 31 e
-33%); as faltas da IA no Lenda, 1,71× (guarda 1,8): por minuto de posse da pessoa elas não sobem.
+33%); as faltas da IA no Lenda, 1,70× (guarda 1,8): por minuto de posse da pessoa elas não sobem.
 - **Fora da v1:** a "gestão de jogo pelo placar" do Lenda (Competitor Mode); o goleiro da IA que se entrega no pênalti; a
   dificuldade no Livre e nos Pênaltis (Normal); o "2º melhor passe" do Fácil e o `antecipaPressao` (a reserva da especificação; a
   contrapressão por nível entrou na revisão).

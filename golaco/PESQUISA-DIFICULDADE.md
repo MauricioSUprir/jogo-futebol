@@ -864,7 +864,8 @@ o D5 com 16) PASSA.
 A sobra do #696 (o "Depende do dono" 76): o Normal e o Difícil empatavam nas CHANCES da IA (xG 1,01 [0,89–1,14]; o Difícil já fazia mais
 gols), e separar pedia mexer no que a IA faz com a bola depois de roubar. O Normal continua igual bit a bit.
 
-**O ponto de partida** (a main 8803d5e9; as partidas do #696 saem iguais byte a byte): contra os roteiros a IA tem a bola 68–76% do
+**O ponto de partida** (a main 8803d5e9; as partidas do #696 saem iguais, menos 1 de 128 no Normal, que a
+reclamação do #698 mudou): contra os roteiros a IA tem a bola 68–76% do
 tempo — o que ela faz COM a bola pesa mais que recuperar mais vezes. A origem das posses (64 partidas por nível):
 
 | Posse da IA em jogo corrido que começa… | Normal | Difícil | Lenda |
@@ -930,16 +931,16 @@ das corridas de sempre −12% [−29; +3].
 |---|---|---|---|---|
 | xG da IA por partida | 0,52 | 0,80 | 0,85 → **1,15** (1,13 · 1,17) | 1,10 → **1,48** (1,50 · 1,45) |
 | xG por chute da IA | 0,132 | 0,144 | 0,140 → 0,153 | 0,151 → 0,162 |
-| gols da IA por partida | 0,56 | 0,93 | 1,27 → **1,57** | 1,25 → **2,11** |
-| gols da pessoa por partida | 0,48 | 0,21 | 0,27 → 0,25 | 0,20 → 0,29 |
-| chutes da pessoa por partida | 5,54 | 2,84 | 2,53 → 2,82 | 2,54 → 2,78 |
-| saldo da pessoa | −0,08 | −0,71 | −1,00 → **−1,32** | −1,05 → **−1,83** |
-| pontos da pessoa por partida | 1,19 | 0,71 | 0,61 → 0,54 | 0,59 → 0,55 |
+| gols da IA por partida | 0,56 | 0,92 | 1,27 → **1,57** | 1,25 → **2,11** |
+| gols da pessoa por partida | 0,48 | 0,22 | 0,27 → 0,25 | 0,20 → 0,29 |
+| chutes da pessoa por partida | 5,54 | 2,85 | 2,53 → 2,82 | 2,54 → 2,78 |
+| saldo da pessoa | −0,08 | −0,70 | −1,00 → **−1,32** | −1,05 → **−1,83** |
+| pontos da pessoa por partida | 1,19 | 0,72 | 0,61 → 0,54 | 0,59 → 0,55 |
 | posse da pessoa | 33% | 29% | 29 → 31% | 29 → 33% |
-| faltas da IA (razão ao Normal) | 0,85 | 1 | 1,12 → 1,31 | 1,47 → 1,71 (guarda 1,8) |
+| faltas da IA (razão ao Normal) | 0,84 | 1 | 1,12 → 1,30 | 1,47 → 1,70 (guarda 1,8) |
 
 Provado (razão pareada, 90%): xG Normal → Difícil **1,44 [1,31–1,57]** (1,31 [1,17–1,46] nas sementes 1–32 e 1,59
-[1,38–1,84] nas 33–64) e Difícil → Lenda **1,29 [1,19–1,38]** (1,33 e 1,24 [1,12–1,38]); gols 1,69 [1,48–1,96] e 1,35 [1,21–1,49]. O saldo da
+[1,38–1,84] nas 33–64) e Difícil → Lenda **1,29 [1,19–1,38]** (1,33 e 1,24 [1,12–1,38]); gols 1,70 [1,49–1,97] e 1,35 [1,21–1,49]. O saldo da
 pessoa desce em degraus; os PONTOS dela empatam entre o Difícil e o Lenda (0,54 e 0,55): ela vence ~1 em 10 no
 Normal, no Difícil e no Lenda, quase sempre com quem só conduz em disparada; o que muda são os empates (39 / 24 / 18%).
 
@@ -956,4 +957,5 @@ Normal, no Difícil e no Lenda, quase sempre com quem só conduz em disparada; o
 **O teste** (`teste-dificuldade` D10, no CI): cada bola que a IA recupera em jogo corrido (a partir de 10 m atrás do meio) nas 32 partidas do
 Normal continua, do mesmo mundo copiado, no Normal, no Difícil e no Lenda. O avanço da bola em até 8 s: na main o Difícil ficava 0,26 m
 ATRÁS do Normal ([−0,47; −0,07]: reprova); agora +3,38 m [+2,64; +4,11] e o Lenda +2,29 m [+1,56; +3,05]. O xG por posse, +0,011 [+0,004;
-+0,017] e +0,007 [+0,002; +0,013] sobre 0,032 (411 posses).
++0,017] e +0,007 [+0,002; +0,013] sobre 0,032 (411 posses). No `--completo` (1 654 posses de 128 partidas), +3,49 m e +0,009 [+0,006; +0,012]
+no Difícil, +2,89 m e +0,010 [+0,007; +0,012] no Lenda, sobre 0,025; todas as metas dele passam, a D7 pela 1ª vez.
