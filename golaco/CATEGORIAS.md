@@ -620,6 +620,15 @@
     - a segunda copa continental paga 40% do prêmio da principal (dá para só registrar, sem dinheiro);
     - o elenco é completado até 18, com 2 goleiros, de graça (dá para só avisar, ~1 h);
     - o garoto que entra no lugar de quem se aposenta é do país dele quando o país tem poucos jogadores no jogo (dá para ser sempre do país do clube).
+83. 🎮 O ano sem clube e os outros modos longos (#707): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - sem clube, a proposta vence em 45 dias (dá para ela ficar até você responder);
+    - o prêmio de uma semana passada do Ultimate espera você resgatar (dá para cair sozinho na conta, ~1 h);
+    - a Champions do Ultimate parada no meio paga pelas vitórias (dá para não pagar nada);
+    - fechar o app no meio da partida não conta em Rivais, Batalhas e Champions, e no Draft é derrota (dá para ser derrota em todos, ~1 h);
+    - nos Rivais ninguém cai de divisão, como já era (dá para cair com muitas derrotas, ~2 h);
+    - a SAF assinada no meio da temporada cobra a temporada inteira (dá para cobrar só o que falta, ~1 h);
+    - o patrocínio de 1 temporada vale a atual e a seguinte, como a tela diz (dá para acabar na atual);
+    - o Rumo ao Estrelato não tem seleção, títulos, queda com a idade nem aposentadoria: quer que eu faça (~8 h)?
 84. 🎮 O que a IA faz com a bola roubada no Difícil e no Lenda (#___): feito com as escolhas recomendadas. Cada uma tem alternativa:
     - o Difícil ataca rápido quando rouba a bola perto do meio ou no seu campo, por 8 segundos (1,6 gol por partida contra o jogador de teste; antes, 1,3);
     - o Lenda faz isso quase no campo inteiro, por 10 segundos, com mais gente correndo (2,1 gols; antes, 1,25). Dá para deixar mais leve (1,8, mas aí ele cria quase o mesmo que o Difícil) ou mais duro (2,2, com faltas demais);
@@ -629,6 +638,10 @@
 
 ## ✅ Entregue nesta rodada
 
+- 📅 Carreira sem clube: quem passava mais de um ano procurando time ficava parado na mesma temporada, quase sem propostas. Agora o ano vira, as propostas continuam e os outros clubes seguem contratando, também nas carreiras salvas (#707)
+- ⭐ Rumo ao Estrelato: a trajetória contava os jogos em dobro, quem recusava todas as propostas ficava preso sem clube, e a decisão do técnico mudava cada vez que você voltava à tela. Tudo certo agora, em 10 temporadas seguidas em 4 ligas (#707)
+- 🃏 Total Ultimate: metade dos prêmios da semana se perdia quando a semana virava. Agora eles esperam você resgatar, e mudar o relógio do celular não zera mais o passe (#707)
+- 💼 SAF: o investidor cobrava as metas errado, multava quem tinha cumprido e parava de falar com você depois da 1ª temporada (#707)
 - 🎮 O Difícil ficou difícil de verdade: quando rouba a bola, a IA ataca na hora em vez de tocar para o lado. Nos testes ela faz 0,9 gol por partida no Normal, 1,6 no Difícil e 2,1 no Lenda. O Fácil e o Normal continuam iguais (#___)
 - 🔁 Carreira: quem era demitido no fim da temporada e assumia outro time jogava a mesma temporada de novo, e os títulos dela sumiam. Agora começa a seguinte, e as carreiras salvas são acertadas ao abrir (#706)
 - 🌍 Carreira longa (10 temporadas seguidas em 6 ligas): a seleção europeia volta a jogar as Eliminatórias (o adversário não tinha jogadores), a diretoria continua falando com você depois da 1ª temporada, o elenco nunca fica com menos de 18, e todo título aparece no currículo com o clube (#706)

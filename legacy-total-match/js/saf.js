@@ -84,6 +84,13 @@
   function goalOf(c) { var st = statsDelta(c); return st; }
   var POS_PT = { GK: "goleiro", DF: "defensor", MF: "meio-campista", FW: "atacante" };
 
+  // o ajuste de moral mora por jogador e perde 2 pontos por partida (coach.js moraleAdjOf): o do elenco é a soma dos de hoje
+  function moralDoElenco(c) {
+    var m = c.moraleAdj || {}, n = c.matchNo || 0;
+    return (c.roster || []).reduce(function (s, id) { var a = m[id]; if (!a) return s; var d = (n - (a.at || 0)) * 2; return s + (a.v > 0 ? Math.max(0, a.v - d) : Math.min(0, a.v + d)); }, 0);
+  }
+  function titulos(c) { try { return C().titulosDe(c); } catch (e) { return {}; } }
+
   var CAT = {};
   function def(id, cat, when, fine, make, text, check) { CAT[id] = { id: id, cat: cat, when: when, fine: fine, make: make, text: text, check: check }; }
   var yes = function () { return {}; };
@@ -144,23 +151,23 @@
   def("sem_agente_livre", "mercado", "season", 0.05, yes, function () { return "Não contratar agentes livres na temporada (o investidor quer ativos com valor)"; }, function (c) { var n = inDeals(c).filter(function (d) { return /livre|free/i.test(d.other || "") || d.kind === "free"; }).length; return { ok: n === 0, why: n + " agente(s) livre(s) contratado(s)." }; });
   // ===== ESPORTIVO (12) =====
   def("meta", "esportivo", "season", 0.15, function (c) { return { pos: metaPos(c) }; }, function (c, cl) { return "Terminar a liga em " + cl.pos + "º lugar ou melhor"; }, function (c, cl) { var p = pos(c); return { ok: p <= cl.pos, why: "O time terminou em " + p + "º; a meta era " + cl.pos + "º." }; });
-  def("titulo", "esportivo", "season", 0.12, function (c) { return TM.data.clubRating(c.teamId) >= 76 ? {} : null; }, function () { return "Conquistar ao menos um título na temporada"; }, function (c) { return { ok: (c.honours || []).length > ((c.saf && c.saf.honoursAt) || 0), why: "Nenhum título conquistado na temporada." }; });
+  def("titulo", "esportivo", "season", 0.12, function (c) { return TM.data.clubRating(c.teamId) >= 76 ? {} : null; }, function () { return "Conquistar ao menos um título na temporada"; }, function (c) { var t = titulos(c); return { ok: Object.keys(t).some(function (k) { return t[k]; }), why: "Nenhum título conquistado na temporada." }; });
   def("vitorias", "esportivo", "season", 0.10, function (c) { return { n: 14 }; }, function (c, cl) { return "Vencer ao menos " + cl.n + " jogos na temporada"; }, function (c, cl) { var s = statsDelta(c); return { ok: s.w >= cl.n, why: "Foram " + s.w + " vitórias; a meta era " + cl.n + "." }; });
   def("derrotas_max", "esportivo", "season", 0.10, function () { return { n: 12 }; }, function (c, cl) { return "Perder no máximo " + cl.n + " jogos na temporada"; }, function (c, cl) { var s = statsDelta(c); return { ok: s.l <= cl.n, why: "Foram " + s.l + " derrotas; o máximo era " + cl.n + "." }; });
   def("gols", "esportivo", "season", 0.08, function () { return { n: 50 }; }, function (c, cl) { return "Marcar ao menos " + cl.n + " gols na temporada (futebol atrativo)"; }, function (c, cl) { var s = statsDelta(c); return { ok: s.gf >= cl.n, why: "O time marcou " + s.gf + " gols." }; });
   def("gols_sofridos", "esportivo", "season", 0.08, function () { return { n: 40 }; }, function (c, cl) { return "Sofrer no máximo " + cl.n + " gols na temporada"; }, function (c, cl) { var s = statsDelta(c); return { ok: s.ga <= cl.n, why: "O time sofreu " + s.ga + " gols." }; });
   def("aproveitamento", "esportivo", "season", 0.10, function () { return { pct: 50 }; }, function (c, cl) { return "Aproveitamento de ao menos " + cl.pct + "% na temporada"; }, function (c, cl) { var s = statsDelta(c); var pct = s.p ? R(100 * (s.w * 3 + s.d) / (s.p * 3)) : 0; return { ok: pct >= cl.pct, why: "O aproveitamento foi de " + pct + "%." }; });
   def("sem_4_derrotas", "esportivo", "event", 0.08, yes, function () { return "Nunca perder 4 jogos seguidos"; }, null);
-  def("classicos", "esportivo", "season", 0.08, yes, function () { return "Não perder clássicos na temporada"; }, function (c) { var n = (c.classicoLoss || 0) - ((c.saf && c.saf.classicoAt) || 0); return { ok: n <= 0, why: n + " clássico(s) perdido(s)." }; });
+  def("classicos", "esportivo", "season", 0.08, yes, function () { return "Não perder clássicos na temporada"; }, function (c) { var n = (c.classicosPerdidos || 0) - ((c.saf && c.saf.classicoAt) || 0); return { ok: n <= 0, why: n + " clássico(s) perdido(s)." }; });
   def("saldo_gols", "esportivo", "season", 0.08, function () { return { n: 5 }; }, function (c, cl) { return "Saldo de gols de ao menos +" + cl.n + " na temporada"; }, function (c, cl) { var s = statsDelta(c); return { ok: (s.gf - s.ga) >= cl.n, why: "O saldo ficou em " + (s.gf - s.ga) + "." }; });
-  def("copa", "esportivo", "season", 0.10, yes, function () { return "Ser campeão da copa nacional ou terminar a liga entre os 4 primeiros"; }, function (c) { var champ = !!(c.cup && c.cup.championId === c.teamId); var p = pos(c); return { ok: champ || p <= 4, why: "Sem título da copa e liga terminada em " + p + "º." }; });
+  def("copa", "esportivo", "season", 0.10, yes, function () { return "Ser campeão da copa nacional ou terminar a liga entre os 4 primeiros"; }, function (c) { var champ = !!titulos(c).cupChampion; var p = pos(c); return { ok: champ || p <= 4, why: "Sem título da copa e liga terminada em " + p + "º." }; });
   def("invicto_10", "esportivo", "season", 0.08, function () { return { n: 6 }; }, function (c, cl) { return "Ter uma sequência de ao menos " + cl.n + " jogos sem perder na temporada"; }, function (c, cl) { var best = (c.saf && c.saf.bestUnbeaten) || 0; return { ok: best >= cl.n, why: "A maior sequência invicta foi de " + best + " jogos." }; });
   // ===== GESTÃO (8) =====
   def("popularidade", "gestao", "season", 0.08, function (c) { return { n: Math.min(95, (c.popularity || 40) + 5) }; }, function (c, cl) { return "Elevar a popularidade do clube para " + cl.n + "+"; }, function (c, cl) { return { ok: (c.popularity || 0) >= cl.n, why: "A popularidade ficou em " + (c.popularity || 0) + "." }; });
   def("reputacao", "gestao", "season", 0.08, function (c) { return { n: Math.min(95, (c.reputation || 18) + 5) }; }, function (c, cl) { return "Elevar sua reputação como treinador para " + cl.n + "+"; }, function (c, cl) { return { ok: (c.reputation || 0) >= cl.n, why: "A reputação ficou em " + (c.reputation || 0) + "." }; });
   def("confianca", "gestao", "season", 0.08, function () { return { n: 55 }; }, function (c, cl) { return "Manter a confiança da diretoria em " + cl.n + "+ ao fim da temporada"; }, function (c, cl) { var v = (typeof c.boardTrust === "number" && isFinite(c.boardTrust)) ? c.boardTrust : 50; return { ok: v >= cl.n, why: "A confiança ficou em " + v + "." }; });
   def("olheiros", "gestao", "season", 0.05, function () { return { n: 2 }; }, function (c, cl) { return "Manter ao menos " + cl.n + " olheiros contratados"; }, function (c, cl) { var n = (c.scouts || []).length; return { ok: n >= cl.n, why: "Só " + n + " olheiro(s) contratado(s)." }; });
-  def("moral", "gestao", "season", 0.06, yes, function () { return "Terminar a temporada com o elenco motivado (moral positiva)"; }, function (c) { return { ok: (c.moraleAdj || 0) >= 0, why: "O elenco terminou desmotivado." }; });
+  def("moral", "gestao", "season", 0.06, yes, function () { return "Terminar a temporada com o elenco motivado (moral positiva)"; }, function (c) { return { ok: moralDoElenco(c) >= 0, why: "O elenco terminou desmotivado." }; });
   def("permanencia", "gestao", "event", 0.15, yes, function () { return "O treinador não pode deixar o clube por vontade própria durante a SAF"; }, null);
   def("estadio_2", "gestao", "season", 0.10, function (c) { return (c.stadiumUp || 0) < 2 ? { lvl: 2 } : null; }, function (c, cl) { return "Ter o estádio ampliado ao menos ao nível " + cl.lvl; }, function (c, cl) { return { ok: (c.stadiumUp || 0) >= cl.lvl, why: "O estádio está no nível " + (c.stadiumUp || 0) + "." }; });
   def("reunioes", "gestao", "season", 0.06, yes, function () { return "Responder a todas as reuniões e pedidos do investidor"; }, function (c) { var n = (c.saf && c.saf.ignored) || 0; return { ok: n === 0, why: n + " pedido(s) do investidor ficaram sem resposta." }; });
@@ -187,6 +194,8 @@
     var cl = { id: id, cat: t.cat, when: t.when, finePct: t.fine }; Object.keys(params).forEach(function (k) { cl[k] = params[k]; });
     cl.text = t.text(c, cl); return cl;
   }
+  // a contrapartida nova; se já existe uma igual (outro pedido do investidor, a conversa no painel), valem os termos novos: com duas, a mesma falta era multada duas vezes
+  function poeClausula(c, cl) { var l = c.saf.clauses; for (var i = 0; i < l.length; i++) if (l[i].id === cl.id) { l[i] = cl; return; } l.push(cl); }
   function clauseText(c, cl) { var t = CAT[cl.id]; return t ? t.text(c, cl) : (cl.text || cl.id); }
   function pickClauses(c, type, n, exclude) {
     var ids = Object.keys(CAT).filter(function (id) { return !(exclude || []).some(function (x) { return x.id === id; }); });
@@ -257,7 +266,7 @@
     c.saf = { investor: o.investor, type: o.type, pct: o.pct, season: season(c), amountM: o.amountM, term: o.term, bonusPct: o.bonusPct, clauses: o.clauses || [],
       goals: o.goals || [], windowCash: !!o.windowCash, windowPct: o.windowPct || 0.1, windowsPaid: {}, bestWinStreak: 0, curWinStreak: 0,
       strikes: 0, patience: typeOf(o.type).patience, sat: 60, log: [], events: 0, ignored: 0,
-      statsAt: { p: st.p, w: st.w, d: st.d, l: st.l, gf: st.gf, ga: st.ga }, honoursAt: (c.honours || []).length, classicoAt: c.classicoLoss || 0,
+      statsAt: { p: st.p, w: st.w, d: st.d, l: st.l, gf: st.gf, ga: st.ga }, classicoAt: c.classicosPerdidos || 0,
       bestUnbeaten: 0, curUnbeaten: 0, lastEventDay: day(c), nextEventDay: day(c) + 20 + rnd(20), formSeen: 0, extra: 0 };
     markDealsSeen(c);
     note(c, { icon: "💼", title: "SAF fechada", news: true, text: o.investor + " comprou " + o.pct + "% do clube e injetou " + money(c, o.amountM) + ". Acompanhe as contrapartidas e a satisfação do investidor no painel 💼 SAF." });
@@ -389,13 +398,13 @@
       make: function (c) { var v = R(c.saf.amountM * (0.25 + Math.random() * 0.25)); var cl = pickClauses(c, typeOf(c.saf.type), 1, c.saf.clauses).filter(function (x) { return x.id !== "meta"; })[0]; return cl ? { v: v, cl: cl } : null; },
       text: function (c, e) { return c.saf.investor + " oferece um aporte extra de " + money(c, e.v) + " agora, em troca de uma nova contrapartida: " + e.cl.text + "."; },
       options: function (c, e) { return [
-        { label: "✅ Aceitar o aporte", fn: function () { c.budget += e.v; c.finc.safM = (c.finc.safM || 0) + e.v; c.saf.amountM += e.v; c.saf.clauses.push(e.cl); sat(c, 6, "aporte extra aceito"); return "Aporte de " + money(c, e.v) + " recebido. Nova contrapartida: " + e.cl.text + "."; } },
+        { label: "✅ Aceitar o aporte", fn: function () { c.budget += e.v; c.finc.safM = (c.finc.safM || 0) + e.v; c.saf.amountM += e.v; poeClausula(c, e.cl); sat(c, 6, "aporte extra aceito"); return "Aporte de " + money(c, e.v) + " recebido. Nova contrapartida: " + e.cl.text + "."; } },
         { label: "Recusar", fn: function () { sat(c, -3, "aporte extra recusado"); return "Você recusou. O investidor entendeu, mas ficou um pouco frustrado."; } } ]; } },
     { id: "reforco", title: "Exigência de reforço", when: function (c) { return true; },
       make: function (c) { var cl = makeClause(c, "reforco_posicao"); return cl ? { cl: cl } : null; },
       text: function (c, e) { return c.saf.investor + " quer um reforço específico: " + e.cl.text.toLowerCase() + ". Se você aceitar, vira contrapartida da temporada."; },
       options: function (c, e) { return [
-        { label: "✅ Aceitar a exigência", fn: function () { c.saf.clauses.push(e.cl); sat(c, 5, "exigência de reforço aceita"); return "Nova contrapartida: " + e.cl.text + "."; } },
+        { label: "✅ Aceitar a exigência", fn: function () { poeClausula(c, e.cl); sat(c, 5, "exigência de reforço aceita"); return "Nova contrapartida: " + e.cl.text + "."; } },
         { label: "Negociar: não é prioridade", fn: function () { sat(c, -6, "exigência de reforço rejeitada"); return "O investidor aceitou a explicação, mas anotou. Satisfação em queda."; } } ]; } },
     { id: "venda_sugerida", title: "Comprador encontrado", when: function (c) { return roster(c).length > 18; },
       make: function (c) { var r = roster(c).slice().sort(function (a, b) { return b.overall - a.overall; }); var cands = r.slice(3, 16).filter(function (p) { return mv(p) > 0; }); var p = cands.length ? pick(cands) : null; if (!p) return null; var fee = R(mv(p) * mult(c) * (1.25 + Math.random() * 0.35)); return { pid: p.id, pname: p.name, fee: fee }; },
@@ -426,13 +435,13 @@
       make: function (c) { var cl = makeClause(c, "gasto_max"); var taxa = R(c.saf.amountM * 0.05); return cl ? { cl: cl, taxa: taxa } : null; },
       text: function (c, e) { return c.saf.investor + " quer frear os gastos: " + e.cl.text.toLowerCase() + ". Você pode aceitar ou pagar uma taxa de autonomia de " + money(c, e.taxa) + " para manter liberdade."; },
       options: function (c, e) { return [
-        { label: "Aceitar o teto", fn: function () { c.saf.clauses.push(e.cl); sat(c, 4, "teto de gastos aceito"); return "Nova contrapartida: " + e.cl.text + "."; } },
+        { label: "Aceitar o teto", fn: function () { poeClausula(c, e.cl); sat(c, 4, "teto de gastos aceito"); return "Nova contrapartida: " + e.cl.text + "."; } },
         { label: "Pagar " + money(c, e.taxa) + " pela autonomia", fn: function () { if (c.budget < e.taxa) return "Caixa insuficiente para pagar a taxa."; c.budget -= e.taxa; c.finc.spentM = (c.finc.spentM || 0) + e.taxa; sat(c, 1, "taxa de autonomia paga"); return "Autonomia mantida. Taxa de " + money(c, e.taxa) + " paga."; } } ]; } },
     { id: "amistoso", title: "Turnê comercial", when: function (c) { return true; },
       make: function (c) { var v = R(Math.max(1, c.saf.amountM * 0.08)); return { v: v }; },
       text: function (c, e) { return c.saf.investor + " fechou um amistoso comercial no exterior que rende " + money(c, e.v) + ", mas cansa o elenco (moral cai um pouco)."; },
       options: function (c, e) { return [
-        { label: "✈️ Aceitar a turnê", fn: function () { c.budget += e.v; c.finc.bonusM = (c.finc.bonusM || 0) + e.v; c.moraleAdj = (c.moraleAdj || 0) - 4; sat(c, 5, "turnê comercial aceita"); return "Turnê feita: +" + money(c, e.v) + ". Moral do elenco −4."; } },
+        { label: "✈️ Aceitar a turnê", fn: function () { c.budget += e.v; c.finc.bonusM = (c.finc.bonusM || 0) + e.v; c.moraleAdj = c.moraleAdj || {}; (c.roster || []).forEach(function (id) { var a = c.moraleAdj[id]; c.moraleAdj[id] = { v: Math.max(-20, ((a && a.v) || 0) - 4), at: c.matchNo || 0 }; }); sat(c, 5, "turnê comercial aceita"); return "Turnê feita: +" + money(c, e.v) + ". Moral do elenco −4."; } },
         { label: "Recusar", fn: function () { sat(c, -4, "turnê recusada"); return "Você recusou a turnê."; } } ]; } },
     { id: "bonus_lider", title: "Bônus por desempenho", when: function (c) { return pos(c) <= 3 && (c.stats && c.stats.p - (c.saf.statsAt.p || 0)) >= 8; },
       make: function (c) { return { v: R(c.saf.amountM * 0.1) }; },
@@ -448,7 +457,7 @@
       make: function (c) { var cl = makeClause(c, "crias"); return cl ? { cl: cl } : null; },
       text: function (c, e) { return c.saf.investor + " quer compromisso com a base: " + e.cl.text.toLowerCase() + ". Em troca, paga um bônus de " + money(c, R(c.saf.amountM * 0.06)) + " ao fim da temporada se cumprir."; },
       options: function (c, e) { return [
-        { label: "✅ Assumir o compromisso", fn: function () { e.cl.bonusM = R(c.saf.amountM * 0.06); c.saf.clauses.push(e.cl); sat(c, 4, "compromisso com a base"); return "Nova contrapartida: " + e.cl.text + "."; } },
+        { label: "✅ Assumir o compromisso", fn: function () { e.cl.bonusM = R(c.saf.amountM * 0.06); poeClausula(c, e.cl); sat(c, 4, "compromisso com a base"); return "Nova contrapartida: " + e.cl.text + "."; } },
         { label: "Recusar", fn: function () { sat(c, -3, "recusou compromisso com a base"); return "Você recusou."; } } ]; } }
   ];
   function swapClause(c, cat) {
@@ -463,6 +472,9 @@
     var d = day(c);
     // pedido pendente expirado?
     var pend = (c.notifications || []).filter(function (n) { return n.safEvent; });
+    // (o pedido e o próximo contato com o dia da temporada que acabou: nos saves de antes o investidor sumia até quase o fim da seguinte)
+    pend.forEach(function (n) { if ((n.safEvent.day || 0) > d) n.safEvent.day = d; });
+    if ((c.saf.nextEventDay || 0) > d + 60) c.saf.nextEventDay = d + 10;
     pend.forEach(function (n) { if (d - (n.safEvent.day || 0) > 35) { TM.notify.remove(c, n.id); c.saf.ignored = (c.saf.ignored || 0) + 1; sat(c, -8, "pedido sem resposta: " + n.safEvent.title); note(c, { icon: "😤", title: "Investidor ignorado", text: c.saf.investor + " não recebeu resposta sobre \"" + n.safEvent.title + "\" e ficou insatisfeito." }); } });
     if (pend.length) return;
     // ultimato em andamento
@@ -507,19 +519,36 @@
     if (c.saf) maybeEvent(c);
     if (c.saf && c.saf.sat <= 0) breakSaf(c, "insatisfação total");
   }
+  /* A virada em três passos, porque o número da temporada, a idade dos jogadores, a meta da diretoria e o dia mudam no meio dela:
+       fechaConta (antes de tudo) confere as cláusulas e as metas com a temporada que acabou; seasonEnd paga, multa e encerra; temporadaNova
+       (com a liga e a meta novas) sorteia as próximas. zeraRelogio passa para a contagem nova o que era marcado pelo dia. */
+  function fechaConta(c) {
+    if (!c.saf) return;
+    migrate(c);
+    function conta(l, vale) { return (l || []).map(function (cl) { var t = CAT[cl.id]; if (!t || !t.check || (vale && t.when !== vale)) return null; try { return t.check(c, cl); } catch (e) { return { ok: !!vale }; } }); }
+    c.saf.conta = { season: season(c), cl: conta(c.saf.clauses, "season"), goals: conta(c.saf.goals) };
+  }
+  function zeraRelogio(c, dia) {
+    if (c.safOffer) { c.safOffer.closeDay -= dia; c.safOffer.day = (c.safOffer.day || 0) - dia; }
+    if (!c.saf || !dia) return;
+    c.saf.nextEventDay = Math.max(8, Math.min(45, (c.saf.nextEventDay || 0) - dia)); c.saf.lastEventDay = (c.saf.lastEventDay || 0) - dia;
+    (c.notifications || []).forEach(function (n) { var e = n.safEvent; if (!e) return; e.day = (e.day || 0) - dia; if (e.params && e.params.closeDay != null) e.params.closeDay -= dia; });
+    var wc = c.saf.windowCond;               // (o que já foi gasto na janela, contado na temporada que acabou)
+    if (wc) { wc.closeDay -= dia; wc.spentAt = (wc.spentAt || 0) - (c.deals || []).filter(function (d) { return d.type === "in" && d.season === season(c) - 1; }).reduce(function (a, d) { return a + (d.fee || 0); }, 0); }
+  }
   function seasonEnd(c) {
     if (!c.saf) return;
+    if (!c.saf.conta || c.saf.conta.season !== season(c) - 1) fechaConta(c);
+    var conta = c.saf.conta; delete c.saf.conta;
     var fails = [], oks = 0, bonusExtra = 0;
-    c.saf.clauses.forEach(function (cl) {
-      var t = CAT[cl.id]; if (!t || t.when !== "season" || !t.check) return;
-      var r; try { r = t.check(c, cl); } catch (e) { r = { ok: true }; }
+    c.saf.clauses.forEach(function (cl, i) {
+      var r = conta.cl[i]; if (!r) return;
       if (r.ok) { oks++; if (cl.bonusM) bonusExtra += cl.bonusM; } else fails.push({ cl: cl, why: r.why || "Contrapartida não cumprida." });
     });
     // metas premiadas: paga o que foi cumprido, sem multa pelo resto
     var won = [], lost = [];
-    (c.saf.goals || []).forEach(function (g) {
-      var t = CAT[g.id]; if (!t || !t.check) return;
-      var r; try { r = t.check(c, g); } catch (e) { r = { ok: false }; }
+    (c.saf.goals || []).forEach(function (g, i) {
+      var r = conta.goals[i]; if (!r) return;
       if (r.ok) won.push(g); else lost.push(g);
     });
     if (won.length) {
@@ -539,13 +568,16 @@
     }
     if (!c.saf) return;
     // fim do prazo do contrato?
-    if (season(c) - c.saf.season + 1 >= (c.saf.term || 4)) {
+    if (season(c) - c.saf.season >= (c.saf.term || 4)) {     // (season já é a nova: o prazo conta as temporadas jogadas)
       note(c, { icon: "🤝", title: "SAF encerrada", news: true, text: "O prazo de " + c.saf.term + " temporadas de " + c.saf.investor + " terminou. O investidor mantém a participação sem novas contrapartidas." });
-      c.safEnded = { investor: c.saf.investor, season: season(c), done: true }; c.saf = null; return;
+      c.safEnded = { investor: c.saf.investor, season: season(c), done: true }; c.saf = null;
     }
+  }
+  function temporadaNova(c) {
+    if (!c.saf) return;
     // nova temporada: zera referências e sorteia 1 cláusula nova no lugar da mais antiga (mantém a meta)
     var st = c.stats || { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 };
-    c.saf.statsAt = { p: st.p, w: st.w, d: st.d, l: st.l, gf: st.gf, ga: st.ga }; c.saf.honoursAt = (c.honours || []).length; c.saf.classicoAt = c.classicoLoss || 0;
+    c.saf.statsAt = { p: st.p, w: st.w, d: st.d, l: st.l, gf: st.gf, ga: st.ga }; c.saf.classicoAt = c.classicosPerdidos || 0;
     c.saf.bestUnbeaten = 0; c.saf.curUnbeaten = 0; c.saf.bestWinStreak = 0; c.saf.curWinStreak = 0; c.saf.formSeen = st.p || 0; c.saf.ignored = 0; c.saf.windowsPaid = {};
     c.saf.goals = pickGoals(c, typeOf(c.saf.type), 2 + rnd(2), c.saf.amountM, c.saf.clauses);
     if (c.saf.goals.length) note(c, { icon: "🏅", title: "Novas metas premiadas", text: c.saf.investor + " definiu metas com prêmio para a temporada: " + c.saf.goals.map(function (g) { return g.text + " (+" + money(c, g.bonusM) + ")"; }).join("; ") + "." });
@@ -558,7 +590,7 @@
     if (c.saf && c.saf.patience == null) {
       var st = c.stats || { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 };
       c.saf.type = c.saf.type || "fundo"; c.saf.patience = 2; c.saf.sat = 60; c.saf.term = 4; c.saf.bonusPct = 0.15; c.saf.events = 0; c.saf.ignored = 0;
-      c.saf.statsAt = { p: st.p, w: st.w, d: st.d, l: st.l, gf: st.gf, ga: st.ga }; c.saf.classicoAt = c.classicoLoss || 0; c.saf.bestUnbeaten = 0; c.saf.curUnbeaten = 0; c.saf.formSeen = st.p || 0;
+      c.saf.statsAt = { p: st.p, w: st.w, d: st.d, l: st.l, gf: st.gf, ga: st.ga }; c.saf.classicoAt = c.classicosPerdidos || 0; c.saf.bestUnbeaten = 0; c.saf.curUnbeaten = 0; c.saf.formSeen = st.p || 0;
       c.saf.nextEventDay = day(c) + 15; c.saf.log = c.saf.log || [];
       var map = { euro: "aceitar_europa", jovens: "sub21", reforcos: "investir_aporte", semEmprestimo: "sem_emprestimo" };
       c.saf.clauses = (c.saf.clauses || []).map(function (cl) { var id = map[cl.id] || cl.id; var nc = makeClause(c, id) || cl; if (cl.pid) { nc.pid = cl.pid; nc.pname = cl.pname; } return nc; });
@@ -687,7 +719,7 @@
       act("💸", "Pedir aporte extra de " + money(c, extraV), "O investidor topa se estiver satisfeito (50+), e acrescenta uma contrapartida.", function () {
         if ((s.sat || 0) < 50) { TM.ui.toast("O investidor não libera: satisfação abaixo de 50."); return; }
         var cl = pickClauses(c, t, 2, s.clauses).filter(function (x) { return x.id !== "meta"; })[0];
-        TM.ui.confirm("Pedir " + money(c, extraV) + "?", "Em troca, nova contrapartida: " + (cl ? cl.text : "nenhuma") + ".", "Pedir", function () { c.budget += extraV; c.finc = c.finc || { prizeM: 0, spentM: 0, soldM: 0 }; c.finc.safM = (c.finc.safM || 0) + extraV; s.amountM += extraV; if (cl) s.clauses.push(cl); sat(c, -5, "pediu aporte extra"); note(c, { icon: "💸", title: "Aporte extra", text: s.investor + " liberou " + money(c, extraV) + (cl ? ". Nova contrapartida: " + cl.text : "") + "." }); save(c); TM.ui.go("club-saf", { from: from }); });
+        TM.ui.confirm("Pedir " + money(c, extraV) + "?", "Em troca, nova contrapartida: " + (cl ? cl.text : "nenhuma") + ".", "Pedir", function () { c.budget += extraV; c.finc = c.finc || { prizeM: 0, spentM: 0, soldM: 0 }; c.finc.safM = (c.finc.safM || 0) + extraV; s.amountM += extraV; if (cl) poeClausula(c, cl); sat(c, -5, "pediu aporte extra"); note(c, { icon: "💸", title: "Aporte extra", text: s.investor + " liberou " + money(c, extraV) + (cl ? ". Nova contrapartida: " + cl.text : "") + "." }); save(c); TM.ui.go("club-saf", { from: from }); });
       }),
       act("📝", "Renegociar uma contrapartida (" + money(c, renegV) + ")", "Troca a contrapartida mais difícil por outra sorteada. Custa 3% do aporte.", function () {
         if (c.budget < renegV) { TM.ui.toast("Caixa insuficiente."); return; }
@@ -740,6 +772,6 @@
     })));
   });
 
-  TM.saf = { tick: tick, seasonEnd: seasonEnd, card: card, onOfferRejected: onOfferRejected, onPlayerSold: onPlayerSold, onLoanTaken: onLoanTaken, onLeave: onLeave,
+  TM.saf = { tick: tick, fechaConta: fechaConta, seasonEnd: seasonEnd, temporadaNova: temporadaNova, zeraRelogio: zeraRelogio, card: card, onOfferRejected: onOfferRejected, onPlayerSold: onPlayerSold, onLoanTaken: onLoanTaken, onLeave: onLeave,
     clubSize: clubSize, offerChance: offerChance, CAT: CAT, EVENTS: EVENTS, makeOffer: makeOffer, accept: accept, reject: reject, migrate: migrate, clauseList: clauseList, breakSaf: breakSaf, sat: sat };
 })(window);

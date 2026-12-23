@@ -8,6 +8,9 @@
        X.tela          botao(/texto/), botoes(), texto(), limpaFolhas() (as janelas de confirmação)
        X.erros         o que a página mandou para o console.error (uma tela que não abriu)
        X.guardado      o localStorage; recarregada(X, semente) = a página aberta de novo com o mesmo jogo salvo (outro mundo na memória)
+       X.relogio(ms)   os setTimeout até lá (o exame da apresentação, um aviso com hora); sem chamar, nenhum corre
+     modos           os arquivos de outros modos que entram também: /^rae/, /^(ultimate|ut-)/ (a carreira vem sempre)
+     agora           a hora do aparelho (Date.now e new Date()), em ms: X.agora(ms) muda; sem ela, a de verdade
      rapido (padrão): o placar dos outros jogos sorteado pela força no lugar do motor (o que se mede é o calendário e o fim)
    O jogo salvo passa pelo JSON como no aparelho, menos o worldEvo (a idade e a nota de 16 mil jogadores, 85% do tamanho: vai por
    referência; na página recarregada, por cópia). */
@@ -68,13 +71,15 @@ class No {
 const texto = t => { const n = new No("#text"); n._t = String(t); return n; };
 const todos = (n, f, out = []) => { if (f(n)) out.push(n); n.childNodes.forEach(k => todos(k, f, out)); return out; };
 
-export function carrega(raiz, edicao, { semente = 1, rapido = true, guardado = new Map() } = {}) {
-  const erros = [], app = new No("div"), nada = () => {};
+export function carrega(raiz, edicao, { semente = 1, rapido = true, guardado = new Map(), modos = null, agora = null } = {}) {
+  const erros = [], app = new No("div"), nada = () => {}, fila = [];
+  let tempo = 0, hora = agora, nT = 0;
+  class Data extends Date { constructor(...a) { if (a.length || hora == null) super(...a); else super(hora); } static now() { return hora ?? Date.now(); } }
   const document = { createElement: t => new No(t), createElementNS: (_, t) => new No(t), createTextNode: texto, createDocumentFragment: () => new No("#frag"), body: new No("body"), documentElement: new No("html"), head: new No("head"),
     getElementById: id => (id === "app" ? app : null), querySelector: () => null, querySelectorAll: () => [], addEventListener: nada, readyState: "loading", hidden: false };
   const M = {}; Object.getOwnPropertyNames(Math).forEach(k => { M[k] = Math[k]; }); M.random = dado(semente);
   const ctx = { console: { log: nada, warn: nada, info: nada, error: (...a) => erros.push(a.map(x => (x && x.stack ? x.stack.split("\n").slice(0, 3).join(" | ") : String(x))).join(" ")) },
-    Math: M, Date, JSON, Promise, setTimeout: () => 0, clearTimeout: nada, setInterval: () => 0, clearInterval: nada, requestAnimationFrame: () => 0, document, navigator: { onLine: true, userAgent: "node", language: "pt-BR" },
+    Math: M, Date: agora == null ? Date : Data, JSON, Promise, setTimeout: (f, ms = 0) => { fila.push({ n: ++nT, em: tempo + ms, f }); return nT; }, clearTimeout: n => { const i = fila.findIndex(x => x.n === n); if (i >= 0) fila.splice(i, 1); }, setInterval: () => 0, clearInterval: nada, requestAnimationFrame: () => 0, document, navigator: { onLine: true, userAgent: "node", language: "pt-BR" },
     location: { href: "http://tm/", search: "", hash: "", hostname: "tm" }, sessionStorage: { getItem: () => null, setItem: nada, removeItem: nada }, scrollTo: nada, addEventListener: nada, removeEventListener: nada,
     localStorage: { getItem: k => guardado.get(k) ?? null, setItem: (k, v) => { guardado.set(k, String(v)); }, removeItem: k => { guardado.delete(k); }, key: i => [...guardado.keys()][i] ?? null, get length() { return guardado.size; } },
     matchMedia: () => ({ matches: false, addEventListener: nada, addListener: nada }), Image: class { set src(v) { /* nunca carrega */ } }, NodeFilter: { SHOW_TEXT: 4 }, innerWidth: 390, innerHeight: 844, URL, URLSearchParams };
@@ -82,7 +87,7 @@ export function carrega(raiz, edicao, { semente = 1, rapido = true, guardado = n
   if (edicao === "pro") guardado.set("totalmatch:__edition", "pro");
   for (const m of fs.readFileSync(path.join(raiz, "index.html"), "utf8").matchAll(/<script[^>]*\bsrc="([^"?]+)[^"]*"/g)) {
     const f = m[1];
-    if (/^https?:/.test(f) || !/^(js|assets)\//.test(f) || (f.startsWith("js/") && FORA.test(f.slice(3)))) continue;
+    if (/^https?:/.test(f) || !/^(js|assets)\//.test(f) || (f.startsWith("js/") && FORA.test(f.slice(3)) && !(modos && modos.test(f.slice(3))))) continue;
     vm.runInContext(fs.readFileSync(path.join(raiz, f), "utf8"), ctx, { filename: f });
   }
   const { TM } = ctx, chave = (edicao === "pro" ? "totalmatch:pro:" : "totalmatch:") + "coach", jogo = { placar: null };
@@ -104,11 +109,13 @@ export function carrega(raiz, edicao, { semente = 1, rapido = true, guardado = n
   }
   const botoes = () => [document.body, app].flatMap(r => todos(r, n => n.tagName === "button"));
   const tela = { app, texto: () => app.textContent, botoes: () => botoes().map(n => n.textContent), botao: re => botoes().find(n => re.test(n.textContent)) ?? null, limpaFolhas() { document.body.childNodes = []; } };
-  return { TM, tela, jogo, erros, guardado, raiz, edicao, rapido,
+  return { TM, tela, jogo, erros, guardado, raiz, edicao, rapido, modos, ctx, body: document.body,
+    relogio(ms) { const fim = tempo + ms; for (;;) { fila.sort((a, b) => a.em - b.em || a.n - b.n); if (!fila.length || fila[0].em > fim) break; const x = fila.shift(); tempo = x.em; x.f(); } tempo = fim; },
+    agora(ms) { if (ms != null) hora = ms; return hora; },
     /** O jogo salvo, só para ler (o mesmo objeto enquanto ninguém grava). */
     salvo() { const t = guardado.get(chave) ?? null; if (dentro.t !== t) dentro = { t, c: t ? poe(JSON.parse(t)) : null }; return dentro.c; },
     /** O localStorage com o jogo salvo inteiro, para outra página. */
     copia() { const g = new Map(guardado); if (g.has(chave)) { const c = JSON.parse(g.get(chave)); if (evo) c.worldEvo = JSON.parse(JSON.stringify(evo)); g.set(chave, JSON.stringify(c)); } return g; } };
 }
 /** A página fechada e aberta de novo: o mundo de fábrica na memória e o mesmo jogo salvo. */
-export function recarregada(X, semente) { const Y = carrega(X.raiz, X.edicao, { semente, rapido: X.rapido, guardado: X.copia() }); Y.jogo.placar = X.jogo.placar; return Y; }
+export function recarregada(X, semente) { const Y = carrega(X.raiz, X.edicao, { semente, rapido: X.rapido, guardado: X.copia(), modos: X.modos, agora: X.agora() }); Y.jogo.placar = X.jogo.placar; return Y; }

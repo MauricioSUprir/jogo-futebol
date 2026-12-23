@@ -143,6 +143,8 @@ function joga(X, c, fases, para) {
   }
   return jogos;
 }
+// outra carreira na mesma página: o mundo volta a ser o de fábrica, como na tela "coach" (na versão de antes não voltava)
+const deFabrica = X => { if (X.TM.comp.mundoDeFabrica) X.TM.comp.mundoDeFabrica(); };
 // o carregamento de um jogo salvo: vai e volta do JSON e passa pela migração, como o hub da carreira
 function recarrega(X, c) { const d = JSON.parse(JSON.stringify(c)); X.TM.comp.migrateCareer(d); return d; }
 // as divisões do país de uma liga, de cima para baixo, pelo próprio mundo (br, br2, br3; fr, fr2)
@@ -331,7 +333,7 @@ if (!TELA) {
     let n = 0;
     let X = null;
     for (const lg of ["fr", "fr2", "de", "de2"]) for (const [corte, fases] of [[3, 5], [17, 5], [25, 2], [30, 0], [41, 5]]) {
-      if (corte === 3) X = carrega("pro");   // um mundo por liga (a virada de temporada muda os clubes de divisão)
+      if (corte === 3) X = carrega("pro"); else deFabrica(X);   // (a virada de temporada muda os clubes de divisão)
       const eu = melhores(X, lg, 99)[6], onde = `${lg}, no jogo ${corte + 1}, ${fases === 5 ? "vivo na copa" : "caiu na fase " + (fases + 1)}`; n++;
       let c = saveAntigo(X, nova(X, eu), melhores(X, lg, 16), "Copa Nacional");
       joga(X, c, fases, (c, js) => js.length >= corte);
@@ -484,8 +486,9 @@ if (!TELA) {
       let d; try { temporada(X, c, "perde"); d = defeitos(X, c); if (!c.comps.cont2) d.push("quem caiu na fase pré ficou sem a continental II"); } catch (e) { d = [e.message]; }
       ok(!d.length, `${lg}, o 5º que cai na fase pré: ${d.join("; ")}`);
       c = deCarreira(X, melhores(X, lg, 99)[7]);
-      const todos = ["us", "mx"].flatMap(l => melhores(X, l, 99)).filter(id => id !== c.teamId).slice(0, 28).concat(c.teamId);
-      c.comps.cont2 = { type: "tournament", key: "cont2", name: c.comps.cont2 ? c.comps.cont2.name : "Continental II", tour: X.TM.tournament.create(todos, { groups: 8, perGroup: 4, advance: 2, doubleGroups: true, twoLeg: true, userId: c.teamId }) };
+      deFabrica(X); const todos = ["us", "mx"].flatMap(l => melhores(X, l, 99)).filter(id => id !== c.teamId).slice(0, 28).concat(c.teamId);
+      // (o sorteio é ao acaso: na main, quem caía no grupo de 1 clube nem chegava ao 1º jogo)
+      do c.comps.cont2 = { type: "tournament", key: "cont2", name: c.comps.cont2 ? c.comps.cont2.name : "Continental II", tour: X.TM.tournament.create(todos, { groups: 8, perGroup: 4, advance: 2, doubleGroups: true, twoLeg: true, userId: c.teamId }) }; while (c.comps.cont2.tour.groups.find(x => x.teamIds.includes(c.teamId)).teamIds.length < 4);
       for (let g = 0; g < 60; g++) { const p = X.TM.comp.advanceToUserMatch(c); if (p.seasonEnd || p.key === "cont2") break; X.TM.comp.applyUserResult(c, 1, 1, null); }
       const rodada = c.comps.league.round, i = c.orderIndex;
       c = recarrega(X, c); c.noSack = true;
@@ -499,6 +502,7 @@ if (!TELA) {
   bloco("N14", "o técnico que troca de clube (demitido no meio e no fim da temporada): a temporada do clube novo inteira, sem o clube antigo no continental de outra região", (ok, nota) => {
     let n = 0;
     for (const [ed, X] of Object.entries(RAP)) for (const L of X.TM.data.world().leagues) for (const quando of ["no meio", "no fim"]) {
+      deFabrica(X);
       // de um campeão da Europa (ou da América do Sul) para um clube da liga
       const de = X.TM.comp.REGION[X.TM.comp.topDivOf(L.id)] === "eu" ? "br" : "en", c = deCarreira(X, melhores(X, de, 1)[0]);
       let d;

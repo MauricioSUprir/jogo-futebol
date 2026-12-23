@@ -33,6 +33,7 @@
   function go(name, params) {
     if (!routes[name]) { console.warn("rota inexistente:", name); return; }
     current = name;
+    try { TM.comp.mundoDaRota(name); } catch (e) {}   // (o mundo que a carreira envelheceu não vale nos outros modos)
     clear(app);
     var screen = el("section", { class: "screen is-active" });
     app.appendChild(screen);

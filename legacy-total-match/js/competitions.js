@@ -787,7 +787,7 @@
   var ROUND_PRIZE = { cup: 2.2, contPre: 3, cont: 5.5, cont2: 2.6 };
   // paga por cada fase nova que o usu\u00e1rio passou nos mata-matas
   function payRoundPrizes(career) {
-    if (!career.comps) return;
+    if (!career.comps || career.unemployed) return;
     career.koPaid = career.koPaid || {};
     var f = leagueMoneyFactor(career);
     ["cup", "contPre", "cont", "cont2"].forEach(function (key) {
@@ -895,11 +895,18 @@
   // diretoria ficavam "no jogo 54" e a conta (jogo de agora - 54) segurava convites, boatos, cobranças e a meta nova da 2ª
   // temporada em diante
   function zeraRelogios(career) {
-    var dia = career.currentDay || 0;
+    var dia = career.currentDay || 0, jogo = career.matchNo || 0;
     career._lastOfferGen = 0; career.lastBoardCall = 0; career._objShiftAt = null;
     career.promises = {}; career.moraleAdj = {}; career.loanCooldown = {}; career.interesse = {};
     (career.jobOffers || []).forEach(function (o) { o.matchNo = 0; });
     (career.sond || []).forEach(function (x) { x.day = (x.day || 0) - dia; });
+    // o que tem prazo pelo dia ou pelo número do jogo e atravessa a virada: sem descontar, a proposta do último dia valia até quase o
+    // fim da temporada seguinte, o olheiro não voltava e a renovação travada por 8 jogos travava a temporada inteira
+    (career.notifications || []).forEach(function (n) { var o = n.offer || n.loanOffer; if (!o) return; ["deadlineDay", "arrivedDay", "arrived"].forEach(function (k) { if (typeof o[k] === "number") o[k] -= dia; }); });
+    Object.keys(career.obs || {}).forEach(function (k) { var j = career.obs[k]; if (j && !j.done) j.start -= dia; });
+    Object.keys(career.renewBlock || {}).forEach(function (k) { career.renewBlock[k] -= jogo; if (career.renewBlock[k] <= 0) delete career.renewBlock[k]; });
+    career.talkedAt = {}; career.kitPick = null; career.mdOverride = null; career.pressDoneFor = null;   // (eram do jogo de mesmo número da temporada velha)
+    try { if (TM.saf) TM.saf.zeraRelogio(career, dia); } catch (e) {}
     var obs = career.wl && career.wl.obs;
     if (obs) Object.keys(obs).forEach(function (k) { if (obs[k]) { obs[k].start -= dia; obs[k].end -= dia; } });
   }
@@ -1005,6 +1012,7 @@
   }
   function newClubCareer(clubId, opts) {
     opts = opts || {};
+    mundoDeFabrica();
     var money = CURRENCIES[opts.currency] || CURRENCIES.eur;
     var club = TM.data.club(clubId);
     var baseEur = baseBudgetEur(TM.data.clubRating(clubId));
@@ -1064,6 +1072,76 @@
   var DO_CLUBE = ["sponsors", "sponsor", "supplier", "saf", "safEnded", "safLastSeason", "loans", "installments", "receivables", "sellOnRights", "dealTerms", "transferBan", "debt", "stadiumUp", "ctLevel",
     "contracts", "loanedIn", "loanedOut", "leavingFree", "pendingArrivals", "transferList", "transferReq", "transferReqAt", "interesse", "preOffers", "preseason", "tenure", "homegrown", "clubTotals",
     "popularity", "boardTrust", "finc", "koPaid", "fatigue", "injRisk", "numbers", "myContract", "leaveAtSeasonEnd", "free"];
+  // os contratados do clube antigo são dele (no mundo ainda estavam no clube de onde vieram), e o garoto que subiu da base também
+  function entregaClube(career) {
+    (career.roster || []).forEach(function (pid) {
+      if (career.signedFrom && career.signedFrom[pid] && !(career.loanedIn && career.loanedIn[pid]) && TM.data.player(pid)) executeWorldTransfer(career, pid, career.teamId);
+      var cria = pid && pid[0] === "y" && career.customPlayers && career.customPlayers[pid];
+      if (cria) { cria.id = "ng" + pid; cria.clubId = career.teamId; cria.newgen = true; career.newgens = career.newgens || {}; career.newgens[cria.id] = cria; }
+    });
+    career.customPlayers = {};
+    applyRegen(career);
+  }
+  // ---- sem clube: os dias andam e a temporada também ----
+  // o último clube joga nas datas dele, sem o treinador (nada de prêmio nem de título no currículo: payRoundPrizes e checkHonours), e
+  // um ano depois do começo da temporada ela vira: a idade, as aposentadorias, o acesso e a queda e o calendário da seleção, uma vez.
+  // Antes os dias passavam para sempre na mesma temporada. Devolve quantas viraram (o jogo salvo antigo pode ter passado de um ano)
+  var DIAS_DO_ANO = 365;
+  function andaSemClube(career) {
+    if (!career.unemployed || !career.comps || !career.order) return 0;
+    var virou = 0;
+    alcancaSelecao(career);
+    jogaSemTecnico(career, career.currentDay || 0);
+    while ((career.currentDay || 0) >= DIAS_DO_ANO && virou < 20) {
+      var sobra = career.currentDay - DIAS_DO_ANO;
+      newSeason(career, { saindo: true });
+      // o último clube segue no mundo com o elenco dele de verdade (o do treinador só perderia gente)
+      entregaClube(career);
+      career.signedFrom = {}; career.loanedIn = {}; career.loanedOut = {}; career.injuries = {}; career.suspensions = {}; career.confidence = {}; career.fatigue = {}; career.numbers = {};
+      career.roster = TM.data.clubPlayers(career.teamId).map(function (p) { return p.id; });
+      completaElenco(career);
+      career.lineup = buildBestLineup(rosterPlayers(career));
+      seasonSetup(career);
+      career.currentDay = sobra; virou++;
+      if (career.free) career.free.since = 0;
+      TM.notify.push(career, { icon: "🗓️", title: "Nova temporada", news: true, text: "Começou a temporada " + career.season + ", de " + career.seasonYear + ". Você segue sem clube." });
+      alcancaSelecao(career);
+      jogaSemTecnico(career, sobra);
+    }
+    return virou;
+  }
+  // sem clube, o mercado dos outros segue: as janelas abrem e fecham (os acordos acertados fora delas saem na abertura) e os clubes negociam
+  // (de 4 em 4 dias, como de um jogo ao outro para quem tem clube)
+  function mercadoSemClube(career) {
+    var d = career.currentDay || 0; if (!career.unemployed) return;
+    if (career._lastCalDay == null || career._lastCalDay > d) career._lastCalDay = d;
+    var antes = career._lastCalDay; if (d - antes < 4) return;
+    career._lastCalDay = d;
+    if (!windowsOk(career)) buildWindows(career);
+    career.windows.forEach(function (w) {
+      if (d >= w.closeDay) w.closedNotified = true;
+      if (d < w.openDay || w.openedNotified) return;
+      w.openedNotified = true;
+      career.pendingWorldDeals = (career.pendingWorldDeals || []).filter(function (dl) { if (!executeWorldTransfer(career, dl.pid, dl.toId)) return true; dealNews(career, dl, true); return false; });
+    });
+    career.pendingWorldDeals = career.pendingWorldDeals || [];
+    mercadoDoMundo(career, d, antes);
+  }
+  var semGravar = false;   // (uma temporada inteira do último clube de uma vez: grava uma vez só, no fim)
+  function jogaSemTecnico(career, dia) {
+    semGravar = true;
+    try {
+      for (var g = 0; g < 300; g++) {
+        if (career.orderIndex < career.order.length && matchDay(career.matchNo || 0) > dia) break;
+        if (rosterPlayers(career).length < 11) { completaElenco(career); career.lineup = buildBestLineup(rosterPlayers(career)); }
+        var p = advanceToUserMatch(career); if (!p || p.seasonEnd) break;
+        var res = simMatch(career, p.homeId, p.awayId, p.key === "inter");
+        applyUserResult(career, res.score[0], res.score[1]);
+      }
+    } finally { semGravar = false; }
+    career.currentDay = Math.max(career.currentDay || 0, dia);
+  }
+  function grava(career) { if (!semGravar) TM.storage.saveCoachCareer(career); }
   function switchUserClub(career, clubId) {
     // o mundo desta carreira (acessos, idades, transferências): sem clube a tela do clube não abre, e depois de recarregar a página o
     // mundo era o de fábrica — a liga do clube novo nascia com os clubes errados
@@ -1075,14 +1153,7 @@
     if (!career.unemployed) leaveClub(career, "trocou de clube");
     if (acabou) newSeason(career, { saindo: true });
     var velhoId = career.teamId;
-    // os contratados do clube antigo são dele (no mundo ainda estavam no clube de onde vieram)
-    (career.roster || []).forEach(function (pid) {
-      if (career.signedFrom && career.signedFrom[pid] && !(career.loanedIn && career.loanedIn[pid]) && TM.data.player(pid)) executeWorldTransfer(career, pid, velhoId);
-      var cria = pid && pid[0] === "y" && career.customPlayers && career.customPlayers[pid];   // o garoto que subiu da base fica no clube
-      if (cria) { cria.id = "ng" + pid; cria.clubId = velhoId; cria.newgen = true; career.newgens = career.newgens || {}; career.newgens[cria.id] = cria; }
-    });
-    career.customPlayers = {};
-    applyRegen(career);
+    entregaClube(career);
     DO_CLUBE.forEach(function (k) { delete career[k]; });
     // reset ligado ao clube (mantém histórico, treinador, moeda, seleção, honours)
     career.teamId = clubId;
@@ -1139,7 +1210,7 @@
       career.roster.push(ng.id); entrou.push(ng.name);
     }
     syncLineup(career);
-    if (entrou.length) TM.notify.push(career, { icon: "🌱", title: "Elenco completado", news: true, text: "O elenco estava curto. " + (entrou.length > 1 ? "Subiram para o profissional: " : "Subiu para o profissional: ") + entrou.slice(0, 6).join(", ") + (entrou.length > 6 ? " e mais " + (entrou.length - 6) : "") + "." });
+    if (entrou.length && !career.unemployed) TM.notify.push(career, { icon: "🌱", title: "Elenco completado", news: true, text: "O elenco estava curto. " + (entrou.length > 1 ? "Subiram para o profissional: " : "Subiu para o profissional: ") + entrou.slice(0, 6).join(", ") + (entrou.length > 6 ? " e mais " + (entrou.length - 6) : "") + "." });
     return entrou;
   }
 
@@ -2820,10 +2891,19 @@
     try { if (TM.obs && TM.obs.tick) TM.obs.tick(career); } catch (e) {}
     try { if (TM.fin && TM.fin.dailyPoach) for (var pd = 0; pd < Math.min(12, d - lastD); pd++) TM.fin.dailyPoach(career); } catch (e) {}
     try { tickDevelopment(career, Math.min(30, d - lastD)); } catch (e) {}   // evolução diária do elenco (titulares, reservas e base)
+    mercadoDoMundo(career, d, lastD);
+    // crise financeira do próprio clube (caixa no vermelho)
+    checkUserFinancialCrisis(career);
+    // sondagens de interesse (independem de proposta concreta)
+    if (Math.random() < 0.28) maybeInterest(career);
+    if (Math.random() < 0.22) interesseFimDeContrato(career);
+  }
+  // o mercado entre os outros clubes nos dias de lastD até d (com clube, na visita ao hub; sem clube, a cada dia: mercadoSemClube)
+  function mercadoDoMundo(career, d, lastD) {
     var open = windowOpenNow(career);
     if (open) {
       // com a janela aberta, outros clubes também sondam o SEU elenco (mesmo sem jogo no meio)
-      try { for (var od = 0; od < Math.min(12, d - lastD); od++) { if (Math.random() < 0.10) maybeIncomingOffer(career, { force: true }); } } catch (e) {}
+      if (!career.unemployed) try { for (var od = 0; od < Math.min(12, d - lastD); od++) { if (Math.random() < 0.10) maybeIncomingOffer(career, { force: true }); } } catch (e) {}
       // cada dia que passou dentro da janela gera negócios entre os OUTROS clubes (mais no fim da janela: "deadline day")
       var cw = currentWindow(career), daysPassed = Math.max(1, Math.min(12, d - lastD));
       for (var di = 0; di < daysPassed; di++) {
@@ -2856,11 +2936,6 @@
       var fs = findFireSaleDeal(career);
       if (fs) { if (open) { if (executeWorldTransfer(career, fs.pid, fs.toId)) { fireSaleNews(career, fs); recordMarketMove(career, fs, "fire"); } } else { career.pendingWorldDeals.push(fs); fireSaleNews(career, fs); } }
     }
-    // crise financeira do próprio clube (caixa no vermelho)
-    checkUserFinancialCrisis(career);
-    // sondagens de interesse (independem de proposta concreta)
-    if (Math.random() < 0.28) maybeInterest(career);
-    if (Math.random() < 0.22) interesseFimDeContrato(career);
   }
 
   /* ---------- rebaixamento / acesso (1ª <-> 2ª divisão) ---------- */
@@ -2964,6 +3039,7 @@
     // fotografa o elenco antes do envelhecimento para narrar a evolução
     var before = {};
     rosterPlayers(career).forEach(function (p) { before[p.id] = { ov: p.overall, age: p.age, name: p.name }; });
+    if (!saindo) { try { if (TM.saf) TM.saf.fechaConta(career); } catch (e) {} }   // (as cláusulas da SAF com os negócios, as idades e o caixa da temporada que acabou)
     career.season++;
     career.yellows = {}; // zera cartões amarelos a cada nova temporada
     // quem assinou pré-contrato com outro clube sai agora, de graça
@@ -3059,6 +3135,7 @@
       TM.notify.push(career, { icon: "🌍", title: "Classificado!", text: "Pela campanha na liga, " + career.teamName + " disputará a " + career.comps.cont.name + " nesta temporada." });
     }
     career.objective = generateObjective(career.teamId);
+    try { if (TM.saf) TM.saf.temporadaNova(career); } catch (e) {}
     maybeNationInvite(career);
   }
   // envelhece e evolui os jogadores da base (não estão no mundo global)
@@ -3304,9 +3381,29 @@
     if (career.orderIndex > career.order.length) career.orderIndex = career.order.length;
     TM.notify.push(career, { icon: "\ud83c\udfc6", title: "Vaga na " + nm + " corrigida", news: true, text: career.teamName + " subiu de divis\u00e3o e, pelas regras, n\u00e3o disputa a " + nm + " nesta temporada. Classificam-se os melhores colocados da primeira divis\u00e3o e o campe\u00e3o da copa nacional." });
   }
+  // ---- de quem é o mundo da página ----
+  // o mundo (idades, aposentadorias, acessos, transferências) é um só na página, e a carreira o muda no lugar. Ao recarregar ele volta a
+  // ser o de fábrica, e cada carreira põe o dela por cima. Sem recarregar, o que a carreira mudou ficava para tudo o que se abria
+  // depois: outra carreira da biblioteca, o Total Ultimate (a carta de quem se aposentou sumia do time), o Estrelato e o jogo rápido
+  function mundoDeFabrica() {
+    if (!TM.data.world().daCarreira) return false;
+    TM.data.resetWorld();
+    (TM._edHooks || []).forEach(function (fn) { try { fn(TM.storage.edition()); } catch (e) {} });   // (quem guarda jogadores do mundo: os sorteios do Ultimate)
+    return true;
+  }
+  // as telas dos outros modos (as da carreira começam por coach, club e director; a análise do adversário serve a todos e fica como está)
+  var DE_FABRICA = /^(quick|compmode|ut|rae|arena|online|online3d|copa|groupcomp|penaltis3d|livre3d|build|draft|dream)(-|$)/;
+  function rotaDeFabrica(rota) { return DE_FABRICA.test(rota); }
+  function mundoDaRota(rota) { return rotaDeFabrica(rota) && mundoDeFabrica(); }
+  function mundoDestaCarreira(career) {
+    if (!career.cid) { career.cid = "k" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); try { TM.storage.saveCoachCareer(career); } catch (e) {} }
+    var W = TM.data.world();
+    if (W.daCarreira && (W.daCarreira !== career.cid || (W.daTemporada || 1) > (career.season || 1))) { mundoDeFabrica(); W = TM.data.world(); }
+    W.daCarreira = career.cid; W.daTemporada = career.season || 1;
+  }
   function migrateCareer(career) {
     try { repairShapes(career); } catch (e) {}
-    TM.data.world().daCarreira = true;   // (o mundo da página passa a ser o desta carreira; o "coach" de uma nova pede outro)
+    try { mundoDestaCarreira(career); } catch (e) {}
     // carimbo de chegada ao clube: reforco recem-contratado nao pode reclamar de falta de minutos
     try {
       var clock = (career.careerStats && career.careerStats.p) || 0;   // jogos totais da carreira (não zera na virada)
@@ -3317,6 +3414,13 @@
       Object.keys(career.joinedAt).forEach(function (id) { if ((career.roster || []).indexOf(id) < 0) delete career.joinedAt[id]; });
     } catch (e) {}
     try { if (consertaRepetida(career)) TM.storage.saveCoachCareer(career); } catch (e) {}
+    // os prazos que ficaram com o número da temporada velha nos jogos salvos de antes (zeraRelogios)
+    try {
+      var hoje = career.currentDay || 0, mn = career.matchNo || 0;
+      Object.keys(career.obs || {}).forEach(function (k) { var j = career.obs[k]; if (j && !j.done && j.start > hoje) j.start = hoje - (j.days || 0); });
+      Object.keys(career.renewBlock || {}).forEach(function (k) { if (career.renewBlock[k] > mn + 8) delete career.renewBlock[k]; });
+      (career.notifications || []).forEach(function (n) { var o = n.offer || n.loanOffer; if (o && (o.arrivedDay > hoje || o.arrived > hoje)) { o.arrivedDay = o.arrived = hoje; o.deadlineDay = hoje + 9; } });
+    } catch (e) {}
     try { fixPromotedInContinental(career); } catch (e) {}
     // a copa nacional com o nome de hoje: na França B e na Alemanha B a temporada montada antes guardou "Copa Nacional"
     try { if (career.comps && career.comps.cup && career.leagueId) career.comps.cup.name = cupName(career.leagueId); } catch (e) {}
@@ -3373,7 +3477,7 @@
     try { payRoundPrizes(career); } catch (e) {}
     var guard = 0;
     while (guard++ < 200) {
-      if (career.orderIndex >= career.order.length) { checkHonours(career); career.pending = { seasonEnd: true }; TM.storage.saveCoachCareer(career); return career.pending; }
+      if (career.orderIndex >= career.order.length) { checkHonours(career); career.pending = { seasonEnd: true }; grava(career); return career.pending; }
       var key = career.order[career.orderIndex];
       if (key === "inter") {
         var reg = REGION[career.leagueId];
@@ -3385,14 +3489,14 @@
           career.interMatch = { oppId: best, done: false };
         }
         career.pending = { key: "inter", name: "Intercontinental", homeId: career.teamId, awayId: career.interMatch.oppId, ko: true, label: "Final · jogo único" };
-        TM.storage.saveCoachCareer(career);
+        grava(career);
         return career.pending;
       }
       if (key === "league") {
         var lg = career.comps.league;
         var fix = findUserFixture(lg, career.teamId);
         career.pending = { key: "league", name: lg.name, homeId: fix[0], awayId: fix[1] };
-        TM.storage.saveCoachCareer(career);
+        grava(career);
         return career.pending;
       }
       if (key === "cont" || key === "cont2") { try { resolveContPre(career); } catch (e) {} }
@@ -3403,7 +3507,7 @@
         if (nx.end) { career.orderIndex++; continue; }
         career.pending = { key: key, name: comp.name, homeId: nx.homeId, awayId: nx.awayId, ko: nx.ko, tour: true, leg: nx.leg,
           label: nx.phase === "group" ? ((nx.liga ? "Liga · Rodada " : "Grupos · Rodada ") + (nx.groupRound + 1)) : ((nx.faseNome || TM.tournament.koTitle(nx.round)) + (nx.leg ? (nx.leg === 1 ? " · Ida" : " · Volta") : "")) };
-        TM.storage.saveCoachCareer(career);
+        grava(career);
         return career.pending;
       }
       var ko = comp;
@@ -3420,7 +3524,7 @@
         } else {
           career.pending = { key: key, name: ko.name, homeId: tie[0], awayId: tie[1], ko: true, label: koLabel };
         }
-        TM.storage.saveCoachCareer(career);
+        grava(career);
         return career.pending;
       }
       // usuário não está nesta fase: resolve automaticamente e segue
@@ -3482,7 +3586,7 @@
           career.orderIndex++; career.pending = null;
           career.currentDay = Math.max(career.currentDay || 0, matchDay(career.matchNo || 0));
           career.matchNo = (career.matchNo || 0) + 1;
-          TM.storage.saveCoachCareer(career);
+          grava(career);
           return;
         }
         tie[7] = homeScore; tie[8] = awayScore; tie[9] = 2; decideTwoLeg(tie, penWinnerId);
@@ -3504,7 +3608,7 @@
     career.matchNo = (career.matchNo || 0) + 1;
     // registra títulos ao fim da temporada
     checkHonours(career);
-    TM.storage.saveCoachCareer(career);
+    grava(career);
   }
 
   // os títulos do clube na temporada de agora (o da liga e o Intercontinental só valem no fim dela)
@@ -3525,7 +3629,7 @@
     career.lastContChampion = (c.cont && c.cont.tour && c.cont.tour.championId) || null;
     // (o registro de quem saiu no meio da temporada com um título é de outro clube: não conta como o desta)
     var already = career.honours.some(function (h) { return h.season === career.season && !h.saiu; });
-    if (already) return;
+    if (already || career.unemployed) return;            // (sem clube, a campanha do último clube não é dele)
     var t = titulosDe(career), tit = Object.keys(t).filter(function (k) { return t[k]; }).length;
     try {
       if (tit) { career.clubTotals = career.clubTotals || {}; (career.roster || []).forEach(function (id) { var q = career.clubTotals[id] || (career.clubTotals[id] = { apps: 0, goals: 0, assists: 0, titles: 0 }); q.titles += tit; }); }
@@ -3539,7 +3643,7 @@
 
   TM.comp = {
     newClubCareer: newClubCareer, newSeason: newSeason, migrateCareer: migrateCareer,
-    switchUserClub: switchUserClub, leaveClub: leaveClub, seasonOver: seasonOver, titulosDe: titulosDe, acceptNation: acceptNation, selecoes: selecoes, completaElenco: completaElenco, generateJobOffers: generateJobOffers,
+    switchUserClub: switchUserClub, leaveClub: leaveClub, seasonOver: seasonOver, titulosDe: titulosDe, mercadoSemClube: mercadoSemClube, acceptNation: acceptNation, selecoes: selecoes, completaElenco: completaElenco, mundoDeFabrica: mundoDeFabrica, mundoDaRota: mundoDaRota, rotaDeFabrica: rotaDeFabrica, andaSemClube: andaSemClube, generateJobOffers: generateJobOffers,
     computeReputation: computeReputation, reputationLabel: reputationLabel,
     evaluateObjective: evaluateObjective, currentPosition: currentPosition,
     legInfo: legInfo, tieOf: tieOf, resolveContPre: resolveContPre, CONT_PRE_N: CONT_PRE_N, payRoundPrizes: payRoundPrizes, payLeaguePosPrize: payLeaguePosPrize, idolScore: idolScore, IDOL_LEVELS: IDOL_LEVELS, tickDevelopment: tickDevelopment, shiftOverall: shiftOverall, devRate: devRate, repairShapes: repairShapes, contractFactor: contractFactor, valueOf: valueOf, ensureSeason: ensureSeason, seasonOk: seasonOk, rebuildSeason: rebuildSeason,

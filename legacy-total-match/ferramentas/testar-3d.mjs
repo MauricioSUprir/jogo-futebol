@@ -516,7 +516,7 @@ if (fr) {
 await p.evaluate(() => {
   const w = TM.data.world();
   TM.rae.cria({ nome: "Caio Teste", pos: "FW", idade: 18, clubId: w.leagues[0].clubIds[2] });
-  const c = TM.rae.carreira(); c.status = "intocavel"; c.semana.plano = new Array(c.semana.dias).fill("descanso"); TM.rae.salva(c);
+  const c = TM.rae.carreira(); c.status = "intocavel"; c.semana.plano = new Array(c.semana.dias).fill("descanso"); c.semana.fechada = true; TM.rae.salva(c);
   TM.ui.go("rae-jogo");
 });
 await p.waitForTimeout(900);
@@ -661,7 +661,7 @@ if (fr) {
   e = await modoEnsaio("Rumo ao Estrelato (Simular)", {
     inicia: () => {
       const c = TM.rae.carreira(); c.status = "intocavel";
-      if (c.semana) c.semana.plano = new Array(c.semana.dias).fill("descanso");
+      if (c.semana) { c.semana.plano = new Array(c.semana.dias).fill("descanso"); c.semana.fechada = true; }
       TM.rae.salva(c); TM.ui.go("rae-jogo");
       const b = [...document.querySelectorAll("button")].find(x => /Jogar a partida/.test(x.textContent)); if (b) b.click();
     },
@@ -676,7 +676,7 @@ if (fr) {
   // "Sempre simular" na Config (sem quadro). O sem WebGL 2 dele vem logo antes dos da Partida rápida (o aviso é UM por sessão)
   const estrelato = () => {
     const c = TM.rae.carreira(); c.status = "intocavel";
-    if (c.semana) c.semana.plano = new Array(c.semana.dias).fill("descanso");
+    if (c.semana) { c.semana.plano = new Array(c.semana.dias).fill("descanso"); c.semana.fechada = true; }
     TM.rae.salva(c); TM.ui.go("rae-jogo");
     const b = [...document.querySelectorAll("button")].find(x => /Jogar a partida/.test(x.textContent)); if (b) b.click();
   };
@@ -976,7 +976,7 @@ if (fr) {
     const s = TM.storage.settings(); s.partidasTela = "tela"; s.tempo3d = 4; s.difficulty = "normal"; TM.storage.saveSettings(s);
     const w = TM.data.world();
     TM.rae.cria({ nome: "Caio Banco", pos: "FW", idade: 18, clubId: w.leagues[0].clubIds[3] });
-    const c = TM.rae.carreira(); c.status = "alternativo"; c.semana.plano = new Array(c.semana.dias).fill("descanso"); TM.rae.salva(c);
+    const c = TM.rae.carreira(); c.status = "alternativo"; c.semana.plano = new Array(c.semana.dias).fill("descanso"); c.semana.fechada = true; TM.rae.salva(c);
     window.__msgs3d.length = 0;
     // (o técnico sorteia: 0,9 = "começa no banco" e entra no 2º tempo com 18 + ⌊0,9 × 22⌋ = 37 minutos para jogar)
     const r = Math.random; Math.random = () => 0.9; try { TM.ui.go("rae-jogo"); } finally { Math.random = r; }
