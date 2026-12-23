@@ -493,44 +493,6 @@
 ]
 }
 },
-"br-bahia__caio-alexandre": {
-"nome": "Caio Alexandre",
-"pele": "#d1956f",
-"foto": {
-"titulo": "File:Caio Alexandre De Oliveira (Legavolley 2019).jpg",
-"data": [
-2019,
-5,
-25
-],
-"autor": "Lega Pallavolo Serie A",
-"licenca": "CC BY-SA 4.0",
-"pagina": "https://commons.wikimedia.org/wiki/File%3ACaio_Alexandre_De_Oliveira_%28Legavolley_2019%29.jpg",
-"av": {
-"yaw": 0.6,
-"pitch": -2.1,
-"roll": -1.4,
-"sorriso": 0.09,
-"boca": 0.0,
-"bico": 0.38,
-"piscada": 0.27,
-"io": 462.6
-},
-"id": 0.838,
-"fonte": "commons",
-"qualidade": {
-"nitidez": 669.0,
-"io": 267.4
-}
-},
-"forma": {
-"res": 0.0039,
-"olhos": [
-0.974,
-0.977
-]
-}
-},
 "br-bahia__jean-lucas": {
 "nome": "Jean Lucas",
 "pele": "#b79686",

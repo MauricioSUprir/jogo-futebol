@@ -607,11 +607,19 @@
     - na cena da arquibancada de perto o bandeirão continua enchendo a tela em 85 casos, porque ele é o assunto (dá para afastar a câmera ali, ~2 h);
     - quem treina uma seleção numa liga curta avança até os jogos dela por um botão no fim da temporada do clube (dá para mudar as datas da Copa pelo tamanho da liga, ~4 h, mexendo em todo jogo salvo);
     - a segunda copa continental dos EUA e do México tem 16 clubes (dá para 32, com clubes de fora, ~2 h).
+81. 🖼️ As imagens que faltavam na edição pro (#705): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - 9 fotos com sinal de cópia não entram, entre elas a do Kaio Jorge (dá para aceitar tudo o que o site de fotos livres aceita);
+    - na dúvida sobre quem está na foto, fica o desenho (dá para deixar as prováveis);
+    - os 3 escudos novos são livres, mas são marcas dos clubes, como os outros da edição pro (dá para usar o escudo desenhado);
+    - o estádio do Olympic Safi no jogo fica em outra cidade; pus a foto do que o nome diz (dá para corrigir o estádio, ~1 h);
+    - o Echeverri e o Charpentier seguem com foto de criança (dá para trocar pela silhueta);
+    - 68 fotos de jogadores que saíram do jogo ficaram guardadas (dá para apagar).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🖼️ Na edição pro, 956 jogadores a mais com foto (Bremer, Gibbs-White, Vicario, Yoane Wissa…), 17 estádios e 4 escudos que faltavam; saíram as fotos que mostravam outra pessoa ou outro estádio, e toda imagem tem o autor e a licença. O que ainda falta não tem foto livre (#705)
 - 🚩 No pré-jogo, nenhuma bandeira colada na câmera: em 188 estádios o pano tapava de um pedaço até a tela inteira na cena do alto, e agora ela só aparece onde não atrapalha (#704)
 - 🌎 A carreira nos EUA e no México, que travava na segunda copa continental, chega ao fim, também na que já está salva. E quem treina uma seleção numa liga curta (Suíça, Paraguai, Uruguai…) joga a Copa do Mundo inteira (#704)
 - 🏆 A copa da carreira na França e na Alemanha com os clubes das duas divisões (32), e a final que faltava: no Brasil, na Inglaterra, na Itália e na Espanha quem passava da semifinal nunca jogava a final; agora joga, também na carreira que já está salva. A carreira na Suíça e no Paraguai, que travava na copa, chega ao fim (#703)

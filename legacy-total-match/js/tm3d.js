@@ -158,7 +158,7 @@
         .catch(function () { coresPedidas = false; });
     } catch (e) { coresPedidas = false; }
   }
-  var VERSAO_CORES = 1;
+  var VERSAO_CORES = 2;
   try {
     setTimeout(function () {
       if (!edicaoPro()) return;
