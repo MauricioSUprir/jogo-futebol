@@ -947,9 +947,9 @@ Normal, no Difícil e no Lenda, quase sempre com quem só conduz em disparada; o
 **O que muda para a pessoa, além de perder mais:**
 - O jogo fica mais ABERTO, não mais trancado: a IA arrisca mais depressa e perde a bola mais vezes, então a pessoa tem mais a bola (29 → 31 e
   33%) e chuta o mesmo que no Normal (0,99× [0,90–1,09] e 0,98× [0,89–1,07]).
-- As faltas da IA por partida sobem porque a pessoa tem mais a bola: por minuto de posse dela, 1,08 → 1,15 no Difícil e 1,73 → 1,59 no Lenda
-  (32 partidas); os amarelos do Lenda, 0,72 → 0,66. Os pênaltis a favor da pessoa no Lenda, 0,07 → 0,13 por partida.
-- A IA corre mais, porque ataca e volta mais vezes: 172 → 184 no Difícil e 173 → 188 m/min no Lenda por jogador de linha (o Normal, 175; o
+- As faltas da IA por partida sobem porque a pessoa tem mais a bola: por minuto de posse dela, 1,08 → 1,19 no Difícil e 1,73 → 1,59 no Lenda
+  (32 partidas, dentro do sorteio); os amarelos da IA por partida, 0,31 → 0,56 no Difícil e 0,72 → 0,66 no Lenda (idem). Os pênaltis a favor da pessoa no Lenda, 0,07 → 0,13 por partida.
+- A IA corre mais, porque ataca e volta mais vezes: 172 → 185 no Difícil e 173 → 188 m/min no Lenda por jogador de linha (o Normal, 175; o
   real, ~140 na Metrica).
 - Contra quem só conduz em disparada o Lenda não passa do Difícil (xG 0,64 e 0,63; gols 0,67 e 0,84): ali a bola muda de pé o tempo todo e
   ninguém tem tempo de correr nas costas.
