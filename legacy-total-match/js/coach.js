@@ -1791,11 +1791,12 @@
 
   // a temporada do clube acabou e a seleção ainda tem jogo nela (as datas dela são fixas; numa liga de 12 ou de 16 clubes o clube
   // para antes da Copa ou da final): o que falta, ou null
-  function selecaoPendente(c) { return c.pending && c.pending.seasonEnd ? C().nationNextDay(c) : null; }
+  function selecaoPendente(c) { return c.unemployed || (c.pending && c.pending.seasonEnd) ? C().nationNextDay(c) : null; }
   function avancaSelecao(c, falta) {
     var espera = falta.dia > (c.currentDay || 0);
     return TM.ui.button(espera ? "⏩ Avançar até " + (falta.convocar ? "a convocação" : "o jogo da seleção") : falta.convocar ? "📋 Convocar a seleção" : "▶ Ir para o jogo da seleção", function () {
-      c.currentDay = Math.max(c.currentDay || 0, falta.dia);
+      if (c.unemployed && espera) TM.free.advance(c, falta.dia - (c.currentDay || 0));   // (o mundo anda junto)
+      else c.currentDay = Math.max(c.currentDay || 0, falta.dia);
       TM.storage.saveCoachCareer(c); TM.ui.go("coach-nation");
     }, "btn primary");
   }
@@ -1805,7 +1806,7 @@
     return !falta ? null : el("div", { class: "next-match" }, [
       el("div", { class: "nm-label", text: "🌍 A seleção ainda joga nesta temporada" }),
       el("div", { class: "nm-teams", text: c.nation.name + " · " + (falta.wc ? "Copa do Mundo" : "Eliminatórias") }),
-      el("div", { class: "nm-date", text: (falta.dia > (c.currentDay || 0) ? (falta.convocar ? "A convocação abre em " : "Próximo jogo em ") + C().dateOf(c, falta.dia).full : falta.convocar ? "A convocação está aberta" : "O jogo já pode ser disputado") + (c.unemployed ? ". Assumir um clube começa a próxima temporada e encerra a participação dela." : ". Começar a próxima temporada encerra a participação dela.") }),
+      el("div", { class: "nm-date", text: (falta.dia > (c.currentDay || 0) ? (falta.convocar ? "A convocação abre em " : "Próximo jogo em ") + C().dateOf(c, falta.dia).full : falta.convocar ? "A convocação está aberta" : "O jogo já pode ser disputado") + (!c.pending || !c.pending.seasonEnd ? "." : c.unemployed ? ". Assumir um clube começa a próxima temporada e encerra a participação dela." : ". Começar a próxima temporada encerra a participação dela.") }),
       avancaSelecao(c, falta)
     ]);
   }

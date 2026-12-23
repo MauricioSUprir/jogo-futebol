@@ -76,12 +76,24 @@
   }
 
   /* ---------- passar os dias ---------- */
+  // a seleção segura o calendário: "abriu" (a lista abriu hoje), "lista" (o último dia do prazo) e "jogo" (o jogo é hoje); null = livre
+  function selecaoHoje(c) {
+    var s = C().nationPending(c); if (!s) return null;
+    if (s.readyMatch) return "jogo";
+    if (!s.needConvoke) return null;
+    var w = c.nation.wc || C().nationNextWindow(c);
+    return (c.currentDay || 0) >= w.deadlineDay ? "lista" : (c.currentDay || 0) === w.openDay ? "abriu" : null;
+  }
+  // devolve as propostas novas; os dias param antes de passar por cima de um jogo da seleção ou do prazo da lista (c.free.parou)
   function advance(c, n) {
     var f = ensure(c);
     var novas = 0;
+    f.parou = null;
     for (var i = 0; i < n; i++) {
+      var sel = selecaoHoje(c); if (sel === "jogo" || sel === "lista") { f.parou = sel; break; }
       c.currentDay = (c.currentDay || 0) + 1;
       f.days++;
+      if (C().andaSemClube(c)) feed(c, "🗓️", "Temporada", "Começou a temporada " + c.season + ", de " + c.seasonYear + ". Clubes trocam de treinador nesta época.");
       // o mundo segue jogando
       try { if (TM.wl && TM.wl.tick) TM.wl.tick(c, 1); } catch (e) {}
       try { if (TM.obs) TM.obs.tick(c); } catch (e) {}
@@ -97,6 +109,7 @@
         var o = c.jobOffers[0];
         feed(c, "📨", "Proposta", "O " + o.clubName + " procurou você para uma conversa.");
       }
+      if (selecaoHoje(c) === "abriu") { f.parou = "abriu"; break; }
     }
     save(c);
     return novas;
@@ -108,6 +121,7 @@
     if (!c) { TM.ui.go("modes"); return; }
     if (!c.unemployed) { TM.ui.go("coach-hub"); return; }
     C().migrateCareer(c);   // o mundo desta carreira (idades, transferências, acessos): sem clube, a tela do clube não abre para reaplicá-lo
+    C().andaSemClube(c);    // (o jogo salvo que já tinha passado do fim da temporada, ou do ano)
     var f = ensure(c);
     openingBuzz(c);
     save(c);
@@ -130,6 +144,7 @@
     // passar o tempo
     wrap.appendChild(el("div", { class: "free-skip" }, [
       el("div", { class: "free-skip-t", text: "⏭ Passar o tempo" }),
+      el("div", { class: "free-skip-s", text: "Hoje é " + C().dateOf(c, c.currentDay || 0).full + " · temporada " + c.season }),
       el("div", { class: "free-skip-s", text: "Os dias correm, as ligas jogam e os clubes tomam decisões. As propostas aparecem quando aparecem." }),
       el("div", { class: "free-skip-row" }, [
         TM.ui.button("1 dia", function () { pular(1); }, "btn small"),
@@ -139,7 +154,7 @@
       ])
     ]));
 
-    // a temporada do clube acabou e a seleção ainda joga nela
+    // a seleção continua com ele
     try { var cs = TM.coachUI && TM.coachUI.cartaoSelecao && TM.coachUI.cartaoSelecao(c); if (cs) wrap.appendChild(cs); } catch (e) {}
 
     // o que fazer enquanto espera
@@ -169,17 +184,23 @@
     function hub(ic, txt, fn) {
       return el("button", { class: "hub-btn", on: { click: fn } }, [ el("span", { class: "hub-ic", text: ic }), el("span", { text: txt }) ]);
     }
+    // o motivo de os dias terem parado antes (a seleção)
+    function avisaSelecao() {
+      var p = f.parou; if (!p) return false;
+      TM.ui.toast(p === "jogo" ? "A seleção joga hoje: dispute o jogo para seguir." : p === "lista" ? "Hoje acaba o prazo da convocação da seleção." : "Abriu a convocação da seleção.");
+      return true;
+    }
     function pular(n) {
       var novas = advance(c, n);
-      if (novas) TM.ui.toast("📨 " + novas + " proposta(s) nova(s)!");
+      if (!avisaSelecao() && novas) TM.ui.toast("📨 " + novas + " proposta(s) nova(s)!");
       TM.ui.go("coach-free");
     }
     function pularAte() {
       // já tem convite esperando? não faz sentido queimar dias
       if ((c.jobOffers || []).length) { TM.ui.toast("Você já tem proposta na mesa."); TM.ui.go("coach-offers"); return; }
       var total = 0, novas = 0;
-      while (total < 120 && !novas) { novas = advance(c, 1); total++; }
-      TM.ui.toast(novas ? ("📨 " + novas + " proposta(s) após " + total + " dia(s)") : "Ninguém procurou em 120 dias. Tente de novo.");
+      while (total < 120 && !novas && !(total && f.parou)) { novas = advance(c, 1); total++; }
+      if (!avisaSelecao()) TM.ui.toast(novas ? ("📨 " + novas + " proposta(s) após " + total + " dia(s)") : "Ninguém procurou em 120 dias. Tente de novo.");
       TM.ui.go("coach-free");
     }
   });

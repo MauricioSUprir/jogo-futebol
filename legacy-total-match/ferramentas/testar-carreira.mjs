@@ -16,6 +16,9 @@
         viradas do mundo e nenhuma seleção com menos de 18
      C8 o que é do clube fica nele (patrocínio, SAF, dívidas, punição, "sair no fim"), e os contratados também
      C9 outra carreira na mesma página: o mundo de fábrica
+     C10 mais de um ano sem clube (item 155): a temporada vira uma vez por ano — a idade, os 4 que sobem e os 4 que caem, a seleção com
+        o calendário dela, sem prêmio nem título do último clube —, as propostas continuam chegando e a página recarregada no meio não
+        muda nada; também no jogo salvo que já tinha passado do ano
    Uso: node ferramentas/testar-carreira.mjs [--partes N: em N processos ao mesmo tempo] [--so C1,C4] [--ligas br,en (C1 e C4)] [--anos 10]
    [--sementes 1,2 (C4)] [--raiz <pasta do TM>: mede outra versão] [-v]. */
 import path from "node:path";
@@ -31,7 +34,7 @@ const C1 = { br: ["treinador", "br"], br2: ["diretor", "en"], en: ["treinador", 
 if (args.includes("--partes")) {
   // as mais demoradas primeiro
   const resto = args.filter((a, i) => !["--partes", "--so", "--ligas"].includes(a) && !["--partes", "--so", "--ligas"].includes(args[i - 1])), tem = b => !SO || SO.includes(b);
-  const partes = [...["C4", "C1"].flatMap(b => (tem(b) ? LIGAS.filter(l => b === "C4" || C1[l]).map(l => ["--so", b, "--ligas", l]) : [])), ...["C2", "C3,C5", "C6,C7,C8,C9"].map(b => ["--so", b.split(",").filter(tem).join(",")]).filter(p => p[1])];
+  const partes = [...["C4", "C1"].flatMap(b => (tem(b) ? LIGAS.filter(l => b === "C4" || C1[l]).map(l => ["--so", b, "--ligas", l]) : [])), ...["C10", "C2", "C3,C5", "C6,C7,C8,C9"].map(b => ["--so", b.split(",").filter(tem).join(",")]).filter(p => p[1])];
   process.exit(await emPartes(import.meta.url, partes.map(p => [...p, ...resto]), +opt("--partes", 4)));
 }
 
@@ -158,6 +161,16 @@ class Tecnico {
     this.clica(/Aceitar como está/); this.clica(/Assinar com/);
   }
   outroClube(ligas = ["br", "br2", "en", "us", "ch", "fr2", "de2", "es"]) { const f = this.forca(ligas[Math.floor(this.rnd() * ligas.length)]).filter(i => i !== this.c.teamId); return f[Math.floor(this.rnd() * f.length)]; }
+  /** sem clube: os dias pelos botões, com a seleção (convoca e joga o que parar o calendário). Devolve as propostas que chegaram */
+  esperaDias(dias, { cada = null } = {}) {
+    const vistas = new Set(), ini = this.c.free ? this.c.free.days : 0; this.vai("coach-free");
+    for (let g = 0; g < dias && (this.c.free.days - ini) < dias; g++) {
+      const antes = this.c.free.days; this.clica((ini + dias) - antes >= 7 ? /^1 semana$/ : /^1 dia$/); (this.c.jobOffers || []).forEach(o => vistas.add(o.id));
+      this.selecao(); this.vai("coach-free"); if (cada) cada();
+      if (this.c.free.days === antes && !this.c.free.parou) { this.falta(`os dias não andam (dia ${this.c.currentDay})`); break; }
+    }
+    return vistas.size;
+  }
   confirma(re, titulo) { this.clica(re); this.clica(titulo); this.X.tela.limpaFolhas(); }
   /** sai do clube. Devolve true se já assumiu outro (o convite) */
   sai(como, alvo) {
@@ -361,6 +374,37 @@ bloco("C9", "outra carreira na mesma página: o mundo de fábrica", (ok) => {
   ok(JSON.stringify(T.ligas()) !== ligas, "a virada não mudou o mundo (o caso não testa nada)");
   for (const k of [...T.X.guardado.keys()]) if (/coach/.test(k)) T.X.guardado.delete(k);
   T.vai("coach"); ok(T.tela === "coach" && JSON.stringify(T.ligas()) === ligas && JSON.stringify(T.idades()) === idade, `a carreira nova começa no mundo da outra (tela ${T.tela})`);
+});
+
+bloco("C10", "mais de um ano sem clube: a temporada vira uma vez por ano, com a seleção e as propostas", (ok, nota) => {
+  const conta = [];
+  for (const [liga, como, jogos, edicao, posicao] of [["br", "pede", 15, "pro", 3], ["en2", "rescinde", 200, "public", 2], ["ch", "pede", 200, "pro", 1]]) {
+    const T = Tecnico.novo({ liga, posicao, edicao, ok, onde: `${liga}, um ano sem clube`, semente: 7 }), tam = tamanhos(T); T.muda(c => { c.noSack = false; }); T.perfil("sorteia"); T.joga({ jogos });
+    T.sai(como); const s0 = T.c.season, dia0 = T.c.currentDay, hon = JSON.stringify(T.c.honours), verba = T.c.budget; let a = null, viradas = 0, prop = 0, sel = 0;
+    // anda ~2 anos e meio; a cada virada, o mundo de antes contra o de depois
+    const olha = () => {
+      const c = T.c; if (a && c.season !== a.s) { viradas++; ok(c.season === a.s + 1, `${T.onde}: pulou da T${a.s} para a T${c.season}`); T.confereVirada(a, T.onde); T.confereLigas(tam, `${T.onde}, T${c.season}`); ok(c.currentDay < 60, `${T.onde}: a T${c.season} começou no dia ${c.currentDay}`); a = null; }
+      if (T.c.comps.league.round >= T.c.comps.league.fixtures.length && T.c.currentDay > 330 && !a) { a = T.conta(); ok(T.c.nation && (T.c.nation.wc ? T.c.nation.wc.wcMatchNo >= 3 : T.c.nation.eliminated || T.c.nation.windows.every(w => w.played)), `${T.onde}, T${a.s}: a seleção não jogou o que tinha na temporada`); sel++; }
+    };
+    for (let bloco = 0; bloco < 5; bloco++) { const n = T.esperaDias(182, { cada: olha }); prop += n; ok(n >= 2, `${T.onde}: ${n} propostas em 6 meses (T${T.c.season})`); const c0 = JSON.stringify([T.ligas(), T.c.season, T.c.currentDay]); T.recarrega(); ok(JSON.stringify([T.ligas(), T.c.season, T.c.currentDay]) === c0, `${T.onde}: recarregar mudou a temporada, o dia ou as ligas`); }
+    const c = T.c, dias = dia0 + c.free.days;
+    ok(c.unemployed && c.season === s0 + Math.floor(dias / 365), `${T.onde}: ${dias} dias desde o começo da T${s0} e é a T${c.season}`); ok(viradas === c.season - s0, `${T.onde}: ${viradas} viradas vistas`);
+    ok(JSON.stringify(c.honours) === hon && c.budget === verba, `${T.onde}: o currículo ou a verba mudou sem clube`);
+    // e volta a trabalhar
+    const alvo = T.forca("es")[5]; T.vai("coach-offers"); T.aceita(alvo); ok(T.c.teamId === alvo && !T.c.unemployed && T.c.season >= c.season, `${T.onde}: não assumiu o clube novo`); T.muda(k => { k.noSack = true; }); T.perfil("ganha"); T.joga(); const f = T.conta(); T.confereFim(f, T.onde); T.clica(/Iniciar próxima temporada/); T.confereVirada(f, T.onde);
+    conta.push(`${liga}: ${viradas} viradas, ${prop} propostas`);
+  }
+  // o jogo salvo que já tinha passado do ano (antes os dias corriam na mesma temporada, com o último clube parado)
+  for (const [dia, vira] of [[300, 0], [400, 1], [820, 2]]) {
+    const T = Tecnico.novo({ liga: "br", posicao: 4, ok, onde: `o jogo salvo no dia ${dia}`, semente: 9 }); T.perfil("sorteia"); T.joga({ jogos: 20 }); T.sai("pede"); const id0 = T.idades();
+    T.muda(c => { c.currentDay = dia; c.free = { since: 90, days: dia - 90, feed: [], greeted: true }; (c.jobOffers = []); }); T.recarrega(); const c = T.c, id1 = T.idades(), mais = Object.keys(id1).filter(i => id0[i] != null).map(i => id1[i] - id0[i]).sort((x, y) => x - y);
+    ok(T.tela === "coach-free" && c.season === 1 + vira && c.currentDay === dia - 365 * vira && c.seasonYear === 2026 + vira, `${T.onde}: virou a T${c.season} de ${c.seasonYear}, dia ${c.currentDay}`);
+    ok(mais[mais.length >> 1] === vira, `${T.onde}: os jogadores ficaram ${mais[mais.length >> 1]} ano(s) mais velhos`); ok(!c.honours.length && c.nation, `${T.onde}: ${c.honours.length} registros no currículo, seleção ${c.nation && c.nation.name}`);
+    if (!vira) ok(c.comps.league.round === c.comps.league.fixtures.length && c.lastStandingLg === "br", `${T.onde}: a liga parou na rodada ${c.comps.league.round}`);
+    const antes = JSON.stringify([c.season, c.currentDay, c.comps.league.round]); T.recarrega(); ok(JSON.stringify([T.c.season, T.c.currentDay, T.c.comps.league.round]) === antes, `${T.onde}: recarregar de novo virou outra vez`);
+    T.esperaDias(30); T.aceita(T.forca("br")[8]); T.perfil("ganha"); T.muda(k => { k.noSack = true; }); T.joga(); T.confereFim(T.conta(), T.onde);
+  }
+  nota(conta.join("; ") + "; 3 jogos salvos de antes");
 });
 
 console.log(`${falhas ? "REPROVOU" : "PASSOU"}: ${total - falhas} de ${total} blocos (${RAIZ === AQUI ? "esta pasta" : RAIZ})`);
