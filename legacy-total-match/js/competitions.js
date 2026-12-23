@@ -1005,6 +1005,7 @@
   }
   function newClubCareer(clubId, opts) {
     opts = opts || {};
+    mundoDeFabrica();
     var money = CURRENCIES[opts.currency] || CURRENCIES.eur;
     var club = TM.data.club(clubId);
     var baseEur = baseBudgetEur(TM.data.clubRating(clubId));
@@ -3350,9 +3351,28 @@
     if (career.orderIndex > career.order.length) career.orderIndex = career.order.length;
     TM.notify.push(career, { icon: "\ud83c\udfc6", title: "Vaga na " + nm + " corrigida", news: true, text: career.teamName + " subiu de divis\u00e3o e, pelas regras, n\u00e3o disputa a " + nm + " nesta temporada. Classificam-se os melhores colocados da primeira divis\u00e3o e o campe\u00e3o da copa nacional." });
   }
+  // ---- de quem é o mundo da página ----
+  // o mundo (idades, aposentadorias, acessos, transferências) é um só na página, e a carreira o muda no lugar. Ao recarregar ele volta a
+  // ser o de fábrica, e cada carreira põe o dela por cima. Sem recarregar, o que a carreira mudou ficava para tudo o que se abria
+  // depois: outra carreira da biblioteca, o Total Ultimate (a carta de quem se aposentou sumia do time), o Estrelato e o jogo rápido
+  function mundoDeFabrica() {
+    if (!TM.data.world().daCarreira) return false;
+    TM.data.resetWorld();
+    (TM._edHooks || []).forEach(function (fn) { try { fn(TM.storage.edition()); } catch (e) {} });   // (quem guarda jogadores do mundo: os sorteios do Ultimate)
+    return true;
+  }
+  // as telas dos outros modos (as da carreira começam por coach, club e director; a análise do adversário serve a todos e fica como está)
+  var DE_FABRICA = /^(quick|compmode|ut|rae|arena|online|copa|groupcomp|penaltis3d|livre3d|build|draft|dream)(-|$)/;
+  function mundoDaRota(rota) { return DE_FABRICA.test(rota) && mundoDeFabrica(); }
+  function mundoDestaCarreira(career) {
+    if (!career.cid) { career.cid = "k" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); try { TM.storage.saveCoachCareer(career); } catch (e) {} }
+    var W = TM.data.world();
+    if (W.daCarreira && (W.daCarreira !== career.cid || (W.daTemporada || 1) > (career.season || 1))) { mundoDeFabrica(); W = TM.data.world(); }
+    W.daCarreira = career.cid; W.daTemporada = career.season || 1;
+  }
   function migrateCareer(career) {
     try { repairShapes(career); } catch (e) {}
-    TM.data.world().daCarreira = true;   // (o mundo da página passa a ser o desta carreira; o "coach" de uma nova pede outro)
+    try { mundoDestaCarreira(career); } catch (e) {}
     // carimbo de chegada ao clube: reforco recem-contratado nao pode reclamar de falta de minutos
     try {
       var clock = (career.careerStats && career.careerStats.p) || 0;   // jogos totais da carreira (não zera na virada)
@@ -3585,7 +3605,7 @@
 
   TM.comp = {
     newClubCareer: newClubCareer, newSeason: newSeason, migrateCareer: migrateCareer,
-    switchUserClub: switchUserClub, leaveClub: leaveClub, seasonOver: seasonOver, titulosDe: titulosDe, acceptNation: acceptNation, selecoes: selecoes, completaElenco: completaElenco, andaSemClube: andaSemClube, generateJobOffers: generateJobOffers,
+    switchUserClub: switchUserClub, leaveClub: leaveClub, seasonOver: seasonOver, titulosDe: titulosDe, acceptNation: acceptNation, selecoes: selecoes, completaElenco: completaElenco, mundoDeFabrica: mundoDeFabrica, mundoDaRota: mundoDaRota, andaSemClube: andaSemClube, generateJobOffers: generateJobOffers,
     computeReputation: computeReputation, reputationLabel: reputationLabel,
     evaluateObjective: evaluateObjective, currentPosition: currentPosition,
     legInfo: legInfo, tieOf: tieOf, resolveContPre: resolveContPre, CONT_PRE_N: CONT_PRE_N, payRoundPrizes: payRoundPrizes, payLeaguePosPrize: payLeaguePosPrize, idolScore: idolScore, IDOL_LEVELS: IDOL_LEVELS, tickDevelopment: tickDevelopment, shiftOverall: shiftOverall, devRate: devRate, repairShapes: repairShapes, contractFactor: contractFactor, valueOf: valueOf, ensureSeason: ensureSeason, seasonOk: seasonOk, rebuildSeason: rebuildSeason,

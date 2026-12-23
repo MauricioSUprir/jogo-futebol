@@ -77,7 +77,19 @@
       c.mercado.janelaAberta = janelaDe(c).aberta;
       try { if (R().salva) R().salva(c); } catch (e) {}   // carreira antiga: o mercado nasce e já fica salvo
     }
+    if (!c.mercado.v2) { acertaTrajetoria(c.mercado); try { if (R().salva) R().salva(c); } catch (e) {} }
     return c.mercado;
+  }
+  // CONSERTO: quem ficava livre no fim do contrato e assinava com outro clube tinha a passagem contada duas vezes na trajetória (no fim do
+  // contrato e na assinatura), com os jogos e os gols dobrados. Fica uma, com o clube para onde ele foi
+  function acertaTrajetoria(M) {
+    M.v2 = 1;
+    var h = M.historico || [];
+    for (var i = h.length - 2; i >= 0; i--) {
+      var a = h[i], b = h[i + 1];
+      if (b.saida === "livre" && !b.para && a.clubId === b.clubId && a.de === b.de && a.jogos === b.jogos && a.gols === b.gols && a.assist === b.assist) { b.para = a.para; h.splice(i, 1); }
+    }
+    if (M.livre && h[0] && h[0].saida === "livre" && !h[0].para) M.clube = { jogos: 0, gols: 0, assist: 0, desde: h[0].ate };
   }
   function msg(c, de, t) {
     var M = c.mercado;
@@ -342,7 +354,9 @@
   function transferir(c, p, extra) {
     var M = m(c), cl = TM.data.club(p.clubId), deNome = c.clubName;
     extra = extra || {};
-    M.historico.unshift({ clubId: c.clubId, clubName: c.clubName, de: M.clube.desde, ate: c.seasonYear,
+    // (quem está livre já teve a passagem gravada no fim do contrato: só falta para onde foi)
+    if (M.livre && M.historico[0] && M.historico[0].saida === "livre" && !M.historico[0].para) M.historico[0].para = cl.name;
+    else M.historico.unshift({ clubId: c.clubId, clubName: c.clubName, de: M.clube.desde, ate: c.seasonYear,
       jogos: M.clube.jogos, gols: M.clube.gols, assist: M.clube.assist,
       saida: p.tipo, taxa: p.taxa || 0, para: cl.name, emprestado: !!M.emprestimo });
     if (p.tipo === "emprestimo") M.emprestimo = { de: c.clubId, deNome: c.clubName, ate: c.seasonYear, contrato: M.contrato };
@@ -370,15 +384,30 @@
 
   /* =============== fim da temporada =============== */
   function resumoTemporada(c) {
-    var n = (c.ratings || []);
+    var media = R().mediaTemporada(c);
     return { ano: c.seasonYear, clube: c.clubName, jogos: c.seasonApps || 0, gols: c.seasonGoals || 0, assist: c.seasonAssists || 0,
-      media: n.length ? +(n.reduce(function (a, b) { return a + b; }, 0) / n.length).toFixed(1) : 0, status: c.status, overall: c.overall };
+      media: media ? +media.toFixed(1) : 0, status: c.status, overall: c.overall };
+  }
+  // sem clube: até 3 propostas sem taxa. Quem recusa todas (ou aperta até elas saírem da mesa) espera as próximas, de clubes um pouco
+  // menores (antes a carreira parava ali: nenhuma outra chegava e não dava para jogar)
+  function propostasDeLivre(c, lo, hi) {
+    var M = m(c), lista = clubesNaFaixa(c, lo, hi).filter(function (cl) { return !ativas(c).some(function (p) { return p.clubId === cl.id; }); }), feitas = 0;
+    while (feitas < 3 && lista.length) { var cl = lista.splice(rnd(lista.length), 1)[0]; M.propostas.unshift(montaProposta(c, cl, "livre")); feitas++; }
+    M.propostas = M.propostas.slice(0, 12);
+    return feitas;
+  }
+  function esperaPropostas(c) {
+    var M = m(c); if (!M.livre || ativas(c).length) return 0;
+    var n = propostasDeLivre(c, c.overall - 12, c.overall + 3);
+    msg(c, "agente", "Liguei para mais gente: " + plural(n, "clube topou", "clubes toparam") + " conversar. Quem fica muito tempo parado perde força, então olha com carinho.");
+    R().salva(c);
+    return n;
   }
   function fimTemporada(c) {
     var M = m(c), res = resumoTemporada(c), ano = c.seasonYear;
     M.temporadas = ([res]).concat(M.temporadas || []).slice(0, 30);
     c.age++; c.seasonYear++; c.season = (c.season || 1) + 1;
-    c.seasonApps = 0; c.seasonGoals = 0; c.seasonAssists = 0; c.ratings = (c.ratings || []).slice(0, 3);
+    c.seasonApps = 0; c.seasonGoals = 0; c.seasonAssists = 0; c.seasonNotas = 0; c.ratings = (c.ratings || []).slice(0, 3);
     M.inicio = c.rodada || 0; M.fimPendente = false; M.pedidoSaida = false; M.renovacaoVista = false;
     M.propostas = (M.propostas || []).filter(function (p) { return p.status === "nova" || p.status === "negociando"; });
     var aviso = "";
@@ -400,10 +429,11 @@
       // contrato acabou (no clube ou no fim do empréstimo): livre, com propostas sem taxa
       M.livre = true;
       M.historico.unshift({ clubId: c.clubId, clubName: c.clubName, de: M.clube.desde, ate: ano, jogos: M.clube.jogos, gols: M.clube.gols, assist: M.clube.assist, saida: "livre", taxa: 0, para: "", emprestado: !!M.emprestimo });
+      var exNome = M.emprestimo ? M.emprestimo.deNome : c.clubName;
       if (M.emprestimo) { M.contrato = M.emprestimo.contrato; M.emprestimo = null; }
-      var lista = clubesNaFaixa(c, c.overall - 8, c.overall + 6), feitas = 0;
-      while (feitas < 3 && lista.length) { var cl = lista.splice(rnd(lista.length), 1)[0]; M.propostas.unshift(montaProposta(c, cl, "livre")); feitas++; }
-      aviso = "Seu contrato com o " + c.clubName + " acabou. Você está livre: escolha o próximo clube.";
+      M.clube = { jogos: 0, gols: 0, assist: 0, desde: c.seasonYear };
+      propostasDeLivre(c, c.overall - 8, c.overall + 6);
+      aviso = "Seu contrato com o " + exNome + " acabou. Você está livre: escolha o próximo clube.";
       msg(c, "agente", aviso + " Sem taxa de transferência, tem clube querendo.");
     }
     M.janelaAberta = true;
@@ -463,6 +493,7 @@
     var lista = (M.propostas || []).slice(0, 8);
     body.appendChild(el("div", { class: "rm-h", text: "Propostas" }));
     if (!lista.length) body.appendChild(el("div", { class: "rm-vazio", text: j.aberta ? "Nenhuma proposta ainda. Jogue bem: olheiro vê tudo." : "Fora da janela, as propostas não chegam. Os clubes estão de olho." }));
+    if (M.livre && !ativas(c).length) body.appendChild(TM.ui.button("Esperar novas propostas", function () { esperaPropostas(c); TM.ui.go("rae-mercado"); }, "btn primary"));
     lista.forEach(function (p) {
       var cl = TM.data.club(p.clubId), ok = p.status === "nova" || p.status === "negociando";
       body.appendChild(el("button", { class: "rm-prop" + (ok ? "" : " off"), on: { click: function () { if (ok) TM.ui.go("rae-proposta", { id: p.id }); } } }, [
@@ -715,7 +746,8 @@
         el("div", { class: "rm-traj-i" }, [ el("div", { class: "rm-traj-n", text: nome }), el("div", { class: "rm-traj-p", text: periodo + " · " + numeros }), saida ? el("div", { class: "rm-traj-s", text: saida }) : null ])
       ]);
     }
-    body.appendChild(item(c.clubId, c.clubName + (M.emprestimo ? " (empréstimo)" : ""), "desde " + M.clube.desde, plural(M.clube.jogos, "jogo", "jogos") + ", " + plural(M.clube.gols, "gol", "gols"), null, true));
+    if (M.livre) body.appendChild(el("div", { class: "rm-info", text: "Sem clube desde o fim de " + (c.seasonYear - 1) + "." }));
+    else body.appendChild(item(c.clubId, c.clubName + (M.emprestimo ? " (empréstimo)" : ""), "desde " + M.clube.desde, plural(M.clube.jogos, "jogo", "jogos") + ", " + plural(M.clube.gols, "gol", "gols"), null, true));
     (M.historico || []).forEach(function (h) {
       var saida = h.saida === "compra" ? "Vendido ao " + h.para + " por " + fmtR(h.taxa)
         : h.saida === "emprestimo" ? "Emprestado ao " + h.para
@@ -765,6 +797,6 @@
     m: m, aposRodada: aposRodada, cartaoHub: cartaoHub, linhaNoticia: linhaNoticia, travado: travado,
     janelaDe: janelaDe, valorDe: valorDe, fmtR: fmtR, clubeLibera: clubeLibera, negociar: negociar,
     transferir: transferir, renovar: renovar, fimTemporada: fimTemporada, montaProposta: montaProposta,
-    tamanhoTemporada: tamanhoTemporada, rodadaTemp: rodadaTemp, pedirSaida: pedirSaida, vitrine: vitrine
+    tamanhoTemporada: tamanhoTemporada, rodadaTemp: rodadaTemp, pedirSaida: pedirSaida, esperaPropostas: esperaPropostas, vitrine: vitrine
   };
 })(window);

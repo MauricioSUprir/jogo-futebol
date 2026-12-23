@@ -449,7 +449,7 @@
     // navegando clubes reais: garante o mundo "normal" (limpa clube personalizado pendente)
     // (e o de fábrica, sem as idades, os acessos e as transferências de outra carreira jogada nesta página: ao recarregar o mundo volta a
     // ele, e a carreira nova ficava com clubes e jogadores que não existiam mais)
-    try { if (TM.storage.read("customClub", null)) { TM.storage.remove("customClub"); TM.data.resetWorld(); } else if (TM.data.world().daCarreira) TM.data.resetWorld(); } catch (e) {}
+    try { if (TM.storage.read("customClub", null)) { TM.storage.remove("customClub"); TM.data.resetWorld(); } else C().mundoDeFabrica(); } catch (e) {}
     screen.appendChild(TM.ui.topbar("🎯 Master League", function () { exPlayerHandoff = null; TM.ui.go("modes"); }));
     screen.appendChild(el("div", { class: "panel-narrow", style: "padding-bottom:0" }, [
       el("button", { class: "create-club-cta", on: { click: function () { TM.ui.go("coach-create-club"); } } }, [
