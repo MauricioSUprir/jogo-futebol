@@ -357,6 +357,11 @@
 "estilo": "raspado",
 "motivo": "conferido na foto: rente"
 },
+"es-levante__manu-sanchez": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#1a1511"
+},
 "es-malaga__einar-galilea": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto com degradê"

@@ -375,6 +375,11 @@
 "estilo": "medio",
 "motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
 },
+"ar-rosario-central__enzo-copetti": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos",
+"cor": "#c9c4b8"
+},
 "ar-rosario-central__franco-cervi": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: curto liso"

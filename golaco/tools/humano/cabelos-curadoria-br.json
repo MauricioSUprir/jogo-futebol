@@ -793,5 +793,15 @@
 "estilo": "curto_liso",
 "motivo": "conferido na foto: curto liso",
 "cor": "#3a2a20"
+},
+"br-botafogo__gabriel-batista": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos",
+"cor": "#17120f"
+},
+"br-fluminense__matheus-martinelli": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos",
+"cor": "#1c1714"
 }
 }

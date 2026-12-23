@@ -168,6 +168,11 @@
 "estilo": "curto_liso",
 "motivo": "conferido na foto: liso curto com franja"
 },
+"en-brentford__antoni-milambo": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#17120f"
+},
 "en-brentford__caoimhin-kelleher": {
 "estilo": "topete",
 "motivo": "conferido na foto: loiro penteado para cima"
@@ -671,6 +676,11 @@
 "estilo": "curto_liso",
 "motivo": "conferido na foto: curto liso",
 "cor": "#6b4f36"
+},
+"en-ipswich-town__jaden-philogene": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#17120f"
 },
 "en-ipswich-town__julio-enciso": {
 "estilo": "degrade",
