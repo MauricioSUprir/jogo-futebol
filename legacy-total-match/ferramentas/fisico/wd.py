@@ -2,7 +2,7 @@
 lotes e PARADA em 403/407/429 (nunca repete em laço). User-Agent genérico, sem nome nem e-mail de ninguém."""
 import json, os, time, hashlib, urllib.request, urllib.parse, urllib.error
 
-UA = "TotalMatchDados/1.0 (ferramenta de dados de jogo; consulta em lotes)"
+UA = "ConsultaDeDados/1.0 (consulta em lotes)"
 PAUSA = 1.5
 _ultima = [0.0]
 

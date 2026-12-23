@@ -37,7 +37,7 @@ def pegar(url):
     for k in range(4):
         time.sleep(1.0)
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'GolacoRostos/1.0 (busca de fotos livres; python-urllib)'}), timeout=60) as r: d = r.read()
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'BuscaDeFotosLivres/1.0 (python-urllib)'}), timeout=60) as r: d = r.read()
             open(ch, 'wb').write(d); return d
         except urllib.error.HTTPError as e:
             if e.code in (404, 400): open(ch, 'wb').write(b'__404__'); return None

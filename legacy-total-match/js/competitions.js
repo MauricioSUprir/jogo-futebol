@@ -34,17 +34,24 @@
     Denmark: "UEFA", Poland: "UEFA", Sweden: "UEFA", Austria: "UEFA", Serbia: "UEFA",
     Norway: "UEFA", Scotland: "UEFA", Turkey: "UEFA", Ukraine: "UEFA", Wales: "UEFA",
     Bosnia: "UEFA", Greece: "UEFA", "Czech Republic": "UEFA", Hungary: "UEFA", Romania: "UEFA", Ireland: "UEFA",
+    Georgia: "UEFA", Armenia: "UEFA", Russia: "UEFA", Slovenia: "UEFA", Slovakia: "UEFA", Finland: "UEFA", Iceland: "UEFA",
+    Albania: "UEFA", Kosovo: "UEFA", "North Macedonia": "UEFA", Montenegro: "UEFA", Israel: "UEFA", Azerbaijan: "UEFA",
+    Kazakhstan: "UEFA", "Northern Ireland": "UEFA", Belarus: "UEFA", Moldova: "UEFA", Bulgaria: "UEFA", Lithuania: "UEFA", Luxembourg: "UEFA",
     // América do Sul (CONMEBOL)
     Brazil: "CONMEBOL", Argentina: "CONMEBOL", Uruguay: "CONMEBOL", Colombia: "CONMEBOL",
-    Ecuador: "CONMEBOL", Peru: "CONMEBOL", Chile: "CONMEBOL", Paraguay: "CONMEBOL", Venezuela: "CONMEBOL",
+    Ecuador: "CONMEBOL", Peru: "CONMEBOL", Chile: "CONMEBOL", Paraguay: "CONMEBOL", Venezuela: "CONMEBOL", Bolivia: "CONMEBOL",
     // América do Norte/Central (CONCACAF)
     Mexico: "CONCACAF", USA: "CONCACAF", Canada: "CONCACAF", "Costa Rica": "CONCACAF", Jamaica: "CONCACAF",
+    Honduras: "CONCACAF", Panama: "CONCACAF", Guatemala: "CONCACAF", "El Salvador": "CONCACAF", "Curaçao": "CONCACAF", Suriname: "CONCACAF",
     // África (CAF)
     Senegal: "CAF", Morocco: "CAF", Nigeria: "CAF", Ghana: "CAF", Cameroon: "CAF",
     "Ivory Coast": "CAF", Egypt: "CAF", "Cape Verde": "CAF", Tunisia: "CAF", Algeria: "CAF",
-    "South Africa": "CAF", "DR Congo": "CAF",
+    "South Africa": "CAF", "DR Congo": "CAF", Angola: "CAF", Mali: "CAF", Guinea: "CAF", "Burkina Faso": "CAF", Zambia: "CAF", Gabon: "CAF",
+    Congo: "CAF", "Guinea-Bissau": "CAF", Mozambique: "CAF", "Equatorial Guinea": "CAF", Togo: "CAF", Benin: "CAF", Kenya: "CAF", Uganda: "CAF",
+    Comoros: "CAF", Madagascar: "CAF", "The Gambia": "CAF", "Sierra Leone": "CAF", Burundi: "CAF", Mauritania: "CAF",
     // Ásia + Oceania (AFC)
-    Japan: "AFC", "South Korea": "AFC", "Saudi Arabia": "AFC", Qatar: "AFC", Iran: "AFC", Australia: "AFC"
+    Japan: "AFC", "South Korea": "AFC", "Saudi Arabia": "AFC", Qatar: "AFC", Iran: "AFC", Australia: "AFC",
+    Uzbekistan: "AFC", China: "AFC", Jordan: "AFC", "New Zealand": "AFC"
   };
   var CONFED_NAME = { UEFA: "Europa (UEFA)", CONMEBOL: "América do Sul (CONMEBOL)", CONCACAF: "Am. do Norte (CONCACAF)", CAF: "África (CAF)", AFC: "Ásia/Oceania (AFC)" };
   // vagas por confederação (soma = 32)
@@ -53,8 +60,11 @@
   function realism() { return TM.storage.settings().realism; }
 
   function confedOf(natId) { var n = TM.data.nation(natId); return n ? (CONFED[n.key] || "UEFA") : "UEFA"; }
+  // as seleções que têm time: das 109 nacionalidades do mundo, só 73 na edição pro e 58 na pública têm jogadores convocados. As outras
+  // caíam nas Eliminatórias (todas na da Europa), e o jogo contra elas não abria: a seleção europeia não jogava rodada nenhuma
+  function selecoes() { return TM.data.world().nations.filter(function (n) { return (n.players || []).length >= 11; }); }
   function natsInConfed(code) {
-    return TM.data.world().nations.filter(function (n) { return (CONFED[n.key] || "UEFA") === code; }).map(function (n) { return n.id; });
+    return selecoes().filter(function (n) { return (CONFED[n.key] || "UEFA") === code; }).map(function (n) { return n.id; });
   }
   // temporada-alvo da Copa a partir de uma temporada de eliminatórias
   function targetCopaSeason(season) {
@@ -497,22 +507,59 @@
   }
   function pow2Floor(n) { var p = 1; while (p * 2 <= n) p *= 2; return p; }
 
-  // copas nacionais que reúnem 1ª e 2ª divisão do país
-  var CUP_DIVS = {
-    br: ["br", "br2", "br3"], br2: ["br", "br2", "br3"], br3: ["br", "br2", "br3"], en: ["en", "en2"], en2: ["en", "en2"],
-    it: ["it", "it2"], it2: ["it", "it2"], es: ["es", "es2"], es2: ["es", "es2"]
-  };
+  // a copa nacional reúne TODAS as divisões do país, de cima para baixo (br + br2 + br3, en + en2, fr + fr2…). Sai do DIV_DOWN:
+  // a lista escrita à mão tinha esquecido a França e a Alemanha, e a copa de quem estava na França B ou na Alemanha B juntava só
+  // os clubes da própria divisão
+  function cupDivs(leagueId) {
+    var divs = [topDivOf(leagueId)];
+    while (DIV_DOWN[divs[divs.length - 1]] && divs.length < 5) divs.push(DIV_DOWN[divs[divs.length - 1]]);
+    return divs;
+  }
   function buildDomesticCup(teamId, leagueId) {
-    var divs = CUP_DIVS[leagueId] || [leagueId];
+    var divs = cupDivs(leagueId);
     var pool = [];
     // mantém o chaveamento em potência de 2 (32) incluindo todas as divisões
     if (divs.length >= 3) { pool = topClubs(divs[0], 16).concat(topClubs(divs[1], 8)).concat(topClubs(divs[2], 8)); } // 16+8+8 = 32
     else if (divs.length === 2) { pool = topClubs(divs[0], 16).concat(topClubs(divs[1], 16)); } // 32
-    else { pool = topClubs(leagueId, 16); }
+    else { pool = topClubs(divs[0], 16); }
+    // a chave é sempre uma potência de 2: a Suíça e o Paraguai têm 12 clubes, e a chave de 12 (6 jogos, depois 3) parava a
+    // temporada na 3ª fase com um clube sem adversário
+    pool = pool.slice(0, pow2Floor(pool.length));
     if (pool.indexOf(teamId) < 0) { pool[pool.length - 1] = teamId; } // garante o usuário
-    // nome da copa: o da competição registrada do país (real na edição Atualizado), pela 1ª divisão — também na França B e na
-    // Alemanha B, que não estão no CUP_DIVS (davam "Copa Nacional")
+    // nome da copa: o da competição registrada do país (real na edição Atualizado), pela 1ª divisão
     return buildKO(pool, cupName(divs[0]), "cup", true); // ida e volta
+  }
+  // quantas datas a copa ainda pede do calendário: cada fase que falta tem ida e volta com o usuário vivo (menos a ida já
+  // jogada) e uma data só, simulada, sem ele. A chave de 32 (5 fases) pede 10; a de 16, 8
+  function cupSlots(ko, teamId) {
+    if (!ko || ko.championId) return 0;
+    var falta = Math.round(Math.log(ko.teamIds.length) / Math.LN2) - (ko.roundIndex || 0);
+    if (falta <= 0) return 0;
+    if (!ko.aliveUser || !ko.twoLeg) return falta;
+    var tie = userTieIn(ko, teamId);
+    return falta * 2 - (tie && tie[9] === 1 ? 1 : 0);
+  }
+  // CONSERTO da temporada em andamento de um jogo salvo: com 8 datas para a chave de 32 clubes, quem passava da semifinal nunca
+  // jogava a final (a copa acabava sem campeão). As datas que faltam entram depois da última da copa e antes do fim da
+  // temporada; a chave de 12 clubes da Suíça e do Paraguai, que não anda, é sorteada de novo com 8
+  function completaCopa(career) {
+    var cup = career.comps && career.comps.cup, order = career.order, oi = career.orderIndex;
+    if (!cup || cup.type !== "ko" || cup.championId || !Array.isArray(cup.teamIds) || !Array.isArray(order) || oi == null || oi >= order.length) return false;
+    var mudou = false;
+    if (cup.teamIds.length !== pow2Floor(cup.teamIds.length)) {
+      cup = career.comps.cup = buildDomesticCup(career.teamId, career.leagueId);
+      if (career.pending && career.pending.key === "cup") career.pending = null;
+      TM.notify.push(career, { icon: "\ud83c\udfc6", title: "Copa sorteada de novo", text: "A chave da " + cup.name + " estava com um número de clubes que não fechava. O sorteio foi refeito com " + cup.teamIds.length + " clubes." });
+      mudou = true;
+    }
+    var tem = order.slice(oi).filter(function (k) { return k === "cup"; }).length, falta = cupSlots(cup, career.teamId) - tem;
+    if (falta <= 0) return mudou;
+    // o trecho livre: depois da última data da copa (e da partida que já está marcada) e antes do Intercontinental
+    var ini = Math.max(oi, order.lastIndexOf("cup")) + 1, fim = order.lastIndexOf("inter");
+    if (fim < ini) fim = Math.max(ini, order.length);
+    var em = spread(falta, fim - ini);
+    for (var i = falta - 1; i >= 0; i--) order.splice(ini + em[i], 0, "cup");
+    return true;
   }
   // ranking de uma liga: pela posição final da temporada passada (só a liga do
   // usuário é simulada); as demais ligas usam o overall como critério
@@ -565,7 +612,9 @@
       }
     });
     // campeão continental da temporada passada mantém a vaga (se já classificado, nada muda)
-    if (career.lastContChampion) add(career.lastContChampion, "campeão continental");
+    // (só na região dele: quem ganhou a Champions e trocou a Europa pelo Brasil levava o clube antigo para a Libertadores)
+    var campCl = career.lastContChampion ? TM.data.club(career.lastContChampion) : null;
+    if (campCl && REGION[topDivOf(campCl.leagueId)] === region) add(career.lastContChampion, "campeão continental");
     // fase PRÉ: os CONT_PRE_N logo abaixo das vagas diretas de cada liga
     var pre = [], preFrom = {};
     leagues.forEach(function (lg) {
@@ -625,7 +674,8 @@
   function buildContinental2(career, opts) {
     opts = opts || {};
     var Q = contQualifiers(career), region = Q.region, leagues = Q.leagues, principal = Q.initial;
-    var size = 32, field = [], mine = false;
+    var size = cont2Size(leagues, principal), field = [], mine = false;
+    if (!size) { career.cont2Via = null; return null; }
     leagues.forEach(function (lg) {
       var rank = rankLeague(career, lg);
       for (var i = CONT2_FROM - 1; i < Math.min(CONT2_TO, rank.length); i++) {
@@ -658,11 +708,28 @@
       });
       if (!pad) break; field.push(pad);
     }
-    if (field.length < 8) return null;
     var comp2 = TM.data.competition("cont2-" + region);
     var name2 = (comp2 && comp2.name) || CONT2_NAME[region] || "Continental II";
     return { type: "tournament", key: "cont2", name: name2,
-      tour: TM.tournament.create(field, { groups: 8, perGroup: 4, advance: 2, doubleGroups: true, twoLeg: true, userId: career.teamId }) };
+      tour: TM.tournament.create(field, { groups: size / 4, perGroup: 4, advance: 2, doubleGroups: true, twoLeg: true, userId: career.teamId }) };
+  }
+  // quantos clubes a continental II comporta: grupos cheios de 4, em potência de 2 (até 8 grupos), com os clubes da região que não
+  // estão na principal. A América do Norte só tem duas ligas (38 clubes): com 8 grupos sempre, o último ficava com 2 clubes ou
+  // menos, e o 3º jogo dela (ou o 1º) não terminava — a carreira nos EUA e no México parava ali
+  function cont2Size(leagues, principal) {
+    var n = 0;
+    leagues.forEach(function (lg) { TM.data.league(lg).clubIds.forEach(function (id) { if (principal.indexOf(id) < 0) n++; }); });
+    return n < 8 ? 0 : 4 * Math.min(8, pow2Floor(Math.floor(n / 4)));
+  }
+  // CONSERTO da temporada em andamento de um jogo salvo: a continental II com grupo vazio ou incompleto é sorteada de novo
+  function completaCont2(career) {
+    var k = career.comps && career.comps.cont2, t = k && k.tour;
+    if (!t || t.phase !== "group" || !Array.isArray(t.groups) || !t.groups.some(function (g) { return g.teamIds.length !== 4; })) return false;
+    var nova = buildContinental2(career, { force: true, via: career.cont2Via || "liga" });
+    career.comps.cont2 = nova;
+    if (career.pending && career.pending.key === "cont2") career.pending = null;
+    TM.notify.push(career, { icon: "\ud83c\udfc6", title: "Sorteio refeito", text: "Os grupos da " + k.name + " estavam incompletos. O sorteio foi refeito" + (nova ? " com " + nova.tour.groups.length * 4 + " clubes." : ".") });
+    return true;
   }
 
   // FASE PRÉ da continental principal (Pré-Libertadores / Pré-Champions): quem fica logo abaixo das vagas
@@ -806,11 +873,11 @@
       tour: TM.tournament.create(field, { groups: 8, perGroup: 4, advance: 2, doubleGroups: false, twoLeg: false, userId: career.teamId }) };
   }
 
-  function buildOrder(leagueRounds, contSlots, mundialSlots, contKey) {
+  function buildOrder(leagueRounds, cupN, contSlots, mundialSlots, contKey) {
     contKey = contKey || "cont";
     // liga em turno e returno; copa nacional (ida e volta), continental
     // (grupos de ida/volta + mata-mata) e Mundial de Clubes intercalados na temporada
-    var cupAt = spread(8, leagueRounds), contAt = spread(contSlots, leagueRounds), mundAt = spread(mundialSlots || 0, leagueRounds);
+    var cupAt = spread(cupN, leagueRounds), contAt = spread(contSlots, leagueRounds), mundAt = spread(mundialSlots || 0, leagueRounds);
     var order = [], cupI = 0, contI = 0, mundI = 0;
     for (var lr = 1; lr <= leagueRounds; lr++) {
       order.push("league");
@@ -824,6 +891,18 @@
     return order;
   }
 
+  // o que conta por número do jogo ou por dia da temporada (os dois voltam a 0): sem isto, o último convite e a última chamada da
+  // diretoria ficavam "no jogo 54" e a conta (jogo de agora - 54) segurava convites, boatos, cobranças e a meta nova da 2ª
+  // temporada em diante
+  function zeraRelogios(career) {
+    var dia = career.currentDay || 0;
+    career._lastOfferGen = 0; career.lastBoardCall = 0; career._objShiftAt = null;
+    career.promises = {}; career.moraleAdj = {}; career.loanCooldown = {}; career.interesse = {};
+    (career.jobOffers || []).forEach(function (o) { o.matchNo = 0; });
+    (career.sond || []).forEach(function (x) { x.day = (x.day || 0) - dia; });
+    var obs = career.wl && career.wl.obs;
+    if (obs) Object.keys(obs).forEach(function (k) { if (obs[k]) { obs[k].start -= dia; obs[k].end -= dia; } });
+  }
   function seasonSetup(career) {
     var leagueId = career.leagueId;
     var league = TM.data.league(leagueId);
@@ -844,7 +923,8 @@
     };
     // continental: 6 rodadas de grupo (ida/volta) + até 8 de mata-mata (ida e volta) = ~14 (folga p/ 20)
     // Mundial: 3 rodadas de grupo + 4 de mata-mata = 7 (folga p/ 10)
-    career.order = buildOrder(fixtures.length, (cont || cont2 || contPre) ? 20 : 0, mundial ? 10 : 0, cont2 ? "cont2" : "cont");
+    // copa nacional: 2 datas por fase (ida e volta) — 10 na chave de 32 clubes, 8 na de 16
+    career.order = buildOrder(fixtures.length, cupSlots(career.comps.cup, career.teamId), (cont || cont2 || contPre) ? 20 : 0, mundial ? 10 : 0, cont2 ? "cont2" : "cont");
     if (contPre) {                                               // 2 slots de PRÉ (ida e volta) antes da principal
       var ins = [], put = 0;
       career.order.forEach(function (k) {
@@ -858,6 +938,7 @@
     career.interChampion = null; career.interMatch = null;
     career.orderIndex = 0;
     career.pending = null;
+    zeraRelogios(career);
     // calendário
     career.seasonYear = 2025 + career.season;
     career.currentDay = 0;
@@ -954,37 +1035,112 @@
     return career;
   }
 
-  // ---- troca de clube (aceitar proposta de outro clube / recomeçar após demissão) ----
-  function switchUserClub(career, clubId) {
-    var club = TM.data.club(clubId); if (!club) return career;
+  // ---- a saída do clube (demitido, pediu demissão, rescindiu, fim de contrato ou convite) e a troca ----
+  // Toda saída passa por aqui: o histórico, os títulos já ganhos de quem sai no meio da temporada e o mercado de propostas.
+  function leaveClub(career, motivo, season) {
     if (!career.clubHistory) career.clubHistory = [];
-    career.clubHistory.push({ clubId: career.teamId, clubName: career.teamName, season: career.season, seasonYear: career.seasonYear, left: "trocou de clube" });
+    career.clubHistory.push({ clubId: career.teamId, clubName: career.teamName, season: season || career.season, seasonYear: 2025 + (season || career.season), left: motivo });
+    if (!season) guardaTitulos(career);
+    career.unemployed = true; career._lastOfferGen = 0;
+    career.free = null;                                      // o desemprego de agora começa do zero (dias, repercussão)
+  }
+  // a temporada do clube de agora já acabou (a tela do fim dela)? Resolve os slots que não são do usuário e grava as honras
+  function seasonOver(career) {
+    if (!career.comps || !career.order || career.orderIndex == null) return false;
+    try { return !!advanceToUserMatch(career).seasonEnd; } catch (e) { return false; }
+  }
+  // quem sai no meio da temporada leva o título que já ganhou (a continental e a copa acabam antes da última rodada da liga): as
+  // honras só eram gravadas no fim, com o clube de quem está no banco
+  function guardaTitulos(career) {
+    if (!career.comps || seasonOver(career)) return;          // no fim, o checkHonours já gravou
+    var t = titulosDe(career);
+    if (!t.cupChampion && !t.contChampion && !t.cont2Champion && !t.mundialChampion) return;
+    career.honours = career.honours || [];
+    career.honours.push({ season: career.season, saiu: true, clubId: career.teamId, clubName: career.teamName, leagueChampion: false, cupChampion: t.cupChampion, contChampion: t.contChampion,
+      cont2Champion: t.cont2Champion, mundialChampion: t.mundialChampion, interChampion: false });
+  }
+  // o que é do clube e fica nele quando o treinador sai: patrocínios, SAF, dívidas e parcelas, punição da FIFA, obras, contratos dos
+  // jogadores, empréstimos, chegadas marcadas, a confiança e a popularidade (o contrato do treinador também acaba com a saída)
+  var DO_CLUBE = ["sponsors", "sponsor", "supplier", "saf", "safEnded", "safLastSeason", "loans", "installments", "receivables", "sellOnRights", "dealTerms", "transferBan", "debt", "stadiumUp", "ctLevel",
+    "contracts", "loanedIn", "loanedOut", "leavingFree", "pendingArrivals", "transferList", "transferReq", "transferReqAt", "interesse", "preOffers", "preseason", "tenure", "homegrown", "clubTotals",
+    "popularity", "boardTrust", "finc", "koPaid", "fatigue", "injRisk", "numbers", "myContract", "leaveAtSeasonEnd", "free"];
+  function switchUserClub(career, clubId) {
+    // o mundo desta carreira (acessos, idades, transferências): sem clube a tela do clube não abre, e depois de recarregar a página o
+    // mundo era o de fábrica — a liga do clube novo nascia com os clubes errados
+    try { migrateCareer(career); } catch (e) {}
+    var club = TM.data.club(clubId); if (!club) return career;
+    // quem assume depois do fim da temporada começa a SEGUINTE: a virada (idade, aposentadorias, acesso e queda, ano) passa uma vez
+    // só. Antes a temporada que já tinha acabado recomeçava com o clube novo, com o mesmo número, e os títulos dela não eram gravados
+    var acabou = seasonOver(career);
+    if (!career.unemployed) leaveClub(career, "trocou de clube");
+    if (acabou) newSeason(career, { saindo: true });
+    var velhoId = career.teamId;
+    // os contratados do clube antigo são dele (no mundo ainda estavam no clube de onde vieram)
+    (career.roster || []).forEach(function (pid) {
+      if (career.signedFrom && career.signedFrom[pid] && !(career.loanedIn && career.loanedIn[pid]) && TM.data.player(pid)) executeWorldTransfer(career, pid, velhoId);
+      var cria = pid && pid[0] === "y" && career.customPlayers && career.customPlayers[pid];   // o garoto que subiu da base fica no clube
+      if (cria) { cria.id = "ng" + pid; cria.clubId = velhoId; cria.newgen = true; career.newgens = career.newgens || {}; career.newgens[cria.id] = cria; }
+    });
+    career.customPlayers = {};
+    applyRegen(career);
+    DO_CLUBE.forEach(function (k) { delete career[k]; });
     // reset ligado ao clube (mantém histórico, treinador, moeda, seleção, honours)
     career.teamId = clubId;
     career.teamName = club.name;
     career.leagueId = club.leagueId;
     career.roster = TM.data.clubPlayers(clubId).map(function (p) { return p.id; });
-    career.signedFrom = {};
+    career.signedFrom = {}; career.loanedIn = {}; career.loanedOut = {}; career.contracts = {};
     career.objective = generateObjective(clubId);
     career.budget = Math.round(baseBudgetEur(TM.data.clubRating(clubId)) * (career.money ? career.money.mult : 1));
     career.tactic = "equilibrado";
-    career.injuries = {}; career.suspensions = {}; career.confidence = {};
+    career.injuries = {}; career.suspensions = {}; career.confidence = {}; career.yellows = {}; career.koPaid = {};
+    career.finc = { prizeM: 0, spentM: 0, soldM: 0 };
     career.recentForm = []; career.stats = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 };
-    career.youth = generateYouth(clubId);
+    career.youth = generateYouth(clubId); career.youthMap = null;
+    career.youth.forEach(function (y) { y.id += "-t" + (career.clubHistory || []).length; });   // (quem volta a um clube não encontra os ids da outra passagem)
+    completaElenco(career);
     career.lineup = buildBestLineup(rosterPlayers(career));
     career.jobOffers = [];
     career.unemployed = false;
-    career.matchNo = 0; career.currentDay = 0;
     // visual: o clube antigo volta ao original e o novo entra com o que for dele
     try {
-      var velho = TM.data.club(career.clubHistory[career.clubHistory.length - 1].clubId);
+      var velho = TM.data.club(velhoId);
       if (velho) { delete velho.crestData; delete velho.kitData; delete velho.kitAwayData; delete velho.kitThirdData; }
     } catch (e) {}
     career.kitChanges = null; career.kitPick = null;
     try { if (TM.coachUI && TM.coachUI.applyKitOverrides) TM.coachUI.applyKitOverrides(career); } catch (e) {}
     seasonSetup(career);
-    TM.notify.push(career, { icon: "🤝", title: "Novo desafio", news: true, title2: club.name, text: "Você assumiu o comando do " + club.name + "! Uma nova história começa." });
+    if (acabou) {
+      if (career.comps.cont) TM.notify.push(career, { icon: "🌍", title: "Classificado!", text: "Pela campanha da temporada passada, " + career.teamName + " disputará a " + career.comps.cont.name + " nesta temporada." });
+      maybeNationInvite(career);
+    }
+    TM.notify.push(career, { icon: "🤝", title: "Novo desafio", news: true, title2: club.name, text: "Você assumiu o comando do " + club.name + (acabou ? " para a temporada " + career.season : "") + "! Uma nova história começa." });
     return career;
+  }
+  // o elenco nunca fica curto demais para jogar: saídas de graça, aposentadorias e vendas tiravam uns 10 por temporada de quem não
+  // contrata e, com menos de 11, a temporada era remontada a cada volta ao clube (a carreira parava). Entram, até 18 com 2 goleiros:
+  // quem é do clube no mundo e não estava no elenco, os garotos da base (16 anos ou mais) e, sem eles, garotos novos
+  var ELENCO_MIN = 18;
+  function completaElenco(career) {
+    var W = TM.data.world(), cl = TM.data.club(career.teamId); if (!cl || !career.roster) return [];
+    var elenco = function () { return rosterPlayers(career); }, gols = function () { return elenco().filter(function (p) { return p.pos === "GK"; }).length; }, entrou = [];
+    var falta = function () { var n = elenco().length, g = gols(); return n >= ELENCO_MIN && g >= 2 ? null : { gk: g < 2, qualquer: n < ELENCO_MIN }; };
+    if (!falta()) return entrou;
+    var saindo = career.leavingFree || {}, fora = career.loanedOut || {}, melhor = function (a, b) { return b.overall - a.overall; };
+    var serve = function (p) { var f = falta(); return !!f && (p.pos === "GK" ? f.gk : f.qualquer); };
+    (cl.playerIds || []).map(TM.data.player).filter(function (p) { return p && p.clubId === cl.id && career.roster.indexOf(p.id) < 0 && !saindo[p.id] && !fora[p.id]; }).sort(melhor).forEach(function (p) {
+      if (serve(p)) { career.roster.push(p.id); entrou.push(p.name); }
+    });
+    (career.youth || []).filter(function (y) { return (y.age || 15) >= 16; }).sort(melhor).forEach(function (y) { if (serve(y) && promoteYouth(career, y.id)) entrou.push(y.name); });
+    var POS = ["DF", "MF", "FW", "MF", "DF"];
+    for (var i = 0, f; (f = falta()) && i < 30; i++) {
+      var ng = makeNewgen(career, cl.id, f.gk ? "GK" : POS[i % POS.length]);
+      career.newgens = career.newgens || {}; career.newgens[ng.id] = ng; W.playersById[ng.id] = ng; if (cl.playerIds.indexOf(ng.id) < 0) cl.playerIds.push(ng.id);
+      career.roster.push(ng.id); entrou.push(ng.name);
+    }
+    syncLineup(career);
+    if (entrou.length) TM.notify.push(career, { icon: "🌱", title: "Elenco completado", news: true, text: "O elenco estava curto. " + (entrou.length > 1 ? "Subiram para o profissional: " : "Subiu para o profissional: ") + entrou.slice(0, 6).join(", ") + (entrou.length > 6 ? " e mais " + (entrou.length - 6) : "") + "." });
+    return entrou;
   }
 
   // ---- REPUTAÇÃO do treinador (0-100): desconhecido -> lenda ----
@@ -1885,6 +2041,24 @@
     }
     return windows;
   }
+  // CONSERTO de saves antigos: as Eliminatórias com seleções sem time. Elas saem da tabela (as outras ficam com os pontos que têm) e as
+  // rodadas que não foram jogadas ganham outro adversário, nas mesmas datas
+  function consertaQuali(career) {
+    var q = career.quali; if (!q || !q.table || !career.nation) return false;
+    var com = {}; natsInConfed(q.confed).forEach(function (id) { com[id] = 1; }); com[career.nation.id] = 1;
+    var ids = Object.keys(q.table), ficam = ids.filter(function (id) { return com[id]; });
+    if (ficam.length === ids.length) return false;
+    Object.keys(com).forEach(function (id) { if (ficam.indexOf(id) < 0) ficam.push(id); });
+    var table = {}; ficam.forEach(function (id) { table[id] = q.table[id] || emptyQualiRow(id); });
+    q.table = table; q.sched = confedSchedule(ficam); q.ptr = 0;
+    var ws = career.nation.windows || [], falta = ws.filter(function (w) { return !w.played; }).length;
+    if (falta) {
+      var novas = genNationWindows(career.nation.id, career).slice(0, falta);
+      ws.filter(function (w) { return !w.played; }).forEach(function (w, i) { var n = novas[i]; w.oppId = n.oppId; w.round = n.round; w.userPair = n.userPair; });
+      q.ptr = falta;
+    }
+    return true;
+  }
   // aplica o resultado do usuário + simula o resto da rodada na tabela
   function applyQualiResult(career, w) {
     var q = career.quali; if (!q || !w) return;
@@ -1934,9 +2108,47 @@
     return { tour: TM.tournament.create(field, { groups: 8, perGroup: 4, advance: 2, bestThirds: 0, userId: natId }),
       openDay: 100, deadlineDay: 112, matchDays: [116, 121, 126, 132, 138, 144, 150], wcMatchNo: 0, convoked: false };
   }
+  // as seleções na carreira longa: a lista de cada uma nasce com 26 nomes e eles se aposentam; sem reposição, depois de umas 12
+  // temporadas havia seleção com menos de 11. A que tem menos de 23 em atividade recebe os melhores do mundo com a nacionalidade dela e, sem
+  // 23 no mundo, garotos
+  function completaSelecoes(career) {
+    var W = TM.data.world(), falta = {}, cands = {}, n = 0;
+    selecoes().forEach(function (nat) {
+      var vivos = (nat.players || []).filter(function (id) { return W.playersById[id]; });
+      if (vivos.length < 23) { falta[nat.id] = { nat: nat, tem: vivos }; cands[nat.id] = []; n++; }
+    });
+    if (!n) return;
+    Object.keys(W.playersById).forEach(function (id) { var p = W.playersById[id]; if (p && cands[p.nationId] && !p.especial && (p.newgen || (p.clubId && p.clubId !== "free"))) cands[p.nationId].push(p); });
+    Object.keys(falta).forEach(function (k) {
+      var f = falta[k], ja = {}; f.tem.forEach(function (id) { ja[id] = 1; });
+      cands[k].filter(function (p) { return !ja[p.id]; }).sort(function (a, b) { return b.overall - a.overall; }).slice(0, 26 - f.tem.length).forEach(function (p) { f.tem.push(p.id); });
+      // o país que não tem 23 no mundo (o Egito, Montenegro): garotos que jogam fora das ligas do jogo, um pouco abaixo da seleção de agora
+      var time = f.tem.map(TM.data.player), nivel = time.reduce(function (s, p) { return s + p.overall; }, 0) / (time.length || 1) || 60;
+      while (time.length < 23) {
+        var pos = [["GK", 3], ["DF", 8], ["MF", 8], ["FW", 6]].sort(function (a, b) { return conta(a) - conta(b); })[0][0], ng = makeNewgen(career, null, pos, f.nat.id);
+        ng.age = 18 + Math.floor(Math.random() * 6); ng.overall = Math.max(45, Math.round(nivel - 4 - Math.random() * 8)); ng.potential = Math.min(92, Math.max(ng.overall + 2, Math.round(nivel + Math.random() * 6))); ng.attrs = youthAttrs(ng.overall, pos);
+        ng.pos2 = TM.data.randomSpecificPos(pos); career.newgens = career.newgens || {}; career.newgens[ng.id] = ng; W.playersById[ng.id] = ng; time.push(ng); f.tem.push(ng.id);
+      }
+      function conta(q) { return time.filter(function (p) { return p.pos === q[0]; }).length / q[1]; }
+      f.nat.players = f.tem;
+    });
+  }
+  // a lista do usuário: quem se aposentou sai (ocupava uma das 23 vagas e não dava para tirar) e a comissão chama os melhores no lugar
+  function renovaConvocados(career) {
+    var n = career.nation; if (!n) return;
+    var vivos = (n.squad || []).filter(function (id) { return TM.data.player(id); });
+    if (vivos.length === (n.squad || []).length && vivos.length >= 18) return;
+    TM.data.nationSquad(n.id).forEach(function (p) { if (vivos.length < 23 && vivos.indexOf(p.id) < 0) vivos.push(p.id); });
+    n.squad = vivos;
+    var lu = n.lineup || {};
+    if (!(lu.starters || []).length || lu.starters.length < 11 || lu.starters.some(function (id) { return vivos.indexOf(id) < 0; })) {
+      n.lineup = buildLineup(vivos.map(TM.data.player), lu.formation || "4-4-2");
+    }
+  }
   // define o "calendário" da seleção na temporada: Copa do Mundo (ano da Copa) ou eliminatórias
   function setupNationSeason(career) {
     if (!career.nation) return;
+    renovaConvocados(career);
     career.nation.eliminated = false;
     if (career.season % 4 === 1) {
       // ano da Copa: só disputa se tiver se classificado nas eliminatórias
@@ -1955,6 +2167,37 @@
     if (!career.nation) return null;
     for (var i = 0; i < career.nation.windows.length; i++) if (!career.nation.windows[i].played) return career.nation.windows[i];
     return null;
+  }
+  // o que a seleção ainda tem nesta temporada: { dia, convocar (a lista ainda não foi), wc } ou null. As datas dela são fixas (a
+  // final da Copa no dia 150, a última rodada das Eliminatórias no 142) e os dias andam com os jogos do clube: na Suíça e no
+  // Paraguai (22 rodadas) a temporada do clube acaba no dia 112, antes da estreia na Copa. A tela do fim da temporada e a da
+  // seleção oferecem avançar até lá
+  function nationNextDay(career) {
+    var n = career.nation;
+    if (!n || n.fired) return null;
+    if (n.wc) {
+      var wc = n.wc, t = wc.tour;
+      if (!wc.convoked) return { dia: wc.openDay, convocar: true, wc: true };
+      if (TM.tournament.isDone(t) || !t.aliveUser || wc.matchDays[wc.wcMatchNo] == null) return null;
+      return { dia: wc.matchDays[wc.wcMatchNo], convocar: false, wc: true };
+    }
+    var w = nationNextWindow(career);
+    return w ? { dia: w.convoked ? w.friendlyDay : w.openDay, convocar: !w.convoked, wc: false } : null;
+  }
+  // assume a seleção com a temporada andando: as datas que já passaram são da comissão (a rodada das Eliminatórias sai pela força; a
+  // lista da Copa, também). Sem isto, quem aceitava o convite depois do primeiro prazo era demitido da seleção na mesma hora
+  function alcancaSelecao(career) {
+    var n = career.nation, d = career.currentDay || 0; if (!n) return;
+    if (n.wc) { if (!n.wc.convoked && d > n.wc.deadlineDay) n.wc.convoked = true; return; }
+    (n.windows || []).forEach(function (w) {
+      if (w.played || d <= w.deadlineDay) return;
+      var r = simQuali(n.id, w.oppId); w.convoked = true; w.played = true; w.hs = r[0]; w.as = r[1];
+      applyQualiResult(career, w);
+    });
+  }
+  function acceptNation(career, natId) {
+    career.nation = buildNation(natId); setupNationSeason(career); alcancaSelecao(career);
+    return career.nation;
   }
   function checkNationDeadlines(career) {
     if (!career.nation || career.nation.fired) return;
@@ -2005,6 +2248,12 @@
     var wc = career.nation.wc;
     TM.tournament.applyUserMatch(wc.tour, hs, as, wcContext(career), penWinnerId || undefined);
     wc.wcMatchNo++;
+    // o título da Copa fica no currículo do treinador (uma vez): antes só a tela da seleção dizia, e sumia na temporada seguinte
+    if (wc.tour.championId === career.nation.id && !wc.titulo) {
+      wc.titulo = true;
+      career.natTitles = career.natTitles || []; career.natTitles.push({ season: career.season, nationId: career.nation.id, name: career.nation.name });
+      if (career.nation.job) career.nation.job.titles = (career.nation.job.titles || 0) + 1;
+    }
   }
   // rótulo da próxima partida da Copa (grupo/mata-mata) sem mutar o torneio
   function wcRoundLabel(career, m) {
@@ -2049,7 +2298,7 @@
     var good = last.leagueChampion || last.cupChampion || last.contChampion || last.leaguePos <= 3;
     if (!good || Math.random() > 0.6) return;
     var nat = TM.data.nationByName(TM.data.league(career.leagueId).nation);
-    if (!nat) return;
+    if (!nat || selecoes().indexOf(nat) < 0) return;
     TM.notify.push(career, { icon: "🌍", title: "Convite de seleção", text: "A seleção de " + nat.name + " quer você como treinador! Responda em Avisos.", nationInvite: nat.id });
   }
 
@@ -2145,13 +2394,12 @@
   }
 
   /* ---------- REGENERAÇÃO: aposentadorias + newgens (joias com potencial oculto) ---------- */
-  function makeNewgen(career, clubId, pos) {
-    var club = TM.data.club(clubId);
-    var culture = TM.data.cultureOfLeague(club.leagueId);
-    var natName = TM.data.league(club.leagueId).nation;
-    var nat = TM.data.nationByName(natName) || TM.data.world().nations[0];
+  function makeNewgen(career, clubId, pos, natId) {
+    var club = TM.data.club(clubId), nat = natId && TM.data.nation(natId);   // (o garoto de outro país, ou sem clube: retireAndRegen e completaSelecoes)
+    var culture = nat ? nat.culture : TM.data.cultureOfLeague(club.leagueId);
+    nat = nat || TM.data.nationByName(TM.data.league(club.leagueId).nation) || TM.data.world().nations[0];
     career.newgenSeq = (career.newgenSeq || 0) + 1;
-    var id = "ng" + (career.season || 1) + "-" + career.newgenSeq + "-" + clubId;
+    var id = "ng" + (career.season || 1) + "-" + career.newgenSeq + "-" + (clubId || nat.id);
     var age = 16 + Math.floor(Math.random() * 3);   // 16-18
     var ov = 46 + Math.floor(Math.random() * 15);   // 46-60
     var jewel = Math.random() < 0.07;               // ~7% joia rara
@@ -2170,6 +2418,10 @@
     career.retired = career.retired || {};
     career.newgens = career.newgens || {};
     var userRetired = [], stars = [];
+    // o garoto que entra é do país do clube; se quem para é de um país com poucos jogadores no mundo (e com seleção), o garoto é de lá:
+    // sem isto a Bósnia, o Mali e a Croácia ficavam com 11 a 15 jogadores depois de 14 temporadas
+    var doPais = {}; selecoes().forEach(function (n) { doPais[n.id] = 0; });
+    Object.keys(pb).forEach(function (id) { var p = pb[id]; if (p && doPais[p.nationId] != null) doPais[p.nationId]++; });
     Object.keys(pb).forEach(function (id) {
       if (career.retired[id]) return;
       var p = pb[id]; if (!p) return;
@@ -2181,7 +2433,9 @@
       if (career.worldEvo) delete career.worldEvo[id];
       var clubId = p.clubId, cl = clubId && TM.data.club(clubId);
       if (cl) {
-        var ng = makeNewgen(career, clubId, p.pos || "MF");
+        var ng = makeNewgen(career, clubId, p.pos || "MF", doPais[p.nationId] < 60 ? p.nationId : null);
+        if (doPais[p.nationId] != null) doPais[p.nationId]--;
+        if (doPais[ng.nationId] != null) doPais[ng.nationId]++;
         career.newgens[ng.id] = ng; pb[ng.id] = ng;
         if (cl.playerIds.indexOf(ng.id) < 0) cl.playerIds.push(ng.id);
         cl.playerIds = cl.playerIds.filter(function (x) { return x !== id; });
@@ -2702,7 +2956,11 @@
     }
   }
 
-  function newSeason(career) {
+  // a virada da temporada. opts.saindo: quem sai assumindo outro clube (switchUserClub) — passa o que é do MUNDO (o ano, a idade, as
+  // aposentadorias, quem saiu de graça, o acesso e a queda, o calendário da seleção); o que é do clube (contratos, caixa, base, verba, a
+  // montagem da temporada e o convite de seleção) é do clube novo, na troca
+  function newSeason(career, opts) {
+    var saindo = !!(opts && opts.saindo);
     // fotografa o elenco antes do envelhecimento para narrar a evolução
     var before = {};
     rosterPlayers(career).forEach(function (p) { before[p.id] = { ov: p.overall, age: p.age, name: p.name }; });
@@ -2710,6 +2968,18 @@
     career.yellows = {}; // zera cartões amarelos a cada nova temporada
     // quem assinou pré-contrato com outro clube sai agora, de graça
     try { if (TM.fin && TM.fin.leaveFree) TM.fin.leaveFree(career); } catch (e) {}
+    if (!saindo) viradaDoClube(career);
+    ageWorld(career);
+    retireAndRegen(career); // veteranos se aposentam; newgens surgem no lugar
+    if (!saindo) { ageYouth(career); processLoans(career); }
+    completaSelecoes(career);
+    applyPromRel(career); // rebaixa/promove antes de montar a nova temporada
+    if (!saindo) temporadaDoClube(career, before);
+    // renova o calendário da seleção (Copa do Mundo de 4 em 4 anos, senão amistosos)
+    if (career.nation && !career.nation.fired) setupNationSeason(career);
+  }
+  // a virada no clube: contratos do elenco, popularidade, tempo de casa, finanças e o contrato do treinador
+  function viradaDoClube(career) {
     // contratos: passa uma temporada; avisa expirados
     if (career.contracts) {
       var expiring = [];
@@ -2743,9 +3013,8 @@
       var mc = career.myContract;
       var st = career.stats || {}; var pl = st.p || 0; var wr = pl ? (st.w || 0) / pl : 0.4;
       if (career.leaveAtSeasonEnd) {
-        career.leaveAtSeasonEnd = false; career.unemployed = true; career._lastOfferGen = 0;
-        if (!career.clubHistory) career.clubHistory = [];
-        career.clubHistory.push({ clubId: career.teamId, clubName: career.teamName, season: career.season - 1, left: "saiu ao fim da temporada" });
+        career.leaveAtSeasonEnd = false;
+        leaveClub(career, "saiu ao fim da temporada", career.season - 1);
         TM.notify.push(career, { icon: "🚪", title: "Fim de ciclo", news: true, text: "Você deixou o " + career.teamName + " ao fim da temporada, como havia anunciado. Está livre no mercado." });
       } else {
         mc.years = Math.max(0, (mc.years || 1) - 1);
@@ -2759,9 +3028,8 @@
             TM.notify.push(career, { icon: "📜", title: "Contrato renovado a contragosto", news: true,
               text: "A campanha ficou abaixo do esperado, mas a diretoria renovou seu vínculo por mais 2 temporadas, sem aumento. O recado foi dado nos bastidores." });
           } else {
-            career.unemployed = true; career._lastOfferGen = 0; career.sackCount = (career.sackCount || 0) + 1;
-            if (!career.clubHistory) career.clubHistory = [];
-            career.clubHistory.push({ clubId: career.teamId, clubName: career.teamName, season: career.season - 1, left: "contrato não renovado" });
+            career.sackCount = (career.sackCount || 0) + 1;
+            leaveClub(career, "contrato não renovado", career.season - 1);
             TM.notify.push(career, { icon: "📉", title: "Contrato não renovado", news: true, text: "A diretoria não renovou seu contrato após uma campanha abaixo do esperado. Você está livre no mercado." });
           }
         } else if (mc.years === 1) {
@@ -2769,11 +3037,9 @@
         }
       }
     }
-    ageWorld(career);
-    retireAndRegen(career); // veteranos se aposentam; newgens surgem no lugar
-    ageYouth(career);
-    processLoans(career);
-    applyPromRel(career); // rebaixa/promove antes de montar a nova temporada
+  }
+  // a temporada nova do clube: a verba, os contratos comerciais, o elenco completo, a montagem das competições e a meta
+  function temporadaDoClube(career, before) {
     // verba de fim de temporada (independente de títulos)
     var mult = career.money ? career.money.mult : 1;
     var posPrize = 0; try { posPrize = payLeaguePosPrize(career); } catch (e) {}
@@ -2786,6 +3052,7 @@
     TM.notify.push(career, { icon: "💰", title: "Verba da diretoria", text: "A diretoria liberou +" + fmtMoney(career, bonus) + " de verba para a nova temporada." });
     // resumo da evolução do elenco
     seasonEvoSummary(career, before);
+    completaElenco(career);
     seasonSetup(career);
     // classificação continental (pelas primeiras posições da liga)
     if (career.comps.cont && career.comps.cont.name) {
@@ -2793,8 +3060,6 @@
     }
     career.objective = generateObjective(career.teamId);
     maybeNationInvite(career);
-    // renova o calendário da seleção (Copa do Mundo de 4 em 4 anos, senão amistosos)
-    if (career.nation && !career.nation.fired) setupNationSeason(career);
   }
   // envelhece e evolui os jogadores da base (não estão no mundo global)
   var YOUTH_MAX_AGE = 21;
@@ -2990,8 +3255,38 @@
       text: "O calendário desta temporada estava corrompido (acontecia ao baixar o jogo salvo da nuvem) e foi remontado. Elenco, dinheiro, contratos e histórico foram preservados; a tabela desta temporada recomeça." });
   }
   function ensureSeason(career) {
+    // elenco com menos de 11 não é calendário corrompido: completa o elenco e a temporada segue (antes ela recomeçava do zero)
+    try { if (Array.isArray(career.roster) && rosterPlayers(career).length < 11 && TM.data.club(career.teamId)) { completaElenco(career); career.lineup = buildBestLineup(rosterPlayers(career)); } } catch (e) {}
     if (seasonOk(career)) return false;
     try { rebuildSeason(career); } catch (e) { return false; }
+    return true;
+  }
+  // CONSERTO de saves antigos: quem saiu do clube depois do fim da temporada e assumiu outro jogava a MESMA temporada de novo. As
+  // honras dela já existem (as do clube de antes) e a de agora nunca seria gravada. A temporada de agora passa a ser a seguinte, e o que
+  // é contado em temporadas (parcelas, punições, patrocínios) anda junto; nada é apagado. O mundo não envelhece no meio dela: a próxima
+  // virada segue normal
+  function consertaRepetida(career) {
+    var N = career.season, hs = (career.honours || []).filter(function (h) { return h.season === N && !h.saiu; });
+    if (!hs.length || !career.comps || !career.comps.league || !Array.isArray(career.order)) return false;
+    if (career.orderIndex >= career.order.length) {
+      // a repetida já acabou: a honra da temporada é a do clube de antes (ele saiu dele nela, e o resultado não é o de agora)
+      var antes = (career.clubHistory || []).filter(function (h) { return h.season === N && h.clubId !== career.teamId; });
+      if (!antes.length || hs[0].clubId === career.teamId) return false;
+      var t = titulosDe(career), pos = currentPosition(career), h0 = hs[0];
+      var igual = h0.leaguePos === pos && Object.keys(t).every(function (k) { return k === "cont2Champion" || !!h0[k] === t[k]; });
+      if (igual && !antes.some(function (h) { return /^demitido/.test(h.left || ""); })) return false;
+    }
+    career.season = N + 1; career.seasonYear = 2025 + career.season;
+    function soma(o, k, v) { if (o && typeof o[k] === "number") o[k] += v || 1; }
+    ["installments", "receivables"].forEach(function (k) { (career[k] || []).forEach(function (it) { soma(it, "dueSeason"); soma(it && it.since, "s"); }); });
+    soma(career.transferBan, "untilSeason"); soma(career.transferBan, "sinceSeason");
+    soma(career.debt, "sinceSeason"); if (career.debt && career.debt.lastTickAbs > 0 && TM.fin && TM.fin.SEASON_LEN) career.debt.lastTickAbs += TM.fin.SEASON_LEN;
+    Object.keys(career.sponsors || {}).forEach(function (k) { soma(career.sponsors[k], "until"); }); soma(career.supplier, "until");
+    soma(career.saf, "season"); (career.pendingArrivals || []).forEach(function (a) { soma(a, "arriveSeason"); });
+    (career.clubHistory || []).forEach(function (h) { if (h.season === N && h.clubId === career.teamId) { h.season++; h.seasonYear = 2025 + h.season; } });
+    if (career.nation && !career.nation.fired && !nationNextDay(career)) { setupNationSeason(career); alcancaSelecao(career); }
+    TM.notify.push(career, { icon: "🛠️", title: "Temporada acertada", news: true,
+      text: "Você assumiu o " + career.teamName + " depois do fim da temporada " + N + ", e ela estava sendo jogada de novo. Esta é a temporada " + career.season + ": os títulos das duas ficam no seu currículo." });
     return true;
   }
   function fixPromotedInContinental(career) {
@@ -3011,6 +3306,7 @@
   }
   function migrateCareer(career) {
     try { repairShapes(career); } catch (e) {}
+    TM.data.world().daCarreira = true;   // (o mundo da página passa a ser o desta carreira; o "coach" de uma nova pede outro)
     // carimbo de chegada ao clube: reforco recem-contratado nao pode reclamar de falta de minutos
     try {
       var clock = (career.careerStats && career.careerStats.p) || 0;   // jogos totais da carreira (não zera na virada)
@@ -3020,6 +3316,7 @@
       (career.roster || []).forEach(function (id) { if (career.joinedAt[id] == null) career.joinedAt[id] = first ? Math.max(0, clock - 30) : clock; });
       Object.keys(career.joinedAt).forEach(function (id) { if ((career.roster || []).indexOf(id) < 0) delete career.joinedAt[id]; });
     } catch (e) {}
+    try { if (consertaRepetida(career)) TM.storage.saveCoachCareer(career); } catch (e) {}
     try { fixPromotedInContinental(career); } catch (e) {}
     // a copa nacional com o nome de hoje: na França B e na Alemanha B a temporada montada antes guardou "Copa Nacional"
     try { if (career.comps && career.comps.cup && career.leagueId) career.comps.cup.name = cupName(career.leagueId); } catch (e) {}
@@ -3057,8 +3354,10 @@
     // números de camisa escolhidos pelo técnico (só para quem ainda está no elenco)
     try { if (career.numbers) Object.keys(career.numbers).forEach(function (id) { if (career.roster.indexOf(id) >= 0) { var q = resolvePlayer(career, id); if (q) q.number = career.numbers[id]; } else delete career.numbers[id]; }); } catch (e) {}
     applyWorldTransfers(career); // reaplica transferências da IA (mundo regenera determinístico)
+    try { completaSelecoes(career); if (consertaQuali(career)) TM.storage.saveCoachCareer(career); } catch (e) {}
     try { fixLegacyDivSwaps(career); } catch (e) {}
     applyDivSwaps(career); // reaplica rebaixamentos/acessos (mundo regenera determinístico)
+    try { var consertou = completaCopa(career); if (completaCont2(career) || consertou) TM.storage.saveCoachCareer(career); } catch (e) {}   // depois das divisões no lugar
     return career;
   }
 
@@ -3208,6 +3507,13 @@
     TM.storage.saveCoachCareer(career);
   }
 
+  // os títulos do clube na temporada de agora (o da liga e o Intercontinental só valem no fim dela)
+  function titulosDe(career) {
+    var c = career.comps, eu = career.teamId;
+    function campeao(k) { var x = c[k]; return !!x && (x.championId || (x.tour && x.tour.championId)) === eu; }
+    return { leagueChampion: standings(c.league.table)[0].id === eu, cupChampion: campeao("cup"), contChampion: campeao("cont"), cont2Champion: campeao("cont2"),
+      mundialChampion: campeao("mundial"), interChampion: !!career.interChampion && career.interChampion === eu };
+  }
   function checkHonours(career) {
     if (career.orderIndex < career.order.length) return;
     var c = career.comps;
@@ -3217,29 +3523,23 @@
     career.lastStandingLg = career.leagueId;                                   // a tabela é DESTA liga (o clube pode subir/cair depois)
     career.lastCupChampion = (c.cup && c.cup.championId) || null;
     career.lastContChampion = (c.cont && c.cont.tour && c.cont.tour.championId) || null;
-    var already = career.honours.some(function (h) { return h.season === career.season; });
+    // (o registro de quem saiu no meio da temporada com um título é de outro clube: não conta como o desta)
+    var already = career.honours.some(function (h) { return h.season === career.season && !h.saiu; });
     if (already) return;
-    var champ = st[0];
-    var contChamp = c.cont && c.cont.tour && c.cont.tour.championId === career.teamId;
-    var mundialChamp = c.mundial && c.mundial.tour && c.mundial.tour.championId === career.teamId;
+    var t = titulosDe(career), tit = Object.keys(t).filter(function (k) { return t[k]; }).length;
     try {
-      var tit = (champ.id === career.teamId ? 1 : 0) + ((c.cup && c.cup.championId === career.teamId) ? 1 : 0) + (contChamp ? 1 : 0) + (mundialChamp ? 1 : 0);
-      if (tit) { career.clubTotals = career.clubTotals || {}; (career.roster || []).forEach(function (id) { var t = career.clubTotals[id] || (career.clubTotals[id] = { apps: 0, goals: 0, assists: 0, titles: 0 }); t.titles += tit; }); }
+      if (tit) { career.clubTotals = career.clubTotals || {}; (career.roster || []).forEach(function (id) { var q = career.clubTotals[id] || (career.clubTotals[id] = { apps: 0, goals: 0, assists: 0, titles: 0 }); q.titles += tit; }); }
     } catch (e) {}
     career.honours.push({
-      season: career.season,
+      season: career.season, clubId: career.teamId, clubName: career.teamName,
       leaguePos: st.findIndex(function (r) { return r.id === career.teamId; }) + 1,
-      leagueChampion: champ.id === career.teamId,
-      cupChampion: c.cup && c.cup.championId === career.teamId,
-      contChampion: contChamp,
-      mundialChampion: mundialChamp,
-      interChampion: career.interChampion === career.teamId
+      leagueChampion: t.leagueChampion, cupChampion: t.cupChampion, contChampion: t.contChampion, cont2Champion: t.cont2Champion, mundialChampion: t.mundialChampion, interChampion: t.interChampion
     });
   }
 
   TM.comp = {
     newClubCareer: newClubCareer, newSeason: newSeason, migrateCareer: migrateCareer,
-    switchUserClub: switchUserClub, generateJobOffers: generateJobOffers,
+    switchUserClub: switchUserClub, leaveClub: leaveClub, seasonOver: seasonOver, titulosDe: titulosDe, acceptNation: acceptNation, selecoes: selecoes, completaElenco: completaElenco, generateJobOffers: generateJobOffers,
     computeReputation: computeReputation, reputationLabel: reputationLabel,
     evaluateObjective: evaluateObjective, currentPosition: currentPosition,
     legInfo: legInfo, tieOf: tieOf, resolveContPre: resolveContPre, CONT_PRE_N: CONT_PRE_N, payRoundPrizes: payRoundPrizes, payLeaguePosPrize: payLeaguePosPrize, idolScore: idolScore, IDOL_LEVELS: IDOL_LEVELS, tickDevelopment: tickDevelopment, shiftOverall: shiftOverall, devRate: devRate, repairShapes: repairShapes, contractFactor: contractFactor, valueOf: valueOf, ensureSeason: ensureSeason, seasonOk: seasonOk, rebuildSeason: rebuildSeason,
@@ -3250,7 +3550,7 @@
     retireAndRegen: retireAndRegen, applyRegen: applyRegen,
     buildNation: buildNation, nationNextWindow: nationNextWindow, checkNationDeadlines: checkNationDeadlines,
     nationSquadPlayers: nationSquadPlayers, nationTeam: nationTeam, oppNationTeam: oppNationTeam,
-    setupNationSeason: setupNationSeason, natRating: natRating, nationPending: nationPending,
+    setupNationSeason: setupNationSeason, natRating: natRating, nationPending: nationPending, nationNextDay: nationNextDay,
     applyQualiResult: applyQualiResult, qualiStandings: qualiStandings, ensureQuali: ensureQuali,
     userQualified: userQualified, qualifiedTeams: qualifiedTeams, confedOf: confedOf,
     CONFED: CONFED, CONFED_NAME: CONFED_NAME, CONFED_SLOTS: CONFED_SLOTS,
@@ -3258,7 +3558,7 @@
     advanceToUserMatch: advanceToUserMatch, applyUserResult: applyUserResult, userPenContext: userPenContext,
     standings: standings, userTeam: userTeam, oppTeam: oppTeam, anyTeam: anyTeam, matchContext: matchContext, contextLabels: contextLabels, recordForm: recordForm,
     userSquad: userSquad, simMatch: simMatch, CURRENCIES: CURRENCIES,
-    CUP_NAME: CUP_NAME, cupOf: cupOf, cupName: cupName, topDivOf: topDivOf, CONT_NAME: CONT_NAME, REGION: REGION, DIV_UP_MAP: DIV_UP, DIV_DOWN_MAP: DIV_DOWN, PROMO_N: PROMO_N, RELEG_N: RELEG_N,
+    CUP_NAME: CUP_NAME, cupOf: cupOf, cupName: cupName, cupDivs: cupDivs, topDivOf: topDivOf, pow2Floor: pow2Floor, CONT_NAME: CONT_NAME, REGION: REGION, DIV_UP_MAP: DIV_UP, DIV_DOWN_MAP: DIV_DOWN, PROMO_N: PROMO_N, RELEG_N: RELEG_N,
     FORMATIONS: FORMATIONS, buildLineup: buildLineup, resolvePlayer: resolvePlayer,
     playerVersa: playerVersa, posPenalty: posPenalty, effOverall: effOverall, slotPos: slotPos, adjustForSlot: adjustForSlot, slotPenalty: slotPenalty, specificPenalty: specificPenalty, buildBestLineup: buildBestLineup,
     fieldSlot: fieldSlot, lineupSlot: lineupSlot, slotForLineup: slotForLineup,

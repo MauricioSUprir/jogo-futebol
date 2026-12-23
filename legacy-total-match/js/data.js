@@ -6880,7 +6880,7 @@
       {n:"Guglielmo Vicario",num:1,p:"GK",q:"GOL",a:29,o:82,t:82,v:12000000,nat:"Italy"},
       {n:"Radu Drăgușin",num:0,p:"DF",q:"ZAG",a:24,o:75,t:78,v:21000000,nat:"Romania"},
       {n:"Omar Marmoush",num:22,p:"FW",q:"PE",a:27,o:84,t:85,v:81000000,nat:"Egypt"},
-      {n:"Ben Davies",num:33,p:"DF",q:"ZAG",a:31,o:66,t:66,v:800000,nat:"England"},
+      {n:"Ben Davies",num:33,p:"DF",q:"ZAG",a:33,o:76,t:76,v:2000000,nat:"Wales"},
       {n:"Brandon Austin",num:40,p:"GK",q:"GOL",a:20,o:77,t:85,v:5800000}
     ],
     "es/Alavés": [

@@ -514,30 +514,12 @@ export function criarTigela(P, opc = {}) {
     const corTopo = cor(C.cor), corMat = C.mat === 'membrana' ? cor(0xf1f0ec) : C.mat === 'policarbonato' ? mistura(C.cor, '#e8eef2', 0.5) : C.mat === 'vidro' ? mistura(C.cor, '#a9bccb', 0.5) : corTopo;
     const testeira = mistura(C.cor, '#2c3135', 0.55), lamp = cor(0xf4f6f8);
     const estr = cor(C.estr ?? '#9aa1a6'), escuraE = cor(0x4a5056);
-    // as colunas: nos cantos abertos, as do trecho (a ponta reta); nos fechados, pelo ângulo
+    // as colunas (P.baiasCob): nos cantos abertos, as do trecho (a ponta reta); nos fechados, pelo ângulo
     for (const tr of trs) {
       if (!quais(tr.k)) continue;
       const k = tr.k;
       if (!P.cobContinua && !LD[k].coberta) continue;
-      const cols = tr.fechado ? tr.cols(0) : tr.cols(1);
-      const pts = [];
-      for (const th of cols) {
-        const c = P.cobEm(th);
-        if (!c) { pts.push(null); continue; }
-        // nos cantos abertos a chapa acompanha a ponta reta: a coluna do trecho na fileira 1 (fora) e na 0 (dentro)
-        let fo, de;
-        if (tr.fechado) { fo = [c.fora * Math.cos(th), c.fora * Math.sin(th)]; de = [c.dentro * Math.cos(th), c.dentro * Math.sin(th)]; }
-        else {
-          const j = cols.indexOf(th), th0 = tr.cols(0)[j];
-          const [xb, zb] = P.ponto(th, 1), [xf, zf] = P.ponto(th0, 0);
-          const nx = xb - xf, nz = zb - zf, l = Math.hypot(nx, nz) || 1;
-          fo = [xb + (nx / l) * 1.6, zb + (nz / l) * 1.6];
-          const sd = P.cobContinua ? 0 : 0;
-          const D = l;
-          de = [xf - (nx / l) * 1.5 + (nx / l) * D * sd, zf - (nz / l) * 1.5 + (nz / l) * D * sd];
-        }
-        pts.push({ fo, de, yf: c.yFora, yd: c.yDentro, th });
-      }
+      const pts = P.baiasCob(tr);
       for (let j = 0; j + 1 < pts.length; j++) {
         const a = pts[j], b = pts[j + 1];
         if (!a || !b) continue;
@@ -565,12 +547,6 @@ export function criarTigela(P, opc = {}) {
           E.barra(D2, C2, 0.35, estr, uvE);
           E.barra(j % 2 ? D : [D[0], D[1] - 1.6, D[2]], j % 2 ? C2 : Cc, 0.22, estr, uvE);
         }
-        if (sust === 'pilares' && j % 5 === 0) {
-          // os pilares no meio da arquibancada (a cobertura antiga, quase plana: a planta abaixa a borda de dentro)
-          const pm = mid(A, D, 0.62), s = clampN(P.sDe(pm[0], pm[2]), 0.02, 0.98), th = Math.atan2(pm[2], pm[0]);
-          const yb = tr.fechado ? P.perfil(s, th) : P.perfilLado(k, s);
-          E.cilindro(pm[0], yb, pm[2], pm[1] - 0.3, 0.28, estr, 8, 0.28, uvE);
-        }
         if ((sust === 'anel_compressao' || sust === 'cabos') && j % 2 === 0) {
           // os cabos radiais por cima e o anel de compressão na borda de fora
           E.barra([A[0], A[1] + 0.25, A[2]], [D[0], D[1] + 0.25, D[2]], 0.12, escuraE, uvE);
@@ -585,6 +561,8 @@ export function criarTigela(P, opc = {}) {
           E.barra(M1, mid(A, D, 0.5), 0.1, escuraE, uvE);
         }
       }
+      // os pilares no meio da arquibancada (a cobertura antiga, quase plana: a planta abaixa a borda de dentro)
+      for (const p of P.pilaresDoTrecho(tr, pts)) (Le ?? Lc).cilindro(p.x, p.y0, p.z, p.y1, p.raio, estr, 8, p.raio, Le ? UV_NORMAL : UV_BRANCO);
       // o arco por cima da arquibancada (a sustentação em arco, de ponta a ponta)
       if (C.sust === 'arco') {
         const La = Le ?? Lc, uvA = Le ? UV_NORMAL : UV_BRANCO;

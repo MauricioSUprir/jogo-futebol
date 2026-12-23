@@ -293,7 +293,12 @@
     0
    ]
   },
-  "marcas": []
+  "marcas": [],
+  "cob": {
+   "vao": {
+    "ca": 32
+   }
+  }
  },
  "old trafford": {
   "cob": {
@@ -637,7 +642,11 @@
  },
  "alfredo jaconi": {
   "cob": {
-   "comp": 100
+   "comp": 100,
+   "vao": {
+    "ca": 16,
+    "la": 12
+   }
   },
   "marcas": []
  },
@@ -680,6 +689,11 @@
  "estadio joaquim portugal": {
   "entorno": {
    "tipo": "residencial"
+  },
+  "cob": {
+   "vao": {
+    "ca": 16
+   }
   }
  },
  "estadio monumental banco pichincha": {
@@ -718,7 +732,12 @@
   }
  },
  "rei pele": {
-  "pistaCor": "#8f8473"
+  "pistaCor": "#8f8473",
+  "cob": {
+   "vao": {
+    "ca": 20
+   }
+  }
  },
  "estadio mario alberto kempes": {
   "cob": {
@@ -778,7 +797,12 @@
   "recuo": [
    8,
    11
-  ]
+  ],
+  "cob": {
+   "vao": {
+    "ca": 16
+   }
+  }
  },
  "novelli junior": {
   "pistaCor": "#bfa67a"
@@ -835,7 +859,12 @@
    {
     "tipo": "torres_luz"
    }
-  ]
+  ],
+  "cob": {
+   "vao": {
+    "ca": 16
+   }
+  }
  },
  "estadio willie davids": {
   "pistaCor": "#c2452f",
@@ -848,7 +877,12 @@
     "tipo": "cupula",
     "lado": "la"
    }
-  ]
+  ],
+  "cob": {
+   "vao": {
+    "ca": 16
+   }
+  }
  },
  "etihad stadium": {
   "cantos": "parciais"
@@ -924,7 +958,10 @@
  },
  "dr jorge ismael de biasi": {
   "cob": {
-   "comp": 70
+   "comp": 70,
+   "vao": {
+    "ca": 16
+   }
   }
  },
  "batistao": {
@@ -936,7 +973,8 @@
    {
     "tipo": "torres_luz",
     "n": 6,
-    "cor": "#8c9096"
+    "cor": "#8c9096",
+    "vao": 30
    }
   ]
  },
@@ -950,7 +988,12 @@
    {
     "tipo": "torres_luz"
    }
-  ]
+  ],
+  "cob": {
+   "vao": {
+    "ca": 16
+   }
+  }
  },
  "serrinha": {
   "marcas": [
@@ -962,13 +1005,18 @@
  "estadio jonas duarte": {
   "n": 3,
   "cob": {
-   "comp": 110
+   "comp": 110,
+   "vao": {
+    "ca": 16,
+    "la": 12
+   }
   },
   "marcas": [
    {
     "tipo": "torres_luz",
     "lado": "ca",
-    "n": 3
+    "n": 3,
+    "vao": 30
    },
    {
     "tipo": "telao",
@@ -1111,7 +1159,12 @@
    {
     "tipo": "torres_luz"
    }
-  ]
+  ],
+  "cob": {
+   "vao": {
+    "ca": 16
+   }
+  }
  },
  "1o de maio": {
   "planta": "ferradura",
@@ -1127,12 +1180,18 @@
    ]
   },
   "cob": {
-   "comp": 45
+   "comp": 45,
+   "vao": {
+    "ca": 16
+   }
   }
  },
  "estadio etelvino mendonca": {
   "cob": {
-   "comp": 60
+   "comp": 60,
+   "vao": {
+    "ca": 16
+   }
   },
   "marcas": [
    {
@@ -1150,7 +1209,10 @@
  },
  "germano kruger": {
   "cob": {
-   "comp": 60
+   "comp": 60,
+   "vao": {
+    "ca": 16
+   }
   }
  },
  "estadio municipal carlos zamith": {
@@ -1178,6 +1240,23 @@
    "#f2c400",
    "#f2f2f2",
    "#1a1a1a"
+  ],
+  "cob": {
+   "vao": {
+    "ca": 16,
+    "la": 12
+   }
+  },
+  "marcas": [
+   {
+    "tipo": "torres_luz",
+    "n": 6,
+    "vao": 30
+   },
+   {
+    "tipo": "telao",
+    "lado": "fa"
+   }
   ]
  },
  "estadio centenario|Caxias do Sul": {
@@ -1381,6 +1460,65 @@
  "de kuip": {
   "fach": {
    "cor2": "#6b7177"
+  }
+ },
+ "tsentralny stadion profsoyuzov": {
+  "cob": {
+   "vao": {
+    "ca": 16
+   }
+  }
+ },
+ "estadio florencio sola": {
+  "cob": {
+   "vao": {
+    "ca": 16
+   }
+  }
+ },
+ "portman road": {
+  "cob": {
+   "vao": {
+    "ca": 16,
+    "la": 12
+   }
+  }
+ },
+ "estadio julio cesar villagra": {
+  "cob": {
+   "vao": {
+    "ca": 16
+   }
+  }
+ },
+ "bramall lane": {
+  "cob": {
+   "vao": {
+    "ca": 16,
+    "la": 12
+   }
+  }
+ },
+ "villa park": {
+  "cob": {
+   "vao": {
+    "ca": 16,
+    "la": 12
+   }
+  }
+ },
+ "gran parque central": {
+  "cob": {
+   "vao": {
+    "ca": 16
+   }
+  }
+ },
+ "estadio marcelo bielsa": {
+  "cob": {
+   "vao": {
+    "ca": 16
+   }
   }
  }
 }

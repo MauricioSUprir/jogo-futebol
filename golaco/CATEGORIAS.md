@@ -465,7 +465,7 @@
     - as arquibancadas rasas medidas pelo mapa subiram pela capacidade em 23 estádios (dá para as medidas do mapa: os estádios parecem
       menores);
     - 14 estádios sem os pilares e as torres de luz do lado da câmera, que punham uma coluna no meio da cena antes do jogo (dá para os
-      pilares de verdade); conferir os 26 com pilares dos lotes 1 e 2 é uma proposta (~1–2 h);
+      pilares de verdade); os 26 com pilares dos lotes 1 e 2 foram conferidos no #703;
     - a 2ª cor das fachadas de painéis neutra (dá para a cor cheia do clube); o Yankee Stadium como uma ferradura comum (dá para uma
       família "beisebol", ~3–4 h) e a Kingdom Arena com a cobertura total (dá para um "teto fechado", ~2 h);
     - 4 fotos do TM de outro lugar trocadas pela certa; 8 estádios sem foto no TM continuam sem (dá para procurar foto livre, ~1–2 h).
@@ -595,11 +595,43 @@
     - o adversário vê cada mudança na hora, com o aviso "mudou o time" (dá para ele só ver a escalação final, como o técnico que esconde o time);
     - os dois aparelhos conferem que começam o mesmo jogo no 1º lance, sem deixar a saída mais lenta (dá para conferir ainda na tela, mas a saída ficava 3 a 10 vezes mais lenta);
     - falta conferir com dois aparelhos de verdade.
+79. 🏆 A copa da carreira e os pilares dos estádios (#703): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - a copa do Brasil, da Inglaterra, da Itália e da Espanha ganha as 2 datas da final (dá para manter as 8 datas, com a 1ª fase em jogo único);
+    - na Suíça e no Paraguai (12 clubes) a copa tem 8 clubes, e o seu sempre entra (dá para os 12, com 4 folgas na 1ª fase);
+    - a Copa da França não dá vaga continental, como já era (dá para dar uma vaga, como na Alemanha);
+    - em 24 estádios saiu só o pilar ou a torre que ficava no meio da câmera (dá para tirar todos os do lado de cá, ou deixar todos e pôr a câmera na frente deles);
+    - os mastros na frente do nome do estádio da Juventus e do Borussia-Park ficam, porque são a marca deles (dá para abrir um vão).
+80. 🚩 A bandeira na câmera do pré-jogo e a temporada em todos os modos (#704): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - a bandeira que ficaria na frente da câmera não aparece naquela cena (dá para ela abaixar aos poucos, à vista);
+    - uma peça da torcida cobre no máximo 5% da tela, ou 15% nas cenas da torcida (dá para deixar até 10%, com mais profundidade);
+    - na cena da arquibancada de perto o bandeirão continua enchendo a tela em 85 casos, porque ele é o assunto (dá para afastar a câmera ali, ~2 h);
+    - quem treina uma seleção numa liga curta avança até os jogos dela por um botão no fim da temporada do clube (dá para mudar as datas da Copa pelo tamanho da liga, ~4 h, mexendo em todo jogo salvo);
+    - a segunda copa continental dos EUA e do México tem 16 clubes (dá para 32, com clubes de fora, ~2 h).
+81. 🖼️ As imagens que faltavam na edição pro (#705): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - 9 fotos com sinal de cópia não entram, entre elas a do Kaio Jorge (dá para aceitar tudo o que o site de fotos livres aceita);
+    - na dúvida sobre quem está na foto, fica o desenho (dá para deixar as prováveis);
+    - os 3 escudos novos são livres, mas são marcas dos clubes, como os outros da edição pro (dá para usar o escudo desenhado);
+    - o estádio do Olympic Safi no jogo fica em outra cidade; pus a foto do que o nome diz (dá para corrigir o estádio, ~1 h);
+    - o Echeverri e o Charpentier seguem com foto de criança (dá para trocar pela silhueta);
+    - 68 fotos de jogadores que saíram do jogo ficaram guardadas (dá para apagar).
+82. 🔁 A temporada de quem troca de clube e a carreira longa (#706): feito com as escolhas recomendadas. Cada uma tem alternativa:
+    - trocar de clube no meio da temporada recomeça do zero no clube novo, como já era (dá para entrar na data de hoje, com as rodadas passadas simuladas, ~4 h);
+    - a carreira salva com a temporada repetida passa para a seguinte sem envelhecer os jogadores no meio dela (dá para envelhecer e fazer o acesso e a queda ao abrir, ~1 h);
+    - a segunda copa continental paga 40% do prêmio da principal (dá para só registrar, sem dinheiro);
+    - o elenco é completado até 18, com 2 goleiros, de graça (dá para só avisar, ~1 h);
+    - o garoto que entra no lugar de quem se aposenta é do país dele quando o país tem poucos jogadores no jogo (dá para ser sempre do país do clube).
 
 ---
 
 ## ✅ Entregue nesta rodada
 
+- 🔁 Carreira: quem era demitido no fim da temporada e assumia outro time jogava a mesma temporada de novo, e os títulos dela sumiam. Agora começa a seguinte, e as carreiras salvas são acertadas ao abrir (#706)
+- 🌍 Carreira longa (10 temporadas seguidas em 6 ligas): a seleção europeia volta a jogar as Eliminatórias (o adversário não tinha jogadores), a diretoria continua falando com você depois da 1ª temporada, o elenco nunca fica com menos de 18, e todo título aparece no currículo com o clube (#706)
+- 🖼️ Na edição pro, 956 jogadores a mais com foto (Bremer, Gibbs-White, Vicario, Yoane Wissa…), 17 estádios e 4 escudos que faltavam; saíram as fotos que mostravam outra pessoa ou outro estádio, e toda imagem tem o autor e a licença. O que ainda falta não tem foto livre (#705)
+- 🚩 No pré-jogo, nenhuma bandeira colada na câmera: em 188 estádios o pano tapava de um pedaço até a tela inteira na cena do alto, e agora ela só aparece onde não atrapalha (#704)
+- 🌎 A carreira nos EUA e no México, que travava na segunda copa continental, chega ao fim, também na que já está salva. E quem treina uma seleção numa liga curta (Suíça, Paraguai, Uruguai…) joga a Copa do Mundo inteira (#704)
+- 🏆 A copa da carreira na França e na Alemanha com os clubes das duas divisões (32), e a final que faltava: no Brasil, na Inglaterra, na Itália e na Espanha quem passava da semifinal nunca jogava a final; agora joga, também na carreira que já está salva. A carreira na Suíça e no Paraguai, que travava na copa, chega ao fim (#703)
+- 🏟️ No pré-jogo, nenhum pilar nem torre de luz na frente da câmera: em 24 estádios (Villa Park, Bramall Lane, Orlando Scarpelli…) saiu só o do meio, e os outros ficam (#703)
 - 🏆 Na lista de copas do Modo Competição (Total Match), cada país tem uma copa só, com o logo e o nome de verdade: saíram as 7 copas das divisões de baixo, que não existem e apareciam com o "C" genérico e nomes como "Copa"; o logo escuro (como o da Copa do Brasil) ganhou a plaquinha branca para não sumir no fundo (#702).
 - ✏️ No Online 3D dá para mexer no seu time na tela antes do jogo, como fora do online: formação, titulares e tática, até apertar "Pronto" (depois dele, não muda mais); o adversário vê a mudança na hora, os dois aparelhos conferem que vão começar exatamente o mesmo jogo, e no leilão continua valendo a escalação que você salvou na sala (item 107, #701).
 - 🤝 Na compra de jogador do Total Match, o clube nunca mais fecha com você por menos que um concorrente: se outro clube oferece mais, ele pede para você cobrir (o botão "Cobrir" já mostra o valor), o concorrente pode subir de novo até o limite dele, e quem não entra em leilão dá a oferta final uma vez só; depois do "Fechado", os bônus, as parcelas e a troca ficam travados. A tela ficou arrumada (o pagamento numa linha, a fala do clube sem itálico) e, no tema claro, o botão marcado dos seletores ficou legível em todo o TM (#700).

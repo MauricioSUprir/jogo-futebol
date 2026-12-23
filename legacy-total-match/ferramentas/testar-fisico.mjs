@@ -11,15 +11,22 @@
      F5 as distribuições de quem sorteia: a média e o dp por posição (descontada a liga) contra a tabela do data.js; a tabela
         contra os jogadores reais do arquivo (de onde ela foi medida); o mundo inteiro contra as metas da literatura
      F6 o mundo só muda na altura e no peso: o mesmo data.js com o sorteio uniforme de antes no lugar do novo (as duas
-        edições; também com o clube criado da carreira e o Editor) — e, com o git (ou --base <pasta do TM>), contra a main
+        edições; também com o clube criado da carreira e o Editor); e o mundo só muda DE PROPÓSITO: jogador por jogador (com a
+        altura e o peso), clubes, ligas e seleções iguais à referência gravada (dados/mundo-ref.json, um resumo por liga)
      F7 o pedido do 3D: o tm3d.js manda look.height = altura/100 e look.build = (IMC − 20)/6
    Uso: node ferramentas/testar-fisico.mjs [--base <pasta do TM de antes>] [-v]
-   (sem --base: a origin/main pelo git, quando houver; sem git, o F6 compara só com o sorteio de antes) */
+        node ferramentas/testar-fisico.mjs --gravar-mundo
+   --gravar-mundo: regrava a referência do F6 com o mundo de AGORA e diz as ligas que mudaram — só quando a mudança é de
+   propósito (um jogador corrigido no PRO_SQUADS, um elenco novo, o assets/fisico.js refeito), e contar no PR. Se outro PR mudou
+   o data.js, o assets/fisico.js ou o viverde.js no meio do caminho: depois da junção, regravar de novo (a referência é do mundo
+   junto, não de um dos dois). --base: quem mudou em relação a outra pasta do TM (sem ela, a origin/main pelo git, só quando a
+   referência reprova: os nomes de quem mudou) */
 import fs from "node:fs";
 import vm from "node:vm";
 import path from "node:path";
 import zlib from "node:zlib";
 import os from "node:os";
+import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
@@ -77,6 +84,53 @@ function proSquads(raiz) {
 const ms = a => { const m = a.reduce((s, x) => s + x, 0) / a.length; return [m, Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / a.length)]; };
 const imc = p => p.weight / (p.height / 100) ** 2;
 const sem = o => JSON.stringify(o, (k, v) => (k === "height" || k === "weight") ? undefined : v);
+
+/* ---------- a referência do mundo (F6): um resumo por liga das duas edições ---------- */
+const REF_MUNDO = path.join(RAIZ, "ferramentas/dados/mundo-ref.json");
+const sha = (t, n = 64) => crypto.createHash("sha256").update(t).digest("hex").slice(0, n);
+// {jogadores, clubes, sha256 (o mundo inteiro), partes: {clubes, ligas, selecoes, "<liga>": ...}}: cada parte de jogadores com
+// dois resumos "<sem a altura e o peso>.<a altura e o peso>" — diz o que mudou, não só onde
+function resumoMundo(W) {
+  const porLiga = {}, partes = {};
+  for (const k of Object.keys(W.playersById)) {
+    const p = W.playersById[k], c = p.clubId && W.clubsById[p.clubId], l = c ? c.leagueId : "sem clube";
+    (porLiga[l] = porLiga[l] || [[], []])[0].push(k + sem(p));
+    porLiga[l][1].push(k + ":" + p.height + ":" + p.weight);
+  }
+  partes.clubes = sha(JSON.stringify(W.clubs), 12); partes.ligas = sha(JSON.stringify(W.leagues), 12); partes["seleções"] = sha(JSON.stringify(W.nations), 12);
+  for (const l of Object.keys(porLiga).sort()) partes[l] = sha(porLiga[l][0].join("\n"), 12) + "." + sha(porLiga[l][1].join("\n"), 12);
+  return { jogadores: Object.keys(W.playersById).length, clubes: W.clubs.length, sha256: sha(JSON.stringify(partes)), partes };
+}
+// as partes diferentes entre dois resumos, em texto
+function mudou(a, b) {
+  const out = [];
+  for (const k of new Set([...Object.keys(a.partes), ...Object.keys(b.partes)])) {
+    const x = a.partes[k], y = b.partes[k];
+    if (x === y) continue;
+    const [x0, x1] = (x || "").split("."), [y0, y1] = (y || "").split(".");
+    out.push(!x ? `${k} (nova)` : !y ? `${k} (saiu)` : x1 && x0 === y0 && x1 !== y1 ? `${k} (só a altura ou o peso)` : k);
+  }
+  return out;
+}
+function gravarMundo() {
+  let de = "", velha = null;
+  try { de = execFileSync("git", ["rev-parse", "--short=8", "HEAD"], { cwd: RAIZ, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch (e) { /* sem git */ }
+  try { velha = JSON.parse(fs.readFileSync(REF_MUNDO, "utf8")); } catch (e) { /* a primeira vez */ }
+  const ref = {
+    sobre: "O mundo do TM (js/data.js + js/viverde.js + assets/fisico.js) nas duas edições: o resumo (sha256) por liga — os jogadores sem a altura e o peso, ponto, a altura e o peso — e o dos clubes, das ligas e das seleções (testar-fisico.mjs, bloco F6). Regravar só com mudança DE PROPÓSITO no mundo, e dizer no PR: node ferramentas/testar-fisico.mjs --gravar-mundo",
+    de: de ? `depois de ${de}` : "gravada sem o git", edicoes: {}
+  };
+  for (const ed of ["pro", "public"]) {
+    const r = ref.edicoes[ed] = resumoMundo(carrega(RAIZ, ed).TM.data.world()), v = velha && velha.edicoes && velha.edicoes[ed];
+    const m = v ? mudou(v, r) : null;
+    console.log(`${ed}: ${r.jogadores} jogadores, ${r.clubes} clubes — ${!m ? "referência nova" : m.length ? "mudou: " + m.join(", ") : "igual à de antes"}`);
+  }
+  fs.mkdirSync(path.dirname(REF_MUNDO), { recursive: true });
+  fs.writeFileSync(REF_MUNDO, JSON.stringify(ref, null, 1) + "\n");
+  console.log("gravado: " + path.relative(RAIZ, REF_MUNDO));
+  return 0;
+}
+if (args.includes("--gravar-mundo")) process.exit(gravarMundo());
 
 /* ---------- placar ---------- */
 let falhas = 0;
@@ -255,51 +309,56 @@ bloco("F5", "as distribuições por posição: o sorteio contra a tabela, a tabe
 });
 
 /* ======================================================== F6 ======================================================== */
-bloco("F6", "o mundo só muda na altura e no peso (o rng anda igual)", (ok, nota) => {
+bloco("F6", "o mundo só muda na altura e no peso (o rng anda igual) e só muda de propósito (a referência gravada)", (ok, nota) => {
   const store = { customClub: { slotClubId: "br-3", name: "Meu Clube", short: "MEU", level: 70, nation: "Brazil" },
     edits: { created: [{ clubId: "br-5", name: "Criado Um", pos: "FW", overall: 72, age: 20 }, { clubId: "en-2", name: "Criado Dois", pos: "GK", overall: 70, age: 30 }] } };
-  const compara = (rot, A, B, alturaIgual) => {
-    let dif = 0, difH = 0;
+  const compara = (rot, A, B) => {
+    let dif = 0;
     ok(Object.keys(A.playersById).join() === Object.keys(B.playersById).join(), `${rot}: outros jogadores`);
     for (const k of Object.keys(A.playersById)) {
       if (sem(A.playersById[k]) !== sem(B.playersById[k]) && ++dif <= 3) ok(false, `${rot}: ${k} mudou fora da altura/peso`);
-      if (alturaIgual && (A.playersById[k].height !== B.playersById[k].height || A.playersById[k].weight !== B.playersById[k].weight) && ++difH <= 3) ok(false, `${rot}: ${k} altura/peso diferentes`);
     }
     ok(dif === 0, `${rot}: ${dif} jogadores mudaram fora da altura/peso`);
     ok(sem(A.clubs) === sem(B.clubs) && sem(A.leagues) === sem(B.leagues) && sem(A.nations) === sem(B.nations), `${rot}: clubes, ligas ou seleções mudaram`);
     return Object.keys(A.playersById).length;
   };
   let n = 0;
-  const antes = {};
   for (const ed of ["pro", "public"]) for (const [nomeSt, st] of [["", {}], [" com o clube criado e o Editor", store]]) {
     const A = carrega(RAIZ, ed, { store: st, troca: sorteioDeAntes }).TM.data.world();
     const B = nomeSt ? carrega(RAIZ, ed, { store: st }).TM.data.world() : MUNDO[ed];
-    n += compara(`${ed}${nomeSt} × o sorteio de antes`, A, B, false);
-    if (!nomeSt) antes[ed] = A;
+    n += compara(`${ed}${nomeSt} × o sorteio de antes`, A, B);
     // o sorteio de antes era uniforme 168–196 / 62–92 (o teste testa o que diz: a troca pegou)
     const hs = Object.values(A.playersById).filter(p => !String(p.id).startsWith("vvd")).map(p => p.height);
     ok(Math.min(...hs) >= 168 && Math.max(...hs) <= 196, `${ed}: o "sorteio de antes" não é o uniforme 168–196`);
   }
-  // contra a main (o data.js de antes de verdade): pelo --base ou pelo git
+  // o mundo só muda DE PROPÓSITO: a referência gravada (o CI não tem a main: o checkout é raso)
+  let ref = null, reprovou = false;
+  try { ref = JSON.parse(fs.readFileSync(REF_MUNDO, "utf8")); } catch (e) { ok(false, "sem a referência " + path.relative(RAIZ, REF_MUNDO) + " (gravar: --gravar-mundo)"); }
+  if (ref) for (const ed of ["pro", "public"]) {
+    const r = resumoMundo(MUNDO[ed]), v = ref.edicoes[ed], m = mudou(v, r);
+    if (r.sha256 === v.sha256 && r.jogadores === v.jogadores && r.clubes === v.clubes) continue;
+    reprovou = true;
+    ok(false, `${ed}: o mundo mudou (${v.jogadores} → ${r.jogadores} jogadores) em ${m.length} parte(s): ${m.slice(0, 12).join(", ")}${m.length > 12 ? "…" : ""}`);
+  }
+  if (reprovou) ok(false, "se foi de propósito (um jogador corrigido, um elenco novo, o assets/fisico.js refeito ou a junção com outro PR que mexeu nele): node ferramentas/testar-fisico.mjs --gravar-mundo, e dizer no PR");
+  nota(`${n} jogadores comparados com o sorteio de antes${ref && !reprovou ? `; as duas edições iguais à referência gravada (${ref.de})` : ""}`);
+  // quem mudou, pelo nome: a pasta do --base ou, com a referência reprovada, a origin/main pelo git (só informa)
   let base = opt("--base", null), tmp = null;
-  if (!base) {
+  if (!base && reprovou) {
     try {
       const raizGit = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: RAIZ, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
       const rel = path.relative(raizGit, RAIZ);
       tmp = fs.mkdtempSync(path.join(os.tmpdir(), "fisico-main-"));
-      fs.mkdirSync(path.join(tmp, "js"));
-      for (const f of ["js/rng.js", "js/data.js", "js/viverde.js"]) fs.writeFileSync(path.join(tmp, f), execFileSync("git", ["show", `origin/main:${rel}/${f}`], { cwd: RAIZ, encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }));
+      for (const d of ["js", "assets"]) fs.mkdirSync(path.join(tmp, d));
+      for (const f of ["js/rng.js", "js/data.js", "js/viverde.js", "assets/fisico.js"]) fs.writeFileSync(path.join(tmp, f), execFileSync("git", ["show", `origin/main:${rel}/${f}`], { cwd: RAIZ, encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }));
       base = tmp;
     } catch (e) { base = null; }
   }
-  if (base) {
-    for (const ed of ["pro", "public"]) {
-      const M = carrega(base, ed, { fisico: false }).TM.data.world();
-      n += compara(`${ed} × a main`, M, MUNDO[ed], false);
-      compara(`${ed} × a main (o sorteio de antes = o da main)`, M, antes[ed], true);
-    }
-    nota(`${n} jogadores comparados; contra a main ${opt("--base", null) ? "(--base)" : "(git origin/main)"} também`);
-  } else nota(`${n} jogadores comparados; sem a main (sem git nem --base)`);
+  if (base) for (const ed of ["pro", "public"]) {
+    const M = carrega(base, ed, { fisico: fs.existsSync(path.join(base, "assets/fisico.js")) }).TM.data.world().playersById, A = MUNDO[ed].playersById, dif = [];
+    for (const k of new Set([...Object.keys(M), ...Object.keys(A)])) if (JSON.stringify(M[k]) !== JSON.stringify(A[k])) dif.push(!M[k] ? `+ ${A[k].name}` : !A[k] ? `− ${M[k].name}` : M[k].name !== A[k].name ? `${M[k].name} → ${A[k].name}` : A[k].name);
+    nota(`${ed} × ${tmp ? "a origin/main" : base}: ${dif.length ? `${dif.length} jogadores diferentes (${dif.slice(0, VERBOSO ? 60 : 8).join(", ")}${dif.length > 8 ? "…" : ""})` : "igual"}`);
+  }
   if (tmp) fs.rmSync(tmp, { recursive: true, force: true });
 });
 

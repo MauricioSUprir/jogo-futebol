@@ -23,8 +23,13 @@ cd legacy-total-match
 node ferramentas/fisico/listar.mjs <pasta de trabalho>              # os jogadores reais do mundo pro + os QIDs dos créditos
 python3 ferramentas/fisico/buscar.py <pasta de trabalho> --validar  # o Wikidata (~20 min da 1ª vez; as respostas ficam em <pasta>/bruto)
 python3 ferramentas/fisico/gerar.py <pasta de trabalho>             # grava assets/fisico.js e mostra cobertura e precisão
+node ferramentas/testar-fisico.mjs --gravar-mundo                   # a referência do mundo (F6), que mudou de propósito
 node ferramentas/testar-fisico.mjs                                  # o teste
 ```
+
+Toda mudança de propósito no mundo do TM (um jogador corrigido no `PRO_SQUADS`, este arquivo refeito) regrava a referência
+`ferramentas/dados/mundo-ref.json` com o `--gravar-mundo`, que diz as ligas que mudaram: contar no PR. Dois PRs que mexem no
+mundo: regravar de novo depois da junção.
 
 O `buscar.py` faz lotes (150 nomes, 400 itens, 25 buscas) com 1,5 s entre eles, User-Agent genérico (nenhum nome nem
 e-mail de ninguém) e PARA no 403/407/429, sem repetir. As respostas ficam em cache: rodar de novo não baixa outra vez.
@@ -113,4 +118,5 @@ As médias batem com a literatura:
 
 A conta usa os MESMOS dois sorteios do rng do mundo que o sorteio de antes (`R.int(rng, 168, 196)` e
 `R.int(rng, 62, 92)`): o 1º vira a altura pela inversa da normal, o 2º o IMC; o peso = IMC × altura² (52–105 kg). O resto
-do mundo (atributos, idades, nomes, o leilão) sai igual, número por número — o `testar-fisico.mjs` F6 confere.
+do mundo (atributos, idades, nomes, o leilão) sai igual, número por número — o `testar-fisico.mjs` F6
+confere, e também que o mundo inteiro é o da referência gravada (só muda de propósito).

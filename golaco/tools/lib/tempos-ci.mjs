@@ -111,6 +111,7 @@ export const TEMPOS_NODE = {
   'teste-identidade.mjs': 1,
   'teste-estadio-forma.mjs': 1,
   'teste-estadio-generico.mjs': 195, // item 69: a grade das cadeiras nos lugares (+~0,15 s por estádio); lote 2 do item 55: 238 casos, medido 131 s aqui com a máquina carregada (eram 110); lote 3: 350 casos, 141 s aqui com a carga em 27; lote 4: 466 casos, 156 s aqui com a carga em 10–15; lote 5: 529 casos, 145 s aqui com a carga em 7
+  'teste-torcida-na-lente.mjs': 125, // item 149 (medido: 98 s aqui com outro processo; 525 plantas, com e sem clássico)
   'teste-sombra-estadio.mjs': 70, // item 46 (medido: ~25 s aqui com outro teste rodando; 29 estádios × 900 pontos com o raio até o sol); lote 2 do item 55: a amostra cresce com a base (51 s aqui com a máquina carregada); lote 3: 345 formas, 43 s aqui com a carga em 10; lote 4: 462 formas, 48 s; lote 5: 524 formas, 61 s aqui com a carga em 8–10
   'teste-cadeiras.mjs': 30, // item 69 (estimado: ~20 s aqui sozinho; as 104 genéricas)
   'teste-cadeiras-estadios.mjs': 175, // item 69, PR 4 (medido: 33 s aqui com 3 linhas de execução — ocupa 3 vagas; ~70 s numa só); lote 2 do item 55: 232 genéricas (eram 104), 170 s aqui com a máquina carregada; lote 3: 345 genéricas, 94 s aqui com a carga em 11 (× 1,48 as plantas); lote 4: 462 genéricas, 131–163 s aqui com a carga em 8–15; lote 5: 523 genéricas, 116 s aqui com a carga em 7–10

@@ -487,7 +487,7 @@
       listWrap.innerHTML = "";
       var q = (search.value || "").trim().toLowerCase();
       if (source === "nation") {
-        var nats = TM.data.world().nations.slice().filter(function (n) { return !q || n.name.toLowerCase().indexOf(q) >= 0; })
+        var nats = TM.comp.selecoes().filter(function (n) { return !q || n.name.toLowerCase().indexOf(q) >= 0; })
           .sort(function (a, b) { return TM.comp.natRating(b.id) - TM.comp.natRating(a.id); });
         nats.forEach(function (n) { listWrap.appendChild(row(TM.img.nationImg(n, "tp-crest"), n.name, TM.comp.natRating(n.id), n.id)); });
         if (!nats.length) listWrap.appendChild(el("p", { class: "intro-text", text: "Nenhuma seleção encontrada." }));

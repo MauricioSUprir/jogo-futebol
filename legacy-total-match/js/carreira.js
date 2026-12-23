@@ -23,6 +23,7 @@
     if (!h) return 0;
     var w = 0;
     if (h.contChampion) w += 26;      // continental vale muito
+    if (h.cont2Champion) w += 11;     // a segunda continental: mais que a copa, menos que a liga
     if (h.leagueChampion) w += 14;
     if (h.cupChampion) w += 8;
     if (h.leaguePos === 2) w += 5;

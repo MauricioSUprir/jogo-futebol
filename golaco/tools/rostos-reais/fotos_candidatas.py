@@ -29,7 +29,7 @@ from mediapipe.tasks.python import vision
 cred, modelo, REF, saida = sys.argv[1:5]
 ALVOS = sys.argv[5:]
 os.makedirs(os.path.join(saida, 'cache'), exist_ok=True)
-UA = 'GolacoRostos/1.0 (busca de fotos livres; python-urllib)'
+UA = 'BuscaDeFotosLivres/1.0 (python-urllib)'
 CW = 'https://commons.wikimedia.org/wiki/'
 LIVRES = re.compile(r'^(cc0|cc[ -]by(-sa)?( \d\.\d)?( [a-z]{2,3})?|public domain|pd.*|attribution.*|gfdl.*|fal)$', re.I)
 DOC = re.compile(r'passaporte|passport|visa\b|application|documento|carteira|identidade', re.I)

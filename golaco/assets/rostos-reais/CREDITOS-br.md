@@ -18,7 +18,6 @@ CREDITOS-imagens.md).
 - `br-atletico-mineiro__reinier` (Reinier) — Real Madrid — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AReinier_2020.png — 2020
 - `br-atletico-mineiro__renan-lodi` (Renan Lodi) — Anna Nessie — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AATL-Madrid-Lokomotiv001-Lodi.jpg — 2019
 - `br-atletico-mineiro__vitor-hugo` (Vitor Hugo) — beIN SPORTS Türkiye — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AVitor_Hugo_Franchescoli_de_Souza_%282020-21_S%C3%BCper_Lig%29_-_Resim1.png — 2021
-- `br-bahia__caio-alexandre` (Caio Alexandre) — Lega Pallavolo Serie A — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ACaio_Alexandre_De_Oliveira_%28Legavolley_2019%29.jpg — 2019
 - `br-bahia__jean-lucas` (Jean Lucas) — Steffen Prößdorf — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3A20191002_Fu%C3%9Fball%2C_M%C3%A4nner%2C_UEFA_Champions_League%2C_RB_Leipzig_-_Olympique_Lyonnais_by_Stepro_StP_0019-2.jpg — 2019
 - `br-bahia__luiz-gustavo` (Luiz Gustavo) — TV Central do Timão — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3ALuiz-gustavo-bahia-entrevista-2023.png — 2023
 - `br-botafogo__cristian-medina` (Cristian Medina) — Argentina.gob.ar — CC BY 4.0 — https://commons.wikimedia.org/wiki/File%3ACristian_Medina%2C_2024_Summer_Olympics.jpg — 2024

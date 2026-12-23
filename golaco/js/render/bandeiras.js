@@ -168,10 +168,11 @@ export function criarBandeiras(cena, opc = {}) {
   const cont = {};
   const Q = ['baixa', 'media', 'alta'];
   let fi = 0, bi = 0;
+  const trechos = [];   // de cada bandeira de mastro [1º vértice, quantos]: bandeiras-lente.js
   for (let k = 0; k < Q.length; k++) {
     const q = Q[k];
     for (; fi < B.faixas[q]; fi++) faixa(lFaixas[fi]);
-    for (; bi < B.bandeiras[q]; bi++) bandeira(lBand[bi]);
+    for (; bi < B.bandeiras[q]; bi++) { const v = pos.length / 3; bandeira(lBand[bi]); trechos.push([v, pos.length / 3 - v]); }
     if (k === 0) for (const b of lBand2) if (!b.vazio) bandeirao(b);
     cont[q] = pos.length / 3;
   }
@@ -200,7 +201,7 @@ export function criarBandeiras(cena, opc = {}) {
   cena.add(mesh);
   let qualidade = null;
   const api = {
-    mesh, uniforms: uni,
+    mesh, uniforms: uni, lista: lBand, trechos,
     contagem: { faixas: B.faixas, bandeiras: B.bandeiras, vertices: cont },
     /** festa (festa.js) e t no relógio dela (emocao.t). */
     atualizar(festa, t) {
