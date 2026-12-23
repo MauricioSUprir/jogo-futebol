@@ -69,7 +69,7 @@ const SO_TM_PRO_ARQ = ['js/estadio-planta.js', 'js/render/estadio-real.js', 'js/
 // inicial e sem pré-carga (a página sem ?tm não o pede nunca)
 // (02/12) o Estádio Total Match (render/identidade-pagina.js por import(), só com ?tm e o estádio do TM): a planta genérica e o
 // desenho dela, a forma e o desenho do TM e a marca grande (item 136: a marca em WebP, com o PNG de reserva; o símbolo também)
-const SO_TM_ARQ = ['js/tm-fotos.js', 'js/estadio-tm.js', 'js/render/estadio-tm.js', 'js/estadio-generico.js', 'js/render/estadio-generico.js', 'assets/tm/logo.png',
+const SO_TM_ARQ = ['js/tm-fotos.js', 'js/estadio-tm.js', 'js/render/estadio-tm.js', 'js/estadio-generico.js', 'js/render/estadio-generico.js', 'js/render/bandeiras-lente.js', 'assets/tm/logo.png',
   'assets/tm/logo.webp', 'assets/tm/simbolo.png', 'assets/tm/simbolo.webp'];
 // a bola parada no estilo FIFA (render/bola-parada.js e o plano da câmera, render/plano-bola-parada.js do item 66): chega na
 // 1ª bola parada da partida (main.js carregarBP), sem pré-carga — nunca no download inicial
