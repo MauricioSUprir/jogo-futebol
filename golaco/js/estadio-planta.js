@@ -20,7 +20,7 @@
 // Contas por ÂNGULO POLAR θ = atan2(z, x): cada fileira é a interpolação RADIAL entre a 1ª e a última (r = rF + s·(rB
 // − rF)), então os corredores são radiais (os 60 vomitórios) e a conta inversa (ponto → fileira) é O(1) por tabela.
 import { ESTADIO, CAMPO } from './config.js';
-import { criarGradeAnel } from './render/cadeiras-dados.js';
+import { criarGradeAnel } from './render/cadeiras-anel.js';
 
 const RAD = Math.PI / 180;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);

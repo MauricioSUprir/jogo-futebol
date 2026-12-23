@@ -5,7 +5,8 @@
 // Metas:
 //  D0 a tabela (config.js DIFICULDADE): os 4 níveis; o Normal vazio; toda chave de um nível na lista branca, existindo no
 //     objeto que ela cobre com o mesmo significado, e os sentidos permitidos (le ≥ IA_DEFESA.livre.le, erro ≥ 1, reacaoGoleiro
-//     ≥ GOLEIRO.reacao, engaja inteiro em [−10, +16] — item 116: a bola recuperada mais alta no Difícil e no Lenda).
+//     ≥ GOLEIRO.reacao, engaja inteiro em [−10, +16] — item 116: a bola recuperada mais alta no Difícil e no Lenda; retomada só no
+//     Difícil e no Lenda, e nela o condutor nunca mais solto que na IA × IA).
 //  D1 o portão: com {dificuldade: 'lenda'}, nivelContra não-nulo em 0 passos na demo do Node (2 sementes × 2 tempos de 1 min,
 //     com as cobranças), com dois humanos (o criarPartida não escreve o campo) e com o travado do Total Match expulso; contra o
 //     roteiro, nivelContra(m, 0) sempre null e nivelContra(m, 1) não-nulo em ≥ 95% dos passos.
@@ -25,9 +26,9 @@
 //     No Normal e no Lenda o D5 usa 16 sementes (--sementes-d5; as do CI e mais 8, só para ele): o ponto 1,15 fica ~3% abaixo da razão medida (1,18–1,21 em 256 partidas por nível) e as 8 sementes reprovavam por amostra (#670: 0,77 [0,65–0,93] no PR e 1,44 na main, com 1,20 × 1,18 nas sementes 9–72).
 //  D6 o inverso na pessoa: os chutes do time da pessoa, Fácil > Lenda PROVADO; no --completo, os vizinhos sem provar o lado
 //     errado (Difícil e Lenda deixam a pessoa chutar o mesmo; com 32 partidas o lado errado sai "provado" por sorteio).
-//  D7 (só --completo, a medida do dono, FORA do CI e não é passo antes do merge: 16 sementes × 4 roteiros = 64 partidas por nível)
-//     TODOS os degraus vizinhos PROVADOS nos botes (D4) e no xG da IA (D5). (Item 116, 13/12: com a tabela nova reprova só no xG
-//     Normal < Difícil — 1,14 [0,94–1,38] nas sementes 1–16 e 0,89 [0,76–1,04] nas 17–32; PESQUISA-DIFICULDADE.md §13.)
+//  D7 (só --completo, a medida do dono, FORA do CI e não é passo antes do merge: 32 sementes × 4 roteiros = 128 partidas por
+//     nível) TODOS os degraus vizinhos PROVADOS nos botes (D4) e no xG da IA (D5). (Até a 1ª parte do item 116 eram 16 sementes e
+//     reprovava no xG Normal < Difícil: 1,01 [0,89–1,14] em 128 partidas; PESQUISA-DIFICULDADE.md §13 e §14.)
 //  D8 guardas: as faltas da IA no Lenda ≤ 1,8× as do Normal (reprova quando PROVA acima); informativos por nível (a tabela):
 //     chutes e chutes de até 20 m da IA, xG da pessoa, V/E/D, pênaltis da IA, posse, o 1º defensor 0,5 s e 1 s depois do domínio
 //     da pessoa e quem contém (ramo 'contem') e o vai e volta do condutor da IA (a definição do lib/corrida-medidas.mjs: a direção
@@ -35,17 +36,22 @@
 //  D9 o RESULTADO: os gols da IA (razão) e o saldo da pessoa (diferença por partida) — nenhum lado ERRADO provado em nenhum par da
 //     ordem (gol é raro: com 32 partidas o ± é do tamanho do degrau); no --completo, gols da IA Fácil < Lenda e saldo da pessoa
 //     Fácil > Lenda PROVADOS.
+//  D10 o ATAQUE depois da bola recuperada (item 116, 2ª parte; DIFICULDADE.retomada): de cada bola que a IA recupera em jogo
+//     corrido a partir de 10 m atrás do meio nas partidas do Normal, a MESMA posse continua, do mesmo estado, no Normal, no Difícil
+//     e no Lenda (até 8 s, a bola parada ou a bola voltar para a pessoa): o Difícil e o Lenda levam a bola MAIS PARA A FRENTE que
+//     o Normal, PROVADO (o avanço máximo, em m por posse); as chances (xG por posse) sem o lado errado provado e, no --completo,
+//     PROVADAS. O par tira o sorteio da partida: com 32 partidas separa o que as partidas inteiras só separam com 128.
 // "PROVADO": o bootstrap PAREADO e estratificado por roteiro (as mesmas sementes nos dois níveis comparados, reamostradas
 // juntas, 2000×; unilateral 95%) — a razão A/B com o percentil 95 abaixo de 1 (A < B) ou o 5 acima de 1 (A > B). As partidas
 // são de 2 × --min minutos (padrão 4), o time 0 = a pessoa roteirizada (tools/lib/humano-roteiro.mjs), o time 1 = a IA.
 //
 //   node tools/teste-dificuldade.mjs                       (CI: 4 níveis × 4 roteiros × 8 sementes = 128 partidas + 64 do D5)
-//   node tools/teste-dificuldade.mjs --completo            (16 sementes: 256 partidas; a medida do dono, fora do CI)
+//   node tools/teste-dificuldade.mjs --completo            (32 sementes: 512 partidas, ~35 min com 2 processos; a medida do dono)
 //   node tools/teste-dificuldade.mjs --niveis normal,lenda --sementes 4 --sem0 1001 --par 2
 //   node tools/teste-dificuldade.mjs --so portao           (só D0–D3, rápido; --so medida: só D0 e D4–D8, a triagem)
 //   node tools/teste-dificuldade.mjs --set DIFICULDADE.lenda.boteIA.chancePorPasso=0.2   (triagem; antes de carregar a lógica)
 //   node tools/teste-dificuldade.mjs --json saida.json [--normal-de outra.json]   (guarda as partidas; reaproveita as do Normal)
-//   node tools/teste-dificuldade.mjs --completo --de s1-8.json,s9-16.json --so medida   (o D7 com partidas já jogadas)
+//   node tools/teste-dificuldade.mjs --completo --de s1-16.json,s17-32.json --so medida   (o D7 com partidas já jogadas)
 //   node tools/teste-dificuldade.mjs --js <pasta>          (outra lógica: a base 8871b09d REPROVA)
 //   node tools/teste-dificuldade.mjs --base <pasta js>     (D2 também contra a base)
 // Sai com código 1 se alguma meta reprovar.
@@ -61,7 +67,7 @@ const arg = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] :
 const JS = path.resolve(arg('--js', path.join(AQUI, '../js')));
 const BASE_JS = arg('--base', null) ? path.resolve(arg('--base')) : null;
 const COMPLETO = args.includes('--completo');
-const NSEM = +arg('--sementes', COMPLETO ? 16 : 8);
+const NSEM = +arg('--sementes', COMPLETO ? 32 : 8);
 // (o D5 no Normal e no Lenda: pelo menos 16 sementes — as partidas a mais entram SÓ nele; os outros itens e a tabela seguem com NSEM)
 const NSEM_D5 = Math.max(NSEM, +arg('--sementes-d5', 16));
 const NIVEIS_D5 = ['normal', 'lenda'];
@@ -106,10 +112,34 @@ async function carregar(js) {
 }
 
 // --------------------------------------------------------------------------------------- tarefas (processo filho)
+/**
+ * D10: a MESMA bola recuperada continua, do mesmo estado, em cada nível de RET_NIVEIS: o avanço máximo da bola com a IA (m) e o xG
+ * dos chutes dela até a posse acabar (a bola com a pessoa, a bola parada) ou RET_S s.
+ */
+const RET_NIVEIS = ['normal', 'dificil', 'lenda'], RET_U = -10, RET_S = 8, RET_ESPERA = 120;
+function continua(L, m0, st0, rot, u0, R) {
+  const { C, P, M, H, IAA } = L;
+  for (const nv of RET_NIVEIS) {
+    const m = structuredClone(m0), st = structuredClone(st0), r = (R[nv] ??= { n: 0, avanco: 0, xg: 0, chutou: 0 });
+    if (nv === 'normal') delete m.dificuldade; else m.dificuldade = nv;
+    let um = u0, chutou = 0;
+    for (let i = 0; i < RET_S * 60 && m.partida.estado === 'jogo'; i++) {
+      for (const e of P.passoPartida(m, H.entradaRoteiro(m, M, C.BOTAO, st, rot)) ?? []) {
+        const q = e.id != null ? m.jogadores.find(o => o.id === e.id) : null;
+        if (q && q.time === 1 && M.ehChute(m, e)) { r.xg += IAA.chanceDeGol(M.uDe(m, 1, m.bola.p.x), M.wDe(m, 1, m.bola.p.z)); chutou = 1; }
+      }
+      const d = M.donoDaBola(m);
+      if ((m.parada && !m.parada.rolou) || m.foraDesde != null || m.golTick != null || (d && d.time === 0)) break;
+      if (d) um = Math.max(um, M.uDe(m, 1, m.bola.p.x));
+    }
+    r.n++; r.avanco += um - u0; r.chutou += chutou;
+  }
+}
+
 const estadoRot = sem => ({ s: (sem * 2654435761) >>> 0 || 1, carga: null, id: -1, desde: 0, espera: 0 });
 
-/** Uma partida de 2 × MIN min contra o roteiro `rot`, com o nível `nivel` (o Normal: sem a opção). */
-function jogo(L, sem, rot, nivel, min) {
+/** Uma partida de 2 × MIN min contra o roteiro `rot`, com o nível `nivel` (o Normal: sem a opção); com `ret`, as posses do D10. */
+function jogo(L, sem, rot, nivel, min, ret = false) {
   const { C, P, M, H, IAA } = L;
   const m = P.criarPartida({ semente: sem, minutosPorTempo: min, ...(nivel !== 'normal' ? { dificuldade: nivel } : {}) });
   const st = estadoRot(sem);
@@ -122,6 +152,9 @@ function jogo(L, sem, rot, nivel, min) {
   let domId = -1, domTick = 0;
   const N = Math.round(2 * min * 3600) + 9000;
   const porId = new Map(m.jogadores.map(j => [j.id, j]));
+  // (D10: quem teve a bola por último em jogo corrido e o tick da última bola recuperada medida)
+  let antes = null, ultRet = -Infinity;
+  if (ret) R.ret = {};
   // vai e volta do condutor da IA (a definição do corrida-medidas): o rumo da velocidade a cada 5 ticks, por condutor
   let hist = [], idH = -1, bloqueado = -1;
   for (let i = 0; i < N; i++) {
@@ -141,7 +174,15 @@ function jogo(L, sem, rot, nivel, min) {
     }
     if (m.partida.estado === 'fim') break;
     const rolando = m.partida.estado === 'jogo' && !(m.parada && !m.parada.rolou) && m.foraDesde == null && m.golTick == null;
-    if (!rolando) { idH = -1; domId = -1; continue; }
+    if (!rolando) { idH = -1; domId = -1; antes = null; continue; }
+    if (ret) {
+      const d = M.donoDaBola(m);
+      if (d) {
+        const u = M.uDe(m, 1, m.bola.p.x);
+        if (d.time === 1 && antes === 0 && d.posicao !== 'GOL' && m.naMao == null && u >= RET_U && m.tick - ultRet > RET_ESPERA) { ultRet = m.tick; continua(L, m, st, rot, u, R.ret); }
+        antes = d.time;
+      }
+    }
     R.rol++;
     const tb = M.timeComBola(m);
     if (tb === 0) R.posseP++; else if (tb === 1) R.posseIA++;
@@ -209,7 +250,7 @@ if (args[0] === '--filho') {
   const LB = BASE_JS ? await (async () => { const imp = f => import(pathToFileURL(path.join(BASE_JS, f)).href); return { C: await imp('config.js'), P: await imp('partida.js'), S: await imp('sim.js'), T: await imp('tatica.js'), M: L.M, H: L.H }; })() : null;
   process.on('message', t => {
     let r;
-    if (t.tipo === 'jogo') r = jogo(L, t.sem, t.rot, t.nivel, t.min);
+    if (t.tipo === 'jogo') r = jogo(L, t.sem, t.rot, t.nivel, t.min, t.ret);
     else r = hashes(t.base ? LB : L, t);
     process.send({ id: t.id, r }, () => {});
   });
@@ -265,6 +306,10 @@ async function principal() {
       'utilidade.chuteLonge': () => C.IA_ATAQUE.utilidade.chuteLonge,
       le: () => C.IA_DEFESA.livre.le, erroChute: () => 1, contencao: () => C.IA_DEFESA.contencao,
       'contrapressao.s': () => C.IA_DEFESA.contrapressao?.s, 'contrapressao.max': () => C.IA_DEFESA.contrapressao?.max,
+      'retomada.campo': () => 0, 'retomada.s': () => 0,
+      'retomada.contra.atras': () => C.IA_ATAQUE.contra?.atras,
+      ...Object.fromEntries(['posseRetomada', 'magConduz', 'correrLivre'].map(k => [`retomada.utilidade.${k}`, () => C.IA_ATAQUE.utilidade[k]])),
+      ...Object.fromEntries(['campoMin', 'recarga', 'max', 'vCondutor'].map(k => [`retomada.corridas.${k}`, () => C.IA_ATAQUE.corridas[k]])),
     };
     const prob = [];
     if (!D) prob.push('sem config.js DIFICULDADE');
@@ -275,10 +320,8 @@ async function principal() {
         const N = D[n];
         if (!N) { prob.push(`sem ${n}`); continue; }
         const folhas = [];
-        for (const [k, v] of Object.entries(N)) {
-          if (v && typeof v === 'object' && !Array.isArray(v)) for (const k2 of Object.keys(v)) folhas.push([`${k}.${k2}`, v[k2]]);
-          else folhas.push([k, v]);
-        }
+        const desce = (o, pre) => { for (const [k, v] of Object.entries(o)) if (v && typeof v === 'object' && !Array.isArray(v)) desce(v, `${pre}${k}.`); else folhas.push([pre + k, v]); };
+        desce(N, '');
         for (const [k, v] of folhas) {
           if (!(k in BRANCA)) { prob.push(`${n}.${k} fora da lista branca`); continue; }
           const base = BRANCA[k]();
@@ -298,6 +341,17 @@ async function principal() {
           if (k === 'utilidade.chuteLonge' && !(v <= 1)) prob.push(`${n}.utilidade.chuteLonge ${v} > 1`);
           if ((k === 'contrapressao.s' || k === 'contrapressao.max') && !(Array.isArray(v) && v.length === 3 && v.every(x => Number.isInteger(x) && x >= 0))) prob.push(`${n}.${k} ${JSON.stringify(v)} inválido`);
           if (['boteIA.chancePorPasso', 'encurta', 'utilidade.chute', 'utilidade.passeAntecipa', 'utilidade.chuteLonge'].includes(k) && !(typeof v === 'number' && v >= 0)) prob.push(`${n}.${k} ${v} inválido`);
+          // (item 116, 2ª parte: o ataque rápido só no Difícil e no Lenda; o condutor nunca conduz mais depressa nem arranca com menos
+          // campo que o da IA × IA; o contra-ataque com pelo menos os defensores de sempre)
+          if (k.startsWith('retomada.')) {
+            const UI = C.IA_ATAQUE.utilidade, KI = C.IA_ATAQUE.contra;
+            if (n === 'facil') prob.push(`facil.${k}: só no Difícil e no Lenda`);
+            if (!(Array.isArray(v) ? v.length === 2 && v.every(Number.isFinite) : Number.isFinite(v))) prob.push(`${n}.${k} ${JSON.stringify(v)} inválido`);
+            if (k === 'retomada.s' && !(v > 0 && v <= 12)) prob.push(`${n}.${k} ${v} fora de (0, 12] s`);
+            if (k === 'retomada.contra.atras' && !(v >= KI.atras && v <= 10)) prob.push(`${n}.${k} ${v} fora de [${KI.atras}, 10]`);
+            if (k === 'retomada.utilidade.magConduz' && !(v <= UI.magConduz)) prob.push(`${n}.${k} ${v} > ${UI.magConduz} (o da IA × IA)`);
+            if (k === 'retomada.utilidade.correrLivre' && !(v >= UI.correrLivre)) prob.push(`${n}.${k} ${v} < ${UI.correrLivre} (o da IA × IA)`);
+          }
           if (k === 'boteIA.descanso' && !(Number.isInteger(v) && v >= 1)) prob.push(`${n}.${k} ${v} inválido`);
         }
       }
@@ -338,7 +392,7 @@ async function principal() {
   if (SO !== 'portao') {
     for (const nivel of NIVEIS) for (const rot of ROTS) for (let s = SEM0; s < SEM0 + NSEM; s++) {
       if (normalDe && normalDe.some(r => r.nivel === nivel && r.rot === rot && r.sem === s)) continue;
-      tarefasJ.push({ tipo: 'jogo', nivel, rot, sem: s, min: MIN });
+      tarefasJ.push({ tipo: 'jogo', nivel, rot, sem: s, min: MIN, ret: nivel === 'normal' });
     }
     for (const nivel of NIVEIS.filter(n => NIVEIS_D5.includes(n))) for (const rot of ROTS) for (let s = SEM0 + NSEM; s < SEM0 + NSEM_D5; s++) {
       if (normalDe && normalDe.some(r => r.nivel === nivel && r.rot === rot && r.sem === s)) continue;
@@ -466,15 +520,15 @@ async function principal() {
   const POR = { saldoP: r => golsP(r) - golsIA(r), pontosP };
   function soma(L2, k) { let s = 0; for (const r of L2) s += r[k] ?? 0; return s; }
   /** As partidas de A e de B com a mesma (roteiro, semente), por roteiro (os estratos do bootstrap). */
-  function pares(A, B) {
+  function pares(A, B, lista) {
     const chave = r => `${r.rot}|${r.sem}`;
-    const mA = new Map(porNivel(A).map(r => [chave(r), r])), mB = new Map(porNivel(B).map(r => [chave(r), r]));
+    const mA = new Map((lista ?? porNivel(A)).map(r => [chave(r), r])), mB = new Map((lista ?? porNivel(B)).map(r => [chave(r), r]));
     const estratos = ROTS.map(rot => [...mA.keys()].filter(k => k.startsWith(rot + '|') && mB.has(k))).filter(e => e.length);
     return { mA, mB, estratos };
   }
-  /** Bootstrap pareado e estratificado por roteiro de f(lista A, lista B): {r, p5, p95, n}. */
-  function boot(A, B, f) {
-    const { mA, mB, estratos } = pares(A, B);
+  /** Bootstrap pareado e estratificado por roteiro de f(lista A, lista B): {r, p5, p95, n}; com `lista`, as partidas dela nos dois. */
+  function boot(A, B, f, lista) {
+    const { mA, mB, estratos } = pares(A, B, lista);
     const lA = estratos.flat().map(k => mA.get(k)), lB = estratos.flat().map(k => mB.get(k));
     if (!lA.length) return null;
     const r = f(lA, lB);
@@ -606,6 +660,24 @@ async function principal() {
     }
     reg('D9. o resultado: gols da IA (razão) e saldo da pessoa (diferença por partida), pareados', `${partes.join(' · ')}${fal.length ? ` — ${fal.join('; ')}` : ''}`,
       COMPLETO ? 'Fácil < Lenda provado (gols da IA) e Fácil > Lenda (saldo); nenhum lado errado provado' : 'nenhum lado errado provado (Fácil ≤ Normal ≤ Difícil ≤ Lenda nos gols da IA; o saldo ao contrário)', temOpcao && quais >= 2 && !fal.length);
+  }
+  {
+    // D10 (item 116, 2ª parte): as posses pareadas das partidas do Normal — a unidade do bootstrap é a PARTIDA (o roteiro × a semente)
+    const L2 = jogos.filter(r => r.nivel === 'normal' && r.ret && RET_NIVEIS.every(n => r.ret[n]));
+    const nP = L2.reduce((s, r) => s + r.ret.normal.n, 0), porPosse = (rs, n, k) => rs.reduce((s, r) => s + r.ret[n][k], 0) / Math.max(1, rs.reduce((s, r) => s + r.ret[n].n, 0));
+    const fal = [], partes = [];
+    if (!L2.length) fal.push('sem as posses (as partidas do Normal vieram de um arquivo sem elas)');
+    for (const n of L2.length ? ['dificil', 'lenda'] : []) {
+      const a = boot('normal', 'normal', rs => porPosse(rs, n, 'avanco') - porPosse(rs, 'normal', 'avanco'), L2);
+      const x = boot('normal', 'normal', rs => porPosse(rs, n, 'xg') - porPosse(rs, 'normal', 'xg'), L2);
+      const f3 = v => v.toFixed(3).replace('.', ',');
+      partes.push(`${NOME[n]} − Normal: avanço ${fr(a)} m, xG ${f3(x.r)} [${f3(x.p5)}–${f3(x.p95)}], chuta ${(100 * porPosse(L2, n, 'chutou')).toFixed(0)}%`);
+      if (!(a.p5 > 0)) fal.push(`${NOME[n]}: o avanço maior não provado (${fr(a)} m)`);
+      if (COMPLETO ? !(x.p5 > 0) : x.p95 < 0) fal.push(`${NOME[n]}: o xG ${COMPLETO ? 'maior não provado' : 'MENOR provado'}`);
+    }
+    reg('D10. o ataque depois da bola recuperada: a mesma posse, do mesmo estado, em cada nível (pareado)',
+      `${nP} posses de ${L2.length} partidas; Normal: avanço ${f2(porPosse(L2, 'normal', 'avanco'))} m, xG ${porPosse(L2, 'normal', 'xg').toFixed(3).replace('.', ',')}, chuta ${(100 * porPosse(L2, 'normal', 'chutou')).toFixed(0)}% · ${partes.join(' · ')}${fal.length ? ` — ${fal.join('; ')}` : ''}`,
+      `o avanço do Difícil e do Lenda maior, provado; o xG ${COMPLETO ? 'maior, provado' : 'sem o lado errado provado'}`, temOpcao && !fal.length, !tem('normal'));
   }
   if (semPar) reg('as partidas chegam ao fim', `${semPar} não chegaram`, 'todas', false);
   console.log(tab.map(l => l.join(' | ')).join('\n'));

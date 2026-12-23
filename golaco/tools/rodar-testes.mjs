@@ -147,9 +147,10 @@ const LISTA = [
   ['pressão da IA contra a pessoa (D3): PPDA, agressão e retomada contra o espelho', 'teste-pressao.mjs', ['--humano'], 'padrao', 3],
   // (item 33: a dificuldade só contra a pessoa — o portão, o Normal = hoje bit a bit, a opção que muda só contra a pessoa e a
   // ordem dos 4 níveis nos botes e nas chances (xG) da IA e no resultado, pareada e provada por bootstrap; os pontos reprovam só
-  // quando a amostra PROVA o contrário; 128 partidas de 2 × 4 min em 3 processos. O --completo — 16 sementes, os degraus vizinhos
+  // quando a amostra PROVA o contrário; 192 partidas de 2 × 4 min em 3 processos, e o D10: cada bola recuperada pela IA continua
+  // em 3 níveis do mesmo estado. O --completo — 32 sementes, os degraus vizinhos
   // provados — é a medida do dono, FORA do CI e não é passo antes do merge: PESQUISA-DIFICULDADE.md §11)
-  ['dificuldade só contra a pessoa: portão, Normal = hoje, a ordem dos 4 níveis em botes, chances e resultado', 'teste-dificuldade.mjs', [], 'padrao', 3],
+  ['dificuldade só contra a pessoa: portão, Normal = hoje, a ordem dos 4 níveis em botes, chances e resultado, o ataque depois da bola recuperada', 'teste-dificuldade.mjs', [], 'padrao', 3],
   ['clássico pegado (itens 35 e 121): a marca, sem ela o hash igual, os dois times e não o controlado, o árbitro igual para o mesmo contato; botes e faltas pela vontade e pelo bote mais forte, cartões, gols, intensidade e a combinação com a dificuldade', 'teste-classico.mjs', [], 'padrao', 3],
   ['cartão sem falta (item 120): a reclamação depois do apito — a decisão do jogador (a chance, × reclama no clássico, sem mexer no m.rng), quem não reclama, o amarelo no passo, a súmula, o TM e a cena, a pureza', 'teste-reclamacao.mjs'],
   ['goleiro pelas Leis do Jogo (mão só na área, recuo, 8 s) e na mão do humano (anda, TROCAR, PEGAR)', 'teste-goleiro-regras.mjs'],

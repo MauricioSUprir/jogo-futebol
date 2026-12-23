@@ -67,9 +67,16 @@ const CORR_P = { ...IA_ATAQUE.corridas, ...IA_PESSOA.corridas };
 // (usa a de sempre)
 const UTIL_D = {};
 for (const n of DIFICULDADE.niveis) if (DIFICULDADE[n].utilidade) UTIL_D[n] = { ...UTIL_P, ...DIFICULDADE[n].utilidade };
-/** A utilidade do condutor do time t: a da partida, a de contra a pessoa (UTIL_P) e, com a dificuldade, a do nível. */
-function utilDe(m, t) {
+// ...e a janela do ataque rápido depois da bola recuperada (item 116; DIFICULDADE.retomada), com as constantes do nível por baixo
+const RETOMA_D = {};
+for (const n of DIFICULDADE.niveis) {
+  const R = DIFICULDADE[n].retomada;
+  if (R) RETOMA_D[n] = { ...R, contra: { ...IA_ATAQUE.contra, ...R.contra }, utilidade: { ...(UTIL_D[n] ?? UTIL_P), ...R.utilidade }, corridas: { ...CORR_P, ...R.corridas } };
+}
+/** A utilidade do condutor do time t: a da partida, a de contra a pessoa (UTIL_P), a do nível ou a do ataque rápido (A.rapido). */
+function utilDe(m, t, A) {
   if (!contraPessoa(m, t)) return IA_ATAQUE.utilidade;
+  if (A.rapido) return A.rapido.utilidade;
   const nv = nivelContra(m, t);
   return (nv && UTIL_D[nv]) || UTIL_P;
 }
@@ -218,6 +225,7 @@ function estadoAtaque(m, t) {
   if (!A) {
     A = cache[t] = {
       tick: -1, time: t, lado: 1, ment: 0, posseDesde: 0, faseDesde: null, cond: null, linha: 0, transOf: false, contraAte: -1, contra: false,
+      rapidoAte: -1, rapido: null,
       ids: [], ref: new Map(), apoio: [-1, -1], corridas: 0,
       area: { ativo: false, ids: [], zonas: [], lado: 0, esc: false },
     };
@@ -237,15 +245,20 @@ function estadoAtaque(m, t) {
   // estado — que só é atualizado com o time na fase 'com': a troca para o adversário passava despercebida e a posse
   // nova nunca era marcada (posseDesde mudava 2 vezes por partida; a posse da retomada e a reavaliação do apoio na
   // posse nova nunca valiam — correções da contraprova)
+  const nvR = nivelContra(m, t), R = (nvR && RETOMA_D[nvR]) || null, ub = m.bola.p.x * lado;
   if (f.fase === 'com' && A.faseDesde !== f.desde) {
-    const nova = A.faseDesde != null;
+    const nova = A.faseDesde != null, C = R ? R.contra : IA_ATAQUE.contra;
     A.faseDesde = f.desde; A.posseDesde = f.desde;
-    A.contraAte = nova && contraAtaque(m, t) ? f.desde + seg(IA_ATAQUE.contra.s) : -1;
+    A.contraAte = nova && contraAtaque(m, t, C) ? f.desde + seg(C.s) : -1;
+    A.rapidoAte = nova && R && ub >= R.campo && jogoCorrido(m) ? f.desde + seg(R.s) : -1;
   }
   // contra-ataque (retomada com a defesa deles desarrumada: contraAtaque): vale como transição ofensiva, com
   // o bônus maior nas opções à frente e sem segurar a bola (decidir)
   A.contra = m.tick < A.contraAte && timeBola === t;
-  A.transOf = f.transicao === 'of' || A.contra;
+  // ataque rápido (DIFICULDADE.retomada, contra a pessoa): acaba com a bola perdida ou RECUO_RAPIDO m atrás do limite do campo; conta
+  // como transição ofensiva (o CORRER, as corridas sem exigir o condutor de frente, a pressa de quem ficou longe)
+  A.rapido = R && m.tick < A.rapidoAte && timeBola === t && ub >= R.campo - RECUO_RAPIDO ? R : null;
+  A.transOf = f.transicao === 'of' || A.contra || !!A.rapido;
   // corridas nas costas: acabam quando o time perde a bola (o ia.js seguiria correndo) ou depois de
   //   corridas.espera s sem o passe vir para ele. O passe para OUTRO companheiro não acaba a corrida
   //   (integração com a defesa da Parte 2: a bola troca de pé a cada ~2 s e a corrida acabava antes
@@ -361,17 +374,24 @@ function estadoAtaque(m, t) {
   return A;
 }
 
+const RECUO_RAPIDO = 10; // m
+
+/** A bola em jogo corrido: nem parada esperando a cobrança nem nas mãos do goleiro. */
+function jogoCorrido(m) {
+  return !(m.parada && !m.parada.rolou) && m.naMao == null;
+}
+
 /**
  * A retomada vira contra-ataque? (Tenga et al. 2010: contra a defesa desarrumada o contra-ataque dá mais chance
  * de gol que o ataque elaborado, OR 1,64; Armatas et al. 2022, Champions 2018/19, 1415 retomadas: chega à
  * finalização com passes de ruptura e 4+ atacantes; EA FC 25, "Build-Up Style" Counter / Balanced / Slow.)
  * Em jogo corrido (não de bola parada nem das mãos do goleiro), o time que perdeu a bola tem no máximo
- * IA_ATAQUE.contra.atras jogadores de linha entre a bola e o gol dele: o time vai para a frente na hora em vez
- * de segurar a bola (a posse da retomada, utilidade.posseRetomada, é para a retomada contra a defesa arrumada).
+ * C.atras jogadores de linha entre a bola e o gol dele: o time vai para a frente na hora em vez de segurar a bola
+ * (a posse da retomada, utilidade.posseRetomada, é para a retomada contra a defesa arrumada). C = IA_ATAQUE.contra
+ * ou, no Difícil e no Lenda, com a DIFICULDADE.retomada.contra por cima.
  */
-function contraAtaque(m, t) {
-  const C = IA_ATAQUE.contra;
-  if (!C || (m.parada && !m.parada.rolou) || m.naMao != null) return false;
+function contraAtaque(m, t, C) {
+  if (!C || !jogoCorrido(m)) return false;
   const lado = m.ataca[t], ub = m.bola.p.x * lado;
   if (ub < C.campo) return false;
   let n = 0;
@@ -712,7 +732,7 @@ function pontoDeApoio(m, j, A, ia) {
 /** Corrida nas costas da defesa (plano 2.5): quem pode, quando e para onde. */
 function tentarCorrida(m, j, A, ia) {
   const pessoa = contraPessoa(m, j.time);
-  const cfg = pessoa ? CORR_P : IA_ATAQUE.corridas, c = A.cond, lado = A.lado;
+  const cfg = pessoa ? (A.rapido ? A.rapido.corridas : CORR_P) : IA_ATAQUE.corridas, c = A.cond, lado = A.lado;
   if (!c || c.posicao === 'GOL' || (m.parada && !m.parada.rolou)) return;
   if (!(CORREDOR[j.posDetalhe] || (LATERAL[j.posDetalhe] && A.ment >= 1))) return;
   // (contra a pessoa, só quem joga na FRENTE — a vaga sem a bola à frente do meio-campo, sem.x ≥ 0: os centroavantes. PLoS
@@ -787,7 +807,7 @@ export function condutorTatico(m, j) {
   }
   if (!ocupado && (nova || ia.op === '' || (m.tick + (j.vagaIdx ?? 0)) % IA_ATAQUE.condutor.avaliaTicks === 0)) decidir(m, j, A, ia, false);
   if (ia.op === 'protege') return { x: 0, z: 0, botoes: extra | BOTAO.MOD };
-  let mag = utilDe(m, j.time).magConduz, botoes = extra;
+  let mag = utilDe(m, j.time, A).magConduz, botoes = extra;
   if (ia.correr) botoes |= BOTAO.CORRER;
   if (ia.curta) { mag = 0.6; botoes |= BOTAO.MOD; }
   return viradaComEmbalo(m, j, ia, ia.du * lado * mag, ia.dw * lado * mag, botoes);
@@ -883,7 +903,7 @@ function atualizarMira(m, j, ia) {
 function decidir(m, j, A, ia, cobranca) {
   // (contra a pessoa, UTIL_P: a condução avaliada onde ele chega, mais peso e CORRER com menos campo — IA_PESSOA.utilidade)
   // (item 33: com a dificuldade, a do nível por cima — utilDe)
-  const cfg = IA_ATAQUE.condutor, U = utilDe(m, j.time), lado = A.lado;
+  const cfg = IA_ATAQUE.condutor, U = utilDe(m, j.time, A), lado = A.lado;
   const u0 = j.x * lado, w0 = j.z * lado;
   const risco = IA_ATAQUE.riscoMentalidade[A.ment + 2];
   // valor de ter a bola (some quando ela é perdida): posse + posseMeuCampo no meu campo (cheio até

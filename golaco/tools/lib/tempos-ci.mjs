@@ -87,7 +87,8 @@ export const TEMPOS_NODE = {
   // testes-golaco do deploy da main (02/12): antes do #670, 237,7 / 242,1 s no runner normal (5016ddb2, ba57c550) e 429,3 / 433,7 s
   // no lento (61c25be8, 929e1bd4); depois do #670, 382,2 / 408,4 / 461,0 s (b22c69f9, a25c2233, 2a4bc9db; o interceptação dos
   // mesmos jobs no tempo do runner normal, 390–428 s)
-  'teste-dificuldade.mjs': 410,
+  // (item 116, 2ª parte: + o D10 — cada bola recuperada das 32 partidas do Normal continua em 3 níveis, até 8 s cada —, ~+10%: estimado)
+  'teste-dificuldade.mjs': 450,
   // item 35 (revisão): 160 partidas de 2 × 4 min + 21 cenas de hash em 3 processos. Item 123, pelos logs do job testes-golaco do
   // deploy da main: 313,5 / 314,2 / 321,2 / 327,2 s (5016ddb2, ba57c550, 2a4bc9db, a25c2233) e 563,2 / 563,5 / 571,1 s com o runner
   // LENTO (929e1bd4, 61c25be8, b22c69f9: os outros testes do mesmo job ~1,6–1,8× também). Era 600, estimado
@@ -144,6 +145,8 @@ export const TEMPOS_NODE = {
 };
 // Navegador: chave = arquivo; segundos de parede (um teste por vez), medidos no CI do PR #483 (run 38805241618).
 export const TEMPOS_NAVEGADOR = {
+  // item 152: 10 páginas (a rede presa e a que falha); 101 s aqui com a máquina dividida, acertar pelo log do CI
+  'teste-sob-demanda.mjs': 110,
   'teste-carga.mjs': 36,
   'teste-controles.mjs': 64,
   'teste-editor-tela.mjs': 140, // item 125, revisão: + o item 16 (3 páginas com ?tm, ~+20 s); item 105: + o 18 (8 páginas, ~+60 s); item 138: + a tela 568×320 no 10 (~+10 s)

@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import { QUALIDADE } from '../config.js';
 import { GRAFICOS } from './graficos-opcoes.js';
 // o sol do dia (item 46): a MESMA direção da sombra do estádio no chão (js/sombra-estadio.js) e das cadeiras das plantas
-import { SOL_DIA } from '../sombra-estadio.js';
+import { SOL_DIA } from '../sombra-chao.js';
 
 /** O antisserrilhado (MSAA do canvas) por qualidade. O ?aa=0|1 passa por cima; o ?gfx=antigo volta ao QUALIDADE.antialias. */
 export const AA_QUALIDADE = Object.freeze({ baixa: false, media: true, alta: true });

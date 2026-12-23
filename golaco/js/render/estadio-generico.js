@@ -23,7 +23,7 @@ import { PONTOS_SINALIZADOR } from './festa.js';
 import { CAMERA_GERAL } from './camera.js';
 import { texFachadaEstilo, texTalude, fachadaPorDentro } from './fachada-estilos.js';
 import { PISTA } from '../estadio-generico.js';
-import { aneisEscada, sLiso, vLiso, pintorAnel } from './cadeiras-dados.js';
+import { aneisEscada, sLiso, vLiso, pintorAnel } from './cadeiras-anel.js';
 import { trocarLod } from './campo.js';
 import { comSombraEstadio } from './sombra-estadio-gpu.js';
 

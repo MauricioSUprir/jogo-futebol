@@ -534,8 +534,10 @@ try {
   const P = await pagina(raiz, '?q=baixa&hora=dia&semente=4&toque=1&entalhe=1', { largura: 844, altura: 390, dpr: 1, toque: true });
   try {
     const pg = P.pagina;
-    // logo no começo (nada gravado ainda): "Replay" na pausa não fecha a pausa nem começa nada
-    const vazio = await pg.evaluate(() => { const g = window.__golaco; g.abrirMenu(); document.querySelector('#menu [data-cmd="replay"]').click(); const r = { ativo: g.replay.estado.ativo, menu: g.estado().menuAberto, anel: g.replay.anel.ultimo - g.replay.anel.primeiro + 1 }; g.fecharMenu(); return r; });
+    // logo no começo (nada gravado ainda): "Replay" na pausa não fecha a pausa nem começa nada. (item 152: o mundo novo no mesmo
+    // evaluate — o anel vazio de verdade; antes contava com a página ter gravado poucos quadros enquanto os módulos chegavam, e com a
+    // máquina carregada ela já tinha 40–55)
+    const vazio = await pg.evaluate(() => { const g = window.__golaco; g.reiniciar({ modo: 'partida', semente: 4 }); g.abrirMenu(); document.querySelector('#menu [data-cmd="replay"]').click(); const r = { ativo: g.replay.estado.ativo, menu: g.estado().menuAberto, anel: g.replay.anel.ultimo - g.replay.anel.primeiro + 1 }; g.fecharMenu(); return r; });
     meta('D7 "Replay" na pausa sem nada gravado: a pausa fica aberta, nenhum replay', JSON.stringify(vazio), 'ativo false, menu true', !vazio.ativo && vazio.menu);
     await pg.evaluate(() => { const g = window.__golaco; for (let i = 0; i < 400; i++) g.relogio.avancar(1000 / 60, { desenhar: false }); g.replay.menu(); g.relogio.avancar(1000 / 60, { desenhar: true }); });
     const tela = await pg.evaluate(() => {

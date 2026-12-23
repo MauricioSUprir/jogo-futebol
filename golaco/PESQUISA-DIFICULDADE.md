@@ -12,7 +12,8 @@ jogo e a DIFICULDADE (na pausa/antes do jogo e vindo do TM pelo pedido)".
   barras da descrição do jogo, mas **a EA não publica uma tabela técnica da IA por dificuldade**.
 
 **O que entrou (PR #618):** as seções 0–9 são a pesquisa e a PROPOSTA de antes de medir; a §10 são as rodadas da 1ª calibração
-(pelos botes e chutes da IA); a **§11 é o estado final**, calibrado pelo resultado (gols e xG da IA, saldo da pessoa). A tabela que
+(pelos botes e chutes da IA); a **§11 é o estado final** do item 33, calibrado pelo resultado (gols e xG da IA, saldo da pessoa); as §13 e §14 são os ajustes do
+item 116 por cima dela. A tabela que
 vale está no `config.js DIFICULDADE` e no contrato "Tempo de jogo e dificuldade" do `CONTRATOS.md`. Da proposta, ficaram de fora: o
 Competitor Mode no Lenda (seção 0, item 3), o `avaliaTicks` ("pensar mais rápido"), o erro do PASSE e a reação do goleiro no Fácil
 (sem efeito medível: §11), o "2º melhor passe" do Fácil e o `antecipaPressao`; a contrapressão e a contenção do 1º homem por nível
@@ -857,3 +858,104 @@ Provado (bootstrap pareado, 128 pares): xG Difícil < Lenda (D7) e Lenda > Norma
 linha +22 não passou da +16). No placar o Difícil e o Lenda ficam perto (saldo −1,00 × −1,05; pontos 0,61 × 0,59): o Lenda cria
 mais chances (1,10 × 0,85) e o Difícil converte mais nestas amostras (gol por xG 1,49 × 1,14). O CI (`teste-dificuldade`, sementes 1–8 e
 o D5 com 16) PASSA.
+
+## 14. O que a IA faz com a bola recuperada (item 116, 2ª parte; #708)
+
+A sobra do #696 (o "Depende do dono" 76): o Normal e o Difícil empatavam nas CHANCES da IA (xG 1,01 [0,89–1,14]; o Difícil já fazia mais
+gols), e separar pedia mexer no que a IA faz com a bola depois de roubar. O Normal continua igual bit a bit.
+
+**O ponto de partida** (a main 8803d5e9; as partidas do #696 saem iguais, menos 1 de 128 no Normal, que a
+reclamação do #698 mudou): contra os roteiros a IA tem a bola 68–76% do
+tempo — o que ela faz COM a bola pesa mais que recuperar mais vezes. A origem das posses (64 partidas por nível):
+
+| Posse da IA em jogo corrido que começa… | Normal | Difícil | Lenda |
+|---|---|---|---|
+| no campo dela: posses · xG por partida | 15,8 · 0,24 | 16,3 · 0,12 | 15,3 · 0,10 |
+| de 0 a 17,5 m do meio, no campo da pessoa | 6,2 · 0,17 | 7,1 · 0,18 | 7,4 · 0,21 |
+| no último terço | 2,3 · 0,29 | 3,0 · 0,31 | 4,8 · 0,54 |
+
+O Difícil recuperava ~30% mais bolas no último terço e a chance por posse era a mesma ou menor (0,127 → 0,101): a decisão com a bola era a do
+Normal. Das que começam fora do último terço, 64–79% acabam perdidas sem chute, quase sempre no passe.
+
+**O que as fontes dizem (e o que aproveitei):**
+- **González-Ródenas et al. (2019)**, "Effect of Match Location, Team Ranking, Match Status and Tactical Dimensions on the Offensive
+  Performance in Spanish 'La Liga' Soccer Matches" (Frontiers in Psychology, doi 10.3389/fpsyg.2019.02089; 1 860 posses, 20 jogos): começar a posse com uma ação que
+  PENETRA cria mais chances (OR 1,50 [1,02–2,19]); o ataque rápido (OR 3,6) e o contra-ataque (OR 7,1) criam mais que a combinação.
+  Aproveitado: não segurar a bola primeiro na retomada (`posseRetomada` 0 na janela) e mais retomadas virando contra-ataque.
+- **Casal et al. (2026)**, "Key performance indicators of offensive transitions in elite women's football" (Biology of Sport, doi
+  10.5114/biolsport.2026.153309; 3 610 transições, 35 jogos): o contra-ataque dá certo em 28,0% contra 10,6% dos outros; 3 ou mais passes que quebram linhas, 34,9% contra 9,5%;
+  recuperar perto do gol adversário ajuda. Aproveitado: as corridas nas costas que dão o passe que penetra, também com a linha perto do gol.
+- **Taha e Orlov (2025)**, "More direct attacks increase likelihood of goals in 2018- and 2022-Men's World Cup Soccer Finals" (PLoS ONE,
+  doi 10.1371/journal.pone.0314630; 128 jogos, só o resumo): a chance de chute sobe com o ponto onde a posse começa e com a velocidade da bola rumo ao gol. Aproveitado: o condutor mais
+  rápido na janela (`magConduz` 0,85, o CORRER com 8 m livres), ainda abaixo da IA × IA.
+
+**A régua: a MESMA posse, do mesmo estado.** O xG de uma partida varia tanto (desvio ~0,95 da média) que 64 partidas por variante têm ±25%:
+a triagem do #696 media quase só sorteio. Aqui cada bola que a IA recupera numa partida do Difícil continua, do mesmo mundo copiado, em cada
+variante até a posse acabar (até 30 s): 1 449–1 551 posses de 64 partidas (sementes 101–116, fora das do teste), a diferença pareada.
+
+| Variante (no Difícil) | xG por posse × o de antes | leitura |
+|---|---|---|
+| a decisão do Normal | −1% [−6; +5] | confirma: o Difícil decidia igual |
+| a do Lenda de antes | +3% [−5; +11] | idem |
+| não segurar a bola (`posseRetomada` 0) | +5% [−1; +11] | |
+| contra-ataque com até 8 defensores atrás da bola (eram 6) | +7% [+1; +14] | +17% no meio-campo da pessoa |
+| o condutor mais rápido na janela | +13% [0; +26] | |
+| o condutor mais rápido sempre | +8% [−5; +21] | melhor só na janela |
+| corridas nas costas mais fáceis | +4% [−5; +14] | sozinhas, pouco: faltava quem desse o passe |
+| 2 ou 4 atacando a área na hora | 0% e +6% | fora |
+| conferir a linha do passe no campo todo | +5% [0; +11] | fora: bola mais segura, pouco a mais de chance |
+| mais valor de ter a bola (`posse` 0,01) | +12% [−4; +28] | fora: não provado; menos chutes |
+| menos passe para o marcado (`passePress` 0,5) | −4% [−7; −1] | pior |
+| mais risco (× 1,3) · menos risco (× 0,7) | −1% · +7% [−3; +19] | fora |
+| **não segurar + contra-ataque + condutor, juntos** | **+28% [+14; +46]** | |
+| **os três e as corridas** | **+39% [+20; +59]** | +73% na bola recuperada no meio-campo da pessoa |
+| … em qualquer lugar do campo, por 12 s | mais +19% [+4; +36] | o Lenda (946 posses) |
+
+De novo os efeitos só aparecem somados: a corrida sem o condutor que a acompanha, ou o contra-ataque sem ninguém correndo, não rende.
+Tirando uma peça do conjunto (946 posses): sem o condutor mais rápido −21% [−38; −4], sem o contra-ataque −13% [−24; −4], com a recarga
+das corridas de sempre −12% [−29; +3].
+
+**Nas partidas inteiras** (128 por variante, sementes 1–32; o Normal 0,86 de xG e 0,98 gol):
+
+| Variante | xG da IA | gols da IA | gols da pessoa | saldo da pessoa | faltas da IA |
+|---|---|---|---|---|---|
+| Difícil com tudo (3 corridas, recarga 3 s) | 1,17 | 1,56 | 0,23 | −1,33 | 3,30 |
+| **Difícil com as corridas de sempre, só com a linha mais perto do gol** (a escolhida) | 1,13 | 1,55 | 0,29 | −1,26 | 3,26 |
+| Lenda com a janela da primeira linha | 1,27 | 1,80 | 0,26 | −1,55 | 3,94 |
+| Lenda em qualquer lugar, 12 s | 1,54 | 2,17 | 0,30 | −1,87 | 4,47 |
+| **Lenda a partir de 35 m atrás do meio, 10 s** (a escolhida) | 1,50 | 2,07 | 0,30 | −1,77 | 3,92 |
+
+**O resultado, com a amostra dobrada nas sementes 33–64** (que não entraram em nenhuma escolha):
+
+| Medida | Fácil (128) | Normal (256) | Difícil antes → depois (128 → 256) | Lenda antes → depois (128 → 256) |
+|---|---|---|---|---|
+| xG da IA por partida | 0,52 | 0,80 | 0,85 → **1,15** (1,13 · 1,17) | 1,10 → **1,48** (1,50 · 1,45) |
+| xG por chute da IA | 0,132 | 0,144 | 0,140 → 0,153 | 0,151 → 0,162 |
+| gols da IA por partida | 0,56 | 0,92 | 1,27 → **1,57** | 1,25 → **2,11** |
+| gols da pessoa por partida | 0,48 | 0,22 | 0,27 → 0,25 | 0,20 → 0,29 |
+| chutes da pessoa por partida | 5,54 | 2,85 | 2,53 → 2,82 | 2,54 → 2,78 |
+| saldo da pessoa | −0,08 | −0,70 | −1,00 → **−1,32** | −1,05 → **−1,83** |
+| pontos da pessoa por partida | 1,19 | 0,72 | 0,61 → 0,54 | 0,59 → 0,55 |
+| posse da pessoa | 33% | 29% | 29 → 31% | 29 → 33% |
+| faltas da IA (razão ao Normal) | 0,84 | 1 | 1,12 → 1,30 | 1,47 → 1,70 (guarda 1,8) |
+
+Provado (razão pareada, 90%): xG Normal → Difícil **1,44 [1,31–1,57]** (1,31 [1,17–1,46] nas sementes 1–32 e 1,59
+[1,38–1,84] nas 33–64) e Difícil → Lenda **1,29 [1,19–1,38]** (1,33 e 1,24 [1,12–1,38]); gols 1,70 [1,49–1,97] e 1,35 [1,21–1,49]. O saldo da
+pessoa desce em degraus; os PONTOS dela empatam entre o Difícil e o Lenda (0,54 e 0,55): ela vence ~1 em 10 no
+Normal, no Difícil e no Lenda, quase sempre com quem só conduz em disparada; o que muda são os empates (39 / 24 / 18%).
+
+**O que muda para a pessoa, além de perder mais:**
+- O jogo fica mais ABERTO, não mais trancado: a IA arrisca mais depressa e perde a bola mais vezes, então a pessoa tem mais a bola (29 → 31 e
+  33%) e chuta o mesmo que no Normal (0,99× [0,90–1,09] e 0,98× [0,89–1,07]).
+- As faltas da IA por partida sobem porque a pessoa tem mais a bola: por minuto de posse dela, 1,08 → 1,19 no Difícil e 1,73 → 1,59 no Lenda
+  (32 partidas, dentro do sorteio); os amarelos da IA por partida, 0,31 → 0,56 no Difícil e 0,72 → 0,66 no Lenda (idem). Os pênaltis a favor da pessoa no Lenda, 0,07 → 0,13 por partida.
+- A IA corre mais, porque ataca e volta mais vezes: 172 → 185 no Difícil e 173 → 188 m/min no Lenda por jogador de linha (o Normal, 175; o
+  real, ~140 na Metrica).
+- Contra quem só conduz em disparada o Lenda não passa do Difícil (xG 0,64 e 0,63; gols 0,67 e 0,84): ali a bola muda de pé o tempo todo e
+  ninguém tem tempo de correr nas costas.
+
+**O teste** (`teste-dificuldade` D10, no CI): cada bola que a IA recupera em jogo corrido (a partir de 10 m atrás do meio) nas 32 partidas do
+Normal continua, do mesmo mundo copiado, no Normal, no Difícil e no Lenda. O avanço da bola em até 8 s: na main o Difícil ficava 0,26 m
+ATRÁS do Normal ([−0,47; −0,07]: reprova); agora +3,38 m [+2,64; +4,11] e o Lenda +2,29 m [+1,56; +3,05]. O xG por posse, +0,011 [+0,004;
++0,017] e +0,007 [+0,002; +0,013] sobre 0,032 (411 posses). No `--completo` (1 654 posses de 128 partidas), +3,49 m e +0,009 [+0,006; +0,012]
+no Difícil, +2,89 m e +0,010 [+0,007; +0,012] no Lenda, sobre 0,025; todas as metas dele passam, a D7 pela 1ª vez.

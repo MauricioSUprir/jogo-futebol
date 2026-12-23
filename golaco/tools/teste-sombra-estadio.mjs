@@ -162,7 +162,7 @@ if (!S) {
   // ---------------------------------------------------------------- S3: um sol só
   {
     const cena = fs.readFileSync(path.join(pastaJs, 'render/cena.js'), 'utf8');
-    const usa = /import\s*\{[^}]*SOL_DIA[^}]*\}\s*from\s*'\.\.\/sombra-estadio\.js'/.test(cena) && /solDir:\s*SOL_DIA/.test(cena);
+    const usa = /import\s*\{[^}]*SOL_DIA[^}]*\}\s*from\s*'\.\.\/sombra-chao\.js'/.test(cena) && /solDir:\s*SOL_DIA/.test(cena);
     const solds = ['estadio-planta.js', 'estadio-generico.js'].map(f => {
       const m = fs.readFileSync(path.join(pastaJs, f), 'utf8').match(/const SOLD = \[([^\]]+)\]/);
       return m ? m[1].split(',').map(Number) : null;

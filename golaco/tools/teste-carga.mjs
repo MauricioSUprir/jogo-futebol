@@ -1,9 +1,12 @@
 // Teste de carga da página (navegador, PC 1280×720):
 //   1) carrega sem erro no console;
 //   2) o canvas não está vazio (print sem o HUD: variação de cor e gramado verde);
-//   3) download inicial (nosso servidor + CDN) ≤ 4 MB, com folga ≥ 120 KB (FOLGA_MIN), e o código que não desenha o 1º
-//      quadro fora dele (SOB_DEMANDA_ARQ: o replay, o "Editar time" e as cenas das paradas chegam por import() depois —
-//      main.js carregarSobDemanda); no fim, a pré-carga ociosa (sem gesto nenhum) trouxe tudo sem erro;
+//   3) download inicial (nosso servidor + CDN) ≤ 4 MB, com folga ≥ 400 KB (FOLGA_MIN), numa página como a de QUEM JOGA
+//      (navigator.webdriver falso; sem a tela antes do jogo nem o pré-jogo, como sempre se mediu: com eles, o E16 do
+//      teste-prepartida-tela), e o código que não desenha o 1º quadro fora dele (SOB_DEMANDA_ARQ: o replay, o "Editar time", as
+//      cenas das paradas, a comemoração, a substituição e o pré-jogo chegam por import() depois — main.js carregarSobDemanda); a
+//      interface dos testes (js/api-testes.js) nunca baixada por ela, e a conta da sombra do estádio só depois do pronto; no fim (na
+//      página dos testes), a pré-carga ociosa (sem gesto nenhum) trouxe tudo sem erro;
 //   4) laço de passo fixo: 1 s de relógio manual a 60, 120 e 144 Hz = 60 passos;
 //   5) determinismo Node = Chromium: 600 passos com o MESMO roteiro de entradas (correr,
 //      modificador, pedalada, passe, chute, marcador e máquina de passes) no treino de ataque
@@ -23,20 +26,28 @@ import { pathToFileURL } from 'node:url';
 import { servidor, abrir, RAIZ } from './lib/navegador.mjs';
 
 const LIMITE_BYTES = 4 * 1024 * 1024;
-// folga mínima até os 4 MB (código novo cabe sem estourar a meta; antes: ~1 KB) e o que NÃO pode estar no download
-// inicial (sob demanda: config.js SOB_DEMANDA)
-const FOLGA_MIN = 120 * 1024;
+// folga mínima até os 4 MB (código novo cabe sem estourar a meta) e o que NÃO pode estar no download inicial (sob demanda: main.js
+// SOB). (item 152) A folga era 120,9 KB, no piso de 120, e nada novo cabia no 1º quadro; com a comemoração, a substituição, o pré-jogo,
+// as cadeiras 3D e a interface dos testes fora da carga ela foi a ~480, e o piso a 400: os ~80 KB são das próximas mudanças. Reprovou?
+// Primeiro procurar o que a mudança pôs no 1º quadro sem precisar; o piso só desce dito no PR
+const FOLGA_MIN = 400 * 1024;
 // (as cenas das paradas, 22/10: a cena do cartão, os atores e as constantes dela, o cartão 3D e a tela das tarjas com o CSS;
 // o guardador de lances do intervalo e do fim; a cena do fim de tempo — o intervalo. A súmula, js/sumula.js, entrou no
 // download inicial com a cena do intervalo: ela lê cada passo da partida desde o 1º — PLANO-CENAS.md R4)
 const SOB_DEMANDA_ARQ = ['js/render/replay.js', 'js/render/replay-roteiro.js', 'js/render/replay-olhos.js', 'js/render/replay-saot.js', 'js/editor-time.js', 'css/editor.css',
   'js/cena-cartao.js', 'js/cena-atores.js', 'js/cenas-config.js', 'js/render/cartao3d.js', 'js/cenas-tela.js', 'css/cenas.css', 'js/render/lances-guarda.js',
   'js/cena-fim.js',
+  // (item 152) a comemoração do gol, os cortes dela e o cartão do autor (main.js SOB.gol), a cena de substituição e a placa (SOB.subst)
+  'js/comemoracao.js', 'js/comemoracao-cortes.js', 'js/autor-cartao.js', 'js/substituicao.js', 'js/render/placa-subst.js',
+  // (item 152) o pré-jogo (SOB.prejogo): na carga só com ele ligado (nesta página, desligado); a escalação é a do último bloco dele
+  'js/render/prejogo.js', 'js/cortejo.js', 'js/prejogo-roteiro.js', 'js/prejogo-tela.js', 'js/escalacao-tela.js', 'js/campinho.js', 'js/letra-cond.js',
+  'js/render/estadio-fora.js',
   // (item 105) a carta do TM (a raridade e o busto): com o Editar time e com a tela antes do jogo
   'js/carta-tm.js',
   // as cadeiras 3D de perto (item 69: a câmera de TV nunca chega perto da arquibancada) e o torcedor 3D que senta nelas
   // (PR 2: o módulo chega junto das cadeiras; o modelo com a textura de animação, depois dele — fora da qualidade Baixa)
-  'js/render/cadeiras3d.js', 'js/render/torcedor3d.js', 'js/render/torcedor-dados.js',
+  // (item 152: com elas, a escolha dos blocos e a cadeira, cadeiras-dados.js, e a grade em volta de um anel, cadeiras-anel.js)
+  'js/render/cadeiras3d.js', 'js/render/cadeiras-dados.js', 'js/render/cadeiras-anel.js', 'js/render/torcedor3d.js', 'js/render/torcedor-dados.js',
   // o impostor octaédrico da torcida (item 69, PR 3): chega com as cadeiras 3D e assa quando o modelo do torcedor chega
   'js/render/impostor.js', 'js/render/impostor-dados.js',
   // a pausa do item 58: o cartão do meu time e as Estatísticas (a lista da pausa é do 1º quadro: abre no 1º Esc); a câmera de
@@ -53,7 +64,7 @@ const SOB_DEMANDA_ARQ = ['js/render/replay.js', 'js/render/replay-roteiro.js', '
   'js/render/fotografos.js', 'js/render/fotografos-dados.js'];
 // a fonte da cara do TM na pausa sem ?tm (item 58): só com a pausa na tela ou pela pré-carga dela (main.js SOB.pausa) — nunca no
 // download inicial sem ?tm (com ?tm o tm.css a usa desde o 1º quadro)
-const FONTES_PAUSA = ['assets/tm/fontes/inter-400.woff2', 'assets/tm/fontes/inter-600.woff2', 'assets/tm/fontes/inter-800.woff2'];
+const FONTES_PAUSA = ['assets/tm/fontes/inter-var.woff2'];
 // a TM Cond do sistema tipográfico (item 125; o --f-disp do estilo.css: títulos, itens, nomes, números) — sem ?tm, como a da pausa:
 // só pela pré-carga ociosa (main.js fontesPausa) ou com uma tela que a use; nunca no download inicial. MUDOU DE PROPÓSITO no item
 // 125: antes ela estava no SO_COM_TELA ("nunca com webdriver, nem na pré-carga") — agora a pausa, as cenas e o cartão do autor
@@ -87,6 +98,10 @@ const SO_COM_PAINEL = ['js/render/medidor-quadros.js'];
 const SO_CORPO_HUMANO = ['js/render/humano3d.js', 'js/render/esqueleto.js', 'js/render/corpo-dados.js', 'js/render/lod-humano.js', 'js/render/cabelos3d.js',
   'js/render/cabelos-dados.js', 'js/render/rosto-vivo.js', 'js/render/pele.js', 'js/render/contato-cabeca.js', 'assets/jogador/corpo.json', 'assets/jogador/corpo.bin', 'assets/jogador/cabelos.json',
   'assets/jogador/cabelos.bin', 'assets/jogador/cabelos-1024.webp', 'assets/jogador/cabelos-2048.webp'];
+// (item 152) a interface inteira dos testes (window.__golaco): só com o teste automatizado, os prints ou ?api=1 — quem joga nunca a baixa
+const SO_AUTOMATICO = ['js/api-testes.js'];
+// (item 152) a conta da máscara da sombra do estádio: pedida DEPOIS do pronto (nesta medida ela entra, nos 2,5 s de jogo)
+const DEPOIS_DO_PRONTO = ['js/sombra-estadio.js'];
 const N_PASSOS = 600;
 const args = process.argv.slice(2);
 const urlExterna = args.includes('--url') ? args[args.indexOf('--url') + 1] : null;
@@ -199,6 +214,32 @@ function meta(nome, medido, alvo, ok) { resultados.push({ nome, medido, alvo, ok
 
 const srv = urlExterna ? null : await servidor(0, raiz);
 const url = urlExterna ?? srv.url;
+/** O download inicial numa página de QUEM JOGA: até o pronto e até os 2,5 s de jogo depois dele; fecha a página. */
+async function medirPessoa() {
+  const s = urlExterna ? null : await servidor(0, raiz), u = urlExterna ?? s.url;
+  const { navegador: nav, contexto: ctx, pagina: pg, erros: errs, cdnBytes: cdn } = await abrir({ largura: 1280, altura: 720 });
+  try {
+    // (e a hora exata do pronto: o que a página pede logo depois dele não conta como pedido antes)
+    await ctx.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true });
+      let api;
+      Object.defineProperty(window, '__golaco', { configurable: true, get: () => api, set(v) {
+        api = v;
+        let p = v.pronto;
+        Object.defineProperty(v, 'pronto', { configurable: true, enumerable: true, get: () => p, set(x) { p = x; if (x) window.__tPronto = performance.now(); } });
+      } });
+    });
+    const ped = [];
+    pg.on('request', r => { const e = r.url(); if (e.startsWith(u)) ped.push(e.slice(u.length).split('?')[0]); });
+    await pg.goto(`${u}?prepartida=0&prejogo=0`, { waitUntil: 'load' });
+    await pg.waitForFunction(() => window.__golaco && window.__golaco.pronto, null, { timeout: 120000 });
+    const t0 = Date.now();
+    await pg.waitForTimeout(2500); // (os sons da torcida só no 1º gesto; a pré-carga ociosa vem depois: SOB_DEMANDA.esperaMs)
+    const atePronto = await pg.evaluate(u => performance.getEntriesByType('resource').filter(r => r.name.startsWith(u) && r.startTime < window.__tPronto).map(r => r.name.slice(u.length).split('?')[0]), u);
+    return { srv: s ? s.bytes() : 0, cdn: cdn(), pedidos: [...ped], atePronto, tMedida: (Date.now() - t0) / 1000, erros: errs, completa: await pg.evaluate(() => 'mundo' in window.__golaco) };
+  } finally { await nav.close(); if (s) await s.fechar(); }
+}
+const pessoa = await medirPessoa();
 const { navegador, contexto, pagina, erros, cdnBytes } = await abrir({ largura: 1280, altura: 720 });
 // os arquivos do jogo pedidos (caminho relativo à página), na ordem
 const pedidos = [];
@@ -210,12 +251,10 @@ try {
   const tPronto = Date.now();
   const tCarga = (tPronto - t0) / 1000;
   await pagina.waitForTimeout(2500); // alguns quadros no laço real
-  // o download inicial: o que chegou até aqui (1º quadro + 2,5 s de jogo: os sons da torcida chegam ~0,6 s depois do 1º
-  // quadro); a pré-carga ociosa do que fica sob demanda vem depois (SOB_DEMANDA.esperaMs, sem gesto)
-  const bytesSrv = srv ? srv.bytes() : 0;
-  const bytesCdn = cdnBytes();
-  const pedidosIniciais = [...pedidos];
-  const tMedida = (Date.now() - tPronto) / 1000;
+  // o download inicial: o da página de quem joga (medirPessoa), até os 2,5 s de jogo; a pré-carga ociosa do que fica sob demanda vem
+  // depois (SOB_DEMANDA.esperaMs, sem gesto)
+  const bytesSrv = pessoa.srv, bytesCdn = pessoa.cdn, tMedida = pessoa.tMedida;
+  const pedidosIniciais = pessoa.pedidos;
   const quadrosReais = await pagina.evaluate(() => window.__golaco.render.quadros);
 
   // 1) erros no console
@@ -261,13 +300,18 @@ try {
   const okCanvas = est.desvio > 8 && est.cores > 60 && est.verde > 0.3;
   meta('Canvas não vazio', `desvio ${est.desvio.toFixed(1)}, ${est.cores} cores, ${(est.verde * 100).toFixed(0)}% verde`, 'desvio > 8, > 60 cores, > 30% verde', okCanvas);
 
-  // 3) bytes baixados (contados logo depois dos 2,5 s de jogo, lá em cima)
+  // 3) bytes baixados (contados logo depois dos 2,5 s de jogo, na página de quem joga: medirPessoa)
   const total = bytesSrv + bytesCdn;
   meta('Download inicial', `${(total / 1048576).toFixed(2)} MB (nosso ${(bytesSrv / 1024).toFixed(0)} KB + CDN ${(bytesCdn / 1024).toFixed(0)} KB)`, '≤ 4 MB', total <= LIMITE_BYTES && (srv ? bytesSrv > 0 : true));
   meta('Folga no download inicial (até os 4 MB)', `${((LIMITE_BYTES - total) / 1024).toFixed(1)} KB (medido ${tMedida.toFixed(1)} s depois do 1º quadro)`, `≥ ${FOLGA_MIN / 1024} KB`, LIMITE_BYTES - total >= FOLGA_MIN);
   const naoInicial = [...SOB_DEMANDA_ARQ, ...SO_TM_PRO_ARQ, ...SO_TM_ARQ, ...SOB_DEMANDA_DEPOIS, ...SO_BOLA_PARADA_ARQ, ...FONTES_PAUSA, ...FONTES_DISP, ...FONTES_DISP_EXT, ...SO_COM_TELA, ...SO_COM_PAINEL, ...SO_CORPO_HUMANO];
   const noInicial = naoInicial.filter(a => pedidosIniciais.includes(a));
-  meta('Sob demanda fora do download inicial (replay, Editar time, cenas das paradas, cadeiras e torcedor 3D, o estádio real do TM, as fotos do TM, a bola parada, a pausa e as fontes dela sem ?tm — a Inter TM e a TM Cond —, a tela antes do jogo, o medidor do painel, o corpo humano, os cabelos 3D, o rosto vivo e a pele dos closes)', noInicial.length ? `baixados: ${noInicial.join(', ')}` : `nenhum dos ${naoInicial.length}`, 'nenhum', noInicial.length === 0);
+  meta('Sob demanda fora do download inicial (replay, Editar time, cenas das paradas, a comemoração, a substituição e o pré-jogo, cadeiras e torcedor 3D, o estádio real do TM, as fotos do TM, a bola parada, a pausa e as fontes dela sem ?tm — a Inter TM e a TM Cond —, a tela antes do jogo, o medidor do painel, o corpo humano, os cabelos 3D, o rosto vivo e a pele dos closes)', noInicial.length ? `baixados: ${noInicial.join(', ')}` : `nenhum dos ${naoInicial.length}`, 'nenhum', noInicial.length === 0);
+  // (item 152) a página de quem joga: a interface dos testes nunca (só o núcleo do __golaco), a conta da sombra só depois do pronto, 0 erros
+  const automatico = SO_AUTOMATICO.filter(a => pessoa.pedidos.includes(a)), cedo = DEPOIS_DO_PRONTO.filter(a => pessoa.atePronto.includes(a));
+  meta('A página de quem joga: a interface dos testes nunca baixada (só o núcleo do __golaco), a conta da sombra do estádio só depois do pronto e 0 erros no console',
+    `baixados: ${automatico.join(', ') || '—'}; interface inteira ${pessoa.completa}; antes do pronto (${pessoa.atePronto.length} arquivos): ${cedo.join(', ') || '—'}; ${pessoa.erros.length} erros${pessoa.erros.length ? ': ' + pessoa.erros.slice(0, 2).join(' | ') : ''}`,
+    '—; false; —; 0', !automatico.length && !pessoa.completa && !cedo.length && pessoa.atePronto.length > 50 && pessoa.erros.length === 0);
 
   // 4) passo fixo a 60/120/144 Hz com relógio manual
   const laco = await pagina.evaluate(() => {
