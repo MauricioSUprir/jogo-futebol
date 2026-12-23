@@ -3888,7 +3888,7 @@ os de `config.js`. Sem `?tm` pro nada disso é baixado (o download inicial não 
   o BUKO pelo caminho da forma que não carrega: o `js/estadio-generico.js` servido com a planta nula, o Estádio Golaço nas cores
   deles); `teste-cadeiras-estadios` E9 dos sem forma com as capacidades dos últimos (2.500 a 9.534) quando a base não tem mais nenhum;
   prints de conferência `tools/prints-estadios.mjs` (`--retomar`, `--dpr`).
-- **Os pilares e as torres nos planos do pré-jogo** (#___; a conferência dos lotes 1 e 2 que faltava): no plano geral a câmera
+- **Os pilares e as torres nos planos do pré-jogo** (#703; a conferência dos lotes 1 e 2 que faltava): no plano geral a câmera
   anda (x −6 → +6, ~2/3 do fundo) DENTRO da arquibancada de cá, que no pré-jogo é desenhada (`render/prejogo.js forcarLadoDeCa`),
   e os pilares da cobertura antiga ficavam a 5–10 m da lente (2,5 a 11% da largura, de cima a baixo do quadro, em 23 dos 26
   estádios com pilares; os lotes 3 e 5 já tinham trocado os deles por balanço). Sai só o que atrapalha: `cob.vao: {ca, la, fa,

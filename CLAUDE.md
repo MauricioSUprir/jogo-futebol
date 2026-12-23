@@ -1012,6 +1012,9 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
   torres de luz por lado, cadeiras em setores/raios, bola, cubo; lista no contrato), não ajuste estádio por estádio. Pesquisa grande: o Workflow roda só 2 agentes por vez nesta máquina — para
   ~100 estádios, agentes em segundo plano (Agent) gravando cada fatia num arquivo andam ~4× mais rápido. Mexeu em main.js,
   hud.js, partida.js, acoes.js ou nos desenhos de estádio/torcida? Rodar também `teste-tm-tela` e o `testar-3d`.
+  **Pilares e torres no pré-jogo** (PR #703): `cob.vao: {ca, la}` (m sem pilar no meio do lado) e `vao` na marca `torres_luz`, no
+  `ajustes-forma.json` (24 estádios dos lotes 1 e 2): o pilar a 5–10 m da lente cobria até 11% do plano geral. A guarda G11 do
+  `teste-estadio-generico` (`tools/lib/colunas-plano.mjs`) cobra a base inteira; estádio novo que reprovar: pôr o `vao`.
   **Lote 2** (PR #676, 10/12; 128 estádios de 30 a 50 mil lugares; 233 com forma; as escolhas no "Depende do dono" 55):
   - A pesquisa por script, só com páginas públicas: o OSM (API 0.6) numa caixa em volta da coordenada do Wikidata (SPARQL), a
     Wikipédia em inglês pelo HTML e a foto do TM em folhas de contato. A Overpass e o stadiumdb não respondem nesta máquina; as
@@ -2291,8 +2294,12 @@ O Chromium headless não passa pelo proxy: os testes usam `tools/cdn-route.mjs`
   registrada), o mesmo nome dentro e fora (`TM.comp.cupName`), o save antigo de divisão de baixo abre com o nome e o logo do país,
   a carreira numa divisão de baixo com a copa e a região do país, e o logo real (`compImg` marca `comp-real`, só na pro) com a
   plaquinha branca no hub, na tela de título e na legenda das zonas. Teste `ferramentas/testar-copas.mjs` (Node N1–N5 e `--tela`
-  T0–T8, no `tm-testes.yml`); `testar-sobreposicao.mjs` aceita rota com parâmetro. Fica: a copa da carreira na França B e na
-  Alemanha B só com os clubes da própria divisão (juntar muda a jogabilidade).
+  T0–T8, no `tm-testes.yml`); `testar-sobreposicao.mjs` aceita rota com parâmetro.
+  **A copa da carreira** (PR #703, TM v413): todas as divisões do país (`competitions.js cupDivs`, pelo `DIV_DOWN`; fr e de com 16 + 16)
+  e as datas pelo tamanho da chave (`cupSlots`: 10 na de 32, 8 na de 16) — com 8 fixas, em br/en/it/es a final nunca vinha; a chave
+  sempre potência de 2 (Suíça e Paraguai, 12 clubes → 8: a temporada não acabava). O save no meio da temporada fica com a chave e
+  ganha as datas que faltam (`completaCopa`). `testar-copas` N6–N11 e T9. Lição: chave maior pede mais datas — jogar a temporada
+  inteira até a final em toda liga, ganhando e perdendo em cada fase.
 - **A negociação de compra com concorrência** (dono, 20/12, com o print: "NÃO FAZ SENTIDO" — o vendedor fechava por € 660 mil
   com a Chapecoense oferecendo € 690 mil; TM v411, PR #700): o vendedor NUNCA fecha com você por menos que a melhor proposta viva de
   um concorrente (`js/disputa.js respostaCompra`/`melhorProposta`/`cobertura`; `coach.js renderBuy/doOffer`): com um concorrente igual
