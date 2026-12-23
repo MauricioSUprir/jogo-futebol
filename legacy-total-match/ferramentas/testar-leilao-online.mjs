@@ -946,6 +946,8 @@ async function casoDois() {
   const crsD = [];
   for (const ap of [A, B]) for (const tema of ["dark", "light"]) {
     await ap.p.evaluate(t => TM.ui.applyTheme(t), tema); await espera(200);
+    // (as cores trocam por transição: numa máquina lenta ela ainda está no meio depois de 200 ms, e o contraste saía do meio dela)
+    await ate(ap.p, () => !document.getAnimations().some(a => a instanceof CSSTransition && a.playState === "running"), null, 5000);
     const c = await contrasteSag(ap), o = tema === "light" ? await ap.p.evaluate(() => {
       const m = c => (c.match(/[\d.]+/g) || []).map(Number), lum = c => { const x = m(c); return (0.2126 * x[0] + 0.7152 * x[1] + 0.0722 * x[2]) / 255; };
       const res = getComputedStyle(document.querySelector(".lei-sag-res")).backgroundColor, card = getComputedStyle(document.querySelector(".lei-sag-card")).backgroundColor;
