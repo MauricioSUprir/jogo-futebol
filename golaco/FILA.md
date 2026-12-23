@@ -202,6 +202,8 @@ IA × IA e o 25 (a corrida dos lances rápidos) com o dono ("Depende do dono" 9a
 | 147 | copa-carreira-divisoes | A copa nacional da carreira na França B e na Alemanha B juntava só os clubes da própria divisão (a sobra do #702) | **FEITO** (23/12, PR #703, TM v413): todas as divisões do país pelo `DIV_DOWN` (`competitions.js cupDivs`); as datas pelo tamanho da chave (`cupSlots`: 10 na de 32 — no Brasil, na Inglaterra, na Itália e na Espanha a final nunca vinha —, 8 na de 16); a chave sempre potência de 2 (Suíça e Paraguai: a carreira não acabava); os saves consertados ao carregar (`completaCopa`) | — | `testar-copas.mjs` N6–N11 e T9 | 3 | não |
 | 150 | carreira-temporada-repetida | Carreira do TM: quem é demitido no fim da temporada e assume outro clube começa a MESMA temporada de novo: o número não anda, os títulos da segunda não são gravados (`checkHonours`, o `already`) e a tela de título pode não aparecer (`titlesShown`); achado no #704 | pendente (em andamento) | Assumir depois do fim começa a temporada seguinte | Teste no `testar-copas` (N14 já joga as trocas) | 2 | não |
 | 151 | temporada-todos-modos | A família de defeitos da copa da carreira (#703) nos outros modos: a chave que não fecha e a data que falta | **FEITO** (23/12, PR #704, TM v414): a continental II nos EUA e no México (8 grupos para 30 clubes: a temporada não acabava) com 4 grupos de 4; a seleção numa liga de 12 ou 16 clubes (a tela do fim da temporada avança até os jogos dela); o campeão continental só na região dele; os saves consertados ao carregar | — | `testar-copas` N12–N16 (360 temporadas em 30 ligas, 120 trocas de clube, 240 competições) e T10 | 3 | não |
+| 153 | imagens-pro | As imagens que faltam na edição pro do TM (dono, 22/12, com o print das copas: "mn cadê img n pode isso n"; 23/12: "já faz os próximos") | **1ª entrega FEITA** (23/12, PR #705, TM v415): jogadores com foto 4.949 → 5.905 de 16.037 (nível 78 ou mais sem foto 108 → 65), 17 fotos de estádio e 4 escudos novos; 71 jogadores, 6 técnicos e 6 estádios que mostravam outra pessoa ou outro lugar trocados ou tirados; 252 créditos com o autor de verdade; o índice de fotos pela metade; o Ben Davies certo | 2ª entrega: olhar as 667 fotos antigas abaixo do limite de nitidez, a busca por nome dos de nível 73 a 77, outra foto para os 16 que saíram na conferência | `testar-creditos` K9–K16; `ferramentas/dados/imagens-faltando.json` (o que falta e o motivo) e `fotos-recusadas.json` | 6 | não |
+| 154 | jogador-dois-clubes | O mesmo jogador em dois clubes ao mesmo tempo no mundo da pro (Vicario no Tottenham e na Juventus, Drăgușin, Kalvin Phillips, Félix Correia, El Karouani…), achado no #705 | pendente | O mesmo item do Wikidata em dois clubes diz quem é; ficar só no clube atual, sem mudar o número de sorteios do `generateWorld` | Prova no `testar-creditos` ou no `testar-fisico` | 3 | não |
 
 ### G. O 3D no lugar da simulação (16/10) e a Etapa 4.4: prorrogação e pênaltis
 
@@ -2165,6 +2167,16 @@ IA × IA e o 25 (a corrida dos lances rápidos) com o dono ("Depende do dono" 9a
     - **A seleção depois do fim da temporada do clube** (ligas de 12 e de 16 clubes). Aplicada: um botão avança até o jogo dela.
       Alternativa: as datas dela pelo tamanho da liga (~4 h; mexe em todo jogo salvo).
     - **A continental II nos EUA e no México**. Aplicada: 16 clubes. Alternativa: 32, com clubes de fora (~2 h).
+83. **As imagens da edição pro: FEITAS com as escolhas recomendadas — o dono pode trocar qualquer uma** (PR #705, 1ª entrega do item 153).
+    - **Fotos de licença duvidosa** (Kaio Jorge, Beto, Alberto Costa, Victor Andrade, Brighenti, Bruno Tubarão, Dihtyar, Tsukanov e
+      Subiabre: estão no Commons, mas com sinais de cópia). Aplicada: não entram. Alternativa: aceitar tudo o que o Commons aceita.
+    - **Na dúvida sobre quem está na foto**. Aplicada: a foto sai e fica o desenho (13 jogadores). Alternativa: deixar as prováveis.
+    - **Os 3 escudos novos** (KAC Marrakech, Olympique Dcheira, Deportivo Recoleta: licença livre, mas marcas dos clubes, como os outros
+      da pro). Aplicada: entram. Alternativa: o escudo gerado.
+    - **O estádio do Olympic Safi** no TM é o de Fès, em outra cidade. Aplicada: a foto do estádio que o nome diz. Alternativa: corrigir o
+      dado para o El Massira, em Safi (muda o `data.js` e o 3D; ~1 h).
+    - **As 68 fotos de jogadores que saíram do mundo do TM** (~0,9 MB). Aplicada: ficam na pasta. Alternativa: apagar.
+    - **Echeverri e Charpentier com a foto de criança** (não há livre deles adultos). Aplicada: ficam. Alternativa: a silhueta.
 
 ## Obsoleto
 

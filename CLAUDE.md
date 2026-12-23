@@ -1792,8 +1792,8 @@ Pedido completo do dono (09/10) guardado no histórico da sessão; resumo das re
     (a página da entidade responde: `commons_paginas.py`); as miniaturas fora das larguras prontas (2560, 1920) dão 429 da
     geração; com o cache em disco e as esperas curtas, ~3–5 min por jogador de categoria grande (1.062 pedidos, 238 respostas 429).
     Nenhuma chamada ao Firecrawl.
-  - Créditos: o Vitinho e o Vitor Bueno tinham o CSS do modelo Creator no lugar do autor (corrigido; a mesma falha está em 67
-    linhas do `legacy-total-match/assets/CREDITOS-imagens.md`, fora deste item).
+  - Créditos: o Vitinho e o Vitor Bueno tinham o CSS do modelo Creator no lugar do autor (corrigido; a mesma falha nas
+    outras linhas do `legacy-total-match/assets/CREDITOS-imagens.md` saiu no #705).
   - Lições:
     - **A foto borrada "tira" as manchas da medida junto com o rosto**: a mancha v2 cai com o borrão (o Braithwaite de 2020,
       nitidez 31: 12,5 → 3,0% com os olhos sem forma). A escolha olha a nitidez junto.
@@ -2310,6 +2310,22 @@ O Chromium headless não passa pelo proxy: os testes usam `tools/cdn-route.mjs`
   curta (as datas dela são fixas e os dias andam com os jogos do clube: `nationNextDay` e o cartão do fim da temporada) e o campeão
   continental só na região dele. `testar-copas` N12–N16 e T10. Lição: mundo NOVO por carreira simulada (os jogadores se aposentam
   no mundo dividido e "faltava time").
+- **As imagens da edição pro** (dono, 22/12: "cadê img, não pode isso"; 23/12: "já faz os próximos"; item 153 da FILA, PR #705, TM v415;
+  as escolhas no "Depende do dono" 83): jogadores com foto 4.949 → 5.905 de 16.037, 17 estádios e 4 escudos; só Commons, só licença
+  livre. O `assets/photo-index.js` é GERADO (`ferramentas/fotos/indice.mjs`: as listas por clube, metade do tamanho; a mesma
+  `TM_PHOTO_INDEX`). Foto nova: `ferramentas/fotos/` (`recorte.py`, `creditos.py`, `nitidez.py`, `indice.mjs`), a linha no
+  `CREDITOS-imagens.md`, as cores, o quadro e o cabelo do 3D, e o `testar-creditos` K1–K16: o autor de verdade, todo clube e todo jogador
+  de nível 78 ou mais com imagem ou com o motivo no `ferramentas/dados/imagens-faltando.json`, a nitidez do rosto medida e olhada, e a
+  foto recusada (`fotos-recusadas.json`) que não volta. Fica: 667 fotos antigas por olhar, a busca por nome dos de nível 73 a 77 e o
+  mesmo jogador em dois clubes (item 154). Lições:
+  - **A P18 é da pessoa certa, o RECORTE não.** As 14 fotos erradas da 1ª versão vieram da P18 com mais de uma pessoa: o maior rosto era
+    o do outro. Com dois rostos ou outro nome na página (título, legenda, categoria), olhar uma a uma; na dúvida, sem foto.
+  - **Foto que já saiu volta pelo mesmo caminho** (o Oppegård, pela P18): a lista das recusadas é uma prova, não uma nota.
+  - **Estar no Commons não prova a licença nem que a página ainda existe**: 22 fotos estavam com a página apagada, e captura de tela ou
+    rede social na fonte é sinal de cópia.
+  - **"Busca ocupada" não é "nenhum resultado"**: a página de erro guardada no cache virava zero candidatas.
+  - **Estádio e jogador homônimos pegam o país errado** (o Etihad de Melbourne): conferir o país e a cidade do item.
+  - **User-Agent sem o nome do jogo nem do dono**, em toda ferramenta que consulta sites.
 - **A negociação de compra com concorrência** (dono, 20/12, com o print: "NÃO FAZ SENTIDO" — o vendedor fechava por € 660 mil
   com a Chapecoense oferecendo € 690 mil; TM v411, PR #700): o vendedor NUNCA fecha com você por menos que a melhor proposta viva de
   um concorrente (`js/disputa.js respostaCompra`/`melhorProposta`/`cobertura`; `coach.js renderBuy/doOffer`): com um concorrente igual
