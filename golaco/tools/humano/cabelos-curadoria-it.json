@@ -199,10 +199,6 @@
 "estilo": "topete",
 "motivo": "conferido na foto: alto na frente"
 },
-"it-frosinone__anthony-oyono": {
-"estilo": "dreads",
-"motivo": "conferido na foto: tranças no alto, laterais raspadas"
-},
 "it-frosinone__ben-lhassine-kone": {
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: crespo curto no alto"
@@ -392,10 +388,6 @@
 "estilo": "curto_liso",
 "motivo": "conferido na foto: curto liso de lado"
 },
-"it-lazio__luca-pellegrini": {
-"estilo": "curto_liso",
-"motivo": "conferido na foto: curto liso"
-},
 "it-lazio__nicolo-rovella": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: curto liso"
@@ -509,8 +501,8 @@
 "motivo": "conferido na foto: cachos médios"
 },
 "it-monza__mathis-mout": {
-"estilo": "curto_liso",
-"motivo": "conferido na foto: curto liso"
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
 },
 "it-monza__matteo-pessina": {
 "estilo": "topete",
@@ -660,11 +652,6 @@
 "it-sassuolo__stefano-turati": {
 "estilo": "longo",
 "motivo": "conferido na foto: liso comprido"
-},
-"it-torino__ardian-ismajli": {
-"estilo": "raspado",
-"motivo": "conferido na foto: rente",
-"cor": "#6b5236"
 },
 "it-torino__cesare-casadei": {
 "estilo": "medio",

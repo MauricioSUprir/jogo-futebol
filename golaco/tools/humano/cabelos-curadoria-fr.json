@@ -121,10 +121,6 @@
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: crespo curto no alto"
 },
-"fr-le-havre__ayumu-seko": {
-"estilo": "medio",
-"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
-},
 "fr-le-havre__gauthier-gallon": {
 "estilo": "topete",
 "motivo": "conferido na foto: alto penteado para cima, lados curtos"
@@ -635,12 +631,9 @@
 "motivo": "conferido na foto: alto penteado para cima, lados raspados"
 },
 "fr-paris-fc__vincent-marchetti": {
-"estilo": "medio",
-"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
-},
-"fr-paris-saint-germain__alessandro-longoni": {
-"estilo": "medio",
-"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos",
+"cor": "#2a211b"
 },
 "fr-paris-saint-germain__desire-doue": {
 "estilo": "curto_cacheado",
@@ -855,11 +848,6 @@
 "estilo": "curto_liso",
 "motivo": "conferido na foto: curto liso"
 },
-"fr-toulouse__thomas-j-rgensen": {
-"estilo": "medio",
-"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas",
-"cor": "#b08a55"
-},
 "fr-troyes__adrien-monfray": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto"
@@ -877,10 +865,6 @@
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: cacheado curto; cor: descolorido no alto",
 "cor": "#9a7040"
-},
-"fr-troyes__jeremy-le-douaron": {
-"estilo": "curto_liso",
-"motivo": "conferido na foto: curto liso"
 },
 "fr-troyes__junior-diaz": {
 "estilo": "curto_cacheado",

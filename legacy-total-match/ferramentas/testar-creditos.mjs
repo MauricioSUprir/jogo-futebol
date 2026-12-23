@@ -27,10 +27,14 @@
      K12 as fotos dos jogadores em JPEG quadrado de 220 px, como o enquadramento do TM e do 3D espera (5 antigas têm 200)
      K13 a mesma página do Commons para duas PESSOAS (itens diferentes do Wikidata) só nas fotos do time inteiro da mesma lista: era
         assim que o Marcelo Flores tinha a cara do Jayden Nelson
+     K15 a nitidez do ROSTO de cada foto de jogador (dados/nitidez-fotos.json, medida pelo ferramentas/fotos/nitidez.py): toda foto com a
+        medida em dia (o sha1 dela) e a nota no limite ou acima, ou olhada uma a uma (antes, em 23/12: 35 fotos novas em que não dava
+        para dizer quem era). As de antes de 23/12 abaixo do limite ficam numa lista à parte, que só pode diminuir
      K14 todo fundo de estádio (st-<número>.jpg) que o jogo pede existe na pasta (antes: 1 dos 10 do clube sem foto dava 404)
    Uso: node ferramentas/testar-creditos.mjs [--raiz <pasta do TM>] [-v] */
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
@@ -38,6 +42,8 @@ const args = process.argv.slice(2);
 const opt = (n, p) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] ? args[i + 1] : p; };
 const RAIZ = path.resolve(opt("--raiz", path.join(path.dirname(fileURLToPath(import.meta.url)), "..")));
 const VERBOSO = args.includes("-v");
+// as fotos de antes de 23/12 com o rosto abaixo do limite da nitidez, ainda por olhar (K15): baixar este número quando elas saírem
+const ANTIGAS_MAX = 667;
 const A = f => path.join(RAIZ, "assets", f);
 
 const linhas = [["item", "medido", "meta", ""]];
@@ -202,6 +208,18 @@ for (const [nome, sp, p, pref] of [["técnicos", "Técnicos", "treinadores", ""]
   }
   const dupla = Object.entries(porPagina).filter(([u, o]) => Object.keys(o).length > 1 && !F.fotosDoTime.includes(u)).map(([, o]) => Object.values(o).join(" = "));
   reg("K13 a mesma página do Commons para duas pessoas só nas fotos do time inteiro da lista", `${dupla.length}${ex(dupla, 3)}`, "0", dupla.length === 0);
+
+  // K15: a medida é da imagem (OpenCV, fora daqui); aqui só se confere que ela é DESTA foto e que ninguém ficou por olhar
+  const N = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "dados", "nitidez-fotos.json"), "utf8")), med = {};
+  for (const [c, t] of Object.entries(N.medidas)) { const v = t.split(" "); for (let i = 0; i < v.length; i += 3) med[`${c}__${v[i]}`] = [v[i + 1], +v[i + 2]]; }
+  const vistas = new Set([...N.olhadas, ...N.antigas]), semMedida = [], borradas = [];
+  for (const f of fotos) {
+    const k = f.slice(0, -4), sha = createHash("sha1").update(fs.readFileSync(A("jogadores/" + f))).digest("hex").slice(0, 8);
+    if (med[k]?.[0] !== sha) semMedida.push(k); else if (!(med[k][1] >= N.limite) && !vistas.has(k)) borradas.push(k);
+  }
+  reg("K15 a nitidez do rosto: toda foto medida (ferramentas/fotos/nitidez.py) e nenhuma abaixo do limite sem ter sido olhada",
+    `sem a medida desta foto ${semMedida.length}${ex(semMedida)} · abaixo de ${N.limite} sem olhar ${borradas.length}${ex(borradas)} · (olhadas ${N.olhadas.length}, antigas por olhar ${N.antigas.length} de no máximo ${ANTIGAS_MAX})`,
+    `0 · 0 · antigas ≤ ${ANTIGAS_MAX}`, fotos.length > 0 && !semMedida.length && !borradas.length && N.antigas.length <= ANTIGAS_MAX);
 }
 
 // ------------------------------------------------------------------------------ saída

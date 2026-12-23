@@ -337,10 +337,6 @@
 "motivo": "conferido na foto: ondulado curto no alto; cor: castanho-escuro",
 "cor": "#2a221c"
 },
-"ar-river-plate__mauro-arambarri": {
-"estilo": "degrade",
-"motivo": "conferido na foto: curto, lados mais baixos"
-},
 "ar-river-plate__nicolas-otamendi": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto penteado, lados raspados, entradas"
@@ -368,9 +364,6 @@
 "ar-rosario-central__axel-werner": {
 "estilo": "medio",
 "motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
-},
-"ar-rosario-central__enzo-copetti": {
-"cor": "#cbbf9f"
 },
 "ar-rosario-central__franco-cervi": {
 "estilo": "curto_liso",
