@@ -959,7 +959,7 @@ Constantes em `config.js COMEMORACAO`.
     'treinador' dura `COMEMORACAO.treinador.dur` 1,5 s entre o fim do abraço e a reação (`kReacao`; a cena fica 1,5 s mais longa:
     ≤ 10 s; o laço segue preso no gol + 149 e a saída sai no mesmo tick). O giro da reação é escolhido no `kReacao` (= o fim do
     abraço sem o treinador: o de sempre).
-  - **A torcida** (`js/comemoracao-cortes.js`, puro, fora do fecho, no download inicial): `candidatosTorcida(time, {ultima,
+  - **A torcida** (`js/comemoracao-cortes.js`, puro, fora do fecho, sob demanda com a cena: `main.js SOB.gol`, item 152): `candidatosTorcida(time, {ultima,
     ajuste, dividida})` → os enquadramentos do time que marcou na ordem de preferência — o mandante: 'organizada' e 'ladoDeLa'
     (sem esta no clássico dividido: `IDENT.torcida.dividida`); o visitante: 'visitantes' —, o do gol anterior por último;
     cada um com as amostras da câmera do TRILHO DE TORCIDA DO PRÉ-JOGO do estádio (`prejogo-roteiro.js cameraDoPlano` com
@@ -2418,7 +2418,8 @@ fica parado como antes (no online o jogo anda, de propósito: a IA joga pelo meu
   (`data-editavel="1"`: só na partida, fora do Livre e sem a trava do TM); fora da ordem do foco (o teclado e o controle usam o
   item "Editar time"). `data-pronto` quando desenhado.
 - **Sob demanda** (`main.js SOB.pausa`): `import('./pausa-tela.js')` + `css/pausa.css` (antes do `prejogo.css`) + a Inter TM nos
-  3 pesos (`fontesPausa`, `@font-face 'Inter TM'` 400/600/800 no `estilo.css`, ~72 KB) — fora do download inicial; a pré-carga
+  3 pesos (`fontesPausa`, `@font-face 'Inter TM'` 400/600/800 no `estilo.css`; desde o item 152 os três saem de um arquivo só, a
+  Inter variável, 47 KB no lugar de ~72) — fora do download inicial; a pré-carga
   ociosa de sempre traz tudo; abrir a pausa antes mostra a lista na hora (com a fonte do sistema até a Inter chegar) e o cartão
   quando chega (`teste-carga`: os 2 arquivos na lista do sob demanda e as 3 fontes nunca no inicial e pedidas depois da pré-carga).
   Desde o item 125 o `fontesPausa` pede também a TM Cond 600 e 800 latin (`FONTES_DISP`, ~44 KB; antes da fonte chegar, a
@@ -2875,7 +2876,7 @@ mudou (os menus do TM continuam na Inter).
   | Família CSS | Fonte (licença) | Pesos | Arquivos (bytes latin / latin-ext) | Papel |
   |---|---|---|---|---|
   | `'TM Cond'` | Barlow Condensed, de Jeremy Tribby (SIL OFL 1.1, `OFL-barlow-condensed.txt`; a letra da carta do TM) | **600** (novo) e 800 (do item 29) | `tmcond-600-latin.woff2` 22.308 / `tmcond-600-latin-ext.woff2` 14.516; `tmcond-800-latin.woff2` 22.464 / `-latin-ext` 14.548 (byte a byte o `legacy-total-match/assets/fontes/barlow-condensed-*` do TM) | `--f-disp`: títulos, itens de menu, números, nomes, siglas, rótulos curtos em caixa alta |
-  | `'Inter TM'` | Inter, de Rasmus Andersson (SIL OFL 1.1, `LICENCA-Inter-OFL.txt`) | 400/600/800 sem `?tm` (a pausa); 400–900 com `?tm` | os de antes (23,7–24,5 KB cada, só latin) | o texto corrido com `?tm` (o `--fonte` do `html.tm`) e o `--p-fonte` da pausa |
+  | `'Inter TM'` | Inter, de Rasmus Andersson (SIL OFL 1.1, `LICENCA-Inter-OFL.txt`) | 400/600/800 sem `?tm` (a pausa); 400–900 com `?tm` | desde o item 152, `inter-var.woff2` 48.444 (a variável, só latin; uma `@font-face` por peso, como antes: o navegador desenha no peso declarado e o 500 cai no 400); antes, 5 arquivos de 23,7–24,5 KB, os do TM (a mesma versão 4.001: contornos a ≤ 1/2048 do corpo) | o texto corrido com `?tm` (o `--fonte` do `html.tm`) e o `--p-fonte` da pausa |
   | `'TM Cond reserva'` / `'TM Cond reserva larga'` | `local()` da Arial/Liberation/Helvetica/Roboto/FreeSans e da DejaVu, com `size-adjust` 71% / 62% | 600 e 800 | 0 B | a reserva enquanto a TM Cond não chega: nunca passa da largura dela (as contas das cartas da escalação são da TM Cond; revisão V5 do item 29) |
 
   As faces da TM Cond (600 e 800 × latin e latin-ext por `unicode-range`; a latin SEM U+2191/U+2193, que a fonte não tem —
@@ -7659,8 +7660,10 @@ faixa por faixa da bola, contra a Metrica (`PESQUISA-CATEGORIA-D.md` §8). O que
 Pedido do dono (29/10): "cadeiras parecidas com as reais e torcida 3D, em todos os estádios" (FILA item 69, PR 1 de 4;
 pesquisa em `PESQUISA-ESTADIO.md` §14). Só DESENHO: nada do fecho do hash muda (`tools/fecho-hash.mjs --diff origin/main` = 0;
 `hash-igual --ref <base>` e `hash-partida` IGUAIS).
-- **A grade** (`js/render/cadeiras-dados.js`, PURO: sem three.js nem DOM; no download inicial — a textura, o degrau e a torcida
-  do 1º quadro dependem dela) é a fonte única da TEXTURA das cadeiras, do DEGRAU em geometria, dos LUGARES da torcida e das
+- **A grade** (`js/render/cadeiras-dados.js`, PURO: sem three.js nem DOM; desde o item 152 em três arquivos — `cadeiras-golaco.js`, as
+  medidas e o Estádio Golaço, no download inicial: a textura, o degrau e a torcida do 1º quadro dependem dele; `cadeiras-anel.js`, a
+  grade em volta de um anel, com os estádios de forma própria; e o `cadeiras-dados.js`, o que só as cadeiras 3D usam, que reexporta
+  os dois) é a fonte única da TEXTURA das cadeiras, do DEGRAU em geometria, dos LUGARES da torcida e das
   CADEIRAS 3D de perto, com a mesma interface nas 3 malhas de estádio: `{fileiras, blocos, assentosDoBloco(i), assentoEm(...),
   iterar(cb), capacidade}`; cada cadeira `{setor, f (0 = a fileira de cima), a, x, y (o PISO do degrau), z (o centro do
   assento), rumo (para onde olha: (cos, sin) no plano xz), larg, chave}`.
@@ -8249,7 +8252,10 @@ jogadores durante o jogo de dia. Pesquisa e fontes em `PESQUISA-ESTADIO.md` §20
 dono" da `FILA.md` (o item 46). **Só desenho**: `fecho-hash --diff` 0 (o `config.js` não se toca), `hash-igual` (1440 hashes) e
 `hash-partida` (400) IGUAIS contra a main.
 
-**A conta (`js/sombra-estadio.js`, PURO: sem three.js nem DOM, fora do fecho).**
+**A conta (`js/sombra-estadio.js`, PURO: sem three.js nem DOM, fora do fecho).** (Item 152: o que o 1º quadro usa — o `SOL_DIA`, as
+medidas da máscara, a máscara vazia, a leitura e o GLSL — mora no `js/sombra-chao.js`, que ele reexporta; a conta da máscara só baixa e
+começa depois do `pronto`: `render/sombra-estadio-gpu.js liberarSombra()`, chamada pelo `main.js`. Com `?sombra=sync` e o webdriver ela
+vem junto da página e a máscara sai de uma vez no `criarCampo`, como antes.)
 - `SOL_DIA` = [−0,42; 0,74; 0,52] (a direção para o sol do dia, não normalizada): o `render/cena.js` (`HORAS.dia.solDir`) lê daqui
   e o `SOLD` das plantas (a `luzDoSol` das cadeiras) é o mesmo — o `teste-sombra-estadio` S3 confere. Um sol só.
 - As PEÇAS que fazem sombra (`pecasDoEstadio(planta)`, `gerarPecas` em fatias), como sólidos convexos (`caixa` = a caixa do
@@ -8700,3 +8706,54 @@ DESENHO: placas, gols, túnel e bancos são os de `config.js`; `fecho-hash --dif
   cá, E5 a praça, E6 o pré-jogo ≤ 40 / 130 mil de dia e de noite, E7 sem erro), o Estádio TM no S1 do `teste-sombra-estadio` e no P5
   do `teste-fotografos`; folhas: `tools/prints-estadio-tm.mjs` (PC Alta e celular Média, dia e noite: os planos do pré-jogo, a TV e
   o gol); a medida `tools/medir-prejogo-planos.mjs --publica`.
+
+## O 1º quadro e o que chega depois (item 152; 23/12, PR #___; contrato; complementa "Tela antes do jogo (item 64)" e "Ponte com o Total Match")
+O download inicial (até o 3D pronto) estava a 120,9 KB dos 4 MB, no piso de 120: nada novo cabia no 1º quadro. O que só serve com a bola
+rolando, ou só aos testes, saiu dele. **Só a carga**: nenhuma conta mudou (`hash-igual` e `hash-partida` IGUAIS; do fecho do hash, o
+`disputa.js` só troca o arquivo de onde importa os gestos, que saíram do `comemoracao.js` para o `gestos.js` — a comemoração deixou o
+fecho).
+
+- **O que é do 1º quadro**: a simulação, o campo, a torcida, os jogadores, os treinadores, a câmera, a entrada, o HUD com a lista da
+  pausa, a súmula, o classificador de lances e o anel do replay (os três andam a cada passo desde o tick 0). Peça nova que só aparece
+  depois de um acontecimento entra no `main.js SOB`, com a reserva escrita.
+- **`main.js SOB`** (`{carga, ok, baixar(), criar(md)}` por nome; `carregarSobDemanda(nome)` baixa uma vez; a falha é pedida de novo no
+  próximo pedido). A pré-carga (`agendarSobDemanda`: o 1º gesto depois do pronto ou 8 s, num momento ocioso) pede **na frente** os do
+  `SOB_ANTES` — `gol`, `replay` e `subst`, o que o jogo pode pedir primeiro — e os outros quando eles chegam, falham ou passam
+  `SOB_ANTES_MS` 4 s. Os novos:
+
+  | Nome | Módulos | Quem pede antes da pré-carga | A reserva, sem ele |
+  |---|---|---|---|
+  | `gol` | `comemoracao.js`, `comemoracao-cortes.js`, `autor-cartao.js` | `?comemoracao=1` (os testes): antes do pronto; o gol sem ele | o gol sem a cena, como com `?comemoracao=0`: a câmera do gol, a saída no mesmo tick, o replay |
+  | `subst` | `substituicao.js`, `render/placa-subst.js` | `?substituicao=1`: antes do pronto; ligar a opção; a troca sem ele (`comCenaSubst`) | só a faixa ENTRA/SAI |
+  | `prejogo` | `render/prejogo.js`, `cortejo.js`, `prejogo-roteiro.js`, `prejogo-tela.js`, `escalacao-tela.js`, `campinho.js`, `letra-cond.js`, `render/estadio-fora.js` (pedidos juntos) | com o pré-jogo ligado (o padrão), a carga: pedido depois da tela cedo e esperado antes do pronto, no máximo `PREJOGO_ESPERA_MS` 8 s com o resto montado; a pausa que o liga | a partida (ou a tela antes do jogo) sem ele; chegando com a tela aberta, o "Jogar partida" o começa |
+
+  Os nomes que eram import estático viraram `let` preenchidos no `criar()`: quem COMEÇA a cena confere o `SOB.<nome>.ok`
+  (`iniciarComemoracao`, `comCenaSubst`), o resto só roda com a cena começada. O diretor do pré-jogo nasce no `montarPrejogo()` (o módulo
+  ou o 3D, o que vier por último) e a placa no `criarPlacaDaSubst()`; todo uso do `prejogo` aceita `null`.
+- **`js/constantes-tela.js`** (puro, sem import): `MODOS_PREJOGO` (o `PREJOGO.modos` do roteiro é este) e `COR_UNIFORME` — o que a pausa
+  lê do pré-jogo e da escalação sem os puxar para a carga. **`js/gestos.js`** (puro, no fecho pelo `disputa.js`): os `G_*`, `SUP`, `TRONCO`,
+  `moverJuntas`, `inclinarTronco`, `maoEm`, `gesto`, `cabeca`, `pernaIK`, `ponta` e `poseAgachado`, sem mudar uma conta (os treinadores
+  são do 1º quadro); o `comemoracao.js` reexporta os que exportava.
+- **`js/api-testes.js`: o `window.__golaco` inteiro** (75 KB) só com `navigator.webdriver`, `?prints=1` ou `?api=1`; quem joga nunca o
+  baixa. O `main.js` deixa sempre o núcleo (`versao`, `pronto`, `carga`, `soltar3d`, `perf()`) e o `completar()` (`await
+  __golaco.completar()` no console traz o resto). O `criarApi(ponte)` lê e muda a página pela `pontesDaApi()` do `main.js`: as funções e as
+  constantes direto, cada estado por um getter e, só no que um teste muda, um setter. API nova: a propriedade no `api-testes.js` e, se o
+  estado ainda não estiver lá, uma linha na `pontesDaApi()`. Teste que finge ser uma pessoa (`webdriver` falso) abre com `?api=1`.
+- **A Inter TM variável** (`assets/tm/fontes/inter-var.woff2`): os 5 pesos num arquivo só (118 → 47 KB, e a fonte não comprime mais na
+  rede). Uma `@font-face` por peso com a mesma URL: um pedido só e o mesmo peso em cada texto.
+- **Medidas** (KB crus, como o `teste-carga` conta; PC 1280 × 720; a página de quem joga):
+
+  | Até o 3D pronto | Antes | Depois | Transferido (gzip) |
+  |---|---|---|---|
+  | Sem a tela nem o pré-jogo (a régua do `teste-carga`) | @@A@@ | @@B@@ | @@C@@ |
+  | Sem `?tm`, a tela antes do jogo e o pré-jogo (o padrão) | @@D@@ | @@E@@ | @@F@@ |
+  | O Total Match, edição pública | @@G@@ | @@H@@ | @@I@@ |
+  | O Total Match, edição pro (a versão de teste) | @@J@@ | @@K@@ | @@L@@ |
+
+- **Testes**: `teste-carga` (a página de quem joga; a folga ≥ 400 KB; os 15 arquivos novos no `SOB_DEMANDA_ARQ`; o `api-testes.js` nunca
+  nela; o `sombra-estadio.js` só depois do pronto), `teste-sob-demanda` (novo, navegador, CI: A a rede normal, B e C a comemoração presa e
+  a que falha, D a substituição presa, E o pré-jogo preso, que falha e que chega com a tela aberta, F a pausa com o cartão preso, G a
+  página de quem joga; o hash do gol com a rede presa = o da rede normal), `teste-prepartida-tela` E16 (as páginas de quem joga; a pública
+  ≤ 4,4 MB e a página sem `?tm` ≤ 4,0 MB com a tela e o pré-jogo).
+- **Fica**: os 4,0 MB da pública ("Depende do dono" 79). ~41% do JS da carga são comentários (~1,4 MB crus; metade do que o gzip
+  transfere): tirá-los na publicação é decisão do dono (sem build, hoje).

@@ -185,7 +185,7 @@ export function criarApi(ponte) {
     sobDemanda: {
       ja() { if (!this.carregado) P.carregarSobDemanda().catch(() => {}); return this.carregado; },
       get carregado() { return Object.values(P.SOB).every(s => s.ok); },
-      get estado() { return { replay: P.SOB.replay.ok, editor: P.SOB.editor.ok, cenas: P.SOB.cenas.ok, cadeiras: P.SOB.cadeiras.ok, pausa: P.SOB.pausa.ok, mocap: P.SOB.mocap.ok && !!P.MOC_D, fisico: P.SOB.fisico.ok && !!P.MOD_FIS, fotografos: P.SOB.fotografos.ok && !!P.fotografos, prepartida: !!P.MOD_PP }; },
+      get estado() { return { gol: P.SOB.gol.ok, subst: P.SOB.subst.ok, prejogo: P.SOB.prejogo.ok, replay: P.SOB.replay.ok, editor: P.SOB.editor.ok, cenas: P.SOB.cenas.ok, cadeiras: P.SOB.cadeiras.ok, pausa: P.SOB.pausa.ok, mocap: P.SOB.mocap.ok && !!P.MOC_D, fisico: P.SOB.fisico.ok && !!P.MOD_FIS, fotografos: P.SOB.fotografos.ok && !!P.fotografos, prepartida: !!P.MOD_PP }; },
     },
     /** A tela "Editar time" (aberto, abrir, voltar = PRONTO, esc, aba, rascunho). */
     editor: {

@@ -5026,6 +5026,7 @@ function comando(c, v, opc) {
     case 'subst-ciclo':
       // "Modo de jogo" → "Cena de substituição": ligada ↔ só a faixa (a faixa ENTRA/SAI fica sempre); salvo
       substLigada = !substLigada;
+      if (substLigada) carregarSobDemanda('subst').catch(() => {}); // (item 152)
       prefs.substituicao = substLigada; salvarPrefs(prefs);
       marcarSubst();
       break;
