@@ -23,10 +23,8 @@ import { ELENCOS, fichaDe } from './elenco.js';
 import { FORMACOES } from './formacoes.js';
 import { svgCampinho } from './campinho.js';
 import { larguraCond, larguraCondInteira } from './letra-cond.js';
+import { COR_UNIFORME } from './constantes-tela.js';
 
-// cor da faixa do time pelo uniforme de linha (fictícios: o Golaço FC preto e verde, o Ventania FC branco); a pausa usa a mesma
-// no cartão do time (js/pausa-tela.js, pelo main.js)
-export const COR_UNIFORME = { linha0: '#19e07a', linha1: '#e9ecee' };
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const reduz = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (a, v, b) => (v < a ? a : v > b ? b : v);

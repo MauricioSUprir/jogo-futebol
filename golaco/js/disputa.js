@@ -39,7 +39,7 @@ import { passo, jogadorPorId } from './sim.js';
 import { assumirControle } from './acoes.js';
 import { criarPartida, bolaMorta, prepararPenalti, cobrar, rolou, teleportar, entradaCobranca, apitoDaCobranca, ganchosDisputa } from './partida.js';
 import { planejarCorrida, sortearEstilo, perfilDoEstilo } from './corrida.js';
-import { gesto, cabeca, G_V, G_PUNHO, G_CABECA, G_CINTURA } from './comemoracao.js';
+import { gesto, cabeca, G_V, G_PUNHO, G_CABECA, G_CINTURA } from './gestos.js';
 
 export const ESTADOS_DISPUTA = ['caminhada', 'cobranca', 'chute', 'reacao', 'fim'];
 export const RESULTADOS = ['gol', 'defesa', 'fora'];

@@ -182,30 +182,14 @@ const lancaNaDefesa = m => !m.times || bolaAlta(m);
 import { relogioMao, maoPermitida } from './regras-goleiro.js';
 import { assumirControle } from './acoes.js';
 import { ELENCOS, elencoDoJogador, fichaDe } from './elenco.js';
-import { criarPrejogo } from './render/prejogo.js';
 import { criarVaoPlacas } from './render/vao-placas.js';
-import { PREJOGO } from './prejogo-roteiro.js';
 import { criarAnel, lerQuadro, tempoEstadio as tempoEstadioAnel, jogadorNoTick, marcasDoPasso, poseNoTick, bolaNoTick } from './render/replay-anel.js';
 import { criarTecnicos, criarLeitura, leituraDoMundo, passoTecnicos, afastarDeTecnicos, infoTecnicos, IDS_TECNICOS, kitTecnico, treinadorDoTime } from './tecnicos.js';
 import { OCULTA, KITS } from './render/jogador3d.js';
-import {
-  planejarComemoracao, criarCena as criarCenaComemoracao, passoCena as passoCenaComemoracao, planoCamera, criarPlanoCamera, faseCena,
-  tempoCena, duracaoCena, infoAtores, infoTreinador, corteCena,
-} from './comemoracao.js';
-// os cortes da torcida e do treinador no gol (pedido de 12/10): os enquadramentos da torcida pelos trilhos do pré-jogo do
-// estádio (fora do fecho: o comemoracao.js não importa o pré-jogo)
-import { candidatosTorcida } from './comemoracao-cortes.js';
 // a passada natural na comemoração (item 61; marcha.js, fora do fecho do hash): o braço e o tronco de quem anda, depois de
 // cada passo da cena (comemoracao.js é do fecho: a camada vem por fora, só no desenho)
 import { avancarComMarcha, ligarMocap, ligarClipes } from './marcha.js';
 import { NJX, semExtras } from './pose-estendida.js';
-import {
-  planejarSubstituicao, criarCenaSubst, avancarCenaSubst, planoCameraSubst, criarPlanoCameraSubst, tempoCenaSubst,
-  duracaoCenaSubst, infoAtoresSubst, consumirEventosSubst, paresDaPlaca, placaNasMaos, planoEm,
-} from './substituicao.js';
-import { criarPlacaSubst } from './render/placa-subst.js';
-// o cartão do autor do gol na comemoração (item 31; puro, fora do fecho do hash: só decide quando a página o mostra)
-import { autorDoCartao, janelaCartao, faseCartao } from './autor-cartao.js';
 // Total Match (?tm=<id>; ponte-tm.js): os times do pedido, o lado do humano, a trava "só o meu jogador" e a súmula
 import { ID_TM, PEDIDO_TM, avisarTM, fimTM, sairTM, gravarResultadoTM, sementeTM, MENSAGENS as MENSAGENS_TM } from './ponte-tm.js';
 import { registrarElenco } from './elenco.js';
@@ -217,9 +201,19 @@ import { criarSumula, sumulaPasso, resultadoTM, minutoTM, acrescimoTM, estatisti
 // leem; a cor do time sem o TM é a da escalação do pré-jogo
 import { rascunhoDe } from './escalacao.js';
 import { FORMACOES } from './formacoes.js';
-import { COR_UNIFORME } from './escalacao-tela.js';
+import { COR_UNIFORME, MODOS_PREJOGO } from './constantes-tela.js';
 
 const { PASSO, BOTAO, QUALIDADE, VERSAO, FALTAS } = CFG;
+// (item 152) O que só entra com a bola rolando chega SOB DEMANDA (SOB.gol e SOB.subst): os nomes de cada módulo valem depois que o
+// criar() dele roda; quem os usa confere antes o SOB.<nome>.ok (só o que COMEÇA a cena: iniciarComemoracao, iniciarSubst) — o resto
+// só roda com a cena começada.
+// A comemoração do gol (comemoracao.js), os cortes da torcida e do treinador (comemoracao-cortes.js: os enquadramentos pelos trilhos
+// do pré-jogo do estádio, fora do fecho) e o cartão do autor (autor-cartao.js, item 31: só decide quando a página o mostra)
+let planejarComemoracao, criarCenaComemoracao, passoCenaComemoracao, planoCamera, faseCena, tempoCena, duracaoCena, infoAtores, infoTreinador, corteCena,
+  candidatosTorcida, autorDoCartao, janelaCartao, faseCartao;
+// A cena de substituição (substituicao.js) e a placa do quarto árbitro (render/placa-subst.js)
+let planejarSubstituicao, criarCenaSubst, avancarCenaSubst, planoCameraSubst, tempoCenaSubst, duracaoCenaSubst, infoAtoresSubst, consumirEventosSubst,
+  paresDaPlaca, placaNasMaos, planoEm, criarPlacaSubst;
 const ID_HUMANO = S.ID_HUMANO ?? 0;
 // Só com ?tm: a conversão do pedido (tm-times.js) por import dinâmico — fora do download do jogo sem ?tm (teste-carga). A
 // súmula (sumula.js) é estática desde a cena do intervalo (PLANO-CENAS.md R4): ela lê cada passo da partida desde o 1º
@@ -606,6 +600,18 @@ function cabecaDesenhada(an, tick, id, c) {
   return c;
 }
 const SOB = {
+  // (item 152) a comemoração do gol, os cortes dela e o cartão do autor: nada antes do 1º gol. Sem ela (a rede lenta), o gol segue sem
+  // a cena — a câmera do gol, o replay e a saída, como com ?comemoracao=0
+  gol: {
+    carga: null, ok: false,
+    baixar: () => Promise.all([import('./comemoracao.js'), import('./comemoracao-cortes.js'), import('./autor-cartao.js')]),
+    criar([md, co, ac]) {
+      ({ planejarComemoracao, criarCena: criarCenaComemoracao, passoCena: passoCenaComemoracao, planoCamera, faseCena, tempoCena, duracaoCena, infoAtores, infoTreinador, corteCena } = md);
+      ({ candidatosTorcida } = co);
+      ({ autorDoCartao, janelaCartao, faseCartao } = ac);
+      planoCam = md.criarPlanoCamera();
+    },
+  },
   replay: {
     carga: null, ok: false,
     baixar: () => import('./render/replay.js'),
@@ -614,6 +620,26 @@ const SOB = {
       diretor.definirCabeca?.(cabecaDesenhada);
       if (cam) diretor.redimensionar(window.innerWidth / window.innerHeight, Math.min(window.innerWidth, window.innerHeight) < 520);
     },
+  },
+  // (item 152) a cena de substituição e a placa do quarto árbitro: sem elas, só a faixa ENTRA/SAI (comCenaSubst)
+  subst: {
+    carga: null, ok: false,
+    baixar: () => Promise.all([import('./substituicao.js'), import('./render/placa-subst.js')]),
+    criar([md, pl]) {
+      ({ planejarSubstituicao, criarCenaSubst, avancarCenaSubst, planoCameraSubst, tempoCenaSubst, duracaoCenaSubst, infoAtoresSubst, consumirEventosSubst,
+        paresDaPlaca, placaNasMaos, planoEm } = md);
+      ({ criarPlacaSubst } = pl);
+      planoCamSub = md.criarPlanoCameraSubst();
+      criarPlacaDaSubst();
+    },
+  },
+  // (item 152) o pré-jogo: na carga só com ele ligado (iniciar() o pede cedo e espera por ele antes do pronto); desligado, com a
+  // pré-carga. Os módulos dele pedidos juntos (sem a escada de um import esperar o outro)
+  prejogo: {
+    carga: null, ok: false,
+    baixar: () => Promise.all([import('./render/prejogo.js'), import('./cortejo.js'), import('./prejogo-roteiro.js'), import('./prejogo-tela.js'),
+      import('./escalacao-tela.js'), import('./campinho.js'), import('./letra-cond.js'), import('./render/estadio-fora.js')]).then(([md]) => md),
+    criar(md) { MOD_PRE = md; montarPrejogo(); },
   },
   editor: {
     carga: null, ok: false,
@@ -710,9 +736,17 @@ function pedirFontesDisp(texto) {
   if (!document.fonts?.load) return;
   for (const f of FONTES_DISP) document.fonts.load(f, texto || undefined).catch(() => null);
 }
-/** Carrega (uma vez) o módulo sob demanda `nome`, ou todos sem nome. Promise; falha de rede: tenta de novo no próximo pedido. */
+/** Os que o jogo pode pedir primeiro com a bola rolando (item 152): na rede lenta eles vêm antes dos outros. */
+const SOB_ANTES = ['gol', 'replay', 'subst'], SOB_ANTES_MS = 4000;
+/**
+ * Carrega (uma vez) o módulo sob demanda `nome`, ou todos sem nome (os do SOB_ANTES na frente: os outros são pedidos quando eles
+ * chegam ou falham — ou depois de SOB_ANTES_MS, com um pedido parado na rede). Promise; falha de rede: tenta de novo no próximo pedido.
+ */
 function carregarSobDemanda(nome) {
-  if (!nome) return Promise.all(Object.keys(SOB).map(n => carregarSobDemanda(n)));
+  if (!nome) {
+    const antes = SOB_ANTES.map(n => carregarSobDemanda(n));
+    return Promise.race([Promise.allSettled(antes), new Promise(ok => setTimeout(ok, SOB_ANTES_MS))]).then(() => Promise.all(Object.keys(SOB).map(n => carregarSobDemanda(n))));
+  }
   const s = SOB[nome];
   return s.carga ??= s.baixar().then(md => { s.criar(md); s.ok = true; }, e => { s.carga = null; throw e; });
 }
@@ -779,7 +813,7 @@ let forcarFinal = null;      // testes e prints: a finalização do próximo gol
 // enquadramento da torcida e o gesto do treinador do gol anterior (o próximo não repete)
 let ultimaTorcida = null, ultimoTreinador = null;
 const tecDesenhados = [];    // testes: os treinadores do último quadro da comemoração (id, time, da cena, x, z)
-const planoCam = criarPlanoCamera();
+let planoCam = null;         // o plano de câmera da comemoração (comemoracao.js criarPlanoCamera, no SOB.gol)
 const custoCena = { n: 0, ms: 0 };
 // O cartão do autor (item 31; js/autor-cartao.js): {id, time, janela, fase, mostrado} da cena em andamento ou null; ?autorGol=0
 // desliga só ele (a cena continua). Padrão LIGADO, também com webdriver e prints (os testes de outros assuntos abrem com
@@ -819,7 +853,7 @@ const substNoPasso = [];     // as trocas do passo (com a posição de quem saiu
 const faixaSub2T = [];       // trocas do intervalo: a faixa na saída do 2º tempo
 let estadoAntesPasso = null; // estado da partida antes do passo (a troca do fim do intervalo não abre cena)
 let emRodarPassos = false;   // a API dos testes (rodarPassos) nunca abre a cena
-const planoCamSub = criarPlanoCameraSubst();
+let planoCamSub = null;      // o plano de câmera da substituição (substituicao.js criarPlanoCameraSubst, no SOB.subst)
 const custoSub = { n: 0, ms: 0 };
 const _evSub = [], _placa = { x: 0, y: 0, z: 0, rumo: 0 }, _parPlaca = {};
 let placaSub = null;
@@ -1292,7 +1326,8 @@ function tratarEvento(ev) {
       }
     }
     // comemoração (só na partida): começa já, da cópia do mundo neste tick
-    if (mundo.partida && comemoracaoLigada) iniciarComemoracao(ev);
+    // (item 152: sem o módulo baixado — a rede lenta —, o gol segue sem a cena, como com ?comemoracao=0; ele fica pedido)
+    if (mundo.partida && comemoracaoLigada) { if (SOB.gol.ok) iniciarComemoracao(ev); else carregarSobDemanda('gol').catch(() => {}); }
     return;
   }
   // a saída (ou o intervalo, o fim, um recomeço) chegou: a cena da comemoração acaba (o replay entra a seguir)
@@ -1480,7 +1515,7 @@ iniciarEstados();
 
 // ------------------------------------------------------------------ 3D
 let cena3d, campo, bola3d, jog3d, cam, entrada, marcas, linhaImped, marcasLat, torcida, som = null;
-let prejogo = null;
+let prejogo = null, MOD_PRE = null; // render/prejogo.js (item 152: SOB.prejogo)
 let ultimoAgora = 0;      // o relógio do laço no último quadro (ms; o manual nos testes): a faixa ENTRA/SAI conta por ele
 const laco = criarLaco();
 // ?prints=1: relógio manual desde o início — a simulação só anda quando o script mandar
@@ -2075,12 +2110,18 @@ function seguraSimulacao() {
 }
 
 // ------------------------------------------------------------------ substituição
+/** A cena de substituição pode abrir: ligada e com o módulo dela baixado (item 152; sem ele, só a faixa — e ele fica pedido). */
+function comCenaSubst() {
+  if (!substLigada) return false;
+  if (!SOB.subst.ok) carregarSobDemanda('subst').catch(() => {});
+  return SOB.subst.ok;
+}
 /** O passo vai abrir a cena de substituição? (os sons dele esperam a fila esvaziar) */
 function abreCenaSubst(eventos) {
-  if (!substLigada || emRodarPassos || !mundo.partida) return false;
+  if (emRodarPassos || !mundo.partida) return false;
   let tem = false;
   for (const e of eventos) { if (e.tipo === 'intervalo') return false; if (e.tipo === 'substituicao') tem = true; }
-  return tem && estadoAntesPasso !== 'intervalo';
+  return tem && estadoAntesPasso !== 'intervalo' && comCenaSubst();
 }
 
 /** Cores do time na faixa (as do placar: o verde do mandante e o branco do visitante) e o texto por cima (contraste). */
@@ -2116,7 +2157,7 @@ function decidirSubst(eventos) {
     if (estadoAntesPasso === 'intervalo') faixaDoIntervalo();
     return;
   }
-  const item = { tipo: substLigada && !emRodarPassos ? 'subst' : 'faixaSub', pares };
+  const item = { tipo: !emRodarPassos && comCenaSubst() ? 'subst' : 'faixaSub', pares };
   // (a cena do cartão do mesmo passo vem antes: a de substituição espera na fila)
   if ((diretor && diretor.ativo) || filaCenas.length || cenaSub || cenaCartao) filaCenas.push(item);
   else if (item.tipo === 'subst') iniciarSubst(item);
@@ -3014,7 +3055,7 @@ function posGol() {
   // (o replay automático do gol conta no espaço dos replays de parada: nunca dois seguidos)
   if (ok && lances) registrarReplay(lances, mundo.tick, 'gol');
   // sem replay: os sons tocam já — menos se o passo traz trocas que abrem a cena (eles esperam ela acabar)
-  if (!ok && !(substLigada && !emRodarPassos && substNoPasso.length)) tocarAdiados();
+  if (!ok && !(comCenaSubst() && !emRodarPassos && substNoPasso.length)) tocarAdiados();
   return ok;
 }
 /** Toca um disparo da torcida/apito (e conta o pedido: os testes conferem a ORDEM dos sons sem depender do áudio). */
@@ -4007,15 +4048,15 @@ function modoPrejogo() {
   const p = params.get('prejogo');
   if (p === '0' || p === 'desligado') return 'desligado';
   if (p === '1') return 'completo';
-  if (PREJOGO.modos.includes(p)) return p;
+  if (MODOS_PREJOGO.includes(p)) return p;
   if (navigator.webdriver || PRINTS || DEMO_ON) return 'desligado';
   // online: o curto (ou menos, se a preferência for menos) — o outro espera o pré-jogo mais longo dos dois
   if (ONLINE) return prefs.prejogo === 'desligado' || prefs.prejogo === 'escalacao' ? prefs.prejogo : 'curto';
-  return PREJOGO.modos.includes(prefs.prejogo) ? prefs.prejogo : 'completo';
+  return MODOS_PREJOGO.includes(prefs.prejogo) ? prefs.prejogo : 'completo';
 }
 const NOME_PREJOGO = { completo: 'completo', curto: 'curto', escalacao: 'só escalação', desligado: 'desligado' };
 function marcarPrejogo() {
-  const v = PREJOGO.modos.includes(prefs.prejogo) ? prefs.prejogo : 'completo';
+  const v = MODOS_PREJOGO.includes(prefs.prejogo) ? prefs.prejogo : 'completo';
   const e = document.getElementById('estado-prejogo');
   if (e) e.textContent = NOME_PREJOGO[v];
 }
@@ -4069,6 +4110,23 @@ function marcarSubst() {
   const e = document.getElementById('estado-subst');
   if (e) e.textContent = substLigada ? 'ligada' : 'só a faixa';
 }
+/** O diretor do pré-jogo (item 152): nasce quando o módulo dele chega e o 3D está montado — o que vier por último. */
+let campoPronto = false;
+const PREJOGO_ESPERA_MS = 8000; // o que a carga espera por ele, com o resto do 3D já montado (sem ele, a partida começa direto)
+/** A página abre com o pré-jogo (a partida, com ele ligado): o módulo dele entra na carga. */
+const prejogoNaCarga = () => mundo.modo === 'partida' && modoPrejogo() !== 'desligado';
+function montarPrejogo() {
+  if (prejogo || !MOD_PRE || !campoPronto) return;
+  prejogo = MOD_PRE.criarPrejogo({
+    cena3d, cam, jog3d, bola3d, campo, torcida, som: () => som, mundo: () => mundo, hora: () => hora, qualidade: () => qAtual,
+    comToque: () => document.documentElement.classList.contains('com-toque'), aoFim: fimDoPrejogo, identidade: IDENT,
+    // (item 110) a foto da edição pro nas cartas da escalação (no PC): só a já decodificada
+    fotoDe: id => fotoPronta(id),
+    aoQuadro: (dt, camera, renderizar) => { if (fotografos) atualizarFotografos(dt, camera, renderizar, _bp, true); },
+  });
+}
+/** A placa do quarto árbitro (cena de substituição): criada uma vez, com o módulo e a cena 3D; o shader compila no 1º quadro dela. */
+function criarPlacaDaSubst() { if (!placaSub && criarPlacaSubst && cena3d) placaSub = criarPlacaSubst(cena3d.cena); }
 /** Começa o pré-jogo (true) ou não (o apito toca já). muda: a abertura calada, com a tela antes do jogo por cima (item 64). */
 function comecarPrejogo(modo, abertura, muda = false) {
   if (!prejogo || modo === 'desligado' || mundo.modo !== 'partida' || !prejogo.iniciar(modo, { abertura, muda })) return false;
@@ -5048,14 +5106,16 @@ function comando(c, v, opc) {
       break;
     }
     case 'prejogo':
-      if (!PREJOGO.modos.includes(v)) break;
+      if (!MODOS_PREJOGO.includes(v)) break;
       prefs.prejogo = v; salvarPrefs(prefs);
+      // (item 152: quem abriu com ele desligado pode não o ter baixado ainda)
+      if (v !== 'desligado') carregarSobDemanda('prejogo').catch(() => {});
       marcarPrejogo();
       break;
     case 'prejogo-ciclo': {
       // "Modo de jogo" → "Pré-jogo da partida": completo → curto → só escalação → desligado → completo
-      const atual = PREJOGO.modos.includes(prefs.prejogo) ? prefs.prejogo : 'completo';
-      comando('prejogo', PREJOGO.modos[(PREJOGO.modos.indexOf(atual) + 1) % PREJOGO.modos.length]);
+      const atual = MODOS_PREJOGO.includes(prefs.prejogo) ? prefs.prejogo : 'completo';
+      comando('prejogo', MODOS_PREJOGO[(MODOS_PREJOGO.indexOf(atual) + 1) % MODOS_PREJOGO.length]);
       break;
     }
     case 'toqueTamanho': entrada.definirAjustes({ tamanho: v }); hud.definirEstado({ toqueTamanho: entrada.ajustes.tamanho }); hud.ajustarTopo(); break;
@@ -5186,6 +5246,7 @@ function fotoPronta(id) {
 }
 
 async function iniciar() {
+  const cenasForcadas = [];
   // Total Match: ?tm sem o pedido (sumiu do armazenamento) — o TM simula a partida
   if (ID_TM && !TM) {
     hud.erro('A partida do Total Match não foi encontrada. Ela será simulada.');
@@ -5280,6 +5341,11 @@ async function iniciar() {
     else ppCarga?.then(() => { abrirTelaCedo(); }, () => {});
     if (parou()) return;
   }
+  // (item 152) o pré-jogo ligado: o módulo dele baixa enquanto o 3D monta (depois da tela cedo: ela não divide a rede com ele); os
+  // testes que forçam a comemoração ou a cena de substituição (?comemoracao=1, ?substituicao=1) têm as cenas desde o pronto
+  if (prejogoNaCarga()) carregarSobDemanda('prejogo').catch(() => {});
+  if (params.get('comemoracao') === '1') cenasForcadas.push(carregarSobDemanda('gol').catch(() => {}));
+  if (substParam === '1') cenasForcadas.push(carregarSobDemanda('subst').catch(() => {}));
   await proximoQuadro();
   if (parou()) return;
   const canvas = document.getElementById('tela');
@@ -5396,17 +5462,17 @@ async function iniciar() {
   progressoCedo(0.7);
   await proximoQuadro();
   if (parou()) return;
-  prejogo = criarPrejogo({
-    cena3d, cam, jog3d, bola3d, campo, torcida, som: () => som, mundo: () => mundo, hora: () => hora, qualidade: () => qAtual,
-    comToque: () => document.documentElement.classList.contains('com-toque'), aoFim: fimDoPrejogo, identidade: IDENT,
-    // (item 110) a foto da edição pro nas cartas da escalação (no PC): só a já decodificada
-    fotoDe: id => fotoPronta(id),
-    aoQuadro: (dt, camera, renderizar) => { if (fotografos) atualizarFotografos(dt, camera, renderizar, _bp, true); },
-  });
+  // (item 152: o módulo do pré-jogo, pedido lá em cima, com ele ligado; a rede parada não segura a partida — chegando depois, ele
+  // nasce na hora e vale para o próximo começo)
+  if (prejogoNaCarga() && !MOD_PRE) await Promise.race([carregarSobDemanda('prejogo').catch(() => {}), new Promise(ok => setTimeout(ok, PREJOGO_ESPERA_MS))]);
+  if (parou()) return;
+  campoPronto = true;
+  montarPrejogo();
+  if (cenasForcadas.length) await Promise.all(cenasForcadas);
+  if (parou()) return;
   marcarPrejogo();
   marcarSubst();
-  // a placa do quarto árbitro (cena de substituição): criada uma vez; pré-carga no 1º quadro desenhado
-  placaSub = criarPlacaSubst(cena3d.cena);
+  criarPlacaDaSubst();
   // as cenas das paradas: o vão das placas na frente do túnel (o expulso sai por ele; render/vao-placas.js, o mesmo do
   // pré-jogo) e, se o módulo das cenas já chegou, o cartão 3D (senão ele nasce quando o módulo chegar: SOB.cenas)
   vaoCenas = criarVaoPlacas({ campo, cena3d });
@@ -5445,7 +5511,7 @@ async function iniciar() {
   if (PAINEL_URL) mostrarPainel(true);
   hud.ajustarTopo();
   // primeiro quadro (compila os shaders) e some a tela de carregamento
-  if (prejogo.ativo) prejogo.quadro(0, performance.now(), true);
+  if (prejogo?.ativo) prejogo.quadro(0, performance.now(), true);
   else desenharQuadro(PASSO, performance.now());
   // (o traço das marcas, escondido no 1º quadro: o programa dele já, com as luzes e a névoa do jogo)
   aquecerTracos();
@@ -5718,7 +5784,7 @@ const api = {
    */
   sobDemanda: {
     ja() { if (!this.carregado) carregarSobDemanda().catch(() => {}); return this.carregado; },
-    get carregado() { return SOB.replay.ok && SOB.editor.ok && SOB.cenas.ok && SOB.cadeiras.ok && SOB.pausa.ok && SOB.mocap.ok && SOB.fisico.ok && SOB.fotografos.ok; },
+    get carregado() { return Object.values(SOB).every(s => s.ok); },
     get estado() { return { replay: SOB.replay.ok, editor: SOB.editor.ok, cenas: SOB.cenas.ok, cadeiras: SOB.cadeiras.ok, pausa: SOB.pausa.ok, mocap: SOB.mocap.ok && !!MOC_D, fisico: SOB.fisico.ok && !!MOD_FIS, fotografos: SOB.fotografos.ok && !!fotografos, prepartida: !!MOD_PP }; },
   },
   /** A tela "Editar time" (aberto, abrir, voltar = PRONTO, esc, aba, rascunho). */
