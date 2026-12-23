@@ -748,7 +748,10 @@ function carregarSobDemanda(nome) {
   const s = SOB[nome];
   return s.carga ??= s.baixar().then(md => { s.criar(md); s.ok = true; }, e => { s.carga = null; throw e; });
 }
-/** Pré-carga: no 1º gesto (toque, clique, tecla) ou SOB_DEMANDA.esperaMs depois do 1º quadro, num momento ocioso. */
+/**
+ * Pré-carga: no 1º gesto (toque, clique, tecla) ou SOB_DEMANDA.esperaMs depois do 1º quadro — os do SOB_ANTES na hora (o momento ocioso
+ * demora até ociosoMs num aparelho sem folga: o 1º gol não espera), os outros num momento ocioso.
+ */
 function agendarSobDemanda() {
   const EV = ['pointerdown', 'keydown', 'touchstart'];
   let feito = false;
@@ -756,6 +759,7 @@ function agendarSobDemanda() {
     if (feito) return;
     feito = true;
     for (const e of EV) window.removeEventListener(e, vai, true);
+    for (const n of SOB_ANTES) carregarSobDemanda(n).catch(() => {});
     const r = () => { carregarSobDemanda().catch(() => {}); };
     if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(r, { timeout: CFG.SOB_DEMANDA.ociosoMs }); else setTimeout(r, 0);
   };

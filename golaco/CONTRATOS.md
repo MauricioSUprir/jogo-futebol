@@ -8717,9 +8717,9 @@ fecho).
   pausa, a súmula, o classificador de lances e o anel do replay (os três andam a cada passo desde o tick 0). Peça nova que só aparece
   depois de um acontecimento entra no `main.js SOB`, com a reserva escrita.
 - **`main.js SOB`** (`{carga, ok, baixar(), criar(md)}` por nome; `carregarSobDemanda(nome)` baixa uma vez; a falha é pedida de novo no
-  próximo pedido). A pré-carga (`agendarSobDemanda`: o 1º gesto depois do pronto ou 8 s, num momento ocioso) pede **na frente** os do
-  `SOB_ANTES` — `gol`, `replay` e `subst`, o que o jogo pode pedir primeiro — e os outros quando eles chegam, falham ou passam
-  `SOB_ANTES_MS` 4 s. Os novos:
+  próximo pedido). A pré-carga (`agendarSobDemanda`: o 1º gesto depois do pronto ou 8 s) pede **na hora** os do
+  `SOB_ANTES` — `gol`, `replay` e `subst`, o que o jogo pode pedir primeiro — e os outros num momento ocioso, quando eles chegam, falham
+  ou passam `SOB_ANTES_MS` 4 s. Os novos:
 
   | Nome | Módulos | Quem pede antes da pré-carga | A reserva, sem ele |
   |---|---|---|---|
