@@ -2323,7 +2323,7 @@ O Chromium headless não passa pelo proxy: os testes usam `tools/cdn-route.mjs`
   `ferramentas/testar-carreira.mjs` (`--partes N`; o TM inteiro em Node pelo `lib/tm-node.mjs`). Lições: contador por número do jogo ou por
   dia zera na virada (`zeraRelogios`); lista de jogadores que só perde gente (o elenco, a seleção) precisa de reposição — jogar 10+
   temporadas acha o que uma não acha; adversário sorteado de uma lista do mundo precisa ter time.
-- **Os outros modos longos** (itens 155–158, PR #707, TM v417): quem está sem clube vira a temporada uma vez por ano (`desempregado.js
+- **Os outros modos longos** (itens 155–158, PR #706, TM v417): quem está sem clube vira a temporada uma vez por ano (`desempregado.js
   advance`); o Rumo ao Estrelato, o Ultimate e a SAF jogados do começo ao fim em Node, recarregando a página no meio: `testar-estrelato`,
   `testar-ultimate-temporada`, `testar-clube` (o técnico de mentira em `lib/tecnico.mjs`; no CI, a matriz "modos longos" em 3 máquinas).
   Regras: prazo por dia ou por número do jogo entra no `competitions.js zeraRelogios`; o que é da temporada que acabou se confere ANTES do
