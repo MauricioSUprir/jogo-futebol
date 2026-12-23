@@ -1,4 +1,9 @@
 {
+"de-1-fc-koln__alessio-castro-montes": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas",
+"cor": "#3a2618"
+},
 "de-1-fc-koln__borna-sosa": {
 "estilo": "medio",
 "motivo": "conferido na foto: liso até o queixo, com faixa"
@@ -34,8 +39,9 @@
 "motivo": "conferido na foto: crespo curto"
 },
 "de-1-fc-koln__ron-robert-zieler": {
-"estilo": "curto_liso",
-"motivo": "conferido na foto: curto penteado"
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente",
+"cor": "#a08a6a"
 },
 "de-1-fc-koln__timo-hubers": {
 "estilo": "topete",
@@ -219,7 +225,8 @@
 },
 "de-borussia-dortmund__daniel-svensson": {
 "estilo": "topete",
-"motivo": "conferido na foto: loiro, alto na frente"
+"motivo": "conferido na foto: alto na frente",
+"cor": "#c08a50"
 },
 "de-borussia-dortmund__ethan-nwaneri": {
 "estilo": "curto_cacheado",
@@ -265,6 +272,11 @@
 "estilo": "longo_preso",
 "motivo": "conferido na foto: penteado para trás e preso"
 },
+"de-borussia-dortmund__serhou-guirassy": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente",
+"cor": "#17120f"
+},
 "de-borussia-dortmund__silas-ostrzinski": {
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: ondulado curto"
@@ -290,8 +302,9 @@
 "motivo": "conferido na foto: alto na frente"
 },
 "de-eintracht-frankfurt__noah-atubolu": {
-"estilo": "curto_cacheado",
-"motivo": "conferido na foto: crespo curto"
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos",
+"cor": "#17120f"
 },
 "de-eintracht-frankfurt__oscar-h-jlund": {
 "estilo": "medio",
@@ -304,7 +317,7 @@
 },
 "de-eintracht-frankfurt__ritsu-doan": {
 "estilo": "curto_liso",
-"motivo": "conferido na foto: liso com franja, claro"
+"motivo": "conferido na foto: curto liso"
 },
 "de-eintracht-frankfurt__timothy-chandler": {
 "estilo": "curto_cacheado",
@@ -381,7 +394,8 @@
 },
 "de-freiburg__philipp-treu": {
 "estilo": "curto_cacheado",
-"motivo": "conferido na foto: cachos curtos no alto"
+"motivo": "conferido na foto: curto cacheado",
+"cor": "#4a3026"
 },
 "de-freiburg__yuito-suzuki": {
 "estilo": "curto_liso",
@@ -394,10 +408,6 @@
 "de-hamburger-sv__bakery-jatta": {
 "estilo": "dreads",
 "motivo": "conferido na foto: dreads presos"
-},
-"de-hamburger-sv__bilal-nadir": {
-"estilo": "medio",
-"motivo": "conferido na foto: rosto coberto; cabelo até a nuca"
 },
 "de-hamburger-sv__daniel-heuer-fernandes": {
 "estilo": "degrade",
@@ -494,7 +504,8 @@
 },
 "de-mainz-05__kaishu-sano": {
 "estilo": "medio",
-"motivo": "conferido na foto: liso com franja até as orelhas"
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas",
+"cor": "#17120f"
 },
 "de-mainz-05__lee-jae-sung": {
 "estilo": "curto_liso",
@@ -525,8 +536,9 @@
 "motivo": "conferido na foto: cachos curtos no alto"
 },
 "de-mainz-05__robin-zentner": {
-"estilo": "longo_preso",
-"motivo": "conferido na foto: preso atrás"
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente",
+"cor": "#b08d5a"
 },
 "de-mainz-05__sheraldo-becker": {
 "estilo": "degrade",
@@ -738,6 +750,11 @@
 "de-stuttgart__bilal-el-khannouss": {
 "cor": "#17120f"
 },
+"de-stuttgart__chris-fuhrich": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#c8a070"
+},
 "de-stuttgart__fabian-bredlow": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: penteado de lado"
@@ -801,7 +818,8 @@
 },
 "de-union-berlin__linus-guther": {
 "estilo": "cacheado",
-"motivo": "conferido na foto: cachos volumosos"
+"motivo": "conferido na foto: cacheado",
+"cor": "#4a3626"
 },
 "de-union-berlin__marin-ljubicic": {
 "estilo": "degrade",
@@ -814,7 +832,8 @@
 },
 "de-union-berlin__matheo-raab": {
 "estilo": "curto_liso",
-"motivo": "conferido na foto: curto penteado"
+"motivo": "conferido na foto: curto liso",
+"cor": "#6b4a32"
 },
 "de-union-berlin__rani-khedira": {
 "estilo": "topete",
@@ -854,8 +873,9 @@
 "motivo": "conferido na foto: curto liso"
 },
 "de-werder-bremen__ludovit-reis": {
-"estilo": "topete",
-"motivo": "conferido na foto: alto penteado, lados curtos"
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#2a1f18"
 },
 "de-werder-bremen__marco-friedl": {
 "estilo": "topete",

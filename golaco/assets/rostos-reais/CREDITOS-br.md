@@ -19,7 +19,6 @@ CREDITOS-imagens.md).
 - `br-atletico-mineiro__renan-lodi` (Renan Lodi) — Anna Nessie — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AATL-Madrid-Lokomotiv001-Lodi.jpg — 2019
 - `br-atletico-mineiro__vitor-hugo` (Vitor Hugo) — beIN SPORTS Türkiye — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AVitor_Hugo_Franchescoli_de_Souza_%282020-21_S%C3%BCper_Lig%29_-_Resim1.png — 2021
 - `br-bahia__jean-lucas` (Jean Lucas) — Steffen Prößdorf — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3A20191002_Fu%C3%9Fball%2C_M%C3%A4nner%2C_UEFA_Champions_League%2C_RB_Leipzig_-_Olympique_Lyonnais_by_Stepro_StP_0019-2.jpg — 2019
-- `br-bahia__luiz-gustavo` (Luiz Gustavo) — TV Central do Timão — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3ALuiz-gustavo-bahia-entrevista-2023.png — 2023
 - `br-botafogo__cristian-medina` (Cristian Medina) — Argentina.gob.ar — CC BY 4.0 — https://commons.wikimedia.org/wiki/File%3ACristian_Medina%2C_2024_Summer_Olympics.jpg — 2024
 - `br-botafogo__danilo-pereira` (Danilo Pereira) — Werner100359 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AFC_RB_Salzburg_gegen_Feyenoord_Rotterdam_%28Testspiel_2022-07-09%29_28_%28cropped%29.jpg — 2022 — foto do TM
 - `br-botafogo__warleson` (Warleson) — Cercletitoke — CC0 — https://commons.wikimedia.org/wiki/File%3AWarlesonjuni2024.jpg — sem data — foto do TM
@@ -69,7 +68,6 @@ CREDITOS-imagens.md).
 - `br-gremio__walter-kannemann` (Walter Kannemann) — Bruno2803 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AWalter_Kannemann_entreinamento.png — 2017
 - `br-gremio__weverton` (Weverton) — Bryan Berlin — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AWeverton_Brazil_V_Morocco_13_June_2026-7.jpg — 2026
 - `br-internacional__alan-patrick` (Alan Patrick) — Paulinho Menezes/Portal da Copa — CC BY 3.0 br — https://commons.wikimedia.org/wiki/File%3AAlanPatrickInter2014.jpg — 2014
-- `br-internacional__bruno-henrique` (Bruno Henrique) — Douglas Teixeira from Santos, Brasil — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3ABruno_Henrique_%2835129405450%29_%28cropped%29.jpg — 2017
 - `br-internacional__felix-torres` (Félix Torres) — Club Santos Laguna — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3APedro_Aquino%2C_F%C3%A9lix_Torres.png — 2023
 - `br-internacional__gabriel-mercado` (Gabriel Mercado) — Agencia de Noticias ANDES — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File%3AGabriel_Mercado.jpg — 2016
 - `br-internacional__thiago-maia` (Thiago Maia) — Agência Brasil Fotografias — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3ABrasil_estreia_contra_a_%C3%81frica_do_Sul_no_Man%C3%A9_Garrincha_%E2%80%94_%D0%BA%D0%BE%D0%BF%D0%B8%D1%8F_%283%29.jpg — sem data — foto do TM
@@ -123,7 +121,6 @@ CREDITOS-imagens.md).
 - `br-sao-paulo__wendell` (Wendell) — Fuguito — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AWendell.jpg — 2014
 - `br-vasco-da-gama__adson` (Adson) — SOCCER DIGITAL — Public domain — https://commons.wikimedia.org/wiki/File%3AAdson-Corinthians-Juventude-jul-2022.jpg — 2022
 - `br-vasco-da-gama__alan-saldivia` (Alan Saldivia) — Carlos Figueroa Rojas — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AAlan_Saldivia_Copiap%C3%B3_v_Colo-Colo_20241110_16.jpg — 2024
-- `br-vasco-da-gama__carlos-cuesta` (Carlos Cuesta) — PP Comunidad de Madrid — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3A%28Carlos_Cuesta%29_FORO_MADRID_ESPA%C3%91A_SIN_FILTROS._Pablo_Casado%2C_Carlos_Cuesta%2C_Daniel_Lacalle_y_Jose_Luis_Martinez_Almeida._%2845581836112%29_%28cropped%29.jpg — 2018
 - `br-vasco-da-gama__lucas-piton` (Lucas Piton) — SOCCER DIGITAL — CC0 — https://commons.wikimedia.org/wiki/File%3ALucas-Piton-Corinthians-jul-2022.jpg — 2022
 - `br-vasco-da-gama__paulo-henrique` (Paulo Henrique) — SOCCER DIGITAL — Public domain — https://commons.wikimedia.org/wiki/File%3APaulo-Henrique-Juventude-Corinthians-jun-2022.jpg — 2022
 - `br-vasco-da-gama__tche-tche` (Tchê Tchê) — Dynamomania.com — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3A%D0%9C%D0%B0%D1%82%D1%87_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_-_%C2%AB%D0%92%D0%BE%D1%80%D1%81%D0%BA%D0%BB%D0%B0%C2%BB_1-0._25_%D0%B8%D1%8E%D0%BB%D1%8F_2018_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_889537.jpg — 2018

@@ -70,8 +70,8 @@
 "motivo": "conferido na foto: penteado para trás, molhado"
 },
 "ar-defensa-y-justicia__domingo-blanco": {
-"estilo": "curto_cacheado",
-"motivo": "conferido na foto: ondulado no alto, lados mais curtos"
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos"
 },
 "ar-defensa-y-justicia__emiliano-amor": {
 "estilo": "topete",
@@ -226,8 +226,9 @@
 "motivo": "conferido na foto: de boné e óculos; curto por baixo"
 },
 "ar-instituto__leonel-mosevich": {
-"estilo": "degrade",
-"motivo": "conferido na foto: de boné; curto por baixo"
+"estilo": "raspado",
+"motivo": "conferido na foto: rente",
+"cor": "#3a2a1e"
 },
 "ar-instituto__lucas-sanseviero": {
 "estilo": "medio",
@@ -243,7 +244,7 @@
 },
 "ar-lanus__carlos-izquierdoz": {
 "estilo": "curto_liso",
-"motivo": "conferido na foto: curto, entradas"
+"motivo": "conferido na foto: curto liso"
 },
 "ar-lanus__eduardo-salvio": {
 "estilo": "topete",
@@ -276,8 +277,8 @@
 "cor": "#8a6238"
 },
 "ar-newell-s-old-boys__lautaro-giannetti": {
-"estilo": "degrade",
-"motivo": "conferido na foto: curto (a bola na cabeça)"
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
 },
 "ar-newell-s-old-boys__matias-coccaro": {
 "estilo": "curto_cacheado",
@@ -302,6 +303,10 @@
 "motivo": "conferido na foto: alto e espetado no meio, lados raspados; cor: preto",
 "cor": "#1a1614"
 },
+"ar-racing-club__adrian-martinez": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos"
+},
 "ar-racing-club__duvan-vergara": {
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: curto cacheado"
@@ -324,18 +329,23 @@
 "motivo": "conferido na foto: curto, lados raspados; cor: castanho-escuro (a regra pegou o fundo)",
 "cor": "#2a2420"
 },
+"ar-river-plate__juan-carlos-portillo": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#17120f"
+},
 "ar-river-plate__lautaro-rivero": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: curto liso"
 },
 "ar-river-plate__lucas-beltran": {
-"estilo": "degrade",
-"motivo": "conferido na foto: curto, lados raspados"
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#8a5a30"
 },
 "ar-river-plate__lucas-martinez-quarta": {
-"estilo": "curto_cacheado",
-"motivo": "conferido na foto: ondulado curto no alto; cor: castanho-escuro",
-"cor": "#2a221c"
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
 },
 "ar-river-plate__nicolas-otamendi": {
 "estilo": "degrade",
@@ -364,6 +374,11 @@
 "ar-rosario-central__axel-werner": {
 "estilo": "medio",
 "motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
+},
+"ar-rosario-central__enzo-copetti": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos",
+"cor": "#c9c4b8"
 },
 "ar-rosario-central__franco-cervi": {
 "estilo": "curto_liso",

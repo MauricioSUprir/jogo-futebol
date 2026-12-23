@@ -531,44 +531,6 @@
 ]
 }
 },
-"br-bahia__luiz-gustavo": {
-"nome": "Luiz Gustavo",
-"pele": "#d7ac93",
-"foto": {
-"titulo": "File:Luiz-gustavo-bahia-entrevista-2023.png",
-"data": [
-2023,
-0,
-0
-],
-"autor": "TV Central do Timão",
-"licenca": "CC BY 3.0",
-"pagina": "https://commons.wikimedia.org/wiki/File%3ALuiz-gustavo-bahia-entrevista-2023.png",
-"av": {
-"yaw": -2.7,
-"pitch": 6.7,
-"roll": 3.6,
-"sorriso": 0.0,
-"boca": 0.07,
-"bico": 0.01,
-"piscada": 0.04,
-"io": 216.7
-},
-"id": 0.944,
-"fonte": "commons",
-"qualidade": {
-"nitidez": 87.7,
-"io": 217.9
-}
-},
-"forma": {
-"res": 0.0038,
-"olhos": [
-1.011,
-1.01
-]
-}
-},
 "br-botafogo__cristian-medina": {
 "nome": "Cristian Medina",
 "pele": "#d6a174",
@@ -2425,44 +2387,6 @@
 },
 "forma": {
 "res": 0.0045,
-"olhos": [
-0.964,
-0.965
-]
-}
-},
-"br-internacional__bruno-henrique": {
-"nome": "Bruno Henrique",
-"pele": "#724521",
-"foto": {
-"titulo": "File:Bruno Henrique (35129405450) (cropped).jpg",
-"data": [
-2017,
-6,
-24
-],
-"autor": "Douglas Teixeira from Santos, Brasil",
-"licenca": "CC BY 2.0",
-"pagina": "https://commons.wikimedia.org/wiki/File%3ABruno_Henrique_%2835129405450%29_%28cropped%29.jpg",
-"av": {
-"yaw": -6.9,
-"pitch": 1.0,
-"roll": -0.1,
-"sorriso": 0.0,
-"boca": 0.02,
-"bico": 0.07,
-"piscada": 0.1,
-"io": 242.0
-},
-"id": 0.953,
-"fonte": "commons",
-"qualidade": {
-"nitidez": 59.5,
-"io": 227.8
-}
-},
-"forma": {
-"res": 0.0037,
 "olhos": [
 0.964,
 0.965
@@ -4480,44 +4404,6 @@
 "olhos": [
 0.92,
 0.92
-]
-}
-},
-"br-vasco-da-gama__carlos-cuesta": {
-"nome": "Carlos Cuesta",
-"pele": "#d3ad92",
-"foto": {
-"titulo": "File:(Carlos Cuesta) FORO MADRID ESPAÑA SIN FILTROS. Pablo Casado, Carlos Cuesta, Daniel Lacalle y Jose Luis Martinez Almeida. (45581836112) (cropped).jpg",
-"data": [
-2018,
-10,
-29
-],
-"autor": "PP Comunidad de Madrid",
-"licenca": "CC BY 2.0",
-"pagina": "https://commons.wikimedia.org/wiki/File%3A%28Carlos_Cuesta%29_FORO_MADRID_ESPA%C3%91A_SIN_FILTROS._Pablo_Casado%2C_Carlos_Cuesta%2C_Daniel_Lacalle_y_Jose_Luis_Martinez_Almeida._%2845581836112%29_%28cropped%29.jpg",
-"av": {
-"yaw": -16.5,
-"pitch": 5.8,
-"roll": 4.9,
-"sorriso": 0.62,
-"boca": 0.11,
-"bico": 0.0,
-"piscada": 0.13,
-"io": 313.2
-},
-"id": 0.865,
-"fonte": "commons",
-"qualidade": {
-"nitidez": 393.8,
-"io": 225.3
-}
-},
-"forma": {
-"res": 0.0046,
-"olhos": [
-0.937,
-0.933
 ]
 }
 },

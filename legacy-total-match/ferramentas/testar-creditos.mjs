@@ -29,10 +29,13 @@
         assim que o Marcelo Flores tinha a cara do Jayden Nelson
      K15 a nitidez do ROSTO de cada foto de jogador (dados/nitidez-fotos.json, medida pelo ferramentas/fotos/nitidez.py): toda foto com a
         medida em dia (o sha1 dela) e a nota no limite ou acima, ou olhada uma a uma (antes, em 23/12: 35 fotos novas em que não dava
-        para dizer quem era). As de antes de 23/12 abaixo do limite ficam numa lista à parte, que só pode diminuir
+        para dizer quem era e 667 antigas nunca olhadas, com 26 de costas ou irreconhecíveis)
      K16 nenhuma foto que já saiu (dados/fotos-recusadas.json: outra pessoa, outro estádio, licença sem prova) de volta para a mesma
         pessoa ou o mesmo clube, também pelo original de um recorte (em 23/12 duas voltaram: a do Oppegård, com o rosto de outro
         jogador, que a foto do item dele no Wikidata traz de novo, e a do estádio do FUS Rabat, que é o do Union Touarga)
+     K17 nenhuma foto cujo título no Commons cita OUTRO jogador do TM sem a conferência escrita (dados/fotos-dois-nomes.json): nas
+        fotos com duas pessoas o recorte pegava a errada — o Barry Bannan no lugar do Alebiosu, o Adam Idah no do Mkrtchyan, o
+        Rodrigo Muniz no do André, o Séamus Coleman no do Ebosele
      K14 todo fundo de estádio (st-<número>.jpg) que o jogo pede existe na pasta (antes: 1 dos 10 do clube sem foto dava 404)
    Uso: node ferramentas/testar-creditos.mjs [--raiz <pasta do TM>] [-v] */
 import fs from "node:fs";
@@ -45,8 +48,6 @@ const args = process.argv.slice(2);
 const opt = (n, p) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] ? args[i + 1] : p; };
 const RAIZ = path.resolve(opt("--raiz", path.join(path.dirname(fileURLToPath(import.meta.url)), "..")));
 const VERBOSO = args.includes("-v");
-// as fotos de antes de 23/12 com o rosto abaixo do limite da nitidez, ainda por olhar (K15): baixar este número quando elas saírem
-const ANTIGAS_MAX = 667;
 const A = f => path.join(RAIZ, "assets", f);
 
 const linhas = [["item", "medido", "meta", ""]];
@@ -226,14 +227,30 @@ for (const [nome, sp, p, pref] of [["técnicos", "Técnicos", "treinadores", ""]
   // K15: a medida é da imagem (OpenCV, fora daqui); aqui só se confere que ela é DESTA foto e que ninguém ficou por olhar
   const N = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "dados", "nitidez-fotos.json"), "utf8")), med = {};
   for (const [c, t] of Object.entries(N.medidas)) { const v = t.split(" "); for (let i = 0; i < v.length; i += 3) med[`${c}__${v[i]}`] = [v[i + 1], +v[i + 2]]; }
-  const vistas = new Set([...N.olhadas, ...N.antigas]), semMedida = [], borradas = [];
+  const vistas = new Set(N.olhadas), semMedida = [], borradas = [];
   for (const f of fotos) {
     const k = f.slice(0, -4), sha = createHash("sha1").update(fs.readFileSync(A("jogadores/" + f))).digest("hex").slice(0, 8);
     if (med[k]?.[0] !== sha) semMedida.push(k); else if (!(med[k][1] >= N.limite) && !vistas.has(k)) borradas.push(k);
   }
   reg("K15 a nitidez do rosto: toda foto medida (ferramentas/fotos/nitidez.py) e nenhuma abaixo do limite sem ter sido olhada",
-    `sem a medida desta foto ${semMedida.length}${ex(semMedida)} · abaixo de ${N.limite} sem olhar ${borradas.length}${ex(borradas)} · (olhadas ${N.olhadas.length}, antigas por olhar ${N.antigas.length} de no máximo ${ANTIGAS_MAX})`,
-    `0 · 0 · antigas ≤ ${ANTIGAS_MAX}`, fotos.length > 0 && !semMedida.length && !borradas.length && N.antigas.length <= ANTIGAS_MAX);
+    `sem a medida desta foto ${semMedida.length}${ex(semMedida)} · abaixo de ${N.limite} sem olhar ${borradas.length}${ex(borradas)} · (olhadas uma a uma ${N.olhadas.length})`,
+    "0 · 0", fotos.length > 0 && !semMedida.length && !borradas.length);
+
+  // K17: o título inteiro contra os nomes de todos os jogadores da edição pro; quem divide um pedaço do nome com o dono não conta
+  const sa = s => s.replace(/[øØ]/g, "o").replace(/[łŁ]/g, "l").replace(/[đĐðÐ]/g, "d").replace(/ı/g, "i").replace(/[æÆ]/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const nomes = new Set(Object.values(W.playersById).map(p => sa(p.name)).filter(n => n.length >= 9 && n.includes(" ")));
+  const D = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "dados", "fotos-dois-nomes.json"), "utf8")).fotos, outro = [], usadas = new Set();
+  for (const x of J) {
+    const t = decodeURIComponent((x.linha.match(/commons\.wikimedia\.org\/wiki\/File(?::|%3A)(\S+)/) ?? [])[1] ?? "").replace(/_/g, " "), k = x.arq.slice(0, -4);
+    const dono = new Set(sa((x.linha.match(/^- `[^`]+` \(([^,]+)/) ?? [])[1] ?? "").split(" ").filter(p => p.length >= 3)), pal = sa(t).split(" ");
+    let cita = null;
+    for (let i = 0; i < pal.length && !cita; i++) for (let n = 2; n <= 4 && !cita; n++) { const s = pal.slice(i, i + n); if (s.length === n && nomes.has(s.join(" ")) && !s.some(p => dono.has(p))) cita = s.join(" "); }
+    if (!cita) continue;
+    if (D[k]?.titulo === t) usadas.add(k); else outro.push(`${k} (${cita})`);
+  }
+  const sobra = Object.keys(D).filter(k => !usadas.has(k));
+  reg("K17 nenhuma foto com o nome de outro jogador do TM no título sem a conferência escrita (dados/fotos-dois-nomes.json)",
+    `${outro.length}${ex(outro)} · na lista sem precisar ${sobra.length}${ex(sobra)} (conferidas ${usadas.size})`, "0 · 0", !outro.length && !sobra.length);
 }
 
 // ------------------------------------------------------------------------------ saída

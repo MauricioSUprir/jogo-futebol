@@ -1,0 +1,65 @@
+{
+ "_leia": "as fotos de jogador cujo título no Commons cita outro jogador do TM, conferidas uma a uma: quem é o do recorte e por quê (testar-creditos.mjs K17). Foto nova com dois nomes: abrir o original, ver qual dos dois está no recorte e escrever aqui; na dúvida, sem foto",
+ "fotos": {
+  "br-bahia__nicolas-acevedo": {
+   "titulo": "CINvNYC 2022-06-29 - Nicolás Acevedo, Héber, Maxime Chanot, Tayvon Gray, Talles Magno (52187857895) (Acevedo crop).jpg",
+   "quem": "o recorte do Acevedo (\"Acevedo crop\")"
+  },
+  "br3-botafogo-pb__henrique-dourado": {
+   "titulo": "Emelec-Flamengo - Everton Ribeiro rouba uma bola (Henrique Dourado).jpg",
+   "quem": "o recorte tem o nome dele; o da camisa do Flamengo com a barba"
+  },
+  "de-monchengladbach__philipp-sander": {
+   "titulo": "Leon Jensen and Philipp Sander 2023-09-30.jpg",
+   "quem": "o de vermelho (o Holstein Kiel, visitante); o Jensen joga de azul e branco"
+  },
+  "de2-1-fc-kaiserslautern__alex-murphy": {
+   "titulo": "Harvey Barnes and Alex Murphy 24052026 (1).jpg",
+   "quem": "o 37 do Newcastle; o Barnes é o 11, ao lado"
+  },
+  "de2-arminia-bielefeld__leon-jensen": {
+   "titulo": "Leon Jensen and Philipp Sander 2023-09-30.jpg",
+   "quem": "o de azul e branco (o Karlsruher, em casa); o Sander joga de vermelho"
+  },
+  "de2-arminia-bielefeld__marius-worl": {
+   "titulo": "Marius Wörl and Stephan Ambrosius 2026-04-10 (cropped).jpg",
+   "quem": "o de vermelho do Arminia; o Ambrosius joga pelo outro time"
+  },
+  "en-bournemouth__julian-araujo": {
+   "titulo": "D'esquerra a dreta, Julián Araujo i Marc Casadó, jugadors del FCBarcelona durant la gira de pretemporada a EUA. (05-08-2024) (cropped2).jpg",
+   "quem": "o do recorte, com o cabelo descolorido; o Casadó está fora dele"
+  },
+  "en-fulham__gonzalo-garcia": {
+   "titulo": "Gonzalo García and David Affengruber 17102026 (1).jpg",
+   "quem": "o de branco do Fulham; o Affengruber é do outro time"
+  },
+  "en2-birmingham-city__august-priske": {
+   "titulo": "Danny McNamara and August Priske 05122026 (1).jpg",
+   "quem": "o de amarelo do Birmingham; o McNamara é do Millwall"
+  },
+  "en2-west-bromwich-albion__jayson-molumby": {
+   "titulo": "Grant-Leon Ranos, Jayson Molumby YantsImages - Asatur Yesayants 630 (cropped).jpg",
+   "quem": "o 8 da Irlanda; o Ranos joga pela Armênia, de branco"
+  },
+  "es-malaga__juan-berrocal": {
+   "titulo": "Matthew Edwards and Juan Berrocal.jpg",
+   "quem": "a página diz: o Berrocal à direita, o Edwards à esquerda"
+  },
+  "fr2-nantes__fode-doucoure": {
+   "titulo": "Red Star-Ajaccio, 26-08-2024, Fodé Doucouré and Dylan Durivaux (cropped).jpg",
+   "quem": "o que sai, de frente; o Durivaux está cortado à esquerda"
+  },
+  "jp-fc-tokyo__masato-morishige": {
+   "titulo": "Shuichi Gonda - Masato Morishige (cropped).jpg",
+   "quem": "o 3 do FC Tokyo; o Gonda é o goleiro"
+  },
+  "jp-vissel-kobe__kota-watanabe": {
+   "titulo": "2023.07.19 Yokohama F. Marinos - Celtic Glasgow (6-4) - 53063134094 (Reo Hatate).jpg",
+   "quem": "o de azul do Yokohama F. Marinos; o Hatate é do Celtic, de verde"
+  },
+  "mx-toluca__federico-vinas": {
+   "titulo": "Federico Viñas and Abdullah Al-Khaibari (Saudi Arabia v Uruguay, World Cup 2026) (Federico Viñas).jpg",
+   "quem": "o recorte tem o nome dele; o 21 do Uruguai"
+  }
+ }
+}

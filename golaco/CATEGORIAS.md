@@ -607,13 +607,17 @@
     - na cena da arquibancada de perto o bandeirão continua enchendo a tela em 85 casos, porque ele é o assunto (dá para afastar a câmera ali, ~2 h);
     - quem treina uma seleção numa liga curta avança até os jogos dela por um botão no fim da temporada do clube (dá para mudar as datas da Copa pelo tamanho da liga, ~4 h, mexendo em todo jogo salvo);
     - a segunda copa continental dos EUA e do México tem 16 clubes (dá para 32, com clubes de fora, ~2 h).
-81. 🖼️ As imagens que faltavam na edição pro (#705): feito com as escolhas recomendadas. Cada uma tem alternativa:
+81. 🖼️ As imagens que faltavam na edição pro e cada jogador num clube só (#705 e #707): feito com as escolhas recomendadas. Cada uma tem alternativa:
     - 9 fotos com sinal de cópia não entram, entre elas a do Kaio Jorge (dá para aceitar tudo o que o site de fotos livres aceita);
     - na dúvida sobre quem está na foto, fica o desenho (dá para deixar as prováveis);
     - os 3 escudos novos são livres, mas são marcas dos clubes, como os outros da edição pro (dá para usar o escudo desenhado);
     - o estádio do Olympic Safi no jogo fica em outra cidade; pus a foto do que o nome diz (dá para corrigir o estádio, ~1 h);
     - o Echeverri e o Charpentier seguem com foto de criança (dá para trocar pela silhueta);
-    - 68 fotos de jogadores que saíram do jogo ficaram guardadas (dá para apagar).
+    - 65 fotos de jogadores que saíram do jogo ficaram guardadas (dá para apagar);
+    - a carreira que você já começou continua com os elencos como eram, com o Vicario nos dois clubes (dá para tirar o repetido dela também, com o risco de sumir alguém do seu elenco);
+    - o emprestado fica no clube em que joga hoje (dá para ficar no dono do passe);
+    - 4 clubes pequenos ficaram com poucos jogadores e completam com 10 jovens inventados (dá para pesquisar os elencos de novo, ~2 h);
+    - 3 rostos 3D eram de outra pessoa (Bruno Henrique do Inter, Carlos Cuesta do Vasco e Luiz Gustavo do Bahia) e ficam com a cabeça genérica (dá para procurar a foto certa, ~1 h).
 82. 🔁 A temporada de quem troca de clube e a carreira longa (#706): feito com as escolhas recomendadas. Cada uma tem alternativa:
     - trocar de clube no meio da temporada recomeça do zero no clube novo, como já era (dá para entrar na data de hoje, com as rodadas passadas simuladas, ~4 h);
     - a carreira salva com a temporada repetida passa para a seguinte sem envelhecer os jogadores no meio dela (dá para envelhecer e fazer o acesso e a queda ao abrir, ~1 h);
@@ -638,6 +642,8 @@
 
 ## ✅ Entregue nesta rodada
 
+- 👥 Cada jogador num clube só: 124 apareciam em dois times ao mesmo tempo (o Vicario no Tottenham e na Juventus). A carreira que você já começou abre como estava (#707)
+- 🖼️ As fotos antigas da edição pro conferidas uma a uma: 667 borradas olhadas, as de outra pessoa trocadas ou tiradas, 90 com o rosto cortado refeitas (#707)
 - 📅 Carreira sem clube: quem passava mais de um ano procurando time ficava parado na mesma temporada, quase sem propostas. Agora o ano vira, as propostas continuam e os outros clubes seguem contratando, também nas carreiras salvas (#706)
 - ⭐ Rumo ao Estrelato: a trajetória contava os jogos em dobro, quem recusava todas as propostas ficava preso sem clube, e a decisão do técnico mudava cada vez que você voltava à tela. Tudo certo agora, em 10 temporadas seguidas em 4 ligas (#706)
 - 🃏 Total Ultimate: metade dos prêmios da semana se perdia quando a semana virava. Agora eles esperam você resgatar, e mudar o relógio do celular não zera mais o passe (#706)
