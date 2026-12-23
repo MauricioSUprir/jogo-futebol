@@ -183,7 +183,8 @@ export function criarApi(ponte) {
      * chegaram — os testes de navegador esperam por ele depois do pronto (waitForFunction); estado = {replay, editor, cenas}.
      */
     sobDemanda: {
-      ja() { if (!this.carregado) PAG.carregarSobDemanda().catch(() => {}); return this.carregado; },
+      // (todos de uma vez, sem a ordem da pré-carga — SOB_ANTES: o teste espera pelo último)
+      ja() { if (!this.carregado) for (const n of Object.keys(PAG.SOB)) PAG.carregarSobDemanda(n).catch(() => {}); return this.carregado; },
       get carregado() { return Object.values(PAG.SOB).every(s => s.ok); },
       get estado() { return { gol: PAG.SOB.gol.ok, subst: PAG.SOB.subst.ok, prejogo: PAG.SOB.prejogo.ok, replay: PAG.SOB.replay.ok, editor: PAG.SOB.editor.ok, cenas: PAG.SOB.cenas.ok, cadeiras: PAG.SOB.cadeiras.ok, pausa: PAG.SOB.pausa.ok, mocap: PAG.SOB.mocap.ok && !!PAG.MOC_D, fisico: PAG.SOB.fisico.ok && !!PAG.MOD_FIS, fotografos: PAG.SOB.fotografos.ok && !!PAG.fotografos, prepartida: !!PAG.MOD_PP }; },
     },
