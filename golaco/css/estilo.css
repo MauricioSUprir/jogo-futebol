@@ -544,10 +544,11 @@ html:not(.com-toque) .chip-nomes { display: none; }
    demanda). A cara do TM com e sem ?tm: as cores do TM e a Inter TM — a fonte só baixa com a pausa na tela ou pela pré-carga
    (main.js SOB.pausa: fora do download inicial; teste-carga). Dois regimes pela ALTURA: celular deitado (≤ 480 px: tamanhos em
    px, cabe sem rolar de 844×390 a 568×320 com o entalhe) e PC/tablet (as proporções do FC 24 medidas em 1280×720, em vh/vw).
-   Medido no tools/teste-pausa-tela.mjs (P1–P10). Peça nova no 1º nível: o 568×320 já está no limite (8 linhas de 28,6 px). */
-@font-face { font-family: 'Inter TM'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/tm/fontes/inter-400.woff2') format('woff2'); }
-@font-face { font-family: 'Inter TM'; font-style: normal; font-weight: 600; font-display: swap; src: url('../assets/tm/fontes/inter-600.woff2') format('woff2'); }
-@font-face { font-family: 'Inter TM'; font-style: normal; font-weight: 800; font-display: swap; src: url('../assets/tm/fontes/inter-800.woff2') format('woff2'); }
+   Medido no tools/teste-pausa-tela.mjs (P1–P10). Peça nova no 1º nível: o 568×320 já está no limite (8 linhas de 28,6 px).
+   (item 152: os 3 pesos saem de UM arquivo, a Inter variável; cada face com o peso dela, como com os 3 arquivos de antes) */
+@font-face { font-family: 'Inter TM'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/tm/fontes/inter-var.woff2') format('woff2'); }
+@font-face { font-family: 'Inter TM'; font-style: normal; font-weight: 600; font-display: swap; src: url('../assets/tm/fontes/inter-var.woff2') format('woff2'); }
+@font-face { font-family: 'Inter TM'; font-style: normal; font-weight: 800; font-display: swap; src: url('../assets/tm/fontes/inter-var.woff2') format('woff2'); }
 /* com a pausa (ou a Ajuda) aberta o HUD do jogo sai, como no FC (o layout dele não muda: o ajustarTopo mede igual); o aviso
    fica (o resultado da edição do time, o "Time atualizado"); o hud.js põe inert neles (o Tab e o leitor de tela não chegam lá),
    menos no aviso (role=status: o leitor de tela o anuncia) */

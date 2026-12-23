@@ -53,7 +53,7 @@ const SOB_DEMANDA_ARQ = ['js/render/replay.js', 'js/render/replay-roteiro.js', '
   'js/render/fotografos.js', 'js/render/fotografos-dados.js'];
 // a fonte da cara do TM na pausa sem ?tm (item 58): só com a pausa na tela ou pela pré-carga dela (main.js SOB.pausa) — nunca no
 // download inicial sem ?tm (com ?tm o tm.css a usa desde o 1º quadro)
-const FONTES_PAUSA = ['assets/tm/fontes/inter-400.woff2', 'assets/tm/fontes/inter-600.woff2', 'assets/tm/fontes/inter-800.woff2'];
+const FONTES_PAUSA = ['assets/tm/fontes/inter-var.woff2'];
 // a TM Cond do sistema tipográfico (item 125; o --f-disp do estilo.css: títulos, itens, nomes, números) — sem ?tm, como a da pausa:
 // só pela pré-carga ociosa (main.js fontesPausa) ou com uma tela que a use; nunca no download inicial. MUDOU DE PROPÓSITO no item
 // 125: antes ela estava no SO_COM_TELA ("nunca com webdriver, nem na pré-carga") — agora a pausa, as cenas e o cartão do autor
