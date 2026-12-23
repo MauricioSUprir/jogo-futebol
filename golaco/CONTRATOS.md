@@ -8741,6 +8741,9 @@ fecho).
   estado ainda não estiver lá, uma linha na `pontesDaApi()`. Teste que finge ser uma pessoa (`webdriver` falso) abre com `?api=1`.
 - **A Inter TM variável** (`assets/tm/fontes/inter-var.woff2`): os 5 pesos num arquivo só (118 → 47 KB, e a fonte não comprime mais na
   rede). Uma `@font-face` por peso com a mesma URL: um pedido só e o mesmo peso em cada texto.
+- **Fontes**: CSS Fonts 4 (a resolução das variações: o peso aplicado a uma fonte variável é preso ao `font-weight` da `@font-face`), para
+  as faces de um peso só; web-features "Retriable module loading" e o issue 6768 do WHATWG HTML, para o `import()` que falhou poder ser
+  pedido de novo (conferido no Chromium: `teste-sob-demanda` C2).
 - **Medidas** (KB crus, como o `teste-carga` conta; PC 1280 × 720; a página de quem joga):
 
   | Até o 3D pronto | Antes | Depois | Transferido (gzip) |
