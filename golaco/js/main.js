@@ -133,7 +133,7 @@
 // ?dif=facil|normal|dificil|lenda (a dificuldade da IA contra a pessoa, item 33; como o ?min, o valor do começo da página).
 // Pré-jogo (pedido de 11/10; render/prejogo.js): antes do 1º passo da partida — a simulação fica no tick 0 e o apito da
 // saída só toca no fim dele. Desligado por padrão nos testes (navigator.webdriver), nos prints e na demonstração.
-// Testes: window.__golaco (ver o fim do arquivo).
+// Testes: window.__golaco (o núcleo no fim do arquivo; a interface inteira em js/api-testes.js, só com o teste automatizado — item 152).
 
 import * as THREE from 'three';
 import * as CFG from './config.js';
@@ -147,9 +147,8 @@ import { criarEntrada } from './entrada.js';
 import { cameraDaMatriz } from './controle.js';
 import { criarHud } from './hud.js';
 import { criarCena, aaPedido } from './render/cena.js';
-import { criarQueda, quedaValida, nivelInicial, QUEDA, criarTeto } from './render/ritmo-desenho.js';
+import { criarQueda, quedaValida, nivelInicial, criarTeto } from './render/ritmo-desenho.js';
 import { criarCampo } from './render/campo.js';
-import { estadoSombra, esperarSombra, forcaTesteSombra } from './render/sombra-estadio-gpu.js';
 import { criarBola3D } from './render/bola3d.js';
 import { criarJogadores3D } from './render/jogador3d.js';
 import { criarCamera } from './render/camera.js';
@@ -157,22 +156,19 @@ import { preencherAlvo } from './render/enquadramento.js';
 import { criarMarcas } from './render/marcas.js';
 import { criarLinhaImpedimento } from './render/linha-impedimento.js';
 import { criarMarcasLateral } from './render/marcas-lateral.js';
-import { mascaraGolaco } from './render/texturas.js';
 import { criarTorcida } from './render/torcida.js';
 // identidade visual dos times (escudo, uniformes, torcida, estádio, cores do HUD): a de hoje sem ?tm; com ?tm, a do TM
 import { identidadeDaPagina, mascaraDaIdentidade, extrasPlacar } from './render/identidade-pagina.js';
-import { criarOndas, limparOndas, detectarImpactos, registrarImpacto, uniformsRede, empurraoBola, redeAtiva, deslocamento, fixo as fixoRede } from './render/rede-onda.js';
+import { criarOndas, limparOndas, detectarImpactos, registrarImpacto, uniformsRede, empurraoBola } from './render/rede-onda.js';
 import { criarEmocao, zerarEmocao, emocaoEvento, emocaoPasso, consumirDisparos, criarRelogioEstadio, relogioEstadio } from './render/emocao.js';
-import { forcarFesta } from './render/festa.js';
 import { criarAutorGol, zerarAutorGol, autorEventos } from './render/autor-gol.js';
 import { criarSom } from './render/som.js';
-import { criarPartida, passoPartida, entradaDemoPartida, minutoDeJogo, acrescimoDeJogo, regrasPartida, teleportar, mudarDuracao, definirDificuldade } from './partida.js';
+import { criarPartida, passoPartida, entradaDemoPartida, minutoDeJogo, acrescimoDeJogo, mudarDuracao, definirDificuldade } from './partida.js';
 // o tempo de jogo e a dificuldade (item 33; puro, fora do fecho do hash: os ciclos da pausa, os textos, o pedido do TM)
 import { ajustesDoPedido, classicoDoPedido, notasOcultasDoPedido, mataMataDoPedido, minutosValidos, nivelValido, proximaDuracao, proximoNivel, duracaoAnterior, nivelAnterior, maisFacil, nivelDoPasso, textoDuracao, textoNivel, resultadoComAjustes } from './ajustes-partida.js';
 // o relógio do placar em MM:SS (item 32): a conta pura FORA do fecho do hash (só lê m.tick e m.partida)
 import { segundoDeJogo, textoMinuto } from './relogio-placar.js';
 import { capitaoDe } from './capitao.js';
-import { montarFalta } from './faltas.js';
 import { pressionadorVisivel } from './defesa.js';
 // a bola alta (o mesmo predicado que barra o disparo do carrinho): na defesa, o L e o X apertados com ela ficam LANÇAMENTO
 import { bolaAlta } from './carrinho.js';
@@ -180,18 +176,17 @@ import { bolaAlta } from './carrinho.js';
 // m.times o carrinho não sai: era um bit morto no lugar do lançamento de antes do carrinho); CARRINHO no resto
 const lancaNaDefesa = m => !m.times || bolaAlta(m);
 import { relogioMao, maoPermitida } from './regras-goleiro.js';
-import { assumirControle } from './acoes.js';
 import { ELENCOS, elencoDoJogador, fichaDe } from './elenco.js';
 import { criarVaoPlacas } from './render/vao-placas.js';
 import { criarAnel, lerQuadro, tempoEstadio as tempoEstadioAnel, jogadorNoTick, marcasDoPasso, poseNoTick, bolaNoTick } from './render/replay-anel.js';
-import { criarTecnicos, criarLeitura, leituraDoMundo, passoTecnicos, afastarDeTecnicos, infoTecnicos, IDS_TECNICOS, kitTecnico, treinadorDoTime } from './tecnicos.js';
+import { criarTecnicos, criarLeitura, leituraDoMundo, passoTecnicos, afastarDeTecnicos, IDS_TECNICOS, kitTecnico, treinadorDoTime } from './tecnicos.js';
 import { OCULTA, KITS } from './render/jogador3d.js';
 // a passada natural na comemoração (item 61; marcha.js, fora do fecho do hash): o braço e o tronco de quem anda, depois de
 // cada passo da cena (comemoracao.js é do fecho: a camada vem por fora, só no desenho)
 import { avancarComMarcha, ligarMocap, ligarClipes } from './marcha.js';
 import { NJX, semExtras } from './pose-estendida.js';
 // Total Match (?tm=<id>; ponte-tm.js): os times do pedido, o lado do humano, a trava "só o meu jogador" e a súmula
-import { ID_TM, PEDIDO_TM, avisarTM, fimTM, sairTM, gravarResultadoTM, sementeTM, MENSAGENS as MENSAGENS_TM } from './ponte-tm.js';
+import { ID_TM, PEDIDO_TM, avisarTM, fimTM, sairTM, gravarResultadoTM, sementeTM } from './ponte-tm.js';
 import { registrarElenco } from './elenco.js';
 // replays nas paradas: o classificador de lances (puro; fora do fecho do hash: só lê o mundo e os eventos)
 import { criarLances, lancesPasso, decidirReplay, registrarReplay, montaNoProximoPasso, REPLAY_PARADA } from './lances.js';
@@ -291,6 +286,8 @@ let ppFontes = null;
 
 const params = new URLSearchParams(location.search);
 const PRINTS = params.get('prints') === '1';
+// a interface dos testes (window.__golaco inteiro; item 152): só com o teste automatizado, os prints ou ?api=1 — quem joga não a baixa
+const MOD_API = navigator.webdriver || PRINTS || params.get('api') === '1' ? await import('./api-testes.js') : null;
 // modo da página: a partida (padrão) ou um dos treinos; o menu "Modo de jogo" troca sem recarregar (com ?tm, sempre a partida)
 // (o modo Pênaltis 3D — a disputa de pênaltis, pedido do dono de 15/10 — também: ?modo=penaltis ou o pedido do TM)
 // (o Modo Livre, dono 16/10, também: ?modo=livre ou o pedido do TM com modo 'livre')
@@ -3164,8 +3161,7 @@ function garantirGuarda() {
   guarda ??= MOD_CEN.lg.criarGuarda(MOD_CEN.cfg.LANCES_GUARDA, { vagas: anel.vagas, nj: NJ });
   miniLance ??= MOD_CEN.lg.criarMini(guarda);
 }
-/** Os lances guardados (cópias, na ordem em que entraram: lances-guarda.js listar); [] sem o guardador. */
-function lancesGuardados() { return guarda ? MOD_CEN.lg.listar(guarda) : []; }
+
 /**
  * Toca o lance guardado k pelo diretor do replay — para a cena do intervalo (os lances do 1º tempo) e a do fim ("Melhores
  * momentos"; a escolha: lances-guarda.js escolherLances): descomprime no mini-anel (tocar), o roteiro do lance (um plano
@@ -5626,17 +5622,6 @@ function trocarMundo(m, opc = {}) {
   return hashMundo(mundo);
 }
 
-/** Resumo de uma série de medidas (ms): média, p95 e máximo. */
-function resumo(arr, n, ini) {
-  if (!n) return { media: 0, p95: 0, max: 0 };
-  const v = new Float64Array(n);
-  for (let k = 0; k < n; k++) v[k] = arr[(ini + k) % MQ];
-  let soma = 0, max = 0;
-  for (let k = 0; k < n; k++) { soma += v[k]; if (v[k] > max) max = v[k]; }
-  v.sort();
-  return { media: soma / n, p95: v[Math.min(n - 1, Math.floor(0.95 * n))], max };
-}
-
 // ------------------------------------------------------------------ interface para os testes
 const api = {
   versao: VERSAO,
@@ -5644,176 +5629,6 @@ const api = {
   // (item 106: a carga do 3D — 'montando' | 'segurada' (?segurar3d=1, até o soltar3d()) | 'parou' (a saída antes do 3D) | 'pronta')
   carga: 'montando',
   soltar3d: () => {},
-  get mundo() { return mundo; },
-  hash() { return hashMundo(mundo); },
-  get passos() { return contPassos; },
-  get alfa() { return alfa; },
-  render,
-  get qualidade() { return qAtual; },
-  get hora() { return hora; },
-  get camera() { return cam ? cam.modo : camInicial; },
-  /** Para o laço automático da simulação (o desenho continua). */
-  pausar(v = true) { pausaTeste = !!v; if (!v) laco.ultimo = null; },
-  /**
-   * Roda n passos já (síncrono). roteiro: [{x, z, botoes, acoes?}] (um por passo),
-   * {x, z, botoes} fixo, 'demo' ou nada (parado). Devolve o hash do mundo.
-   */
-  rodarPassos(n, roteiro) {
-    // (a cena de substituição nunca abre por aqui: só a faixa)
-    emRodarPassos = true;
-    try {
-      for (let i = 0; i < n; i++) {
-        let e, ac = null;
-        if (Array.isArray(roteiro)) { e = roteiro[Math.min(i, roteiro.length - 1)]; ac = e.acoes ?? null; }
-        else if (roteiro === 'demo') e = entradaDemoDoMundo(mundo);
-        else e = roteiro;
-        e = e ?? { x: 0, z: 0, botoes: 0 };
-        // a edição na fila (Editar time / editarTime) entra no 1º passo, como no laço da página (e a do Livre)
-        if (edicaoNaFila) { ac = ac ? [edicaoNaFila, ...ac] : [edicaoNaFila]; edicaoNaFila = null; }
-        { const al = PAG_LIVRE?.tirarDaFila(); if (al) ac = ac ? [al, ...ac] : [al]; }
-        rodarPasso({ x: e.x ?? 0, z: e.z ?? 0, mx: e.mx, mz: e.mz, botoes: e.botoes ?? 0, iaCobra: !!(e.ia || e.iaCobra) }, ac);
-      }
-    } finally { emRodarPassos = false; }
-    return hashMundo(mundo);
-  },
-  /**
-   * Mundo novo: {modo: 'partida' | 'ataque' | 'conducao', semente, minutosPorTempo (partida), ...as
-   * opções de criarTreino}. Sem modo, o da página (partida, ou o do ?modo=). Devolve o hash.
-   */
-  reiniciar(opc = {}) {
-    return trocarMundo(criarMundoTreino(opc));
-  },
-  /**
-   * O tempo de jogo e a dificuldade (item 33): o estado da página e do mundo, e as mudanças pelo mesmo caminho da pausa
-   * (duracao(min), dificuldade(nivel): true se valeu; recusa com o pedido travando e no online).
-   */
-  ajustes: {
-    get estado() {
-      return { ...ajustes, duracaoMundo: mundo?.partida && mundo.modo === 'partida' ? mundo.partida.ticksPorTempo * PASSO / 60 : null,
-        ticksPorTempo: mundo?.partida?.ticksPorTempo ?? null, dificuldadeMundo: mundo?.modo === 'partida' ? (mundo.dificuldade ?? 'normal') : null,
-        temCampo: !!mundo && 'dificuldade' in mundo, prefs: { minutosPorTempo: lerPrefs().minutosPorTempo ?? null, dificuldade: lerPrefs().dificuldade ?? null } };
-    },
-    duracao(min) { return mudarAjuste('duracao', min); },
-    dificuldade(n) { return mudarAjuste('dificuldade', n); },
-  },
-  /** As notas escondidas (o Overall escondido do Modo Leilão do TM, PR 6; ?notasOcultas=1 nos testes): só a tela. */
-  get notasOcultas() { return NOTAS_OCULTAS; },
-  /** O mata-mata da página (itens 36 e 37: o pedido do TM ou o ?mataMata=1|pen; null sem ele) — {diferenca, prorrogacao}. */
-  get mataMata() { return MATA_MATA ? { ...MATA_MATA } : null; },
-  /** Põe uma edição do time na fila (entra no próximo passo, como a do "Editar time"). */
-  editarTime(ed) { edicaoNaFila = ed ?? null; },
-  get edicaoNaFila() { return edicaoNaFila; },
-  /**
-   * Total Match (?tm; null sem ele): o pedido, o time do humano, o travado ("só o meu jogador"; id no mundo ou null), o
-   * mapa id → {tmId, nome, lado}, a súmula (cópia), o resultado do contrato agora, o "Simular o resto" (Promise com o
-   * resultado), as mensagens mandadas ao TM e o que está gravado em localStorage["tm3d:resultado:<id>"].
-   */
-  tm: TM ? {
-    get id() { return ID_TM; },
-    get pedido() { return PEDIDO_TM; },
-    get humano() { return TIME_HUMANO; },
-    get trava() { return TRAVA_TM; },
-    get mapa() { return TM.mapa; },
-    get controlado() { return mundo.controlado?.[TIME_HUMANO] ?? null; },
-    get simulando() { return !!simulandoTM; },
-    /** O Rumo ao Estrelato no banco (item 38; null sem ele): {id, minuto, fase, sai, entrouMin, entrouTick} do mundo de agora. */
-    get banco() { const b = mundo.bancoTM; return b ? { id: b.id, minuto: b.minuto, fase: b.fase, sai: b.sai, entrouMin: b.entrouMin, entrouTick: b.entrouTick } : null; },
-    /** "Avançar até entrar" (Promise: true = chegou ao minuto). */
-    avancarBanco() { return avancarBanco(); },
-    /** O Palpite assistido (item 39): ninguém joga. */
-    get assistir() { return ASSISTIR_TM; },
-    get mensagens() { return MENSAGENS_TM.map(m => ({ ...m })); },
-    sumula() { return sumula ? structuredClone({ ...sumula, autor: undefined }) : null; },
-    resultado() { return resultadoAtualTM(); },
-    simularResto() { return simularResto(); },
-    /**
-     * As fotos da edição pro (item 31; testes): n (endereços aceitos no pedido), pedidas, prontas (decodificadas), erros, os
-     * instantes (performance.now) do pronto e da 1ª pedida, de(id) → {url, estado: 'pronta' | 'carregando' | 'erro' | null, quadro}
-     * e (item 112) quadros e ligas.
-     */
-    get fotos() {
-      return {
-        n: FOTOS.url?.size ?? 0, pedidas: FOTOS.pedidas, prontas: FOTOS.ok.size, erros: FOTOS.erro.size, primeiraEm: FOTOS.primeiraEm, prontoEm: FOTOS.prontoEm,
-        de(id) { const u = FOTOS.url?.get(id) ?? null; return { url: u, estado: FOTOS.ok.has(id) ? 'pronta' : FOTOS.erro.has(id) ? 'erro' : FOTOS.im.has(id) ? 'carregando' : null, quadro: FOTOS.quadros.get(id) ?? null }; },
-        quadros: FOTOS.quadros.size, ligas: FOTOS.Q?.ligas() ?? [],
-      };
-    },
-    resultadoGravado() { try { return JSON.parse(localStorage.getItem('tm3d:resultado:' + ID_TM) || 'null'); } catch (_) { return null; } },
-  } : null,
-  /**
-   * Disputa de pênaltis (null fora dela): o resumo (disputa.js resumoDisputa), as bolinhas da tela (disputa-tela.js) e o
-   * plano da câmera agora.
-   */
-  get disputa() { return mundo.disputa && MOD_DISP ? MOD_DISP.resumoDisputa(mundo) : null; },
-  telaDisputa() { return telaDisp ? telaDisp.estado() : null; },
-  get planoCamera() { return cam ? cam.cinema : null; },
-  // bola parada (testes): o módulo sob demanda, o estado, a linha só no desenho, os pontos da linha
-  // (item 65: arrasto = o arrasto da curva no toque agora, entrada.js arrastoCurva — {ativo, nivel, alvo, enviados} ou null)
-  bolaParada: { carregar: carregarBP, get estado() { return bp.tela?.estado(mundo, cam, bp.plano) ?? null; }, get tv() { return cam ? { ...cam.enquadramento, cortou: cam.cortou } : null; }, linha(v) { bp.linha = !!v; }, pontos: () => bp.tela?.pontos(mundo) ?? [], get arrasto() { return entrada?.arrastoCurva ?? null; } },
-  /** Modo Livre: escolha(), ajustar({linha, goleiro}), recomecar('meio' | 'pe'), naFila (livre-pagina.js api; null fora). */
-  get livre() { return PAG_LIVRE ? PAG_LIVRE.api : { escolha: () => null, ajustar: () => null, recomecar: () => null, naFila: null }; },
-  /** Online 1×1 (testes): o estado da sessão — passo, atraso, RTT, paradas, os hashes guardados ([n, h]) e o placar. */
-  get online() {
-    if (!PAG_ONLINE) return null;
-    const s = PAG_ONLINE.s;
-    return { lado: s.lado, n: s.n, D: s.D, rtt: s.rtt, paradas: s.paradas, dessinc: s.dessinc, hashes: [...s.hashesLoc.entries()],
-      placar: [mundo.placar?.[0] ?? 0, mundo.placar?.[1] ?? 0], estado: mundo.partida?.estado ?? null, tick: mundo.tick,
-      conexao: MOD_ON.estadoConexao(s, performance.now()).estado, pausado: PAG_ONLINE.pausado, pausasRestam: PAG_ONLINE.pausasRestam,
-      // (item 64: as fases — 0 tela, 1 pronto, 2 pré-jogo, 3 jogo; -1 = nenhum pacote do outro — e o abandono)
-      fase: faseOnlineLocal(), faseRemota: PAG_ONLINE.faseRemota, encerrado: PAG_ONLINE.encerrado,
-      // (o par do Leilão: o "Simular partida" — 'eu' | 'outro' | null — e o que o outro mandou)
-      simular: ppOnline.simular ?? null, simularRemoto: PAG_ONLINE.simularRemoto, simularPendente: PAG_ONLINE.simularPendente, comSimular: simularOnline(),
-      aviso: (() => { const a = document.getElementById('online-aviso'); return a && !a.hidden ? a.textContent : ''; })(),
-      // (item 44) a volta depois de recarregar: a da página do online (eu, outro, logs, pedidos), a desta página (fase, alvo, p) e a
-      // última feita (passos refeitos, ms deles e da espera toda)
-      volta: { ...PAG_ONLINE.volta, pagina: voltaPg?.estado ?? null, feita: voltaPg?.feita ?? null, retomar: RETOMAR_ON },
-      // (item 42) o sinal à vista e a rede de mentira (só com o BroadcastChannel)
-      sinal: PAG_ONLINE.sinal, redeTeste: v => PAG_ONLINE.redeTeste(v), sinalDeTeste: v => PAG_ONLINE.sinalDeTeste(v),
-      pausaCombinada: PAG_ONLINE.pausaCombinada, sairArmadoDeTeste: m => PAG_ONLINE.sairArmadoDeTeste(m),
-      pausasRestam: PAG_ONLINE.pausasRestam, pausasDeTeste: n => PAG_ONLINE.pausasDeTeste(n),
-      pausar: () => PAG_ONLINE.pausar(performance.now()), retomar: () => PAG_ONLINE.retomar(performance.now()),
-      acordo: PAG_ONLINE.acordo }; // (item 107)
-  },
-  /** Carrega o Livre (livre.js + livre-pagina.js) antes de um reiniciar({modo: 'livre'}) — o trocarModo já carrega. */
-  carregarLivre() { return carregarLivre().then(() => true); },
-  /** Cópia de m.times[t] (partida) ou null. */
-  estadoTime(t = TIME_HUMANO) { return mundo.times?.[t] ? structuredClone(mundo.times[t]) : null; },
-  /**
-   * Módulos sob demanda (config.js SOB_DEMANDA): ja() pede todos já (sem esperar a pré-carga) e devolve true quando
-   * chegaram — os testes de navegador esperam por ele depois do pronto (waitForFunction); estado = {replay, editor, cenas}.
-   */
-  sobDemanda: {
-    ja() { if (!this.carregado) carregarSobDemanda().catch(() => {}); return this.carregado; },
-    get carregado() { return Object.values(SOB).every(s => s.ok); },
-    get estado() { return { replay: SOB.replay.ok, editor: SOB.editor.ok, cenas: SOB.cenas.ok, cadeiras: SOB.cadeiras.ok, pausa: SOB.pausa.ok, mocap: SOB.mocap.ok && !!MOC_D, fisico: SOB.fisico.ok && !!MOD_FIS, fotografos: SOB.fotografos.ok && !!fotografos, prepartida: !!MOD_PP }; },
-  },
-  /** A tela "Editar time" (aberto, abrir, voltar = PRONTO, esc, aba, rascunho). */
-  editor: {
-    get aberto() { return !!editor?.aberto; },
-    abrir() { return abrirEditor(); },
-    voltar() { return editor?.voltar(); },
-    esc() { return editor?.esc(); },
-    get aba() { return editor?.aba ?? null; },
-    get modo() { return editor?.modo ?? null; },
-    get rascunho() { return editor?.rascunho ?? null; },
-  },
-  /**
-   * Tempos por quadro (ms) desde a última vez que foi zerado: sim (simulação), pose, jogadores
-   * (atualização das matrizes de todos), desenho (render; GPU por software no headless) e cpu (o
-   * quadro inteiro SEM o desenho: sim + pose + jogadores + câmera/HUD). opc.zerar recomeça.
-   */
-  medirQuadro(opc = {}) {
-    const n = mq.n, ini = (mq.i - n + MQ) % MQ;
-    let passos = 0;
-    for (let k = 0; k < n; k++) passos += mq.passos[(ini + k) % MQ];
-    const r = {
-      quadros: n, passos,
-      sim: resumo(mq.sim, n, ini), pose: resumo(mq.pose, n, ini), jogadores: resumo(mq.jog, n, ini),
-      desenho: resumo(mq.des, n, ini), cpu: resumo(mq.cpu, n, ini),
-    };
-    if (opc.zerar) { mq.n = 0; mq.i = 0; mq.aSim = 0; mq.aPose = 0; mq.aPassos = 0; mq.aCena = 0; }
-    return r;
-  },
   /**
    * O painel ?perf / ?qps (item 45): o mesmo objeto que ele mostra — qps (o último segundo), ms {p50, p95, pior1} dos intervalos
    * entre desenhos, cpu {p50, p95}, gpu {nome, curto, timer, p50, p95}, chamadas, triangulos, qualidade {escolha, atual}, aa
@@ -5825,906 +5640,75 @@ const api = {
     if (!MED) { if (cena3d) ligarMedidor(); return null; }
     return MED.relatorio(medAgora ?? performance.now(), cena3d ? infoPainel() : {}, faseDoQuadro());
   },
-  /** Troca o mundo inteiro (testes e prints de conferência montam um mundo à parte). */
-  trocarMundo(m) { return trocarMundo(m); },
-  /** Ataque × defesa (estado do mundo, com a espera de 0,25 s para a defesa). */
-  get fase() { return fase.atual; },
-  /** Botões de toque: reaplica a fase visível e muda o tamanho (testes de layout). */
-  sincronizarFase() { entrada.definirFase(fase.atual, fase.agora, fase.posseRival, lancaNaDefesa(mundo)); entrada.sincronizarFase(); },
-  toqueTamanho(v) { comando('toqueTamanho', v); },
-  relogio: {
-    /** Relógio manual: o laço usa um tempo controlado (testes a 60/120/144 Hz). */
-    usarManual(v = true) {
-      relogioManual = !!v;
-      // nunca volta no tempo (o HUD e os avisos comparam com o último instante visto)
-      tempoManual = Math.max(tempoManual, performance.now());
-      laco.ultimo = null; ultimoQuadro = null;
-    },
-    /** Avança o relógio manual em ms e roda um quadro já (simulação, câmera e desenho).
-     *  opc.desenhar = false atualiza tudo mas pula só o render (prints mais rápidos). */
-    avancar(ms, opc = {}) {
-      tempoManual += ms;
-      quadro(tempoManual, opc.desenhar !== false);
-      return { passos: contPassos, alfa, bola: { ...render.bola } };
-    },
-    get agora() { return tempoManual; },
-  },
-  forcarEntrada(e) { entrada.forcar(e); },
-  /**
-   * Prints e testes de navegador: o adversário mais perto faz falta no controlado (time 0), como se fosse no último
-   * passo — opc = {area: true → quem sofre é levado para dentro da área (pênalti); cartao: 'amarelo' | 'vermelho' |
-   * null; segundo: true → quem faz a falta já tinha um amarelo (o 2º amarelo: o vermelho com `segundo`); doMeu: a falta é
-   * do controlado}. Passa pelas regras e pelos eventos da página (apito, cartão, câmera) e pela decisão da cena do cartão
-   * (como o fim do passo: decidirCartao). Devolve {parada, def, cond, cartao, cena (a cena do cartão começou ou está na
-   * fila)}.
-   */
-  faltaDeTeste(opc = {}) {
-    const m = mundo;
-    if (!m.partida) return null;
-    // doMeu: quem faz a falta é o controlado (time 0) e quem sofre, o adversário mais perto
-    const meu = jogadorPorId(m, m.controlado[TIME_HUMANO]);
-    if (!meu) return null;
-    let outro = null, dm = Infinity;
-    for (const o of m.jogadores) { if (o.time === meu.time || o.posicao === 'GOL') continue; const q = Math.hypot(o.x - meu.x, o.z - meu.z); if (q < dm) { dm = q; outro = o; } }
-    if (!outro) return null;
-    const c = opc.doMeu ? outro : meu, d = opc.doMeu ? meu : outro;
-    const lado = m.ataca[c.time];
-    if (opc.area) teleportar(c, lado * (CFG.CAMPO.meioX - 9), 3, lado > 0 ? 0 : Math.PI);
-    // u, w: a falta a u m da linha de fundo atacada, w m do meio (o tiro livre direto com barreira dos prints)
-    if (opc.u != null) teleportar(c, lado * (CFG.CAMPO.meioX - opc.u), opc.w ?? 0, lado > 0 ? 0 : Math.PI);
-    teleportar(d, c.x - lado * 1.1, c.z + 0.3, lado > 0 ? 0 : Math.PI);
-    c.vx = 0; c.vz = 0;
-    m.bola.p.x = c.x + lado * 0.4; m.bola.p.z = c.z; m.bola.p.y = CFG.BOLA.raio;
-    m.posse = c.id; m.naMao = null; m.voo = null; m.parada = null; m.partida.estado = 'jogo'; m.golTick = null; m.foraDesde = null;
-    if (opc.segundo) m.partida.cartoes[d.id] = 1;
-    const f = montarFalta(m, d, c, 'bote', true);
-    if ('cartao' in opc) f.cartao = opc.cartao;
-    else if (opc.segundo) f.cartao = 'amarelo';
-    m.eventos = []; m.faltaPendente = f;
-    regrasPartida(m);
-    estadioPasso(m.eventos);
-    for (const ev of m.eventos) tratarEvento(ev);
-    // a cena do cartão (como no fim do passo) e a faixa do expulso pendente
-    decidirCartao(m.eventos);
-    talvezFaixaExpulso();
-    return { parada: m.parada?.tipo ?? null, def: d.id, cond: c.id, cartao: f.cartao, cena: !!cenaCartao || filaCenas.some(it => it && it.tipo === 'cartao') };
-  },
-  /**
-   * Cenas de teste e de prints da partida (pedidos do dono de 11/10): monta o lance e devolve os ids. Mexe no mundo —
-   * só para testes de navegador e prints (o jogo nunca chama).
-   *  'pressao': um adversário de linha com a bola no meu campo, parado, o meu time em volta (para segurar o PRESSÃO);
-   *  'goleiroMao': o meu goleiro com a bola nas mãos, controlado, perto da marca do pênalti;
-   *  'goleiroPe': o meu goleiro com a bola no pé, controlado, na área, com a mão valendo (o PEGAR aparece e pega);
-   *  'goleiroPeRecuo': o mesmo, com o recuo valendo (Regra 12.2: o PEGAR não aparece; a tecla O marca a infração).
-   */
-  cenaDeTeste(nome) {
-    const m = mundo;
-    if (!m.partida) return null;
-    const lado = m.ataca[TIME_HUMANO], gx = -lado * CFG.CAMPO.meioX;
-    // a parada em andamento acaba (o cobrador, parado nela, volta a se mexer — como partida.js encerrarParada)
-    const pr = m.parada;
-    if (pr && pr.cobrador != null && pr.papel != null) { const c0 = jogadorPorId(m, pr.cobrador); if (c0 && c0.papel === 'parado') c0.papel = pr.papel; }
-    m.parada = null; m.partida.estado = 'jogo'; m.golTick = null; m.foraDesde = null; m.voo = null; m.naMao = null; m.posse = null;
-    if (m.regraMao) { m.regraMao.semMao = -1; m.regraMao.soltou = -1; }
-    for (const j of m.jogadores) { j.pedido = null; j.carga = null; j.recebe = null; j.segura = null; j.defesa = null; j.mergulho = null; }
-    const g = m.jogadores.find(o => o.time === TIME_HUMANO && o.posicao === 'GOL');
-    if (nome === 'pressao') {
-      let c = null;
-      for (const o of m.jogadores) if (o.time !== TIME_HUMANO && o.posicao !== 'GOL' && (!c || o.vagaIdx > c.vagaIdx)) c = o;
-      const cx = gx + lado * 32, cz = 4;
-      teleportar(c, cx, cz, lado > 0 ? Math.PI : 0);
-      m.bola.p.x = cx - lado * 0.34; m.bola.p.y = CFG.BOLA.raio; m.bola.p.z = cz; m.bola.v.x = 0; m.bola.v.y = 0; m.bola.v.z = 0; m.bola.rolando = true;
-      m.posse = c.id;
-      corteCamera = true;
-      return { condutor: c.id };
-    }
-    if (!g) return null;
-    teleportar(g, gx + lado * 9, 3, lado > 0 ? 0 : Math.PI);
-    for (const o of m.jogadores) if (o.time !== TIME_HUMANO && o.posicao !== 'GOL' && Math.abs(o.x - gx) < 30) teleportar(o, gx + lado * (32 + (o.vagaIdx % 4) * 3), o.z, o.rumo);
-    if (nome === 'goleiroMao') {
-      // a bola já nas mãos (sem a junção de goleiro.js bolaNaMao, que a traria voando do meio-campo)
-      m.naMao = g.id; m.posse = g.id; g.segura = { desde: m.tick, off: { x: 0, y: 0, z: 0 } };
-    } else {
-      m.bola.p.x = g.x + lado * 0.34; m.bola.p.y = CFG.BOLA.raio; m.bola.p.z = g.z; m.bola.v.x = 0; m.bola.v.y = 0; m.bola.v.z = 0; m.bola.rolando = true;
-      m.posse = g.id;
-      if (nome === 'goleiroPeRecuo') (m.regraMao ??= { semMao: -1, soltou: -1 }).semMao = g.time;
-    }
-    if (m.controlado[TIME_HUMANO] !== g.id) assumirControle(m, TIME_HUMANO, g);
-    corteCamera = true;
-    return { goleiro: g.id };
-  },
-  /**
-   * Testes: a bola no pé do adversário de linha mais perto do controlado (a defesa de verdade). Devolve o id dele ou null.
-   * (A máquina de passes manda a bola PARA o meu jogador — desde a auditoria dos botões isso é ataque: ele chega antes.)
-   */
-  bolaComAdversario() {
-    const m = mundo, c = controlado();
-    if (!c) return null;
-    let o = null, dm = Infinity;
-    for (const j of m.jogadores) {
-      if (j.time === TIME_HUMANO || j.posicao === 'GOL' || j.papel === 'marcador' || j.papel === 'parado') continue;
-      const d = Math.hypot(j.x - c.x, j.z - c.z);
-      if (d < dm) { dm = d; o = j; }
-    }
-    if (!o) return null;
-    const dono = m.posse != null ? jogadorPorId(m, m.posse) : null;
-    if (dono && dono.cond) { dono.cond.toque = null; dono.cond.busca = false; }
-    const b = m.bola;
-    b.p.x = o.x + Math.cos(o.rumo) * 0.4; b.p.y = CFG.BOLA.raio; b.p.z = o.z + Math.sin(o.rumo) * 0.4;
-    b.v.x = 0; b.v.y = 0; b.v.z = 0; b.rolando = true;
-    m.posse = o.id; m.voo = null; m.naMao = null;
-    return o.id;
-  },
-  /** Marcas da partida desenhadas (PRESSÃO e o anel dos 8 s): render/jogador3d.js indicadores. */
-  get indicadores() { return jog3d ? jog3d.indicadores : null; },
-  /**
-   * Bola parada de teste (prints): a bola sai com o último toque certo e a partida monta o recomeço como no jogo.
-   * tipo: 'lateral' | 'escanteio' (do time do humano, que cobra) | 'tiroDeMeta' (do time do humano: o goleiro dele).
-   * opc (item 66, teste-camera-tela): time = o time que cobra (padrão o do humano; o outro = a IA cobrando, vista na TV) e
-   * lado = 'ca' (z +, o lado da câmera) | 'la' (z −) — sem ele, os lados de sempre.
-   */
-  bolaParadaDeTeste(tipo, opc = {}) {
-    const m = mundo;
-    if (!m.partida) return null;
-    const t = opc.time ?? TIME_HUMANO, lado = m.ataca[t], C = CFG.CAMPO;
-    const sz = opc.lado === 'la' ? -1 : opc.lado === 'ca' ? 1 : 0;
-    let x, z, ult;
-    if (tipo === 'lateral') { x = lado * 14; z = (sz || 1) * (C.meioZ + 0.5); ult = 1 - t; }
-    else if (tipo === 'escanteio') { x = lado * (C.meioX + 0.6); z = (sz || 1) * 10; ult = 1 - t; }
-    else { x = -lado * (C.meioX + 0.6); z = (sz || -1) * 9; ult = 1 - t; }
-    const j = m.jogadores.find(o => o.time === ult && o.posicao !== 'GOL');
-    m.posse = null; m.naMao = null; m.voo = null; m.parada = null; m.partida.estado = 'jogo'; m.golTick = null; m.foraDesde = null;
-    Object.assign(m.bola.p, { x, y: CFG.BOLA.raio, z }); Object.assign(m.bola.v, { x: 0, y: 0, z: 0 });
-    m.partida.ultimoTime = ult; m.partida.ultimoId = j.id; m.partida.ultimoTick = m.tick;
-    m.ultimoToque = { id: j.id, time: ult, tick: m.tick };
-    return { tipo, x, z };
-  },
-  acao(a) { tratarAcao(a); },
-  /** A qualidade já (a troca IMEDIATA: recria, os ganchos e compila no mesmo evaluate; a pausa usa a tela "Ajustando…"). */
-  definirQualidade(nome) { comando('qualidade', nome, { imediato: true }); },
-  /**
-   * A queda automática de propósito (testes; item 45, C12): o nível de baixo SEM recriar o contexto (o MSAA fica), gravada nas
-   * preferências como a natural (também com webdriver) e dita na pausa. Devolve {de, para, gravada} ou null (já na Baixa).
-   */
-  quedaDeTeste() {
-    const de = qAtual, para = QUEDA.abaixo[de];
-    if (!para || !cena3d) return null;
-    cairQualidade({ de, para });
-    RITMO.marcarTroca(performance.now());
-    gravarQueda({ de, para });
-    return { de, para, gravada: { ...prefs.qualidadeQueda } };
-  },
-  /** A qualidade (testes): escolha, nível, a queda da sessão e a gravada, se a troca pela pausa está em andamento. */
-  get qualidadeEstado() { return { escolha: escolhaQ, atual: qAtual, sessao: quedaSessao, gravada: quedaGravada, agora: quedaAgora(), trocando: trocandoQ }; },
-  /** O teto de quadros (item 45, C13; testes): {ligado (só no celular), hz (o refresh medido), n, periodo}. */
-  get teto() { return TETO_QUADROS.estado(); },
-  /** A sombra do estádio (item 46; testes): estado = {ligada, pronta, hora, ms, sombra, npecas, fatias, maiorFatia, forca,
-   *  mascara}; esperar() = a promessa da máscara pedida por último; forcar(0 | 1 | null). */
-  sombraEstadio: {
-    get estado() { return estadoSombra(); },
-    esperar() { return esperarSombra(); },
-    /** A força forçada (0 ou 1) para comparar os pixels no mesmo quadro; null volta à regra. */
-    forcar(v) { forcaTesteSombra(v); },
-    /**
-     * Desenha UM quadro (a câmera e o mundo de agora) e, no mesmo evaluate, lê a média RGB (0–255) de cada ponto do mundo
-     * [x, y, z] projetado na tela, numa caixa de (2·r + 1)² px do buffer: [{x, y (px CSS), atras, rgb}]. Testes.
-     */
-    lerPontos(pontos, r = 1) {
-      api.desenhar();
-      const gl = cena3d.renderer.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
-      const kx = W / window.innerWidth, ky = H / window.innerHeight, px = new Uint8Array(4 * (2 * r + 1) ** 2);
-      return pontos.map(([x, y, z]) => {
-        const p = projetar(x, y, z, { x: 0, y: 0, atras: false });
-        const bx = Math.round(p.x * kx) - r, by = H - 1 - Math.round(p.y * ky) - r;
-        if (p.atras || bx < 0 || by < 0 || bx + 2 * r >= W || by + 2 * r >= H) return { ...p, rgb: null };
-        gl.readPixels(bx, by, 2 * r + 1, 2 * r + 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-        const m = [0, 0, 0];
-        for (let i = 0; i < px.length; i += 4) for (let c = 0; c < 3; c++) m[c] += px[i + c];
-        return { ...p, rgb: m.map(v => v / (px.length / 4)) };
-      });
-    },
-  },
-  /**
-   * Os gráficos do item 45 (testes): fisico(bool) = os desenhos seguintes sem os truques (a referência SSAA e a máscara
-   * geométrica dos testes de gráficos): os dos finos (render/campo.js graficos.fisico), a A2C da torcida e a compensação de alfa
-   * das bandeiras (render/torcida.js fisico) e a A2C dos letreiros do pré-jogo (render/prejogo.js fisicoGraficos; C10); finos = o estado
-   * deles agora; ganchos = quantos ganchos do contexto novo estão registrados (cena.aoRecriar: nenhum vaza por pré-jogo).
-   */
-  graficos: {
-    fisico(v) { campo?.graficos.fisico(v); torcida?.fisico(v); prejogo?.fisicoGraficos(v); },
-    get finos() { return campo?.graficos.finos ?? null; },
-    get ganchos() { return cena3d?.nGanchos ?? null; },
-  },
-  definirHora(h) { comando('hora', h); },
-  definirCamera(m) { comando('camera', m); },
-  abrirMenu() { hud.abrirMenu(true); },
-  fecharMenu() { hud.fecharMenu(); },
-  /**
-   * A pausa do item 58 (testes): aberta, o nível ('acoes', 'opcoes', 'modos', 'estatisticas', 'livre', 'camera-livre'), sub(nome)
-   * abre um submenu (null volta), tela = o que o cartão e a tabela desenham (js/pausa-tela.js estado), pronta = o módulo chegou,
-   * carregar() (Promise), dados() = os do cartão agora; desenhos3d e parada (item 96: o 3D parado com a pausa aberta).
-   */
-  pausa: {
-    get aberta() { return hud.menuAberto; },
-    get nivel() { return hud.nivelMenu; },
-    sub(nome) { hud.submenu(nome ?? null); if (nome === 'estatisticas') abrirEstatisticas(); return hud.nivelMenu; },
-    get tela() { return pausaTela ? pausaTela.estado : null; },
-    get pronta() { return SOB.pausa.ok; },
-    carregar() { return carregarSobDemanda('pausa').then(() => true); },
-    dados() { return dadosPausaTime(); },
-    competicao: () => textoCompeticao(),
-    /** (item 96) os desenhos do 3D até agora (o quadro e o replay; a tela antes do jogo conta à parte) e se o quadro está parado */
-    get desenhos3d() { return desenhos3d; },
-    get parada() { return pausaVista && pausaQuadros === 0; },
-    /** (item 95) Os bastidores: o último plano, ligar/desligar e a caixa do assunto projetada (px; bastidores.js caixaNaTela). */
-    get bastidores() { return { ...bastInfo, ativo: bastAtivo && bastInfo.ativo, ligado: bastLigado, carregado: !!MOD_BAST }; },
-    ligarBastidores(v) { bastLigado = !!v; redesenharPausa(); },
-    bastidoresTela() {
-      const p = bastInfo.id != null && jog3d.poseDesenhada(bastInfo.id, new Float32Array(NJX * 3));
-      if (!p) return null;
-      cam.camera.updateMatrixWorld();
-      const v = new THREE.Vector3();
-      return MOD_BAST.caixaNaTela(p, JUNTA, window.innerWidth, window.innerHeight, (x, y, z) => v.set(x, y, z).project(cam.camera));
-    },
-  },
-  /** Os comandos que chegaram ao comando() ([c, v]; os últimos 200–400) e os "secos" (só registrados: null = todos executam). */
-  get comandosVistos() { return comandosVistos.map(x => x.slice()); },
-  limparComandosVistos() { comandosVistos.length = 0; },
-  secarComandos(lista) { comandosSecos = lista ? new Set(lista) : null; },
-  /** Faixa do intervalo/fim por cima dos prints (conferência do HUD). */
-  mostrarFaixa(f) { hud.faixa(f, true); },
-  /** A entrada já tem os botões da defesa da Etapa 3 e o bloquear() do editor? */
-  get entradaEtapa3() { return typeof entrada?.bloquear === 'function'; },
-  /** Modo da página (partida, ataque, conducao), como o menu "Modo de jogo". */
-  trocarModo(v) { comando('modo', v); },
-  get modoPagina() { return modoPagina; },
-  abrirAjuda() { hud.abrirAjuda(true); },
-  fecharAjuda() { hud.fecharAjuda(); },
-  estado() {
-    const h = controlado();
-    const [modo] = modoDoJogador(h);
-    return {
-      tick: mundo.tick, posse: mundo.posse, modo, kmh: h ? Math.hypot(h.vx, h.vz) * 3.6 : 0,
-      jogador: h ? { id: h.id, x: h.x, z: h.z, rumo: h.rumo, botoes: h.botoes | 0, posicao: h.posicao ?? null, carga: h.carga ? { ...h.carga } : null } : null,
-      bola: { ...mundo.bola.p },
-      controlado: idControlado(), proximaTroca: mundo.proximaTroca?.[TIME_HUMANO] ?? null, fase: fase.atual,
-      placar: [mundo.placar?.[0] ?? 0, mundo.placar?.[1] ?? 0], voo: mundo.voo ? { ...mundo.voo } : null,
-      jogadores: mundo.jogadores.length, modoTreino: mundo.modo ?? null, logicaEtapa2: 'controlado' in mundo,
-      // partida (Etapa 3)
-      times: mundo.times ? { 0: resumoTime(mundo.times[0]), 1: resumoTime(mundo.times[1]) } : null,
-      relogio: mundo.partida ? { tempo: mundo.partida.tempo, minuto: minutoDeJogo(mundo), segundo: segundoDeJogo(mundo), estado: mundo.partida.estado, acrescimo: acrescimoDeJogo(mundo) } : null,
-      parada: mundo.parada ? { ...mundo.parada } : null,
-      edicaoNaFila: !!edicaoNaFila, editorAberto: !!editor?.aberto, menuAberto: hud.menuAberto,
-      marcador: marcadorLigado(mundo), qualidade: qAtual, escolhaQualidade: escolhaQ, hora, camera: cam ? cam.modo : camInicial,
-      desenhoChamadas: cena3d ? cena3d.info().render.calls : 0,
-      desenhoTriangulos: cena3d ? cena3d.info().render.triangles : 0,
-      // memória na GPU (vazamento = número que cresce com o tempo)
-      geometrias: cena3d ? cena3d.info().memory.geometries : 0,
-      texturas: cena3d ? cena3d.info().memory.textures : 0,
-      // programas de shader compilados (uma cena nova não pode compilar nada no meio: a pré-carga compila antes)
-      programas: cena3d ? (cena3d.info().programs?.length ?? 0) : 0,
-    };
-  },
-  /**
-   * Placar de teste (layout do placar no teste-hud-minimo H1/H10, com o relógio manual parado): gols [a, b] e o relógio
-   * como o laço passa ao HUD ({segundo, tempo, estado, acrescimo: {anunciado, decorrido} | null}; o {minuto} de antes
-   * continua aceito: segundo = (minuto + decorrido)·60). O próximo quadro do laço escreve o de verdade de novo.
-   */
-  placarDeTeste(gols, rel) { if (gols) hud.placar(gols[0], gols[1]); if (rel !== undefined) hud.relogio(rel); },
-  /**
-   * O nome do jogador com a bola nos cantos de baixo, forçado (testes de layout, itens 59 e 60): spec = {time: 0|1, num,
-   * nome, apagado?} mostra esse (por cima do que o jogo mostraria), 'nenhum' esconde e null devolve ao jogo. Escreve já.
-   */
-  nomeCantoDeTeste(spec) {
-    nomeForcado = spec ?? null;
-    if (nomeForcado) hud.nomeCanto(nomeForcado === 'nenhum' ? null : nomeForcado);
-    else { nomeVisto = null; nomeOculto = -Infinity; nomeNaTela = false; hud.nomeCanto(null); }
-  },
-  /** O nome dos cantos agora (testes): {visivel, lado: 'esq' | 'dir' | null, texto, apagado}. */
-  get nomeCantoEstado() { return hud.nomeCantoEstado; },
-  /** Escreve um modo/posição no painel do HUD já (testes de layout com o texto mais longo). */
-  hudModo(texto, posicao = null) { hud.atualizar(performance.now(), 0, texto, false, posicao); },
-  /** Mostra o aviso de um evento ({tipo, ...}) mesmo no modo de prints (conferência do HUD). */
-  mostrarEvento(ev, opc = {}) { hud.evento(ev, ev?.tipo === 'gol' ? { fixo: !!opc.fixo } : {}, true); },
-  /** Desenha um quadro sem avançar nada (prints). */
-  desenhar() {
-    const t = relogioManual ? tempoManual : performance.now();
-    if (prejogo && prejogo.ativo) prejogo.quadro(0, t, true); else if (diretor && diretor.ativo) desenharReplay(0, t); else desenharQuadro(0, t);
-  },
-  /**
-   * Pré-jogo (testes e prints): {ativo, fase, bloco, plano, indice, tempo, total, planos, pular(), pularTudo(), irPara(t),
-   * comecar(), iniciar(modo, {abertura}), andantesNaTela(), escalacao: {visivel, time, cheia, cartas(t)}, ...}.
-   */
-  get prejogo() {
-    if (!prejogo) return null;
-    const a = prejogo.api;
-    if (!a.iniciar) a.iniciar = (modo, opc = {}) => comecarPrejogo(modo, !!opc.abertura);
-    return a;
-  },
-  /**
-   * A tela antes do jogo (item 64; testes): ligada (pelas regras da página), carregada, aberta, estado (o modo, o fundo, o regime,
-   * as abas, o foco, o time mostrado, a vista, o armado), dados() (os da tela agora), layout() (as contas da tela aberta),
-   * visao() (a Visão tática à vista) e as ações: jogar(), personalizar(), adversario(t), vista(), simular(), abrir(), carregar().
-   */
-  prepartida: {
-    get ligada() { return prepartidaLigada(); },
-    get carregada() { return !!MOD_PP; },
-    get aberta() { return !!pp?.aberta; },
-    get estado() { return pp ? { ...pp.estado, fundo: ppFundo } : null; },
-    dados: () => (PP_PURO ? dadosPrepartida() : null),
-    layout: () => pp?.layoutAtual ?? null,
-    visao: () => pp?.visaoAtual ?? null,
-    jogar() { if (pp?.aberta) jogarPrepartida(); },
-    personalizar() { if (pp?.aberta) acaoPrepartida('personalizar'); },
-    adversario: t => pp?.trocarTime(t),
-    vista: () => pp?.proximaVista(),
-    simular() { if (pp?.aberta) acaoPrepartida('simular'); },
-    abrir: () => abrirPrepartida(),
-    carregar: () => carregarPrepartida().then(() => true),
-    get timesAntes() { return timesAntes ? structuredClone(timesAntes) : null; },
-    /** Quantos desenhos do 3D atrás da tela até agora (a régua dos 30 qps). */
-    get desenhos() { return ppDesenhos; },
-    /** (item 102) O buffer do 3D: {teto (o do fundo da tela; null), pr (o pixel ratio de agora), w, h (px do buffer), alvo (PP_PIXEL)}. */
-    get pixel() {
-      const r = cena3d?.renderer;
-      return r ? { teto: cena3d.tetoPixel, pr: r.getPixelRatio(), w: r.domElement.width, h: r.domElement.height, alvo: PP_PIXEL } : null;
-    },
-    /** Date.now() de quando a tela fechou pela última vez (a saída conjunta do online: duas abas, o mesmo relógio). */
-    get fechadaEm() { return ppFechadaEm; },
-    /** O PRONTO do editor aberto pelo Personalizar, com a edição `ed` (escalacao.js edicaoDe) — o mesmo caminho do aoPronto. */
-    escalar(ed) { if (!pp?.aberta) return false; ppPersonalizar = true; aoPronto(ed ?? null); return true; },
-  },
-  /** Câmera livre para prints de conferência ({de:[x,y,z], para:[x,y,z], fov?}) ou null. */
-  cameraLivre(l) { cam.definirLivre(l); },
-  /**
-   * Estádio (testes): a torcida (quantos, qualidade, animada, visível), a rede (batidas, se ainda mexe, o
-   * deslocamento de um ponto agora), o ânimo e o som (estado do AudioContext, camadas, quantas vezes cada
-   * som tocou, ganho que sai). A bola DESENHADA (com o bojo da rede) em bolaDesenhada.
-   */
-  /** Linha de impedimento desenhada (testes): {visivel, x, lance, opacidade}. */
-  get linhaImpedimento() { return linhaImped?.estado ?? null; },
-  /** Marcadores das 3 opções do lateral (testes): {visivel, ids, mirada}. */
-  get marcasLateral() { return marcasLat?.estado ?? null; },
-  /** Identidade visual da partida (identidade.js): null sem ?tm; com ?tm, a dos times do Total Match (testes). */
-  get identidade() { return IDENT; },
-  /**
-   * Replay (testes e prints): estado do diretor ({ativo, tipo, plano, planos, cam, tick, vel, congelado, duracao, ...}),
-   * o anel ({primeiro, ultimo, bytes}), custos (gravar por passo, quadro do replay sem o desenho), o ajuste automático,
-   * pular, o "Replay" da pausa e o replay do último gol (golaco = true força o plano lateral).
-   */
-  replay: {
-    get estado() { return diretor ? diretor.estado : null; },
-    get anel() { return { primeiro: anel.primeiro, ultimo: anel.ultimo, bytes: anel.bytes }; },
-    get custo() {
-      // p95 do quadro do replay (CPU, sem o desenho) nos últimos ≤ 4096 quadros
-      const k = Math.min(custoReplay.n, 4096), v = Array.from(custoReplay.v.subarray(0, k)).sort((a, b) => a - b);
-      return { gravarMsPorPasso: custoGravar.ms / Math.max(1, custoGravar.n), passos: custoGravar.n, quadroReplayMs: custoReplay.ms / Math.max(1, custoReplay.n), quadroReplayP95: k ? v[Math.min(k - 1, Math.floor(0.95 * k))] : 0, quadros: custoReplay.n };
-    },
-    zerarCusto() { custoGravar.n = 0; custoGravar.ms = 0; custoReplay.n = 0; custoReplay.ms = 0; },
-    /**
-     * Custo de gravar um passo (ms), medido em lotes: `lotes` × `n` gravações do estado atual num anel de rascunho, um
-     * par de relógios por lote (o performance.now() do navegador é grosso para medir ~10 µs de uma vez); devolve a
-     * mediana dos lotes (uma preempção da máquina carregada não estraga a medida).
-     */
-    medirGravacao(n = 120, lotes = 7) {
-      const a = criarAnel({ ticks: anel.ticks, vagas: anel.vagas, nj: NJ });
-      const ms = [];
-      for (let l = 0; l < lotes; l++) {
-        const t0 = performance.now();
-        for (let k = 0; k < n; k++) {
-          a.inicio(l * n + k + 1, 0, false);
-          let v = 0;
-          for (const j of mundo.jogadores) { const e = estJ.get(j.id); if (e) a.jogador(v++, j.id, j.time, j.posicao === 'GOL', e.x1, e.z1, e.r1, e.atu); }
-          a.fim(bolaAtu.p, bolaAtu.q);
-        }
-        ms.push((performance.now() - t0) / n);
-      }
-      ms.sort((x, y) => x - y);
-      return ms[ms.length >> 1];
-    },
-    // (testes: não salva a escolha, ao contrário do ajuste da pausa)
-    automatico(v) { if (v !== undefined) { replayAuto = !!v; hud.definirEstado({ replayAuto }); } return replayAuto; },
-    get golPendente() { return diretor?.golPendente ? { ...diretor.golPendente } : null; },
-    pular() { if (diretor?.ativo) fimReplay(true); },
-    menu() { return iniciarReplay(diretor?.menu()); },
-    gol(golaco) { return iniciarReplay(diretor?.reverGol(golaco)); },
-    /**
-     * Análise semiautomática (testes e prints): 'impedimento' = o último impedimento de novo (P1 + análise); 'legal' = a
-     * checagem de posição legal mais apertada do anel, sem exigir chute nem gol (opc.limite: outro teto, m). false se não há.
-     */
-    saotDeTeste(tipo, opc) { return iniciarReplay(diretor?.saotDeTeste(tipo, opc)); },
-    /** A margem (m) da posição legal mais apertada no anel agora (até `limite` m; testes e prints), ou null. */
-    legalMaisApertada(limite) { return diretor ? diretor.legalMaisApertada(limite) : null; },
-    /** Jogadores desenhados no último quadro do replay (a análise mostra só os do lance). */
-    get desenhados() { return desenhadosReplay; },
-    /**
-     * O último quadro do replay desenhado (12/10, 1ª pessoa e treinador): os ids da lista do desenho, quem foi oculto (id,
-     * bits de jogador3d OCULTA) e a bola (some perto da lente da 1ª pessoa).
-     */
-    get desenho() {
-      const L = ultimaListaReplay, d = ultimoDesenhoReplay;
-      return L ? { ids: L.map(it => it.id), ocultos: L.filter(it => it.ocultar).map(it => ({ id: it.id, ocultar: it.ocultar })), semBola: !!d?.semBola, bola: bola3d.mesh.visible } : null;
-    },
-    /** A câmera da 1ª pessoa / do treinador agora (o diretor: posição, alvo, campo de visão, parte), ou null. */
-    get cameraExtra() { return diretor?.ativo ? diretor.cameraExtra() : null; },
-    /** Os planos da análise desenhados agora (linha-impedimento.js estadoSaot) e o selo do terço de baixo. */
-    get planos() { return linhaImped ? { ...linhaImped.estadoSaot, selo: hud.tercoTipo } : null; },
-    /** "Reduzir movimento" na análise (true/false força; null segue o sistema). */
-    reduzirMovimento(v) { if (diretor) diretor.reduzirMovimento = v; },
-    /** O jogador `id` gravado no anel no passo `tick` ({x, z, time, goleiro} ou null): conferir a parede e o plano. */
-    noAnel(tick, id) { const j = jogadorNoTick(anel, tick, id); return j ? { ...j } : null; },
-    /** O passo `tick` do anel é um corte (o replay não interpola até ele nem um plano o atravessa)? null fora do anel. */
-    corteNoAnel(tick) { const s = anel.slot(tick); return s < 0 ? null : !!anel.corte[s]; },
-    /** Testes de layout: o selo no terço de baixo sem a análise (tipo ou null; o próximo quadro de replay o refaz). */
-    selo(tipo) { hud.terco(tipo ? { tipo } : null); },
-    /**
-     * Testes (tools/lib/gol-roteirizado.mjs {marcarChute}): o chute que a física do teste deu conta para o autor do gol como
-     * um chute de verdade (render/autor-gol.js: o autor, o tick do chute e o tipo), só no desenho — a simulação não muda.
-     */
-    chuteDeTeste(id, tipo = 'chute') { autorEventos(autorGol, [{ tipo, id }], mundo.tick, timeDe); },
-    /**
-     * Replays nas paradas (22/10; lances.js): ligado (o padrão da página E "Replays: Ligado"), o lance armado (cópia ou
-     * null), a contagem por tempo, o último replay automático ({tick, tipo}), o histórico dos que tocaram ({tick, morta,
-     * chave, classe, tipo, dur, cams}), o último lance classificado e forcar(lance): arma um lance de teste (toca no passo
-     * antes da montagem da parada em andamento, com `morta` = o início dela).
-     */
-    paradas: {
-      get ligado() { return replayParadaLigado(); },
-      get armado() { return replayParada ? { ...replayParada, ids: [...replayParada.ids] } : null; },
-      get contagem() { return lances ? [...lances.porTempo] : null; },
-      get ultimoTick() { return lances ? lances.ultimoTick : null; },
-      get ultimoTipo() { return lances ? lances.ultimoTipo : null; },
-      get historico() { return histParadas.map(h => ({ ...h, cams: [...(h.cams ?? [])] })); },
-      forcar(l) { replayParada = l ? { classe: 'A', ids: [], ateMax: null, morta: mundo.parada?.inicio ?? -1, ...l } : null; return !!replayParada; },
-      /** O ponto (x, y, z) na câmera do replay agora, em coordenadas normalizadas ({x, y} em −1…1; atras = atrás dela), ou null. */
-      ndc(x, y, z) { if (!diretor?.ativo) return null; _proj.set(x, y, z).project(diretor.camera); return { x: _proj.x, y: _proj.y, atras: _proj.z > 1 }; },
-    },
-  },
-  /**
-   * Comemoração do gol (testes e prints): estado da cena ({fase, t, duracao, autor, alvo, variante, corrida, curta, plano,
-   * golTick, estado, colegas, reacao}), os atores (comemoracao.js infoAtores), a caixa do ator na tela (px CSS: a pose
-   * desenhada), pular, ligar/desligar (sem salvar), a finalização do próximo gol e o custo (ms por tick).
-   */
-  comemoracao: {
-    get ativa() { return !!cenaGol; },
-    get estado() {
-      const c = cenaGol;
-      if (!c) return null;
-      return {
-        fase: faseCena(c), t: tempoCena(c), duracao: duracaoCena(c), k: c.k, estado: cenaEstado, rapida: cenaRapida,
-        autor: c.plano.autorId, alvo: { ...c.alvo }, variante: c.variante, corrida: c.corrida, curta: c.curta, time: c.time,
-        golTick: c.plano.golTick, colegas: [...c.plano.colegas], reacao: c.plano.reacaoId, contra: c.plano.contra,
-        // o cartão do autor (item 31): {id, entra, sai (s da cena), fase, mostrado, foto} ou null (gol contra, sem autor, ?autorGol=0)
-        cartao: cartaoAutor ? { id: cartaoAutor.id, entra: cartaoAutor.janela.entra, sai: cartaoAutor.janela.sai, fase: cartaoAutor.fase, mostrado: cartaoAutor.mostrado, foto: cartaoAutor.foto } : null,
-        plano: cam?.cinema ?? (cam?.planoGol === 'fechado' ? 'rede' : null),
-        kFinal: c.kFinal, kFimFinal: c.kFimFinal, kFimAbraco: c.kFimAbraco, kFim: c.kFim, kPulo: c.kPulo,
-        // os cortes do gol (pedido de 12/10): pedidos no plano, o enquadramento da torcida (no tick do corte), os ticks do
-        // corte da torcida (−1 = sem), do 1º corte para longe do autor e da reação, e o treinador da cena (infoTreinador)
-        cortes: !!c.plano.cortes, torcidas: c.plano.torcidas ? c.plano.torcidas.map(q => q.nome) : null,
-        torcida: c.torcida ? c.torcida.nome : null, kTorcida: c.kTorcida, kCorte: c.kCorte, kReacao: c.kReacao,
-        treinador: infoTreinador(c), camTreinador: c.camTr ? { de: [...c.camTr.de] } : null,
-      };
-    },
-    atores() { return cenaGol ? infoAtores(cenaGol) : null; },
-    /** Os treinadores desenhados no último quadro da cena: [{id, time, daCena (a cópia do plano do treinador), x, z}]. */
-    get tecnicosDesenhados() { const o = []; for (let i = 0; i < tecDesenhados.length; i += 5) o.push({ id: tecDesenhados[i], time: tecDesenhados[i + 1], daCena: !!tecDesenhados[i + 2], x: tecDesenhados[i + 3], z: tecDesenhados[i + 4] }); return o; },
-    /** O plano de câmera do último quadro (comemoracao.js planoCamera) e a câmera de verdade (posição e fov do three). */
-    get camera() { return cenaGol ? { nome: planoCam.nome, fase: planoCam.fase, torcida: planoCam.torcida, de: [...planoCam.de], para: [...planoCam.para], fov: planoCam.fov, posicao: cam ? { x: cam.camera.position.x, y: cam.camera.position.y, z: cam.camera.position.z } : null, fovReal: cam ? cam.camera.fov : null } : null; },
-    /** O cartão do autor na tela (hud.js autorGolEstado: visível, saindo, foto, número, nome, caixas, letras). */
-    get cartaoTela() { return hud.autorGolEstado; },
-    /** Caixa (px CSS) da pose DESENHADA de um ator (o autor, por padrão): {x0, y0, x1, y1, altura, dentro, atras}. */
-    naTela(id) {
-      if (!cenaGol || !cam) return null;
-      // (o treinador da cena: o id dele, 210 | 211, no plano dele)
-      const a = cenaGol.tr && id === cenaGol.tr.id ? cenaGol.tr : cenaGol.atores.find(q => q.id === (id ?? cenaGol.plano.autorId));
-      if (!a || !a.des) return null;
-      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, atras = false;
-      for (let i = 0; i < NJ; i++) {
-        _proj.set(a.des[i * 3], a.des[i * 3 + 1], a.des[i * 3 + 2]).project(cam.camera);
-        if (_proj.z > 1) atras = true;
-        const x = (_proj.x + 1) / 2 * window.innerWidth, y = (1 - _proj.y) / 2 * window.innerHeight;
-        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-      }
-      const W = window.innerWidth, H = window.innerHeight, fw = 0.15 * (x1 - x0), fh = 0.15 * (y1 - y0);
-      const dentro = !atras && x0 >= -fw && x1 <= W + fw && y0 >= -fh && y1 <= H + fh;
-      return { x0, y0, x1, y1, altura: y1 - y0, dentro, atras };
-    },
-    pular() { pularComemoracao(); },
-    ligada(v) { if (v !== undefined) comemoracaoLigada = !!v; return comemoracaoLigada; },
-    forcarFinal(v) { forcarFinal = v ?? null; },
-    get custo() { return { msPorTick: custoCena.ms / Math.max(1, custoCena.n), ticks: custoCena.n }; },
-    zerarCusto() { custoCena.n = 0; custoCena.ms = 0; },
-  },
-  /**
-   * Cena de substituição (testes e prints): {ativo, estado ({plano, tempo, total, k, pares, planos, camera}), atores(),
-   * camera (o plano de cinema do quadro), naTela(id) (caixa px da pose desenhada; padrão: o ator principal do plano),
-   * placa ({estado, naTela()}), pular(), ligada(v) (sem salvar), custo, zerarCusto(), fila, faixa()}.
-   */
-  cenaSubst: {
-    get ativo() { return !!cenaSub; },
-    get estado() {
-      const c = cenaSub;
-      if (!c) return null;
-      const t = tempoCenaSubst(c), ip = planoEm(c, t);
-      return {
-        plano: c.plano.planos[ip]?.nome ?? 'fim', tempo: t, total: duracaoCenaSubst(c), k: c.k, tick: c.plano.tick,
-        pares: c.plano.pares.map(p => ({ time: p.time, sai: p.sai, entra: p.entra, goleiro: p.goleiro, saida: { ...p.saida }, vaga: { ...p.vaga }, numSai: p.numSai, numEntra: p.numEntra })),
-        planos: c.plano.planos.map(p => ({ ...p })), camera: cam?.cinema ?? null,
-      };
-    },
-    atores() { return cenaSub ? infoAtoresSubst(cenaSub) : null; },
-    get camera() { return { nome: planoCamSub.nome, de: [...planoCamSub.de], para: [...planoCamSub.para], fov: planoCamSub.fov, posicao: cam ? { x: cam.camera.position.x, y: cam.camera.position.y, z: cam.camera.position.z } : null, fovReal: cam ? cam.camera.fov : null }; },
-    /** Caixa (px CSS) da pose DESENHADA de um ator (padrão: o principal do plano): {x0, y0, x1, y1, altura, dentro, atras}. */
-    naTela(id) {
-      const c = cenaSub;
-      if (!c || !cam) return null;
-      let a = null;
-      if (id != null) a = c.atores.find(q => q.id === id);
-      else { const pl = c.plano.planos[planoEm(c, tempoCenaSubst(c))]; a = !pl || pl.nome === 'entra' ? c.entra[0] : c.sai.find(q => q.par === pl.par); }
-      if (!a || !a.des) return null;
-      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, atras = false;
-      for (let i = 0; i < NJ; i++) {
-        _proj.set(a.des[i * 3], a.des[i * 3 + 1], a.des[i * 3 + 2]).project(cam.camera);
-        if (_proj.z > 1) atras = true;
-        const x = (_proj.x + 1) / 2 * window.innerWidth, y = (1 - _proj.y) / 2 * window.innerHeight;
-        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-      }
-      const W = window.innerWidth, H = window.innerHeight;
-      return { id: a.id, x0, y0, x1, y1, altura: y1 - y0, dentro: !atras && x0 >= 0 && x1 <= W && y0 >= 0 && y1 <= H, atras };
-    },
-    placa: {
-      get estado() { return placaSub ? { ...placaSub.estado } : null; },
-      /** Caixa (px CSS) da placa na tela: {x0, y0, x1, y1, largura, altura, atras}. */
-      naTela() {
-        if (!placaSub || !placaSub.estado.visivel || !cam) return null;
-        const m = placaSub.mesh;
-        m.updateMatrixWorld();
-        const P = 0.29, Q = 0.19;
-        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, atras = false;
-        for (const [u, v] of [[-P, -Q], [P, -Q], [P, Q], [-P, Q]]) {
-          _proj.set(u, v, 0).applyMatrix4(m.matrixWorld).project(cam.camera);
-          if (_proj.z > 1) atras = true;
-          const x = (_proj.x + 1) / 2 * window.innerWidth, y = (1 - _proj.y) / 2 * window.innerHeight;
-          x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-        }
-        return { x0, y0, x1, y1, largura: x1 - x0, altura: y1 - y0, atras };
-      },
-    },
-    pular() { pularSubst(); },
-    // (testes: não salva a escolha, ao contrário da opção da pausa)
-    ligada(v) { if (v !== undefined) { substLigada = !!v; marcarSubst(); } return substLigada; },
-    get custo() { return { msPorTick: custoSub.ms / Math.max(1, custoSub.n), ticks: custoSub.n }; },
-    zerarCusto() { custoSub.n = 0; custoSub.ms = 0; },
-    get fila() { return filaCenas.map(it => (typeof it === 'function' ? 'faixa' : it.tipo)); },
-    faixa() { return hud.faixaSubstEstado(ultimoAgora); },
-  },
-  /**
-   * Cenas das paradas — o cartão (testes de navegador e prints; PLANO-CENAS.md §3.3):
-   *  carregado (o SOB.cenas chegou), ligado (o que vale agora), ligar(b) (sem salvar; null volta à preferência/padrão),
-   *  ativo, tipo ('cartao' | null), fila (os tipos da fila de cenas), estado ({fase, plano, tempo, duracao, k, tick, id,
-   *  time, cor, segundo, variante, apoio, planos, tempos, camera, tarja}), atores() (cena-cartao.js infoAtoresCartao),
-   *  pular(), forcarVariante(cor, v) (a variação do próximo cartão daquela cor), cartaoDeTeste({id, cor, segundo}) (a cena
-   *  num jogador do mundo agora, sem falta: só desenho), cartao3d ({visivel, cor, x, y, z} | null), maoArbitro ({x, y, z}:
-   *  a mão direita DESENHADA do árbitro no último quadro, com a postura do corpo novo | null), naTela(id | 'cartao') (caixa
-   *  px CSS da pose desenhada de um ator — padrão: o punido — ou do cartão 3D), tarja ({visivel, texto, cartoes, cor,
-   *  sigla, num, nome, caixa} | null), cartaoGolPendente, cartaoComCena, relogioEstadio ({tSim, tSegurado, t}), vao (o
-   *  estado do vão das placas), expulsoPendente, custo ({msPorTick, ticks}), zerarCusto().
-   */
-  cenas: {
-    get carregado() { return !!MOD_CEN; },
-    get ligado() { return cenasLigadas(); },
-    ligar(b) { cenasPref = b == null ? (typeof prefs.cenas === 'boolean' ? prefs.cenas : null) : !!b; marcarCenas(); return cenasLigadas(); },
-    get ativo() { return !!cenaCartao || !!cenaFim; },
-    get tipo() { return cenaCartao ? 'cartao' : cenaFim ? cenaFim.tipo : null; },
-    get fila() { return filaCenas.map(it => (typeof it === 'function' ? 'faixa' : it.tipo)); },
-    get estado() {
-      const F = cenaFim;
-      if (F) {
-        const c = F.c, P = c.plano, M = MOD_CEN.cf;
-        const o = {
-          tipo: F.tipo, fase: M.faseFim(c), plano: planoCamFim?.nome ?? null, tempo: M.tempoCenaFim(c), duracao: M.duracaoCenaFim(c), k: c.k,
-          tick: P.tick, planos: P.planos.map(p => ({ ...p })), geral: F.geral, rapido: F.rapido, emLances: c.emLances,
-          lances: [...F.lances], iLance: F.iLance, tocando: F.tocando, tLances: P.tLances, tarjaDe: P.tarja ? { ...P.tarja } : null,
-          placarCena: { ...P.placar }, vencedor: P.vencedor, bolaVisivel: c.bolaVisivel, vazio: !!c.vazio, camera: cam?.cinema ?? null,
-          tarjaPlacar: M.tarjaPlacarVisivel(c), atoresAtivos: c.atores.filter(a => a.ativo).length,
-        };
-        // o pós-jogo: o resultado, a versão curta, se segura o laço, o melhor em campo (o do plano e a tarja), o par da troca
-        // de camisa (os ids e o kit misto desenhado de cada um), o aperto dos treinadores, a faixa final e os melhores momentos
-        if (F.tipo === 'fim') {
-          const kt = id => { const a = c.porId.get(id); return a ? kitTrocaDe(F, a) : null; };
-          Object.assign(o, {
-            resultado: P.resultado, curto: !!P.curto, segura: F.segura, melhor: P.melhor ? { ...P.melhor } : null,
-            tarjaMelhor: M.tarjaMelhorVisivel(c), trocou: !!c.trocou,
-            troca: P.troca ? { ...P.troca, kitA: c.trocou ? kt(P.troca.a) : null, kitB: c.trocou ? kt(P.troca.b) : null } : null,
-            treinadores: c.trPar ? { aperto: c.trPar.t0 >= 0, t0: c.trPar.t0 } : null, faixaFinal: F.geral,
-            mm: F.mm ? { lances: [...F.mm.lances], i: F.mm.i, tocando: F.mm.tocando, vistos: F.mm.vistos } : null,
-          });
-        }
-        return o;
-      }
-      const C = cenaCartao;
-      if (!C) return null;
-      const c = C.c, P = c.plano, M = MOD_CEN.cc;
-      return {
-        tipo: 'cartao', fase: M.faseCartao(c), plano: planoCamCartao?.nome ?? null, tempo: M.tempoCenaCartao(c), duracao: M.duracaoCenaCartao(c), k: c.k,
-        tick: P.tick, id: P.id, time: P.time, cor: P.cor, segundo: P.segundo, variante: P.variante, apoio: P.apoio, motivo: P.motivo,
-        planos: P.planos.map(p => ({ ...p })), tempos: { ...P.tempos }, camera: cam?.cinema ?? null,
-        tarja: telaCenas ? telaCenas.estado().visivel : false,
-      };
-    },
-    atores() { return cenaCartao ? MOD_CEN.cc.infoAtoresCartao(cenaCartao.c) : cenaFim ? MOD_CEN.cf.infoAtoresFim(cenaFim.c) : null; },
-    /**
-     * Pula a cena: o cartão acaba; o intervalo vai à saída do 2º tempo (o geral e os passos correndo atrás da cortina); o
-     * pós-jogo vai ao plano geral com a faixa final.
-     */
-    pular() { if (cenaFim) pularFim(); else pularCartao(); },
-    /**
-     * O próximo bloco (o toque/Enter): no intervalo campo → lances → estatísticas → geral → saída; no pós-jogo os planos de
-     * campo → melhor → placar → estatísticas → geral (a faixa final).
-     */
-    proximo() { if (cenaFim) proximoBlocoFim(); },
-    /**
-     * PÓS-JOGO (testes; PLANO-CENAS.md §5.6): leva a partida de agora até `antes` passos (padrão 30) do apito final pelos
-     * passos da demo SEM abrir cena nenhuma no caminho (como rodarPassos), com o placar forçado se `placar` vier ([casa,
-     * fora]: escrito no MUNDO — só testes; a súmula não ganha os gols). Depois, quadros (relogio.avancar) até a cena começar
-     * (a cena só abre pelo laço da página). Devolve {tick, fim (o tick previsto do apito, sem um gol no caminho), placar} ou
-     * null fora da partida. Os três desfechos: placar [2, 1] (vitória da casa), [0, 1] (derrota) e [1, 1] (empate).
-     */
-    fimDeTeste(o = {}) {
-      const m = mundo, p = m.partida;
-      if (!p || mundo.disputa || mundo.livre) return null;
-      const antes = o.antes ?? 30;
-      const um = () => { emRodarPassos = true; try { rodarPasso(entradaDemoDoMundo(mundo) ?? { x: 0, z: 0, botoes: 0 }, null); } finally { emRodarPassos = false; } };
-      for (let n = 0; n < 500000 && p.estado !== 'fim' && !(p.tempo === 2 && p.acrescimo != null); n++) um();
-      if (p.estado === 'fim') return { tick: m.tick, fim: m.tick, placar: [m.placar[0], m.placar[1]] };
-      const fim = () => p.tick0Tempo + p.ticksPorTempo + Math.round(p.acrescimo * p.ticksPorTempo / 45);
-      for (let n = 0; n < 500000 && p.estado !== 'fim' && m.tick < fim() - antes; n++) um();
-      if (Array.isArray(o.placar)) { m.placar[0] = o.placar[0] | 0; m.placar[1] = o.placar[1] | 0; hud.placar(m.placar[0], m.placar[1]); }
-      return { tick: m.tick, fim: fim(), placar: [m.placar[0], m.placar[1]] };
-    },
-    /** "Melhores momentos" da faixa final do pós-jogo (o mesmo do botão); false se não deu (sem faixa, sem lances). */
-    melhoresMomentos() { return iniciarMelhores(); },
-    /**
-     * As cenas do pós-jogo desta página: {tick, inicio, geral ({tick, quando} | null), pulou, planos, curto, melhor, troca,
-     * segura, mm ({lances, vistos, pulou, fim} | null)}.
-     */
-    get historicoPosJogo() { return histPos.map(h => structuredClone(h)); },
-    /** A faixa final agora: {visivel, titulo, placar, botoes: [{texto, cmd, visivel}]}. */
-    get faixaFinal() {
-      const fx = document.getElementById('faixa');
-      if (!fx) return null;
-      const b = id => { const e = document.getElementById(id); return e ? { texto: e.textContent.trim(), cmd: e.dataset.cmd, visivel: !e.hidden && !fx.hidden && getComputedStyle(fx).display !== 'none' } : null; };
-      return { visivel: !fx.hidden && getComputedStyle(fx).display !== 'none', titulo: document.getElementById('faixa-titulo')?.textContent ?? '',
-        placar: document.getElementById('faixa-placar')?.textContent ?? '', botoes: [b('faixa-botao'), b('faixa-botao2')] };
-    },
-    get custoPosJogo() { return { msPorTick: custoFim.ms / Math.max(1, custoFim.n), ticks: custoFim.n }; },
-    /**
-     * As tarjas e o painel agora (cenas-tela.js estado + as caixas px CSS de cada peça: tarja, placar, estatisticas), com o
-     * placar e o "Pular" e o botão da pausa da camada (as caixas, para nada encostar).
-     */
-    get tarjas() {
-      if (!telaCenas) return null;
-      const cx = sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' ? { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom } : null; };
-      return { ...telaCenas.estado(), caixas: { ...telaCenas.caixas(), placarHud: cx('[data-caixa="placar"]'), pular: cx('#cena-pular'), menu: cx('#cena-menu') } };
-    },
-    /** As cenas do intervalo desta página ({tick, lances, inicio, geral: {tick, quando}, fim: {tick, quando, rapido}, pulou}). */
-    get historicoIntervalo() { return histFim.map(h => ({ ...h, lances: [...h.lances] })); },
-    get custoIntervalo() { return { msPorTick: custoFim.ms / Math.max(1, custoFim.n), ticks: custoFim.n }; },
-    /** A tarja do placar do online (nos 3 s da faixa) ou null. */
-    get tarjaOnline() { return tarjaOnline ? structuredClone(tarjaOnline) : null; },
-    /** A súmula da partida agora (escanteios, faltas e porTempo inclusive; sem o autor-gol interno). */
-    sumula() { return sumula ? structuredClone({ ...sumula, autor: undefined }) : null; },
-    forcarVariante(cor, v) { if (cor === 'amarelo' || cor === 'vermelho') forcarVariante[cor] = v ?? null; },
-    cartaoDeTeste(o = {}) {
-      if (!MOD_CEN || !mundo.partida || cenaCartao) return false;
-      const j = (o.id != null ? mundo.jogadores.find(q => q.id === o.id) : null) ?? mundo.jogadores.find(q => q.time !== TIME_HUMANO && q.posicao !== 'GOL');
-      if (!j) return false;
-      const seg = !!o.segundo;
-      const cartao = { id: j.id, time: j.time, cor: seg || o.cor === 'vermelho' ? 'vermelho' : 'amarelo', segundo: seg, motivo: 'teste', outros: [] };
-      cartaoComCena = { id: j.id, tick: mundo.tick };
-      return iniciarCartao({ tipo: 'cartao', cartao, tickEvento: mundo.tick });
-    },
-    get cartao3d() { return cartao3d && cartao3d.visivel ? { visivel: true, cor: cartao3d.cor, x: cartao3d.mesh.position.x, y: cartao3d.mesh.position.y, z: cartao3d.mesh.position.z } : null; },
-    get maoArbitro() {
-      if (!cenaCartao || !jog3d) return null;
-      const o = jog3d.poseDesenhada(cenaCartao.c.arbitro.id, new Float32Array(NJX * 3));
-      if (!o) return null;
-      const i = JUNTA.maoD * 3;
-      return { x: o[i], y: o[i + 1], z: o[i + 2] };
-    },
-    naTela(id) {
-      if ((!cenaCartao && !cenaFim) || !cam) return null;
-      const W = window.innerWidth, H = window.innerHeight;
-      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, atras = false;
-      const ponto = (x, y, z) => {
-        _proj.set(x, y, z).project(cam.camera);
-        if (_proj.z > 1) atras = true;
-        const px = (_proj.x + 1) / 2 * W, py = (1 - _proj.y) / 2 * H;
-        x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
-      };
-      if (id === 'cartao') {
-        if (!cartao3d || !cartao3d.visivel) return null;
-        const m = cartao3d.mesh;
-        m.updateMatrixWorld();
-        const v = new THREE.Vector3();
-        for (const [u, w] of [[-0.055, -0.08], [0.055, -0.08], [0.055, 0.08], [-0.055, 0.08]]) { v.set(u, w, 0).applyMatrix4(m.matrixWorld); ponto(v.x, v.y, v.z); }
-      } else {
-        const c = cenaCartao ? cenaCartao.c : cenaFim.c, a = c.atores.find(q => q.id === (id ?? (cenaCartao ? c.plano.id : c.arbitro.id)));
-        if (!a || !a.des) return null;
-        for (let i = 0; i < NJ; i++) ponto(a.des[i * 3], a.des[i * 3 + 1], a.des[i * 3 + 2]);
-      }
-      return { x0, y0, x1, y1, altura: y1 - y0, largura: x1 - x0, dentro: !atras && x0 >= 0 && x1 <= W && y0 >= 0 && y1 <= H, atras };
-    },
-    get tarja() { return telaCenas ? { ...telaCenas.estado(), caixa: telaCenas.caixa() } : null; },
-    get cartaoGolPendente() { return cartaoGolPendente ? { id: cartaoGolPendente.cartao.id, cor: cartaoGolPendente.cartao.cor, desde: cartaoGolPendente.desde } : null; },
-    get cartaoComCena() { return cartaoComCena ? { ...cartaoComCena } : null; },
-    get relogioEstadio() { return { ...relEst }; },
-    get vao() { return vaoCenas ? vaoCenas.info : null; },
-    get expulsoPendente() { return expulsoPendente; },
-    get custo() { return { msPorTick: custoCartao.ms / Math.max(1, custoCartao.n), ticks: custoCartao.n }; },
-    zerarCusto() { custoCartao.n = 0; custoCartao.ms = 0; },
-    /**
-     * O guardador de lances (PR 3; render/lances-guarda.js): lances (os guardados, na ordem em que entraram: {k, tipo, classe,
-     * peso, chave, fim, de, ate, lado, time, ids, x, z, tempo, quadros, batidas, segundos}), guarda ({bytes, mini, saturou} |
-     * null: ainda não alocado), historicoGuarda ({tick, tipo, classe, chave, fim, k (−1: ficou de fora), ms, tarde}),
-     * pendentes ({gol, parada}), tocarLance(k) (testes: tocarLanceGuardado — o lance k pelo diretor, com a fonte = o mini-anel
-     * e o aoFim; a fila não anda; false se não deu), fimLance (o último aoFim: {k, pulou, tick, ms (descomprimir e começar)} |
-     * null) e escolherLances(o).
-     */
-    get lances() { return lancesGuardados(); },
-    get guarda() { return guarda ? { bytes: guarda.bytes, mini: miniLance ? miniLance.bytes : 0, saturou: guarda.saturou } : null; },
-    get historicoGuarda() { return histGuarda.map(h => ({ ...h })); },
-    get pendentes() { return { gol: !!golGuardar, parada: lanceGuardar ? lanceGuardar.tipo : null }; },
-    tocarLance(k) {
-      const t0 = agoraMs();
-      let ms = 0;
-      fimLanceTeste = null;
-      const ok = tocarLanceGuardado(k, pulou => { fimLanceTeste = { k, pulou, tick: mundo.tick, ms }; });
-      ms = agoraMs() - t0;
-      return ok;
-    },
-    /** Os k escolhidos para uma cena (lances-guarda.js escolherLances: o = {tempo, max, maxSegundos, cronologica}). */
-    escolherLances(o) { return guarda ? MOD_CEN.lg.escolherLances(guarda, o, []) : []; },
-    get fimLance() { return fimLanceTeste ? { ...fimLanceTeste } : null; },
-  },
-  /**
-   * Substituição de teste: põe a edição na fila (pares = [{sai, entra, time?}]; padrão 9 → 22 do time 0) e, com `parada`
-   * ('lateral' | 'escanteio' | 'tiroDeMeta'; null = nenhuma: a próxima parada de verdade), força a parada como
-   * bolaParadaDeTeste. As trocas passam pelo aplicarPendentes de verdade (≈ 1 s depois da bola fora).
-   */
-  substituicaoDeTeste(opc = {}) {
-    const m = mundo;
-    if (!m.partida || !m.times) return null;
-    const pares = opc.pares ?? [{ sai: 9, entra: 22 }];
-    const eds = [];
-    for (const t of [0, 1]) {
-      const ps = pares.filter(p => (p.time ?? opc.time ?? TIME_HUMANO) === t);
-      if (!ps.length) continue;
-      const s = m.times[t], vagas = { ...s.vagas };
-      for (const p of ps) { const v = Object.keys(vagas).find(k => vagas[k] === p.sai); if (v) vagas[v] = p.entra; }
-      eds.push({ tipo: 'editarTime', time: t, base: s.versao, formacao: s.formacao, vagas, substituicoes: ps.map(p => ({ sai: p.sai, entra: p.entra })), tatica: { ...s.tatica } });
-    }
-    if (!eds.length) return null;
-    edicaoNaFila = eds[0];
-    for (const e of eds.slice(1)) filaAcoes.push(e);
-    const parada = opc.parada === undefined ? 'lateral' : opc.parada;
-    const bp = parada ? api.bolaParadaDeTeste(parada) : null;
-    return { edicoes: eds.length, parada: bp };
-  },
-  estadio: {
-    get torcida() {
-      if (!torcida) return null;
-      return {
-        n: torcida.n, qualidade: torcida.qualidade, animada: torcida.animada, visivel: !!torcida.mesh?.visible && !!torcida.mesh?.parent,
-        // cada malha (grupo) neste quadro e a arquibancada do lado de cá (fora do desenho com a câmera dentro dela)
-        grupos: (torcida.mesh?.children ?? []).map(m => ({ nome: m.name, visivel: m.visible, n: m.userData.k ?? m.geometry.instanceCount })),
-        ladoDeCa: campo?.ladoDeCa ? campo.ladoDeCa.visible : null,
-      };
-    },
-    /**
-     * As cadeiras 3D de perto neste quadro (item 69): {carregado, blocos, instancias, teto, mascara, torcedores: {carregado,
-     * torcedores, blocos, triangulos, lods} — o torcedor 3D (PR 2) — e quantos saíram do quadro (ocultos), orcamento: {alvo,
-     * resto, orcamento, gasto: {total, cadeiras, torcedores}, corte, esperando, novo, medido} — o orçamento de triângulos do
-     * quadro (render/cadeiras-dados.js criarOrcamento3D)}.
-     */
-    get cadeiras() { if (!campo) return null; const c = campo.cadeiras; if (c.torcedores) c.torcedores.ocultos = torcida?.nOcultos ?? 0; return c; },
-    /** O torcedor 3D (testes: as malhas, o modelo e a VAT de render/torcedor3d.js) e a torcida (os dados do quadro). */
-    get torcedor3d() { return campo?.torcedor3d ?? null; },
-    get torcidaObj() { return torcida ?? null; },
-    /**
-     * Os fotógrafos atrás do gol (item 48; render/fotografos.js, sob demanda): null até chegarem; {info (n, perto, longe, fora,
-     * triangulos, flashes, brilhos, ms, desenhados, niveis), lista, estado (a mira, a câmera erguida e o flash de cada um),
-     * vertices (os da malha agora), malha, brilho, obj}.
-     */
-    get fotografos() { return fotografos ? { info: fotografos.info, lista: fotografos.lista, estado: fotografos.estado, vertices: fotografos.vertices, malha: fotografos.malha, brilho: fotografos.brilho, obj: fotografos } : null; },
-    /**
-     * O IMPOSTOR octaédrico da torcida (item 69, PR 3: render/impostor.js): {pronto, assando, falhou, ms, spec, blocos,
-     * torcedores, mapeados} do impostor, a parte da torcida {ligado, falhou, torcedores, grupos, perto} e o objeto (testes).
-     */
-    get impostor() {
-      if (!campo || !torcida) return null;
-      const t = torcida.impostor;
-      return { ...(campo.cadeiras.impostor ?? { pronto: false }), torcida: { ligado: t.ligado, falhou: t.falhou, torcedores: t.torcedores, grupos: t.grupos, perto: t.perto, precarga: t.precarga } };
-    },
-    get impostorObj() { return campo?.impostorObj ?? null; },
-    /** As malhas das arquibancadas neste quadro: nome, visível, triângulos, em escada (item 69). */
-    get arquibancadas() { return campo ? campo.arquibancadas : null; },
-    /** Mostra/esconde as cadeiras 3D de perto (conferência nos testes: o mesmo quadro com e sem elas). */
-    mostrarCadeiras(v) { campo?.mostrarCadeiras(v); },
-    get rede() {
-      const t = tempoEstadio();
-      return { batidas: ondas.total, ativa: redeAtiva(ondas, t), tempo: t, impactos: ondas.imp.filter(i => i.ativo).map(i => ({ ...i })) };
-    },
-    /** Deslocamento (m, para fora do gol) do ponto do pano agora (com a fixação da armação). */
-    deslocamentoRede(plano, x, y, z) { return deslocamento(ondas, plano, x, y, z, tempoEstadio()) * fixoRede(plano, x, y, z); },
-    get emocao() { return { agito: emocao.agito, torcida: emocao.torcida.map(g => ({ ...g })), contagem: { ...emocao.contagem } }; },
-    get som() { return som ? { ...som.info, tocados: som.tocados } : null; },
-    /** Quantas vezes cada som foi pedido (tocado ou não: sem o 1º gesto o áudio não toca), na ordem do jogo. */
-    get sonsPedidos() { return { ...sonsPedidos }; },
-    /** Testes e prints: acende sinalizadores / abre o bandeirão / começa a ola agora ({sinalizadores, cor, bandeirao, ola}). */
-    forcarFesta(o) { forcarFesta(emocao.festa, o); },
-    /** Mostra/esconde a festa (faixas, bandeiras, bandeirões, sinalizadores) — conferência de pixels. */
-    mostrarFesta(v) { torcida?.mostrarFesta(v); },
-    /** Overdraw da fumaça dos sinalizadores nesta câmera (telas cheias; sinalizadores.js medirOverdraw). */
-    overdrawFumaca() { return torcida ? torcida.sinalizadores.medirOverdraw(cena3d.renderer, cam.camera) : null; },
-    /** Os bancos de reservas neste quadro (vão na malha do lado de cá: fora do desenho com a câmera de TV dentro dela). */
-    get bancosVisiveis() { return campo?.ladoDeCa ? campo.ladoDeCa.visible : null; },
-    /** Faixas, bandeiras e sinalizadores agora: visíveis, vértices desenhados, instâncias, abertura do bandeirão. */
-    get festaVisual() { return torcida ? { bandeiras: torcida.bandeiras.mesh.visible, vertices: torcida.bandeiras.mesh.geometry.drawRange.count, sinalizadores: torcida.sinalizadores.mesh.visible && torcida.sinalizadores.quantas > 0, instancias: torcida.sinalizadores.quantas, abre: torcida.bandeiras.uniforms.uAbre.value.x, lente: torcida.bandeiras.uniforms.uLente.value.toArray() } : null; },
-    /** A agenda da festa (festa.js): canto, batucada, vaia, sinalizadores, bandeirão e ola. */
-    get festa() { const f = emocao.festa; return { canto: { ...f.canto, cantados: [...f.canto.cantados] }, batucada: f.batucada, vaia: { ...f.vaia }, acesos: f.acesos, flares: f.flares.filter(s => s.ativo).map(s => ({ ...s })), bandeirao: { ...f.bandeirao }, ola: { ...f.ola }, t: f.t }; },
-    /** Liga/desliga a onda da rede SÓ no desenho (testes: o mesmo instante com e sem a deformação). */
-    redeOnda(v) { redeLigada = !!v; },
-    /** Só a troca de qualidade da torcida (ms): quantos desenhar e a animação, sem remontar nada. */
-    trocarTorcida(q) { const t0 = performance.now(); torcida.definirQualidade(q); const ms = performance.now() - t0; torcida.definirQualidade(qAtual); return ms; },
-    /** Mostra/esconde a torcida (conferência de pixels nos testes). */
-    mostrarTorcida(v) { if (torcida?.mesh) torcida.mesh.visible = !!v; },
-    /** Os 2 treinadores agora (tecnicos.js infoTecnicos: posição, estado, gesto) e o custo do passo deles; null sem eles. */
-    get tecnicos() { return tecnicos ? { lista: infoTecnicos(tecnicos), msPorPasso: custoTec.ms / Math.max(1, custoTec.n), passos: custoTec.n, k: tecnicos.k } : null; },
-    /** Mostra/esconde os treinadores SÓ no desenho (conferência de pixels nos testes; o passo deles continua). */
-    mostrarTecnicos(v) { tecVisiveis = !!v; },
-    /** Triângulos de um boneco do manequim (cápsulas, cabeça, cabelo e mancha): o teto do custo dos treinadores. */
-    get triangulosBoneco() { return jog3d ? jog3d.triangulosPorBoneco : null; },
-    get corpo() { return jog3d ? jog3d.humano : null; },
-    /** O cabelo do corpo humano: lista() = o penteado de cada desenhado; forcar({id: {estilo, cor}}) (testes e folhas);
-     *  pose(id) = a pose DESENHADA (com a postura do corpo humano: a cabeça onde ela aparece); ocultar({id: bits de OCULTA}). */
-    cabelos: { lista: () => jog3d?.cabelosDaLista?.() ?? null, forcar: m => jog3d?.forcarCabelos?.(m),
-      pose: id => jog3d?.poseDesenhada?.(id, new Float32Array(NJX * 3)) ?? null, ocultar: m => jog3d?.forcarOculta?.(m), OCULTA },
-    /** O rosto vivo (render/humano3d.js vivo, vivoDe, forcarVivo). */
-    vivo: { estado: () => jog3d?.humano?.vivo ?? null, de: id => jog3d?.vivoDe?.(id) ?? null, forcar: m => jog3d?.forcarVivo?.(m) },
-    /** O físico de cada jogador (render/fisico.js): de(id) = {altura, imc, s, w, origem}; pose(id) = a pose no corpo dele (os dois
-     *  corpos; sem a postura do corpo humano); forcar({id: {altura, imc}}) (testes e folhas; null volta ao look/sorteio). */
-    fisico: { ligado: () => !!MOD_FIS, de: id => jog3d?.fisicoDe?.(id) ?? null, pose: id => jog3d?.poseFisico?.(id, new Float32Array(NJX * 3)) ?? null,
-      forcar: m => jog3d?.forcarFisico?.(m) },
-    /** As cores do manequim de um jogador desenhado no último quadro (render/jogador3d.js coresDe; o kit misto da troca). */
-    coresJogador(id) { return jog3d?.coresDe ? jog3d.coresDe(id) : null; },
-    get bolaDesenhada() { return { ..._bpDes }; },
-    get efeitoCamera() { return cam ? cam.efeitoAtivo : false; },
-    /** 'fechado' (câmera do gol da partida), 'leve' (treino) ou null; e o plano geral (intervalo/fim). */
-    get planoCamera() { return cam ? (cam.cinema ? 'comemoracao' : (cam.planoGol ?? (cam.geral ? 'geral' : 'jogo'))) : null; },
-    /** O último autor de gol de verdade (autor-gol.js) e o que o "GOL!" mostrou. */
-    get autorGol() { return autorGol.gol.ativo ? { ...autorGol.gol } : null; },
-    /** O último toque de verdade (pelos eventos; o autor de um gol que saísse agora). */
-    get ultimoToque() { return autorGol.ultimo.ativo ? { ...autorGol.ultimo } : null; },
-    baixarSons() { return som ? som.baixar() : null; },
-    /** Envelope de uma gravação decodificada (som.js analisar): o grito do gol sai na hora? */
-    analisarSom(nome) { return som ? som.analisar(nome) : null; },
-  },
-  definirSom(v) { comando('som', v ? 'ligado' : 'desligado'); },
-  definirVolume(v) { comando('volume', v); },
-  /**
-   * Ponto do mundo → pixel CSS na tela (testes: "direita no analógico = direita na tela"). `atras`: o ponto está atrás da
-   * câmera (ou além do plano de fundo) — a projeção dele cai espelhada DENTRO da tela, mas ele não está no quadro (a câmera
-   * do gol de costas para a área técnica; tools/teste-tecnicos-tela.mjs V1/V8).
-   */
-  naTela(x, y, z) {
-    const v = new THREE.Vector3(x, y, z).project(cam.camera);
-    return { x: (v.x + 1) / 2 * window.innerWidth, y: (1 - v.y) / 2 * window.innerHeight, atras: v.z > 1 };
-  },
+  /** Traz a interface inteira dos testes (js/api-testes.js) numa página de quem joga — pelo console: `await __golaco.completar()`. */
+  completar() { return import('./api-testes.js').then(m => { juntarApi(m); return api; }); },
 };
-function resumoTime(t) {
-  return { elenco: t.elenco, formacao: t.formacao, vagas: { ...t.vagas }, tatica: { ...t.tatica }, pendente: t.pendente ? structuredClone(t.pendente) : null, saiu: [...t.saiu], subs: { ...t.subs }, versao: t.versao };
+/**
+ * O que a interface dos testes (js/api-testes.js) lê e muda desta página: as funções e as constantes direto, o estado por getter (o
+ * valor de agora) e, só no que um teste muda, por setter.
+ */
+function pontesDaApi() {
+  return {
+    MQ, render, camInicial, laco, entradaDemoDoMundo, rodarPasso, trocarMundo, criarMundoTreino, ajustes, PASSO, lerPrefs, mudarAjuste, NOTAS_OCULTAS,
+    MATA_MATA, TM, TIME_HUMANO, TRAVA_TM, avancarBanco, ASSISTIR_TM, resultadoAtualTM, simularResto, FOTOS, carregarBP, bp, MOD_ON, faseOnlineLocal,
+    simularOnline, RETOMAR_ON, carregarLivre, carregarSobDemanda, SOB, abrirEditor, mq, fase, lancaNaDefesa, comando, quadro, estadioPasso, tratarEvento,
+    decidirCartao, talvezFaixaExpulso, filaCenas, controlado, tratarAcao, cairQualidade, RITMO, gravarQueda, prefs, quedaAgora, TETO_QUADROS, api,
+    projetar, hud, abrirEstatisticas, dadosPausaTime, textoCompeticao, bastInfo, redesenharPausa, comandosVistos, modoDoJogador, idControlado,
+    marcadorLigado, desenharReplay, desenharQuadro, comecarPrejogo, prepartidaLigada, dadosPrepartida, jogarPrepartida, acaoPrepartida, abrirPrepartida,
+    carregarPrepartida, PP_PIXEL, aoPronto, anel, custoReplay, custoGravar, estJ, bolaAtu, fimReplay, iniciarReplay, autorGol, timeDe,
+    replayParadaLigado, histParadas, _proj, tecDesenhados, pularComemoracao, custoCena, pularSubst, marcarSubst, custoSub, cenasLigadas, marcarCenas,
+    kitTrocaDe, pularFim, pularCartao, proximoBlocoFim, iniciarMelhores, histPos, custoFim, histFim, forcarVariante, iniciarCartao, relEst, custoCartao,
+    histGuarda, agoraMs, tocarLanceGuardado, filaAcoes, tempoEstadio, ondas, emocao, sonsPedidos, custoTec, _bpDes,
+    get guarda() { return guarda; }, get MOD_CEN() { return MOD_CEN; }, get mundo() { return mundo; }, get contPassos() { return contPassos; },
+    get alfa() { return alfa; }, get qAtual() { return qAtual; }, get hora() { return hora; }, get cam() { return cam; },
+    get pausaTeste() { return pausaTeste; }, set pausaTeste(v) { pausaTeste = v; },
+    get emRodarPassos() { return emRodarPassos; }, set emRodarPassos(v) { emRodarPassos = v; },
+    get edicaoNaFila() { return edicaoNaFila; }, set edicaoNaFila(v) { edicaoNaFila = v; }, get PAG_LIVRE() { return PAG_LIVRE; },
+    get simulandoTM() { return simulandoTM; }, get sumula() { return sumula; }, get MOD_DISP() { return MOD_DISP; }, get telaDisp() { return telaDisp; },
+    get entrada() { return entrada; }, get PAG_ONLINE() { return PAG_ONLINE; }, get ppOnline() { return ppOnline; }, get voltaPg() { return voltaPg; },
+    get MOC_D() { return MOC_D; }, get MOD_FIS() { return MOD_FIS; }, get fotografos() { return fotografos; }, get MOD_PP() { return MOD_PP; },
+    get editor() { return editor; }, get relogioManual() { return relogioManual; }, set relogioManual(v) { relogioManual = v; },
+    get tempoManual() { return tempoManual; }, set tempoManual(v) { tempoManual = v; },
+    get ultimoQuadro() { return ultimoQuadro; }, set ultimoQuadro(v) { ultimoQuadro = v; }, get cenaCartao() { return cenaCartao; },
+    get corteCamera() { return corteCamera; }, set corteCamera(v) { corteCamera = v; }, get jog3d() { return jog3d; }, get cena3d() { return cena3d; },
+    get escolhaQ() { return escolhaQ; }, get quedaSessao() { return quedaSessao; }, get quedaGravada() { return quedaGravada; },
+    get trocandoQ() { return trocandoQ; }, get campo() { return campo; }, get torcida() { return torcida; }, get prejogo() { return prejogo; },
+    get pausaTela() { return pausaTela; }, get desenhos3d() { return desenhos3d; }, get pausaVista() { return pausaVista; },
+    get pausaQuadros() { return pausaQuadros; }, get bastAtivo() { return bastAtivo; },
+    get bastLigado() { return bastLigado; }, set bastLigado(v) { bastLigado = v; }, get MOD_BAST() { return MOD_BAST; },
+    get comandosSecos() { return comandosSecos; }, set comandosSecos(v) { comandosSecos = v; }, get modoPagina() { return modoPagina; },
+    get nomeForcado() { return nomeForcado; }, set nomeForcado(v) { nomeForcado = v; },
+    get nomeVisto() { return nomeVisto; }, set nomeVisto(v) { nomeVisto = v; },
+    get nomeOculto() { return nomeOculto; }, set nomeOculto(v) { nomeOculto = v; },
+    get nomeNaTela() { return nomeNaTela; }, set nomeNaTela(v) { nomeNaTela = v; }, get diretor() { return diretor; }, get pp() { return pp; },
+    get ppFundo() { return ppFundo; }, get PP_PURO() { return PP_PURO; }, get timesAntes() { return timesAntes; },
+    get ppDesenhos() { return ppDesenhos; }, get ppFechadaEm() { return ppFechadaEm; },
+    get ppPersonalizar() { return ppPersonalizar; }, set ppPersonalizar(v) { ppPersonalizar = v; }, get linhaImped() { return linhaImped; },
+    get marcasLat() { return marcasLat; }, get IDENT() { return IDENT; }, get replayAuto() { return replayAuto; }, set replayAuto(v) { replayAuto = v; },
+    get desenhadosReplay() { return desenhadosReplay; }, get ultimaListaReplay() { return ultimaListaReplay; },
+    get ultimoDesenhoReplay() { return ultimoDesenhoReplay; }, get bola3d() { return bola3d; },
+    get replayParada() { return replayParada; }, set replayParada(v) { replayParada = v; }, get lances() { return lances; },
+    get cenaGol() { return cenaGol; }, get faseCena() { return faseCena; }, get tempoCena() { return tempoCena; },
+    get duracaoCena() { return duracaoCena; }, get cenaEstado() { return cenaEstado; }, get cenaRapida() { return cenaRapida; },
+    get cartaoAutor() { return cartaoAutor; }, get infoTreinador() { return infoTreinador; }, get infoAtores() { return infoAtores; },
+    get planoCam() { return planoCam; }, get comemoracaoLigada() { return comemoracaoLigada; }, set comemoracaoLigada(v) { comemoracaoLigada = v; },
+    get forcarFinal() { return forcarFinal; }, set forcarFinal(v) { forcarFinal = v; }, get cenaSub() { return cenaSub; },
+    get tempoCenaSubst() { return tempoCenaSubst; }, get planoEm() { return planoEm; }, get duracaoCenaSubst() { return duracaoCenaSubst; },
+    get infoAtoresSubst() { return infoAtoresSubst; }, get planoCamSub() { return planoCamSub; }, get placaSub() { return placaSub; },
+    get substLigada() { return substLigada; }, set substLigada(v) { substLigada = v; }, get ultimoAgora() { return ultimoAgora; },
+    get cenasPref() { return cenasPref; }, set cenasPref(v) { cenasPref = v; }, get cenaFim() { return cenaFim; },
+    get planoCamFim() { return planoCamFim; }, get planoCamCartao() { return planoCamCartao; }, get telaCenas() { return telaCenas; },
+    get tarjaOnline() { return tarjaOnline; }, get cartaoComCena() { return cartaoComCena; }, set cartaoComCena(v) { cartaoComCena = v; },
+    get cartao3d() { return cartao3d; }, get cartaoGolPendente() { return cartaoGolPendente; }, get vaoCenas() { return vaoCenas; },
+    get expulsoPendente() { return expulsoPendente; }, get miniLance() { return miniLance; }, get golGuardar() { return golGuardar; },
+    get lanceGuardar() { return lanceGuardar; }, get fimLanceTeste() { return fimLanceTeste; }, set fimLanceTeste(v) { fimLanceTeste = v; },
+    get som() { return som; }, get redeLigada() { return redeLigada; }, set redeLigada(v) { redeLigada = v; }, get tecnicos() { return tecnicos; },
+    get tecVisiveis() { return tecVisiveis; }, set tecVisiveis(v) { tecVisiveis = v; },
+  };
 }
+function juntarApi(m) { Object.defineProperties(api, Object.getOwnPropertyDescriptors(m.criarApi(pontesDaApi()))); }
+if (MOD_API) juntarApi(MOD_API);
+
 window.__golaco = api;
 
 iniciar().catch(err => {
