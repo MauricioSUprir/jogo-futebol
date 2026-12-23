@@ -249,5 +249,72 @@
 "estilo": "curto_liso",
 "motivo": "conferido na foto: liso e assentado; a cor pegava o fundo",
 "cor": "#1a1614"
+},
+"pt-alverca__samy-merheg": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"pt-braga__adrian-bajrami": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"pt-braga__denis-huseinbasic": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos"
+},
+"pt-braga__diogo-travassos": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
+},
+"pt-braga__jonas-wind": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
+},
+"pt-estrela-amadora__kevin-hoog-jansson": {
+"estilo": "longo_preso",
+"motivo": "conferido na foto: longo preso"
+},
+"pt-estrela-amadora__leandro-antonetti": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
+},
+"pt-maritimo__fran-vieites": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos"
+},
+"pt-maritimo__rafael-fernandes": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
+},
+"pt-nacional__matheus-dias": {
+"estilo": "degrade",
+"motivo": "conferido na foto: curto, lados mais baixos"
+},
+"pt-porto__alberto-costa": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
+},
+"pt-porto__francisco-moura": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"pt-rio-ave__dario-spikic": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
+},
+"pt-rio-ave__jakub-brabec": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"pt-santa-clara__henrique-silva": {
+"cor": "#17120f"
+},
+"pt-vitoria-de-guimaraes__arnel-jakupovic": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
+"pt-vitoria-de-guimaraes__toni-borevkovic": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
 }
 }

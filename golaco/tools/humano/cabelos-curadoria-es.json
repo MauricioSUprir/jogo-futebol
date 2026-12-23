@@ -43,6 +43,10 @@
 "estilo": "degrade",
 "motivo": "conferido na foto: curto com degradê"
 },
+"es-athletic-bilbao__mikel-jauregizar": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
 "es-athletic-bilbao__nico-williams": {
 "estilo": "dreads",
 "motivo": "conferido na foto: tranças curtas no alto, pontas descoloridas"
@@ -50,6 +54,10 @@
 "es-athletic-bilbao__oihan-sancet": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto com degradê"
+},
+"es-athletic-bilbao__unai-egiluz": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
 },
 "es-atletico-de-madrid__alejandro-grimaldo": {
 "estilo": "degrade",
@@ -159,6 +167,10 @@
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: cachos curtos"
 },
+"es-celta-de-vigo__couhaib-driouech": {
+"estilo": "curto_cacheado",
+"motivo": "conferido na foto: curto cacheado"
+},
 "es-celta-de-vigo__ferran-jutgla": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto com degradê"
@@ -174,6 +186,14 @@
 "es-celta-de-vigo__ionut-radu": {
 "estilo": "topete",
 "motivo": "conferido na foto: loiro penteado para cima"
+},
+"es-celta-de-vigo__ivan-villar": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"es-celta-de-vigo__marcos-alonso": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
 },
 "es-celta-de-vigo__pablo-duran": {
 "estilo": "curto_cacheado",
@@ -198,6 +218,14 @@
 "es-deportivo-la-coruna__giacomo-quagliata": {
 "estilo": "topete",
 "motivo": "conferido na foto: penteado para trás"
+},
+"es-deportivo-la-coruna__jonathan-asp-jensen": {
+"estilo": "cacheado",
+"motivo": "conferido na foto: cacheado"
+},
+"es-deportivo-la-coruna__lorenzo-amatucci": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
 },
 "es-deportivo-la-coruna__miguel-loureiro": {
 "estilo": "topete",
@@ -251,9 +279,18 @@
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: crespo curto"
 },
+"es-elche__victor-chust": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
 "es-espanyol__andoni-gorosabel": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: liso curto"
+},
+"es-espanyol__clemens-riedel": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso",
+"cor": "#a88a5a"
 },
 "es-espanyol__gabriel-moscardo": {
 "estilo": "degrade",
@@ -311,6 +348,10 @@
 "estilo": "curto_liso",
 "motivo": "conferido na foto: liso curto"
 },
+"es-levante__hugo-sotelo": {
+"estilo": "medio",
+"motivo": "conferido na foto: médio, abaixo da testa ou das orelhas"
+},
 "es-levante__jeremy-toljan": {
 "estilo": "raspado",
 "motivo": "conferido na foto: rente"
@@ -326,6 +367,10 @@
 "es-malaga__juan-berrocal": {
 "estilo": "topete",
 "motivo": "conferido na foto: penteado para trás"
+},
+"es-osasuna__aimar-oroz": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
 },
 "es-osasuna__ante-budimir": {
 "estilo": "degrade",
@@ -354,6 +399,10 @@
 "es-racing-santander__aaron-martin": {
 "estilo": "curto_liso",
 "motivo": "conferido na foto: liso curto"
+},
+"es-racing-santander__ivan-martin": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
 },
 "es-racing-santander__jeanuel-belocian": {
 "estilo": "raspado",
@@ -391,6 +440,14 @@
 "estilo": "dreads",
 "motivo": "conferido na foto: tranças"
 },
+"es-rayo-vallecano__sergio-camello": {
+"estilo": "raspado",
+"motivo": "conferido na foto: rente"
+},
+"es-rayo-vallecano__unai-lopez": {
+"estilo": "topete",
+"motivo": "conferido na foto: alto na frente"
+},
 "es-real-betis__dani-ceballos": {
 "estilo": "topete",
 "motivo": "conferido na foto: penteado para cima e para trás, degradê"
@@ -403,9 +460,16 @@
 "estilo": "degrade",
 "motivo": "conferido na foto: curto com degradê"
 },
+"es-real-betis__iker-losada": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
 "es-real-betis__isco": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto com degradê"
+},
+"es-real-betis__natan": {
+"cor": "#17120f"
 },
 "es-real-betis__pablo-fornals": {
 "estilo": "degrade",
@@ -499,6 +563,14 @@
 "estilo": "topete",
 "motivo": "conferido na foto: penteado para trás"
 },
+"es-real-sociedad__jon-aramburu": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
+"es-real-sociedad__jon-martin": {
+"estilo": "curto_liso",
+"motivo": "conferido na foto: curto liso"
+},
 "es-real-sociedad__jon-pacheco": {
 "estilo": "degrade",
 "motivo": "conferido na foto: curto com degradê"
@@ -578,10 +650,6 @@
 "es-valencia__harvey-elliott": {
 "estilo": "curto_cacheado",
 "motivo": "conferido na foto: cachos curtos loiros"
-},
-"es-valencia__javi-guerra": {
-"estilo": "medio",
-"motivo": "conferido na foto: liso médio com franja"
 },
 "es-valencia__jesus-vazquez": {
 "estilo": "medio",
