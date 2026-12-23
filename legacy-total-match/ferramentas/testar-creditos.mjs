@@ -20,6 +20,7 @@
    Uso: node ferramentas/testar-creditos.mjs [--raiz <pasta do TM>] [-v] */
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
@@ -78,9 +79,9 @@ if (VERBOSO) console.log("licenças:", Object.entries(licencas).sort((a, b) => b
 
 // ------------------------------------------------------------------------------ K4 o índice de fotos · K5 as cores
 {
-  const s = fs.readFileSync(A("photo-index.js"), "utf8");
-  const m = s.match(/^window\.TM_PHOTO_INDEX = (\{[\s\S]*\});\s*$/);
-  const idx = m ? JSON.parse(m[1]) : null;
+  // o arquivo abre as listas ao carregar (ferramentas/fotos/indice.mjs): roda num vm e olha o objeto que a página recebe
+  let idx = null;
+  try { const ctx = {}; ctx.window = ctx; vm.createContext(ctx); vm.runInContext(fs.readFileSync(A("photo-index.js"), "utf8"), ctx); idx = ctx.TM_PHOTO_INDEX ?? null; } catch { /* ilegível */ }
   const ij = idx ? Object.keys(idx.jogadores ?? {}) : [];
   const semArq = ij.filter(k => !conjFotos.has(k)), semIdx = fotos.filter(f => !(idx?.jogadores ?? {})[f]);
   reg("K4 o índice de fotos (photo-index.js, jogadores) = os arquivos da pasta", `${idx ? "" : "índice ilegível; "}no índice sem arquivo ${semArq.length}${ex(semArq)} · arquivo sem índice ${semIdx.length}${ex(semIdx)}`,
