@@ -27,6 +27,7 @@
      K12 as fotos dos jogadores em JPEG quadrado de 220 px, como o enquadramento do TM e do 3D espera (5 antigas têm 200)
      K13 a mesma página do Commons para duas PESSOAS (itens diferentes do Wikidata) só nas fotos do time inteiro da mesma lista: era
         assim que o Marcelo Flores tinha a cara do Jayden Nelson
+     K14 todo fundo de estádio (st-<número>.jpg) que o jogo pede existe na pasta (antes: 1 dos 10 do clube sem foto dava 404)
    Uso: node ferramentas/testar-creditos.mjs [--raiz <pasta do TM>] [-v] */
 import fs from "node:fs";
 import path from "node:path";
@@ -128,6 +129,13 @@ for (const [nome, sp, p, pref] of [["técnicos", "Técnicos", "treinadores", ""]
   reg("K8 os fundos do menu (assets/estadios/st-<número>.jpg, Pexels): cada arquivo com a linha completa (autor, licença, a página com o mesmo número)",
     `${fundos.length} arquivos; sem linha ${fundosSem.length}${ex(fundosSem)} · linha incompleta ${ruins.length}${ex(ruins)}`,
     "0 · 0", fundos.length > 0 && fundosSem.length === 0 && ruins.length === 0);
+  // K14: todo st-<número> que o jogo pede (a lista do placeholders.js e a do social.js) existe na pasta
+  const pede = ["js/placeholders.js", "js/social.js"].flatMap(a => {
+    const t = fs.readFileSync(path.join(RAIZ, a), "utf8"), pool = (t.match(/STADIUM_POOL = \[([^\]]*)\]/) ?? [])[1] ?? "";
+    return [...(pool.match(/\d+/g) ?? []).map(n => `st-${n}.jpg`), ...(t.match(/st-\d+\.jpg/g) ?? [])];
+  });
+  const naoHa = [...new Set(pede)].filter(f => !fundos.includes(f));
+  reg("K14 todo fundo de estádio que o jogo pede (placeholders.js STADIUM_POOL e social.js) existe na pasta", `${pede.length} pedidos; sem o arquivo ${naoHa.length}${ex(naoHa)}`, "0", pede.length > 10 && naoHa.length === 0);
 }
 
 // ------------------------------------------------------------------------------ K9 o autor, a licença e a página em toda linha de imagem

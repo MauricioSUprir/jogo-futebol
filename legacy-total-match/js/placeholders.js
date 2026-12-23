@@ -291,7 +291,7 @@
 
   // fotos genéricas de estádio (livres p/ uso comercial — Pexels). Distribuídas
   // por clube de forma determinística; SVG serve de fallback se a foto não carregar.
-  var STADIUM_POOL = ["10287243", "10463656", "1171084", "17071576", "17779076", "270085", "30651230", "399187", "6295431", "9735500"];
+  var STADIUM_POOL = ["10287243", "10463656", "1171084", "17071576", "17779076", "270085", "30651230", "399187", "6295431", "34304582"];
   function stadiumPhoto(club) {
     var key = (club && (club.id || club.name)) || "x";
     var h = 2166136261;
