@@ -73,11 +73,17 @@ const jato = new THREE.Group(), fogos = [];
 
 // controles: teclado, toque e controle
 const T = {}, st = { id: null, x0: 0, y0: 0, x: 0, y: 0 }, bt = { bt: 0, bf: 0, bg: 0 }; let voando = false, camera = 0, som = null;
-function comecar() { if (voando) return; voando = true; $('ini').remove();
+// tela cheia de verdade (o iPhone não tem: lá o jogo já ocupa a página inteira)
+const raiz = document.documentElement, cheia = () => document.fullscreenElement || document.webkitFullscreenElement, pede = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
+const podeCheia = !!pede && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled) !== false;
+async function telaCheia() { if (!podeCheia || cheia()) return; try { await pede.call(raiz, { navigationUI: 'hide' }); if (toque) await screen.orientation?.lock?.('landscape'); } catch { /* recusada: segue na página */ } }
+const botaoCheia = () => { $('tc').hidden = !podeCheia || !voando || !!cheia(); };
+$('tc').onclick = telaCheia; for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, botaoCheia);
+function comecar() { if (voando) return; voando = true; $('ini').remove(); telaCheia().then(botaoCheia);
   try { const A = new AudioContext(), b = A.createBuffer(1, A.sampleRate * 2, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = b; s.loop = true; f.type = 'lowpass'; g.gain.value = 0; s.connect(f).connect(g).connect(A.destination); s.start(); som = { A, f, g }; } catch { /* sem som */ } }
 $('ini').onclick = comecar;
-addEventListener('keydown', e => { if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.repeat) return; if (!voando) return comecar(); T[e.code] = 1; if (e.code === 'KeyC') camera = (camera + 1) % 3; });
+addEventListener('keydown', e => { if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.repeat) return; if (!voando) return comecar(); T[e.code] = 1; if (e.code === 'KeyF') telaCheia(); if (e.code === 'KeyC') camera = (camera + 1) % 3; });
 addEventListener('keyup', e => { T[e.code] = 0; }); addEventListener('blur', () => { for (const k in T) T[k] = 0; });
 for (const k in bt) { const e = $(k), solta = () => { bt[k] = 0; e.classList.remove('on'); }; e.onpointerdown = () => { bt[k] = 1; e.classList.add('on'); }; e.onpointerup = e.onpointercancel = solta; }
 const cv = gl.domElement;
@@ -99,7 +105,7 @@ function passo(dt) {
   const h = Math.max(0, altura(a.pos.x, a.pos.z)) + 7;                                        // encostou: sobe de novo, sem explodir
   if (a.pos.y < h) { a.pos.y = h; if (Math.cos(a.p) < 0) { a.h += Math.PI; a.p = Math.PI - a.p; a.r += Math.PI; } a.p = Math.max(a.p, h > 8 ? .9 : .12); a.ay = Math.max(a.ay, 0); }
 }
-const qc = new THREE.Quaternion(), qa = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), w = new THREE.Vector3(); let pronta = false;
+const qc = new THREE.Quaternion(), qa = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), w = new THREE.Vector3(); let pronta = false, abre = 0, fovBase = 62;
 function quadro(t) {
   requestAnimationFrame(quadro); const dt = Math.min(.1, (t - ult) / 1000); ult = t; resto += dt; while (resto >= 1 / 60) { passo(1 / 60); resto -= 1 / 60; }
   const k = resto * 60, o = a.antes; jato.position.set(o.pos.x + (a.pos.x - o.pos.x) * k, o.pos.y + (a.pos.y - o.pos.y) * k, o.pos.z + (a.pos.z - o.pos.z) * k); jato.quaternion.copy(o.q).slerp(qa.copy(a.q), k);
@@ -108,12 +114,14 @@ function quadro(t) {
   if (!voando) { const s = t / 9000; cam.position.copy(jato.position).add(w.set(Math.cos(s) * 27, 7, Math.sin(s) * 27)); cam.lookAt(jato.position); }
   else if (camera === 2) { cam.position.copy(jato.position).add(w.set(0, 1.25, -5.6).applyQuaternion(jato.quaternion)); cam.quaternion.copy(jato.quaternion); }
   else { const L = camera ? 42 : 25; cam.quaternion.copy(qc); cam.position.copy(jato.position).add(w.set(0, L * .17, L).applyQuaternion(qc)); cam.position.y = Math.max(cam.position.y, Math.max(0, altura(cam.position.x, cam.position.z)) + 3); }
-  cam.fov += (62 + (a.turbo ? 16 : 0) - cam.fov) * Math.min(1, dt * 3); cam.updateProjectionMatrix();
+  abre += ((a.turbo ? 16 : 0) - abre) * Math.min(1, dt * 3); cam.fov = fovBase + abre; cam.updateProjectionMatrix();
   ceu.position.copy(cam.position); mar.position.set(cam.position.x, 0, cam.position.z); tempo.value = t / 1000;
   $('hud').textContent = voando ? `${Math.round(a.vel * 3.6)} km/h · ${Math.round(a.pos.y)} m` : '';
   if (som) { som.f.frequency.value = 250 + a.vel * 4; som.g.gain.setTargetAtTime(document.hidden ? 0 : a.turbo ? .16 : .08, som.A.currentTime, .2); }
   gl.render(cena, cam);
 }
-const tam = () => { gl.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', tam); tam();
+// o desenho segue o tamanho real do canvas (barra do navegador, giro do celular, tela cheia); em pé, abre a lente para o jato caber
+const tam = () => { const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; gl.setSize(W, H, false); cam.aspect = W / H; fovBase = Math.min(95, Math.max(62, 2 * Math.atan(Math.tan(.48) / cam.aspect) * 180 / Math.PI)); cam.fov = fovBase + abre; cam.updateProjectionMatrix(); };
+new ResizeObserver(tam).observe(cv); tam();
 document.addEventListener('visibilitychange', () => { if (document.hidden && som) som.g.gain.value = 0; });
 globalThis.__asa = { a, jogo: () => voando }; requestAnimationFrame(quadro);
