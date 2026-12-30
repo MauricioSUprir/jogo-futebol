@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#06303c">
 <title>Asa Brava</title>
-<meta name="claude:search" content="Jogo 3D arcade de avião em português. A pessoa pilota um jato branco e vermelho por um mundo infinito de ilhas geradas por fórmula ao entardecer, com turbo, freio, giro e três câmeras, no teclado, controle ou toque.">
+<meta name="claude:search" content="Jogo 3D arcade de avião em português. A pessoa pilota um jato branco e vermelho por um mundo infinito de ilhas com modelos e texturas realistas ao entardecer, com turbo, freio, giro e três câmeras, no teclado, controle ou toque.">
 <style>
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;position:fixed;inset:0;overflow:hidden;background:#f3b98c;color:#fff;font:600 16px system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;position:fixed;inset:0;overflow:hidden;background:#5d7f97;color:#fff;font:600 16px system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas{display:block;position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;touch-action:none}#hud{position:fixed;top:calc(14px + env(safe-area-inset-top));left:calc(18px + env(safe-area-inset-left));text-shadow:0 1px 4px #0008;font-size:20px;font-variant-numeric:tabular-nums}
 #ini{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;background:#06303c66;cursor:pointer;text-shadow:0 1px 6px #0009}
 #ini h1{margin:0;font-size:clamp(40px,9vw,92px);line-height:1;font-weight:900;font-style:italic}#ini p{margin:0;max-width:34em;line-height:1.5}
@@ -16,13 +16,13 @@ canvas{display:block;position:fixed;left:0;top:0;width:100vw;height:100vh;height
 #an{position:fixed;display:none;width:110px;height:110px;margin:-55px;border-radius:50%;border:2px solid #fff8;pointer-events:none}#an i{position:absolute;left:33px;top:33px;width:40px;height:40px;border-radius:50%;background:#fffb}
 .toque .pc,body:not(.toque) .cel{display:none}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
 <div id="hud"></div><div id="an"><i></i></div>
 <div class="t" id="bt">TURBO</div><div class="t" id="bf">FREIO</div><div class="t" id="bg">GIRO</div>
 <button id="tc" hidden>Tela cheia</button>
 <div id="ini"><h1>Asa Brava</h1>
 <p class="pc">Setas ou WASD pilotam · Shift turbo · Espaço freio · Q e E giram · C troca a câmera · F tela cheia</p>
-<p class="cel">Arraste o dedo do lado esquerdo para pilotar</p><b>Voar</b><p><span id="nm"></span> · <button id="outro">Gerar outro mundo</button></p></div>
+<p class="cel">Arraste o dedo do lado esquerdo para pilotar</p><b id="voar">Carregando</b><p><span id="nm"></span> · <button id="outro">Gerar outro mundo</button></p></div>
 <script type="module" src="js/main.js"></script>
 </body></html>
