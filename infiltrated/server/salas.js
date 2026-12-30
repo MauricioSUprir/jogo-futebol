@@ -84,7 +84,7 @@ export class Sala {
   inicia() {
     this.contagem = 0; for (const m of [...this.membros.values()]) if (!m.on && !m.bot) this.sai(m.id);
     if (this.podeComecar()) return this.avisa();
-    this.estado = 'jogo'; this.log = []; this.jogo = new Partida({ config: this.cfg, jogadores: this.jogadores(), semente: randomInt(2 ** 31), envia: (id, x) => this.manda(id, x) }); this.robos = new Robos(this.jogo, criarRng(randomInt(2 ** 31))); this.fimEm = 0; this.avisa();
+    this.estado = 'jogo'; this.log = []; this.jogo = new Partida({ config: this.cfg, jogadores: this.jogadores(), semente: randomInt(2 ** 31), envia: (id, x) => this.manda(id, x) }); this.robos = new Robos(this.jogo, criarRng(randomInt(2 ** 31)), (p, m) => this.falaBot(p, m)); this.fimEm = 0; this.avisa();
   }
   voltaSaguao() {
     this.estado = 'saguao'; for (const m of [...this.membros.values()]) { m.pronto = m.bot; if (!m.on && !m.bot) this.membros.delete(m.id); }
@@ -134,6 +134,7 @@ export class Sala {
   }
   freio(m) { const a = Date.now(); if (a - (m.falou || 0) < 1200) { m.con?.manda({ t: 'aviso', k: 'devagar' }); return true; } m.falou = a; return false; }
   chat(m, d) { if (m.faixa === 'menor') return m.con?.manda({ t: 'aviso', k: 'soRapido' }); const c = this.canal(m); if (!c || this.freio(m)) return; const txt = limpaTexto(d.txt); if (txt) this.espalha(m, c, { txt }, true); }
-  rapido(m, d) { const c = this.canal(m); if (!c) return; const o = validaRapido(d.m, this.jogo, LISTA_FUNCOES); if (!o || this.freio(m)) return; this.espalha(m, c, o, false); }
+  rapido(m, d) { const c = this.canal(m); if (!c) return; const o = validaRapido(d.m, this.jogo, LISTA_FUNCOES); if (!o || this.freio(m)) return; this.espalha(m, c, o, false); if (c === 'todos') this.robos.ouve(this.jogo.porId.get(m.id)?.i ?? -1, o); }
+  falaBot(p, msg) { const m = this.membros.get(p.id); if (m) { this.espalha(m, 'todos', msg, false); this.robos.ouve(p.i, msg); } }
   denuncia(m, d) { const x = this.membros.get(d.id); if (!x || x.bot || x === m || (m.den ||= new Set()).has(x.id)) return; m.den.add(x.id); this.g.banco.denuncia({ em: Date.now(), sala: this.codigo, de: m.conta || 'visitante', contra: x.conta || 'visitante', nome: x.nome, motivo: ['ofensa', 'trapaca', 'nome', 'spam', 'outro'].includes(d.motivo) ? d.motivo : 'outro', contexto: this.log.filter((l) => l.de === x.id).slice(-20) }).catch((e) => console.error('denúncia', e)); m.con?.manda({ t: 'aviso', k: 'denunciado' }); }
 }

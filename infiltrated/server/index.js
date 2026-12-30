@@ -39,7 +39,7 @@ export async function iniciar({ porta = process.env.PORT || 8080, banco, ritmo =
     if (url.pathname.startsWith('/api/')) return api(req, res, url);
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
     let p; try { p = decodeURIComponent(url.pathname); } catch { res.writeHead(400); return res.end(); }
-    if (p === '/') p = '/index.html';
+    if (p.includes('\0')) { res.writeHead(404); return res.end(); } if (p === '/') p = '/index.html';
     const f = path.normalize(p.startsWith('/shared/') ? path.join(RAIZ, p) : path.join(RAIZ, 'client', p));
     if (!f.startsWith(path.join(RAIZ, 'client') + path.sep) && !f.startsWith(path.join(RAIZ, 'shared') + path.sep)) { res.writeHead(404); return res.end(); }
     fs.stat(f, (e, st) => {

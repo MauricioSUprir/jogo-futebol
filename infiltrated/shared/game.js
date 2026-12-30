@@ -53,7 +53,7 @@ export class Partida {
     const js = this.rng.shuffle(this.js), c = this.cfg;
     const simples = SEM_REUNIAO.includes(this.modo);
     let ninf = this.modo === 'infeccao' ? 1 : Math.min(c.infiltrados, Math.max(1, Math.ceil(js.length / 2) - 1));
-    if (this.treino) { // treino: a pessoa escolhe a própria função
+    if (this.treino?.funcao) { // treino: a pessoa escolhe a própria função
       const eu = js.find((p) => !p.bot), f = this.treino.funcao || 'tripulante';
       const eq = FUNCOES[f].eq === 'ambas' ? this.treino.equipe || 'ino' : FUNCOES[f].eq;
       js.splice(js.indexOf(eu), 1); if (eq === 'inf') js.unshift(eu); else js.push(eu);

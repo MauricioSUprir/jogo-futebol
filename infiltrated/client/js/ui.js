@@ -1,11 +1,12 @@
 // Peças de interface. h('button.p', {onclick}, filhos) cria o elemento; texto de jogador entra sempre como texto, nunca como HTML.
 import { t } from '/shared/i18n.js'; import { ic } from './icones.js'; import { som } from './som.js';
 export function h(sel, props, ...fil) {
-  const [tag, ...cls] = sel.split('.'); const e = document.createElement(tag || 'div'); if (cls.length) e.className = cls.join(' ');
+  const [ini, ...cls] = sel.split('.'), [tag, id] = ini.split('#'); const e = document.createElement(tag || 'div'); if (id) e.id = id; if (cls.length) e.className = cls.join(' ');
   if (props && (typeof props !== 'object' || props instanceof Node || Array.isArray(props))) { fil.unshift(props); props = null; }
   for (const [k, v] of Object.entries(props || {})) { if (v === undefined || v === null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'html') e.innerHTML = v; else if (k === 'estilo') e.style.cssText = v; else if (k in e && k !== 'list' && typeof v !== 'string') e[k] = v; else e.setAttribute(k, v === true ? '' : v); }
   for (const f of fil.flat(9)) if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : document.createTextNode(f)); return e;
 }
+export const poe = (e, ...f) => e.replaceChildren(...f.flat(9).filter((x) => x !== null && x !== undefined && x !== false));
 export const icone = (n, c) => { const s = document.createElement('span'); s.className = 'i' + (c ? ' ' + c : ''); s.innerHTML = ic(n); return s; };
 export const bt = (txt, faz, o = {}) => h('button.bt' + (o.c ? '.' + o.c : ''), { type: 'button', disabled: !!o.off, 'aria-label': o.rot, title: o.rot, onclick: (e) => { som.toque('clique'); faz(e); } }, o.ic && icone(o.ic), txt && h('span', txt));
 export const app = document.getElementById('app'), camadas = document.getElementById('camadas');
@@ -34,7 +35,7 @@ export function ajustaTela() {
   const toque = matchMedia('(pointer: coarse)').matches, W = innerWidth, H = innerHeight; const digitando = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
   if (digitando && toque && tela.w) return; // teclado aberto muda a altura: não vira o jogo no meio da digitação
   tela.rot = toque && H > W * 1.05; tela.w = tela.rot ? H : W; tela.h = tela.rot ? W : H;
-  app.style.width = tela.w + 'px'; app.style.height = tela.h + 'px'; app.style.transform = tela.rot ? `translateX(${W}px) rotate(90deg)` : '';
+  app.style.width = tela.w + 'px'; app.style.height = tela.h + 'px'; app.style.setProperty('--vh', tela.h / 100 + 'px'); app.style.transform = tela.rot ? `translateX(${W}px) rotate(90deg)` : '';
   app.classList.toggle('peq', tela.h < 520); app.classList.toggle('mini', tela.h < 345 || tela.w < 700); for (const f of aoAjustar) f();
 }
 export const aoAjustar = new Set();

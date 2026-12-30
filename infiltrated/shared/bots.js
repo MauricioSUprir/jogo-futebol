@@ -2,7 +2,7 @@
 // sempre identificados como BOT na tela.
 import { BASE, MINIJOGOS, SABOTAGENS, SEM_REUNIAO } from './config.js';
 export class Robos {
-  constructor(jogo, rng) { this.g = jogo; this.r = rng; this.m = new Map(); }
+  constructor(jogo, rng, fala) { this.g = jogo; this.r = rng; this.m = new Map(); this.fala = fala; } // fala(p, {k, j, l}): frase do chat rápido
   mem(p) { if (!this.m.has(p.id)) this.m.set(p.id, { prox: 0, alvo: null, susp: new Map(), voto: 0, viu: new Map() }); return this.m.get(p.id); }
   tick() {
     const g = this.g;
@@ -10,7 +10,7 @@ export class Robos {
       if (!p.bot || p.fora) continue;
       const m = this.mem(p); if (g.t < m.prox) continue; m.prox = g.t + 0.25 + this.r() * 0.2;
       if (g.fase === 'lobby') { if (!p.cam.length && this.r() < 0.05) g.pede(p.id, { a: 'andar', x: 3 + this.r() * 20, y: 5 + this.r() * 7 }); }
-      else if (g.fase === 'jogo') { m.vota = 0; this.joga(p, m); } else if (g.votando()) this.vota(p, m);
+      else if (g.fase === 'jogo') { m.vota = 0; m.disc = null; this.joga(p, m); } else if (g.fase === 'reuniao') { this.conversa(p, m); if (g.votando()) this.vota(p, m); }
     }
   }
   ir(p, m, pt) { if (!p.cam.length || m.dest !== pt) { m.dest = pt; this.g.pede(p.id, { a: 'andar', x: pt[0], y: pt[1] }); } }
@@ -18,6 +18,8 @@ export class Robos {
     const g = this.g, vistos = g.vivos().filter((q) => q !== p && g.enxerga(p, q));
     if (p.funcao === 'copiador' && !p.copiada) { const c = g.copiaveis(); if (c.length) g.pede(p.id, { a: 'copiar', f: this.r.pick(c) }); }
     if (p.vivo) {
+      const sl = g.mapa.salaEm(p.x, p.y); if (sl) m.sala = sl.id; if (vistos.length) m.com = { i: this.r.pick(vistos).i, t: g.t };
+      for (const z of g.corpos) if (g.t - z.t < 0.6 && z.por !== p.i) { const q = vistos.find((v) => v.i === z.por); if (q && !g.cumplice(p, q)) { m.susp.set(q.i, 9); m.flagra = q.i; } } // viu a eliminação acontecer
       const c = g.corpos.find((z) => Math.hypot(z.x - p.x, z.y - p.y) < BASE.alcanceReportar && g.nav.ve(p.x, p.y, z.x, z.y));
       if (c && !(c.por === p.i && this.r() < 0.97)) { for (const q of vistos) if (Math.hypot(q.x - c.x, q.y - c.y) < 4) m.susp.set(q.i, (m.susp.get(q.i) || 0) + 2); if (this.r() < 0.5) return g.pede(p.id, { a: 'reportar', n: c.n }); }
     }
@@ -66,6 +68,28 @@ export class Robos {
     const f = g.habDe(p); if (f && this.r() < 0.03) this.usa(p, f, vistos);
     if (caca) { if (!p.cam.length) this.passeia(p, m); return; }
     this.fazTarefa(p, m);
+  }
+  // Na reunião: contam onde estavam, com quem, e de quem desconfiam. Respondem quando alguém fala deles.
+  diz(p, m, k, a = {}) { this.fala?.(p, { k, ...a }); m.falou = this.g.t; }
+  conversa(p, m) {
+    const g = this.g, r = g.reuniao; if (!p.vivo || !this.fala || g.canalChat(p.id) !== 'todos') return;
+    if (!m.disc) m.disc = { em: g.t + 1.5 + this.r() * 14, n: this.r() < 0.35 ? 2 : 1 };
+    if (m.resp && g.t > m.resp.em) { const q = m.resp; m.resp = null; return this.diz(p, m, q.k, q.a); }
+    if (m.disc.n <= 0 || g.t < m.disc.em) return; m.disc.n--; m.disc.em = g.t + 6 + this.r() * 12;
+    const vivos = (i) => g.js.some((q) => q.i === i && q.vivo); let pior = null; for (const [i, s] of m.susp) if (s > 1.5 && vivos(i) && (!pior || s > pior[1])) pior = [i, s];
+    if (m.flagra !== undefined && vivos(m.flagra)) return this.diz(p, m, 'q_vimatar', { j: m.flagra });
+    if (pior && this.r() < 0.75) return this.diz(p, m, pior[1] > 3 ? 'q_acho' : 'q_estranho', { j: pior[0] });
+    if (r.corpo !== null && r.por !== p.i && this.r() < 0.2) return this.diz(p, m, 'q_corpo');
+    if (m.com && g.t - m.com.t < 40 && vivos(m.com.i) && this.r() < 0.4) return this.diz(p, m, 'q_estavacom', { j: m.com.i });
+    if (m.sala && this.r() < 0.75) return this.diz(p, m, this.r() < 0.5 ? 'q_tarefaem' : 'q_estava', { l: m.sala }); this.diz(p, m, this.r() < 0.5 ? 'q_naosei' : 'q_quem');
+  }
+  ouve(de, o) { // alguém falou no chat rápido: quem foi citado responde, os outros levam em conta
+    const g = this.g; if (g.fase !== 'reuniao') return; const peso = { q_vimatar: 2, q_acho: 0.8, q_duto: 1.4, q_estranho: 0.6, q_naoconfio: 0.5, q_votar: 0.6, q_limpo: -0.8, q_confio: -0.5, q_seguindo: 0.6 }[o.k];
+    for (const p of g.js) { if (!p.bot || !p.vivo || p.i === de) continue; const m = this.mem(p), em = g.t + 1.2 + this.r() * 2.5;
+      if (o.j === p.i) { if (peso > 0) { m.resp = { em, k: this.r() < 0.5 ? 'q_naofui' : 'q_porque' }; if (p.equipe === 'ino') m.susp.set(de, (m.susp.get(de) || 0) + 0.5); } else if (o.k === 'q_onde_j') m.resp = m.sala ? { em, k: 'q_estava', a: { l: m.sala } } : { em, k: 'q_naosei' }; else if (o.k === 'q_suafuncao') m.resp = { em, k: 'q_naodigo' }; }
+      else if (o.k === 'q_onde' && m.sala && this.r() < 0.5) m.resp = { em: em + this.r() * 4, k: 'q_estava', a: { l: m.sala } };
+      else if (peso && o.j !== undefined && !(p.equipe === 'inf' && g.js.find((q) => q.i === o.j)?.equipe === 'inf')) m.susp.set(o.j, (m.susp.get(o.j) || 0) + peso * (0.5 + this.r()));
+    }
   }
   vota(p, m) {
     const g = this.g, r = g.reuniao; if (!p.vivo || r.votos.has(p.i)) return;

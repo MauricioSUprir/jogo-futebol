@@ -20,11 +20,12 @@ encontrar|Partida pública|Public match|Partida pública
 d_encontrar|Entre numa sala aberta|Join an open room|Entra en una sala abierta
 porCodigo|Entrar por código|Join by code|Entrar con código
 d_porCodigo|Use o código de 6 letras do convite|Use the 6-letter invite code|Usa el código de 6 letras
-treino|Treinamento offline|Offline training|Entrenamiento sin conexión
-d_treino|Mapas, funções e tarefas com robôs|Maps, roles and tasks with bots|Mapas, roles y tareas con bots
+treino|Jogar com robôs|Play with bots|Jugar con bots
+d_treino|Partida completa, até sem internet|Full match, even offline|Partida completa, incluso sin conexión
 reconectar|Reconectar|Reconnect|Reconectar
 codigo|Código|Code|Código
 entrar|Entrar|Join|Entrar
+logar|Entrar na conta|Log in|Iniciar sesión
 rapida|Jogar agora|Play now|Jugar ahora
 semSalas|Nenhuma sala aberta agora. Use “Jogar agora” para abrir uma, ou crie a sua.|No open rooms right now. Use “Play now” to open one, or create your own.|No hay salas abiertas ahora. Usa “Jugar ahora” para abrir una o crea la tuya.
 atualizar|Atualizar|Refresh|Actualizar
@@ -518,8 +519,10 @@ st_reunioes|Reuniões convocadas|Meetings called|Reuniones convocadas
 st_reportes|Reportes|Reports|Reportes
 st_maiorSeq|Maior sequência de vitórias|Longest win streak|Mayor racha de victorias
 semHist|Nenhuma partida registrada ainda.|No matches recorded yet.|Aún no hay partidas registradas.
-comecarTreino|Começar treino|Start training|Empezar entrenamiento
-tr_funcao|Função|Role|Rol
+comecarTreino|Começar|Start|Empezar
+tr_funcao|Sua função|Your role|Tu rol
+sortear|Sortear|Random|Al azar
+d_sortear|Você descobre quando a partida começar|You find out when the match starts|Lo descubres cuando empiece la partida
 tr_robos|Robôs|Bots|Bots
 tr_livre|Explorar sem fim de partida|Explore without an ending|Explorar sin fin de partida
 tr_equipe|Equipe do Copiador|Copier's team|Equipo del Copiador

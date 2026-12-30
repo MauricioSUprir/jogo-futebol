@@ -91,6 +91,6 @@ export function marcador(c, v, some, t) {
 }
 // Retrato num canvas de interface.
 export function retrato(cv, v, o = {}) {
-  const d = Math.min(2, devicePixelRatio || 1), w = o.w || cv.clientWidth || 48, h = o.h || cv.clientHeight || w; if (cv.width !== Math.round(w * d)) { cv.width = w * d; cv.height = h * d; } const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
+  const d = Math.min(2, devicePixelRatio || 1), w = o.w || cv.clientWidth || 48, h = o.h || cv.clientHeight || w; if (cv.width !== Math.round(w * d)) { cv.width = w * d; cv.height = h * d; } if (cv.style) { cv.style.width = w + 'px'; cv.style.height = h + 'px'; } const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
   const s = o.inteiro ? h / 2.15 : w / 1.02; c.translate(w / 2, o.inteiro ? h * 0.94 : h / 2 + 1.26 * s); c.scale(s, s); personagem(c, v, { dir: 1, semSombra: !o.inteiro, ...o });
 }
