@@ -50,7 +50,9 @@ export function bruta(x, z) {
   return h;
 }
 const memoria = new Map(), C = MUNDO.passo;
-function no(i, j) { const k = i + ',' + j; let h = memoria.get(k); if (h === undefined) { if (memoria.size > 20000) memoria.clear(); memoria.set(k, h = bruta(i * C, j * C)); } return h; }
+function ponto(i, j) { const k = i + ',' + j; let o = memoria.get(k); if (!o) { if (memoria.size > 20000) memoria.clear(); const h = bruta(i * C, j * C); memoria.set(k, o = { h, b: saida.bioma }); } return o; }
+const no = (i, j) => ponto(i, j).h;
+export const biomaEm = (x, z) => ponto(Math.round(x / C), Math.round(z / C)).b;
 /** Altura do chão no mesmo par de triângulos do desenho de perto. */
 export function altura(x, z) {
   const u = x / C, w = z / C, i = Math.floor(u), j = Math.floor(w), fx = u - i, fz = w - j, b = no(i + 1, j), c = no(i, j + 1);
