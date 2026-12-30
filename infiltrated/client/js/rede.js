@@ -1,7 +1,7 @@
 // Ligação com o servidor: WebSocket com volta automática, e a API de contas.
 import { VERSAO } from '/shared/config.js'; import { prefs, salva } from './loja.js';
 export class Rede {
-  constructor(aoReceber, aoEstado) { this.rec = aoReceber; this.est = aoEstado; this.ws = null; this.tenta = 0; this.quer = false; this.ok = false; }
+  constructor(aoReceber, aoEstado) { this.rec = aoReceber; this.est = aoEstado; this.ws = null; this.tenta = 0; this.quer = false; this.ok = false; setInterval(() => this.ok && this.envia({ t: 'ping', c: performance.now() }), 3000); }
   liga() { this.quer = true; if (!this.ws) this.abre(); }
   abre() {
     clearTimeout(this.tm); this.est(this.ok || this.tenta ? 'volta' : 'indo', this.tenta); let ws; try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws'); } catch { return; } this.ws = ws; const lim = setTimeout(() => ws.readyState === 0 && ws.close(), 25000);

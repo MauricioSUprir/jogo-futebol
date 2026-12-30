@@ -119,10 +119,13 @@ export function avisosConfig(c, jogadores) {
 
 export const CORES = ['#e23b3b', '#3b6fe2', '#2fa84f', '#f2c230', '#e88a1f', '#8b4fd0', '#ec6fae', '#29b7c7', '#7a4a2b', '#f4f1ea', '#33363f', '#9ad13b', '#0f6e6e', '#a3123d', '#1d2f6f', '#c9a27a', '#ff7b66', '#6f7f8f', '#b8e0ff', '#d9b3ff', '#5b7a1f', '#ffd9a0', '#c21fa0', '#00e0a4', '#8c1c13', '#4e2a84', '#b5b8c0', '#e5e84f', '#144d2a', '#f59fc0'];
 export const PELES = ['#f7d7bf', '#e9b98f', '#cf9466', '#a86b42', '#7b4a2c', '#4f2f1d'];
-export const VISUAL = { cabelo: 8, chapeu: 9, rosto: 7, roupa: 6, mochila: 5, calcado: 4 };
+export const VISUAL = { cabelo: 8, chapeu: 11, rosto: 8, roupa: 6, mochila: 6, calcado: 4 };
+// o que falta é sorteado dentro do estilo oficial (capuz, boné, gorro, óculos de proteção, fones); cartola, coroa e asas só por escolha
+const ESTILO = { chapeu: [1, 1, 2, 3, 3, 4, 4, 5, 5, 0], rosto: [0, 0, 0, 0, 3, 7], roupa: [0, 0, 0, 1, 2, 4], mochila: [0, 0, 1, 1], calcado: [0, 1, 2, 3] };
+export const OFICIAL = { cor: 0, pele: 0, corCabelo: 0, cabelo: 1, chapeu: 1, rosto: 0, roupa: 0, mochila: 1, calcado: 0 };
 export function limpaVisual(v = {}, r = Math.random) {
   const k = (x, m) => (Number.isInteger(x) && x >= 0 && x < m ? x : Math.floor(r() * m));
   const o = { cor: k(v.cor, CORES.length), pele: k(v.pele, PELES.length), corCabelo: k(v.corCabelo, 8) };
-  for (const [p, m] of Object.entries(VISUAL)) o[p] = Number.isInteger(v[p]) && v[p] >= 0 && v[p] < m ? v[p] : p === 'cabelo' ? k(null, m) : 0;
+  for (const [p, m] of Object.entries(VISUAL)) o[p] = Number.isInteger(v[p]) && v[p] >= 0 && v[p] < m ? v[p] : ESTILO[p] ? ESTILO[p][Math.floor(r() * ESTILO[p].length)] : k(null, m);
   return o;
 }

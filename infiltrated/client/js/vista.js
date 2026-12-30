@@ -1,6 +1,6 @@
 // Desenho da partida: câmera, personagens, campo de visão e previsão do próprio passo.
 import { Nav } from '/shared/nav.js'; import { mapa } from '/shared/maps/index.js'; import { BASE, CORES } from '/shared/config.js';
-import { t } from '/shared/i18n.js'; import { personagem, marcador } from './arte.js'; import { pintarMapa, movel, ALTOS } from './mapaarte.js'; import { icCanvas } from './icones.js'; import { prefs } from './loja.js'; import { tela } from './ui.js'; import { som } from './som.js';
+import { t } from '/shared/i18n.js'; import { personagem, marcador } from './arte.js'; import { pintarMapa, pintarAlto, ALTOS } from './mapaarte.js'; import { icCanvas } from './icones.js'; import { prefs } from './loja.js'; import { tela } from './ui.js'; import { som } from './som.js';
 const ATRASO = 0.16;
 export class Vista {
   constructor(cv) { this.cv = cv; this.c = cv.getContext('2d', { alpha: false }); this.esc = document.createElement('canvas'); this.ec = this.esc.getContext('2d'); this.ents = new Map(); this.eu = null; this.cam = { x: 0, y: 0 }; this.tempo = 0; this.rel = 0; this.visAtual = 7; this.fps = 60; this.lento = 0; this.clique = null; this.marcas = []; this.efeitos = []; this.fantasmaP = []; }
@@ -55,13 +55,13 @@ export class Vista {
     const foco = alvo || eu || { x: this.mapa.inicio[0], y: this.mapa.inicio[1] };
     if (alvo || !eu) { if (alvo) { this.cam.x = alvo.x; this.cam.y = alvo.y; } else if (!this.livre) { this.cam.x = foco.x; this.cam.y = foco.y; } } else { const k = prefs.menosMov ? 1 : 1 - Math.exp(-dt * 9); this.cam.x += (foco.x - this.cam.x) * k; this.cam.y += (foco.y - 0.5 - this.cam.y) * k; }
     if (this.mapaId === 'lobby') { this.cam.x = 13; this.cam.y = 7.2; }
-    const P = this.ppu, W = cv.width, H = cv.height; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = this.mapa.tema === 'espaco' ? '#07080f' : '#2d4f2a'; c.fillRect(0, 0, W, H);
+    const P = this.ppu, W = cv.width, H = cv.height; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = this.mapa.tema === 'espaco' ? '#07080f' : '#1b2a22'; c.fillRect(0, 0, W, H);
     c.setTransform(P, 0, 0, P, W / 2 - this.cam.x * P, H / 2 - this.cam.y * P); c.imageSmoothingEnabled = true; c.drawImage(this.fundo, 0, 0, this.mapa.w, this.mapa.h);
     this.animados(c, T); this.pontos(c, T);
     if (this.clique && T - this.clique.t < 0.45 && !alvo) { const k = (T - this.clique.t) / 0.45; c.strokeStyle = `rgba(255,255,255,${0.8 * (1 - k)})`; c.lineWidth = 0.06; c.beginPath(); c.ellipse(this.clique.x, this.clique.y, 0.15 + k * 0.4, 0.09 + k * 0.24, 0, 0, 7); c.stroke(); }
     for (const [n, i, x, y, s] of alvo ? alvo.corpos || [] : this.corpos || []) { void n; c.save(); c.translate(x, y); marcador(c, this.js.get(i)?.v, s, T); c.restore(); }
     // ordem de profundidade: quem está mais embaixo cobre
-    const L = []; for (const a of this.altos) L.push([a.y + 0.8, () => movel(c, a)]);
+    const L = []; for (const a of this.altos) { a.cv ||= pintarAlto(this.mapa, a, 40); L.push([a.y + 0.8, () => c.drawImage(a.cv, a.x - 2, a.y - 3.4, 5, 5)]); }
     if (alvo) for (const [eid, look, x, y, f] of alvo.ents) L.push([y, () => this.boneco({ eid, look, x, y, f, dir: f & 2 ? 1 : -1, andando: f & 1, fase: T * 11, a: 1 })]);
     else { for (const n of this.ents.values()) L.push([n.y, () => this.boneco(n)]); if (eu && !est.eu?.duto) L.push([eu.y, () => this.boneco({ ...eu, a: 1, eu: true })]); }
     L.sort((a, b) => a[0] - b[0]); for (const l of L) l[1]();
@@ -76,15 +76,15 @@ export class Vista {
   }
   nome(c, n) {
     if (n.look < 0 || (this.est.sab?.interferencia && !n.eu && this.est.eu?.vivo)) return; const j = this.js.get(n.look); if (!j) return; const inf = this.est.eu?.cum?.includes(n.look) || this.est.infs?.includes(n.look) || (n.eu && this.est.eu?.eq === 'inf'); const s = 0.34 * prefs.texto;
-    c.globalAlpha = n.a * (n.f & 8 ? 0.4 : 1); c.font = `600 ${s}px Outfit, sans-serif`; c.textAlign = 'center'; const y = n.y - 1.86, tx = (inf ? '◆ ' : '') + j.n + (j.b ? ' · BOT' : ''); c.lineWidth = 0.1; c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(tx, n.x, y); c.fillStyle = inf ? '#ff6b7d' : '#fff'; c.fillText(tx, n.x, y);
-    if (prefs.daltonico) { const w = c.measureText(tx).width / 2 + 0.3; c.fillStyle = CORES[j.v.cor]; c.strokeStyle = '#000'; c.lineWidth = 0.05; c.beginPath(); c.arc(n.x - w, y - s * 0.32, 0.23, 0, 7); c.fill(); c.stroke(); c.font = '700 .26px Outfit'; c.lineWidth = 0.07; c.strokeText(j.v.cor + 1, n.x - w, y - s * 0.32 + 0.09); c.fillStyle = '#fff'; c.fillText(j.v.cor + 1, n.x - w, y - s * 0.32 + 0.09); } c.globalAlpha = 1;
+    c.globalAlpha = n.a * (n.f & 8 ? 0.4 : 1); c.font = `600 ${s}px Inter, sans-serif`; c.textAlign = 'center'; const y = n.y - 2.02, tx = (inf ? '◆ ' : '') + j.n + (j.b ? ' · BOT' : ''); c.lineWidth = 0.1; c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(tx, n.x, y); c.fillStyle = inf ? '#ff5a66' : '#fff'; c.fillText(tx, n.x, y);
+    if (prefs.daltonico) { const w = c.measureText(tx).width / 2 + 0.3; c.fillStyle = CORES[j.v.cor]; c.strokeStyle = '#000'; c.lineWidth = 0.05; c.beginPath(); c.arc(n.x - w, y - s * 0.32, 0.23, 0, 7); c.fill(); c.stroke(); c.font = '700 .26px Inter'; c.lineWidth = 0.07; c.strokeText(j.v.cor + 1, n.x - w, y - s * 0.32 + 0.09); c.fillStyle = '#fff'; c.fillText(j.v.cor + 1, n.x - w, y - s * 0.32 + 0.09); } c.globalAlpha = 1;
   }
   animados(c, T) {
     for (const e of this.mapa.esteiras || []) { c.strokeStyle = 'rgba(242,194,48,.55)'; c.lineWidth = 0.08; const d = prefs.menosMov ? 0 : (T * 1.4 * e.dx) % 1; for (let i = 0; i < e.w; i++) { const x = e.x + (((i + d) % e.w) + e.w) % e.w, y = e.y + 0.5; if (x > e.x + e.w - 0.2) continue; c.beginPath(); c.moveTo(x, y - 0.18); c.lineTo(x + 0.18 * e.dx, y); c.lineTo(x, y + 0.18); c.stroke(); } }
     for (const m of this.mapa.moveis) {
       if (m.t === 'piscina') { c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 0.05; for (let i = 0; i < 9; i++) { const x = m.x + 0.6 + ((i * 1.37) % (m.w - 1.6)), y = m.y + 0.6 + ((i * 0.83) % (m.h - 1.1)) + Math.sin(T + i) * 0.08; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 0.25, y - 0.12 * Math.sin(T * 1.5 + i), x + 0.5, y); c.stroke(); } }
       if (m.t === 'fonte') { c.fillStyle = 'rgba(220,245,255,.8)'; for (let i = 0; i < 8; i++) { const k = (T * 0.8 + i / 8) % 1, a = (i / 8) * 6.28; c.beginPath(); c.arc(m.x + 1.5 + Math.cos(a) * k * 0.8, m.y + 1.3 + Math.sin(a) * k * 0.6 - Math.sin(k * 3.14) * 0.5, 0.06, 0, 7); c.fill(); } }
-      if (m.t === 'reator') { const p = 0.5 + 0.5 * Math.sin(T * 2.2); c.fillStyle = `rgba(255,170,80,${0.15 + p * 0.25})`; c.beginPath(); c.arc(m.x + 2, m.y + 2, 1.2 + p * 0.15, 0, 7); c.fill(); }
+      if (m.t === 'reator') { const p = 0.5 + 0.5 * Math.sin(T * 2.2); c.fillStyle = `rgba(255,60,80,${0.15 + p * 0.25})`; c.beginPath(); c.arc(m.x + 2, m.y + 2, 1.2 + p * 0.15, 0, 7); c.fill(); }
     }
     for (const [x, y] of this.mapa.teleportes) { const p = (T * 0.7) % 1; c.strokeStyle = `rgba(150,160,255,${0.7 * (1 - p)})`; c.lineWidth = 0.05; c.beginPath(); c.arc(x, y, 0.3 + p * 0.35, 0, 7); c.stroke(); }
     const fe = this.nav.fechadas; if (fe.size) for (const k of fe) for (const [x, y, w, h] of this.mapa.salas[k].portas) for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { c.fillStyle = '#a3112a'; c.fillRect(x + i, y + j + 0.15, 1, 0.85); c.fillStyle = '#d90429'; c.fillRect(x + i + 0.06, y + j + 0.22, 0.88, 0.3); c.fillStyle = '#ffd84d'; c.fillRect(x + i + 0.42, y + j + 0.6, 0.16, 0.2); }

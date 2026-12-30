@@ -20,6 +20,13 @@ encontrar|Partida pública|Public match|Partida pública
 d_encontrar|Entre numa sala aberta|Join an open room|Entra en una sala abierta
 porCodigo|Entrar por código|Join by code|Entrar con código
 d_porCodigo|Use o código de 6 letras do convite|Use the 6-letter invite code|Usa el código de 6 letras
+suaFuncao|Sua função é:|Your role is:|Tu rol es:
+quemInf|Quem é o infiltrado?|Who is the infiltrator?|¿Quién es el infiltrado?
+lemaL|Dedução social multiplayer|Social deduction multiplayer|Deducción social multijugador
+competitivoM|Competitivo|Ranked|Competitivo
+lojaM|Loja|Shop|Tienda
+amigosM|Amigos|Friends|Amigos
+breve|Em breve|Soon|Pronto
 treino|Jogar com robôs|Play with bots|Jugar con bots
 d_treino|Partida completa, até sem internet|Full match, even offline|Partida completa, incluso sin conexión
 reconectar|Reconectar|Reconnect|Reconectar
@@ -42,6 +49,7 @@ continuar|Continuar|Continue|Continuar
 email|E-mail|Email|Correo
 senha|Senha|Password|Contraseña
 novaSenha|Nova senha|New password|Nueva contraseña
+contaTemp|Atenção: por enquanto este servidor apaga as contas quando reinicia.|Heads up: for now this server deletes accounts when it restarts.|Atención: por ahora este servidor borra las cuentas cuando se reinicia.
 criarConta|Criar conta|Create account|Crear cuenta
 jaTenho|Já tenho conta|I have an account|Ya tengo cuenta
 esqueci|Esqueci a senha|Forgot password|Olvidé la contraseña
@@ -388,7 +396,7 @@ et_turno2|Segundo turno|Runoff|Segunda vuelta
 et_defesa|Defesa de {n}|{n}'s defense|Defensa de {n}
 et_decisao|Expulsar {n}?|Eject {n}?|¿Expulsar a {n}?
 et_resultado|Resultado|Result|Resultado
-pular|Pular|Skip|Saltar
+pular|Pular voto|Skip vote|Saltar voto
 manter|Manter no grupo|Keep in the group|Mantener en el grupo
 votarB|Votar|Vote|Votar
 votou|Votou|Voted|Votó

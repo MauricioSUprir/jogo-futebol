@@ -9,6 +9,8 @@
     "start": "node server/index.js",
     "test": "node --test tests/unidade.test.js tests/partida.test.js tests/servidor.test.js",
     "test:navegador": "node tests/navegador.mjs",
+    "test:minijogos": "node tests/minijogos.mjs",
+    "test:robos": "node tests/robos.mjs",
     "test:carga": "node tests/carga.mjs"
   },
   "dependencies": { "pg": "^8.13.1", "ws": "^8.18.0" }

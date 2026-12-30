@@ -1,0 +1,57 @@
+name: INFILTRATED — testes
+# O INFILTRATED (infiltrated/) em todo PR que mexe nele: regras, partidas, servidor (arquivo e PostgreSQL) e os
+# testes no Chromium (sala com duas pessoas, robôs sem internet e os minijogos). Não publica nada: o jogo roda no Render.
+on:
+  pull_request:
+    paths:
+      - 'infiltrated/**'
+      - '.github/workflows/infiltrated-testes.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regras:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: teste
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: infiltrated
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - name: Servidor com PostgreSQL
+        run: node --test tests/servidor.test.js
+        env:
+          TESTE_PG: postgresql://postgres:teste@127.0.0.1:5432/postgres
+      - name: Carga (5 salas de 10 pessoas)
+        run: node tests/carga.mjs 5 10 15
+  navegador:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        teste: [navegador, robos, minijogos]
+    defaults:
+      run:
+        working-directory: infiltrated
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm install --no-save playwright@1.56.0 && npx playwright install --with-deps chromium
+      - run: node tests/${{ matrix.teste }}.mjs
