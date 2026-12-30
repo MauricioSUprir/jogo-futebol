@@ -4,8 +4,10 @@ import { MUNDO, VOO } from './config.js';
 import { altura, sorteioDe, semear, arcosPerto, biomaEm } from './terreno.js';
 import { relevo, objetos, arcosDoBloco } from './gerador.js';
 import { carregar, ARVORES, LONGE } from './recursos.js';
-import { SOL, ligarNevoa, chao, arvore, cartoes, ceu as matCeu, mar as matMar } from './materiais.js';
+import { SOL, ligarNevoa, chao, arvore, cartoes, ceu as matCeu, mar as matMar, malhaMar } from './materiais.js';
 import { criarPos } from './pos.js';
+import { criarAreia } from './areia.js';
+import { boiar } from './ondas.js';
 import { criarCidade } from './cidade3d.js';
 import { criarAviao, voar, iniciarGiro } from './voo.js';
 import { sorteio, v } from './mat.js';
@@ -27,13 +29,14 @@ const pos = criarPos(gl, toque); cam.layers.enable(1);   // camada 1: o que o ce
 const ceu = new THREE.Mesh(new THREE.SphereGeometry(15000, 48, 24), matCeu(A.ceu)); cena.add(ceu);
 
 // o mundo em blocos: nascem em volta do avião (os mais perto antes) e somem para trás; o detalhe cai com a distância
-const matMundo = chao(A.cor, A.nor, toque), blocos = new Map(), B = MUNDO.bloco;
+const tempo = { value: 0 }, areia = criarAreia(gl, toque); cena.add(areia.grupo);
+const matMundo = chao(A.cor, A.nor, toque, A.cidCor, A.cidNor, { poeira: areia.textura, centro: areia.centro, tempo }), blocos = new Map(), B = MUNDO.bloco;
 const detalhe = d => (d < 2.2 ? 40 : d < 4.6 ? 20 : 10);
 function malha(m, i, j) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(m.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(m.nor, 3)); g.setAttribute('bio', new THREE.BufferAttribute(new Uint8Array(m.bio), 4)); g.setIndex(m.idx); const o = new THREE.Mesh(g, matMundo); o.castShadow = o.receiveShadow = SOMBRA; o.position.set(i * B, 0, j * B); cena.add(o); return o; }
 // os tipos de modelo: [geometria de perto, a de longe, material]; as árvores são fotos cruzadas
-const TIPOS = {}; for (const n of ['casa1', 'casa2', 'farol', 'veleiro', 'pedra']) TIPOS[n] = [A.modelos[n].geos[0], A.modelos[n].geos.at(-1), A.modelos[n].mat, A.modelos[n].mat];
+boiar(A.modelos.veleiro.mat, tempo); const TIPOS = {}; for (const n of ['casa1', 'casa2', 'farol', 'veleiro', 'pedra']) TIPOS[n] = [A.modelos[n].geos[0], A.modelos[n].geos.at(-1), A.modelos[n].mat, A.modelos[n].mat];
 for (const n in LONGE) { TIPOS[n][1] = cartoes(...LONGE[n]); TIPOS[n][3] = arvore(A.fotos[n]); }
-for (const n in ARVORES) { const g = cartoes(...ARVORES[n]); const m = arvore(A.fotos[n]); TIPOS[n] = [g, g, m, m]; }
+for (const n in ARVORES) { const g = cartoes(...ARVORES[n]); const m = arvore(A.fotos[n], tempo); TIPOS[n] = [g, g, m, m]; }
 const TOM_PEDRA = [['#e0dccf', 1.5], ['#ffb98a', 1.6], ['#dfe6f2', 1.7], ['#8d8588', .9]].map(([c, k]) => new THREE.Color(c).multiplyScalar(k));
 function plantar(o, i, j) { const L = [], M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), e = new THREE.Vector3(), c = new THREE.Color();
   for (const t in o) { const d = o[t], n = d.length / 6, m = new THREE.InstancedMesh(TIPOS[t][1], TIPOS[t][3], n); m.position.set(i * B, 0, j * B); m.userData.t = t; m.layers.set(1); m.castShadow = m.receiveShadow = SOMBRA; if (t in ARVORES) m.receiveShadow = false;
@@ -57,8 +60,8 @@ function gerar(x, z, ms) {
   return falta.length;
 }
 
-const tempo = { value: 0 }, mar = new THREE.Mesh(new THREE.PlaneGeometry(30000, 30000).rotateX(-Math.PI / 2), matMar(pos.reflexo, pos.matriz, A.ondas, tempo)); mar.frustumCulled = false; cena.add(mar);
-const cidade = criarCidade(sorteioDe(5, 5, 5), TIPOS.palmeira, TIPOS.veleiro, SOMBRA, toque); cena.add(cidade.grupo);
+const gMar = malhaMar(toque), mar = new THREE.Mesh(gMar, matMar(pos.reflexo, pos.matriz, A.ondas, tempo, gMar.userData.passo)); mar.frustumCulled = false; cena.add(mar);
+const cidade = criarCidade(sorteioDe(5, 5, 5), A, TIPOS.palmeira, tempo, SOMBRA, toque); cena.add(cidade.grupo);
 
 // nuvens: o mesmo lote dá a volta em torno do avião
 const nuvens = [], LN = 20000;
@@ -111,7 +114,7 @@ function passo(dt) {
     if (d < lim && d > .01) { const e = lim - d, m = k / d * e / R, n = w / d * e; a.pos.x += u * m * c - n * s; a.pos.z += u * m * s + n * c; a.pos.y += a.pos.y * m; }
   }
 }
-const qc = new THREE.Quaternion(), qa = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), w = new THREE.Vector3(); let pronta = false, abre = 0, fovBase = 62;
+const qc = new THREE.Quaternion(), qa = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), w = new THREE.Vector3(); let tom = 'tropical', pronta = false, abre = 0, fovBase = 62;
 function quadro(t) {
   requestAnimationFrame(quadro); const dt = Math.min(.1, (t - ult) / 1000); ult = t; resto += dt; while (resto >= 1 / 60) { passo(1 / 60); resto -= 1 / 60; }
   const k = resto * 60, o = a.antes; jato.position.set(o.pos.x + (a.pos.x - o.pos.x) * k, o.pos.y + (a.pos.y - o.pos.y) * k, o.pos.z + (a.pos.z - o.pos.z) * k); jato.quaternion.copy(o.q).slerp(qa.copy(a.q), k);
@@ -127,8 +130,10 @@ function quadro(t) {
   gerar(a.pos.x + a.v.x * 4, a.pos.z + a.v.z * 4, 4);
   for (const n of nuvens) { n.position.x -= Math.round((n.position.x - cam.position.x) / LN) * LN; n.position.z -= Math.round((n.position.z - cam.position.z) / LN) * LN; }
   if (SOMBRA) sombra(); else sol.position.copy(SOL);
-  cidade.anda(t / 1000, dt, cam.position); medir(dt);
-  if (cam.position.y > .5) pos.espelhar(cena, cam, [mar]); pos.desenhar(cena, cam);
+  cam.updateMatrixWorld(); w.set(0, 0, -1).applyQuaternion(cam.quaternion); cidade.anda(tempo.value, dt, cam.position, w); medir(dt);
+  const chaoAqui = Math.max(0, altura(a.pos.x, a.pos.z)); areia.anda(dt, tempo.value, jato.position, a.f, a.pos.y - chaoAqui, cam, gl.domElement.height * cam.projectionMatrix.elements[5] / 2);
+  if (Math.hypot(a.pos.x, a.pos.z - 1500) < 3200) tom = 'cidade'; else if (altura(a.pos.x, a.pos.z) > 2) tom = ['tropical', 'deserto', 'nevado', 'vulcanico'][biomaEm(a.pos.x, a.pos.z)]; pos.tom(tom, Math.min(1, dt * .7));
+  if (cam.position.y > .5) pos.espelhar(cena, cam, [mar, areia.grupo]); pos.desenhar(cena, cam, sol, raioS > 99 ? 1 : 0);
 }
 // o desenho segue o tamanho real do canvas (barra do navegador, giro do celular, tela cheia); em pé, abre a lente para o jato caber
 // a sombra: voando baixo cobre o chão em volta; alto, só o próprio avião. O alvo anda de texel em texel (não cintila)
@@ -147,4 +152,4 @@ new ResizeObserver(tam).observe(cv); tam();
 document.addEventListener('visibilitychange', () => { if (document.hidden && som) som.g.gain.value = 0; });
 pronto = true; $('voar').textContent = 'Voar'; $('nm').textContent = 'Mundo ' + mundo; $('outro').onclick = ev => { ev.stopPropagation(); const n = 1000 + Math.floor(Math.random() * 9000); try { history.replaceState(null, '', '#' + n); } catch { location.hash = n; } location.reload(); };
 gerar(a.pos.x, a.pos.z, 700);
-globalThis.__asa = { a, pos, gl, cena, cam, blocos, gerar, jogo: () => voando }; requestAnimationFrame(quadro);
+globalThis.__asa = { areia, sol, tom: n => { tom = n; pos.tom(n, 1); }, a, pos, gl, cena, cam, blocos, gerar, jogo: () => voando }; requestAnimationFrame(quadro);

@@ -16,7 +16,7 @@ export function alturaCidade(x, z, fbm) {
 }
 /** Chão plano com ruas e prédios (nada nasce ali sozinho). */
 export function urbano(x, z) { const { s, t } = orla(x, z); return s > -30 && s < CID.fundo + 14 && Math.abs(t) < CID.borda + .02; }
-/** Prédios: { x, z, y, h, r (rumo), tipo, l (escala da planta), vidro 0–1, cor 0–1, n (semente) } */
+/** Prédios: { x, z, y, h, r (rumo), tipo (0–5 plantas procedurais, 6–8 modelos glTF), l (escala da planta), vidro 0–1, cor 0–1, n (semente) } */
 export function predios(r) {
   const L = [], poe = (s, t, h, tipo, l, vidro, y = CID.piso, giro = 0) => { const p = naOrla(s, t), o = { ...p, y, h, r: -t + giro, tipo, l, vidro, cor: r(), n: r() * 100 }; L.push(o); return o; };
   const n = Math.floor(CID.borda / CID.coluna) - 1;
@@ -26,7 +26,7 @@ export function predios(r) {
     if (k === 0 && (i === n - 1 || i === n - 2)) { poe(s, t, 281, 1, 1, 1); poe(s, t, 11, 5, 1, .6); continue; }      // as torres gêmeas
     const alto = k === 0 ? 105 + r() ** 1.4 * 150 : k === 1 ? 70 + r() ** 1.5 * 150 : Math.max(16, (120 - k * 15) * (.25 + r() ** 1.6)), q = k < 1 ? (r() < .55 ? 1 : 2) : k < 3 ? 2 : 3;
     poe(s, t, 7 + r() * 7, 5, 1, r() * .5);
-    for (let c = 0; c < q; c++) { const u = q === 1 ? 0 : (c / (q - 1) - .5) * 46, tipo = r() * 5 | 0, l = (q === 3 ? .62 : q === 2 ? .74 : 1) * (.88 + r() * .2), H = alto * meio * (.75 + r() * .4), o = poe(s + (r() - .5) * 18, t + u * m, H, tipo, l, r() < .3 ? .8 + r() * .2 : r() * .4, CID.piso, r() < .5 ? 0 : Math.PI / 2);
+    for (let c = 0; c < q; c++) { const u = q === 1 ? 0 : (c / (q - 1) - .5) * 46, tipo = r() * 5 | 0, l = (q === 3 ? .62 : q === 2 ? .74 : 1) * (.88 + r() * .2), H = alto * meio * (.75 + r() * .4); if (k > 1 && H < 46 && r() < .6) { poe(s + (r() - .5) * 18, t + u * m, 20 + r() * 9, 6 + (r() * 3 | 0), 1, 0, CID.piso, r() < .5 ? 0 : Math.PI); continue; } const o = poe(s + (r() - .5) * 18, t + u * m, H, tipo, l, r() < .3 ? .8 + r() * .2 : r() * .4, CID.piso, r() < .5 ? 0 : Math.PI / 2);
       if (H > 80) L.push({ ...o, y: CID.piso + H, h: 5 + r() * 9, l: l * .62, topo: true }); }
   }
   return L;

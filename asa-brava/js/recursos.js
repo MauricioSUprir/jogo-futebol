@@ -12,7 +12,7 @@ export async function carregar(leve, passo) {
   const T = new THREE.TextureLoader(), gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), aniso = leve ? 4 : 8;
   const tex = (n, srgb) => conta(T.loadAsync(A + 'texturas/' + n)).then(t => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t; });
   // a tira de 9 camadas vira uma textura em camadas
-  const pilha = (n, srgb) => tex(n, srgb).then(t => { const L = 9, S = leve ? 512 : 1024, cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d', { willReadFrequently: true }), d = new Uint8Array(S * S * 4 * L), im = t.image, H = im.height / L;
+  const pilha = (n, srgb, L = 9) => tex(n, srgb).then(t => { const S = leve ? 512 : 1024, cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d', { willReadFrequently: true }), d = new Uint8Array(S * S * 4 * L), im = t.image, H = im.height / L;
     for (let i = 0; i < L; i++) { x.drawImage(im, 0, i * H, im.width, H, 0, 0, S, S); d.set(x.getImageData(0, 0, S, S).data, i * S * S * 4); }
     const a = new THREE.DataArrayTexture(d, S, S, L); a.wrapS = a.wrapT = THREE.RepeatWrapping; a.minFilter = THREE.LinearMipmapLinearFilter; a.magFilter = THREE.LinearFilter; a.generateMipmaps = true; a.anisotropy = aniso; if (srgb) a.colorSpace = THREE.SRGBColorSpace; a.needsUpdate = true; t.dispose(); return a; });
   // geometria em metros "por altura": base no chão, centrada, altura 1
@@ -21,9 +21,9 @@ export async function carregar(leve, passo) {
     if (n === 'caca') return { geos, mat: M[0].material };   // o caça fica nas medidas do arquivo: o main.js endireita
     geos.sort((a, b) => b.index.count - a.index.count); geos[0].computeBoundingBox(); const b = geos[0].boundingBox, e = 1 / (b.max.y - b.min.y), c = b.getCenter(new THREE.Vector3());
     for (const q of geos) q.translate(-c.x, -b.min.y, -c.z).scale(e, e, e); const mat = M[0].material; for (const k of ['map', 'normalMap', 'roughnessMap']) if (mat[k]) mat[k].anisotropy = aniso; return { geos, mat, razao: [(b.max.x - b.min.x) * e, (b.max.z - b.min.z) * e] }; });
-  const M = {}, F = {}, nomes = ['caca', 'casa1', 'casa2', 'farol', 'veleiro', 'pedra'];
-  const [cor, nor, ceu, ondas, hdr] = await Promise.all([pilha('chao-cor.webp', true), pilha('chao-normal.webp'), tex('ceu.webp', true), tex('ondas.webp'), conta(new RGBELoader().loadAsync(A + 'texturas/ceu.hdr')),
+  const M = {}, F = {}, nomes = ['caca', 'casa1', 'casa2', 'farol', 'veleiro', 'pedra', 'carro1', 'carro2', 'carro3', 'carro4', 'onibus', 'sombrinha', 'cadeira', 'poste', 'salvavidas', 'quiosque', 'iate', 'pirata', 'gondola', 'predio1', 'predio2', 'predio3'];
+  const [cor, nor, cidCor, cidNor, ceu, ondas, hdr] = await Promise.all([pilha('chao-cor.webp', true), pilha('chao-normal.webp'), pilha('cid-cor.webp', true, 8), pilha('cid-normal.webp', false, 8), tex('ceu.webp', true), tex('ondas.webp'), conta(new RGBELoader().loadAsync(A + 'texturas/ceu.hdr')),
     ...nomes.map(async n => { M[n] = await modelo(n); }), ...Object.keys({ ...ARVORES, ...LONGE }).map(async n => { F[n] = await tex('arv-' + n + '.webp', true); })]);
   ondas.wrapS = ondas.wrapT = hdr.wrapS = THREE.RepeatWrapping; ceu.wrapS = THREE.RepeatWrapping; ceu.generateMipmaps = false; ceu.minFilter = THREE.LinearFilter; hdr.mapping = THREE.EquirectangularReflectionMapping;
-  return { cor, nor, ceu, ondas, hdr, modelos: M, fotos: F };
+  return { cor, nor, cidCor, cidNor, ceu, ondas, hdr, modelos: M, fotos: F };
 }
