@@ -36,6 +36,8 @@ O modo **Jogar com robôs** roda inteiro no navegador e funciona sem internet de
 - **Render**: serviço web deste repositório, pasta raiz `infiltrated`, build `npm ci --omit=dev`, início `npm start`,
   verificação `/api/saude`, variável `PROXY=1`. No plano grátis ele dorme depois de 15 min sem ninguém e o disco é
   apagado a cada reinício: sem `DATABASE_URL` as contas não duram.
+- **Só com robôs, sem servidor**: `node publicar-estatico.mjs <pasta> </base/>` monta um site de arquivos. É o que o deploy do
+  GitHub Pages publica em https://mauriciosuprir.github.io/jogo-futebol/infiltrated/.
 - **Docker**: `docker build -t infiltrated . && docker run -p 8080:8080 -v infiltrated:/dados infiltrated`.
 
 ## Testes

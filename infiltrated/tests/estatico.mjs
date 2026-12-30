@@ -1,0 +1,17 @@
+// A versão sem servidor (GitHub Pages), numa subpasta: abre, joga com robôs e avisa que o online não abriu. Uso: node tests/estatico.mjs [endereço]
+import { createRequire } from 'node:module'; import { execFileSync } from 'node:child_process'; import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const { chromium } = createRequire(import.meta.url)('playwright'); let url = process.argv[2], srv; let ruim = 0; const ok = (n, v, x = '') => { console.log(v ? 'ok   ' : 'FALHA', n, x); if (!v) ruim++; };
+if (!url) {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'inf-')), T = { js: 'text/javascript', css: 'text/css', html: 'text/html', svg: 'image/svg+xml', webmanifest: 'application/manifest+json', woff2: 'font/woff2', png: 'image/png' };
+  execFileSync(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'publicar-estatico.mjs'), path.join(d, 'jogo-futebol/infiltrated'), '/jogo-futebol/infiltrated/']);
+  srv = http.createServer((q, r) => { let p = path.join(d, new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[p.split('.').pop()] || 'text/plain' }); r.end(b); }); }); await new Promise((f) => srv.listen(0, f)); url = `http://127.0.0.1:${srv.address().port}/jogo-futebol/infiltrated/`;
+}
+const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 1280, height: 720 }, locale: 'pt-BR' }); await c.addInitScript(() => { if (!localStorage.getItem('infiltrated')) localStorage.setItem('infiltrated', JSON.stringify({ lingua: 'pt', nome: 'Ze', faixa: '18', visual: { cor: 0 } })); });
+const p = await c.newPage(), erros = [], falhas = []; p.on('pageerror', (e) => erros.push(e.message)); p.on('response', (r) => r.status() >= 400 && falhas.push(r.url())); p.on('websocket', (w) => falhas.push(w.url()));
+await p.goto(url + '?teste=1'); await p.waitForTimeout(2200); ok('menu à vista', await p.locator('.menuP nav').isVisible());
+await p.getByRole('button', { name: 'Jogar', exact: true }).click(); await p.getByRole('button', { name: /Criar sala/ }).click(); await p.waitForTimeout(200); ok('avisa que o online não abriu', (await p.locator('#aviso').innerText()).includes('robôs'), await p.locator('#aviso').innerText());
+if (!await p.getByRole('button', { name: /Jogar com robôs/ }).count()) await p.getByRole('button', { name: 'Jogar', exact: true }).click(); await p.getByRole('button', { name: /Jogar com robôs/ }).click(); await p.waitForTimeout(300); await p.locator('.jan .bt.p').last().click();
+await p.waitForFunction(() => window.__inf.est?.fase === 'jogo', null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500); const e = await p.evaluate(() => ({ f: window.__inf.est?.fase, n: window.__inf.est?.js?.length })); ok('partida com robôs em andamento', e.f === 'jogo' && e.n >= 4, JSON.stringify(e));
+if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO });
+await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(1500); await c.setOffline(true); await p.reload().catch(() => {}); await p.waitForTimeout(5500); ok('reabre sem internet', await p.locator('.menuP nav').isVisible().catch(() => false));
+ok('nenhum erro nem arquivo faltando', !erros.length && !falhas.length, [...erros, ...falhas].join(' ')); console.log(ruim ? `${ruim} falha(s)` : 'TUDO OK'); await b.close(); srv?.close(); process.exit(ruim ? 1 : 0);

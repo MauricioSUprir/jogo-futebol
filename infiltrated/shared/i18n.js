@@ -50,6 +50,8 @@ email|E-mail|Email|Correo
 senha|Senha|Password|Contraseña
 novaSenha|Nova senha|New password|Nueva contraseña
 contaTemp|Atenção: por enquanto este servidor apaga as contas quando reinicia.|Heads up: for now this server deletes accounts when it restarts.|Atención: por ahora este servidor borra las cuentas cuando se reinicia.
+soRobos|O jogo online ainda não abriu. Por enquanto, jogue com robôs.|Online play is not open yet. For now, play with bots.|El juego en línea aún no está abierto. Por ahora, juega con robots.
+visitanteN|Visitante|Guest|Invitado
 criarConta|Criar conta|Create account|Crear cuenta
 jaTenho|Já tenho conta|I have an account|Ya tengo cuenta
 esqueci|Esqueci a senha|Forgot password|Olvidé la contraseña

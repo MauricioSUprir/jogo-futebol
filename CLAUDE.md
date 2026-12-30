@@ -2730,7 +2730,8 @@ ajustáveis (não recomendação médica); sequências só motivacionais (perder
   `mirror.gcr.io/library/node:22-bookworm-slim`.
 
 ## INFILTRATED (`infiltrated/`) — dedução social multiplayer (dono, 29–30/12)
-Jogo original 2D visto de cima, PC + celular, servidor próprio (não vai para o GitHub Pages). O estado contra a especificação
+Jogo original 2D visto de cima, PC + celular, servidor próprio; no GitHub Pages (`/infiltrated/`)
+vai a versão só com robôs, montada pelo `infiltrated/publicar-estatico.mjs` (teste `tests/estatico.mjs`). O estado contra a especificação
 (pronto × falta) está em `infiltrated/docs/ESTADO.md` e as fases em `docs/PLANO.md`: atualizar os dois a cada entrega, sem
 cortar escopo em silêncio nem fingir função que não existe (no menu, "Em breve").
 - **Restrições definitivas do dono**: sem funções neutras, Vidente, Hipnotizador, Mímico separado, presets de partida, voz,
@@ -2746,4 +2747,5 @@ cortar escopo em silêncio nem fingir função que não existe (no menu, "Em bre
 - Testes antes de todo commit (CI `.github/workflows/infiltrated-testes.yml`): `npm test` e, com `NODE_PATH=$(npm root -g)`,
   `npm run test:navegador`, `test:robos` e `test:minijogos` (rodar em paralelo; ~1–2 min cada).
 - Publicação: Render (plano grátis, `rootDir` infiltrated, `PROXY=1`, saúde em `/api/saude`), combinada para 1º de janeiro.
-  Sem `DATABASE_URL` as contas somem a cada reinício.
+  Sem `DATABASE_URL` as contas somem a cada reinício; o dono autorizou (30/12) guardar num projeto do Supabase que já existe, em
+  tabelas separadas, e reduzir o despertador do MindTrack (13h–22h).
