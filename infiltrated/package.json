@@ -1,0 +1,15 @@
+{
+  "name": "infiltrated",
+  "version": "0.1.0",
+  "private": true,
+  "description": "INFILTRATED — jogo multiplayer de dedução social",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test tests/unidade.test.js tests/partida.test.js tests/servidor.test.js",
+    "test:navegador": "node tests/navegador.mjs",
+    "test:carga": "node tests/carga.mjs"
+  },
+  "dependencies": { "pg": "^8.13.1", "ws": "^8.18.0" }
+}
