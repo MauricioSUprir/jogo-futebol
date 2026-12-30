@@ -60,3 +60,5 @@ echo "{\"v\": \"${GITHUB_SHA}\"}" > _site/velocista/versao.json
 mkdir -p _site/simulador
 cp -r simulador/. _site/simulador/
 rm -rf _site/simulador/tools
+# INFILTRATED (só com robôs; o online precisa de servidor) fica em /infiltrated/
+node infiltrated/publicar-estatico.mjs _site/infiltrated /jogo-futebol/infiltrated/

@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        teste: [navegador, robos, minijogos]
+        teste: [navegador, robos, minijogos, estatico]
     defaults:
       run:
         working-directory: infiltrated

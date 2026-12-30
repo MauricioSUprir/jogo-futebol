@@ -1,5 +1,5 @@
 // Ponto de partida: junta rede, treino e telas, e roda o laço de desenho.
-import { definirLingua, t } from '/shared/i18n.js'; import { OFICIAL, limpaVisual, limpaConfig, VERSAO } from '/shared/config.js'; import { prefs, salva } from './loja.js'; import { h, poe, bt, icone, app, aviso, ajustaTela, aoAjustar, telaCheia, fechaTudo, temJanela, janela } from './ui.js'; import { Vista } from './vista.js'; import { Rede, api } from './rede.js'; import { Treino } from './treino.js'; import { TelaPartida } from './partida.js'; import { TelaSala } from './sala.js'; import { Menu } from './menus.js'; import { som } from './som.js'; import { logoSVG } from './marca.js';
+import { definirLingua, t } from '/shared/i18n.js'; import { OFICIAL, limpaVisual, limpaConfig, VERSAO } from '/shared/config.js'; import { prefs, salva } from './loja.js'; import { h, poe, bt, icone, app, aviso, ajustaTela, aoAjustar, telaCheia, fechaTudo, temJanela, janela } from './ui.js'; import { Vista } from './vista.js'; import { Rede, api, SEM } from './rede.js'; import { Treino } from './treino.js'; import { TelaPartida } from './partida.js'; import { TelaSala } from './sala.js'; import { Menu } from './menus.js'; import { som } from './som.js'; import { logoSVG } from './marca.js';
 if (!prefs.lingua) salva({ lingua: { pt: 'pt', es: 'es' }[(navigator.language || 'pt').slice(0, 2)] || 'en' });
 const lingua = () => { definirLingua(prefs.lingua); document.documentElement.lang = prefs.lingua === 'pt' ? 'pt-BR' : prefs.lingua; }, texto = () => app.style.setProperty('--tx', prefs.texto); lingua(); texto(); prefs.faixaReal = prefs.faixa;
 if (prefs.visual) prefs.visual = limpaVisual(prefs.visual);
@@ -26,7 +26,7 @@ function recebe(m) {
   }
 }
 let acorda; const rede = new Rede(recebe, (s, n) => { clearTimeout(acorda); if (s === 'ok') { lig.className = ''; return; } const mostra = (k) => { lig.className = 'on'; poe(lig, h('span.gira'), t(k), bt(t('cancelar'), () => { espera = null; rede.desliga(); lig.className = ''; sala = null; vai('menu'); })); }; if (s === 'caiu' || (sala && s === 'volta')) mostra('reconectando'); else if (espera) { mostra(n > 1 ? 'acordando' : 'conectando'); acorda = setTimeout(() => espera && mostra('acordando'), 5000); if (n > 14) { espera = null; rede.desliga(); lig.className = ''; aviso(t('semServidor'), 'per'); } } });
-function online(f) { if (rede.ok) return f(); espera = f; rede.liga(); if (rede.ws && !rede.ok) rede.est('indo', rede.tenta); }
+function online(f) { if (SEM) return aviso(t('soRobos')); if (rede.ok) return f(); espera = f; rede.liga(); if (rede.ws && !rede.ok) rede.est('indo', rede.tenta); }
 function treinar(o) { rede.desliga(); sala = null; vista.limpa(); tp = partida(); treino = new Treino(o, recebe); }
 function sair() { fechaTudo(); if (treino) { treino.desliga(); treino = null; vai('menu'); rede.liga(); } else { rede.envia({ t: 'sair' }); sala = null; vai('menu'); } }
 // ---------- toque ----------
