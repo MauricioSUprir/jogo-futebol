@@ -2729,3 +2729,21 @@ ajustáveis (não recomendação médica); sequências só motivacionais (perder
   RAIZ, o do CreateFlow). Docker Hub dá 429 nesta máquina: no Dockerfile de TESTE troque a base por
   `mirror.gcr.io/library/node:22-bookworm-slim`.
 
+## INFILTRATED (`infiltrated/`) — dedução social multiplayer (dono, 29–30/12)
+Jogo original 2D visto de cima, PC + celular, servidor próprio (não vai para o GitHub Pages). O estado contra a especificação
+(pronto × falta) está em `infiltrated/docs/ESTADO.md` e as fases em `docs/PLANO.md`: atualizar os dois a cada entrega, sem
+cortar escopo em silêncio nem fingir função que não existe (no menu, "Em breve").
+- **Restrições definitivas do dono**: sem funções neutras, Vidente, Hipnotizador, Mímico separado, presets de partida, voz,
+  joystick, botões fixos de movimento, pay-to-win, caixas aleatórias, apostas, compra com dinheiro real nem mensagens
+  privadas; sem os mapas Trem, Estádio de futebol, Estúdio de cinema e Base vulcânica. As 12 regras do Copiador e o nome não
+  mudam sem consultar.
+- **Identidade visual** (quadro do dono, 30/12: "quero o jogo assim, essa é a id visual"): `docs/IDENTIDADE.md`. Peça nova de
+  tela usa as variáveis do `client/estilo.css`, Rajdhani em títulos e Inter em textos; personagem só pelo `client/js/arte.js`.
+- Técnica: Node ≥ 22, sem build; `shared/` (regras) não usa DOM nem rede: roda no servidor e no navegador (robôs sem internet).
+  O servidor nunca envia a função nem a posição que a pessoa não pode saber (`docs/MULTIPLAYER.md`). Arquivo novo do cliente
+  entra na lista `BASE` do `client/sw.js`; mudou algo visível: subir a `VERSAO` do `shared/config.js` e o nome do cache no
+  `sw.js`. Texto novo: linha `chave|pt|en|es` no `shared/i18n.js`.
+- Testes antes de todo commit (CI `.github/workflows/infiltrated-testes.yml`): `npm test` e, com `NODE_PATH=$(npm root -g)`,
+  `npm run test:navegador`, `test:robos` e `test:minijogos` (rodar em paralelo; ~1–2 min cada).
+- Publicação: Render (plano grátis, `rootDir` infiltrated, `PROXY=1`, saúde em `/api/saude`), combinada para 1º de janeiro.
+  Sem `DATABASE_URL` as contas somem a cada reinício.
