@@ -2,15 +2,19 @@
 import * as THREE from 'three';
 export const SOL = new THREE.Vector3(-.55, .4, -.77).normalize();
 const f = x => x.toFixed(4), V = v => `vec3(${v.map(f).join(',')})`;
-// a névoa tem a cor do horizonte do céu: dourada do lado do sol, azulada do outro
-export const NEVOA = `vec3 corNevoa(vec3 d){float g=max(dot(normalize(d.xz+vec2(1e-5)),${`vec2(${f(SOL.x / Math.hypot(SOL.x, SOL.z))},${f(SOL.z / Math.hypot(SOL.x, SOL.z))})`}),0.);return mix(${V([.56, .57, .6])},${V([1.75, 1.12, .68])},pow(g,4.));}
-float quantoNevoa(float D){float k=D/9400.;return clamp(1.-exp(-k*k*k*2.2-k*.55),0.,1.)*step(D,1e6)+smoothstep(7600.,9400.,D)*exp(-k*k*k*2.2-k*.55);}`;
+// Dispersão atmosférica: Rayleigh (azul, camada de 8 km) + Mie (bruma, 1,2 km), densidade exponencial integrada no caminho do
+// olhar, fase de cada uma e a luz do sol baixo. A bruma é mais densa que a real porque o mundo tem ~9 km de vista.
+export const AR = `const vec3 SOL_A=${V([SOL.x, SOL.y, SOL.z])};
+float ot(float y,float vy,float D,float H){float k=vy*D/H;return exp(-max(y,-50.)/H)*D*(abs(k)<1e-3?1.:(1.-exp(-k))/k);}
+void ar(vec3 v,float y,float D,out vec3 T,out vec3 I){
+  vec3 r=vec3(1.6e-5,3.7e-5,8.6e-5)*ot(y,v.y,D,8000.);float m=2.05e-4*ot(y,v.y,D,1200.);vec3 tau=r+m*1.1;
+  float u=dot(v,SOL_A),pR=.0597*(1.+u*u),pM=.0336/pow(max(1.5776-1.52*u,1e-3),1.5);
+  vec3 sol=vec3(1.,.62,.3);T=exp(-tau);I=(r*(pR*sol*4.+vec3(.34,.42,.5))+m*(pM*sol*2.7+vec3(.47,.5,.56)))/max(tau,vec3(1e-6))*(1.-T);}
+vec3 comAr(vec3 c,vec3 d,float y){float D=length(d);vec3 v=d/max(D,1e-3),T,I;ar(v,y,D,T,I);float f=smoothstep(7600.,9500.,D);if(f>0.){vec3 T2,I2;ar(vec3(v.x,max(v.y,-.02),v.z),y,60000.,T2,I2);T=mix(T,vec3(0.),f);I=mix(I,I2,f);}return c*T+I;}`;
 export function ligarNevoa() {
   const C = THREE.ShaderChunk;
   C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vNev;\n#endif'; C.fog_vertex = '#ifdef USE_FOG\nvNev=mvPosition.xyz;\n#endif';
-  C.fog_pars_fragment = `#ifdef USE_FOG\nvarying vec3 vNev;\n${NEVOA}\n#endif`; C.fog_fragment = '#ifdef USE_FOG\n{vec3 dN=(vec4(vNev,0.)*viewMatrix).xyz;gl_FragColor.rgb=mix(gl_FragColor.rgb,corNevoaTela(dN),quantoNevoa(length(vNev)));}\n#endif';
-  // a névoa entra depois do tone mapping no three: a cor dela passa pela mesma conta
-  C.fog_pars_fragment = C.fog_pars_fragment.replace('\n#endif', '\nvec3 corNevoaTela(vec3 d){vec3 c=corNevoa(d);\n#if defined(TONE_MAPPING)\nc=toneMapping(c);\n#endif\nreturn linearToOutputTexel(vec4(c,1.)).rgb;}\n#endif');
+  C.fog_pars_fragment = `#ifdef USE_FOG\nvarying vec3 vNev;\n${AR}\n#endif`; C.fog_fragment = '#ifdef USE_FOG\ngl_FragColor.rgb=comAr(gl_FragColor.rgb,(vec4(vNev,0.)*viewMatrix).xyz,cameraPosition.y);\n#endif';
 }
 const RUIDO = `float hN(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float rN(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(hN(i),hN(i+vec2(1,0)),q.x),mix(hN(i+vec2(0,1)),hN(i+vec2(1,1)),q.x),q.y);}`;
@@ -33,7 +37,7 @@ export function chao(cor, nor, leve) {
         dX=dFdx(vP);dY=dFdy(vP);vec3 N=normalize(vNW);float D=length(vP-cameraPosition),longe=smoothstep(120.,900.,D);
         float a=rN(vP.xz/9.),b=rN(vP.xz/53.+7.),c=rN(vP.xz/260.+3.),y=vP.y+(a-.5)*3.;
         float ro=smoothstep(.82,.68,N.y+(a-.5)*.1+(b-.5)*.1),pr=(1.-smoothstep(4.5,9.5,y+b*4.))*(1.-ro),gr=max(0.,1.-ro-pr);
-        vec3 C=vec3(0.),P=vec3(0.);float R=0.,mg=smoothstep(.35,.65,b*.6+c*.4),nv=smoothstep(55.,105.,vP.y+(b-.5)*70.+(a-.5)*14.),ve=smoothstep(.5,.66,c*.6+b*.4)*(1.-smoothstep(90.,170.,vP.y));
+        gE=vec3(0.);vec3 C=vec3(0.),P=vec3(0.);float R=0.,mg=smoothstep(.35,.65,b*.6+c*.4),nv=smoothstep(55.,105.,vP.y+(b-.5)*70.+(a-.5)*14.),ve=smoothstep(.5,.66,c*.6+b*.4)*(1.-smoothstep(90.,170.,vP.y));
         const vec3 U=vec3(1.),V1=vec3(.62,.98,.75),V2=vec3(.85,1.3,1.);
         soma(pr*(vB.x+vB.z*.6),0.,false,longe,N,vec3(1.35,1.2,.98),C,P,R);
         soma(gr*(vB.x*mg),1.,false,longe,N,V1,C,P,R);
@@ -44,8 +48,16 @@ export function chao(cor, nor, leve) {
         soma(gr*vB.z*nv+ro*vB.z*nv*smoothstep(.5,.75,N.y)*.8,6.,false,longe,N,vec3(1.75),C,P,R);
         soma((pr+gr*(1.-ve)+ro)*vB.w,7.,true,longe,N,vec3(3.3,3.2,3.3),C,P,R);
         soma(ro*vB.z*(1.-nv*smoothstep(.5,.75,N.y)*.8)+pr*vB.z*.4,8.,true,longe,N,vec3(.62,.64,.68),C,P,R);
-        C*=.78+.44*c;float mo=1.-smoothstep(.3,3.2,vP.y);C*=1.-.45*mo;R=mix(R,.25,mo*.7);
-        gE=vec3(0.);if(vB.w>.5&&vP.y>50.){float v=abs(rN(vP.xz/34.+a*.5)-.5)+abs(rN(vP.zx/15.+9.)-.5)*.35,L=smoothstep(.075,.0,v)*smoothstep(50.,120.,vP.y)*smoothstep(.35,.6,c);gE=vec3(5.,.9,.1)*L*L;C*=1.-.7*L;}
+        C*=.78+.44*c;
+        {vec2 o=vec2(vP.x,2700.-vP.z);float ro2=length(o),s=ro2-1500.,t=atan(o.x,o.y);if(s>-10.&&s<720.&&abs(t)<.76){
+          float pl=smoothstep(62.,66.,s)*(1.-smoothstep(676.,692.,s))*(1.-smoothstep(.738,.748,abs(t))),A=t*ro2,w=max(fwidth(s),.05);
+          float ks=(s-100.)/92.,ds=abs(ks-floor(ks+.5))*92.,kt=t/.0533,dt=abs(kt-floor(kt+.5))*.0533*ro2,m=min(ds,dt)+(s<92.?99.:0.);
+          float asf=1.-smoothstep(6.5-w,6.5+w,m),cal=1.-smoothstep(10.5-w,10.5+w,m),fx=(1.-smoothstep(.12,.12+w,min(ds,dt)))*step(.5,fract((ds<dt?A:s)/9.))*step(7.,max(ds,dt))*asf*(1.-smoothstep(.3,1.5,w));
+          vec3 cc=mix(mix(C*.8,vec3(.3,.29,.27),.55+.35*step(.5,b)),vec3(.44,.42,.39),cal);cc=mix(cc,vec3(.05,.052,.056)*(.85+.3*a),asf);cc=mix(cc,vec3(.75),fx);
+          float onda=smoothstep(-w*.4,w*.4,sin((s+2.2*sin(A*.55))*.95));vec3 mos=mix(mix(vec3(.09),vec3(.66,.64,.6),onda),vec3(.4),smoothstep(.8,3.,w));cc=mix(cc,mos,smoothstep(66.,66.5,s)*(1.-smoothstep(91.5,92.,s)));
+          C=mix(C,cc,pl);R=mix(R,mix(.85,.6,asf),pl);P*=1.-pl*.85;gE=vec3(0.);}}
+        float mo=1.-smoothstep(.3,3.2,vP.y);C*=1.-.45*mo;R=mix(R,.25,mo*.7);
+        if(vB.w>.5&&vP.y>50.){float v=abs(rN(vP.xz/34.+a*.5)-.5)+abs(rN(vP.zx/15.+9.)-.5)*.35,L=smoothstep(.075,.0,v)*smoothstep(50.,120.,vP.y)*smoothstep(.35,.6,c);gE=vec3(5.,.9,.1)*L*L;C*=1.-.7*L;}
         diffuseColor.rgb=C;gR=clamp(R,.12,1.);gN=normalize(N+P*mix(1.1,.75,longe));`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gE;');
   };
@@ -66,15 +78,19 @@ export function cartoes(razao, topo) {
 }
 const EQ = 'vec2 eq(vec3 d){return vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);}';
 export const ceu = tex => new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { t: { value: tex } }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `varying vec3 d;uniform sampler2D t;${EQ}${NEVOA}void main(){vec3 n=normalize(d);vec3 f=corNevoa(n);\n#if defined(TONE_MAPPING)\nf=toneMapping(f);\n#endif\ngl_FragColor=vec4(mix(f,texture2D(t,eq(n)).rgb,smoothstep(.005,.075,n.y)),1.);\n#include <colorspace_fragment>\n}` });
-export const mar = (hdr, ondas, tempo) => new THREE.ShaderMaterial({ uniforms: { e: { value: hdr }, o: { value: ondas }, t: tempo }, vertexShader: 'varying vec3 p;void main(){vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader: `varying vec3 p;uniform sampler2D e,o;uniform float t;${EQ}${NEVOA}
-    vec2 w(vec2 q,float s,vec2 v){return texture2D(o,q/s+v*t).xy*2.-1.;}
+  fragmentShader: `varying vec3 d;uniform sampler2D t;${EQ}${AR}void main(){vec3 n=normalize(d),e=min(texture2D(t,eq(n)).rgb,vec3(.8)),c=e/(1.-e),T,I,T0,I0;   // a foto guarda c/(1+c)
+    float y=max(cameraPosition.y,0.);ar(vec3(n.x,max(n.y,-.02),n.z),y,60000.,T,I);ar(vec3(0.,1.,0.),y,60000.,T0,I0);T=min(T/T0,1.);gl_FragColor=vec4(c*T+I*clamp((1.-T)/(1.-T*T0+1e-4),0.,1.),1.);}` });
+/** Mar: ondas do mapa de normais, reflexo planar da cena, Fresnel e o brilho do sol. */
+export const mar = (reflexo, matriz, ondas, tempo) => new THREE.ShaderMaterial({ uniforms: { e: { value: reflexo }, M: { value: matriz }, o: { value: ondas }, t: tempo }, vertexShader: 'uniform mat4 M;varying vec3 p;varying vec4 q4;void main(){vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;q4=M*w;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader: `varying vec3 p;varying vec4 q4;uniform sampler2D e,o;uniform float t;${AR}
+    vec2 w(vec2 q,float s,vec2 v,float a){mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));return r*(texture2D(o,q*r/s+v*t).xy*2.-1.);}   // cada escala girada: a repetição não alinha
     void main(){vec3 V=cameraPosition-p;float D=length(V);V/=D;vec2 q=p.xz;
-      vec2 g=w(q,23.,vec2(.045,.03))*.5+w(q.yx,61.,vec2(-.02,.028))*.6+w(q,210.,vec2(.006,-.01))*.7+w(q.yx+q*.3,900.,vec2(.002,.0015))*.5;
-      g*=.16/(1.+D*.0011);vec3 n=normalize(vec3(g.x,1.,g.y));float c=max(dot(n,V),.0),F=.02+.98*pow(1.-c,5.)*.85;
-      vec3 r=reflect(-V,n);r.y=abs(r.y)+.02;r=normalize(r);vec3 s=min(texture2D(e,eq(r)).rgb,vec3(4.));
-      vec3 agua=mix(vec3(.004,.045,.075),vec3(.01,.12,.15),clamp(g.x*1.6+.45,0.,1.));
-      vec3 S=${V([SOL.x, SOL.y, SOL.z])},h=normalize(V+S);float R=.16+min(D*.00003,.12),a2=R*R*R*R,nh=max(dot(n,h),0.),den=nh*nh*(a2-1.)+1.;
-      vec3 k=agua+s*F+vec3(1.,.8,.55)*min(a2/(3.14159*den*den)*.035,2.5)*(.3+F);
-      k=mix(k,corNevoa(-V),quantoNevoa(D));gl_FragColor=vec4(k,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
+      vec2 g=w(q,23.,vec2(.045,.03),.4)*.5+w(q,61.,vec2(-.02,.028),1.9)*.6+w(q,223.,vec2(.006,-.01),2.7)*.6+w(q,1370.,vec2(.002,.0015),.95)*.35;
+      float calmo=1./(1.+D*.0011);vec3 n=normalize(vec3(g.x*.16*calmo,1.,g.y*.16*calmo));float c=max(dot(n,V),0.),F=.02+.9*pow(1.-c,5.);
+      vec2 r=q4.xy/q4.w+n.xz*vec2(.35,.7)/(1.+D*.002)*vec2(1.,1.);vec3 s=min(texture2D(e,clamp(r,.002,.998)).rgb,vec3(5.));
+      float b=length(p.xz-vec2(0.,2700.))-1500.,raso=smoothstep(-330.,-10.,b)*smoothstep(-.1,.35,(2700.-p.z)/2000.)*step(b,40.);
+      vec3 agua=mix(vec3(.004,.045,.075),vec3(.01,.12,.15),clamp(g.x*.26+.45,0.,1.));agua=mix(agua,vec3(.05,.36,.34),raso*.75);
+      float esp=smoothstep(-34.+9.*sin(t*.5+p.x*.01),-4.,b)*step(b,30.)*step(p.z,2100.)*smoothstep(.1,.7,texture2D(o,q/31.+vec2(0.,t*.02)).x+.25*sin(b*.35+t*.9)*.6);
+      vec3 h=normalize(V+SOL_A);float R=.16+min(D*.00003,.12),a2=R*R*R*R,nh=max(dot(n,h),0.),den=nh*nh*(a2-1.)+1.;
+      vec3 k=agua*(1.-F)+s*F+vec3(1.,.8,.55)*min(a2/(3.14159*den*den)*.035,2.)*(.25+F);k=mix(k,vec3(.8,.83,.84),esp*.7);
+      gl_FragColor=vec4(comAr(k,-V*D,cameraPosition.y),0.);}`   // alfa 0: a oclusão não vale na água });
