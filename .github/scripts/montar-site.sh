@@ -50,6 +50,9 @@ rm -rf _site/golaco/tools
 mkdir -p _site/aviao
 cp -r aviao/. _site/aviao/
 rm -rf _site/aviao/tools
+# Asa Brava (jato arcade, só voar) fica em /asa-brava/
+mkdir -p _site/asa-brava
+cp -r asa-brava/. _site/asa-brava/
 # RELÂMPAGO (corrida 3D em supervelocidade) fica em /velocista/
 mkdir -p _site/velocista
 cp -r velocista/. _site/velocista/
