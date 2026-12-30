@@ -1,6 +1,7 @@
 // Mundo infinito: cada célula de 2,7 km sorteia as próprias ilhas pela semente. Mesma semente = mesmo mundo. Puro.
 import { MUNDO } from './config.js';
 import { sorteio, suave, lim } from './mat.js';
+import { alturaCidade } from './cidade.js';
 
 let semente = 1; const tab = new Float32Array(65536), celulas = new Map();
 export function semear(s) { semente = s >>> 0; celulas.clear(); memoria.clear(); const r = sorteio(semente ^ 0x5bd1); for (let i = 0; i < tab.length; i++) tab[i] = r(); }
@@ -18,7 +19,7 @@ function celula(i, j) {
   if (celulas.size > 4000) celulas.clear();
   const r = sorteioDe(i, j), L = MUNDO.celula, cx = (i + .5) * L, cz = (j + .5) * L, q = fbm(i * .23 + 40, j * .23 + 7, 2), bioma = q < .38 ? 1 : q < .56 ? 0 : q < .66 ? 3 : 2;
   c = { ilhas: [], arcos: [] };
-  const livre = (x, z, R) => Math.hypot(x - MUNDO.x0, z - MUNDO.z0) > R * 1.3 + 600;
+  const livre = (x, z, R) => Math.hypot(x - MUNDO.x0, z - MUNDO.z0) > R * 1.3 + 600 && Math.hypot(x, z - 800) > R * 1.7 + 2700;   // longe da partida e da cidade
   const poe = (x, z, R, H, tipo) => { if (livre(x, z, R)) c.ilhas.push({ x, z, R, H, tipo, bioma, n: r() * 200 }); }, s = f => (r() - .5) * L * f;
   const sorte = r();
   if (sorte < .62) { const R = 550 + r() * 900; poe(cx + s(.35), cz + s(.35), R, R * (.2 + r() * .28) * (bioma === 2 ? 1.5 : 1), bioma === 3 ? 'v' : 'm'); }
@@ -32,7 +33,7 @@ export function arcosPerto(x, z) { const o = []; perto(x, z, c => o.push(...c.ar
 
 export const saida = { bioma: 0 };   // o bioma do último ponto calculado
 export function bruta(x, z) {
-  let h = -45; saida.bioma = 0;
+  let h = alturaCidade(x, z, fbm) ?? -45; saida.bioma = 0;
   const L = MUNDO.celula, i = Math.floor(x / L), j = Math.floor(z / L);
   for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const o of celula(i + a, j + b).ilhas) {
     const d0 = Math.hypot(x - o.x, z - o.z), R = o.R; if (d0 > R * 1.7) continue;

@@ -1,6 +1,7 @@
 // Um bloco do mundo (1,2 km): a malha do relevo no detalhe pedido e onde ficam os modelos em cima dele. Puro.
 import { MUNDO } from './config.js';
 import { bruta, saida, altura, biomaEm, fbm, sorteioDe, arcosPerto } from './terreno.js';
+import { urbano } from './cidade.js';
 
 const B = MUNDO.bloco;
 const malha = () => ({ pos: [], nor: [], bio: [], idx: [] });
@@ -37,6 +38,7 @@ export function objetos(bi, bj) {
   const r = sorteioDe(bi, bj, 77), o = {}, x0 = bi * B, z0 = bj * B, poe = (t, x, y, z, h) => (o[t] ??= []).push(x, y, z, r() * 6.2832, h, r()), casas = []; let farol = 0, barco = r() < .3 ? 0 : 1, n = 0;
   for (let k = 0; k < 1300 && n < 560; k++) {
     const x = r() * B, z = r() * B, X = x0 + x, Z = z0 + z, h = altura(X, Z);
+    if (urbano(X, Z)) continue;
     if (h < 4) { if (!barco && h < -18) { poe('veleiro', x, -.9, z, 20 + r() * 6); barco = 1; } continue; }
     const g = biomaEm(X, Z), dx = altura(X + 7, Z) - h, dz = altura(X, Z + 7) - h, inc = Math.max(Math.abs(dx), Math.abs(dz)) / 7;
     if (!farol && h < 24 && inc < .6 && r() < .02) { poe('farol', x, h - 1.5, z, 30 + r() * 8); farol = 1; casas.push([x, z]); continue; }

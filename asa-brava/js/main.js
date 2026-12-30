@@ -1,10 +1,12 @@
-// Asa Brava: pilotar um caça por um mundo infinito — relevo procedural, modelos glTF e texturas PBR.
+// Asa Brava: pilotar um caça por um mundo infinito — relevo procedural, modelos glTF, texturas PBR e uma cidade à beira-mar.
 import * as THREE from 'three';
 import { MUNDO, VOO } from './config.js';
-import { altura, semear, arcosPerto, biomaEm } from './terreno.js';
+import { altura, sorteioDe, semear, arcosPerto, biomaEm } from './terreno.js';
 import { relevo, objetos, arcosDoBloco } from './gerador.js';
 import { carregar, ARVORES, LONGE } from './recursos.js';
 import { SOL, ligarNevoa, chao, arvore, cartoes, ceu as matCeu, mar as matMar } from './materiais.js';
+import { criarPos } from './pos.js';
+import { criarCidade } from './cidade3d.js';
 import { criarAviao, voar, iniciarGiro } from './voo.js';
 import { sorteio, v } from './mat.js';
 
@@ -12,7 +14,7 @@ const $ = id => document.getElementById(id), rng = sorteio(3);
 // cada mundo nasce de um número (#1234 no endereço abre o mesmo mundo)
 const mundo = +(/^#(\d{1,6})$/.exec(location.hash)?.[1] ?? 1000 + Math.floor(Math.random() * 9000)); semear(mundo);
 const toque = matchMedia('(pointer: coarse)').matches; document.body.classList.toggle('toque', toque);
-const gl = new THREE.WebGLRenderer({ antialias: true }); gl.setPixelRatio(Math.min(devicePixelRatio, toque ? 1.5 : 2));
+const gl = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); 
 gl.toneMapping = THREE.ACESFilmicToneMapping; document.body.prepend(gl.domElement);
 ligarNevoa();
 const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, 1.5, 24000);
@@ -21,6 +23,7 @@ const A = await carregar(toque, k => { $('voar').textContent = `Carregando ${Mat
 { const P = new THREE.PMREMGenerator(gl); cena.environment = P.fromEquirectangular(A.hdr).texture; P.dispose(); }
 const sol = new THREE.DirectionalLight('#ffd8a6', 3.6); cena.add(sol, sol.target);
 const SOMBRA = !toque; if (SOMBRA) { gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0004; }
+const pos = criarPos(gl, toque); cam.layers.enable(1);   // camada 1: o que o celular não põe no reflexo
 const ceu = new THREE.Mesh(new THREE.SphereGeometry(15000, 48, 24), matCeu(A.ceu)); cena.add(ceu);
 
 // o mundo em blocos: nascem em volta do avião (os mais perto antes) e somem para trás; o detalhe cai com a distância
@@ -33,7 +36,7 @@ for (const n in LONGE) { TIPOS[n][1] = cartoes(...LONGE[n]); TIPOS[n][3] = arvor
 for (const n in ARVORES) { const g = cartoes(...ARVORES[n]); const m = arvore(A.fotos[n]); TIPOS[n] = [g, g, m, m]; }
 const TOM_PEDRA = [['#e0dccf', 1.5], ['#ffb98a', 1.6], ['#dfe6f2', 1.7], ['#8d8588', .9]].map(([c, k]) => new THREE.Color(c).multiplyScalar(k));
 function plantar(o, i, j) { const L = [], M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), e = new THREE.Vector3(), c = new THREE.Color();
-  for (const t in o) { const d = o[t], n = d.length / 6, m = new THREE.InstancedMesh(TIPOS[t][1], TIPOS[t][3], n); m.position.set(i * B, 0, j * B); m.userData.t = t; m.castShadow = m.receiveShadow = SOMBRA; if (t in ARVORES) m.receiveShadow = false;
+  for (const t in o) { const d = o[t], n = d.length / 6, m = new THREE.InstancedMesh(TIPOS[t][1], TIPOS[t][3], n); m.position.set(i * B, 0, j * B); m.userData.t = t; m.layers.set(1); m.castShadow = m.receiveShadow = SOMBRA; if (t in ARVORES) m.receiveShadow = false;
     for (let k = 0; k < n; k++) { const [x, y, z, r, h, tom] = d.slice(k * 6, k * 6 + 6); M.compose(p.set(x, y, z), q.setFromAxisAngle(Y, r), e.set(h * (.9 + tom * .25), h, h * (.9 + tom * .25))); m.setMatrixAt(k, M);
       if (t in ARVORES) m.setColorAt(k, t === 'nevada' ? c.setScalar(.8) : c.setRGB(.36 + tom * .2, .5 + (tom * 7 % 1) * .16, .28 + tom * .1)); else if (t === 'pedra') m.setColorAt(k, c.copy(TOM_PEDRA[biomaEm(i * B + x, j * B + z)])); }
     m.computeBoundingSphere(); cena.add(m); L.push(m); }
@@ -54,7 +57,8 @@ function gerar(x, z, ms) {
   return falta.length;
 }
 
-const tempo = { value: 0 }, mar = new THREE.Mesh(new THREE.PlaneGeometry(30000, 30000).rotateX(-Math.PI / 2), matMar(A.hdr, A.ondas, tempo)); cena.add(mar);
+const tempo = { value: 0 }, mar = new THREE.Mesh(new THREE.PlaneGeometry(30000, 30000).rotateX(-Math.PI / 2), matMar(pos.reflexo, pos.matriz, A.ondas, tempo)); mar.frustumCulled = false; cena.add(mar);
+const cidade = criarCidade(sorteioDe(5, 5, 5), TIPOS.palmeira, TIPOS.veleiro, SOMBRA, toque); cena.add(cidade.grupo);
 
 // nuvens: o mesmo lote dá a volta em torno do avião
 const nuvens = [], LN = 20000;
@@ -66,7 +70,7 @@ const nuvens = [], LN = 20000;
 // o caça: 17 m, nariz em −Z (no arquivo ele está ~32° torto)
 const jato = new THREE.Group(), fogos = [], BOCAL = { x: .62, y: -.75, z: 7.7 };
 { const { geos, mat } = A.modelos.caca, k = 17 / 2.094, m = new THREE.Mesh(geos[0].rotateY(-36 * Math.PI / 180).translate(-.0865, 0, -.183).scale(k, k, k).rotateY(Math.PI + .0767).translate(.62, 0, 0), mat); mat.envMapIntensity = 1.25; m.castShadow = m.receiveShadow = SOMBRA; jato.add(m);
-  const g = new THREE.CylinderGeometry(.05, .4, 6, 16, 6, true).rotateX(Math.PI / 2).translate(0, 0, 3), P = g.attributes.position, c = []; for (let i = 0; i < P.count; i++) { const q = 1 - P.getZ(i) / 6; c.push(q * q * .6, q * q * q * .24, q ** 5 * .07); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+  const g = new THREE.CylinderGeometry(.05, .4, 6, 16, 6, true).rotateX(Math.PI / 2).translate(0, 0, 3), P = g.attributes.position, c = []; for (let i = 0; i < P.count; i++) { const q = 1 - P.getZ(i) / 6; c.push(q * q * 2.6, q * q * q * 1.05, q ** 5 * .3); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
   for (const l of [-1, 1]) { const f = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); f.position.set(BOCAL.x * l, BOCAL.y, BOCAL.z); fogos.push(f); jato.add(f); }
   cena.add(jato); }
 
@@ -78,7 +82,7 @@ const podeCheia = !!pede && (document.fullscreenEnabled ?? document.webkitFullsc
 async function telaCheia() { if (!podeCheia || cheia()) return; try { await pede.call(raiz, { navigationUI: 'hide' }); if (toque) await screen.orientation?.lock?.('landscape'); } catch { /* recusada: segue na página */ } }
 const botaoCheia = () => { $('tc').hidden = !podeCheia || !voando || !!cheia(); };
 $('tc').onclick = telaCheia; for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, botaoCheia);
-function comecar() { if (voando || !pronto) return; voando = true; $('ini').remove(); telaCheia().then(botaoCheia);
+function comecar() { if (voando || !pronto) return; voando = true; Object.assign(a, { h: 0, p: 0, r: 0, ax: 0, ay: 0 }); Object.assign(a.pos, { x: MUNDO.x0, y: 210, z: MUNDO.z0 }); pronta = false; $('ini').remove(); telaCheia().then(botaoCheia);
   try { const A = new AudioContext(), b = A.createBuffer(1, A.sampleRate * 2, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = b; s.loop = true; f.type = 'lowpass'; g.gain.value = 0; s.connect(f).connect(g).connect(A.destination); s.start(); som = { A, f, g }; } catch { /* sem som */ } }
 $('ini').onclick = comecar;
@@ -101,6 +105,7 @@ function passo(dt) {
   voar(a, c, dt); a.turbo = !!c.turbo;
   const h = Math.max(0, altura(a.pos.x, a.pos.z)) + 7;                                        // encostou: sobe de novo, sem explodir
   if (a.pos.y < h) { a.pos.y = h; if (Math.cos(a.p) < 0) { a.h += Math.PI; a.p = Math.PI - a.p; a.r += Math.PI; } a.p = Math.max(a.p, h > 8 ? .9 : .12); a.ay = Math.max(a.ay, 0); }
+  for (const o of cidade.lista) { const dx = a.pos.x - o.x, dz = a.pos.z - o.z, R = o.r + 8; if (a.pos.y < o.y + 4 && Math.abs(dx) < R && Math.abs(dz) < R) { const d = Math.hypot(dx, dz); if (d < R && d > .1) { a.pos.x += dx / d * (R - d); a.pos.z += dz / d * (R - d); } } }   // desliza pelos prédios
   for (const o of arcosPerto(a.pos.x, a.pos.z)) {                                             // encostou no arco: escorrega para fora da pedra
     const c = Math.cos(o.h), s = Math.sin(o.h), dx = a.pos.x - o.x, dz = a.pos.z - o.z, u = dx * c + dz * s, w = -dx * s + dz * c, R = Math.hypot(u, a.pos.y / 1.15) || 1, k = R - o.R, d = Math.hypot(k, w), lim = o.r * 1.25 + 5;
     if (d < lim && d > .01) { const e = lim - d, m = k / d * e / R, n = w / d * e; a.pos.x += u * m * c - n * s; a.pos.z += u * m * s + n * c; a.pos.y += a.pos.y * m; }
@@ -122,7 +127,8 @@ function quadro(t) {
   gerar(a.pos.x + a.v.x * 4, a.pos.z + a.v.z * 4, 4);
   for (const n of nuvens) { n.position.x -= Math.round((n.position.x - cam.position.x) / LN) * LN; n.position.z -= Math.round((n.position.z - cam.position.z) / LN) * LN; }
   if (SOMBRA) sombra(); else sol.position.copy(SOL);
-  gl.render(cena, cam);
+  cidade.anda(t / 1000, dt, cam.position); medir(dt);
+  if (cam.position.y > .5) pos.espelhar(cena, cam, [mar]); pos.desenhar(cena, cam);
 }
 // o desenho segue o tamanho real do canvas (barra do navegador, giro do celular, tela cheia); em pé, abre a lente para o jato caber
 // a sombra: voando baixo cobre o chão em volta; alto, só o próprio avião. O alvo anda de texel em texel (não cintila)
@@ -133,9 +139,12 @@ function sombra() {
   const T = 2 * R / 2048, x = alvo.dot(eX), y = alvo.dot(eY); alvo.addScaledVector(eX, Math.round(x / T) * T - x).addScaledVector(eY, Math.round(y / T) * T - y);
   sol.target.position.copy(alvo); sol.position.copy(alvo).addScaledVector(SOL, R > 99 ? 1200 : 100); sol.target.updateMatrixWorld();
 }
-const tam = () => { const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; gl.setSize(W, H, false); cam.aspect = W / H; fovBase = Math.min(95, Math.max(62, 2 * Math.atan(Math.tan(.48) / cam.aspect) * 180 / Math.PI)); cam.fov = fovBase + abre; cam.updateProjectionMatrix(); };
+// se o aparelho não dá conta (< 40 quadros por segundo), baixa a resolução aos poucos e por fim tira a oclusão
+const PR0 = Math.min(devicePixelRatio, toque ? 1.35 : 1.75); let escala = 1, soma = 0, nq = 0;
+function medir(dt) { if (document.hidden || navigator.webdriver || !voando) return; soma += dt; if (++nq < 90) return; const m = soma / nq; soma = nq = 0; if (m > 1 / 40) { if (escala > .55) { escala -= .12; tam(); } else pos.estado.ao = false; } else if (m < 1 / 57 && escala < 1) { escala = Math.min(1, escala + .05); tam(); } }
+const tam = () => { const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; gl.setPixelRatio(PR0 * escala); gl.setSize(W, H, false); pos.tamanho(gl.domElement.width, gl.domElement.height); cam.aspect = W / H; fovBase = Math.min(95, Math.max(62, 2 * Math.atan(Math.tan(.48) / cam.aspect) * 180 / Math.PI)); cam.fov = fovBase + abre; cam.updateProjectionMatrix(); };
 new ResizeObserver(tam).observe(cv); tam();
 document.addEventListener('visibilitychange', () => { if (document.hidden && som) som.g.gain.value = 0; });
 pronto = true; $('voar').textContent = 'Voar'; $('nm').textContent = 'Mundo ' + mundo; $('outro').onclick = ev => { ev.stopPropagation(); const n = 1000 + Math.floor(Math.random() * 9000); try { history.replaceState(null, '', '#' + n); } catch { location.hash = n; } location.reload(); };
 gerar(a.pos.x, a.pos.z, 700);
-globalThis.__asa = { a, gl, cena, cam, blocos, gerar, jogo: () => voando }; requestAnimationFrame(quadro);
+globalThis.__asa = { a, pos, gl, cena, cam, blocos, gerar, jogo: () => voando }; requestAnimationFrame(quadro);
