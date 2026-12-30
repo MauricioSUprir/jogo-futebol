@@ -1,54 +1,60 @@
-// O arquipélago: altura do chão por uma grade fixa (a mesma na física e no desenho). Puro.
+// Mundo infinito: cada célula de 2,7 km sorteia as próprias ilhas pela semente. Mesma semente = mesmo mundo. Puro.
 import { MUNDO } from './config.js';
 import { sorteio, suave, lim } from './mat.js';
 
-const T = 256, tab = new Float32Array(T * T);
-{ const r = sorteio(77); for (let i = 0; i < tab.length; i++) tab[i] = r(); }
+let semente = 1; const tab = new Float32Array(65536), celulas = new Map();
+export function semear(s) { semente = s >>> 0; celulas.clear(); memoria.clear(); const r = sorteio(semente ^ 0x5bd1); for (let i = 0; i < tab.length; i++) tab[i] = r(); }
+export const sorteioDe = (i, j, sal = 0) => sorteio(Math.imul(i, 73856093) ^ Math.imul(j, 19349663) ^ Math.imul(semente + sal, 83492791));
 function ruido(x, y) {
-  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
-  const u = fx * fx * (3 - 2 * fx), w = fy * fy * (3 - 2 * fy), g = (a, b) => tab[((b & 255) << 8) | (a & 255)];
-  return (g(xi, yi) * (1 - u) + g(xi + 1, yi) * u) * (1 - w) + (g(xi, yi + 1) * (1 - u) + g(xi + 1, yi + 1) * u) * w;
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), w = fy * fy * (3 - 2 * fy);
+  const a = xi & 255, b = (xi + 1) & 255, c = (yi & 255) << 8, d = ((yi + 1) & 255) << 8;
+  return (tab[c | a] * (1 - u) + tab[c | b] * u) * (1 - w) + (tab[d | a] * (1 - u) + tab[d | b] * u) * w;
 }
 export function fbm(x, y, n = 4) { let s = 0, a = 0.5, t = 0; for (let i = 0; i < n; i++) { s += a * ruido(x, y); t += a; x = x * 2.03 + 11.3; y = y * 2.03 + 5.7; a *= 0.5; } return s / t; }
 
-// [x, z, raio, altura, tipo] — m = montanha, a = agulha de granito, b = ilha baixa, v = vulcão
-export const ILHAS = [
-  [-300, -600, 1500, 620, 'v'], [2300, 500, 1000, 380, 'm'], [-2700, 900, 1150, 430, 'm'], [1500, -2800, 1050, 480, 'm'],
-  [-2200, -2500, 900, 330, 'm'], [3700, -1400, 700, 210, 'm'], [-4300, -900, 650, 240, 'm'], [600, 2100, 520, 60, 'b'],
-  [-1100, 2700, 480, 50, 'b'], [3300, 2700, 620, 90, 'b'], [-3600, 3000, 560, 70, 'b'], [0, -4300, 700, 160, 'm'],
-  [1250, 1150, 170, 330, 'a'], [1010, 1390, 130, 240, 'a'], [1460, 1500, 145, 285, 'a'], [-1500, 1500, 165, 340, 'a'],
-  [-1230, 1290, 120, 220, 'a'], [2600, -1000, 150, 300, 'a'], [2850, -1240, 125, 230, 'a'], [-1500, -2000 - 700, 150, 310, 'a'],
-  [-3300, -1500, 140, 270, 'a'], [300, -3100, 150, 290, 'a'], [-250, 1650, 135, 250, 'a'],
-];
-function bruta(x, z) {
-  let h = -45;
-  for (const [ix, iz, R, H, tipo] of ILHAS) {
-    const dx = x - ix, dz = z - iz, d0 = Math.hypot(dx, dz);
-    if (d0 > R * 1.7) continue;
+// biomas: 0 tropical, 1 deserto vermelho, 2 nevado, 3 vulcânico
+function celula(i, j) {
+  const k = i + ',' + j; let c = celulas.get(k); if (c) return c;
+  if (celulas.size > 4000) celulas.clear();
+  const r = sorteioDe(i, j), L = MUNDO.celula, cx = (i + .5) * L, cz = (j + .5) * L, q = fbm(i * .23 + 40, j * .23 + 7, 2), bioma = q < .38 ? 1 : q < .56 ? 0 : q < .66 ? 3 : 2;
+  c = { ilhas: [], arcos: [] };
+  const livre = (x, z, R) => Math.hypot(x - MUNDO.x0, z - MUNDO.z0) > R * 1.3 + 600;
+  const poe = (x, z, R, H, tipo) => { if (livre(x, z, R)) c.ilhas.push({ x, z, R, H, tipo, bioma, n: r() * 200 }); }, s = f => (r() - .5) * L * f;
+  const sorte = r();
+  if (sorte < .62) { const R = 550 + r() * 900; poe(cx + s(.35), cz + s(.35), R, R * (.2 + r() * .28) * (bioma === 2 ? 1.5 : 1), bioma === 3 ? 'v' : 'm'); }
+  else if (sorte < .8) for (let k = 0; k < 3; k++) poe(cx + s(.8), cz + s(.8), 230 + r() * 260, 30 + r() * 50, 'b');
+  if (r() < .5) { const x = cx + s(.8), z = cz + s(.8), n = 2 + r() * 4; for (let k = 0; k < n; k++) poe(x + s(.2), z + s(.2), 110 + r() * 80, 170 + r() * 220, 'a'); }
+  if (r() < .3) { const x = cx + s(.9), z = cz + s(.9), R = 75 + r() * 55; if (livre(x, z, 200)) c.arcos.push({ x, z, R, r: R * .24, h: r() * Math.PI, bioma, n: r() * 99 }); }
+  celulas.set(k, c); return c;
+}
+const perto = (x, z, f) => { const i = Math.floor(x / MUNDO.celula), j = Math.floor(z / MUNDO.celula); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) f(celula(i + a, j + b)); };
+export function arcosPerto(x, z) { const o = []; perto(x, z, c => o.push(...c.arcos)); return o; }
+
+export const saida = { bioma: 0 };   // o bioma do último ponto calculado
+export function bruta(x, z) {
+  let h = -45; saida.bioma = 0;
+  const L = MUNDO.celula, i = Math.floor(x / L), j = Math.floor(z / L);
+  for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const o of celula(i + a, j + b).ilhas) {
+    const d0 = Math.hypot(x - o.x, z - o.z), R = o.R; if (d0 > R * 1.7) continue;
     let e;
-    if (tipo === 'a') {
-      const d = d0 / (R * (0.85 + 0.35 * fbm(x / 90, z / 90, 2)));
-      e = -45 + (H + 45) * (1 - suave(0.42, 1.12, d)) * (0.93 + 0.14 * fbm(x / 45, z / 45, 2));
-    } else {
-      const d = d0 / (R * (0.62 + 0.75 * fbm(x / 520 + ix, z / 520, 4)));
-      const base = 1 - suave(0.72, 1.18, d);                       // a praia e o fundo
-      const crista = 1 - Math.abs(2 * fbm(x / 330 + 40, z / 330 + iz, 5) - 1);
-      const alto = Math.pow(1 - lim(d, 0, 1), tipo === 'b' ? 0.9 : 1.15);
-      e = -45 + 53 * base + H * alto * (tipo === 'b' ? 0.8 : 0.5 + 0.95 * crista * crista);
-      if (tipo === 'v') { const c = suave(260, 120, d0); e -= c * 170; }   // a cratera
+    if (o.tipo === 'a') e = -45 + (o.H + 45) * (1 - suave(.42, 1.12, d0 / (R * (.85 + .35 * fbm(x / 90, z / 90, 2))))) * (.93 + .14 * fbm(x / 45, z / 45, 2));
+    else {
+      const d = d0 / (R * (.62 + .75 * fbm(x / 520 + o.n, z / 520, 4))), crista = 1 - Math.abs(2 * fbm(x / 330 + 40, z / 330 + o.n, 5) - 1);
+      let al = Math.pow(1 - lim(d, 0, 1), o.tipo === 'b' ? .9 : 1.15) * (o.tipo === 'b' ? .8 : .5 + .95 * crista * crista) * o.H;
+      if (o.bioma === 1 && o.tipo !== 'b') { const p = al / 55, n = Math.floor(p); al = (n + suave(.55, 1, p - n)) * 55; }   // mesas em degraus
+      e = -45 + 53 * (1 - suave(.72, 1.18, d)) + al;
+      if (o.tipo === 'v') e -= suave(R * .2, R * .08, d0) * o.H * .35;
     }
-    if (e > h) h = e;
+    if (e > h) { h = e; saida.bioma = o.bioma; }
   }
   return h;
 }
-const N = MUNDO.n, L = MUNDO.tam, C = L / N;
-export const grade = new Float32Array((N + 1) * (N + 1));
-for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) grade[j * (N + 1) + i] = bruta(i * C - L / 2, j * C - L / 2);
-
-/** Altura do chão (fundo do mar é negativo), no mesmo par de triângulos do desenho. */
+const memoria = new Map(), C = MUNDO.passo;
+function no(i, j) { const k = i + ',' + j; let h = memoria.get(k); if (h === undefined) { if (memoria.size > 20000) memoria.clear(); memoria.set(k, h = bruta(i * C, j * C)); } return h; }
+/** Altura do chão no mesmo par de triângulos do desenho de perto. */
 export function altura(x, z) {
-  const u = (x + L / 2) / C, w = (z + L / 2) / C, i = Math.floor(u), j = Math.floor(w);
-  if (i < 0 || j < 0 || i >= N || j >= N) return -45;
-  const fx = u - i, fz = w - j, k = j * (N + 1) + i, a = grade[k], b = grade[k + 1], c = grade[k + N + 1], d = grade[k + N + 2];
-  return fx + fz < 1 ? a + (b - a) * fx + (c - a) * fz : d + (c - d) * (1 - fx) + (b - d) * (1 - fz);
+  const u = x / C, w = z / C, i = Math.floor(u), j = Math.floor(w), fx = u - i, fz = w - j, b = no(i + 1, j), c = no(i, j + 1);
+  if (fx + fz < 1) { const a = no(i, j); return a + (b - a) * fx + (c - a) * fz; }
+  const d = no(i + 1, j + 1); return d + (c - d) * (1 - fx) + (b - d) * (1 - fz);
 }
+semear(1);
